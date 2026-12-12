@@ -1,6 +1,9 @@
 package com.powers.client;
 
 import com.powers.network.SuperSpeedComfortPackets;
+import com.powers.player.FlightPoseSync;
+import com.powers.client.animation.FlightPose;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
@@ -29,6 +32,29 @@ public final class SuperSpeedComfortClientGameTests implements FabricClientGameT
 				client.player.setSprinting(false);
 				client.options.screenEffectScale().set(1.0);
 			});
+			singleplayer.getServer().runOnServer(server ->
+					FlightPoseSync.update(server.getPlayerList().getPlayers().getFirst(), 8));
+			context.waitFor(client -> FlightPoseSync.band(client.player) == 8);
+			context.runOnClient(client -> {
+				var player = client.player;
+				boolean grounded = player.onGround();
+				try {
+					player.setOnGround(false);
+					var renderer = client.getEntityRenderDispatcher().getRenderer(player);
+					var state = (AvatarRenderState) renderer.createRenderState(player, 1.0F);
+					if (!state.isFallFlying || state.getDataOrDefault(FlightPose.EXTENSION, 0.0F) < 0.99F
+							|| player.isFallFlying()) throw new AssertionError("Cruise pose must be cosmetic");
+					client.options.screenEffectScale().set(0.0);
+					var reduced = (AvatarRenderState) renderer.createRenderState(player, 1.0F);
+					if (reduced.fallFlyingScale() > 0.46F) throw new AssertionError("Unbounded cruise lean");
+				} finally {
+					player.setOnGround(grounded);
+					client.options.screenEffectScale().set(1.0);
+				}
+			});
+			singleplayer.getServer().runOnServer(server ->
+					FlightPoseSync.update(server.getPlayerList().getPlayers().getFirst(), 0));
+			context.waitFor(client -> FlightPoseSync.band(client.player) == 0);
 		}
 	}
 }

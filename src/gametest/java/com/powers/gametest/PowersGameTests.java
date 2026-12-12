@@ -1241,6 +1241,16 @@ public final class PowersGameTests {
 				"A revealed critical warning did not survive chatter or global delivery: before="
 						+ engaged.summary() + ", after=" + revealed.summary());
 
+		com.powers.companion.ShadowCalloutRuntime.dreamAttempt(owner);
+		com.powers.companion.ShadowCalloutRuntime.dreamAttempt(owner);
+		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(helper.getLevel(), owner.position(), owner);
+		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(helper.getLevel(), owner.position(),
+				helper.makeMockServerPlayerInLevel());
+		var alerts = PrivateCompanionManager.diagnostics();
+		helper.assertTrue(alerts.privateCallouts() == revealed.privateCallouts() + 2
+				&& alerts.globalCallouts() == revealed.globalCallouts(),
+				"Shadow disclosed sensitive alerts, repeated a warning or warned on self travel");
+
 		PrivateCompanionManager.handleChat(owner, "shadow, leave me");
 		helper.succeed();
 	}

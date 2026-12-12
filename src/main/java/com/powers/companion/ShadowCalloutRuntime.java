@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Owner-keyed bounded callout state; observes only facts already held by the session. */
-final class ShadowCalloutRuntime {
+public final class ShadowCalloutRuntime {
 	private static final Map<UUID, State> STATES = new HashMap<>();
 	private static long criticalWarnings;
 	private static long chatterCallouts;
@@ -21,9 +21,26 @@ final class ShadowCalloutRuntime {
 				new EnumMap<>(ShadowCalloutPolicy.Kind.class);
 		private long lastChatterAt = Long.MIN_VALUE / 4L;
 		private boolean combatActive;
+		private int observerCursor;
 	}
 
 	private ShadowCalloutRuntime() { }
+
+	/** Warns active hosts only after the destination has passed travel checks. */
+	public static void incomingTeleport(net.minecraft.server.level.ServerLevel level,
+			net.minecraft.world.phys.Vec3 destination, LivingEntity traveller) {
+		if (!(traveller instanceof ServerPlayer) || PrivateCompanionManager.activeSessionCount() == 0) return;
+		for (ServerPlayer host : level.players()) {
+			if (host != traveller && host.distanceToSqr(destination) <= 16 * 16) {
+				alert(host, ShadowCalloutPolicy.Kind.ARRIVAL);
+			}
+		}
+	}
+
+	/** Warns the intended host even when consent prevents control. */
+	public static void dreamAttempt(ServerPlayer host) {
+		alert(host, ShadowCalloutPolicy.Kind.DREAM);
+	}
 
 	static void observe(ServerPlayer owner, ShadowCompanionEntity shadow, long tick,
 			boolean combatActive) {
@@ -32,9 +49,35 @@ final class ShadowCalloutRuntime {
 		ShadowCalloutPolicy.Kind critical = critical(owner, shadow);
 		boolean transition = combatActive != state.combatActive;
 		if (critical != null && emit(owner, state, mode, critical, tick)) return;
+		if (critical == null && watched(owner, state)) {
+			emit(owner, state, mode, ShadowCalloutPolicy.Kind.WATCHED, tick);
+		}
 		state.combatActive = combatActive;
 		if (transition) emit(owner, state, mode, combatActive
 				? ShadowCalloutPolicy.Kind.ENGAGE : ShadowCalloutPolicy.Kind.DISENGAGE, tick);
+	}
+
+	// Rotate through at most four players per scheduled update. No chunk or entity search.
+	private static boolean watched(ServerPlayer owner, State state) {
+		var players = ((net.minecraft.server.level.ServerLevel) owner.level()).players();
+		for (int i = 0; i < Math.min(4, players.size()); i++) {
+			state.observerCursor %= players.size();
+			ServerPlayer other = players.get(state.observerCursor++);
+			if (other == owner || !other.isAlive() || other.distanceToSqr(owner) > 24 * 24) continue;
+			boolean spirit = com.powers.power.abilities.AstralProjectionAbility.isActive(other.getUUID());
+			if (!spirit && (!other.isInvisible() || other.isSpectator())) continue;
+			var direction = owner.getEyePosition().subtract(other.getEyePosition()).normalize();
+			if (other.getLookAngle().dot(direction) >= 0.985 && other.hasLineOfSight(owner)) return true;
+		}
+		return false;
+	}
+
+	static void alert(ServerPlayer owner, ShadowCalloutPolicy.Kind kind) {
+		var body = PrivateCompanionManager.body(owner.getUUID()).orElse(null);
+		if (body == null || !body.isAlive() || body.level() != owner.level() || !owner.isAlive()) return;
+		State state = STATES.computeIfAbsent(owner.getUUID(), ignored -> new State());
+		emit(owner, state, ShadowCompanionStore.get(owner).preferredCalloutMode(),
+				kind, owner.level().getServer().getTickCount());
 	}
 
 	private static ShadowCalloutPolicy.Kind critical(ServerPlayer owner,
@@ -61,6 +104,13 @@ final class ShadowCalloutRuntime {
 		else {
 			state.lastChatterAt = tick;
 			chatterCallouts++;
+		}
+		if (kind.privateOnly()) {
+			privateCallouts++;
+			ShadowCompanionMessaging.replyPrivate(owner, ShadowCalloutPolicy.spoken(kind));
+			owner.sendSystemMessage(net.minecraft.network.chat.Component.literal(ShadowCalloutPolicy.visual(kind))
+					.withStyle(net.minecraft.ChatFormatting.RED), true);
+			return true;
 		}
 		if (PrivateCompanionManager.isRevealed(owner.getUUID())) globalCallouts++;
 		else privateCallouts++;

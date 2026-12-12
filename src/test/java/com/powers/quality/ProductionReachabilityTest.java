@@ -21,7 +21,9 @@ class ProductionReachabilityTest {
 	@Test
 	void everyTopLevelProductionTypeHasAProductionOrResourceConsumer() throws IOException {
 		Path project = Path.of(System.getProperty("user.dir"));
-		List<Path> referenceFiles = referenceFiles(project);
+		// Read once per file, preserving the exact per-source exclusion and word-boundary check.
+		var references = new java.util.LinkedHashMap<Path, String>();
+		for (Path path : referenceFiles(project)) references.put(path, Files.readString(path));
 		List<String> orphans = new ArrayList<>();
 		for (String rootName : SOURCE_ROOTS) {
 			Path root = project.resolve(rootName);
@@ -33,9 +35,9 @@ class ProductionReachabilityTest {
 					String typeName = fileName.substring(0, fileName.length() - ".java".length());
 					Pattern reference = Pattern.compile("\\b" + Pattern.quote(typeName) + "\\b");
 					boolean consumed = false;
-					for (Path candidate : referenceFiles) {
-						if (candidate.equals(source)) continue;
-						if (reference.matcher(Files.readString(candidate)).find()) {
+					for (var candidate : references.entrySet()) {
+						if (candidate.getKey().equals(source) || !candidate.getValue().contains(typeName)) continue;
+						if (reference.matcher(candidate.getValue()).find()) {
 							consumed = true;
 							break;
 						}

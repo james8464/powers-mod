@@ -39,6 +39,14 @@ public final class FlightRules {
 	public record Step(Motion motion, double tiltDegrees, boolean sonic, boolean sonicCrossed,
 			SoundCue soundCue) {}
 
+	/** Eight forward speed bands keep the tracking payload stable at cruise speed. */
+	public static int cruisePose(double x, double z, float yawDegrees) {
+		double yaw = Math.toRadians(yawDegrees);
+		double forward = z * Math.cos(yaw) - x * Math.sin(yaw);
+		if (!Double.isFinite(forward)) return 0;
+		return (int) Math.round(Math.clamp((forward - 0.3) / 2.4, 0.0, 1.0) * 8);
+	}
+
 	private FlightRules() {
 	}
 

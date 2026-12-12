@@ -4,11 +4,11 @@ import com.powers.PowersEntities;
 import com.powers.PowersWeapons;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.player.FlightPoseSync;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.FlightAbility;
-import com.powers.power.abilities.FlightRules;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.GameType;
@@ -64,26 +64,48 @@ public final class FlightGameTests {
 	@SuppressWarnings("removal")
 	public void pwr006MomentumFlightRemainsServerOwnedAndBoundsClientIntent(
 			GameTestHelper helper) {
-		var player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
+		var level = helper.getLevel();
+		var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "flight-pilot");
+		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+		var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, profile, cookie.clientInformation());
+		var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+		var channel = new io.netty.channel.embedded.EmbeddedChannel(connection);
+		var players = level.getServer().getPlayerList();
+		players.placeNewPlayer(connection, player, cookie);
+		try {
+			player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+			player.setGameMode(GameType.SURVIVAL);
+			helper.assertTrue(player.gameMode() == GameType.SURVIVAL, "Pilot must be in Survival");
+			verifyPropulsion(helper, player);
+		} finally {
+			players.remove(player);
+			channel.finishAndReleaseAll();
+		}
+		helper.succeed();
+	}
+
+	private static void verifyPropulsion(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player) {
 		GameType beforeMode = player.gameMode();
 		var data = PlayerPowers.get(player);
 		var flight = new FlightAbility();
 		helper.assertTrue(flight.activateToggleOn(player, data), "Flight did not activate");
+		player.setYRot(-90);
+		player.setOnGround(false);
 		Vec3 before = new Vec3(3.5, 0.6, 0.0);
 		player.setDeltaMovement(before);
 
 		flight.tickActive(player, data);
 		Vec3 after = player.getDeltaMovement();
-		helper.assertTrue(after.distanceTo(before) <= Math.sqrt(2.0) *
-				FlightRules.MAX_AIR_ACCELERATION + 0.0001,
-				"One retained client-input tick exceeded the server acceleration bound");
+		// With no movement packet, braking is 0.38 horizontally and 0.30 vertically.
+		helper.assertTrue(after.distanceTo(new Vec3(3.12, 0.30, 0.0)) < 0.0001,
+				"Unexpected neutral-input braking velocity: " + after);
 		helper.assertTrue(Double.isFinite(after.x) && Double.isFinite(after.y)
 				&& Double.isFinite(after.z), "Flight produced invalid server velocity");
 		helper.assertTrue(player.gameMode() == beforeMode,
 				"Flight propulsion changed the player's game mode");
+		helper.assertTrue(FlightPoseSync.band(player) > 0, "Airborne propulsion did not publish its pose");
 		flight.activateToggleOff(player, data);
+		helper.assertTrue(FlightPoseSync.band(player) == 0, "Flight pose survived deactivation");
 		helper.assertTrue(data.flightSnapshot() == -1, "Flight cleanup left session state behind");
-		helper.succeed();
 	}
 }

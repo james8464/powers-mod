@@ -111,7 +111,7 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:zenith` | Zenith | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
 | `powers:imported_artifact_ammolite` | Ammolite | Celestial focus | Passively restores 1 energy per second and provides bounded Arcane Crucible infusion | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_amulet` | Amulet | Attunement | Restores 2 energy per second; carried attunements jointly cap at 6 and grant bounded resistance | Thematic archaeology and structure salvage |
-| `powers:imported_artifact_beating_heart` | Living Heart | Heart relic | Light-eaten healing; tier-I regeneration when it is the strongest carried heart | Exactly one from every villager plus archaeology salvage |
+| `powers:imported_artifact_beating_heart` | Living Heart | Heart relic | Acts like a golden apple for Darkness and gives other eaters nausea and hunger. Grants Regeneration I when strongest | Exactly one from every villager plus archaeology salvage |
 | `powers:imported_artifact_blackpearl` | Black Pearl | Relic or lore catalyst | Arcane Crucible reagent or memory fragment interpreted by Shadow | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_bloodstone` | Bloodstone | Death ward | Darkness-eaten five-minute lethal-damage ward; tier-V resistance suppresses every weaker heart passive | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_bonefigurine` | Bone Figurine | Relic or lore catalyst | Arcane Crucible reagent or memory fragment interpreted by Shadow | Thematic archaeology and structure salvage |

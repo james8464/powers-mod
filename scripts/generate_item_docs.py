@@ -55,7 +55,7 @@ def imported_role(texture: str) -> tuple[str, str, str]:
         return "Energy reservoir", f"Stores {capacity} magic energy ({initial}); sneak-use stores and use releases up to 100, and casts atomically draw shortfalls", "Nether-fortress and archaeology salvage"
     if "heart" in texture:
         purpose = {
-            "artifact_beating_heart": "Light-eaten healing; tier-I regeneration when it is the strongest carried heart",
+            "artifact_beating_heart": "Acts like a golden apple for Darkness and gives other eaters nausea and hunger. Grants Regeneration I when strongest",
             "artifact_woodheart": "Light-eaten strong healing; tier-III Regeneration II when strongest",
             "artifact_ghoul_heart": "Darkness-eaten healing/energy; tier-II energy restoration when strongest",
             "artifact_heart_mechanism": "Either path can eat it for a timed ward; tier-IV absorption when strongest",

@@ -71,6 +71,10 @@ final class PlayerPowerAttachments {
 			builder -> builder.persistent(PlayerPowers.AnchorState.CODEC).copyOnDeath());
 	static final AttachmentType<MindBodyState> MIND_BODY = AttachmentRegistry.create(
 			PowersMod.id("mind_body"), builder -> builder.persistent(MindBodyState.CODEC).copyOnDeath());
+	static final AttachmentType<Integer> FLIGHT_POSE = AttachmentRegistry.create(
+			PowersMod.id("flight_pose"), builder -> builder.syncWith(
+					net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
+					net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 	static final AttachmentType<Integer> FLIGHT_SNAPSHOT = sessionInt("flight_snapshot", -1);
 	static final AttachmentType<Boolean> TELEPORT_CONSENT = persistentBoolean("teleport_consent");
 	static final AttachmentType<Boolean> LOCATOR_CONSENT = persistentBoolean("locator_consent");

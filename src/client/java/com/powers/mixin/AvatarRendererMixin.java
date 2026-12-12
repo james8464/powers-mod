@@ -25,7 +25,10 @@ abstract class AvatarRendererMixin {
 			+ "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void powers$freezeBodyFrame(Avatar entity, AvatarRenderState state,
 			float partialTick, CallbackInfo callback) {
-		if (!(entity instanceof ClientMannequin)) return;
+		if (!(entity instanceof ClientMannequin)) {
+			com.powers.client.animation.FlightPose.extract(entity, state);
+			return;
+		}
 		BodySnapshot snapshot = ClientBodySnapshots.get(entity.getId());
 		if (snapshot == null) return;
 		BodySnapshot.PoseState pose = snapshot.pose();

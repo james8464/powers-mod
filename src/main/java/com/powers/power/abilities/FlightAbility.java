@@ -2,6 +2,7 @@ package com.powers.power.abilities;
 
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
+import com.powers.player.FlightPoseSync;
 import com.powers.player.PlayerPowers;
 import com.powers.power.ToggleAbility;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ public class FlightAbility extends ToggleAbility {
 
 	@Override
 	public void activateToggleOff(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
+		FlightPoseSync.update(player, 0);
 		data.setFlightSnapshot(-1);
 		// 3 seconds of slow falling so the way down is soft
 		if (!player.hasEffect(MobEffects.SLOW_FALLING)) {
@@ -71,7 +73,11 @@ public class FlightAbility extends ToggleAbility {
 				flightFeedback(level, player, step, wasInWater != inWater);
 			}
 		}
+		FlightPoseSync.update(player, flightStep == null || player.onGround() || player.isInWater()
+				|| player.isPassenger() || player.isInvisible() ? 0
+				: FlightRules.cruisePose(flightStep.motion().x(), flightStep.motion().z(), player.getYRot()));
 		if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			if (player.isInvisible()) return;
 			// rainbow trail while actually airborne
 			int rgb = com.powers.fx.PowerFx.rainbow(level.getServer().getTickCount(), 4);
 			net.minecraft.world.phys.Vec3 trail = player.position().add(0, 0.3, 0);

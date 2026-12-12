@@ -186,6 +186,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				&& castStolenPower(level, player)) return;
 		if (!FirstVesselRules.planningTick(tickCount)
 				|| tickCount - lastCastAt < FirstVesselRules.castInterval(phase)) return;
+		// Vanilla MeleeAttackGoal cannot start before world tick 20. Give it
+		// one selector update before a close-range opening cast can lock it out.
+		if (level.getGameTime() < 23 && isWithinMeleeAttackRange(target) && hasLineOfSight(target)) return;
 		castFromDeck(level, target);
 	}
 

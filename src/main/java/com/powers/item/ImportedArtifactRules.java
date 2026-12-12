@@ -183,12 +183,12 @@ public final class ImportedArtifactRules {
 		};
 	}
 
-	/** Light eats living/wood hearts, Darkness eats ghoul/blood hearts, and clockwork is neutral. */
+	/** Living Hearts can be eaten by anyone. Alignment determines the outcome. */
 	public static boolean mayEatHeart(HeartSpecialization specialization, boolean darknessUser) {
 		return switch (specialization) {
-			case LIVING, WILDWOOD -> !darknessUser;
+			case WILDWOOD -> !darknessUser;
 			case GHOUL, BLOOD_WARD -> darknessUser;
-			case CLOCKWORK -> true;
+			case LIVING, CLOCKWORK -> true;
 			case NONE -> false;
 		};
 	}

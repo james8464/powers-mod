@@ -123,7 +123,20 @@ public final class ImportedArtifactItem extends Item {
 					ImportedArtifactRules.heartSpecialization(texture);
 			if (!ImportedArtifactRules.mayEatHeart(specialization,
 					PlayerPowers.get(player).isDarknessUser())) return stack;
-			awakenHeart(player);
+			if (specialization == ImportedArtifactRules.HeartSpecialization.LIVING) {
+				if (PlayerPowers.get(player).isDarknessUser()) {
+					// Use vanilla nutrition and effects, leaving consumption to the heart itself.
+					player.getFoodData().eat(net.minecraft.world.food.Foods.GOLDEN_APPLE);
+					for (var effect : net.minecraft.world.item.component.Consumables.GOLDEN_APPLE.onConsumeEffects()) {
+						effect.apply(level, stack, player);
+					}
+				} else {
+					player.addEffect(PowerStatusEffects.hidden(MobEffects.NAUSEA, 200, 0, false, true));
+					player.addEffect(PowerStatusEffects.hidden(MobEffects.HUNGER, 600, 0, false, true));
+				}
+			} else {
+				awakenHeart(player);
+			}
 		}
 		return super.finishUsingItem(stack, level, user);
 	}

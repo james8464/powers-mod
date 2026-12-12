@@ -134,6 +134,7 @@ public class TeleportAbility extends Ability {
 		PowerFx.rune(originalLevel, state.originalPos(), 2.0, 0x8AE8FF, 24, 0.0);
 		PowerFx.rune(level, pos, 2.0, 0x8AE8FF, 24, Math.PI * 0.5);
 		UUID ownerId = player.getUUID();
+		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(level, pos, player);
 		PENDING_MARKING.put(ownerId, new PendingMarking(state, level.dimension(), pos));
 		PowersMod.scheduleDelayed(server, TELEPORT_DELAY_TICKS, ownerId, level.dimension(), ownerId,
 				"marking_teleport", TeleportAbility::completeDelayedMarking);
@@ -317,12 +318,12 @@ public class TeleportAbility extends Ability {
 		PowerFx.rune(targetLevel, pending.target(), 2.0, 0x8AE8FF, 24, Math.PI * 0.5);
 		PowerFx.sound(originLevel, origin, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.0f);
 		PowerFx.sound(targetLevel, pending.target(), SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.15f);
-		// the blink itself is delayed so the storm can build up at both ends;
-		// the lightning beneath the traveler echoes the realm they're bound for
+		// Delay the blink until both storms have built up.
 		PowersMod.startStorm(originLevel, origin,
 				player instanceof ServerPlayer serverPlayer ? serverPlayer : null,
 				pending.stormTicks(), pending.teleportDelay(), themeFor(pending.destination()));
 		PowersMod.startStorm(targetLevel, pending.target(), null, pending.stormTicks(), 0);
+		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(targetLevel, pending.target(), player);
 		PowersMod.scheduleDelayed(server, pending.teleportDelay(), ownerId, pending.origin(), ownerId,
 				"teleport_commit", TeleportAbility::completeDelayedTeleport);
 	}

@@ -71,6 +71,7 @@ public class DreamwalkingAbility extends Ability {
 			PowerMessages.send(player, "ability.powers.no_living_target", 4);
 			return false;
 		}
+		if (target instanceof ServerPlayer host) com.powers.companion.ShadowCalloutRuntime.dreamAttempt(host);
 		if (AmethystDampening.isDampened(target)) {
 			com.powers.knowledge.MagicAttemptReporter.failure(player, "dreamwalking",
 					com.powers.knowledge.MagicFailureReason.AMETHYST);

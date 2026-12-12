@@ -122,7 +122,7 @@ class ImportedArtifactRulesTest {
 	void heartEatingHonorsExplicitAlignmentWithoutLockingClockwork() {
 		assertTrue(ImportedArtifactRules.mayEatHeart(
 				ImportedArtifactRules.HeartSpecialization.LIVING, false));
-		assertFalse(ImportedArtifactRules.mayEatHeart(
+		assertTrue(ImportedArtifactRules.mayEatHeart(
 				ImportedArtifactRules.HeartSpecialization.LIVING, true));
 		assertTrue(ImportedArtifactRules.mayEatHeart(
 				ImportedArtifactRules.HeartSpecialization.GHOUL, true));

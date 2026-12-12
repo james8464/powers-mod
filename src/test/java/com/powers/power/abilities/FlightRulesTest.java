@@ -8,6 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlightRulesTest {
 	@Test
+	void cruisePoseFadesWithSpeedAndOnlyProjectsForward() {
+		assertEquals(0, FlightRules.cruisePose(0, 0, 0));
+		assertEquals(0, FlightRules.cruisePose(0, -3, 0));
+		assertEquals(0, FlightRules.cruisePose(3, 0, 0));
+		assertEquals(0, FlightRules.cruisePose(0, Double.NaN, 0));
+		assertEquals(8, FlightRules.cruisePose(-4, 0, 90));
+		assertEquals(8, FlightRules.cruisePose(0, 3.2, 0));
+		int walk = FlightRules.cruisePose(0, 1.15, 0);
+		assertTrue(walk > 0 && walk < 8);
+	}
+
+	@Test
 	void propulsionSupportsHoverVerticalControlAndRankedSprint() {
 		assertEquals(0.0, FlightRules.motion(0.0F, false, false, false,
 				false, false, false, false, 0).y(), 0.0001);

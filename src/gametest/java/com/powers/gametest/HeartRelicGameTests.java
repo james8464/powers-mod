@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -30,19 +29,27 @@ public final class HeartRelicGameTests {
 				.consumesAction(), "Living Heart did not begin its eating animation for Light");
 		livingItem.finishUsingItem(living, light.level(), light);
 		helper.assertTrue(living.isEmpty(), "Living Heart was not consumed exactly once");
-		helper.assertTrue(light.getHealth() > light.getMaxHealth() - 10.0F,
-				"Living Heart did not apply its authored healing after eating");
+		helper.assertTrue(light.hasEffect(MobEffects.NAUSEA) && light.hasEffect(MobEffects.HUNGER)
+				&& !light.hasEffect(MobEffects.ABSORPTION)
+				&& light.getHealth() == light.getMaxHealth() - 10.0F,
+				"Non-Darkness eater must get nausea and hunger without healing");
 
 		ServerPlayer darkness = helper.makeMockServerPlayerInLevel();
 		darkness.setGameMode(GameType.SURVIVAL);
 		darkness.addTag(SkillSystem.DARKNESS_TAG);
-		ItemStack forbidden = ImportedPackItems.item(
-				"imported_artifact_beating_heart").getDefaultInstance();
-		darkness.setItemInHand(InteractionHand.MAIN_HAND, forbidden);
-		helper.assertTrue(((ImportedArtifactItem) forbidden.getItem()).use(
-				darkness.level(), darkness, InteractionHand.MAIN_HAND) == InteractionResult.FAIL,
-				"Darkness began eating a Light-aligned heart");
-		helper.assertTrue(forbidden.getCount() == 1, "Rejected heart use consumed an item");
+		darkness.getFoodData().setFoodLevel(10);
+		ItemStack heart = livingItem.getDefaultInstance();
+		darkness.setItemInHand(InteractionHand.MAIN_HAND, heart);
+		helper.assertTrue(livingItem.use(darkness.level(), darkness, InteractionHand.MAIN_HAND)
+				.consumesAction(), "Darkness could not eat a Living Heart");
+		livingItem.finishUsingItem(heart, darkness.level(), darkness);
+		var regen = darkness.getEffect(MobEffects.REGENERATION);
+		var absorption = darkness.getEffect(MobEffects.ABSORPTION);
+		helper.assertTrue(heart.isEmpty() && darkness.getFoodData().getFoodLevel() == 14
+				&& regen != null && regen.getAmplifier() == 1 && regen.getDuration() == 100
+				&& absorption != null && absorption.getAmplifier() == 0 && absorption.getDuration() == 2400
+				&& !darkness.hasEffect(MobEffects.HUNGER) && !darkness.hasEffect(MobEffects.NAUSEA),
+				"Living Heart did not match a golden apple for Darkness");
 
 		ItemStack ghoul = ImportedPackItems.item(
 				"imported_artifact_ghoul_heart").getDefaultInstance();

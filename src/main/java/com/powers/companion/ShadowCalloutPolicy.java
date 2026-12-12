@@ -7,12 +7,16 @@ public final class ShadowCalloutPolicy {
 	public static final int VERBOSE_CHATTER_TICKS = 80;
 
 	public enum Kind {
-		OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
+		ARRIVAL(true), DREAM(true), WATCHED(true), OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
 
 		private final boolean critical;
 
 		Kind(boolean critical) {
 			this.critical = critical;
+		}
+
+		public boolean privateOnly() {
+			return this == ARRIVAL || this == DREAM || this == WATCHED;
 		}
 
 		public boolean critical() { return critical; }
@@ -31,6 +35,9 @@ public final class ShadowCalloutPolicy {
 
 	public static String spoken(Kind kind) {
 		return switch (kind) {
+			case ARRIVAL -> "A teleport is forming nearby. Expect company.";
+			case DREAM -> "Someone is trying to enter your dreams.";
+			case WATCHED -> "I sense unseen eyes on us.";
 			case OWNER_DANGER -> "Your life is failing. Fall back now.";
 			case INTRUSION -> "A hostile has breached your reach.";
 			case SUPPRESSED -> "Amethyst has silenced my power.";
@@ -41,6 +48,9 @@ public final class ShadowCalloutPolicy {
 
 	public static String visual(Kind kind) {
 		return switch (kind) {
+			case ARRIVAL -> "SHADOW: INCOMING TELEPORT";
+			case DREAM -> "SHADOW: DREAMWALK ATTEMPT";
+			case WATCHED -> "SHADOW: UNSEEN OBSERVER";
 			case OWNER_DANGER -> "SHADOW WARNING: OWNER IN DANGER";
 			case INTRUSION -> "SHADOW WARNING: HOSTILE CLOSE";
 			case SUPPRESSED -> "SHADOW WARNING: AMETHYST SUPPRESSION";
