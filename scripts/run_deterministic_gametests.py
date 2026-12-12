@@ -93,9 +93,11 @@ def run_tests(root: Path, test_ids: list[str], log_directory: Path) -> list[str]
     if any(log_directory.iterdir()):
         raise ValueError(f"evidence directory is not empty: {log_directory}")
     for index, test_id in enumerate(ordered, start=1):
+        # Only the JavaExec task needs a fresh process. Let Gradle reuse unchanged
+        # classes and resources while runGameTest resets the world on every launch.
         command = [
-            "./gradlew", "runGameTest", f"-PgameTestFilter={test_id}",
-            "--rerun-tasks", "--no-daemon", "--console=plain",
+            "./gradlew", "runGameTest", "--rerun", f"-PgameTestFilter={test_id}",
+            "--console=plain",
         ]
         result = subprocess.run(
             command, cwd=root, env=os.environ.copy(), text=True,
@@ -107,7 +109,8 @@ def run_tests(root: Path, test_ids: list[str], log_directory: Path) -> list[str]
                 f"{test_id} failed with exit {result.returncode}; raw log: "
                 f"{log_path(log_directory, index, test_id)}")
         counts = re.findall(r"All (\d+) required tests passed", raw_output)
-        if counts != ["1"] or "BUILD SUCCESSFUL" not in raw_output:
+        selected = re.findall(r"Will run tests matching (\S+) \(1 tests\)", raw_output)
+        if selected != [test_id] or counts != ["1"] or "BUILD SUCCESSFUL" not in raw_output:
             raise RuntimeError(f"{test_id} lacks single-test success proof; raw log: "
                                f"{log_path(log_directory, index, test_id)}")
     return ordered

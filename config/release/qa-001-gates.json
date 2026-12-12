@@ -32,7 +32,7 @@
     },
     {
       "id": "compatibility-gametests",
-      "argv": ["./gradlew", "runCompatibilityGameTest", "--rerun-tasks", "--no-daemon", "--console=plain"],
+      "argv": ["./gradlew", "runCompatibilityGameTest", "-PpowersCompatibilityGameTests", "--rerun-tasks", "--no-daemon", "--console=plain"],
       "validator": "command-receipt"
     },
     {
@@ -42,7 +42,7 @@
     },
     {
       "id": "release-artifacts",
-      "argv": ["./gradlew", "remapJar", "sourcesJar", "--rerun-tasks", "--no-daemon"],
+      "argv": ["./gradlew", "jar", "sourcesJar", "--rerun-tasks", "--no-daemon"],
       "validator": "command-receipt"
     }
   ],

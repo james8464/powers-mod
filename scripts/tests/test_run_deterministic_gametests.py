@@ -97,8 +97,14 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             logs = root / "logs"
-            success = subprocess.CompletedProcess([], 0, "All 1 required tests passed :)\nBUILD SUCCESSFUL", "")
-            with mock.patch.object(RUNNER.subprocess, "run", return_value=success):
+            def simulate(command, **kwargs):
+                test = next(arg.split("=", 1)[1] for arg in command if arg.startswith("-PgameTestFilter="))
+                self.assertIn("--rerun", command)
+                self.assertNotIn("--rerun-tasks", command)
+                return subprocess.CompletedProcess(command, 0,
+                    f"Will run tests matching {test} (1 tests)\nAll 1 required tests passed :)\nBUILD SUCCESSFUL", "")
+
+            with mock.patch.object(RUNNER.subprocess, "run", side_effect=simulate):
                 passed = RUNNER.run_tests(root, ["powers-gametest:z_case",
                                                  "powers-gametest:a_case"], logs)
 
@@ -114,6 +120,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 with mock.patch.object(RUNNER.subprocess, "run", return_value=result):
                     with self.assertRaisesRegex(RuntimeError, "single-test"):
                         RUNNER.run_tests(root, ["minecraft:always_pass"], root / "logs")
+
+    def test_unrelated_bootstrap_pass_cannot_stand_in_for_requested_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = ("Will run tests matching minecraft:always_pass (1 tests)\n"
+                      "All 1 required tests passed :)\nBUILD SUCCESSFUL")
+            result = subprocess.CompletedProcess([], 0, output, "")
+            with mock.patch.object(RUNNER.subprocess, "run", return_value=result):
+                with self.assertRaisesRegex(RuntimeError, "single-test"):
+                    RUNNER.run_tests(Path(directory), ["powers-gametest:expected"], Path(directory) / "logs")
 
     def test_existing_evidence_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:

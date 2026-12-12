@@ -91,6 +91,15 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn(
             f"--receipt-dir {catalogue['outputRoot']}/receipts", self.text())
 
+    def test_unmapped_26_2_release_uses_runtime_and_source_jars(self):
+        commands = {entry["id"]: entry["argv"] for entry in json.loads(CATALOGUE.read_text())["commands"]}
+        self.assertEqual(["./gradlew", "jar", "sourcesJar"], commands["release-artifacts"][:3])
+
+    def test_compatibility_gate_enables_isolated_profile_and_inventory_case(self):
+        commands = {entry["id"]: entry["argv"] for entry in json.loads(CATALOGUE.read_text())["commands"]}
+        self.assertIn("-PpowersCompatibilityGameTests", commands["compatibility-gametests"])
+        self.assertNotIn("-PpowersCompatibilityGameTests", commands["server-gametests"])
+
     def test_fresh_runner_fetches_pinned_compatibility_bytes_before_use(self):
         catalogue = json.loads(CATALOGUE.read_text(encoding="utf-8"))
         fetch = next(

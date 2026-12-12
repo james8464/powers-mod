@@ -279,6 +279,8 @@ public final class PacketFaultGameTests {
 			List<String> spells = definition.spells().stream().map(spell -> spell.id()).toList();
 			player.setItemInHand(InteractionHand.MAIN_HAND,
 					ImportedPackItems.item("imported_book_grimoire_celestial").getDefaultInstance());
+			// A random join passive can supersede the test stream with a real power sync.
+			PlayerPowers.get(player).setSlots(player, List.of());
 			List<Object> clientbound = capture(player);
 			PacketFaultController.configureScoped(helper.getLevel().getServer(),
 					PacketFaultProfile.named(profile, 630_793L), player);
@@ -286,7 +288,7 @@ public final class PacketFaultGameTests {
 					currentRevision(), definition.key(), spells.get(1)));
 			int samples = profile.startsWith("loss") ? 250 : 100;
 			for (int sample = 0; sample < samples; sample++) {
-				PowersPlayNetworking.send(player, powerState(sample == samples - 1 ? 91 : sample));
+				PowersPlayNetworking.send(player, powerState(sample == samples - 1 ? 91 : sample % 91));
 			}
 			fixtures.add(new MatrixFixture(profile, player, definition.key(), spells, clientbound));
 		}
@@ -297,9 +299,7 @@ public final class PacketFaultGameTests {
 			for (MatrixFixture fixture : fixtures) {
 				int selected = PlayerPowers.get(fixture.player()).selectedSpell(
 						fixture.grimoire(), fixture.spells());
-				boolean clientConverged = fixture.clientbound().stream()
-						.filter(PowerStatePayload.class::isInstance)
-						.map(PowerStatePayload.class::cast).anyMatch(state -> state.energy() == 91);
+				boolean clientConverged = receivedFinalPowerState(fixture);
 				var metrics = PacketFaultController.diagnostics(
 						helper.getLevel().getServer(), fixture.player()).metrics();
 				if (fixture.profile().startsWith("loss")) {
@@ -319,7 +319,10 @@ public final class PacketFaultGameTests {
 						"Non-loss profile failed authoritative convergence: " + fixture.profile());
 				helper.assertTrue(clientConverged || (fixture.profile().startsWith("loss")
 						&& metrics.dropped() > 0),
-						"Non-loss profile failed clientbound convergence: " + fixture.profile());
+						"Non-loss profile failed clientbound convergence: " + fixture.profile()
+								+ " metrics=" + metrics + " states=" + fixture.clientbound().stream()
+								.filter(PowerStatePayload.class::isInstance).map(PowerStatePayload.class::cast)
+								.map(PowerStatePayload::energy).toList());
 				PacketFaultController.clearScoped(helper.getLevel().getServer(), fixture.player());
 				PacketRateLimiter.forgetPlayer(fixture.player().getUUID());
 				if (selected != 1) receive(fixture.player(), new GrimoirePackets.SelectSpellPayload(
@@ -341,9 +344,7 @@ public final class PacketFaultGameTests {
 					helper.assertTrue(PlayerPowers.get(fixture.player()).selectedSpell(
 							fixture.grimoire(), fixture.spells()) == 1,
 							fixture.profile() + " did not converge to authoritative selection after retry");
-					helper.assertTrue(fixture.clientbound().stream()
-							.filter(PowerStatePayload.class::isInstance)
-							.map(PowerStatePayload.class::cast).anyMatch(state -> state.energy() == 91),
+					helper.assertTrue(receivedFinalPowerState(fixture),
 							fixture.profile() + " did not converge at the real clientbound boundary");
 					fixture.player().connection.disconnect(
 							Component.literal("QA-009 production matrix complete"));
@@ -352,6 +353,14 @@ public final class PacketFaultGameTests {
 				helper.succeed();
 			});
 		});
+	}
+
+	private static boolean receivedFinalPowerState(MatrixFixture fixture) {
+		return fixture.clientbound().stream()
+				.filter(PowerStatePayload.class::isInstance)
+				.map(PowerStatePayload.class::cast)
+				.reduce((previous, latest) -> latest)
+				.filter(powerState(91)::equals).isPresent();
 	}
 
 	private static PowerStatePayload powerState(int energy) {

@@ -1228,6 +1228,8 @@ public final class PowersGameTests {
 				"Verbose mode did not emit the combat-state transition");
 
 		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
+		com.powers.companion.ShadowObserverFixture.verify(helper, owner, shadow);
+		engaged = PrivateCompanionManager.diagnostics();
 		BlockPos amethyst = helper.absolutePos(new BlockPos(2, 1, 2));
 		helper.getLevel().setBlock(amethyst, Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
 		com.powers.power.AmethystDampening.blockChanged(helper.getLevel(), amethyst,
