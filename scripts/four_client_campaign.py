@@ -83,7 +83,8 @@ def run() -> None:
         checks = " ".join(f"if loaded {x} 99 {z}" for x in (984, 1000, 1016)
                           for z in (984, 1000, 1016))
         for _ in range(60):
-            send(server, f"execute {checks} run fill 984 99 984 1016 99 1016 minecraft:stone")
+            # A destructible floor drops combatants out of view during the beam exchange.
+            send(server, f"execute {checks} run fill 984 99 984 1016 99 1016 minecraft:bedrock")
             time.sleep(1)
             drain(source, lines, log)
             if any("filled 1089" in row for row in lines):
@@ -97,7 +98,7 @@ def run() -> None:
             (home / "options.txt").write_text(
                 "pauseOnLostFocus:false\nmaxFps:20\nrenderDistance:2\nsimulationDistance:5\ntutorialStep:none\nguiScale:2\n")
             command = client_command(*inputs, home, script(role), role=role, username=role)
-            command.insert(1, "-Dpowers.qa.worldOnly=true")
+            command.insert(1, "-Dpowers.qa.arenaFloor=100")
             output = stack.enter_context((OUTPUT / f"{role}.log").open("wb"))
             client = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
                                       start_new_session=True)

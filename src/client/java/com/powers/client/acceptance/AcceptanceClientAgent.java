@@ -153,7 +153,12 @@ public final class AcceptanceClientAgent {
 			case KEY -> setAcceptanceKey(client, step.argument());
 			case LOOK -> setLook(client, step.argument());
 			case SCREENSHOT -> {
-				if (Boolean.getBoolean("powers.qa.worldOnly") && client.gui.screen() != null) {
+				Integer arenaFloor = Integer.getInteger("powers.qa.arenaFloor");
+				if (arenaFloor != null && client.player.getY() < arenaFloor) {
+					throw new AssertionError("Below arena at " + step.argument() + " y=" + client.player.getY());
+				}
+				if ((arenaFloor != null || Boolean.getBoolean("powers.qa.worldOnly"))
+						&& client.gui.screen() != null) {
 					throw new AssertionError("Obstructed world capture " + step.argument()
 							+ " by " + client.gui.screen().getClass().getName());
 				}
