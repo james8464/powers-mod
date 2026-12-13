@@ -4,7 +4,7 @@ POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4. It 
 
 Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
 
-This README documents released behavior only. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
+This branch targets Minecraft 26.4. The 26.2 build remains on the finalise-stages branch. Keep separate mod folders for each version and back up your world before upgrading. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
 
 ## Requirements and launch
 
@@ -16,7 +16,21 @@ This README documents released behavior only. Exact per-item, per-level, per-act
 | Java | 25 |
 | Installation | Server and every connecting client |
 
-From the repository root:
+### Testing this branch
+
+For the optional compatibility run, fetch the four available Fabric builds into the isolated cache.
+
+```bash
+python3 -B scripts/compatibility_harness.py fetch --manifest config/compatibility/26.4.json --cache .compatibility-cache/26.4 --allowed-root .
+./gradlew verifyCompatibilityArtifacts
+./gradlew runCompatibilityGameTest -PgameTestFilter=powers-gametest:powers_game_tests_operator_testing_tree_exposes_coverage_and_arena_controls
+```
+
+The server profile includes Lithium 0.27.0, Simple Voice Chat 2.6.28 beta and ClaimMod 1.1.0. Sodium 0.9.4 runs on the client. Inventory Extended has no pinned 26.4 build. The five-mod release check still requires the complete profile and will remain blocked until a compatible build passes the extra-slot tests. The older NET-011 manifest applies only to 26.2.
+
+### Development commands
+
+Run these commands from the repository root.
 
 ```bash
 ./test.sh client     # launch a development client

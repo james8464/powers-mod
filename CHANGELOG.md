@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Ported POWERS to Minecraft Java 26.4, Fabric Loader 0.20.1 and Fabric API 0.169.4. Use Java 25.
+- Destination and locator screens retain text on resize. Press Enter to submit while editing.
+  Coordinates keep their axis labels, and invalid input stays open for correction.
+- Added separate reservoir meters and clearer keyboard controls. Improved contrast on the rank
+  tree, radial menus and selection panels. The catalogue reserves space for the result range
+  and measures labels when rows change.
+- Delayed casts now end when their player leaves. Innate, crystal and spell casts skip
+  artifact inventory scans. Nearby AI queries reuse up to four recent snapshots within
+  one level and tick when coverage and inspection limits permit.
+- Isolated multiplayer tests bind to loopback. The release gate still requires Inventory Extended.
+
 - Nearby effects now skip empty grid searches when scanning the viewers costs
   less. The server preserves distance limits and particle allocation order.
 
