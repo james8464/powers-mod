@@ -1,0 +1,78 @@
+name: POWERS client acceptance
+
+on:
+  push:
+    branches: [finalise-stages]
+    paths:
+      - '.github/workflows/client-acceptance.yml'
+      - 'build.gradle'
+      - 'src/**'
+      - 'scripts/restart_soak.py'
+      - 'scripts/restart-soak-client.tsv'
+      - 'config/compatibility/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [standard, flight, sodium, restart-smoke]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch and verify pinned compatibility artifacts
+        if: matrix.profile == 'sodium'
+        run: |
+          python3 -B scripts/compatibility_harness.py fetch --manifest config/compatibility/net-011.json --cache .compatibility-cache/net-011 --allowed-root .
+          ./gradlew verifyCompatibilityArtifacts --console=plain
+      - name: Exercise the integrated client or connected restart
+        run: |
+          set -euo pipefail
+          display=(xvfb-run -a -s '-screen 0 1280x720x24')
+          args=()
+          case "$PROFILE" in
+            standard) ;;
+            flight) args+=(-Ppwr015ClientOnly) ;;
+            sodium)
+              jar=$(python3 -c 'import json; print(next(a["filename"] for a in json.load(open("config/compatibility/net-011.json"))["artifacts"] if a["id"]=="sodium"))')
+              args+=("-Pvfx009SodiumJar=$PWD/.compatibility-cache/net-011/$jar" -Ppwr015ClientOnly)
+              ;;
+            restart-smoke)
+              "${display[@]}" python3 -B scripts/restart_soak.py --cycles 2 --cycle-seconds 300
+              exit 0
+              ;;
+            *) exit 2 ;;
+          esac
+          "${display[@]}" ./gradlew runClientGameTest --console=plain "${args[@]}" 2>&1 | tee client.log
+          if [[ "$PROFILE" == sodium ]]; then grep -E '[- ]sodium [0-9]' client.log; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: client-${{ matrix.profile }}-${{ github.sha }}
+          retention-days: 14
+          path: |
+            client.log
+            build/run/clientGameTest/logs/latest.log
+            build/run/clientGameTest/screenshots/**/*.png
+            build/restart-soak/**/*.log
+            build/restart-soak/restart-soak-report.json
