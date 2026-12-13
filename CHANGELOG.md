@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed a server crash when a faction patrol created a scar during an invasion pulse.
+  A pulse now drains at most 64 queued anchors in insertion order. Registrations from
+  newly spawned patrols stay queued, and reaching the global cap preserves pending work.
+- Shadow learning reuses the same key validation pattern across combat decisions.
+  The launcher recognizes Java 25 even when JVM option notices precede the version.
+
 - During ongoing MOB-014 acceptance, corrected boss possession duration to apply control
   resistance, and made full-control Dreamwalking respect immunity/reflection without changing
   view-only observation. First Vessel wards now receive the original incoming hit rather than

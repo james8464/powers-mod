@@ -1,7 +1,9 @@
 package com.powers.force;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 /** Pure allegiance and hard workload caps for living-force incursions. */
 public final class FactionInvasionRules {
@@ -22,6 +24,15 @@ public final class FactionInvasionRules {
 
 	public static List<Offset> scarOffsets() {
 		return SCAR_OFFSETS;
+	}
+
+	/** Remove before spawning because a scar can enqueue its own player again. */
+	static <K, V> void drainPending(LinkedHashMap<K, V> pending, BiPredicate<K, V> visit) {
+		int limit = Math.min(PLAYER_ANCHOR_CAP, pending.size());
+		for (int index = 0; index < limit; index++) {
+			var entry = pending.pollFirstEntry();
+			if (entry == null || !visit.test(entry.getKey(), entry.getValue())) break;
+		}
 	}
 
 	public static int initialPlayerAnchor() {

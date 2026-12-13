@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -32,7 +33,7 @@ import java.util.UUID;
 public final class FactionInvasionManager {
 	private static final int PULSE_TICKS = 200;
 	private static final Map<UUID, ResourceKey<Level>> ACTIVE = new HashMap<>();
-	private static final Map<UUID, ResourceKey<Level>> PENDING_NEARBY_FORCES = new HashMap<>();
+	private static final LinkedHashMap<UUID, ResourceKey<Level>> PENDING_NEARBY_FORCES = new LinkedHashMap<>();
 	private static int nextPlayerAnchor = FactionInvasionRules.initialPlayerAnchor();
 
 	private FactionInvasionManager() {
@@ -44,19 +45,18 @@ public final class FactionInvasionManager {
 		if (ACTIVE.size() >= FactionInvasionRules.GLOBAL_INVADER_CAP) return;
 		var players = server.getPlayerList().getPlayers();
 		if (players.isEmpty()) return;
-		for (var iterator = PENDING_NEARBY_FORCES.entrySet().iterator(); iterator.hasNext();) {
-			var pending = iterator.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(pending.getKey());
-			iterator.remove();
-			if (player == null || !player.level().dimension().equals(pending.getValue())
-					|| PowerProtection.isSafeZone((ServerLevel) player.level(), player.position())) continue;
-			LivingForceKind force = opposingForce((ServerLevel) player.level(), player);
-			if (force != null && nearbyInvaders((ServerLevel) player.level(), player)
-					< FactionInvasionRules.NEARBY_INVADER_CAP) {
-				spawn((ServerLevel) player.level(), player, force, server.getTickCount());
-				if (ACTIVE.size() >= FactionInvasionRules.GLOBAL_INVADER_CAP) return;
+		FactionInvasionRules.drainPending(PENDING_NEARBY_FORCES, (id, dimension) -> {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player == null || !player.level().dimension().equals(dimension)) return true;
+			ServerLevel level = (ServerLevel) player.level();
+			if (PowerProtection.isSafeZone(level, player.position())) return true;
+			LivingForceKind force = opposingForce(level, player);
+			if (force != null && nearbyInvaders(level, player) < FactionInvasionRules.NEARBY_INVADER_CAP) {
+				spawn(level, player, force, server.getTickCount());
 			}
-		}
+			return ACTIVE.size() < FactionInvasionRules.GLOBAL_INVADER_CAP;
+		});
+		if (ACTIVE.size() >= FactionInvasionRules.GLOBAL_INVADER_CAP) return;
 		FactionInvasionRules.AnchorWindow anchors = FactionInvasionRules.playerAnchorWindow(
 				players.size(), nextPlayerAnchor);
 		int visited = 0;

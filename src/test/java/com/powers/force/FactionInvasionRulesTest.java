@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -13,6 +14,33 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FactionInvasionRulesTest {
+	@Test
+	void pulseDefersRegistrationsFromSpawnAndKeepsUnvisitedPlayers() {
+		var pending = new LinkedHashMap<Integer, String>();
+		pending.put(1, "first");
+		pending.put(2, "second");
+		List<Integer> seen = new ArrayList<>();
+		FactionInvasionRules.drainPending(pending, (id, dimension) -> {
+			seen.add(id);
+			pending.put(id, "next");
+			pending.put(3, "new");
+			return true;
+		});
+		assertEquals(List.of(1, 2), seen);
+		assertEquals(List.of(1, 3, 2), List.copyOf(pending.keySet()));
+		FactionInvasionRules.drainPending(pending, (id, dimension) -> false);
+		assertEquals(List.of(3, 2), List.copyOf(pending.keySet()));
+	}
+
+	@Test
+	void pendingPulseLimitsWorkAndResumesInOrder() {
+		var pending = new LinkedHashMap<Integer, String>();
+		for (int i = 0; i < 100; i++) pending.put(i, "world");
+		FactionInvasionRules.drainPending(pending, (id, dimension) -> true);
+		assertEquals(36, pending.size());
+		assertEquals(64, pending.firstEntry().getKey());
+	}
+
 	@Test
 	void opposingForceInvadesButAlignedForceDoesNot() {
 		assertTrue(FactionInvasionRules.shouldInvade(LivingForceKind.DARKNESS, false));
