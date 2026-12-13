@@ -40,7 +40,7 @@ AUDIT_MARKER = "powers_layered_audio_audit "
 
 
 def render_server_properties() -> str:
-    return (f"online-mode=false\nserver-port={PORT}\nlevel-name=world\nmax-players=2\n"
+    return (f"server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nserver-port={PORT}\nlevel-name=world\nmax-players=2\n"
             "view-distance=6\nsimulation-distance=5\ndifficulty=peaceful\n"
             "level-type=minecraft:flat\nlevel-seed=7007\n")
 
@@ -273,7 +273,7 @@ def _write_evidence(output: Path, implementation_sha: str, rows: list[dict],
     _write_json(evidence / "build-metadata.json", {
         "schemaVersion": 1, "implementationSha": implementation_sha,
         "captureCommand": "JAVA_HOME=<java25> python3 scripts/vfx007_audio_capture.py",
-        "minecraft": "26.2", "java": "25", "dedicatedServer": True,
+        "minecraft": "26.4", "java": "25", "dedicatedServer": True,
         "realClientProcesses": 2, "result": "PENDING",
         "coverage": {"rows": len(rows), "open": len(open_rows), "wall": len(wall_rows),
                      "burst": len(burst), "subtitles": len(captures)},

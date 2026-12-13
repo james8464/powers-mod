@@ -115,7 +115,7 @@ def main() -> int:
     runtime = OUTPUT / "runtime"
     (runtime / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     (runtime / "server.properties").write_text(
-        f"online-mode=false\nserver-port={PORT}\nlevel-name=world\nmax-players=4\n"
+        f"server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nserver-port={PORT}\nlevel-name=world\nmax-players=4\n"
         "view-distance=4\nsimulation-distance=4\ndifficulty=peaceful\n",
         encoding="utf-8")
     locator_script = OUTPUT / "locator.tsv"
@@ -231,7 +231,7 @@ def main() -> int:
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                           text=True).strip(),
         "java": java_line,
-        "minecraft": "26.2", "server": "dedicated/offline", "realClients": 2,
+        "minecraft": "26.4", "server": "dedicated/offline", "realClients": 2,
         "screenshots": expected,
         "logs": [{"file": path.name, "sha256": sha(path)} for path in logs],
         "options": [{"file": str(path.relative_to(OUTPUT)), "sha256": sha(path)}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "minecraftVersion": "26.4",
+  "loader": "fabric",
+  "profiles": {
+    "sodium": [
+      "sodium"
+    ],
+    "lithium": [
+      "lithium"
+    ],
+    "simple_voice_chat": [
+      "simple_voice_chat"
+    ],
+    "claimmod": [
+      "claimmod"
+    ],
+    "available": [
+      "sodium",
+      "lithium",
+      "simple_voice_chat",
+      "claimmod"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "sodium",
+      "projectId": "AANobbMI",
+      "versionId": "Q5eO2uNw",
+      "version": "mc26.4-0.9.4-fabric",
+      "releaseChannel": "release",
+      "sides": [
+        "client"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/AANobbMI/version/Q5eO2uNw",
+      "downloadUrl": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+      "filename": "sodium-fabric-0.9.4+mc26.4.jar",
+      "size": 2228088,
+      "sha256": "bc0ba7ee823b83b141064d7cc6a6c4ad1c364675ca9004d0bfa39dcb3e1004ce",
+      "license": "PolyForm Shield 1.0.0",
+      "redistribution": "Cache locally for testing; do not redistribute with POWERS.",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "id": "lithium",
+      "projectId": "gvQqBUqZ",
+      "versionId": "TeGISspc",
+      "version": "mc26.4-0.27.0-fabric",
+      "releaseChannel": "release",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/gvQqBUqZ/version/TeGISspc",
+      "downloadUrl": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/TeGISspc/lithium-fabric-0.27.0%2Bmc26.4.jar",
+      "filename": "lithium-fabric-0.27.0+mc26.4.jar",
+      "size": 922379,
+      "sha256": "22a9a63d9df653e8c9efcb197f7c816e925109dcb5a84d695ee7f4400f449e1f",
+      "license": "LGPL-3.0-only",
+      "redistribution": "Cache locally for testing; any redistribution must satisfy LGPL-3.0-only.",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "id": "simple_voice_chat",
+      "projectId": "9eGKb6K1",
+      "versionId": "jIagR3Ed",
+      "version": "fabric-2.6.28+26.4",
+      "releaseChannel": "beta",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/plugin/9eGKb6K1/version/jIagR3Ed",
+      "downloadUrl": "https://cdn.modrinth.com/data/9eGKb6K1/versions/jIagR3Ed/voicechat-fabric-2.6.28%2B26.4.jar",
+      "filename": "voicechat-fabric-2.6.28+26.4.jar",
+      "size": 5642394,
+      "sha256": "544df9062b39cb77524712b53a39a6bf7e17f30991c8fd090c1e0758b52abda7",
+      "license": "All Rights Reserved",
+      "redistribution": "Local testing only; do not redistribute.",
+      "retrieved": "2026-12-13"
+    },
+    {
+      "id": "claimmod",
+      "projectId": "XoTGYdpA",
+      "versionId": "nkJKsXsf",
+      "version": "1.1.0",
+      "releaseChannel": "release",
+      "sides": [
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/XoTGYdpA/version/nkJKsXsf",
+      "downloadUrl": "https://cdn.modrinth.com/data/XoTGYdpA/versions/nkJKsXsf/ClaimMod-1.1.0.jar",
+      "filename": "ClaimMod-1.1.0.jar",
+      "size": 551544,
+      "sha256": "2847b230ab76bb25691965eba841289c8d805b8e2dc375c6930a2ed40b0fb4f6",
+      "license": "All Rights Reserved",
+      "redistribution": "Local testing only; do not redistribute.",
+      "retrieved": "2026-12-13"
+    }
+  ]
+}

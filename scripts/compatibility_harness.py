@@ -58,8 +58,8 @@ def load_manifest(path: Path) -> dict[str, Any]:
         raise CompatibilityError("manifest: root must be an object")
     if type(data.get("schemaVersion")) is not int or data.get("schemaVersion") != 1:
         raise CompatibilityError("manifest: schemaVersion must be 1")
-    if data.get("minecraftVersion") != "26.2" or data.get("loader") != "fabric":
-        raise CompatibilityError("manifest: expected Minecraft 26.2 with Fabric")
+    if data.get("minecraftVersion") not in ("26.2", "26.4") or data.get("loader") != "fabric":
+        raise CompatibilityError("manifest: expected Minecraft 26.2 or 26.4 with Fabric")
     artifacts = data.get("artifacts")
     profiles = data.get("profiles")
     if not isinstance(artifacts, list) or not artifacts or not isinstance(profiles, dict) or not profiles:
@@ -483,7 +483,7 @@ def assemble(manifest: dict[str, Any], cache: Path, profile: str,
         write_owned_text(run_descriptor, "eula.txt", "eula=true\n")
         if not validate_owned_file(run_descriptor, "server.properties"):
             write_owned_text(run_descriptor, "server.properties",
-                             "online-mode=false\nlevel-name=world\n")
+                             "server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nlevel-name=world\n")
         receipt = {
             "schemaVersion": 1,
             "profile": profile,

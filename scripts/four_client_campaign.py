@@ -55,7 +55,7 @@ def run() -> None:
     runtime = OUTPUT / "server"
     runtime.mkdir(parents=True, exist_ok=False)
     (runtime / "server.properties").write_text(
-        "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nenforce-secure-profile=false\n"
+        "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\n"
         # Bring the surrounding terrain up to the arena floor so knockback past
         # its edge cannot drop a client 160 blocks before the final screenshot.
         'level-type=minecraft:flat\ngenerator-settings={"biome":"minecraft:plains",'

@@ -218,7 +218,7 @@ def main() -> int:
     runtime.mkdir()
     (runtime / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     (runtime / "server.properties").write_text(
-        f"online-mode=false\nserver-port={CAMPAIGN_PORT}\nlevel-name=world\nmax-players=20\nview-distance=4\n"
+        f"server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nserver-port={CAMPAIGN_PORT}\nlevel-name=world\nmax-players=20\nview-distance=4\n"
         "simulation-distance=4\ndifficulty=peaceful\nspawn-monsters=false\nspawn-animals=false\n",
         encoding="utf-8")
     inputs = prepare_launch()
@@ -260,7 +260,7 @@ def main() -> int:
     expected_client_errors, unexpected_client_errors = classify_client_errors(client_lines)
     errors = server_errors + unexpected_client_errors
     report = {
-        "schema": 1, "commit": commit, "minecraft": "26.2",
+        "schema": 1, "commit": commit, "minecraft": "26.4",
         "fabric_clients": 20, "sessions_per_alignment": 10,
         "cadence_basis": "server game ticks at authored human-equivalent intervals",
         "wall_seconds": round(time.monotonic() - started, 3), "phases": phases,

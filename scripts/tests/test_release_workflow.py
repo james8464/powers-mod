@@ -98,6 +98,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_compatibility_gate_enables_isolated_profile_and_inventory_case(self):
         commands = {entry["id"]: entry["argv"] for entry in json.loads(CATALOGUE.read_text())["commands"]}
         self.assertIn("-PpowersCompatibilityGameTests", commands["compatibility-gametests"])
+        self.assertIn("-PpowersCompatibilityProfile=complete", commands["compatibility-gametests"])
         self.assertNotIn("-PpowersCompatibilityGameTests", commands["server-gametests"])
 
     def test_fresh_runner_fetches_pinned_compatibility_bytes_before_use(self):
@@ -107,8 +108,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
             if gate["id"] == "compatibility-artifacts")
         self.assertEqual([
             "python3", "-B", "scripts/compatibility_harness.py", "fetch",
-            "--manifest", "config/compatibility/net-011.json",
-            "--cache", ".compatibility-cache/net-011",
+            "--manifest", "config/compatibility/26.4.json",
+            "--cache", ".compatibility-cache/26.4",
             "--allowed-root", ".",
         ], fetch["argv"])
         text = self.text()

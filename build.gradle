@@ -230,10 +230,11 @@ tasks.register("runDeterministicGameTests", Exec) {
 	}
 }
 
-def compatibilityManifest = layout.projectDirectory.file("config/compatibility/net-011.json")
+def compatibilityManifest = layout.projectDirectory.file("config/compatibility/26.4.json")
 def compatibilityCache = providers.gradleProperty("powersCompatibilityCache")
-		.orElse(layout.projectDirectory.dir(".compatibility-cache/net-011").asFile.absolutePath)
-def compatibilityProfile = providers.gradleProperty("powersCompatibilityProfile").orElse("complete")
+		.orElse(layout.projectDirectory.dir(".compatibility-cache/26.4").asFile.absolutePath)
+def compatibilityProfile = providers.gradleProperty("powersCompatibilityProfile").orElse("available")
+def inventoryFixture = compatibilityGameTestsEnabled && compatibilityProfile.get() == "complete"
 def compatibilitySide = providers.gradleProperty("powersCompatibilitySide").orElse("server")
 def compatibilityRunDir = providers.gradleProperty("powersCompatibilityRunDir")
 		.orElse(layout.buildDirectory.dir("compatibility-runs").get().asFile.absolutePath)
@@ -272,11 +273,11 @@ def compatibilityGameTestRoot = layout.buildDirectory.dir("compatibility-runs")
 def compatibilityGameTestRun = layout.buildDirectory.dir("compatibility-runs/complete-gametest")
 tasks.register("prepareCompatibilityGameTest", Exec) {
 	group = "verification"
-	description = "Hash-verifies and stages the pinned complete server profile for isolated GameTests."
+	description = "Hash-verifies and stages the pinned server profile for isolated GameTests."
 	commandLine "python3", "-B", "scripts/compatibility_harness.py", "assemble",
 			"--manifest", compatibilityManifest.asFile.absolutePath,
 			"--cache", compatibilityCache.get(),
-			"--profile", "complete", "--side", "server",
+			"--profile", compatibilityProfile.get(), "--side", "server",
 			"--run-dir", compatibilityGameTestRun.get().asFile.absolutePath,
 			"--allowed-root", compatibilityGameTestRoot.get().asFile.absolutePath
 	doFirst {
@@ -286,7 +287,7 @@ tasks.register("prepareCompatibilityGameTest", Exec) {
 
 tasks.register("runCompatibilityGameTest") {
 	group = "verification"
-	description = "Runs GameTests in an owned isolated directory with the verified complete server profile."
+	description = "Runs GameTests in an owned isolated directory with the verified server profile."
 	dependsOn("prepareCompatibilityGameTest", "runGameTest")
 }
 tasks.named("runGameTest") {
@@ -339,6 +340,7 @@ tasks.named("processGametestResources") {
 	inputs.property("restartSoakEnabled", restartSoakEnabled)
 	inputs.property("perf016BenchmarkEnabled", perf016BenchmarkEnabled)
 	inputs.property("compatibilityGameTestsEnabled", compatibilityGameTestsEnabled)
+	inputs.property("inventoryFixture", inventoryFixture)
 	inputs.property("vfx011ClientOnly", vfx011ClientOnly)
 	inputs.property("vfx009ClientOnly", vfx009ClientOnly)
 	inputs.property("vfx004ClientOnly", vfx004ClientOnly)
@@ -416,7 +418,7 @@ tasks.named("processGametestResources") {
 				perf016BenchmarkEntrypoint: perf016BenchmarkEnabled
 						? ',\n\t\t\t"com.powers.force.CatastrophicBlockWorkGameTests"'
 						: '',
-				compatibilityEntrypoint: compatibilityGameTestsEnabled
+				compatibilityEntrypoint: inventoryFixture
 						? ',\n\t\t\t"com.powers.gametest.CompatibilityInventoryGameTests"'
 						: ''
 	}

@@ -509,7 +509,7 @@ def prepare_runtime(reset: bool) -> Path:
     properties = runtime / "server.properties"
     if not properties.exists():
         properties.write_text(
-            "online-mode=false\nlevel-name=world\nview-distance=8\nsimulation-distance=6\n",
+            "server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nlevel-name=world\nview-distance=8\nsimulation-distance=6\n",
             encoding="utf-8",
         )
     return runtime

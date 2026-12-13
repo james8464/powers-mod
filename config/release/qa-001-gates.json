@@ -27,12 +27,12 @@
     },
     {
       "id": "compatibility-artifacts",
-      "argv": ["python3", "-B", "scripts/compatibility_harness.py", "fetch", "--manifest", "config/compatibility/net-011.json", "--cache", ".compatibility-cache/net-011", "--allowed-root", "."],
+      "argv": ["python3", "-B", "scripts/compatibility_harness.py", "fetch", "--manifest", "config/compatibility/26.4.json", "--cache", ".compatibility-cache/26.4", "--allowed-root", "."],
       "validator": "command-receipt"
     },
     {
       "id": "compatibility-gametests",
-      "argv": ["./gradlew", "runCompatibilityGameTest", "-PpowersCompatibilityGameTests", "--rerun-tasks", "--no-daemon", "--console=plain"],
+      "argv": ["./gradlew", "runCompatibilityGameTest", "-PpowersCompatibilityGameTests", "-PpowersCompatibilityProfile=complete", "--rerun-tasks", "--no-daemon", "--console=plain"],
       "validator": "command-receipt"
     },
     {

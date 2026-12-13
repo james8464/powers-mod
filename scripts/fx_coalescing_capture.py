@@ -154,7 +154,7 @@ def main() -> int:
     game_dir.mkdir(parents=True)
     (runtime / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     (runtime / "server.properties").write_text(
-        f"online-mode=false\nserver-port={PORT}\nlevel-name=world\nmax-players=2\n"
+        f"server-ip=127.0.0.1\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\nserver-port={PORT}\nlevel-name=world\nmax-players=2\n"
         "view-distance=4\nsimulation-distance=4\ndifficulty=peaceful\n",
         encoding="utf-8")
     (game_dir / "options.txt").write_text(
@@ -210,7 +210,7 @@ def main() -> int:
     report = {
         "schema": 1,
         "commit": commit,
-        "minecraft": "26.2",
+        "minecraft": "26.4",
         "fabric_clients": 1,
         "connected_client": "FxCapture",
         "collision_gametest_passed": True,
