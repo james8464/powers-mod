@@ -171,8 +171,10 @@ public final class ShadowSwordScreen extends Screen {
 		String fullName = state.actionName(action).getString();
 		String name = font.width(fullName) <= layout.nameWidth() ? fullName
 				: ArtifactWheelRules.compactLabel(fullName, Math.max(4, layout.nameWidth() / 6));
+		int halfWidth = Math.max(14, (font.width(name) + 1) / 2 + 2);
+		graphics.fill(glyphX - halfWidth, glyphY + 8, glyphX + halfWidth, glyphY + 27, 0xE0171321);
 		graphics.centeredText(font, name, glyphX, glyphY + 9,
-				status.locked() ? 0xFF77727C : 0xFFE8E2EC);
+				status.locked() ? 0xFFADA6B5 : 0xFFE8E2EC);
 		int costY = glyphY + 18;
 		String variant = switch (action.abilityId()) {
 			case "size_shift" -> status.variant() >= 0 && SizeMorphRules.isValidOption(status.variant())
@@ -187,7 +189,7 @@ public final class ShadowSwordScreen extends Screen {
 			default -> "";
 		};
 		graphics.centeredText(font, status.cost() + "E" + variant, glyphX, costY,
-				status.locked() ? 0xFF77727C
+				status.locked() ? 0xFFADA6B5
 						: status.energySufficient() ? 0xFFBDB5C7 : 0xFFFF7777);
 		int barLeft = glyphX - 12;
 		int barY = costY + 9;

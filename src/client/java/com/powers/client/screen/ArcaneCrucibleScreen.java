@@ -3,7 +3,6 @@ package com.powers.client.screen;
 import com.powers.forge.ArcaneCrucibleMenu;
 import com.powers.forge.CrucibleChoice;
 import com.powers.forge.CrucibleOperation;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -37,7 +36,7 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 				.bounds(leftPos + 89, topPos + 34, 18, 20).build());
 		transmute = addRenderableWidget(Button.builder(
 				Component.translatable("screen.powers.arcane_crucible.transmute"), button -> transmute())
-				.bounds(leftPos + 55, topPos + 58, 66, 18).build());
+				.bounds(leftPos + 55, topPos + 56, 66, 16).build());
 		updateButtons();
 	}
 
@@ -71,7 +70,15 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
-		graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE16121C);
+		PowersMenuChrome.frame(graphics, leftPos, topPos, imageWidth, imageHeight);
+		for (int index = 2; index < menu.slots.size(); index++) {
+			var slot = menu.slots.get(index);
+			int x = leftPos + slot.x;
+			int y = topPos + slot.y;
+			graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF776C82);
+			graphics.fill(x - 1, y - 1, x + 16, y + 16, 0xFF0D0A12);
+			graphics.fill(x, y, x + 16, y + 16, 0xFF41384B);
+		}
 		graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + 19, 0xFF34283E);
 		graphics.fill(leftPos + 7, topPos + 23, leftPos + imageWidth - 7, topPos + 79, 0xFF211927);
 		drawSlot(graphics, leftPos + 43, topPos + 36, 0xFF685A70);
@@ -86,13 +93,9 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 					? new ItemStack(BuiltInRegistries.ITEM.getValue(choice.targetItem())).getHoverName()
 					: Component.translatable("screen.powers.arcane_crucible.choice." + choice.id());
 			graphics.centeredText(font, label, leftPos + 88, topPos + 24, 0xFFE6D5FF);
-			if (choice.targetItem() != null) {
-				graphics.fakeItem(new ItemStack(BuiltInRegistries.ITEM.getValue(choice.targetItem())),
-						leftPos + 80, topPos + 36);
-			}
 		} else {
 			graphics.centeredText(font, Component.translatable("screen.powers.arcane_crucible.empty"),
-					leftPos + 88, topPos + 25, 0xFF817788);
+					leftPos + 88, topPos + 25, 0xFFC9BDD4);
 		}
 	}
 

@@ -812,6 +812,13 @@ public final class PowersClientGameTests implements FabricClientGameTest {
         List<SpellIndexEntry> spells = celestial.spells().stream().map(SpellIndexEntry::from).toList();
         capture(context, "powers-grimoire-index",
 				() -> new GrimoireIndexScreen(0L, celestial.key(), 0, spells), GrimoireIndexScreen.class);
+        context.setScreen(() -> new GrimoireIndexScreen(0L, celestial.key(), 0, List.of()));
+        context.waitForScreen(GrimoireIndexScreen.class);
+        context.clickScreenButton("Done");
+        context.waitTick();
+        if (context.computeOnClient(client -> client.gui.screen() instanceof GrimoireIndexScreen)) {
+            throw new AssertionError("Done left the empty grimoire open");
+        }
         capture(context, "powers-power-option",
                 () -> new PowerSelectionScreen(0, PowerRegistry.get("size_shift").ability(),
                         SizeMorphRules.normalOption()), PowerSelectionScreen.class);

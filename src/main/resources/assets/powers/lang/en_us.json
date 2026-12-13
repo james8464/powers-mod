@@ -911,6 +911,7 @@
 	"spell.powers.hearth_sanctuary": "Hearth Sanctuary",
 	"spell.powers.ward_breaking_ritual": "Ward-Breaking Ritual — Amethyst Unmaking",
 	"spell.powers.dispel": "Dispel — Unweaving",
+	"screen.powers.grimoire.empty": "This grimoire contains no rituals.",
 	"screen.powers.grimoire.title": "Grimoire Contents",
 	"screen.powers.grimoire.select": "Prime this ritual",
 	"screen.powers.grimoire.target": "Target: %s · Range: %s blocks",
