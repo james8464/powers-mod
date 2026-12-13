@@ -1,0 +1,23 @@
+"""Assert server outcomes after driving a real client in a fresh arena."""
+import re
+
+from gameplay_replay import ROOT, prepare_client_launch, replay
+
+
+def verify(log):
+    chat = "\n".join(row for row in log.splitlines() if "[CHAT]" in row)
+    health = [float(n) for n in re.findall(r"FireTarget has the following entity data: ([\d.]+)f", chat)]
+    print("FireTarget health", health)
+    failures = [marker for marker in ("VERIFIED_GROWTH", "VERIFIED_LAMP", "VERIFIED_FRAME")
+                if not any(row.endswith("] " + marker) for row in chat.splitlines())]
+    if len(health) != 2 or health[0] != 100 or not 0 < health[1] < health[0]:
+        failures.append("fireball damage")
+    if failures:
+        raise RuntimeError(f"Unverified outcomes: {failures}")
+
+
+if __name__ == "__main__":
+    output = ROOT / "build/gameplay-replay"
+    replay("focused", {"Tester": ROOT / "scripts/interaction-proof.tsv"},
+           prepare_client_launch(), output)
+    verify((output / "focused/Tester.log").read_text(errors="replace"))

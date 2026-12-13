@@ -1,0 +1,46 @@
+60	CLOSE	screen
+80	COMMAND	powers testing on
+100	COMMAND	gamemode survival @s
+110	COMMAND	effect give @s minecraft:resistance 999999 255 true
+120	COMMAND	fill -24 100 -24 24 100 24 minecraft:stone
+130	COMMAND	tp @s 0.5 101 0.5 0 21.5
+132	COMMAND	powers assign @s flight 1
+134	COMMAND	powers assign @s size_shift 1
+136	COMMAND	powers assign @s energy_beam 1
+140	COMMAND	powers assign @s flight 2
+142	COMMAND	powers assign @s size_shift 2
+144	COMMAND	powers assign @s energy_beam 2
+146	COMMAND	gamerule random_tick_speed 0
+150	COMMAND	setblock 0 100 4 minecraft:farmland
+160	COMMAND	setblock 0 101 4 minecraft:wheat[age=0]
+170	COMMAND	powers assign @s plant_healing_acceleration 0
+200	LOOK	0 21.5
+220	ACTIVATE	0
+300	COMMAND	execute if block 0 101 4 minecraft:wheat unless block 0 101 4 minecraft:wheat[age=0] run say VERIFIED_GROWTH
+310	SCREENSHOT	crop
+340	COMMAND	tp @s 15.5 101 0.5 0 5
+360	COMMAND	powers testing actor spawn FireTarget
+370	COMMAND	tp @e[name=FireTarget,limit=1] 15.5 101 6.5
+380	COMMAND	data merge entity @e[name=FireTarget,limit=1] {NoAI:1b,PersistenceRequired:1b}
+390	COMMAND	data get entity @e[name=FireTarget,limit=1] Health
+400	COMMAND	powers assign @s fireball 0
+410	LOOK	0 5
+430	ACTIVATE	0
+445	SCREENSHOT	hovering
+460	KEY	sneak on
+480	ACTIVATE	0
+490	KEY	sneak off
+520	SCREENSHOT	impact
+540	COMMAND	data get entity @e[name=FireTarget,limit=1] Health
+580	COMMAND	tp @s -12.5 101 0.5 0 90
+600	COMMAND	item replace entity @s weapon.mainhand with powers:orange_crystal
+610	LOOK	0 90
+630	KEY	sneak on
+650	USE	main
+670	KEY	sneak off
+685	SCREENSHOT	selected
+700	USE	main
+735	COMMAND	execute if block -13 103 0 minecraft:glowstone run say VERIFIED_LAMP
+745	COMMAND	execute if block -11 101 0 minecraft:orange_concrete run say VERIFIED_FRAME
+760	LOOK	0 -70
+780	SCREENSHOT	chamber
