@@ -19,19 +19,22 @@
 300	COMMAND	execute if block 0 101 4 minecraft:wheat unless block 0 101 4 minecraft:wheat[age=0] run say VERIFIED_GROWTH
 310	SCREENSHOT	crop
 340	COMMAND	tp @s 15.5 101 0.5 0 5
-360	COMMAND	powers testing actor spawn FireTarget
-370	COMMAND	tp @e[name=FireTarget,limit=1] 15.5 101 6.5
-380	COMMAND	data merge entity @e[name=FireTarget,limit=1] {NoAI:1b,PersistenceRequired:1b}
-390	COMMAND	data get entity @e[name=FireTarget,limit=1] Health
+360	COMMAND	summon minecraft:iron_golem 15.5 101 6.5 {CustomName:'"FireTarget"',Tags:["fire_proof"],NoAI:1b,PersistenceRequired:1b}
+370	COMMAND	fill 14 101 7 16 104 7 minecraft:stone
+380	COMMAND	tp @s 15.5 101 0.5 0 5
+390	COMMAND	data get entity @e[tag=fire_proof,limit=1] Health
 400	COMMAND	powers assign @s fireball 0
 410	LOOK	0 5
 430	ACTIVATE	0
+438	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Pos
 445	SCREENSHOT	hovering
 460	KEY	sneak on
 480	ACTIVATE	0
+484	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Motion
 490	KEY	sneak off
 520	SCREENSHOT	impact
-540	COMMAND	data get entity @e[name=FireTarget,limit=1] Health
+530	COMMAND	data get entity @e[tag=fire_proof,limit=1] Pos
+540	COMMAND	data get entity @e[tag=fire_proof,limit=1] Health
 580	COMMAND	tp @s -12.5 101 0.5 0 90
 600	COMMAND	item replace entity @s weapon.mainhand with powers:orange_crystal
 610	LOOK	0 90
