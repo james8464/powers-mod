@@ -10,6 +10,7 @@ from pathlib import Path
 import queue
 import signal
 import subprocess
+import sys
 import threading
 import time
 
@@ -46,7 +47,8 @@ def client_command(game_dir: Path, username: str, role: str, script: Path | None
         f"-Dfabric.dli.config={ROOT / '.gradle/loom-cache/launch.cfg'}",
         "-Dfabric.dli.env=client",
         "-Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient",
-        f"@{ROOT / 'build/loom-cache/argFiles/runClient'}", "-XstartOnFirstThread",
+        f"@{ROOT / 'build/loom-cache/argFiles/runClient'}",
+        *(["-XstartOnFirstThread"] if sys.platform == "darwin" else []),
         "--sun-misc-unsafe-memory-access=allow", "--enable-native-access=ALL-UNNAMED",
         "net.fabricmc.devlaunchinjector.Main", "--username", username,
         "--gameDir", str(game_dir), "--width", "1280", "--height", "720",

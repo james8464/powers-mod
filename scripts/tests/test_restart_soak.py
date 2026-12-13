@@ -38,6 +38,14 @@ class RestartSoakPolicyTest(unittest.TestCase):
         self.assertIn("powers.qa.script=/restart-soak-client.tsv", rendered)
         self.assertIn("--gameDir /runtime/client", rendered)
 
+    def test_first_thread_option_is_macos_only(self):
+        for platform in ("darwin", "linux", "win32"):
+            with self.subTest(platform=platform), mock.patch.object(SOAK.sys, "platform", platform):
+                command = SOAK.client_command(
+                    Path("/jdk/bin/java"), Path("/launch.cfg"), Path("/runClient"),
+                    Path("/runtime/client"), Path("/restart-soak-client.tsv"))
+                self.assertEqual(platform == "darwin", "-XstartOnFirstThread" in command)
+
     def test_each_reconnect_gets_a_deterministic_open_summoning_arena(self):
         commands = SOAK.arena_setup_commands()
         self.assertEqual(

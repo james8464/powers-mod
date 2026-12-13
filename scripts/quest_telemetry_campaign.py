@@ -11,6 +11,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 from typing import TextIO
@@ -54,7 +55,8 @@ def client_command(java: Path, launch: Path, arguments_file: Path,
         f"-Dpowers.qa.server=127.0.0.1:{CAMPAIGN_PORT}",
         f"-Dfabric.dli.config={launch}", "-Dfabric.dli.env=client",
         "-Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient",
-        f"@{arguments_file}", "-XstartOnFirstThread",
+        f"@{arguments_file}",
+        *(["-XstartOnFirstThread"] if sys.platform == "darwin" else []),
         "--sun-misc-unsafe-memory-access=allow", "--enable-native-access=ALL-UNNAMED",
         "net.fabricmc.devlaunchinjector.Main", "--username", username,
         "--gameDir", str(game_directory), "--width", "320", "--height", "240",

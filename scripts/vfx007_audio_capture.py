@@ -12,6 +12,7 @@ import queue
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 
@@ -160,7 +161,8 @@ def _client_command(java: Path, launch: Path, arguments: Path, game_dir: Path,
         f"-Dpowers.vfx007.implementationSha={implementation_sha}",
         f"-Dfabric.dli.config={launch}", "-Dfabric.dli.env=client",
         "-Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient",
-        f"@{arguments}", "-XstartOnFirstThread", "--sun-misc-unsafe-memory-access=allow",
+        f"@{arguments}",
+        *(["-XstartOnFirstThread"] if sys.platform == "darwin" else []), "--sun-misc-unsafe-memory-access=allow",
         "--enable-native-access=ALL-UNNAMED", "net.fabricmc.devlaunchinjector.Main",
         "--username", username, "--gameDir", str(game_dir), "--width", "1280",
         "--height", "720",

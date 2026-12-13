@@ -11,6 +11,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 from typing import TextIO
@@ -131,7 +132,8 @@ def client_command(inputs: tuple[Path, Path, Path], game_dir: Path,
         f"-Dpowers.qa.script={scenario}",
         f"-Dfabric.dli.config={launch}", "-Dfabric.dli.env=client",
         "-Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient",
-        f"@{arguments}", "-XstartOnFirstThread",
+        f"@{arguments}",
+        *(["-XstartOnFirstThread"] if sys.platform == "darwin" else []),
         "--sun-misc-unsafe-memory-access=allow", "--enable-native-access=ALL-UNNAMED",
         "net.fabricmc.devlaunchinjector.Main", "--username", "FxCapture",
         "--gameDir", str(game_dir), "--width", "320", "--height", "240",
