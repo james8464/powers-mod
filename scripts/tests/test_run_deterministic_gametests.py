@@ -130,6 +130,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "single-test"):
                     RUNNER.run_tests(Path(directory), ["powers-gametest:expected"], Path(directory) / "logs")
 
+    def test_ci_shards_partition_every_registered_id_exactly_once(self):
+        tests = RUNNER.discover_test_ids(ROOT)
+        shards = [RUNNER.shard(tests, i, 12) for i in range(12)]
+        self.assertEqual(tests, sorted(case for group in shards for case in group))
+        self.assertEqual({34, 35}, set(map(len, shards)))
+        for index, count in ((-1, 12), (12, 12), (0, 0), (0, 420)):
+            with self.assertRaises(ValueError):
+                RUNNER.shard(tests, index, count)
+
     def test_existing_evidence_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

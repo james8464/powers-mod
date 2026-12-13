@@ -105,6 +105,7 @@ def run_tests(root: Path, test_ids: list[str], log_directory: Path) -> list[str]
         raw_output = result.stdout or ""
         log_path(log_directory, index, test_id).write_text(raw_output, encoding="utf-8")
         if result.returncode != 0:
+            print(raw_output[-8000:], file=sys.stderr, flush=True)
             raise RuntimeError(
                 f"{test_id} failed with exit {result.returncode}; raw log: "
                 f"{log_path(log_directory, index, test_id)}")
@@ -116,11 +117,20 @@ def run_tests(root: Path, test_ids: list[str], log_directory: Path) -> list[str]
     return ordered
 
 
+def shard(tests: list[str], index: int, count: int) -> list[str]:
+    """Partition a stable inventory across CI workers without empty selections."""
+    if not 0 <= index < count <= len(tests):
+        raise ValueError(f"invalid shard {index} of {count} for {len(tests)} tests")
+    return tests[index::count]
+
+
 def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--log-dir", type=Path)
     parser.add_argument("--test-id", action="append", dest="test_ids")
+    parser.add_argument("--shard-index", type=int, default=0)
+    parser.add_argument("--shard-count", type=int, default=1)
     parser.add_argument("--list", action="store_true")
     return parser.parse_args()
 
@@ -133,6 +143,9 @@ def main() -> int:
     unknown = sorted(set(requested).difference(discovered))
     if unknown:
         raise ValueError(f"requested unregistered GameTests: {', '.join(unknown)}")
+    if len(set(requested)) != len(requested):
+        raise ValueError("duplicate requested GameTest IDs")
+    requested = shard(requested, args.shard_index, args.shard_count)
     if args.list:
         print("\n".join(requested))
         return 0

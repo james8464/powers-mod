@@ -538,6 +538,8 @@ Useful checks:
 ./test.sh server
 ```
 
+The server suite runs each registered case in a fresh Fabric process. CI partitions the same sorted inventory across twelve jobs and retains each transcript. Use `./test.sh gametest --list` to see the IDs or add `--test-id ID` to reproduce a single case. The separate `./test.sh gametest-shared` command exercises all fixtures together for diagnosing shared-state interference.
+
 The generated [manual acceptance checklist](docs/verification/manual-acceptance-checklist.md) covers every registered action, item, entity, screen, and command. Its exact-build live campaigns now provide a PASS and evidence path for every manual row; automated checks remain labelled separately and never impersonate that sign-off. Current P0/P1 closure evidence and deliberately pending duration gates are recorded in [the P0/P1 acceptance ledger](docs/verification/2026-08-11-p0-p1-acceptance.md).
 
 ## Lore and design boundary

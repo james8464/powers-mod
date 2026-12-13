@@ -17,8 +17,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # Each of the 222 live cases boots a fresh JVM to isolate static runtime state.
-    timeout-minutes: 240
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -31,7 +30,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/powers-verification"
           "$RUNNER_TEMP/powers-verification/bin/python3" -m pip install -r scripts/requirements-verification.txt
           echo "$RUNNER_TEMP/powers-verification/bin" >> "$GITHUB_PATH"
-      - run: ./gradlew clean check --no-daemon
+      - run: ./gradlew clean check -x runDeterministicGameTests --no-daemon
       - run: ./gradlew verifyItemDocs verifyMagicDocs verifyRankDocs verifyKnowledgeDocs --no-daemon
       - run: python3 scripts/generate_item_docs.py
       - run: ./gradlew generateMagicDocs generateRankDocs generateKnowledgeDocs --no-daemon
@@ -51,7 +50,11 @@ jobs:
 
   gametest:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -59,7 +62,15 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./test.sh gametest
+      - name: Run isolated server cases
+        run: ./test.sh gametest --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }} --log-dir build/server-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-${{ matrix.shard }}-${{ github.sha }}
+          path: build/server-evidence/*.log
+          if-no-files-found: error
+          retention-days: 14
 
   release-contracts:
     runs-on: ubuntu-latest

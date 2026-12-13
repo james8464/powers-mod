@@ -61,6 +61,10 @@ case "${1:-client}" in
     exec ./gradlew clean check --no-daemon
     ;;
   gametest)
+    shift
+    exec python3 -B scripts/run_deterministic_gametests.py "$@"
+    ;;
+  gametest-shared)
     exec ./gradlew runGameTest --no-daemon
     ;;
   soak)
@@ -70,7 +74,7 @@ case "${1:-client}" in
 		exec python3 scripts/restart_soak.py "${@:2}"
 		;;
   *)
-    printf 'Usage: %s {client|server|check|gametest|soak|restart-soak|doctor}\n' "$0" >&2
+    printf 'Usage: %s {client|server|check|gametest|gametest-shared|soak|restart-soak|doctor}\n' "$0" >&2
     exit 2
     ;;
 esac
