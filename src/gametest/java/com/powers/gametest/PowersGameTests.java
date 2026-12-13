@@ -3452,7 +3452,9 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void auguryCompletesAsAnUnrankedPracticalRitual(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+		// Keep the caster and observed frontier above any neighbouring ward fixtures.
+		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2)).above(32);
+		player.setNoGravity(true);
 		BlockPos loadedFront = origin.offset(4, 0, 0);
 		BlockPos unloadedUnknown = origin.offset(80, 0, 0);
 		player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
@@ -3477,10 +3479,12 @@ public final class PowersGameTests {
 		com.powers.network.PacketRateLimiter.forgetPlayer(player.getUUID());
 		powers.clearCooldown("spell:augury");
 		powers.forceRestoreEnergy();
-		powers.setSelectedSpell("book_grimoire_celestial", 1);
+		powers.setSelectedSpellKey("book_grimoire_celestial", "augury");
 		SpellCastingManager.use(player, "book_grimoire_celestial");
 		helper.assertTrue(SpellCastingManager.isChanneling(player.getUUID()),
-				"Augury did not enter its authored ritual channel");
+				"Augury did not enter its authored ritual channel. Last rejection "
+						+ com.powers.knowledge.MagicAttemptJournal.global().latestFailure(
+								player.getUUID(), "augury", player.level().getGameTime()));
 		helper.runAfterDelay(30, () -> {
 			helper.assertTrue(powers.cooldownReadyAt("spell:augury") > player.level().getGameTime(),
 					"Augury did not commit its authored payment and cooldown");
