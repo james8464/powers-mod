@@ -385,7 +385,7 @@ item,powers:imported_magic_essence_blood_dust,hotbar and survival / use accepted
 item,powers:imported_magic_essence_sacred_dust,hotbar and survival / use accepted,items@1773
 item,powers:imported_magic_essence_soul_dust,hotbar and survival / use accepted,items@1776
 screen,power selection,rendered capture,0821_vfx011-screen-power_selection-selected-scale4-reduced-narrow.png
-screen,artifact combat wheel,rendered capture,0053_powers-shadow-combat-wheel-compact.png
+screen,artifact combat wheel,rendered capture / compact view partly obscured by advancement notifications,0042_powers-shadow-combat-wheel.png; 0053_powers-shadow-combat-wheel-compact.png
 screen,artifact library,rendered capture,0703_vfx011-screen-artifact_catalogue-selected-scale3-normal-wide.png
 screen,rank maze light,rendered capture,0819_vfx011-screen-rank_maze_light-focused-scale4-reduced-narrow.png
 screen,rank maze darkness,rendered capture,0582_vfx011-screen-rank_maze_dark-focused-scale1-normal-narrow.png
