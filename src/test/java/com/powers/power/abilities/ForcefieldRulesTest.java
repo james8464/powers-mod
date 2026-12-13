@@ -7,6 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ForcefieldRulesTest {
 	@Test
+	void sharingRequiresCompatibilityConsentAndRange() {
+		assertTrue(ForcefieldRules.mayShare(true, false, 4.0));
+		assertFalse(ForcefieldRules.mayShare(false, false, 4.0));
+		assertFalse(ForcefieldRules.mayShare(true, true, 4.0));
+		assertFalse(ForcefieldRules.mayShare(true, false, Math.nextUp(4.0)));
+		assertFalse(ForcefieldRules.mayShare(true, false, Double.NaN));
+	}
+
+	@Test
 	void wardSharesWithinTwoBlocksAndNeverExpiresByTime() {
 		assertTrue(ForcefieldRules.withinSharingRadius(0.0));
 		assertTrue(ForcefieldRules.withinSharingRadius(4.0));

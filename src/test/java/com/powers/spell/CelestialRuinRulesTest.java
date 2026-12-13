@@ -55,6 +55,8 @@ class CelestialRuinRulesTest {
 		assertEquals(-64.0, bounds.minY, 0.001);
 		assertEquals(320.0, bounds.maxY, 0.001);
 		assertEquals(12.5 - CelestialRuinRules.DAMAGE_RADIUS, bounds.minX, 0.001);
+		assertEquals(12.5 + CelestialRuinRules.DAMAGE_RADIUS, bounds.maxX, 0.001);
+		assertEquals(-8.5 - CelestialRuinRules.DAMAGE_RADIUS, bounds.minZ, 0.001);
 		assertEquals(-8.5 + CelestialRuinRules.DAMAGE_RADIUS, bounds.maxZ, 0.001);
 	}
 
@@ -72,6 +74,7 @@ class CelestialRuinRulesTest {
 		assertTrue(CelestialRuinRules.insideBlast(0, -120, 0));
 		assertTrue(CelestialRuinRules.insideBlast(0, 0, 120));
 		assertFalse(CelestialRuinRules.insideBlast(85, 85, 0));
+		assertFalse(CelestialRuinRules.insideBlast(0, 0, -121));
 	}
 
 	@Test
@@ -111,8 +114,10 @@ class CelestialRuinRulesTest {
 	@Test
 	void structuralScarsLoseDepthAcrossTheSixThousandBlockReach() {
 		assertEquals(6, CelestialRuinRules.structuralScarDepth(0.0, 5));
-		assertEquals(4, CelestialRuinRules.structuralScarDepth(1_200.0, 3));
-		assertEquals(2, CelestialRuinRules.structuralScarDepth(3_600.0, 1));
+		// A sample of -1 selects the maximum depth in each band.
+		assertEquals(4, CelestialRuinRules.structuralScarDepth(1_200.0, -1));
+		assertEquals(2, CelestialRuinRules.structuralScarDepth(3_600.0, -1));
+		assertEquals(1, CelestialRuinRules.structuralScarDepth(5_400.0, -1));
 		assertEquals(1, CelestialRuinRules.structuralScarDepth(5_999.0, 99));
 		assertEquals(0, CelestialRuinRules.structuralScarDepth(6_000.0, 0));
 		assertEquals(0, CelestialRuinRules.structuralScarDepth(Double.NaN, 0));

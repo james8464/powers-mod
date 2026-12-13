@@ -128,6 +128,29 @@ class MagicInteractionResolverTest {
 		assertEquals("amethyst_fracture", resolution.cue().motif());
 	}
 
+	@Test
+	void groundingDampensStormsInEitherOrderAndLeavesUnrelatedPairsAlone() {
+		var ground = new InteractionContext(false, true, false, 0, 0);
+		var storm = catalogue.definition(new MagicActionId("lightning_strike"));
+		var flight = catalogue.definition(new MagicActionId("flight"));
+		var compass = catalogue.definition(new MagicActionId("soul_compass"));
+		assertEquals("grounded_storm", resolver.resolve(storm, flight, ground).cue().motif());
+		assertEquals("grounded_storm", resolver.resolve(flight, storm, ground).cue().motif());
+		assertEquals(InteractionOutcome.COEXIST, resolver.resolve(flight, compass, ground).outcome());
+	}
+
+	@Test
+	void twoRankPointsBreakAnOtherwiseBalancedEclipseForEitherCaster() {
+		var light = catalogue.definition(new MagicActionId("call_radiant"));
+		var dark = catalogue.definition(new MagicActionId("call_hollowed"));
+		assertEquals(InteractionOutcome.CONTEST, resolver.resolve(light, dark,
+				new InteractionContext(false, false, false, 1, 0)).outcome());
+		assertTrue(resolver.resolve(light, dark, new InteractionContext(false, false, false, 2, 0))
+				.blocksSecond());
+		assertTrue(resolver.resolve(light, dark, new InteractionContext(false, false, false, 0, 2))
+				.blocksFirst());
+	}
+
 	private static InteractionResolution resolve(String first, String second) {
 		return resolver.resolve(catalogue.definition(new MagicActionId(first)),
 				catalogue.definition(new MagicActionId(second)), InteractionContext.DEFAULT);

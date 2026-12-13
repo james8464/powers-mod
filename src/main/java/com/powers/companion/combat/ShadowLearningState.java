@@ -4,12 +4,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /** Bounded LRU contextual action values; contains no player/entity UUIDs. */
 public final class ShadowLearningState {
 	public static final int MAX_CONTEXTS = 64;
 	public static final int MAX_TYPES = 32;
 	public static final int MAX_FEEDBACK_ACTIONS = 26;
+	private static final Pattern INVALID_KEY_CHARACTER = Pattern.compile("[^a-zA-Z0-9_:-]");
 	private static final String VERSION = "v2";
 	private final LinkedHashMap<String, Profile> contexts = lru();
 	private final LinkedHashMap<String, Profile> types = lru();
@@ -181,7 +183,7 @@ public final class ShadowLearningState {
 
 	private static String safe(String value) {
 		if (value == null) return "none";
-		String safe = value.replaceAll("[^a-zA-Z0-9_:-]", "_");
+		String safe = INVALID_KEY_CHARACTER.matcher(value).replaceAll("_");
 		return safe.substring(0, Math.min(48, safe.length()));
 	}
 }

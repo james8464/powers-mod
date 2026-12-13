@@ -11,6 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowExplicitFeedbackTest {
 	@Test
+	void feedbackKeysKeepAllowedCharactersAndNormalizeBeforeTruncation() {
+		var learning = new ShadowLearningState();
+		String prefix = "A-z:0".repeat(9);
+		learning.rememberChoice("context", "type", prefix + "/🌟!extra");
+		assertTrue(learning.applyExplicitFeedback(true));
+		assertEquals(0.10, learning.feedbackModifier(prefix + "___"), 0.000001);
+		assertEquals(0.0, learning.feedbackModifier(prefix + "__a"), 0.000001);
+	}
+
+	@Test
 	void explicitFeedbackIsSeparateCappedAndRequiresACompletedChoice() {
 		ShadowLearningState state = new ShadowLearningState();
 		assertFalse(state.applyExplicitFeedback(true));

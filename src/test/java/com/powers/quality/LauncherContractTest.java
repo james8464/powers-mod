@@ -22,6 +22,8 @@ class LauncherContractTest {
 		ProcessBuilder builder = new ProcessBuilder(project.resolve(LAUNCHER).toString(), "doctor")
 				.directory(project.getParent().toFile()).redirectErrorStream(true);
 		builder.environment().put("POWERS_JAVA_HOME", System.getProperty("java.home"));
+		// The JVM prints a notice before its version when headless CI options are set.
+		builder.environment().put("JAVA_TOOL_OPTIONS", "-Djava.awt.headless=true");
 		Process process = builder.start();
 		assertTrue(process.waitFor(15, TimeUnit.SECONDS), "launcher doctor timed out");
 		String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

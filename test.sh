@@ -6,7 +6,7 @@ POWERS_PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$POWERS_PROJECT_ROOT"
 
 java_major() {
-  "$1/bin/java" -version 2>&1 | sed -nE '1s/.*version "([0-9]+).*/\1/p'
+  "$1/bin/java" -version 2>&1 | sed -nE 's/^(openjdk|java) version "([0-9]+).*/\2/p'
 }
 
 resolve_java_home() {
@@ -40,7 +40,8 @@ resolve_java_home() {
   return 1
 }
 
-export JAVA_HOME="$(resolve_java_home)"
+JAVA_HOME="$(resolve_java_home)"
+export JAVA_HOME
 
 case "${1:-client}" in
   doctor)
