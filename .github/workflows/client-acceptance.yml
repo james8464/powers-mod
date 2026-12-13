@@ -30,6 +30,8 @@ jobs:
         profile: [standard, flight, sodium, restart-smoke, four-client, sky]
     env:
       POWERS_RUNTIME_WORKER: 'true'
+      SDL_VIDEO_DRIVER: x11
+      LP_NUM_THREADS: '2'
       LIBGL_ALWAYS_SOFTWARE: '1'
       ALSOFT_DRIVERS: 'null'
       PROFILE: ${{ matrix.profile }}
@@ -44,6 +46,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Resolve build plugins before verification
         run: bash scripts/resolve_build_plugins.sh
+      - name: Provision software graphics for Minecraft 26.4
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools libgl1-mesa-dri mesa-utils
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          install -d -m 700 "$XDG_RUNTIME_DIR"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' sh -ec 'vulkaninfo --summary && glxinfo -B'
       - name: Fetch and verify pinned compatibility artifacts
         if: matrix.profile == 'sodium'
         run: |
@@ -52,7 +62,7 @@ jobs:
       - name: Exercise the integrated client or connected restart
         run: |
           set -euo pipefail
-          display=(xvfb-run -a -s '-screen 0 1280x720x24')
+          display=(xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX')
           args=()
           case "$PROFILE" in
             standard) ;;
