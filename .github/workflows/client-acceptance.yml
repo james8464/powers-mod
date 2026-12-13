@@ -30,6 +30,7 @@ jobs:
         profile: [standard, flight, sodium, restart-smoke, four-client, sky]
     env:
       POWERS_RUNTIME_WORKER: 'true'
+      JAVA_TOOL_OPTIONS: -Drenderpearl.vulkan.allowcpudevice=true
       SDL_VIDEO_DRIVER: x11
       LP_NUM_THREADS: '2'
       LIBGL_ALWAYS_SOFTWARE: '1'

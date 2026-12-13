@@ -35,6 +35,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private final List<Button> tabButtons = new ArrayList<>();
 	private final List<Button> favouriteButtons = new ArrayList<>();
 	private EditBox searchBox;
+	private CatalogueHeader header;
 	private CycleButton<Integer> sizeMorphControl;
 	private CycleButton<Integer> gravityControl;
 	private Button selectButton;
@@ -118,8 +119,9 @@ public final class ArtifactCatalogueScreen extends Screen {
 			query = searchBox.getValue();
 			model.setFilter(tab, query);
 			refreshWidgets();
-			}
 		}
+	}
+
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount,
 			double verticalAmount) {
@@ -249,6 +251,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void refreshActionWidgets() {
 		if (model == null) return;
 		List<ArtifactActionDefinition> visible = model.visible();
+		header = CatalogueHeader.measure(font, layout, state, model, visible.size());
 		for (int slot = 0; slot < actionButtons.size(); slot++) {
 			actionButtons.get(slot).bind(slot < visible.size() ? visible.get(slot) : null);
 		}
@@ -287,24 +290,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, layout.panelY() + 6, accent());
-		int left = layout.panelX() + 8;
-		int lineY = layout.panelY() + 20;
-		int count = model.filteredCount();
-		String position = count == 0 ? "" : Component.translatable("screen.powers.artifact.catalogue.position",
-				model.firstVisibleIndex() + 1, model.firstVisibleIndex() + model.visible().size(), count).getString();
-		int right = left + layout.panelWidth() - 16 - font.width(position);
-		String summary = Component.translatable("screen.powers.artifact.catalogue.summary",
-				Component.translatable("screen.powers.artifact.alignment."
-						+ state.alignment().serializedName()), state.rank(), state.energy()).getString();
-		graphics.text(font, font.plainSubstrByWidth(summary, Math.max(0, right - left - 6)),
-				left, lineY, 0xFFE0D9EB, false);
-		graphics.text(font, position, right, lineY, 0xFFD8D1DF, false);
-		graphics.text(font, Component.translatable("screen.powers.artifact.catalogue.favourites"),
-				left, layout.panelY() + layout.panelHeight() - 53, 0xFFD8D1DF, false);
-		if (count == 0) {
-			PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.artifact.catalogue.empty"),
-					width / 2, layout.panelY() + 82, layout.panelWidth() - 16);
-		}
+		header.draw(graphics, font, layout);
 	}
 
 	int actionWidgetCount() {
@@ -418,6 +404,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	private final class ArtifactActionButton extends Button {
 		private ArtifactActionDefinition action;
+		private String label;
 
 		private ArtifactActionButton(int x, int y, int width, int slot) {
 			super(x, y, width, 20, Component.empty(), ignored -> selectSlot(slot), DEFAULT_NARRATION);
@@ -429,6 +416,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 			active = next != null;
 			if (next != null) {
 				setMessage(rowLabel(next));
+				label = font.plainSubstrByWidth(getMessage().getString(), getWidth() - 28);
 				setTooltip(Tooltip.create(state.tooltip(next)));
 			} else {
 				setMessage(Component.empty());
@@ -446,7 +434,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 					state.locked(action) ? 0xFF55505C : accent());
 			AbilityGlyphRenderer.draw(graphics, action.abilityId(), getX() + 12, getY() + 10,
 					state.locked(action) ? 0xFF68636D : accent());
-			String label = font.plainSubstrByWidth(getMessage().getString(), getWidth() - 28);
 			graphics.text(font, label, getX() + 23, getY() + 6,
 					state.locked(action) ? 0xFF77727C : 0xFFF1EDF5, false);
 		}

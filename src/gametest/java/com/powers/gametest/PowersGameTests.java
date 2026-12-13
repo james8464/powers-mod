@@ -1628,6 +1628,7 @@ public final class PowersGameTests {
 		// This GameTest deliberately exercises two independent wounds in one server
 		// tick, so remove vanilla's post-hit immunity between those stimuli.
 		first.setInvulnerableTime(0);
+		first.damageCooldownTime = 0;
 		boolean secondPrimaryDamaged = first.hurtServer(
 				helper.getLevel(), first.damageSources().generic(), 3.0F);
 		helper.assertTrue(secondPrimaryDamaged,
@@ -2202,6 +2203,7 @@ public final class PowersGameTests {
 					&& armour.getValue() == 15.0,
 					"Ice hit did not apply the exact finite 25% armour fracture");
 			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			helper.assertTrue(target.hurtServer(helper.getLevel(), target.damageSources().inFire(), 2.0F),
 					"Fire counterplay did not produce a successful damage event");
 			helper.assertTrue(!BrittleArmorManager.active(target.getUUID())

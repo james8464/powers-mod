@@ -31,7 +31,7 @@ abstract class LightRealmSkyMixin {
 		powers$sky = new LightRealmSkyClientState();
 	}
 
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	private void powers$extractWhiteLightRealmSky(ClientLevel level, float partialTick,
 			Camera camera, SkyRenderState state, CallbackInfo info) {
 		boolean lightRealm = level.dimension().identifier().equals(PowersMod.id("light_realm"));

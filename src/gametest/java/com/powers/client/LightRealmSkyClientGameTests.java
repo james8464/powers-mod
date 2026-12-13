@@ -115,7 +115,7 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 					&& hasObservedMode(client, expectedEnhancedMode(capture.reduced()))
 					&& Math.abs(client.gameRenderer.mainCamera().xRot() + 55.0F) < 1.0F);
 		} catch (AssertionError timeout) {
-			String details = context.computeOnClient(client -> "distance=" + client.options.renderDistance().get()
+			String details = context.computeOnClient(client -> "level=" + client.level.dimension().identifier() + ", distance=" + client.options.renderDistance().get()
 					+ ", reduced=" + FxAccessibility.reducedMotion(client)
 					+ ", mode=" + reflectedField(actualSkyState(client), LightRealmSkyProfile.class)
 					+ ", pitch=" + client.gameRenderer.mainCamera().xRot());

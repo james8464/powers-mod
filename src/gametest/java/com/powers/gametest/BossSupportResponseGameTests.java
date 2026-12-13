@@ -331,6 +331,7 @@ public final class BossSupportResponseGameTests {
 				int energy = data.energy();
 				caster.setHealth(1);
 				caster.setInvulnerableTime(0);
+				caster.damageCooldownTime = 0;
 				caster.removeEffect(MobEffects.RESISTANCE);
 				caster.removeEffect(MobEffects.ABSORPTION);
 				caster.setAbsorptionAmount(0);

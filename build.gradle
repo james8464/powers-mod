@@ -314,7 +314,27 @@ def vfx006ClientOnly = providers.gradleProperty("vfx006ClientOnly").isPresent()
 def pwr015ClientOnly = providers.gradleProperty("pwr015ClientOnly").isPresent()
 def spl007ClientOnly = providers.gradleProperty("spl007ClientOnly").isPresent()
 def cry003ClientOnly = providers.gradleProperty("cry003ClientOnly").isPresent()
+// 26.4 GameTestServer bakes a preset against an empty level-stem registry.
+// Extend the installed game preset only in the test resources.
 tasks.named("processGametestResources") {
+	def fixtureDimension = file("src/gametest/resources/data/qa010_hostile/dimension/synthetic.json")
+	def realmDimensions = fileTree("src/main/resources/data/powers/dimension") { include "*.json" }
+	inputs.files(realmDimensions)
+	inputs.property("presetVersion", minecraft_version)
+	doLast {
+		def path = "data/minecraft/worldgen/world_preset/flat_all_dimensions.json"
+		def game = sourceSets.main.compileClasspath.files.find { it.name.startsWith("minecraft-common") }
+		if (game == null) throw new GradleException("Missing Minecraft common jar for GameTest preset")
+		def parser = new groovy.json.JsonSlurper()
+		def preset = parser.parse(zipTree(game).matching { include path }.singleFile)
+		preset.dimensions["qa010_hostile:synthetic"] = parser.parse(fixtureDimension)
+		realmDimensions.files.sort().each { f ->
+			preset.dimensions["powers:" + f.name.replace(".json", "")] = parser.parse(f)
+		}
+		def output = new File(destinationDir, path)
+		output.parentFile.mkdirs()
+		output.setText(groovy.json.JsonOutput.toJson(preset), "UTF-8")
+	}
 	inputs.property("connectedProfileEnabled", connectedProfileEnabled)
 	inputs.property("restartSoakEnabled", restartSoakEnabled)
 	inputs.property("perf016BenchmarkEnabled", perf016BenchmarkEnabled)

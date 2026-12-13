@@ -35,6 +35,18 @@ public final class PerceptionSnapshotService {
 	private static final class LevelCache {
 		private long tick = Long.MIN_VALUE;
 		private final Map<CellKey, Snapshot> cells = new HashMap<>();
+		// Adjacent actors often straddle a chunk edge. Keep only the four most
+		// recent captures and always recheck capacity and spatial containment.
+		private final Snapshot[] recent = new Snapshot[4];
+		private int cursor;
+
+		private void advance(long nextTick) {
+			if (nextTick == tick) return;
+			tick = nextTick;
+			cells.clear();
+			java.util.Arrays.fill(recent, null);
+			cursor = 0;
+		}
 	}
 
 	public record Diagnostics(long queries, long cacheHits, long inspections, int cachedCells) { }
@@ -48,10 +60,7 @@ public final class PerceptionSnapshotService {
 		queries++;
 		long tick = level.getServer().getTickCount();
 		LevelCache cache = LEVELS.computeIfAbsent(level, ignored -> new LevelCache());
-		if (cache.tick != tick) {
-			cache.tick = tick;
-			cache.cells.clear();
-		}
+		cache.advance(tick);
 		CellKey key = key(center);
 		int requestedCapacity = profile.inspectionLimit();
 		double horizontal = Math.min(MAX_HORIZONTAL_RADIUS, Math.max(0.0, horizontalRadius));
@@ -71,10 +80,7 @@ public final class PerceptionSnapshotService {
 		queries++;
 		long tick = level.getServer().getTickCount();
 		LevelCache cache = LEVELS.computeIfAbsent(level, ignored -> new LevelCache());
-		if (cache.tick != tick) {
-			cache.tick = tick;
-			cache.cells.clear();
-		}
+		cache.advance(tick);
 		AABB bounded = clampBounds(queryBounds, center);
 		int requestedCapacity = profile.inspectionLimit();
 		Snapshot snapshot = snapshot(level, cache, key(center), bounded, requestedCapacity);
@@ -111,7 +117,15 @@ public final class PerceptionSnapshotService {
 			AABB queryBounds, int requestedCapacity) {
 		Snapshot snapshot = cache.cells.get(key);
 		if (!canReuse(snapshot, queryBounds, requestedCapacity)) {
+			for (Snapshot candidate : cache.recent) {
+				if (candidate != snapshot && canReuse(candidate, queryBounds, requestedCapacity)) {
+					cacheHits++;
+					return candidate;
+				}
+			}
 			snapshot = capture(level, queryBounds, requestedCapacity);
+			cache.recent[cache.cursor] = snapshot;
+			cache.cursor = (cache.cursor + 1) % cache.recent.length;
 			cache.cells.put(key, snapshot);
 			inspections += snapshot.inspected();
 		} else {

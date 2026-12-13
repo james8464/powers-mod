@@ -15,11 +15,12 @@ public final class FixtureCommands {
 
 	public static int execute(String command, CommandSourceStack source) throws CommandSyntaxException {
 		parse(command, source);
-		int[] result = {0};
+		boolean[] succeeded = {false};
 		var observer = source.withCallback((success, value) -> {
-			if (success) result[0] += value;
+			// Commands such as "profile status" validly return zero when inactive.
+			succeeded[0] |= success;
 		});
 		source.getServer().getCommands().performPrefixedCommand(observer, command);
-		return result[0];
+		return succeeded[0] ? 1 : 0;
 	}
 }

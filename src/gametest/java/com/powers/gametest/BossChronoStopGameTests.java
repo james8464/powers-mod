@@ -64,7 +64,9 @@ public final class BossChronoStopGameTests {
 		for (int x = chunkX - 1; x <= chunkX + 1; x++) for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
 			helper.getLevel().setChunkForced(x, z, true);
 		}
-		caster.snapTo(origin.getX() + 0.5, 100, origin.getZ() + 0.5);
+		// Keep the three moving entities in a single ticking chunk even when the
+		// randomized test origin straddles a chunk boundary.
+		caster.snapTo(chunkX * 16 + 1.5, 100, chunkZ * 16 + 8.5);
 		var data = PlayerPowers.get(caster);
 		if (artifact) {
 			caster.addTag(SkillSystem.DARKNESS_TAG);
@@ -80,7 +82,8 @@ public final class BossChronoStopGameTests {
 		for (int i = 0; i < bosses.size(); i++) {
 			var boss = bosses.get(i);
 			boss.setNoGravity(true);
-			boss.setPos(caster.getX() + 4 + i * 4, 100, caster.getZ());
+			boss.setPersistenceRequired();
+			boss.snapTo(caster.getX() + 4 + i * 4, 100, caster.getZ());
 			boss.setDeltaMovement(0.1, 0, 0);
 		}
 		helper.startSequence().thenWaitUntil(() ->
