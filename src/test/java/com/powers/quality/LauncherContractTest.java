@@ -61,8 +61,14 @@ class LauncherContractTest {
 				"compatibility GameTests do not expose an owned launch task");
 		assertTrue(build.contains("compatibility-runs/complete-gametest"),
 				"compatibility GameTests are not isolated from ordinary runGameTest");
-		assertTrue(build.contains("--allowed-root") && build.contains("\"--profile\", \"complete\""),
-				"compatibility GameTests do not use the strict pinned-artifact harness");
+		String prepare = build.substring(build.indexOf("tasks.register(\"prepareCompatibilityGameTest\""),
+				build.indexOf("tasks.register(\"runCompatibilityGameTest\""));
+		assertTrue(prepare.contains("\"--allowed-root\", compatibilityGameTestRoot")
+				&& prepare.contains("\"--profile\", compatibilityProfile.get(), \"--side\", \"server\"")
+				&& prepare.contains("\"--manifest\", compatibilityManifest")
+				&& build.contains("gradleProperty(\"powersCompatibilityProfile\").orElse(\"available\")")
+				&& build.contains("config/compatibility/26.4.json"),
+				"compatibility GameTests must stage the selected pinned server profile inside the isolated root");
 		assertTrue(build.contains("if (!compatibilityGameTestsEnabled)"),
 				"ordinary runGameTest does not keep its mods directory unpolluted");
 	}

@@ -1,5 +1,6 @@
 package com.powers.quality;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -11,9 +12,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SourceQualityTest {
+	private static SourceAudit.Result audit;
+
+	@BeforeAll
+	static void scanProductionTree() throws IOException {
+		audit = SourceAudit.scan(Path.of(System.getProperty("user.dir")));
+	}
+
 	@Test
 	void everyProductionJavaFileIsAuditedAndPublicContractsAreDocumented() throws IOException {
-		SourceAudit.Result audit = SourceAudit.scan(Path.of(System.getProperty("user.dir")));
 
 		assertEquals(audit.productionFiles(), audit.manifestFiles(), audit::summary);
 		assertTrue(audit.undocumentedPublicTypes().isEmpty(), audit::summary);
@@ -23,7 +30,6 @@ class SourceQualityTest {
 
 	@Test
 	void productionSourcesContainNoUnfinishedDebugOrWildcardShortcuts() throws IOException {
-		SourceAudit.Result audit = SourceAudit.scan(Path.of(System.getProperty("user.dir")));
 
 		assertTrue(audit.unfinishedMarkers().isEmpty(), audit::summary);
 		assertTrue(audit.genericComments().isEmpty(), audit::summary);
@@ -34,7 +40,6 @@ class SourceQualityTest {
 
 	@Test
 	void responsibilityClassesStayWithinTheReviewedSizeBoundary() throws IOException {
-		SourceAudit.Result audit = SourceAudit.scan(Path.of(System.getProperty("user.dir")));
 
 		assertTrue(audit.oversizedFiles().isEmpty(), audit::summary);
 		assertTrue(audit.mixedResponsibilityFiles().isEmpty(), audit::summary);

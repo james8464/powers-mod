@@ -222,8 +222,10 @@ final class SourceAudit {
 					URI.create("string:///" + relative.replace(" ", "%20")), JavaFileObject.Kind.SOURCE) {
 				@Override public CharSequence getCharContent(boolean ignoreEncodingErrors) { return source; }
 			};
+			// Only parse source and documentation. Do not reopen every Minecraft and
+			// Fabric dependency manifest for each independent compilation unit.
 			JavacTask task = (JavacTask) compiler.getTask(null, null, diagnostic -> { },
-					List.of("-proc:none"), null, List.of(input));
+					List.of("-proc:none", "-classpath", ""), null, List.of(input));
 			CompilationUnitTree unit = task.parse().iterator().next();
 			DocTrees docs = DocTrees.instance(task);
 			SourcePositions positions = docs.getSourcePositions();
