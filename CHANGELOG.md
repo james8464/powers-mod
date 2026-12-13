@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Nearby effects now skip empty grid searches when scanning the viewers costs
+  less. The server preserves distance limits and particle allocation order.
+
 - Fixed a server crash when a faction patrol created a scar during an invasion pulse.
   A pulse now drains at most 64 queued anchors in insertion order. Registrations from
   newly spawned patrols stay queued, and reaching the global cap preserves pending work.
