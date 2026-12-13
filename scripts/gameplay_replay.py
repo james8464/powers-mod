@@ -42,7 +42,8 @@ def replay(name, scripts, inputs, output):
     runtime = home / "server"
     runtime.mkdir(parents=True)
     height = 153 if name in ("functional-scenario", "visual-scenario") else (
-        137 if name == "scenario-body-travel" else 164)
+        137 if name in ("scenario-body-travel", "scenario-ruin-cancel") else
+        211 if name in ("cartographer-scenario", "soul-scenario") else 164)
     (runtime / "server.properties").write_text(
         "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nwhite-list=false\n"
         "enforce-secure-profile=false\nlevel-type=minecraft:flat\n"
@@ -65,14 +66,32 @@ def replay(name, scripts, inputs, output):
 
         wait(lambda rows: any("Done (" in row for row in rows), "startup")
         for cmd in ("gamerule keep_inventory true", "gamerule immediate_respawn true",
-                    "difficulty normal", "time set noon", "gamerule spawn_mobs false"):
+                    "gamerule max_block_modifications 250000", "difficulty normal", "time set noon", "gamerule spawn_mobs false"):
             send(server, cmd)
+        # The archived sessions used prepared arenas. Generate distant platforms before arrival.
+        arenas = {
+            "blight-ground": "2390 2390 2410 2410",
+            "scenario-ruin-cancel": "300 300 300 305",
+            "light-partisan-combat": "2990 2990 3010 3350",
+            "visual-scenario": "-16 -16 124 16",
+            "practical-spells": "-16 -16 80 16",
+            "targeted-routed-innates": "934 934 966 966",
+        }
+        if name in arenas:
+            send(server, "forceload add " + arenas[name])
         clients, steps = {}, {}
         for role, script in scripts.items():
             folder = home / role
             folder.mkdir()
             (folder / "options.txt").write_text(
                 "pauseOnLostFocus:false\nmaxFps:30\nrenderDistance:4\ntutorialStep:none\nguiScale:2\n")
+            if name == "dark-crystals-uniques":
+                # Keep the original evidence intact. Aim straight down at the chamber origin.
+                source_text = script.read_text().replace("1425.5 0 34", "1425.5 0 90")
+                source_text = source_text.replace("1425 101 1428 #powers:crucible_frame",
+                                                  "1425 103 1425 minecraft:glowstone")
+                script = home / "live.tsv"
+                script.write_text(source_text.replace("powers:darkness_block", "powers:darkness"))
             command = client_command(*inputs, folder, script, role=role, username=role)
             command[-3:] = ["854", "--height", "480"]
             out = stack.enter_context((home / f"{role}.log").open("wb"))
@@ -119,6 +138,14 @@ def replay(name, scripts, inputs, output):
             missing = [step for step in seq if not executed(role, step, text)]
             rejected = [line.split("[CHAT] ", 1)[-1] for line in text.splitlines()
                         if "[CHAT]" in line and "<--[HERE]" in line]
+            rejected.extend(line.split("[CHAT] ", 1)[-1] for line in text.splitlines()
+                            if "[CHAT]" in line and any(problem in line for problem in (
+                                "Too many blocks in the specified area", "That position is not loaded",
+                                "fell from a high place", "suffocated in a wall")))
+            if name == "scenario-ruin-cancel":
+                start = text.find("celestialEvents=1")
+                if start < 0 or "celestialEvents=0" not in text[start:]:
+                    rejected.append("missing Ruin start or cancellation")
             if rejected:
                 raise RuntimeError(f"{name}/{role} rejected commands: {rejected[:5]}")
             if missing or "could not submit locator input" in text:

@@ -53,4 +53,5 @@ jobs:
           path: |
             build/gameplay-replay/*/*.log
             build/gameplay-replay/*/receipt.json
+            build/gameplay-replay/*/live.tsv
             build/gameplay-replay/*/*/screenshots/*.png
