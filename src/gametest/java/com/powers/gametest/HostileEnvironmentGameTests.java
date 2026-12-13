@@ -563,6 +563,10 @@ public final class HostileEnvironmentGameTests {
 			horse.setNoAi(true);
 			zombie.setNoAi(true);
 			zombie.setBaby(true);
+			// Ordinary daylight and random despawns are not travel lifecycle events.
+			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+					net.minecraft.world.item.Items.IRON_HELMET.getDefaultInstance());
+			zombie.setPersistenceRequired();
 			chicken.setNoAi(true);
 			helper.getLevel().addFreshEntity(horse);
 			helper.getLevel().addFreshEntity(zombie);
@@ -581,7 +585,9 @@ public final class HostileEnvironmentGameTests {
 			helper.assertTrue(AbilityActivationService.activate(player, flight, "powers:flight", true)
 					== AbilityActivationService.Result.ACTIVATED,
 					"Mounted player could not enter its persistent movement owner");
-			Vec3 destination = player.position().add(8.0, 0.0, 8.0);
+			// Keep the full eight-block displacement in each axis inside the ticking chunk.
+			Vec3 destination = player.position().add((origin.getX() & 15) < 8 ? 8 : -8,
+					0.0, (origin.getZ() & 15) < 8 ? 8 : -8);
 			helper.getLevel().getChunkAt(BlockPos.containing(destination));
 			helper.assertTrue(AbilityActivationService.activateTeleport(player, player,
 					new TeleportAbility(), helper.getLevel().dimension(), destination.x,
@@ -595,7 +601,7 @@ public final class HostileEnvironmentGameTests {
 							"Production Time Shift did not commit the exact destination");
 					for (var entity : java.util.List.of(horse, zombie, chicken)) {
 						helper.assertTrue(!entity.isRemoved() && helper.getLevel().getEntity(entity.getUUID()) == entity,
-								"Cohort travel lost or duplicated a passenger entity");
+								"Cohort travel lost or duplicated " + entity + " reason=" + entity.getRemovalReason());
 						helper.assertTrue(entity.getVehicle() == null || entity.getVehicle().level() == entity.level(),
 								"Cohort travel retained a cross-level passenger reference");
 					}

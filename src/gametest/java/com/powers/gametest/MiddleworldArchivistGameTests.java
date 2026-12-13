@@ -19,7 +19,7 @@ public final class MiddleworldArchivistGameTests {
 	public void displacedArchivistIsNotDuplicated(GameTestHelper helper) {
 		fixture(helper, "displacement_fixture", (level, outpost, original) -> {
 			original.setNoGravity(true);
-			original.setPos(15.5, original.getY(), 8.5);
+			original.setPos(outpost.x() + 7.5, original.getY(), outpost.z() + 0.5);
 			for (int pulse = 0; pulse < 4; pulse++) ensure(level, outpost);
 			List<Villager> after = archivists(level, outpost);
 			helper.assertTrue(after.size() == 1 && after.getFirst().getUUID().equals(original.getUUID()),
@@ -50,20 +50,18 @@ public final class MiddleworldArchivistGameTests {
 
 	private static void fixture(GameTestHelper helper, String id, Scenario scenario) {
 		ServerLevel level = helper.getLevel();
-		var outpost = new MiddleworldOutpostRules.Outpost(id, 8, 8);
+		// Use a chunk already entity-ticking for this test. A distant chunk ticket
+		// can still be waiting on async entity I/O after thirty game ticks.
+		var origin = helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
+		var outpost = new MiddleworldOutpostRules.Outpost(id,
+				(origin.getX() & ~15) + 8, (origin.getZ() & ~15) + 8);
 		GameTestClock.atNormalServerRate(helper, 40);
-		level.setChunkForced(0, 0, true);
-		level.getChunk(0, 0);
 		helper.runAtTickTime(30, () -> {
-			try {
-				ensure(level, outpost);
-				List<Villager> initial = archivists(level, outpost);
-				helper.assertTrue(initial.size() == 1, "Fixture did not spawn exactly one Archivist");
-				scenario.run(level, outpost, initial.getFirst());
-				helper.succeed();
-			} finally {
-				level.setChunkForced(0, 0, false);
-			}
+			ensure(level, outpost);
+			List<Villager> initial = archivists(level, outpost);
+			helper.assertTrue(initial.size() == 1, "Fixture did not spawn exactly one Archivist");
+			scenario.run(level, outpost, initial.getFirst());
+			helper.succeed();
 		});
 	}
 

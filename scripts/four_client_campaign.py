@@ -20,6 +20,13 @@ SCRIPTS = ROOT / "docs/verification/evidence/2026-08-14-qa-005-7455a02/four-clie
 OUTPUT = ROOT / "build/four-client"
 
 
+def prepare_slots(role):
+    """Vacate the campaign powers even if a fresh save rolled them in the wrong slots."""
+    # The other two slots can block at most two of these three distinct shared powers.
+    return tuple(f"powers assign {role} {power} {slot}" for slot in range(3)
+                 for power in ("speed_burst", "fireball", "size_shift"))
+
+
 def together(lines: list[str]) -> bool:
     online = set()
     for line in lines:
@@ -112,14 +119,16 @@ def run() -> None:
                     "tp Enemy 1000.5 100 1008.5 180 0", "tp Observer 1010.5 104 1004.5 90 18",
                     "spawnpoint Caster 1000 100 1000", "spawnpoint Ally 1001 100 1000",
                     "spawnpoint Enemy 1000 100 1008", "effect give @a slow_falling 180 0 true",
-                    "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
+                    *prepare_slots("Caster"), "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
                     "powers assign Caster flight 2", "tag Enemy add darkness",
-                    "powers assign Enemy thunderclap 0", "powers assign Enemy void_beam 1",
+                    *prepare_slots("Enemy"), "powers assign Enemy thunderclap 0", "powers assign Enemy void_beam 1",
                     "powers assign Enemy flight 2", "tag Caster add darkness",
                     "give Caster powers:lycanbane", "list"):
             send(server, cmd)
-        wait(lambda rows: all(any(f"Assigned {name} to slot" in line for line in rows)
-                              for name in ("Forcefield", "Energy Beam", "Thunderclap", "Void Beam")),
+        expected = (("Caster", "Forcefield", 1), ("Caster", "Energy Beam", 2),
+                    ("Enemy", "Thunderclap", 1), ("Enemy", "Void Beam", 2))
+        wait(lambda rows: all(any(f"Assigned {name} to slot {slot} of {role}" in row for row in rows)
+                              for role, name, slot in expected),
              "server-confirmed loadouts", 30)
         def campaign_complete(rows):
             for role, client in zip(ROLES, clients):

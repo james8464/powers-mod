@@ -11,6 +11,20 @@ finally:
 
 
 class FourClientTest(unittest.TestCase):
+    def test_every_starting_loadout_releases_the_campaign_slots(self):
+        from itertools import permutations
+        powers = ("forcefield", "energy_beam", "thunderclap", "void_beam", "flight",
+                  "speed_burst", "fireball", "size_shift", *(f"other{i}" for i in range(15)))
+        commands = campaign.prepare_slots("Caster")
+        for initial in permutations(powers, 3):
+            slots = list(initial)
+            for cmd in commands:
+                _, _, role, power, slot = cmd.split()
+                self.assertEqual(role, "Caster")
+                if power not in slots:
+                    slots[int(slot)] = power
+            self.assertEqual(set(slots), {"speed_burst", "fireball", "size_shift"})
+
     def test_disconnect_before_last_join_is_not_a_campaign(self):
         joins = [f"[Dormant] {role} joined the game" for role in campaign.ROLES]
         self.assertTrue(campaign.together(joins))

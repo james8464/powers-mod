@@ -18,6 +18,8 @@ import com.powers.magic.runtime.CastSource;
 import com.powers.gametest.GameTestResourceReloadLease;
 import com.powers.player.ArtifactSelectionState;
 import com.powers.player.PlayerPowers;
+import com.powers.player.PlayerEnergyHistory;
+import com.powers.player.EnergyHistorySource;
 import com.powers.player.CartographerJournalStore;
 import com.powers.player.SkillSystem;
 import com.powers.power.crystals.CrystalPowerRegistry;
@@ -283,7 +285,10 @@ public final class PacketFaultGameTests {
 			PlayerPowers.get(player).setSlots(player, List.of());
 			List<Object> clientbound = capture(player);
 			PacketFaultController.configureScoped(helper.getLevel().getServer(),
-					PacketFaultProfile.named(profile, 630_793L), player);
+					// Cancel the random fixture UUID term in the sampler so the same
+					// profile injects the same faults in every fresh test world.
+					PacketFaultProfile.named(profile, 630_793L ^ player.getUUID().getMostSignificantBits()
+							^ player.getUUID().getLeastSignificantBits()), player);
 			receive(player, new GrimoirePackets.SelectSpellPayload(
 					currentRevision(), definition.key(), spells.get(1)));
 			int samples = profile.startsWith("loss") ? 250 : 100;
@@ -359,6 +364,8 @@ public final class PacketFaultGameTests {
 		return fixture.clientbound().stream()
 				.filter(PowerStatePayload.class::isInstance)
 				.map(PowerStatePayload.class::cast)
+				// The normal 250-capacity HUD heartbeat may follow our 100-capacity sequence.
+				.filter(state -> state.energyCapacity() == 100)
 				.reduce((previous, latest) -> latest)
 				.filter(powerState(91)::equals).isPresent();
 	}
@@ -417,6 +424,12 @@ public final class PacketFaultGameTests {
 		});
 	}
 
+	private static long netPayment(ServerPlayer player) {
+		var ledger = PlayerEnergyHistory.snapshot(player);
+		return ledger.amount(EnergyHistorySource.PLAYER_POOL_COST)
+				- ledger.amount(EnergyHistorySource.REFUND);
+	}
+
 	private static void artifactCommands(GameTestHelper helper, ServerPlayer player,
 			GameTestResourceReloadLease.Lease lease, BlockPos landing) {
 		PacketRateLimiter.clearGlobal();
@@ -438,12 +451,15 @@ public final class PacketFaultGameTests {
 				helper.runAfterDelay(2, () -> {
 					Vec3 destination = Vec3.atBottomCenterOf(helper.absolutePos(landing));
 					PlayerPowers.get(player).forceRestoreEnergy();
-					int energyBeforeTeleport = PlayerPowers.get(player).energy();
+					// A periodic regen tick can mask a short-range debit. Measure net paid
+					// cost on the authoritative ledger independently of passive recovery.
+					long paidBefore = netPayment(player);
 					receive(player, new ShadowSwordPackets.TeleportPayload(currentRevision(), "darkness", "innate/time_shift",
 							destination.x, destination.y, destination.z, player.level().dimension(), ""));
 					helper.runAfterDelay(2, () -> {
-						helper.assertTrue(PlayerPowers.get(player).energy() < energyBeforeTeleport,
-								"Faulted artifact teleport did not commit its authoritative payment");
+						helper.assertTrue(netPayment(player) > paidBefore,
+								"Faulted artifact teleport did not commit its authoritative payment: "
+										+ PlayerEnergyHistory.snapshot(player).tooltip());
 				helper.assertTrue(PacketFaultController.diagnostics(helper.getLevel().getServer(), player)
 								.metrics().duplicateSideEffects() == 0L,
 								"Duplicated artifact commands reached authority twice");
