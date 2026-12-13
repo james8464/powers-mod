@@ -56,14 +56,19 @@ public final class BossCloneGameTests {
 	@SuppressWarnings("removal")
 	private static void castClones(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact,
 			net.minecraft.world.level.ChunkPos center, boolean ownerDeath) {
-		for (int x = 0; x <= 16; x++) for (int z = 0; z <= 16; z++) {
+		// The randomized structure origin can put a flank summon in a different
+		// ticking chunk. Keep the entire four-block approach in the central chunk.
+		BlockPos base = helper.absolutePos(BlockPos.ZERO);
+		int cx = center.x() * 16 + 8 - base.getX();
+		int cz = center.z() * 16 + 6 - base.getZ();
+		for (int x = cx - 8; x <= cx + 8; x++) for (int z = cz - 8; z <= cz + 8; z++) {
 			helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
 			for (int y = 2; y <= 8; y++) helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
 		}
 		var caster = helper.makeMockServerPlayerInLevel();
 		caster.setGameMode(GameType.SURVIVAL);
-		var origin = helper.absolutePos(new BlockPos(8, 2, 8));
-		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		var origin = helper.absolutePos(new BlockPos(cx, 2, cz));
+		caster.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		var data = PlayerPowers.get(caster);
 		if (artifact || type == PowersEntities.LIGHT_HERALD) caster.addTag(SkillSystem.DARKNESS_TAG);
 		if (artifact) {
@@ -71,7 +76,7 @@ public final class BossCloneGameTests {
 			caster.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		} else caster.setItemInHand(InteractionHand.MAIN_HAND, PowersItems.ORANGE_CRYSTAL.getDefaultInstance());
 		data.forceRestoreEnergy();
-		var boss = helper.spawn(type, new BlockPos(8, 2, 12));
+		var boss = helper.spawn(type, new BlockPos(cx, 2, cz + 4));
 		boss.setNoAi(true);
 		float before = vitality(boss);
 		int energy = data.energy();
@@ -112,7 +117,7 @@ public final class BossCloneGameTests {
 				"Clone engagement: " + vitality(boss) + "/" + before + " bossPos=" + boss.position()
 						+ " owner=" + caster.isAlive() + ":" + caster.position()
 						+ " echoes=" + echoes.stream().map(echo -> "alive=" + echo.isAlive()
-						+ " hp=" + echo.getHealth() + " target=" + echo.getTarget() + " pos=" + echo.position()
+						+ " age=" + echo.tickCount + " hp=" + echo.getHealth() + " target=" + echo.getTarget() + " pos=" + echo.position()
 						+ " damage=" + echo.getLastDamageSource()).toList()));
 		int lifetime = artifact ? 1680 : 1200;
 		helper.runAfterDelay(lifetime - 10, () -> helper.assertTrue(echoes.stream().allMatch(EchoClone::isAlive),
@@ -120,8 +125,10 @@ public final class BossCloneGameTests {
 						+ " echoes=" + echoes.stream().map(echo -> "age=" + echo.tickCount
 						+ " alive=" + echo.isAlive() + " removed=" + echo.isRemoved() + " hp=" + echo.getHealth()
 						+ " damage=" + echo.getLastDamageSource() + " pos=" + echo.position()).toList()));
-		helper.runAfterDelay(lifetime + 5, () -> {
-			helper.assertTrue(echoes.stream().allMatch(EchoClone::isRemoved), "Expired echoes retained entities: "
+		// The lifetime counts entity AI ticks. Chunk activation can lag the test clock.
+		helper.runAfterDelay(lifetime + 60, () -> {
+			helper.assertTrue(echoes.stream().allMatch(echo -> echo.isRemoved() && echo.tickCount == lifetime),
+					"Echo lifetime mismatch, expected " + lifetime + ": "
 					+ echoes.stream().map(echo -> "age=" + echo.tickCount + " alive=" + echo.isAlive()
 					+ " pos=" + echo.position()).toList());
 			for (int x = center.x() - 1; x <= center.x() + 1; x++) for (int z = center.z() - 1; z <= center.z() + 1; z++) {

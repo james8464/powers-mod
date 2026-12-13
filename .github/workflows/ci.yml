@@ -39,6 +39,8 @@ jobs:
       - run: git diff --exit-code
 
   synthetic-soak:
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,6 +55,8 @@ jobs:
       - run: POWERS_TEST_RUN_ID=synthetic-soak ./gradlew syntheticSoak --no-daemon
 
   gametest:
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -97,6 +101,8 @@ jobs:
       - run: ./gradlew verifyScreenshots --no-daemon
 
   packet-fuzz:
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

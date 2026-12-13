@@ -29,6 +29,7 @@ jobs:
       matrix:
         profile: [standard, flight, sodium, restart-smoke, four-client, sky]
     env:
+      POWERS_RUNTIME_WORKER: 'true'
       LIBGL_ALWAYS_SOFTWARE: '1'
       ALSOFT_DRIVERS: 'null'
       PROFILE: ${{ matrix.profile }}

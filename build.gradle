@@ -1,33 +1,46 @@
+// Dedicated runtime workers never execute mutation tests. Keep those launches
+// independent of the plugin portal, while local builds and release checks retain PIT.
+buildscript {
+	ext.loadPit = System.getenv('POWERS_RUNTIME_WORKER') != 'true' ||
+			gradle.startParameter.taskNames.any { it.split(':').last() == 'pitest' }
+	if (loadPit) {
+		repositories { gradlePluginPortal() }
+		dependencies { classpath 'info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.19.0' }
+	}
+}
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
-	id 'info.solidsoft.pitest' version '1.19.0'
 }
 
-pitest {
-	pitestVersion = '1.25.3'
-	junit5PluginVersion = '1.2.3'
-	targetClasses = [
-			'com.powers.magic.MagicInteractionResolver',
-			'com.powers.magic.runtime.MagicLifecycleRules',
-			'com.powers.item.artifact.ArtifactAuthorizationRules',
-			'com.powers.power.abilities.ForcefieldRules',
-			'com.powers.power.abilities.TimeFreezeDrainRules',
-			'com.powers.spell.CelestialRuinRules'
-	]
-	targetTests = [
-			'com.powers.magic.MagicInteractionResolverTest',
-			'com.powers.magic.runtime.MagicLifecycleRulesTest',
-			'com.powers.item.artifact.ArtifactAuthorizationRulesTest',
-			'com.powers.power.abilities.ForcefieldRulesTest',
-			'com.powers.power.abilities.TimeFreezeDrainRulesTest',
-			'com.powers.spell.CelestialRuinRulesTest'
-	]
-	threads = 4
-	mutationThreshold = 80
-	coverageThreshold = 85
-	outputFormats = ['XML', 'HTML']
-	timestampedReports = false
+if (loadPit) {
+	apply plugin: 'info.solidsoft.pitest'
+	pitest {
+		pitestVersion = '1.25.3'
+		junit5PluginVersion = '1.2.3'
+		targetClasses = [
+				'com.powers.magic.MagicInteractionResolver',
+				'com.powers.magic.runtime.MagicLifecycleRules',
+				'com.powers.item.artifact.ArtifactAuthorizationRules',
+				'com.powers.power.abilities.ForcefieldRules',
+				'com.powers.power.abilities.TimeFreezeDrainRules',
+				'com.powers.spell.CelestialRuinRules'
+		]
+		targetTests = [
+				'com.powers.magic.MagicInteractionResolverTest',
+				'com.powers.magic.runtime.MagicLifecycleRulesTest',
+				'com.powers.item.artifact.ArtifactAuthorizationRulesTest',
+				'com.powers.power.abilities.ForcefieldRulesTest',
+				'com.powers.power.abilities.TimeFreezeDrainRulesTest',
+				'com.powers.spell.CelestialRuinRulesTest'
+		]
+		threads = 4
+		mutationThreshold = 80
+		coverageThreshold = 85
+		outputFormats = ['XML', 'HTML']
+		timestampedReports = false
+	}
 }
 
 version = project.mod_version

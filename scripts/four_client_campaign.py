@@ -56,8 +56,10 @@ def run() -> None:
     runtime.mkdir(parents=True, exist_ok=False)
     (runtime / "server.properties").write_text(
         "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nenforce-secure-profile=false\n"
+        # Bring the surrounding terrain up to the arena floor so knockback past
+        # its edge cannot drop a client 160 blocks before the final screenshot.
         'level-type=minecraft:flat\ngenerator-settings={"biome":"minecraft:plains",'
-        '"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3}]}\n'
+        '"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":163}]}\n'
         "view-distance=4\nsimulation-distance=4\nmax-players=4\n")
     lines: list[str] = []
     source: queue.Queue[str] = queue.Queue()
@@ -119,8 +121,13 @@ def run() -> None:
         wait(lambda rows: all(any(f"Assigned {name} to slot" in line for line in rows)
                               for name in ("Forcefield", "Energy Beam", "Thunderclap", "Void Beam")),
              "server-confirmed loadouts", 30)
-        wait(lambda rows: together(rows) and all(complete(role) for role in ROLES),
-             "script execution, screenshots and visible Shadow dialogue", 300)
+        def campaign_complete(rows):
+            for role, client in zip(ROLES, clients):
+                if client.poll() is not None:
+                    raise RuntimeError(f"{role} exited before completing the campaign. Inspect {role}.log")
+            return together(rows) and all(complete(role) for role in ROLES)
+
+        wait(campaign_complete, "script execution, screenshots and visible Shadow dialogue", 300)
         send(server, "forceload remove all")
         send(server, "powers diagnose")
         wait(lambda rows: all(any(marker in line for line in rows)
