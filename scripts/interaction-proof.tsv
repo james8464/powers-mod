@@ -19,7 +19,7 @@
 300	COMMAND	execute if block 0 101 4 minecraft:wheat unless block 0 101 4 minecraft:wheat[age=0] run say VERIFIED_GROWTH
 310	SCREENSHOT	crop
 340	COMMAND	tp @s 15.5 101 0.5 0 5
-360	COMMAND	summon minecraft:iron_golem 15.5 101 6.5 {CustomName:'"FireTarget"',Tags:["fire_proof"],NoAI:1b,PersistenceRequired:1b}
+360	COMMAND	summon minecraft:iron_golem 15.5 101 6.5 {CustomName:'FireTarget',Tags:["fire_proof"],NoAI:1b,PersistenceRequired:1b}
 370	COMMAND	fill 14 101 7 16 104 7 minecraft:stone
 380	COMMAND	tp @s 15.5 101 0.5 0 5
 390	COMMAND	data get entity @e[tag=fire_proof,limit=1] Health
