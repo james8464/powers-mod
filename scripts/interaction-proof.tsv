@@ -20,7 +20,7 @@
 310	SCREENSHOT	crop
 340	COMMAND	tp @s 15.5 101 0.5 0 5
 360	COMMAND	summon minecraft:iron_golem 15.5 101 6.5 {CustomName:'FireTarget',Tags:["fire_proof"],NoAI:1b,PersistenceRequired:1b}
-370COMMANDfill 14 101 9 16 104 9 minecraft:stone
+370	COMMAND	fill 14 101 9 16 104 9 minecraft:stone
 380	COMMAND	tp @s 15.5 101 0.5 0 5
 390	COMMAND	data get entity @e[tag=fire_proof,limit=1] Health
 400	COMMAND	powers assign @s fireball 0
