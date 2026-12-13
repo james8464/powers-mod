@@ -4,9 +4,11 @@
 	"version": "1.0.0",
 	"name": "POWERS Game Tests",
 	"environment": "*",
+	"mixins": ["powers-gametest.mixins.json"],
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.powers.gametest.PowersGameTests",
+			"com.powers.gametest.ItemInteractionGameTests",
 			"com.powers.gametest.LivingForceGameTests",
 			"com.powers.gametest.P1AcceptanceGameTests",
 			"com.powers.gametest.LiveActionAcceptanceGameTests",

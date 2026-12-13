@@ -82,7 +82,9 @@ public final class ActionRegistryReloadGameTests {
 							restoreFailure = error;
 						}
 						Throwable finalRestoreFailure = restoreFailure;
-						server.execute(() -> {
+						// Finish inside the test tick. Completing between ticks bypasses
+						// GameTestInfo's pass notification and strands the next batch.
+						server.execute(() -> helper.runAfterDelay(1, () -> {
 							try {
 								if (finalRestoreFailure != null) {
 									throw new AssertionError("Could not restore live GameTest resource",
@@ -97,7 +99,7 @@ public final class ActionRegistryReloadGameTests {
 							} finally {
 								lease.close();
 							}
-						});
+						}));
 					});
 		} catch (java.io.IOException | java.net.URISyntaxException error) {
 			lease.close();

@@ -92,7 +92,8 @@ public final class BossCloneGameTests {
 		helper.assertTrue(echoes.size() == 3 && echoes.stream().allMatch(echo ->
 				echo.ownerProfile().id().equals(caster.getUUID())), "Cast did not create exactly three owner echoes");
 		helper.assertTrue(echoes.stream().allMatch(echo -> echo.getMaxHealth() == (artifact ? 200F : 80F)),
-				"Echo health ignored the explicit artifact potency or leaked rank into crystals");
+				"Echo health ignored the explicit artifact potency or leaked rank into crystals: "
+						+ echoes.stream().map(EchoClone::getMaxHealth).toList());
 		helper.assertTrue(data.energy() < energy && ActivationCooldowns.remainingTicks(caster, ability) == 1800,
 				"Clone Swarm bypassed payment/cooldown");
 		if (ownerDeath) {

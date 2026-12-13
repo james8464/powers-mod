@@ -20,6 +20,13 @@ import java.util.UUID;
 public final class ShadowObserverFixture {
 	private ShadowObserverFixture() {}
 
+	/** Exercise exactly one scheduled update even when earlier tests have allocated sessions. */
+	public static void tickWindow(ServerPlayer owner, int firstTick) {
+		for (int offset = 0; offset < CompanionSyncRules.UPDATE_INTERVAL_TICKS; offset++) {
+			PrivateCompanionManager.tickPlayer(owner, firstTick + offset);
+		}
+	}
+
 	public static void verify(GameTestHelper helper, ServerPlayer owner, ShadowCompanionEntity shadow) {
 		var level = helper.getLevel();
 		var server = level.getServer();

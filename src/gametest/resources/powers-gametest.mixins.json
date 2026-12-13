@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.powers.gametest.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["GameTestRunnerMixin"],
+	"injectors": {"defaultRequire": 1}
+}

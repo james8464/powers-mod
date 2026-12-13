@@ -1207,7 +1207,7 @@ public final class PowersGameTests {
 
 		PrivateCompanionManager.handleChat(owner, "shadow, callouts critical");
 		owner.setHealth(4.0F);
-		PrivateCompanionManager.tickPlayer(owner, 1);
+		com.powers.companion.ShadowObserverFixture.tickWindow(owner, 1);
 		var danger = PrivateCompanionManager.diagnostics();
 		helper.assertTrue(danger.criticalWarnings() == before.criticalWarnings() + 1
 				&& danger.chatterCallouts() == before.chatterCallouts()
@@ -1222,7 +1222,7 @@ public final class PowersGameTests {
 		target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1_000.0);
 		target.setHealth(target.getMaxHealth());
 		shadow.setTarget(target);
-		PrivateCompanionManager.tickPlayer(owner, 6);
+		com.powers.companion.ShadowObserverFixture.tickWindow(owner, 6);
 		var engaged = PrivateCompanionManager.diagnostics();
 		helper.assertTrue(engaged.chatterCallouts() == danger.chatterCallouts() + 1,
 				"Verbose mode did not emit the combat-state transition");
@@ -1236,7 +1236,7 @@ public final class PowersGameTests {
 				Blocks.AMETHYST_BLOCK.defaultBlockState());
 		helper.assertTrue(PrivateCompanionManager.isRevealed(owner.getUUID()),
 				"Reveal command did not expose the live Shadow session");
-		PrivateCompanionManager.tickPlayer(owner, 11);
+		com.powers.companion.ShadowObserverFixture.tickWindow(owner, 11);
 		var revealed = PrivateCompanionManager.diagnostics();
 		helper.assertTrue(revealed.criticalWarnings() == engaged.criticalWarnings() + 1
 				&& revealed.globalCallouts() == engaged.globalCallouts() + 1,
