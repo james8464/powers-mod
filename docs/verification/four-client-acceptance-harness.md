@@ -31,3 +31,16 @@ arguments, and unsafe screenshot labels reject the script. All gameplay remains 
 ordinary server packet limits, permission checks, energy, cooldown, amethyst, confinement, and
 protection policy. Four separate working directories keep the caster, ally, enemy, and observer
 logs and screenshots isolated.
+
+## Repeatable four-role campaign
+
+Run `python3 -B scripts/four_client_campaign.py` from a fresh Java 25 checkout with
+a graphical display and loopback port 25565 available. The runner replays the archived
+Caster, Ally, Enemy and Observer scripts on an isolated local server. It checks
+concurrent attendance, assigned abilities, each logged operation and connected tick,
+screenshots, visible Shadow dialogue, cleanup diagnostics, disconnects and a flushed
+shutdown. It refuses to overwrite an existing campaign runtime.
+
+Inspect the images and logs in `build/four-client` for the actual gameplay outcomes.
+Recorded inputs alone cannot prove that a cast landed, an effect was visible, or
+a player respawned correctly. The summary leaves visual review pending.

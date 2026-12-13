@@ -115,11 +115,12 @@ def cycle_lifecycle_failure(*, client_left: bool, shutdown_sent: bool,
 
 
 def client_command(java: Path, launch_config: Path, argument_file: Path,
-                   game_directory: Path, script: Path) -> list[str]:
+                   game_directory: Path, script: Path, *, role: str = "restart-soak",
+                   username: str = "SoakClient") -> list[str]:
     """Build one explicit rendered development-client reconnect command."""
     return [
         str(java), "-Xms128m", "-Xmx640m",
-        "-Dpowers.qa.role=restart-soak",
+        f"-Dpowers.qa.role={role}",
         "-Dpowers.qa.server=127.0.0.1:25565",
         f"-Dpowers.qa.script={script}",
         f"-Dfabric.dli.config={launch_config}",
@@ -129,7 +130,7 @@ def client_command(java: Path, launch_config: Path, argument_file: Path,
         *(["-XstartOnFirstThread"] if sys.platform == "darwin" else []),
         "--sun-misc-unsafe-memory-access=allow",
         "--enable-native-access=ALL-UNNAMED",
-        "net.fabricmc.devlaunchinjector.Main", "--username", "SoakClient",
+        "net.fabricmc.devlaunchinjector.Main", "--username", username,
         "--gameDir", str(game_directory), "--width", "320", "--height", "240",
     ]
 

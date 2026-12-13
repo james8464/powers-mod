@@ -374,9 +374,7 @@ class Vfx005CaptureVerifierTest(unittest.TestCase):
         self.mutate(obstruct, "near body obstruction")
 
     def test_gradle_profiles_emit_valid_exact_client_entrypoints(self):
-        java_home = "/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home"
         env = os.environ.copy()
-        env["JAVA_HOME"] = java_home
 
         def entrypoints(enabled: bool) -> list[str]:
             command = ["./gradlew", "processGametestResources", "--rerun-tasks",

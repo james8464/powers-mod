@@ -7,6 +7,7 @@ on:
       - '.github/workflows/client-acceptance.yml'
       - 'build.gradle'
       - 'src/**'
+      - 'scripts/four_client_campaign.py'
       - 'scripts/restart_soak.py'
       - 'scripts/restart-soak-client.tsv'
       - 'config/compatibility/**'
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [standard, flight, sodium, restart-smoke]
+        profile: [standard, flight, sodium, restart-smoke, four-client, sky]
     env:
       LIBGL_ALWAYS_SOFTWARE: '1'
       ALSOFT_DRIVERS: 'null'
@@ -40,6 +41,8 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve build plugins before verification
+        run: bash scripts/resolve_build_plugins.sh
       - name: Fetch and verify pinned compatibility artifacts
         if: matrix.profile == 'sodium'
         run: |
@@ -52,6 +55,11 @@ jobs:
           args=()
           case "$PROFILE" in
             standard) ;;
+            sky) args+=(-Pvfx009ClientOnly) ;;
+            four-client)
+              "${display[@]}" python3 -B scripts/four_client_campaign.py
+              exit 0
+              ;;
             flight) args+=(-Ppwr015ClientOnly) ;;
             sodium)
               jar=$(python3 -c 'import json; print(next(a["filename"] for a in json.load(open("config/compatibility/net-011.json"))["artifacts"] if a["id"]=="sodium"))')
@@ -72,6 +80,10 @@ jobs:
           retention-days: 14
           path: |
             client.log
+            build/four-client/*.log
+            build/four-client/summary.json
+            build/four-client/*/screenshots/*.png
+            build/run/clientGameTest/vfx-009-gallery/*.jsonl
             build/run/clientGameTest/logs/latest.log
             build/run/clientGameTest/screenshots/**/*.png
             build/restart-soak/**/*.log
