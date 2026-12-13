@@ -1,0 +1,56 @@
+name: Rendered gameplay replay
+on:
+  push:
+    branches: [minecraft-26.4]
+    paths: ['scripts/gameplay_replay.py', '.github/workflows/gameplay-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
+      JAVA_TOOL_OPTIONS: -Drenderpearl.vulkan.allowcpudevice=true
+      SDL_VIDEO_DRIVER: x11
+      LP_NUM_THREADS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+      LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve build plugins before verification
+        run: bash scripts/resolve_build_plugins.sh
+      - name: Provision software graphics for Minecraft 26.4
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools libgl1-mesa-dri mesa-utils
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+          install -d -m 700 "$XDG_RUNTIME_DIR"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' sh -ec 'vulkaninfo --summary && glxinfo -B'
+
+      - name: Replay client scenarios in fresh worlds
+        run: xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 -B scripts/gameplay_replay.py --lanes 8 --lane "$LANE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.lane }}-${{ github.sha }}
+          retention-days: 14
+          path: |
+            build/gameplay-replay/*/*.log
+            build/gameplay-replay/*/receipt.json
+            build/gameplay-replay/*/*/screenshots/*.png
