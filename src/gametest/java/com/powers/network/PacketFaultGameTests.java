@@ -588,7 +588,8 @@ public final class PacketFaultGameTests {
 				PacketFaultProfile.named("delay300", 66L), owner);
 		receive(owner, new VesselControlPackets.ReleasePayload());
 		UUID ownerId = owner.getUUID();
-		owner.connection.disconnect(Component.literal("QA-009 disconnect lifecycle"));
+		owner.connection.onDisconnect(new net.minecraft.network.DisconnectionDetails(
+				Component.literal("QA-009 disconnect lifecycle")));
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(helper.getLevel().getServer().getPlayerList().getPlayer(ownerId) == null,
 					"Disconnect fixture remained in the live player list");

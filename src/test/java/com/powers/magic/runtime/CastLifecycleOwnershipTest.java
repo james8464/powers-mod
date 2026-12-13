@@ -19,4 +19,11 @@ class CastLifecycleOwnershipTest {
 		assertFalse(CastLifecycleOwnership.mayContinue(
 				CastSource.ARTIFACT, true, false, true));
 	}
+
+	@Test
+	void missingOwnerCannotContinueAnyDelayedCast() {
+		for (CastSource source : CastSource.values()) {
+			assertFalse(ServerCastLifecycle.mayContinue(null, source, true));
+		}
+	}
 }

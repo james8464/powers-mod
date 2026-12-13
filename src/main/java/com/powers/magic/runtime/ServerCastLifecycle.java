@@ -10,6 +10,10 @@ public final class ServerCastLifecycle {
 	}
 
 	public static boolean mayContinue(ServerPlayer player, CastSource source, boolean innateOwned) {
+		if (player == null || player.isRemoved() || !player.isAlive()) return false;
+		if (source != CastSource.ARTIFACT) {
+			return CastLifecycleOwnership.mayContinue(source, innateOwned, false, false);
+		}
 		boolean darknessCarried = ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS);
 		boolean lightCarried = ArtifactWeaponManager.carries(player, ArtifactAlignment.LIGHT);
 		boolean artifactOwned = darknessCarried || lightCarried;
