@@ -7,4 +7,5 @@ for delay in 5 15 30; do
   fi
   sleep "$delay"
 done
-exec ./gradlew help --console=plain
+# Discard cached repository misses on the final retry after a transient outage.
+exec ./gradlew help --console=plain --refresh-dependencies
