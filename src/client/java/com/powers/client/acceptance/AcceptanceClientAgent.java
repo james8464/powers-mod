@@ -119,8 +119,18 @@ public final class AcceptanceClientAgent {
 					throw new IllegalStateException("Missing crystal mode: " + step.argument());
 				}
 			}
+			case BIND -> {
+				String[] values = step.argument().split(" ");
+				ClientPlayNetworking.send(new ShadowSwordPackets.BindFavouritePayload(
+						com.powers.client.ClientActionRegistry.revision(), values[0], 0, values[1]));
+			}
 			case ARTIFACT -> {
 				String[] values = step.argument().split(" ");
+				if (!(client.gui.screen() instanceof com.powers.client.screen.ShadowSwordScreen wheel)
+						|| !wheel.hasAcceptanceBinding(values[0], values[1])) {
+					throw new IllegalStateException("Missing wheel binding: " + step.argument());
+				}
+				wheel.onClose();
 				ClientPlayNetworking.send(new ShadowSwordPackets.CommitPayload(
 						com.powers.client.ClientActionRegistry.revision(),
 						values[0], values[1], Integer.parseInt(values[2])));

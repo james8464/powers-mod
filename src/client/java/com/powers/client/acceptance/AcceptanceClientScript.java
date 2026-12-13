@@ -9,7 +9,7 @@ import java.util.Locale;
 /** Strict, deterministic instruction format for development multiplayer acceptance clients. */
 public final class AcceptanceClientScript {
 	public enum Operation {
-		COMMAND, CHAT, ACTIVATE, SELECT, USE, ATTACK, GRIMOIRE, CRYSTAL, ARTIFACT,
+		COMMAND, CHAT, ACTIVATE, SELECT, USE, ATTACK, GRIMOIRE, CRYSTAL, BIND, ARTIFACT,
 		ARTIFACT_TELEPORT, TELEPORT, RESPAWN, CLOSE, LOCATOR, KEY, LOOK, SETTING, CLEAN,
 		AUDIO_EMIT, AUDIO_COMFORT, AUDIO_ASSERT, AUDIO_RELOAD, SCREENSHOT
 	}
@@ -82,7 +82,7 @@ public final class AcceptanceClientScript {
 			case ATTACK -> validateIdentifier(argument, lineNumber, "target");
 			case GRIMOIRE -> validatePair(argument, 0, 15, lineNumber, "spell");
 			case CRYSTAL -> parseBoundedInteger(argument, 0, 255, lineNumber, "mode");
-			case ARTIFACT -> {
+			case BIND, ARTIFACT -> {
 				String[] values = argument.split(" ");
 				if (values.length != 3 || !(values[0].equals("light")
 						|| values[0].equals("darkness"))) {

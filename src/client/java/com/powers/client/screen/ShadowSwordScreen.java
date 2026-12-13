@@ -113,6 +113,13 @@ public final class ShadowSwordScreen extends Screen {
 		onClose();
 	}
 
+	/** Confirm that the server acknowledged a scripted library binding on this wheel. */
+	public boolean hasAcceptanceBinding(String alignment, String key) {
+		return state.alignment().serializedName().equals(alignment)
+				&& !favourites.isEmpty() && favourites.getFirst().equals(key)
+				&& state.action(key) != null && !state.locked(state.action(key));
+	}
+
 	private void openCatalogue() {
 		minecraft.gui.setScreen(new ArtifactCatalogueScreen(state));
 	}

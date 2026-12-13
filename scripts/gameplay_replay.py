@@ -56,6 +56,11 @@ def live_menus(script, home, role):
             tick += 36
             shift += 36
             has_revision = True
+        if action == "ARTIFACT":
+            output.append(f"{tick}\tBIND\t{arg}")
+            output.append(f"{tick+10}\tSCREENSHOT\tbinding-{tick}")
+            shift += 14
+            tick += 14
         output.append(f"{tick}\t{action}\t{arg}")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")
@@ -113,11 +118,19 @@ def replay(name, scripts, inputs, output):
             folder.mkdir()
             (folder / "options.txt").write_text(
                 "pauseOnLostFocus:false\nmaxFps:30\nrenderDistance:4\ntutorialStep:none\nguiScale:2\n")
-            if name == "3491749-innates":
-                # Affinity reconciliation replaces the third slot on allegiance changes.
-                live = script.read_text().replace("2240\tCOMMAND", "2235\tCOMMAND\tpowers assign @s energy_beam 2\n2240\tCOMMAND")
-                live = live.replace("2870\tACTIVATE", "2860\tCOMMAND\tpowers assign @s double_health 1\n2870\tACTIVATE")
-                live = live.replace("2980\tACTIVATE", "2970\tCOMMAND\tpowers assign @s time_freeze 2\n2980\tACTIVATE")
+            if name in {"3491749-innates", "86a45d1-retry"}:
+                # The allegiance-exclusive power is reconciled into the last slot.
+                live = script.read_text().replace("assign @s starfall 0", "assign @s starfall 2")
+                if name == "3491749-innates":
+                    live = live.replace("\n580\tACTIVATE\t0", "\n580\tACTIVATE\t2")
+                    live = live.replace("assign @s energy_drain 0", "assign @s energy_drain 2")
+                    live = live.replace("\n2260\tACTIVATE\t0", "\n2260\tACTIVATE\t2")
+                    live = live.replace("2870\tACTIVATE", "2860\tCOMMAND\tpowers assign @s double_health 1\n2870\tACTIVATE")
+                    live = live.replace("2980\tACTIVATE", "2970\tCOMMAND\tpowers assign @s time_freeze 2\n2980\tACTIVATE")
+                else:
+                    live = live.replace("\n330\tACTIVATE\t0", "\n330\tACTIVATE\t2")
+                    live = live.replace("1140\tACTIVATE", "1130\tCOMMAND\tpowers assign @s energy_drain 2\n1140\tACTIVATE")
+                    live = live.replace("1700\tACTIVATE", "1695\tCOMMAND\tpowers assign @s double_health 1\n1700\tACTIVATE")
                 script = home / "live.tsv"
                 script.write_text(live)
             if name == "dark-crystals-uniques":
