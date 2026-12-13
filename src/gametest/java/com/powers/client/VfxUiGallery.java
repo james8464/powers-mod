@@ -354,12 +354,18 @@ final class VfxUiGallery {
 		context.waitFor(client -> client.player != null && client.player.getVehicle() == null);
 		// Vanilla retains its dismount overlay after the authoritative vehicle is gone.
 		context.waitTicks(65);
-		captureWorld(context, "gameplay/first_person/solstice", emitted, "first-person");
-		context.getInput().pressKey(options -> options.keyTogglePerspective);
-		context.waitTicks(3);
-		captureWorld(context, "gameplay/third_person/solstice", emitted, "third-person");
-		context.getInput().pressKey(options -> options.keyTogglePerspective);
-		context.waitTick();
+		var original = context.computeOnClient(client -> client.options.getCameraType());
+		try {
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			context.waitTicks(3);
+			captureWorld(context, "gameplay/first_person/solstice", emitted, "first-person");
+			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(3);
+			captureWorld(context, "gameplay/third_person/solstice", emitted, "third-person");
+		} finally {
+			context.runOnClient(client -> client.options.setCameraType(original));
+			context.waitTick();
+		}
 	}
 
 	private static void captureBossBars(ClientGameTestContext context,
