@@ -8,6 +8,7 @@ import queue
 import re
 import subprocess
 import threading
+import time
 from contextlib import ExitStack
 
 from quest_telemetry_campaign import drain, wait_for
@@ -55,7 +56,9 @@ def run() -> None:
     runtime.mkdir(parents=True, exist_ok=False)
     (runtime / "server.properties").write_text(
         "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nenforce-secure-profile=false\n"
-        "level-type=minecraft:flat\nview-distance=4\nsimulation-distance=4\nmax-players=4\n")
+        'level-type=minecraft:flat\ngenerator-settings={"biome":"minecraft:plains",'
+        '"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3}]}\n'
+        "view-distance=4\nsimulation-distance=4\nmax-players=4\n")
     lines: list[str] = []
     source: queue.Queue[str] = queue.Queue()
     with ExitStack() as stack:
@@ -76,9 +79,17 @@ def run() -> None:
         for cmd in ("forceload add 984 984 1016 1016", "gamerule keep_inventory true",
                     "difficulty peaceful", "time set noon"):
             send(server, cmd)
-        wait(lambda rows: any("time to" in line.lower() for line in rows), "world setup")
-        send(server, "fill 984 99 984 1016 99 1016 minecraft:stone")
-        wait(lambda rows: any("filled 1089" in line for line in rows), "arena floor")
+        # Forceload schedules chunk creation. Wait for all nine columns before filling.
+        checks = " ".join(f"if loaded {x} 99 {z}" for x in (984, 1000, 1016)
+                          for z in (984, 1000, 1016))
+        for _ in range(60):
+            send(server, f"execute {checks} run fill 984 99 984 1016 99 1016 minecraft:stone")
+            time.sleep(1)
+            drain(source, lines, log)
+            if any("filled 1089" in row for row in lines):
+                break
+        else:
+            raise TimeoutError("Arena chunks did not finish loading")
         clients = []
         for role in ROLES:
             home = OUTPUT / role
