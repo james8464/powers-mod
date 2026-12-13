@@ -4,8 +4,8 @@ import com.powers.PowersMod;
 import com.powers.client.screen.CelestialLocatorScreen;
 import com.powers.client.VesselControlClient;
 import com.powers.network.PowersPackets;
-import com.powers.network.CrystalSelectorPackets;
-import com.powers.network.GrimoirePackets;
+import com.powers.client.screen.RainbowConvergenceScreen;
+import com.powers.client.screen.GrimoireIndexScreen;
 import com.powers.network.ShadowSwordPackets;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -108,11 +108,17 @@ public final class AcceptanceClientAgent {
 			case ATTACK -> attackNamed(client, step.argument());
 			case GRIMOIRE -> {
 				String[] values = step.argument().split(" ");
-				ClientPlayNetworking.send(new GrimoirePackets.SelectSpellPayload(
-						com.powers.client.ClientActionRegistry.revision(), values[0], values[1]));
+				if (!(client.gui.screen() instanceof GrimoireIndexScreen index)
+						|| !index.selectAcceptanceEntry(values[0], Integer.parseInt(values[1]))) {
+					throw new IllegalStateException("Missing grimoire entry: " + step.argument());
+				}
 			}
-			case CRYSTAL -> ClientPlayNetworking.send(new CrystalSelectorPackets.SelectPayload(
-					com.powers.client.ClientActionRegistry.revision(), step.argument()));
+			case CRYSTAL -> {
+				if (!(client.gui.screen() instanceof RainbowConvergenceScreen rainbow)
+						|| !rainbow.selectAcceptanceMode(Integer.parseInt(step.argument()))) {
+					throw new IllegalStateException("Missing crystal mode: " + step.argument());
+				}
+			}
 			case ARTIFACT -> {
 				String[] values = step.argument().split(" ");
 				ClientPlayNetworking.send(new ShadowSwordPackets.CommitPayload(

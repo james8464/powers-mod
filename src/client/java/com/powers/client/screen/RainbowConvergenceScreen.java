@@ -68,6 +68,13 @@ public final class RainbowConvergenceScreen extends Screen {
 		return super.keyPressed(event);
 	}
 
+	/** Resolve a scripted position against the modes actually sent by the server. */
+	public boolean selectAcceptanceMode(int slot) {
+		if (slot < 0 || slot >= modes.size()) return false;
+		choose(slot);
+		return true;
+	}
+
 	private void choose(int slot) {
 		ClientPlayNetworking.send(new CrystalSelectorPackets.SelectPayload(revision, modes.get(slot)));
 		onClose();

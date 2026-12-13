@@ -58,6 +58,14 @@ public final class GrimoireIndexScreen extends Screen {
 		for (int index = 0; index < rows.size(); index++) rows.get(index).active = index != preview;
 	}
 
+	/** Exercise the same revision and ID as the visible Prime button. */
+	public boolean selectAcceptanceEntry(String key, int slot) {
+		if (!grimoireKey.equals(key) || slot < 0 || slot >= entries.size()) return false;
+		preview = slot;
+		select();
+		return true;
+	}
+
 	private void select() {
 		if (entries.isEmpty()) return;
 		ClientPlayNetworking.send(new GrimoirePackets.SelectSpellPayload(

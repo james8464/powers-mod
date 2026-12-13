@@ -37,6 +37,31 @@ def instructions(path):
             if line.strip() and not line.lstrip().startswith("#")]
 
 
+def live_menus(script, home, role):
+    """Fetch menu snapshots before using entries from the archived client recordings."""
+    steps = instructions(script)
+    output, shift, has_revision = [], 0, False
+    if not any("\tCLOSE\t" in s.upper() for s in steps) and int(steps[0].split("\t")[0]) > 80:
+        output.append("80\tCLOSE\tscreen")
+    for step in steps:
+        raw, action, arg = step.split("\t", 2)
+        tick = int(raw) + shift
+        action = action.upper()
+        if action in ("GRIMOIRE", "CRYSTAL") or (action == "ARTIFACT" and not has_revision):
+            output += [f"{tick}\tKEY\tsneak on", f"{tick+8}\tUSE\tmain",
+                       f"{tick+22}\tSCREENSHOT\tmenu-{tick}"]
+            if action == "ARTIFACT":
+                output.append(f"{tick+24}\tCLOSE\tscreen")
+            output.append(f"{tick+26}\tKEY\tsneak off")
+            tick += 36
+            shift += 36
+            has_revision = True
+        output.append(f"{tick}\t{action}\t{arg}")
+    path = home / f"{role}.tsv"
+    path.write_text("\n".join(output) + "\n")
+    return path
+
+
 def replay(name, scripts, inputs, output):
     home = output / name
     runtime = home / "server"
@@ -70,6 +95,9 @@ def replay(name, scripts, inputs, output):
             send(server, cmd)
         # The archived sessions used prepared arenas. Generate distant platforms before arrival.
         arenas = {
+            "dark-creation-uniques": "2190 2190 2310 2310",
+            "dark-routed-innates": "776 776 824 824",
+            "realm-return": "3793 3793 3807 3807",
             "blight-ground": "2390 2390 2410 2410",
             "scenario-ruin-cancel": "300 300 300 305",
             "light-partisan-combat": "2990 2990 3010 3350",
@@ -85,6 +113,13 @@ def replay(name, scripts, inputs, output):
             folder.mkdir()
             (folder / "options.txt").write_text(
                 "pauseOnLostFocus:false\nmaxFps:30\nrenderDistance:4\ntutorialStep:none\nguiScale:2\n")
+            if name == "3491749-innates":
+                # Affinity reconciliation replaces the third slot on allegiance changes.
+                live = script.read_text().replace("2240\tCOMMAND", "2235\tCOMMAND\tpowers assign @s energy_beam 2\n2240\tCOMMAND")
+                live = live.replace("2870\tACTIVATE", "2860\tCOMMAND\tpowers assign @s double_health 1\n2870\tACTIVATE")
+                live = live.replace("2980\tACTIVATE", "2970\tCOMMAND\tpowers assign @s time_freeze 2\n2980\tACTIVATE")
+                script = home / "live.tsv"
+                script.write_text(live)
             if name == "dark-crystals-uniques":
                 # Keep the original evidence intact. Aim straight down at the chamber origin.
                 source_text = script.read_text().replace("1425.5 0 34", "1425.5 0 90")
@@ -92,6 +127,7 @@ def replay(name, scripts, inputs, output):
                                                   "1425 103 1425 minecraft:glowstone")
                 script = home / "live.tsv"
                 script.write_text(source_text.replace("powers:darkness_block", "powers:darkness"))
+            script = live_menus(script, home, role)
             command = client_command(*inputs, folder, script, role=role, username=role)
             command[-3:] = ["854", "--height", "480"]
             out = stack.enter_context((home / f"{role}.log").open("wb"))
@@ -104,6 +140,14 @@ def replay(name, scripts, inputs, output):
         # Grant only the connected loopback tester in this disposable server.
         for role in scripts:
             wait(lambda rows: any(f"{role} joined the game" in row for row in rows), role)
+            if name in {"3491749-innates", "86a45d1-retry", "956ad4f-final-toggle", "956ad4f-time-shift"}:
+                # Any two other slots can block at most two of these three distinct choices.
+                # This clears random initial values without editing player data.
+                for slot in range(3):
+                    for candidate in ("flight", "fireball", "size_shift"):
+                        send(server, f"powers assign {role} {candidate} {slot}")
+                for slot, power in enumerate(("forcefield", "double_health", "energy_beam")):
+                    send(server, f"powers assign {role} {power} {slot}")
             send(server, "op " + role)
             wait(lambda rows: any(f"Made {role} a server operator" in row for row in rows),
                  "operator setup", 20)
@@ -142,6 +186,14 @@ def replay(name, scripts, inputs, output):
                             if "[CHAT]" in line and any(problem in line for problem in (
                                 "Too many blocks in the specified area", "That position is not loaded",
                                 "fell from a high place", "suffocated in a wall")))
+            if name in {"3491749-innates", "86a45d1-retry", "956ad4f-final-toggle", "956ad4f-time-shift"}:
+                if "already assigned to another slot" in text or "other allegiance" in text:
+                    rejected.append("incorrect innate loadout")
+            if name in {"3491749-innates", "86a45d1-retry"}:
+                readings = [row.rsplit(" is ", 1)[-1] for row in text.splitlines()
+                            if "[CHAT] The value of attribute Max Health" in row]
+                if readings[-2:] != ["40.0", "20.0"]:
+                    rejected.append(f"Double Health toggle readings {readings}")
             if name == "scenario-ruin-cancel":
                 start = text.find("celestialEvents=1")
                 if start < 0 or "celestialEvents=0" not in text[start:]:
