@@ -13,3 +13,15 @@ pluginManagement {
 }
 
 rootProject.name = 'powers'
+
+// Loom also resolves libraries during project configuration. Keep Fabric and
+// Mojang endpoints unchanged and redirect only Central on a retrying worker.
+if (System.getenv('POWERS_CENTRAL_MIRROR') == 'true') {
+    gradle.beforeProject { project ->
+        project.repositories.withType(MavenArtifactRepository).configureEach { repo ->
+            if (repo.url?.host == 'repo.maven.apache.org') {
+                repo.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+            }
+        }
+    }
+}
