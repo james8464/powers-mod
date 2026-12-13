@@ -52,6 +52,8 @@ public final class AcceptanceClientAgent {
 			if (!connecting && ++disconnectedTicks >= CONNECT_DELAY_TICKS) connect(client);
 			return;
 		}
+		// Slow parallel launches can finish title initialization after the connection.
+		if (client.gui.screen() instanceof TitleScreen) client.gui.setScreen(null);
 		disconnectedTicks = 0;
 		connecting = false;
 		if (++connectedTicks == 20) {
@@ -151,6 +153,10 @@ public final class AcceptanceClientAgent {
 			case KEY -> setAcceptanceKey(client, step.argument());
 			case LOOK -> setLook(client, step.argument());
 			case SCREENSHOT -> {
+				if (Boolean.getBoolean("powers.qa.worldOnly") && client.gui.screen() != null) {
+					throw new AssertionError("Obstructed world capture " + step.argument()
+							+ " by " + client.gui.screen().getClass().getName());
+				}
 				verifyScreenshotState(client, step.argument());
 				// Acceptance captures are evidence, not a transcript of earlier system
 				// notifications. Clear queued/visible UI noise immediately before pixels

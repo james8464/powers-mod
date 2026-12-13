@@ -77,7 +77,7 @@ def run() -> None:
 
         wait(lambda rows: any("Done (" in row for row in rows), "server readiness")
         for cmd in ("forceload add 984 984 1016 1016", "gamerule keep_inventory true",
-                    "difficulty peaceful", "time set noon"):
+                    "gamerule immediate_respawn true", "difficulty peaceful", "time set noon"):
             send(server, cmd)
         # Forceload schedules chunk creation. Wait for all nine columns before filling.
         checks = " ".join(f"if loaded {x} 99 {z}" for x in (984, 1000, 1016)
@@ -95,8 +95,9 @@ def run() -> None:
             home = OUTPUT / role
             home.mkdir()
             (home / "options.txt").write_text(
-                "maxFps:20\nrenderDistance:2\nsimulationDistance:5\ntutorialStep:none\nguiScale:2\n")
+                "pauseOnLostFocus:false\nmaxFps:20\nrenderDistance:2\nsimulationDistance:5\ntutorialStep:none\nguiScale:2\n")
             command = client_command(*inputs, home, script(role), role=role, username=role)
+            command.insert(1, "-Dpowers.qa.worldOnly=true")
             output = stack.enter_context((OUTPUT / f"{role}.log").open("wb"))
             client = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
                                       start_new_session=True)
@@ -106,6 +107,8 @@ def run() -> None:
         for cmd in ("op Caster", "op Ally", "op Enemy", "gamemode spectator Observer",
                     "tp Caster 1000.5 100 1000.5 0 0", "tp Ally 1001.5 100 1000.5 0 0",
                     "tp Enemy 1000.5 100 1008.5 180 0", "tp Observer 1010.5 104 1004.5 90 18",
+                    "spawnpoint Caster 1000 100 1000", "spawnpoint Ally 1001 100 1000",
+                    "spawnpoint Enemy 1000 100 1008", "effect give @a slow_falling 180 0 true",
                     "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
                     "powers assign Caster flight 2", "tag Enemy add darkness",
                     "powers assign Enemy thunderclap 0", "powers assign Enemy void_beam 1",

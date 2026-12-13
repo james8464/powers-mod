@@ -42,6 +42,15 @@ public final class CreationBlueprintGameTests {
 		helper.assertTrue(helper.getLevel().getBlockState(origin.above(2)).is(Blocks.GLOWSTONE),
 				"Validated light material was not placed");
 
+		// The shelters extend beyond the structure's loaded footprint. Preload
+		// every chunk intersecting each 16x16 inspection area before counting.
+		for (int base : new int[]{16, 36}) {
+			for (int x : new int[]{base, base + 15}) {
+				for (int z : new int[]{4, 19}) {
+					helper.getLevel().getChunkAt(helper.absolutePos(new BlockPos(x, 3, z)));
+				}
+			}
+		}
 		int entitiesBefore = entityCount(helper);
 		var plains = registry.findOrFirst("powers:plains_shelter");
 		var desert = registry.findOrFirst("powers:desert_shelter");
