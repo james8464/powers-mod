@@ -15,7 +15,7 @@ import java.util.List;
 /** Exercises the real outpost spawn boundary without a synthetic NPC implementation. */
 public final class MiddleworldArchivistGameTests {
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 160)
 	public void displacedArchivistIsNotDuplicated(GameTestHelper helper) {
 		fixture(helper, "displacement_fixture", (level, outpost, original) -> {
 			original.setNoGravity(true);
@@ -27,7 +27,7 @@ public final class MiddleworldArchivistGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 160)
 	public void unloadedArchivistRetainsItsOutpost(GameTestHelper helper) {
 		fixture(helper, "unload_fixture", (level, outpost, original) -> {
 			original.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
@@ -37,7 +37,7 @@ public final class MiddleworldArchivistGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 60)
+	@GameTest(maxTicks = 160)
 	public void destroyedArchivistCanBeReplacedExactlyOnce(GameTestHelper helper) {
 		fixture(helper, "destruction_fixture", (level, outpost, original) -> {
 			original.remove(Entity.RemovalReason.KILLED);
@@ -50,19 +50,25 @@ public final class MiddleworldArchivistGameTests {
 
 	private static void fixture(GameTestHelper helper, String id, Scenario scenario) {
 		ServerLevel level = helper.getLevel();
-		// Use a chunk already entity-ticking for this test. A distant chunk ticket
-		// can still be waiting on async entity I/O after thirty game ticks.
-		var origin = helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
-		var outpost = new MiddleworldOutpostRules.Outpost(id,
-				(origin.getX() & ~15) + 8, (origin.getZ() & ~15) + 8);
-		GameTestClock.atNormalServerRate(helper, 40);
-		helper.runAtTickTime(30, () -> {
-			ensure(level, outpost);
-			List<Villager> initial = archivists(level, outpost);
-			helper.assertTrue(initial.size() == 1, "Fixture did not spawn exactly one Archivist");
-			scenario.run(level, outpost, initial.getFirst());
-			helper.succeed();
-		});
+		// Outposts must stay within 64 blocks of arrival. A block chunk ticket
+		// can be ready before the associated entity storage has completed I/O.
+		var outpost = new MiddleworldOutpostRules.Outpost(id, 8, 8);
+		var chunk = new net.minecraft.world.level.ChunkPos(0, 0);
+		GameTestClock.atNormalServerRate(helper, 150);
+		if (level.setChunkForced(0, 0, true)) {
+			helper.runBeforeTestEnd(() -> level.setChunkForced(0, 0, false));
+		}
+		level.getChunk(0, 0);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(level.areEntitiesActuallyLoadedAndTicking(chunk),
+						"Archivist arrival chunk is still waiting for entities"))
+				.thenExecute(() -> {
+					ensure(level, outpost);
+					List<Villager> initial = archivists(level, outpost);
+					helper.assertTrue(initial.size() == 1, "Fixture did not spawn exactly one Archivist");
+					scenario.run(level, outpost, initial.getFirst());
+				})
+				.thenSucceed();
 	}
 
 	private static void ensure(ServerLevel level, MiddleworldOutpostRules.Outpost outpost) {
