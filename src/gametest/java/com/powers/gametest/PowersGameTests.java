@@ -2656,12 +2656,19 @@ public final class PowersGameTests {
 				case 2 -> impulse.z > 0;
 				default -> false;
 			}, "Gravity mode " + option + " did not apply its initial steering: " + impulse);
+			// Orbit phase depends on the target UUID. Its path may cross the
+			// starting X again on the final tick, so measure the whole interval.
+			double[] lateral = {0.0};
+			if (option == 1) {
+				helper.onEachTick(() -> lateral[0] = Math.max(lateral[0],
+						Math.abs(boss.getX() - startPosition.x)));
+			}
 			helper.runAfterDelay(8, () -> {
 				try {
 					double distance = boss.distanceToSqr(caster);
 					helper.assertTrue(switch (option) {
 						case 0 -> distance < startDistance;
-						case 1 -> Math.abs(boss.getX() - startPosition.x) > 0.01;
+						case 1 -> Math.max(lateral[0], Math.abs(boss.getX() - startPosition.x)) > 0.01;
 						case 2 -> distance > startDistance;
 						default -> false;
 					}, "Gravity mode " + option + " did not move the boss as expected");
@@ -2729,15 +2736,17 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void heavenlyPartisanEnergyBeamDamagesItsAimedTarget(GameTestHelper helper) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		var origin = helper.absolutePos(new BlockPos(2, 4, 2));
-		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		// Isolate the artifact channel from random innate powers and keep its
+		// entire line of sight above the test structure.
+		PlayerPowers.get(caster).setSlots(caster, java.util.List.of());
+		var origin = helper.absolutePos(new BlockPos(2, 64, 2));
+		caster.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, 0, 0);
 		caster.setNoGravity(true);
-		caster.setYRot(0.0F);
-		caster.setXRot(0.0F);
-		com.powers.player.PlayerPowers.get(caster).setSkillLevel(caster, 10);
+		PlayerPowers.get(caster).setSkillLevel(caster, 10);
 		caster.setItemInHand(InteractionHand.MAIN_HAND,
 				PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
-		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 4, 8));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 64, 8));
+		target.setPos(caster.getX(), caster.getY(), caster.getZ() + 6);
 		target.setNoAi(true);
 		target.setNoGravity(true);
 		float targetHealthBefore = target.getHealth();
