@@ -62,6 +62,21 @@ class HudLayoutTest {
 	}
 
 	@Test
+	void compactPowerKeysClearShadowAndVanillaChat() {
+		for (int width = 320; width < 376; width++) {
+			var hud = HudLayout.forScreen(width, 240);
+			assertTrue(hud.compactPowers());
+			int previousRight = 0;
+			for (var slot : hud.powerSlots()) {
+				assertTrue(slot.y() > 38 && slot.bottom() + 24 < 110);
+				assertTrue(slot.x() >= previousRight && slot.right() <= width);
+				previousRight = slot.right() + 22;
+			}
+		}
+		assertFalse(HudLayout.forScreen(376, 240).compactPowers());
+	}
+
+	@Test
 	void configurableAnchorsAndMarginsClampInsideTheScreen() {
 		HudPlacement custom = new HudPlacement(HudPlacement.Anchor.TOP_LEFT, 7, 11, 13);
 		HudLayout layout = HudLayout.forScreen(320, 240, 0, 0, custom);

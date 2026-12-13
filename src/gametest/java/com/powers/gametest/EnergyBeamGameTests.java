@@ -101,10 +101,13 @@ public final class EnergyBeamGameTests {
 				"powers:energy_beam", "powers:size_shift", "powers:double_health"));
 		TestingOverrides.setEnergyDisabled(caster.getUUID(), true);
 		EnergyBeamAbility.clear(caster.getUUID());
-		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 4, 8));
+		// Keep the full line of sight inside the template. The far wall at its
+		// boundary can otherwise intercept both discrete pulses before the actor.
+		BlockPos targetPos = new BlockPos(2, 4, 5);
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, targetPos);
 		target.setNoAi(true);
 		target.setNoGravity(true);
-		helper.setBlock(new BlockPos(2, 3, 8), Blocks.OBSIDIAN);
+		helper.setBlock(targetPos.below(), Blocks.OBSIDIAN);
 		float initialHealth = target.getHealth();
 		EnergyBeamAbility ability = new EnergyBeamAbility();
 		helper.assertTrue(AbilityActivationService.activate(caster, ability,
@@ -123,7 +126,7 @@ public final class EnergyBeamGameTests {
 						"Accepted body hits did not request one temporary scorch each: " + diagnostics);
 				helper.assertTrue(target.getHealth() < initialHealth,
 						"The discrete authoritative beats dealt no damage");
-				helper.assertTrue(helper.getBlockState(new BlockPos(2, 3, 8)).is(Blocks.OBSIDIAN),
+				helper.assertTrue(helper.getBlockState(targetPos.below()).is(Blocks.OBSIDIAN),
 						"The temporary body-hit scorch mutated its supporting block");
 				helper.assertTrue(VisualScarService.diagnosticsForTest(
 						helper.getLevel().getServer(), caster.getUUID()).activeCount() > 0,

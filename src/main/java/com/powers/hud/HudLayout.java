@@ -62,11 +62,25 @@ public record HudLayout(Rect energy, List<Rect> powerSlots) {
 		int slotSize = Math.min(POWER_SLOT_SIZE, Math.min(safeWidth, safeHeight));
 		int railHeight = slotSize * 3 + POWER_SLOT_GAP * 2;
 		int railX = Math.max(0, safeWidth - safePlacement.powerRailMargin() - slotSize);
+		// At minimum GUI width the default 320px chat covers the entire lower rail.
+		// Fit below the Shadow panel (bottom 38) with labels above the chat history.
+		if (safeWidth >= 320 && safeWidth < 376 && safeHeight >= 240
+				&& safePlacement.anchor() == HudPlacement.Anchor.HUNGER) {
+			int stride = 54;
+			return new HudLayout(energy, List.of(
+					new Rect(railX - 2 * stride, 44, slotSize, slotSize),
+					new Rect(railX - stride, 44, slotSize, slotSize),
+					new Rect(railX, 44, slotSize, slotSize)));
+		}
 		int railTop = Math.max(0, safeHeight - 26 - railHeight);
 		return new HudLayout(energy, List.of(
 				new Rect(railX, railTop, slotSize, slotSize),
 				new Rect(railX, railTop + slotSize + POWER_SLOT_GAP, slotSize, slotSize),
 				new Rect(railX, railTop + (slotSize + POWER_SLOT_GAP) * 2, slotSize, slotSize)));
+	}
+
+	public boolean compactPowers() {
+		return powerSlots.getFirst().y() == powerSlots.getLast().y();
 	}
 
 	/** Right-to-left x coordinate for one of the ten vanilla-stride symbols. */

@@ -283,6 +283,9 @@ public final class PacketFaultGameTests {
 					ImportedPackItems.item("imported_book_grimoire_celestial").getDefaultInstance());
 			// A random join passive can supersede the test stream with a real power sync.
 			PlayerPowers.get(player).setSlots(player, List.of());
+			// Prime the actual HUD cache before fault injection. Otherwise the first
+			// passive sync can legitimately supersede a delayed matrix snapshot.
+			PowersPackets.syncTo(player);
 			List<Object> clientbound = capture(player);
 			PacketFaultController.configureScoped(helper.getLevel().getServer(),
 					// Cancel the random fixture UUID term in the sampler so the same

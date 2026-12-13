@@ -30,7 +30,7 @@ public final class PowerHudRenderer {
 		for (int slot = 0; slot < 3; slot++) {
 			HudLayout.Rect bounds = layout.powerSlots().get(slot);
 			drawSlot(graphics, client.font, slot, bounds.x() + SIZE / 2,
-					bounds.y() + SIZE / 2, client.player.tickCount);
+					bounds.y() + SIZE / 2, client.player.tickCount, layout.compactPowers());
 		}
 		drawHealthRowPulse(graphics, client);
 	}
@@ -48,7 +48,7 @@ public final class PowerHudRenderer {
 	}
 
 	private static void drawSlot(GuiGraphicsExtractor graphics, Font font, int slot,
-			int centerX, int centerY, int tick) {
+			int centerX, int centerY, int tick, boolean compact) {
 		Power power = ClientPowerState.getPower(slot);
 		int color = power == null ? 0xFF626874 : 0xFF000000 | power.color();
 		boolean activeToggle = power != null && power.ability() != null && power.ability().isToggle()
@@ -77,8 +77,13 @@ public final class PowerHudRenderer {
 		}
 
 		String key = keyLabel(slot);
-		graphics.text(font, key, centerX - SIZE / 2 - font.width(key) - 3,
-				centerY - 4, 0xFFFFFFFF, true);
+		if (compact) {
+			String label = font.plainSubstrByWidth(key, 51);
+			graphics.text(font, label, centerX - font.width(label) / 2, centerY + 17, 0xFFFFFFFF, true);
+		} else {
+			graphics.text(font, key, centerX - SIZE / 2 - font.width(key) - 3,
+					centerY - 4, 0xFFFFFFFF, true);
+		}
 		if (reactivation > 0) {
 			String marker = net.minecraft.network.chat.Component.translatable(
 					"hud.powers.second_step").getString();
@@ -96,8 +101,9 @@ public final class PowerHudRenderer {
 					decimal(ClientPowerState.sizeMorphBlockReach()),
 					decimal(ClientPowerState.sizeMorphEntityReach()),
 					ClientPowerState.sizeMorphDrainPerSecond()).getString();
-			graphics.text(font, feedback, centerX - SIZE / 2 - font.width(feedback) - 3,
-					centerY + 6, 0xFFE7F8FF, true);
+			int right = compact ? graphics.guiWidth() - 4 : centerX - SIZE / 2 - 3;
+			graphics.text(font, feedback, Math.max(0, right - font.width(feedback)),
+					centerY + (compact ? 29 : 6), 0xFFE7F8FF, true);
 		}
 	}
 
