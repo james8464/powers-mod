@@ -164,6 +164,8 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal")
 	public void innateSizeMorphActivationTogglesScaleBackToNormal(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// The mock factory can spawn outside the loaded collision volume.
+		player.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
 		var data = com.powers.player.PlayerPowers.get(player);
 		var ability = new com.powers.power.abilities.SizeMorphAbility();
 		data.setSizeMorphOption(1);
@@ -3405,7 +3407,10 @@ public final class PowersGameTests {
 				net.minecraft.world.level.portal.TeleportTransition.PLAY_PORTAL_SOUND));
 		helper.assertTrue(moved instanceof net.minecraft.world.entity.LivingEntity,
 				"Fixture could not move its mob into the remote realm");
-		helper.runAfterDelay(2, () -> {
+		// The Nether entity index can lag the dimension transfer on a cold world.
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+				nether.getEntity(mobId) instanceof net.minecraft.world.entity.LivingEntity,
+				"Remote realm did not register the travelled mob")).thenExecute(() -> {
 			var travelled = (net.minecraft.world.entity.LivingEntity) nether.getEntity(mobId);
 			helper.assertTrue(travelled != null, "Remote realm did not register the travelled mob");
 			travelled.setPos(14.5, 84.0, 8.5);

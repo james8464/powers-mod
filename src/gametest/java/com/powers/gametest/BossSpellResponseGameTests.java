@@ -188,13 +188,15 @@ public final class BossSpellResponseGameTests {
 					&& shields.snapshot(boss.getUUID(), now).orElseThrow().integrity() == 40F,
 					"Sanctuary did not grant independent 40-integrity wards");
 			helper.assertFalse(shields.active(outside.getUUID(), now), "Sanctuary exceeded its three-block radius");
+			// Do not subtract unrelated fractional damage accumulated by previous worlds.
+			com.powers.power.damage.LayeredDamageLedger.global().clear();
 			var before = com.powers.power.damage.LayeredDamageLedger.global().snapshot();
 			boss.hurtServer(helper.getLevel(), boss.damageSources().generic(), 50_000F);
 			var after = com.powers.power.damage.LayeredDamageLedger.global().snapshot();
 			helper.assertTrue(after.incomingDamage() - before.incomingDamage() == 50_000
 					&& after.wardBlockedDamage() - before.wardBlockedDamage() == 50_000
 					&& after.wardIntegritySpent() - before.wardIntegritySpent() == 40,
-					"Damage accounting did not preserve the original hit and finite shield cost");
+					"Damage accounting did not preserve the original hit and finite shield cost: " + after);
 			helper.assertTrue(boss.getHealth() == 37F && !shields.active(boss.getUUID(), now)
 					&& shields.snapshot(caster.getUUID(), now).orElseThrow().integrity() == 40F,
 					"Boss ward failed its sacrificial hit or consumed the caster's independent ward: health="
