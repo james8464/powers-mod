@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "label": "100p-smoke-1200t",
+  "expected_players": 100,
+  "connected_players_end": 100,
+  "ticks": 1200,
+  "wall_seconds": 60.003812291,
+  "p95_mspt": 13.4595,
+  "p99_mspt": 24.127417,
+  "attempted_actions": 600,
+  "successful_actions": 600,
+  "peak_particles_per_tick": 512,
+  "peak_packets_per_tick": 0,
+  "peak_entity_inspections_per_tick": 124,
+  "jfr": "connected-100p-smoke-1200t.jfr"
+}

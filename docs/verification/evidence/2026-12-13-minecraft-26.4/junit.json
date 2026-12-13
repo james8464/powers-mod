@@ -1,0 +1,26 @@
+{
+  "verifyScreenshots": {
+    "tests": 44,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "test": {
+    "tests": 2047,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "syntheticSoak": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "saveMigrationCorpus": {
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}
