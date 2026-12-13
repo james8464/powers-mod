@@ -33,18 +33,21 @@ public final class ItemInteractionGameTests {
 	@GameTest(maxTicks = 900)
 	@SuppressWarnings("removal")
 	public void everyItemEntersItsLiveInteractionPath(GameTestHelper helper) {
-		var player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
-		player.setNoGravity(true);
-		player.snapTo(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 3, 2))));
+		var tester = survivalPlayer(helper);
 		var ids = BuiltInRegistries.ITEM.keySet().stream()
-				.filter(id -> id.getNamespace().equals("powers")).sorted().toList();
+				.filter(id -> id.getNamespace().equals("powers")).sorted()
+				// Portals also move nearby bystanders. Run crystal casts after arena checks.
+				.sorted(java.util.Comparator.comparing(id -> id.getPath().endsWith("_crystal"))).toList();
 		helper.assertTrue(ids.size() == 260, "Unexpected item inventory: " + ids.size());
 		var failures = new ArrayList<String>();
 		for (int index = 0; index < ids.size(); index++) {
 			Identifier id = ids.get(index);
 			helper.runAfterDelay(1 + index * 2, () -> {
 				var stack = BuiltInRegistries.ITEM.getValue(id).getDefaultInstance();
+				// Realm travel and mind/body separation can complete asynchronously. Never
+				// reuse one of these casters for another interaction in the Overworld.
+				var player = id.getPath().endsWith("_crystal") ? survivalPlayer(helper) : tester;
+				helper.assertTrue(player.level() == helper.getLevel(), "Wrong dimension for " + id);
 				player.setItemInHand(HAND, stack);
 				helper.assertTrue(!stack.isEmpty() && player.getMainHandItem().is(stack.getItem()),
 						"Could not equip " + id);
@@ -60,6 +63,15 @@ public final class ItemInteractionGameTests {
 			helper.assertTrue(failures.isEmpty(), "Item outcomes: " + failures);
 			helper.succeed();
 		});
+	}
+
+	@SuppressWarnings("removal")
+	private static ServerPlayer survivalPlayer(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setNoGravity(true);
+		player.snapTo(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 3, 2))));
+		return player;
 	}
 
 	private static String exercise(GameTestHelper helper, ServerPlayer player, ItemStack stack, String path) {
