@@ -64,6 +64,9 @@ public final class ActionSubmissionPacketGameTests {
 		var catalogue = MagicRuntime.catalogue();
 		long stale = catalogue.snapshot().revision() - 1L;
 		player.setAttached(PlayerPowerAttachments.SHADOW_SWORD_SELECTION, "innate/net010_old_time");
+		// Keep unrelated join passives and regeneration out of the two-tick comparison.
+		PlayerPowers.get(player).setSlots(player, List.of());
+		PlayerPowers.get(player).forceRestoreEnergy();
 		double beforeX = player.getX();
 		double beforeZ = player.getZ();
 		double requestedX = player.getX() + 8.0;
@@ -84,7 +87,9 @@ public final class ActionSubmissionPacketGameTests {
 					&& Math.abs(player.getX() - beforeX) < 1.0
 					&& Math.abs(player.getZ() - beforeZ) < 1.0
 					&& PlayerPowers.get(player).energy() == energy,
-					"Stale teleport changed action state or energy");
+					"Stale teleport changed action state or energy: dx=" + (player.getX() - beforeX)
+							+ " dz=" + (player.getZ() - beforeZ) + " energy=" + energy
+							+ " -> " + PlayerPowers.get(player).energy());
 			helper.assertTrue(PlayerPowers.get(player).cooldownReadyAt("powers:time_shift") == cooldown,
 					"Stale teleport changed cooldown state");
 			assertLaneUntouched(helper, player, PacketRateLimiter.Lane.TRAVEL);
