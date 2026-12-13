@@ -69,7 +69,6 @@ def replay(name, scripts, inputs, output):
             send(server, cmd)
         clients, steps = {}, {}
         for role, script in scripts.items():
-            send(server, "op " + role)
             folder = home / role
             folder.mkdir()
             (folder / "options.txt").write_text(
@@ -81,6 +80,14 @@ def replay(name, scripts, inputs, output):
                                              start_new_session=True)
             stack.callback(stop_process_group, clients[role])
             steps[role] = instructions(script)
+
+        # An offline lookup before login can resolve a different profile.
+        # Grant only the connected loopback tester in this disposable server.
+        for role in scripts:
+            wait(lambda rows: any(f"{role} joined the game" in row for row in rows), role)
+            send(server, "op " + role)
+            wait(lambda rows: any(f"Made {role} a server operator" in row for row in rows),
+                 "operator setup", 20)
 
         def complete(rows):
             for role, client in clients.items():
@@ -110,6 +117,10 @@ def replay(name, scripts, inputs, output):
         for role, seq in steps.items():
             text = (home / f"{role}.log").read_text(errors="replace")
             missing = [step for step in seq if not executed(role, step, text)]
+            rejected = [line.split("[CHAT] ", 1)[-1] for line in text.splitlines()
+                        if "[CHAT]" in line and "<--[HERE]" in line]
+            if rejected:
+                raise RuntimeError(f"{name}/{role} rejected commands: {rejected[:5]}")
             if missing or "could not submit locator input" in text:
                 raise RuntimeError(f"{name}/{role} missing or refused steps {missing[:3]}")
             receipt[role] = dict(script=str(scripts[role].relative_to(ROOT)), steps=len(seq),
