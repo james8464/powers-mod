@@ -92,7 +92,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 			int column = ArtifactCatalogueRules.columnForSlot(slot, layout.rows());
 			int row = ArtifactCatalogueRules.rowForSlot(slot, layout.rows());
 			ArtifactActionButton button = new ArtifactActionButton(
-					contentLeft + column * (columnWidth + columnGap), contentTop + row * 24,
+					contentLeft + column * (columnWidth + columnGap), contentTop + row * ArtifactCatalogueRules.ROW_STEP,
 					columnWidth, slot);
 			actionButtons.add(addRenderableWidget(button));
 			actionWidgetAllocations++;
@@ -287,18 +287,23 @@ public final class ArtifactCatalogueScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, layout.panelY() + 6, accent());
-		graphics.text(font, Component.translatable("screen.powers.artifact.catalogue.summary",
+		int left = layout.panelX() + 8;
+		int lineY = layout.panelY() + 20;
+		int count = model.filteredCount();
+		String position = count == 0 ? "" : Component.translatable("screen.powers.artifact.catalogue.position",
+				model.firstVisibleIndex() + 1, model.firstVisibleIndex() + model.visible().size(), count).getString();
+		int right = left + layout.panelWidth() - 16 - font.width(position);
+		String summary = Component.translatable("screen.powers.artifact.catalogue.summary",
 				Component.translatable("screen.powers.artifact.alignment."
-						+ state.alignment().serializedName()), state.rank(), state.energy(), model.filteredCount()),
-				layout.panelX() + 8, layout.panelY() + 20, 0xFFBDB5C7, false);
+						+ state.alignment().serializedName()), state.rank(), state.energy()).getString();
+		graphics.text(font, font.plainSubstrByWidth(summary, Math.max(0, right - left - 6)),
+				left, lineY, 0xFFE0D9EB, false);
+		graphics.text(font, position, right, lineY, 0xFFD8D1DF, false);
 		graphics.text(font, Component.translatable("screen.powers.artifact.catalogue.favourites"),
-				layout.panelX() + 8, layout.panelY() + layout.panelHeight() - 53, 0xFFD8D1DF, false);
-		if (model.filteredCount() > 0) {
-			int first = model.firstVisibleIndex() + 1;
-			int last = model.firstVisibleIndex() + model.visible().size();
-			graphics.text(font, Component.translatable("screen.powers.artifact.catalogue.position",
-					first, last, model.filteredCount()), layout.panelX() + layout.panelWidth() - 112,
-					layout.panelY() + 20, 0xFFBDB5C7, false);
+				left, layout.panelY() + layout.panelHeight() - 53, 0xFFD8D1DF, false);
+		if (count == 0) {
+			PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.artifact.catalogue.empty"),
+					width / 2, layout.panelY() + 82, layout.panelWidth() - 16);
 		}
 	}
 

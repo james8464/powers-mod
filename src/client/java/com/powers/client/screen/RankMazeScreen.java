@@ -119,8 +119,7 @@ public final class RankMazeScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		graphics.centeredText(font, title, width / 2, panelY() + 9,
-				ClientPowerState.darkness() ? 0xFFE8C8FF : 0xFFFFF0BE);
+		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 9, PANEL_WIDTH - 24);
 		if (selected != null) {
 			String status = selected.id().equals(ClientPowerState.rankFocus())
 					? Component.translatable("screen.powers.rank.focused").getString()
@@ -129,8 +128,9 @@ public final class RankMazeScreen extends Screen {
 							: unlockable.contains(selected.id())
 									? Component.translatable("screen.powers.rank.available").getString()
 									: Component.translatable("screen.powers.rank.locked").getString();
-			graphics.centeredText(font, Component.literal(selected.title() + " — " + status),
-					width / 2, panelY() + 180, 0xFFFFFFFF);
+			graphics.fill(panelX() + 7, panelY() + 177, panelX() + PANEL_WIDTH - 7, panelY() + 203, 0xF0171321);
+			drawScaledCentered(graphics, selected.title() + " — " + status,
+					width / 2, panelY() + 180, PANEL_WIDTH - 18, 0xFFFFFFFF);
 			drawScaledCentered(graphics, perkSummary(selected), width / 2,
 					panelY() + 191, PANEL_WIDTH - 18, 0xFFC7C2D2);
 		}

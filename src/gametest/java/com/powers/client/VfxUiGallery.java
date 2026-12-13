@@ -115,6 +115,24 @@ final class VfxUiGallery {
 			if (!invalid.submitAcceptanceCoordinates("not-a-number", "64", "0")) {
 				throw new AssertionError("Teleport validation did not retain its production error state");
 			}
+			int originalWidth = invalid.width;
+			int originalHeight = invalid.height;
+			for (int newWidth : new int[]{320, originalWidth}) {
+				invalid.resize(newWidth, newWidth == 320 ? 240 : originalHeight);
+				var fields = invalid.children().stream()
+						.filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+						.map(net.minecraft.client.gui.components.EditBox.class::cast)
+						.filter(field -> field.isVisible()).toList();
+				if (!fields.stream().map(field -> field.getValue()).toList().equals(List.of("not-a-number", "64", "0"))) {
+					throw new AssertionError("Resizing lost the teleport destination");
+				}
+				invalid.setFocused(fields.getFirst());
+				if (!invalid.keyPressed(new net.minecraft.client.input.KeyEvent(
+						com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false))
+						|| client.gui.screen() != invalid) {
+					throw new AssertionError("Enter must keep invalid coordinates open for editing");
+				}
+			}
 		});
 		context.waitTick();
 		String invalidId = "screen/teleport/invalid_coordinates/scale2/normal/wide";

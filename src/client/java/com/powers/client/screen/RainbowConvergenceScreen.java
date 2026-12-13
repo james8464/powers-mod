@@ -77,18 +77,18 @@ public final class RainbowConvergenceScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		CrystalSelectorRules.Layout layout = CrystalSelectorRules.layout(width, height);
-		graphics.centeredText(font, title, layout.centerX(), layout.titleY(), 0xFFFFD9FF);
+		PowersMenuChrome.heading(graphics, font, title, layout.centerX(), layout.titleY(), 208);
 		for (int slot = 0; slot < modes.size(); slot++) {
 			double angle = -Math.PI / 2.0 + slot * Math.PI * 2.0 / modes.size();
 			int x = layout.centerX() + (int) Math.round(Math.cos(angle)
-					* layout.horizontalRadius() * 0.52);
+					* layout.horizontalRadius() * 0.39);
 			int y = layout.centerY() + (int) Math.round(Math.sin(angle)
-					* layout.verticalRadius() * 0.52);
+					* layout.verticalRadius() * 0.39);
 			String abilityId = modes.get(slot);
 			AbilityGlyphRenderer.draw(graphics, discovered.contains(abilityId) ? abilityId : "unknown", x, y,
 					slot == selected ? 0xFFFFFFFF : 0xFFFF9CEB);
 		}
-		graphics.centeredText(font, Component.translatable("screen.powers.crystal_selector.hint"),
-				layout.centerX(), layout.hintY(), 0xFFE0C6E8);
+		PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.crystal_selector.hint"),
+				layout.centerX(), layout.hintY(), Math.min(width - 8, 320));
 	}
 }

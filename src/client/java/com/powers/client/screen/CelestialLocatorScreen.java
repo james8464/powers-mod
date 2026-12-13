@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -53,12 +54,13 @@ public final class CelestialLocatorScreen extends Screen {
 						.toList();
 		empty = mode == CelestialSearchMode.ENTITY && players.isEmpty();
 		acceptancePlayers = players.stream().map(info -> info.getProfile().name()).toList();
-		targetNameField = addRenderableWidget(new EditBox(font, left + 20, top + 36, 148, 20,
+		targetNameField = addRenderableWidget(new EditBox(font, left + 20, top + 36, 148, 20, targetNameField,
 				Component.translatable(mode == CelestialSearchMode.ENTITY
 						? "screen.powers.locator.field" : "screen.powers.locator.world_field")));
 		targetNameField.setHint(Component.translatable(mode == CelestialSearchMode.ENTITY
 				? "screen.powers.locator.hint" : "screen.powers.locator.world_hint"));
 		targetNameField.setMaxLength(64);
+		setInitialFocus(targetNameField);
 		addRenderableWidget(Button.builder(Component.translatable(mode == CelestialSearchMode.ENTITY
 				? "screen.powers.locator.view" : "screen.powers.locator.seek"), button -> chooseTyped())
 				.bounds(left + 172, top + 36, 48, 20).build());
@@ -103,6 +105,15 @@ public final class CelestialLocatorScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (getFocused() instanceof EditBox && PowersMenuChrome.enter(event)) {
+			chooseTyped();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
 		graphics.blit(GuiPipeline.TEXTURED, PANEL, panelX(), panelY(), 0, 0,
@@ -112,7 +123,7 @@ public final class CelestialLocatorScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		graphics.centeredText(font, title, width / 2, panelY() + 15, 0xFFF1E8FF);
+		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 14, 200);
 		if (empty) graphics.centeredText(font, Component.translatable("screen.powers.locator.empty"),
 				width / 2, panelY() + 118, 0xFF9C91AF);
 		if (mode == CelestialSearchMode.WORLD) {

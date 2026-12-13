@@ -16,34 +16,41 @@ import java.util.stream.IntStream;
 public final class PowerSelectionScreen extends Screen {
 	private final int slot;
 	private final Ability ability;
-	private final int initialOption;
 	private int selectedOption;
 
 	public PowerSelectionScreen(int slot, Ability ability, int initialOption) {
 		super(ability.name());
 		this.slot = slot;
 		this.ability = ability;
-		this.initialOption = initialOption;
+		this.selectedOption = initialOption;
 	}
 
 	@Override
 	protected void init() {
 		int count = ability.selectionOptionCount();
-		selectedOption = Math.floorMod(initialOption, count);
+		selectedOption = Math.floorMod(selectedOption, count);
 		List<Integer> options = IntStream.range(0, count).boxed().toList();
 		addRenderableWidget(CycleButton.<Integer>builder(
 				ability::selectionOptionName, () -> selectedOption)
 				.withValues(options).displayOnlyValue()
 				.create(width / 2 - 80, height / 2 - 16, 160, 20,
-						Component.literal("Selection"),
+						Component.translatable("screen.powers.selection"),
 						(button, option) -> selectedOption = option));
-		addRenderableWidget(Button.builder(Component.literal("Select"), button -> choose())
-				.bounds(width / 2 - 60, height / 2 + 16, 120, 20).build());
+		addRenderableWidget(Button.builder(Component.translatable("screen.powers.select"), button -> choose())
+				.bounds(width / 2 - 100, height / 2 + 16, 98, 20).build());
+		addRenderableWidget(Button.builder(net.minecraft.network.chat.CommonComponents.GUI_CANCEL, button -> onClose())
+				.bounds(width / 2 + 2, height / 2 + 16, 98, 20).build());
 	}
 
 	private void choose() {
 		ClientPlayNetworking.send(new PowersPackets.SelectAbilityOptionPayload(slot, selectedOption));
 		onClose();
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		PowersMenuChrome.frame(graphics, width / 2 - 114, height / 2 - 52, 228, 102);
 	}
 
 	@Override

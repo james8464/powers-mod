@@ -88,4 +88,13 @@ class ArtifactCatalogueRulesTest {
 		assertTrue(narrow.panelX() + narrow.panelWidth() <= 236);
 		assertTrue(narrow.panelY() + narrow.panelHeight() <= 176);
 	}
+
+	@Test
+	void lastActionAlwaysClearsTheFavouritesCaption() {
+		for (int height = 180; height <= 720; height++) {
+			var layout = ArtifactCatalogueRules.layout(320, height);
+			int bottom = 76 + (layout.rows() - 1) * ArtifactCatalogueRules.ROW_STEP + 20;
+			assertTrue(bottom + 2 <= layout.panelHeight() - 53, "Height " + height);
+		}
+	}
 }

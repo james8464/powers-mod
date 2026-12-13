@@ -67,11 +67,13 @@ public final class ArtifactCatalogueRules {
 				.sorted(Comparator.comparingInt(action -> ordered.indexOf(action.key()))).toList();
 	}
 
+	public static final int ROW_STEP = 22;
+
 	public static Layout layout(int screenWidth, int screenHeight) {
 		int panelWidth = Math.max(1, Math.min(720, screenWidth - 16));
 		int panelHeight = Math.max(1, Math.min(520, screenHeight - 16));
 		int columns = panelWidth >= 560 ? 2 : 1;
-		int rows = Math.max(1, (panelHeight - 120) / 24);
+		int rows = Math.max(1, (panelHeight - 129) / ROW_STEP);
 		return new Layout((screenWidth - panelWidth) / 2, (screenHeight - panelHeight) / 2,
 				panelWidth, panelHeight, columns, rows);
 	}

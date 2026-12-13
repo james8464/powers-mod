@@ -126,6 +126,7 @@ public final class ShadowSwordScreen extends Screen {
 				layout.outerRadius());
 		drawWheel(graphics, centerX, centerY, layout);
 		int titleY = Math.max(8, centerY - layout.outerRadius() - 19);
+		graphics.fill(centerX - 80, titleY - 3, centerX + 80, titleY + 10, 0xDF171321);
 		graphics.centeredText(font, title, centerX, titleY, accent());
 		Component secondary = Component.translatable(ClientInteractionPreferences.releaseToCast()
 				? "screen.powers.artifact.wheel.hint_cast" : "screen.powers.artifact.wheel.hint");
@@ -133,7 +134,8 @@ public final class ShadowSwordScreen extends Screen {
 			ArtifactActionDefinition action = state.action(favourites.get(hovered));
 			if (action != null) secondary = state.actionName(action);
 		}
-		graphics.centeredText(font, secondary, centerX, titleY + 13, 0xFFCAC4D3);
+		PowersMenuChrome.heading(graphics, font, secondary, centerX, titleY + 13,
+				Math.min(width - 8, font.width(secondary) + 12));
 	}
 
 	private void drawWheel(GuiGraphicsExtractor graphics, int centerX, int centerY,

@@ -37,7 +37,8 @@ public final class CrystalSelectorRules {
 		int centerY = height / 2;
 		int horizontal = Math.clamp(width / 2 - 60, 60, 108);
 		int vertical = Math.clamp(height / 2 - 45, 50, 70);
-		int buttonWidth = Math.clamp(width / 3, 78, 90);
+		// The bottom pair of the seven-mode ring is separated by 2 sin(pi/7) radii.
+		int buttonWidth = Math.min(90, 2 * (int) Math.round(horizontal * Math.sin(Math.PI / 7)) - 4);
 		int titleY = Math.max(14, centerY - vertical - 42);
 		int hintY = Math.min(height - 12, centerY + vertical + 35);
 		return new Layout(centerX, centerY, horizontal, vertical, buttonWidth, titleY, hintY);

@@ -19,7 +19,7 @@ public final class ReservoirTransferScreen extends Screen {
 	@Override
 	protected void init() {
 		int left = width / 2 - 104;
-		int y = height / 2 + 24;
+		int y = height / 2 + 26;
 		Button store = addRenderableWidget(Button.builder(
 				Component.translatable("screen.powers.reservoir.store"), ignored -> transfer(false))
 				.bounds(left, y, 100, 20).build());
@@ -28,7 +28,9 @@ public final class ReservoirTransferScreen extends Screen {
 				Component.translatable("screen.powers.reservoir.release"), ignored -> transfer(true))
 				.bounds(left + 108, y, 100, 20).build());
 		release.active = state.auxiliaryEnergy() > 0 && state.mainEnergy() < state.mainCapacity();
-		setInitialFocus(store.active ? store : release);
+		Button done = addRenderableWidget(Button.builder(net.minecraft.network.chat.CommonComponents.GUI_DONE, ignored -> onClose())
+				.bounds(left, y + 24, 208, 20).build());
+		setInitialFocus(store.active ? store : release.active ? release : done);
 	}
 
 	private void transfer(boolean release) {
@@ -41,17 +43,25 @@ public final class ReservoirTransferScreen extends Screen {
 	}
 
 	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		PowersMenuChrome.frame(graphics, width / 2 - 120, height / 2 - 80, 240, 160);
+	}
+
+	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		int center = width / 2;
-		int top = height / 2 - 52;
+		int top = height / 2 - 70;
+		PowersMenuChrome.meter(graphics, center, top + 33, state.mainEnergy(), state.mainCapacity(), 0xFF65D7EA);
+		PowersMenuChrome.meter(graphics, center, top + 57, state.auxiliaryEnergy(), state.auxiliaryCapacity(), 0xFFBE91FF);
 		graphics.centeredText(font, title, center, top, 0xFFD7A7FF);
 		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.main",
-				state.mainEnergy(), state.mainCapacity()), center, top + 18, 0xFFFFFFFF);
+				state.mainEnergy(), state.mainCapacity()), center, top + 22, 0xFFFFFFFF);
 		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.auxiliary",
-				state.auxiliaryEnergy(), state.auxiliaryCapacity()), center, top + 31, 0xFFFFFFFF);
+				state.auxiliaryEnergy(), state.auxiliaryCapacity()), center, top + 46, 0xFFFFFFFF);
 		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.pending",
-				state.pendingCost(), state.pendingShortfall()), center, top + 48,
+				state.pendingCost(), state.pendingShortfall()), center, top + 74,
 				state.pendingShortfall() == 0 ? 0xFF9CFFBE : 0xFFFF8C8C);
 	}
 }

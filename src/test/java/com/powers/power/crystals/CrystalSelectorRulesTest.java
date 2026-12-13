@@ -26,4 +26,13 @@ class CrystalSelectorRulesTest {
 		assertTrue(standard.titleY() < standard.centerY() - standard.verticalRadius());
 		assertTrue(standard.hintY() > standard.centerY() + standard.verticalRadius());
 	}
+
+	@Test
+	void bottomPairHasAVisibleGapAcrossGuiScales() {
+		for (int width = 320; width <= 720; width++) {
+			var layout = CrystalSelectorRules.layout(width, 240);
+			int separation = 2 * (int) Math.round(layout.horizontalRadius() * Math.sin(Math.PI / 7));
+			assertTrue(separation >= layout.buttonWidth() + 4);
+		}
+	}
 }
