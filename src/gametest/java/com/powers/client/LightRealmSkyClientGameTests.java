@@ -107,13 +107,22 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 			client.options.particles().set(capture.reduced() ? ParticleStatus.MINIMAL : ParticleStatus.ALL);
 			client.options.screenEffectScale().set(capture.reduced() ? 0.0 : 1.0);
 			client.player.setXRot(-55.0F);
+			client.player.xRotO = -55.0F;
 		});
 		if (capture.reloadResources()) reloadResources(context, resourceReloadRevision);
-		context.waitFor(client -> client.level != null
-				&& FxAccessibility.reducedMotion(client) == capture.reduced()
-				&& client.options.renderDistance().get() == capture.renderDistance()
-				&& observedMode(client) == expectedEnhancedMode(capture.reduced())
-				&& Math.abs(client.gameRenderer.mainCamera().xRot() + 55.0F) < 1.0F);
+		try {
+			context.waitFor(client -> client.level != null
+					&& FxAccessibility.reducedMotion(client) == capture.reduced()
+					&& client.options.renderDistance().get() == capture.renderDistance()
+					&& hasObservedMode(client, expectedEnhancedMode(capture.reduced()))
+					&& Math.abs(client.gameRenderer.mainCamera().xRot() + 55.0F) < 1.0F);
+		} catch (AssertionError timeout) {
+			String details = context.computeOnClient(client -> "distance=" + client.options.renderDistance().get()
+					+ ", reduced=" + FxAccessibility.reducedMotion(client)
+					+ ", mode=" + reflectedField(actualSkyState(client), LightRealmSkyProfile.class)
+					+ ", pitch=" + client.gameRenderer.mainCamera().xRot());
+			throw new AssertionError("Sky capture " + capture.id() + " stalled: " + details, timeout);
+		}
 		context.waitTicks(10);
 	}
 
