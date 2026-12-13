@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: client-acceptance-${{ github.ref }}
+  group: client-acceptance-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
