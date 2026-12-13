@@ -63,7 +63,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 		model.setFilter(preservedTab, preservedQuery);
 		tab = preservedTab;
 		query = preservedQuery;
-		selected = model.selected();
 		int left = layout.panelX();
 		int top = layout.panelY();
 		EditBox previousSearch = searchBox;
@@ -127,7 +126,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 			double verticalAmount) {
 		if (verticalAmount != 0.0 && insidePanel(mouseX, mouseY)) {
 			model.scrollRows(verticalAmount > 0.0 ? -1 : 1);
-			refreshActionWidgets();
+			refreshWidgets();
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
@@ -147,7 +146,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 				&& (event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT);
 		if (delta != 0 && !horizontalEditing) {
 			model.moveSelection(delta);
-			selected = model.selected();
 			refreshWidgets();
 			focusSelectedButton();
 			return true;
@@ -164,7 +162,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 		if (model != null) {
 			model.refresh(next.revision(), next.actions(), favourites, next.recents(),
 					next.selectedKey(), action -> next.actionName(action).getString());
-			selected = model.selected();
 			refreshWidgets();
 		}
 		return true;
@@ -200,7 +197,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	private void selectSlot(int slot) {
 		model.selectVisible(slot);
-		selected = model.selected();
 		refreshWidgets();
 	}
 
@@ -226,6 +222,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	private void refreshWidgets() {
+		selected = model.selected();
 		refreshActionWidgets();
 		for (int index = 0; index < tabButtons.size(); index++) {
 			tabButtons.get(index).active = !query.isBlank()

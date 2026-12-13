@@ -7,9 +7,27 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArtifactCatalogueViewModelTest {
+	@Test
+	void hiddenSelectionCannotBeBoundAndReturnsWhenVisible() {
+		List<ArtifactActionDefinition> actions = actions(10);
+		var model = new ArtifactCatalogueViewModel(1L, actions, List.of(), List.of(),
+				actions.getFirst().key(), null, 1, 3);
+		assertNull(model.bind(0));
+		model.setFilter(ArtifactCatalogueTab.INNATE, "");
+		assertEquals(actions.getFirst(), model.selected());
+		model.scrollRows(1);
+		assertNull(model.selected());
+		assertNull(model.bind(0));
+		model.scrollRows(-1);
+		assertEquals(actions.getFirst().key(), model.bind(0).actionKey());
+		model.setFilter(ArtifactCatalogueTab.INNATE, "missing");
+		assertNull(model.bind(0));
+	}
+
 	@Test
 	void tenThousandActionsReuseOneFixedVisiblePoolWhileScrollingAndSearching() {
 		List<ArtifactActionDefinition> actions = actions(10_000);

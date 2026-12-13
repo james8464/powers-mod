@@ -11,7 +11,7 @@ public final class RankPresentation {
 	public static String summary(RankNode node) {
 		if (node.canonical()) {
 			return "Innate tier " + node.depth()
-					+ " · authored power strength, reach, duration, destruction and capacity";
+					+ " · strength, range, duration, damage and capacity";
 		}
 		return switch (node.branch()) {
 			case "might" -> "Empowered Impact · boss-scale offensive transformation";

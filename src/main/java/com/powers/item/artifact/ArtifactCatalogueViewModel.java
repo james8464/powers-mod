@@ -94,11 +94,14 @@ public final class ArtifactCatalogueViewModel {
 
 	public BindingIntent bind(int favouriteSlot) {
 		return favouriteSlot < 0 || favouriteSlot >= ArtifactFavouriteRules.SLOT_COUNT
-				|| find(selectedKey) == null ? null : new BindingIntent(favouriteSlot, selectedKey);
+				|| selected() == null ? null : new BindingIntent(favouriteSlot, selectedKey);
 	}
 
 	public ArtifactActionDefinition selected() {
-		return find(selectedKey);
+		for (ArtifactActionDefinition action : visible()) {
+			if (action.key().equals(selectedKey)) return action;
+		}
+		return null;
 	}
 
 	public long revision() {
