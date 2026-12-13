@@ -4,6 +4,8 @@ import com.powers.ImportedPackItems;
 import com.powers.PowersEntities;
 import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.player.CartographerJournalStore;
+import com.powers.player.EnergyHistorySource;
+import com.powers.player.PlayerEnergyHistory;
 import com.powers.player.PlayerPowers;
 import com.powers.power.crystals.DreamwalkingAbility;
 import com.powers.spell.CelestialSearchMode;
@@ -143,11 +145,21 @@ public final class BossLocatorGameTests {
 				&& data.energy() == energy && data.cooldownReadyAt("spell:" + spell) == 0,
 				"Opening the locator charged before selection or opened the wrong mode");
 		helper.runAfterDelay(5, () -> {
+			var before = PlayerEnergyHistory.snapshot(caster);
 			long cooldown = caster.level().getGameTime() + (world ? 1200 : 200);
 			caster.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(
 					new PowersPackets.LocateTargetPayload(query, opened.nonce())));
 			helper.runAfterDelay(2, () -> {
-				helper.assertTrue(data.energy() == energy - (world ? 24 : 14)
+				// A second boundary can restore one point between payment and observation.
+				var after = PlayerEnergyHistory.snapshot(caster);
+				int cost = world ? 24 : 14;
+				long regen = after.amount(EnergyHistorySource.REGENERATION)
+						- before.amount(EnergyHistorySource.REGENERATION);
+				helper.assertTrue(after.consumed() - before.consumed() == cost
+						&& after.amount(EnergyHistorySource.PLAYER_POOL_COST)
+						- before.amount(EnergyHistorySource.PLAYER_POOL_COST) == cost
+						&& after.restored() - before.restored() == regen
+						&& data.energy() == energy - cost + regen
 						&& data.cooldownReadyAt("spell:" + spell) >= cooldown
 						&& data.cooldownReadyAt("spell:" + spell) <= cooldown + 2
 						&& !LocatorSpellPackets.hasPendingNonce(caster.getUUID()),
