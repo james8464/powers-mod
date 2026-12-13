@@ -1,0 +1,429 @@
+type,feature,observed scope,evidence / connected tick
+innate,size_shift,observed / 0.5 then 1.0,3491749-innates feedback; 3491749-innates@200; 3491749-innates@260; 86a45d1-retry@200; 86a45d1-retry@230; 956ad4f-final-toggle@480; 956ad4f-final-toggle@580
+innate,time_shift,observed / caster and companion at x=192.5,956ad4f-time-shift feedback; 956ad4f-time-shift@200; 956ad4f-time-shift@240
+innate,flight,observed / velocity and slow falling,3491749-innates feedback; 3491749-innates@340; 3491749-innates@470
+innate,starfall,activation sent / related server assertion,3491749-innates@580; 86a45d1-retry@330; 956ad4f-final-toggle@250; darknessArtifactStarfallHitsFirstVessel
+innate,void_beam,activation sent / related server assertion,four-client/Enemy@1000; darknessArtifactVoidBeamHitsFirstVessel
+innate,fireball,observed / health 100.0 → 95.0201,focused; 3491749-innates@790; 3491749-innates@830; 86a45d1-retry@550; 86a45d1-retry@580
+innate,lightning_strike,observed / health 100.0 → 95.88747,focused; 3491749-innates@990
+innate,thunderclap,activation sent / related server assertion,four-client/Enemy@880; darknessArtifactThunderclapHitsEveryBoss
+innate,speed_burst,activation sent / related server assertion,3491749-innates@1180; darknessArtifactSpeedBurstImpactsFirstVessel
+innate,telekinesis,observed / cow displaced beyond six blocks,focused; 3491749-innates@1330
+innate,energy_beam,activation sent / related server assertion,four-client/Caster@1000; heavenlyPartisanEnergyBeamDamagesItsAimedTarget
+innate,super_speed,activation sent / related server assertion,3491749-innates@1430; darknessArtifactSuperSpeedSupportsFirstVessel
+innate,breezy_bash,observed / cow rose above y=103,focused; 3491749-innates@1620
+innate,invisibility,observed / invisibility effect,3491749-innates feedback; 3491749-innates@1710; 3491749-innates@1770
+innate,time_freeze,observed / frozen then running,956ad4f-final-toggle feedback; 3491749-innates@2980; 3491749-innates@3060; 86a45d1-retry@1800; 86a45d1-retry@1860; 956ad4f-final-toggle@660; 956ad4f-final-toggle@740
+innate,forcefield,activation sent / related server assertion,four-client/Caster@800; forcefieldSharesAndSacrificesItselfAgainstOverkill
+innate,gravity_displacement,observed / target height changed from 100 to 104 in retry,3491749-innates@1910; 86a45d1-retry@800
+innate,vessel_possession,observed / spectator then survival,86a45d1-retry feedback; 3491749-innates@2450; 3491749-innates@2520; 86a45d1-retry@1300
+innate,astral_projection,observed / spectator then survival,focused; 3491749-innates@2600; 3491749-innates@2670
+innate,energy_drain,observed / exhaustion applied,86a45d1-retry feedback; 3491749-innates@2260; 86a45d1-retry@1140
+innate,ice_manipulation,observed / 92 health and slowness,86a45d1-retry feedback; 3491749-innates@2100; 86a45d1-retry@990
+innate,plant_healing_acceleration,observed / age increased with random ticks disabled,focused; 3491749-innates@2800; 86a45d1-retry@1630
+innate,double_health,observed / 40 then 20 max health,86a45d1-retry feedback; 3491749-innates feedback; 3491749-innates@2870; 3491749-innates@2930; 86a45d1-retry@1700; 86a45d1-retry@1740
+spell,soul_compass,observed / SoulWitness coordinates,soul-scenario feedback; soul-scenario@196
+spell,augury,observed / phase and loaded area caveat,practical-spells feedback; practical-spells@476
+spell,cartographers_star,observed / plains and coordinates,cartographer-scenario feedback; cartographer-scenario@216
+spell,celestial_ruin,observed / active event count 1 then 0,scenario-ruin-cancel feedback; functional-scenario@236; scenario-remaining-commands@726; scenario-ruin-cancel@226; visual-scenario@246
+spell,dimensional_anchor,observed / target anchored to Overworld,practical-spells feedback; anchor@736; practical-spells@652; targeted-spells@516
+spell,blood_reading,observed / cow health reported,targeted-spells feedback; practical-spells@888; targeted-spells@752
+spell,grave_recall,observed / last death location,practical-spells feedback; practical-spells@1184
+spell,purification_circle,observed / effect applied then cleared,practical-spells feedback; practical-spells@1340
+spell,verdant_tending,observed / two blocks renewed,practical-spells feedback; practical-spells@1596
+spell,hearth_sanctuary,selection and use sent / related server assertion,client-interactions@556; hearthSanctuaryRaisesIndependentSacrificialWards
+spell,ward_breaking_ritual,selection and use sent / related server assertion,practical-spells@1852; targeted-spells@988; abyssalWardBreakingAndDispelMutateOnlyTheirLockedTargets
+spell,dispel,selection and use sent / related server assertion,practical-spells@2148; targeted-spells@1284; abyssalWardBreakingAndDispelMutateOnlyTheirLockedTargets
+crystal,dark_crystal,observed / dark realm then Overworld,dark-crystals-uniques feedback; dark-crystals-uniques@3120; dark-crystals-uniques@3314
+crystal,inferno,observed / 94 health and 158 fire ticks,crystals feedback; crystals@200
+crystal,clone_swarm,observed / nearby clone predicate,crystals feedback; crystals@360; crystals@490; crystals@530
+crystal,size_shift,observed / scale 0.0625,crystals feedback; crystals@650
+crystal,life_bloom,"observed / absorption, regeneration and saturation",client-interactions feedback; client-interactions@712
+crystal,chrono_stop,observed / frozen then resumed,crystals feedback; crystals@1000; crystals@1070; crystals@1190; crystals@1230; crystals@1400
+crystal,soul_link,observed / both targets 100 to 92,crystals feedback; crystals@820
+crystal,middleworld,observed / player and companion entered and returned,crystals feedback; crystals@1540; crystals@1700; scenario-body-travel@170; scenario-body-travel@520
+crystal,light_crystal,observed / light realm dimension,realm-return feedback; dark-crystals-uniques@3508; dark-crystals-uniques@3702; realm-return@1084; realm-return@1278; realm-return@650
+crystal,dreamwalking,"observed / spectator, host position and survival",crystals feedback; crystals@1000; crystals@1070; crystals@1190; crystals@1230; crystals@1400
+crystal,creativity_manifestation,observed / glowstone and orange frame at expected positions,focused; crystals@360; crystals@490; crystals@530
+artifact,darkness/innate/size_shift,server-confirmed favourite and commit sent,dark-routed-innates@260; dark-routed-innates@314
+artifact,darkness/innate/time_shift,server-confirmed favourite and commit sent,dark-crystals-uniques@510
+artifact,darkness/innate/flight,server-confirmed favourite and commit sent,dark-routed-innates@368; dark-routed-innates@492
+artifact,darkness/innate/starfall,server-confirmed favourite and commit sent,dark-routed-innates@586
+artifact,darkness/innate/void_beam,server-confirmed favourite and commit sent,dark-routed-innates@800
+artifact,darkness/innate/fireball,server-confirmed favourite and commit sent,dark-routed-innates@1038; dark-routed-innates@984
+artifact,darkness/innate/lightning_strike,server-confirmed favourite and commit sent,dark-routed-innates@1232
+artifact,darkness/innate/thunderclap,server-confirmed favourite and commit sent,dark-routed-innates@1436
+artifact,darkness/innate/speed_burst,server-confirmed favourite and commit sent,dark-routed-innates@1560; targeted-routed-innates@986
+artifact,darkness/innate/telekinesis,server-confirmed favourite and commit sent,dark-routed-innates@1694
+artifact,darkness/innate/energy_beam,server-confirmed favourite and commit sent,dark-routed-innates@1808
+artifact,darkness/innate/super_speed,server-confirmed favourite and commit sent,dark-routed-innates@1982
+artifact,darkness/innate/breezy_bash,server-confirmed favourite and commit sent,dark-routed-innates@2166; targeted-routed-innates@300
+artifact,darkness/innate/invisibility,server-confirmed favourite and commit sent,dark-routed-innates@2240; dark-routed-innates@2304
+artifact,darkness/innate/time_freeze,server-confirmed favourite and commit sent,dark-routed-innates@2358; dark-routed-innates@2442
+artifact,darkness/innate/forcefield,server-confirmed favourite and commit sent,dark-routed-innates@2546
+artifact,darkness/innate/gravity_displacement,server-confirmed favourite and commit sent,dark-routed-innates@2720; targeted-routed-innates@454
+artifact,darkness/innate/vessel_possession,server-confirmed favourite and commit sent,dark-routed-innates@2854; dark-routed-innates@2948; targeted-routed-innates@638
+artifact,darkness/innate/astral_projection,server-confirmed favourite and commit sent,dark-routed-innates@3032; dark-routed-innates@3126
+artifact,darkness/innate/energy_drain,server-confirmed favourite and commit sent,dark-routed-innates@3260
+artifact,darkness/innate/ice_manipulation,server-confirmed favourite and commit sent,dark-routed-innates@3404
+artifact,darkness/innate/plant_healing_acceleration,server-confirmed favourite and commit sent,dark-routed-innates@3548; targeted-routed-innates@862
+artifact,darkness/innate/double_health,server-confirmed favourite and commit sent,dark-routed-innates@3612; dark-routed-innates@3676
+artifact,darkness/crystal/dark_crystal,server-confirmed favourite and commit sent,dark-crystals-uniques@3120; dark-crystals-uniques@3314
+artifact,darkness/crystal/inferno,server-confirmed favourite and commit sent,dark-crystals-uniques@784
+artifact,darkness/crystal/clone_swarm,server-confirmed favourite and commit sent,dark-crystals-uniques@978
+artifact,darkness/crystal/size_shift,server-confirmed favourite and commit sent,dark-crystals-uniques@1092; dark-crystals-uniques@1206
+artifact,darkness/crystal/life_bloom,server-confirmed favourite and commit sent,dark-crystals-uniques@1360
+artifact,darkness/crystal/chrono_stop,server-confirmed favourite and commit sent,dark-crystals-uniques@1494; dark-crystals-uniques@1608
+artifact,darkness/crystal/soul_link,server-confirmed favourite and commit sent,dark-crystals-uniques@1862
+artifact,darkness/crystal/middleworld,server-confirmed favourite and commit sent,dark-crystals-uniques@3896; dark-crystals-uniques@4090
+artifact,darkness/crystal/light_crystal,server-confirmed favourite and commit sent,dark-crystals-uniques@3508; dark-crystals-uniques@3702; realm-return@1084; realm-return@1278; realm-return@650
+artifact,darkness/crystal/dreamwalking,server-confirmed favourite and commit sent,dark-crystals-uniques@2096
+artifact,darkness/crystal/creativity_manifestation,server-confirmed favourite and commit sent,dark-creation-uniques@270; dark-crystals-uniques@2370
+artifact,darkness/unique/call_hollowed,server-confirmed favourite and commit sent,dark-crystals-uniques@2544
+artifact,darkness/unique/blight_ground,server-confirmed favourite and commit sent,blight-ground@250; client-interactions@826; dark-creation-uniques@414; dark-crystals-uniques@2658
+artifact,darkness/unique/nightfall_dominion,server-confirmed favourite and commit sent,dark-creation-uniques@618; dark-creation-uniques@722; dark-crystals-uniques@2892; dark-crystals-uniques@3046
+artifact,light/innate/flight,server-confirmed favourite and commit sent,light-partisan-combat@370; light-partisan-combat@604; light-partisan@450; light-partisan@664
+artifact,light/innate/starfall,server-confirmed favourite and commit sent,light-partisan@838
+artifact,light/innate/lightning_strike,server-confirmed favourite and commit sent,light-partisan-combat@798; light-partisan@1012
+artifact,light/innate/thunderclap,server-confirmed favourite and commit sent,light-partisan@1146
+artifact,light/innate/energy_beam,server-confirmed favourite and commit sent,light-partisan-combat@1072; light-partisan@1380
+artifact,light/innate/forcefield,server-confirmed favourite and commit sent,light-partisan@1534
+artifact,light/innate/plant_healing_acceleration,server-confirmed favourite and commit sent,light-partisan@1748
+artifact,light/innate/double_health,server-confirmed favourite and commit sent,light-partisan@1882; light-partisan@1956
+artifact,light/crystal/creativity_manifestation,server-confirmed favourite and commit sent,light-partisan@2050
+artifact,light/crystal/life_bloom,server-confirmed favourite and commit sent,light-partisan@2164
+artifact,light/crystal/light_crystal,server-confirmed favourite and commit sent,light-partisan@2278; light-partisan@2472
+artifact,light/dominion/call_radiant,server-confirmed favourite and commit sent,light-partisan@2686
+artifact,light/dominion/consecrate_ground,server-confirmed favourite and commit sent,light-partisan@2820
+artifact,light/dominion/covenant_chain,server-confirmed favourite and commit sent,light-partisan@3074
+artifact,light/dominion/daybreak_wave,server-confirmed favourite and commit sent,light-partisan@3208
+artifact,light/dominion/heaven_gate,server-confirmed favourite and commit sent,light-partisan@3362
+artifact,light/dominion/solar_firmament,server-confirmed favourite and commit sent,light-partisan@3456
+artifact,light/dominion/second_dawn,server-confirmed favourite and commit sent,light-partisan@3570
+artifact,light/dominion/host_heaven,server-confirmed favourite and commit sent,light-partisan@3724
+entity,darkness_creature,spawned,powers:darkness_creature_spawn_egg
+entity,power_test_actor,spawned,powers:power_test_actor_spawn_egg
+entity,radiant_sentinel,spawned,powers:radiant_sentinel_spawn_egg
+entity,dark_herald,spawned,powers:dark_herald_spawn_egg
+entity,light_herald,spawned,powers:light_herald_spawn_egg
+entity,first_vessel,spawned,powers:first_vessel_spawn_egg
+entity,echo_clone,server chat predicate,crystals / CLONE_SWARM_PRESENT
+entity,shadow_companion,dialogue,four-client / Shadow of Caster
+system,light_realm,server feedback,realm-return
+system,dark_realm,server feedback,dark-crystals-uniques
+system,middleworld,server feedback,crystals
+system,mind_body,scenario,scenario-body-travel
+system,living_forces,server GameTest,LivingForceGameTests
+system,amethyst,server GameTest,LivingForceGameTests#poweredAmethystCeremonyCrystallisesLivingForce
+system,rank_maze,rendered light and dark focus states,standard / rank_maze_light-focused and rank_maze_dark-focused
+system,energy_hud,scenario,standard HUD capture
+system,shadow_companion,scenario,four-client
+system,shadow_diagnostics,server GameTest,PowersGameTests#shadowExplainsTheExactLatestServerRecordedMagicFailure
+system,artifact_energy,server GameTest,PowersGameTests#soulstoneReservoirPaysEnergyShortfallsAtomically
+system,celestial_ruin,server feedback,scenario-ruin-cancel
+system,boss_response_matrix,server GameTest,BossActionResponseMatrixGameTests#everyPlayerActionHasALiveBossResponseContract (69 generated entries)
+system,magic_collisions,resolver matrix and live server,"MagicInteractionResolverTest exhaustive 2,080-pair matrix; everyPhysicalCollisionFamilyReachesTheLiveResolverExactlyOnce"
+system,multiplayer_soak,scenario,"restart-smoke, short profile only"
+item,powers:rainbow_crystal,hotbar and survival / use accepted,items@103
+item,powers:red_crystal,hotbar and survival / use accepted,items@106
+item,powers:orange_crystal,hotbar and survival / use accepted,items@109
+item,powers:yellow_crystal,hotbar and survival / use accepted,items@112
+item,powers:green_crystal,hotbar and survival / use accepted,items@115
+item,powers:blue_crystal,hotbar and survival / use accepted,items@118
+item,powers:indigo_crystal,hotbar and survival / use accepted,items@121
+item,powers:violet_crystal,hotbar and survival / use accepted,items@124
+item,powers:light_crystal,hotbar and survival / use accepted,items@127
+item,powers:dark_crystal,hotbar and survival / use accepted,items@162
+item,powers:infected_rainbow_crystal,hotbar and survival / pass-through,items@165
+item,powers:darkness,hotbar and survival / placed,items@168
+item,powers:pure_light,hotbar and survival / placed,items@171
+item,powers:amethyst_ward,hotbar and survival / placed,items@174
+item,powers:arcane_crucible,hotbar and survival / placed,items@177
+item,powers:darkness_creature_spawn_egg,hotbar and survival / spawned,items@180
+item,powers:power_test_actor_spawn_egg,hotbar and survival / spawned,items@183
+item,powers:radiant_sentinel_spawn_egg,hotbar and survival / spawned,items@186
+item,powers:first_vessel_spawn_egg,hotbar and survival / spawned,items@221
+item,powers:dark_herald_spawn_egg,hotbar and survival / spawned,items@224
+item,powers:light_herald_spawn_egg,hotbar and survival / spawned,items@227
+item,powers:amethyst_greatblade,hotbar and survival / hit,items@230
+item,powers:amethyst_greatpick,hotbar and survival / hit,items@233
+item,powers:amethyst_greatshovel,hotbar and survival / hit,items@236
+item,powers:ancient_greatslab,hotbar and survival / hit,items@239
+item,powers:azure_dagger,hotbar and survival / hit,items@242
+item,powers:azure_greataxe,hotbar and survival / hit,items@245
+item,powers:azure_greatsword,hotbar and survival / hit,items@280
+item,powers:azure_pickaxe,hotbar and survival / hit,items@283
+item,powers:azure_sabre,hotbar and survival / hit,items@286
+item,powers:azure_scythe,hotbar and survival / hit,items@289
+item,powers:azure_shovel,hotbar and survival / hit,items@292
+item,powers:berserkers_cleaver,hotbar and survival / hit,items@295
+item,powers:berserkers_greataxe,hotbar and survival / hit,items@298
+item,powers:black_iron_clobberer,hotbar and survival / hit,items@301
+item,powers:black_iron_greataxe,hotbar and survival / hit,items@304
+item,powers:black_iron_greatsword,hotbar and survival / hit,items@339
+item,powers:calamity_blade,hotbar and survival / hit,items@342
+item,powers:claymore,hotbar and survival / hit,items@345
+item,powers:crescent_greataxe,hotbar and survival / hit,items@348
+item,powers:crimson_cleaver,hotbar and survival / hit,items@351
+item,powers:crystal_frostblade,hotbar and survival / hit,items@354
+item,powers:crystal_frostscythe,hotbar and survival / hit,items@357
+item,powers:demonic_sword,hotbar and survival / hit,items@360
+item,powers:demons_blood_blade,hotbar and survival / hit,items@363
+item,powers:demons_blood_pick,hotbar and survival / hit,items@398
+item,powers:demons_blood_shovel,hotbar and survival / hit,items@401
+item,powers:demonslayers_greatsword,hotbar and survival / hit,items@404
+item,powers:dragon_sword,hotbar and survival / hit,items@407
+item,powers:emerald_greatcleaver,hotbar and survival / hit,items@410
+item,powers:ethereal_frostblade,hotbar and survival / hit,items@413
+item,powers:flamberge,hotbar and survival / hit,items@416
+item,powers:gilded_phoenix_greataxe,hotbar and survival / hit,items@419
+item,powers:gloomsteel_greataxe,hotbar and survival / hit,items@422
+item,powers:gloomsteel_katana,hotbar and survival / hit,items@457
+item,powers:gloomsteel_knife,hotbar and survival / hit,items@460
+item,powers:grand_claymore,hotbar and survival / hit,items@463
+item,powers:heavenly_partisan,hotbar and survival / hit,items@466
+item,powers:iron_battle_axe,hotbar and survival / hit,items@469
+item,powers:iron_broadsword,hotbar and survival / hit,items@472
+item,powers:iron_dagger,hotbar and survival / hit,items@475
+item,powers:iron_greataxe,hotbar and survival / hit,items@478
+item,powers:iron_halberd,hotbar and survival / hit,items@481
+item,powers:iron_hay_sickle,hotbar and survival / hit,items@516
+item,powers:iron_mace,hotbar and survival / hit,items@519
+item,powers:iron_polearm,hotbar and survival / hit,items@522
+item,powers:iron_sai,hotbar and survival / hit,items@525
+item,powers:lycanbane,hotbar and survival / hit,items@528
+item,powers:moonlight,hotbar and survival / hit,items@531
+item,powers:nature_sword,hotbar and survival / hit,items@534
+item,powers:nocturne,hotbar and survival / hit,items@537
+item,powers:oculus,hotbar and survival / hit,items@540
+item,powers:phantomguard_greatsword,hotbar and survival / hit,items@575
+item,powers:phantomguard_partisan,hotbar and survival / hit,items@578
+item,powers:piercer,hotbar and survival / hit,items@581
+item,powers:ravenous_blade,hotbar and survival / hit,items@584
+item,powers:revenants_darkscepter,hotbar and survival / hit,items@587
+item,powers:revenants_gravecleaver,hotbar and survival / hit,items@590
+item,powers:revenants_gravescepter,hotbar and survival / hit,items@593
+item,powers:runic_piercer,hotbar and survival / hit,items@596
+item,powers:sacrificial_cleaver,hotbar and survival / hit,items@599
+item,powers:skeleton_axe,hotbar and survival / hit,items@634
+item,powers:solstice,hotbar and survival / hit,items@637
+item,powers:spider_sword,hotbar and survival / hit,items@640
+item,powers:talonbrand,hotbar and survival / hit,items@643
+item,powers:talonpick,hotbar and survival / hit,items@646
+item,powers:talonshovel,hotbar and survival / hit,items@649
+item,powers:treacherous_axe,hotbar and survival / hit,items@652
+item,powers:treacherous_bludgeon,hotbar and survival / hit,items@655
+item,powers:treacherous_cleaver,hotbar and survival / hit,items@658
+item,powers:uchigatana,hotbar and survival / hit,items@693
+item,powers:vaelith,hotbar and survival / hit,items@696
+item,powers:valhakyra,hotbar and survival / hit,items@699
+item,powers:vengeance_blade,hotbar and survival / hit,items@702
+item,powers:vesper,hotbar and survival / hit,items@705
+item,powers:vindicator,hotbar and survival / hit,items@708
+item,powers:viridian_greataxe,hotbar and survival / hit,items@711
+item,powers:viridian_pickaxe,hotbar and survival / hit,items@714
+item,powers:viridian_shovel,hotbar and survival / hit,items@717
+item,powers:void_oculus,hotbar and survival / hit,items@752
+item,powers:windreaper,hotbar and survival / hit,items@755
+item,powers:winterthorn,hotbar and survival / hit,items@758
+item,powers:wooden_bludgeon,hotbar and survival / hit,items@761
+item,powers:wooden_tonfa,hotbar and survival / hit,items@764
+item,powers:zenith,hotbar and survival / hit,items@767
+item,powers:imported_artifact_ammolite,hotbar and survival / use accepted,items@770
+item,powers:imported_artifact_amulet,hotbar and survival / use accepted,items@773
+item,powers:imported_artifact_beating_heart,hotbar and survival / consumed,items@776
+item,powers:imported_artifact_blackpearl,hotbar and survival / use accepted,items@811
+item,powers:imported_artifact_bloodstone,hotbar and survival / consumed,items@814
+item,powers:imported_artifact_bonefigurine,hotbar and survival / use accepted,items@817
+item,powers:imported_artifact_bound_runestone_active_1,hotbar and survival / recharged,items@820
+item,powers:imported_artifact_bound_runestone_active_2,hotbar and survival / recharged,items@823
+item,powers:imported_artifact_bound_runestone_active_3,hotbar and survival / recharged,items@826
+item,powers:imported_artifact_bound_runestone_inert_1,hotbar and survival / recharged,items@829
+item,powers:imported_artifact_bound_runestone_inert_2,hotbar and survival / recharged,items@832
+item,powers:imported_artifact_bound_runestone_inert_3,hotbar and survival / recharged,items@835
+item,powers:imported_artifact_bowl,hotbar and survival / use accepted,items@870
+item,powers:imported_artifact_bullion,hotbar and survival / use accepted,items@873
+item,powers:imported_artifact_coins,hotbar and survival / use accepted,items@876
+item,powers:imported_artifact_corroded_copper_ring,hotbar and survival / use accepted,items@879
+item,powers:imported_artifact_dark_bone_figurine,hotbar and survival / use accepted,items@882
+item,powers:imported_artifact_diamond_ring,hotbar and survival / use accepted,items@885
+item,powers:imported_artifact_dripping_orb_1,hotbar and survival / use accepted,items@888
+item,powers:imported_artifact_dripping_orb_2,hotbar and survival / use accepted,items@891
+item,powers:imported_artifact_emerald_ring,hotbar and survival / use accepted,items@894
+item,powers:imported_artifact_emperyeanjewel,hotbar and survival / use accepted,items@929
+item,powers:imported_artifact_flute,hotbar and survival / use accepted,items@932
+item,powers:imported_artifact_ghoul_heart,hotbar and survival / consumed,items@935
+item,powers:imported_artifact_heart_mechanism,hotbar and survival / consumed,items@938
+item,powers:imported_artifact_lodestone,hotbar and survival / use accepted,items@941
+item,powers:imported_artifact_malignember,hotbar and survival / use accepted,items@944
+item,powers:imported_artifact_oddstone,hotbar and survival / use accepted,items@947
+item,powers:imported_artifact_philosopherstone,hotbar and survival / use accepted,items@950
+item,powers:imported_artifact_plain_copper_ring,hotbar and survival / use accepted,items@953
+item,powers:imported_artifact_ritualdagger,hotbar and survival / use accepted,items@988
+item,powers:imported_artifact_runestone_back,hotbar and survival / pass-through,items@991
+item,powers:imported_artifact_runestone_dark_inscribed_large,hotbar and survival / recharged,items@994
+item,powers:imported_artifact_runestone_dark_inscribed_medium,hotbar and survival / recharged,items@997
+item,powers:imported_artifact_runestone_dark_inscribed_small,hotbar and survival / recharged,items@1000
+item,powers:imported_artifact_runestone_dark_inscribed_tiny,hotbar and survival / recharged,items@1003
+item,powers:imported_artifact_runestone_dark_large,hotbar and survival / recharged,items@1006
+item,powers:imported_artifact_runestone_dark_medium,hotbar and survival / recharged,items@1009
+item,powers:imported_artifact_runestone_dark_small,hotbar and survival / recharged,items@1012
+item,powers:imported_artifact_runestone_dark_tiny,hotbar and survival / recharged,items@1047
+item,powers:imported_artifact_runestone_frigid,hotbar and survival / recharged,items@1050
+item,powers:imported_artifact_runestone_inert,hotbar and survival / recharged,items@1053
+item,powers:imported_artifact_runestone_overlay_0,hotbar and survival / pass-through,items@1056
+item,powers:imported_artifact_runestone_overlay_1,hotbar and survival / pass-through,items@1059
+item,powers:imported_artifact_runestone_overlay_10,hotbar and survival / pass-through,items@1062
+item,powers:imported_artifact_runestone_overlay_2,hotbar and survival / pass-through,items@1065
+item,powers:imported_artifact_runestone_overlay_3,hotbar and survival / pass-through,items@1068
+item,powers:imported_artifact_runestone_overlay_4,hotbar and survival / pass-through,items@1071
+item,powers:imported_artifact_runestone_overlay_5,hotbar and survival / pass-through,items@1106
+item,powers:imported_artifact_runestone_overlay_6,hotbar and survival / pass-through,items@1109
+item,powers:imported_artifact_runestone_overlay_7,hotbar and survival / pass-through,items@1112
+item,powers:imported_artifact_runestone_overlay_8,hotbar and survival / pass-through,items@1115
+item,powers:imported_artifact_runestone_overlay_9,hotbar and survival / pass-through,items@1118
+item,powers:imported_artifact_smallpot,hotbar and survival / use accepted,items@1121
+item,powers:imported_artifact_soulmatrix,hotbar and survival / use accepted,items@1124
+item,powers:imported_artifact_soulstone_large,hotbar and survival / use accepted,items@1127
+item,powers:imported_artifact_soulstone_large_inert,hotbar and survival / use accepted,items@1130
+item,powers:imported_artifact_soulstone_medium,hotbar and survival / use accepted,items@1165
+item,powers:imported_artifact_soulstone_medium_inert,hotbar and survival / use accepted,items@1168
+item,powers:imported_artifact_soulstone_small,hotbar and survival / use accepted,items@1171
+item,powers:imported_artifact_soulstone_small_inert,hotbar and survival / use accepted,items@1174
+item,powers:imported_artifact_star,hotbar and survival / use accepted,items@1177
+item,powers:imported_artifact_star_animated,hotbar and survival / use accepted,items@1180
+item,powers:imported_artifact_trilobite_fossil,hotbar and survival / use accepted,items@1183
+item,powers:imported_artifact_trilobitefossil,hotbar and survival / pass-through,items@1186
+item,powers:imported_artifact_woodheart,hotbar and survival / consumed,items@1189
+item,powers:imported_blood_salts_2,hotbar and survival / use accepted,items@1224
+item,powers:imported_book_grimoire_abyssal,hotbar and survival / use accepted,items@1227
+item,powers:imported_book_grimoire_blight,hotbar and survival / use accepted,items@1230
+item,powers:imported_book_grimoire_celestial,hotbar and survival / use accepted,items@1233
+item,powers:imported_book_grimoire_deep,hotbar and survival / use accepted,items@1236
+item,powers:imported_book_grimoire_infernal,hotbar and survival / use accepted,items@1239
+item,powers:imported_book_grimoire_recolor,hotbar and survival / use accepted,items@1242
+item,powers:imported_book_grimoire_recolor_overlay_abyssal,hotbar and survival / use accepted,items@1245
+item,powers:imported_book_grimoire_recolor_overlay_blight,hotbar and survival / use accepted,items@1248
+item,powers:imported_book_grimoire_recolor_overlay_celestial,hotbar and survival / use accepted,items@1283
+item,powers:imported_book_grimoire_recolor_overlay_deep,hotbar and survival / use accepted,items@1286
+item,powers:imported_book_grimoire_recolor_overlay_infernal,hotbar and survival / use accepted,items@1289
+item,powers:imported_book_grimoire_recolor_overlay_wild,hotbar and survival / use accepted,items@1292
+item,powers:imported_book_grimoire_wild,hotbar and survival / use accepted,items@1295
+item,powers:imported_book_page_written,hotbar and survival / use accepted,items@1298
+item,powers:imported_book_tattered,hotbar and survival / use accepted,items@1301
+item,powers:imported_device_miniportal,hotbar and survival / use accepted,items@1304
+item,powers:imported_device_miniportal_active,hotbar and survival / pass-through,items@1307
+item,powers:imported_food_apple_green,hotbar and survival / consumed,items@1342
+item,powers:imported_food_apple_wormy,hotbar and survival / consumed,items@1345
+item,powers:imported_food_apple_wormy_2,hotbar and survival / consumed,items@1348
+item,powers:imported_food_bacon_cooked,hotbar and survival / consumed,items@1351
+item,powers:imported_food_bacon_raw,hotbar and survival / consumed,items@1354
+item,powers:imported_food_beans,hotbar and survival / consumed,items@1357
+item,powers:imported_food_beet,hotbar and survival / consumed,items@1360
+item,powers:imported_food_billberry,hotbar and survival / consumed,items@1363
+item,powers:imported_food_blackberry,hotbar and survival / consumed,items@1366
+item,powers:imported_food_blueberries,hotbar and survival / consumed,items@1401
+item,powers:imported_food_bread_big,hotbar and survival / consumed,items@1404
+item,powers:imported_food_cabbage,hotbar and survival / consumed,items@1407
+item,powers:imported_food_chickpeas,hotbar and survival / consumed,items@1410
+item,powers:imported_food_coconut_normal,hotbar and survival / consumed,items@1413
+item,powers:imported_food_coconut_opened,hotbar and survival / consumed,items@1416
+item,powers:imported_food_coconut_straw,hotbar and survival / consumed,items@1419
+item,powers:imported_food_cranberries,hotbar and survival / consumed,items@1422
+item,powers:imported_food_fig,hotbar and survival / consumed,items@1425
+item,powers:imported_food_fish_fillet_cooked,hotbar and survival / consumed,items@1460
+item,powers:imported_food_fish_fillet_raw,hotbar and survival / consumed,items@1463
+item,powers:imported_food_fish_fillet_smoked,hotbar and survival / consumed,items@1466
+item,powers:imported_food_fisherberries,hotbar and survival / consumed,items@1469
+item,powers:imported_food_garlic,hotbar and survival / consumed,items@1472
+item,powers:imported_food_grapes,hotbar and survival / consumed,items@1475
+item,powers:imported_food_jerky,hotbar and survival / consumed,items@1478
+item,powers:imported_food_leek,hotbar and survival / consumed,items@1481
+item,powers:imported_food_lentils,hotbar and survival / consumed,items@1484
+item,powers:imported_food_lettuce,hotbar and survival / consumed,items@1519
+item,powers:imported_food_muckroot,hotbar and survival / consumed,items@1522
+item,powers:imported_food_mulberries,hotbar and survival / consumed,items@1525
+item,powers:imported_food_mungbean,hotbar and survival / consumed,items@1528
+item,powers:imported_food_onion,hotbar and survival / consumed,items@1531
+item,powers:imported_food_pantao,hotbar and survival / consumed,items@1534
+item,powers:imported_food_pepper,hotbar and survival / consumed,items@1537
+item,powers:imported_food_prickleberries,hotbar and survival / consumed,items@1540
+item,powers:imported_food_radish,hotbar and survival / consumed,items@1543
+item,powers:imported_food_raspberries,hotbar and survival / consumed,items@1578
+item,powers:imported_food_redbeans,hotbar and survival / consumed,items@1581
+item,powers:imported_food_salmon_fillet_cooked,hotbar and survival / consumed,items@1584
+item,powers:imported_food_salmon_fillet_raw,hotbar and survival / consumed,items@1587
+item,powers:imported_food_salmon_fillet_smoked,hotbar and survival / consumed,items@1590
+item,powers:imported_food_sausage_cooked,hotbar and survival / consumed,items@1593
+item,powers:imported_food_sausage_raw,hotbar and survival / consumed,items@1596
+item,powers:imported_food_silver_pear,hotbar and survival / consumed,items@1599
+item,powers:imported_food_slab_beef_cooked,hotbar and survival / consumed,items@1602
+item,powers:imported_food_slab_beef_raw,hotbar and survival / consumed,items@1637
+item,powers:imported_food_slab_beef_salted,hotbar and survival / consumed,items@1640
+item,powers:imported_food_slab_cheval_cooked,hotbar and survival / consumed,items@1643
+item,powers:imported_food_slab_cheval_raw,hotbar and survival / consumed,items@1646
+item,powers:imported_food_slab_cheval_salted,hotbar and survival / consumed,items@1649
+item,powers:imported_food_slab_mooshroom_cooked,hotbar and survival / consumed,items@1652
+item,powers:imported_food_slab_mooshroom_raw,hotbar and survival / consumed,items@1655
+item,powers:imported_food_slab_pork_cooked,hotbar and survival / consumed,items@1658
+item,powers:imported_food_slab_pork_raw,hotbar and survival / consumed,items@1661
+item,powers:imported_food_slab_pork_salted,hotbar and survival / consumed,items@1696
+item,powers:imported_food_slice_cantaloupe,hotbar and survival / consumed,items@1699
+item,powers:imported_food_slice_honeydew,hotbar and survival / consumed,items@1702
+item,powers:imported_food_slice_hornedmelon,hotbar and survival / consumed,items@1705
+item,powers:imported_food_slice_squash,hotbar and survival / consumed,items@1708
+item,powers:imported_food_slice_wintermelon,hotbar and survival / consumed,items@1711
+item,powers:imported_food_spinach,hotbar and survival / consumed,items@1714
+item,powers:imported_food_stew_sweetpod,hotbar and survival / consumed,items@1717
+item,powers:imported_food_strawberries,hotbar and survival / consumed,items@1720
+item,powers:imported_food_sunberries,hotbar and survival / consumed,items@1755
+item,powers:imported_food_sweetpod,hotbar and survival / consumed,items@1758
+item,powers:imported_food_tomato,hotbar and survival / consumed,items@1761
+item,powers:imported_food_uradbean,hotbar and survival / consumed,items@1764
+item,powers:imported_food_wisdomfruit,hotbar and survival / consumed,items@1767
+item,powers:imported_magic_essence_blood_dust,hotbar and survival / use accepted,items@1770
+item,powers:imported_magic_essence_sacred_dust,hotbar and survival / use accepted,items@1773
+item,powers:imported_magic_essence_soul_dust,hotbar and survival / use accepted,items@1776
+screen,power selection,rendered capture,0821_vfx011-screen-power_selection-selected-scale4-reduced-narrow.png
+screen,artifact combat wheel,rendered capture,0053_powers-shadow-combat-wheel-compact.png
+screen,artifact library,rendered capture,0703_vfx011-screen-artifact_catalogue-selected-scale3-normal-wide.png
+screen,rank maze light,rendered capture,0819_vfx011-screen-rank_maze_light-focused-scale4-reduced-narrow.png
+screen,rank maze darkness,rendered capture,0582_vfx011-screen-rank_maze_dark-focused-scale1-normal-narrow.png
+screen,grimoire index,rendered capture,0689_vfx011-screen-grimoire_index-preview-scale2-reduced-narrow.png
+screen,arcane crucible,rendered capture,0829_vfx011-screen-arcane_crucible-empty-scale4-reduced-narrow.png
+screen,locator,rendered capture,0767_vfx011-screen-locator-world-scale4-normal-wide.png
+screen,teleport,rendered capture,0781_vfx011-screen-teleport-default-scale4-normal-narrow.png
+screen,advancement light,rendered capture,advancements@300
+screen,advancement darkness,rendered capture,advancements@600
+command,/powers list,server feedback / Available powers,scenario-remaining-commands feedback; scenario-remaining-commands@100
+command,/powers slots [player],three numbered slots returned,scenario-remaining-commands feedback; 86a45d1-retry@1080; 86a45d1-retry@1690; 956ad4f-final-toggle@180; scenario-remaining-commands@120; scenario-remaining-commands@140; scenario-remaining-commands@180; scenario-remaining-commands@620
+command,/powers assign <player> <power> <slot>,two successful assignments and duplicate-slot refusals,scenario-remaining-commands feedback; 3491749-innates@1160; 3491749-innates@1310; 3491749-innates@1410; 3491749-innates@160; 3491749-innates@1600; 3491749-innates@1690; 3491749-innates@1870; 3491749-innates@2080; 3491749-innates@2240; 3491749-innates@2430; 3491749-innates@2580; 3491749-innates@2770; 3491749-innates@2860; 3491749-innates@2970; 3491749-innates@320; 3491749-innates@560; 3491749-innates@770; 3491749-innates@970; 86a45d1-retry@1130; 86a45d1-retry@1280; 86a45d1-retry@160; 86a45d1-retry@1600; 86a45d1-retry@1695; 86a45d1-retry@1780; 86a45d1-retry@310; 86a45d1-retry@530; 86a45d1-retry@770; 86a45d1-retry@970; 956ad4f-final-toggle@160; 956ad4f-final-toggle@440; 956ad4f-final-toggle@640; 956ad4f-time-shift@180; scenario-remaining-commands@570; scenario-remaining-commands@580; scenario-remaining-commands@590; scenario-remaining-commands@600
+command,/powers reroll [player],server feedback / Rerolled powers for Tester,scenario-remaining-commands feedback; scenario-remaining-commands@160
+command,/powers consent <kind> <allow\|deny>,teleport denied then allowed,scenario-remaining-commands feedback; anchor@620; scenario-remaining-commands@200; scenario-remaining-commands@220
+command,/powers reload,configuration reloaded without dropped entries,scenario-remaining-commands feedback; scenario-remaining-commands@240
+command,/powers return,server feedback / PLAYER_RETURN_SUCCEEDED,scenario-body-travel feedback; dark-crystals-uniques@2216; realm-return@890; scenario-body-travel@300
+command,/powers recover <player>,server feedback / ADMIN_RECOVERY_SUCCEEDED,scenario-body-travel feedback; scenario-body-travel@650
+command,/powers path list,focus and unlockable titles returned,scenario-remaining-commands feedback; scenario-remaining-commands@330; scenario-remaining-commands@430
+command,/powers path unlock <node>,server feedback / Unlocked and focused: Star-Listener,scenario-remaining-commands feedback; scenario-remaining-commands@350
+command,/powers path focus <node>,server feedback / Focused title: insight_1,scenario-remaining-commands feedback; scenario-remaining-commands@370
+command,/powers path respec,server feedback / earned rank depth was preserved,scenario-remaining-commands feedback; scenario-remaining-commands@410
+command,/powers darkprefix [true\|false],title hidden then revealed,scenario-remaining-commands feedback; scenario-remaining-commands@520; scenario-remaining-commands@540
+command,/powers boss spawn,server feedback / FIRST_VESSEL_PRESENT,scenario-remaining-commands feedback; scenario-remaining-commands@1016
+command,/powers diagnose,operator audit and energy history,scenario-remaining-commands feedback; 3491749-innates@2500; 3491749-innates@2650; 3491749-innates@2710; 86a45d1-retry@1330; 86a45d1-retry@1530; 956ad4f-final-toggle@270; 956ad4f-final-toggle@800; 956ad4f-time-shift@400; advancements@680; anchor@860; anchor@896; blight-ground@410; client-interactions@1126; crystals@1270; crystals@1460; crystals@1650; crystals@1790; dark-creation-uniques@782; dark-crystals-uniques@2156; dark-crystals-uniques@4230; dark-routed-innates@2894; dark-routed-innates@2988; dark-routed-innates@3072; dark-routed-innates@3166; dark-routed-innates@3766; functional-scenario@1716; functional-scenario@466; items@1828; light-partisan-combat@1252; light-partisan@2900; light-partisan@3496; light-partisan@3784; light-partisan@3904; practical-spells@2268; realm-return@1030; realm-return@1438; realm-return@870; scenario-body-travel@1180; scenario-body-travel@460; scenario-body-travel@810; scenario-remaining-commands@1116; scenario-remaining-commands@2866; scenario-ruin-cancel@456; scenario-ruin-cancel@496; targeted-routed-innates@1096; targeted-routed-innates@668; targeted-routed-innates@748; targeted-spells@1404
+command,/powers ruin preview,server feedback / Heavenfall dry run,scenario-remaining-commands feedback; scenario-remaining-commands@956
+command,/powers ruin cancel,active events 1 then 0,scenario-ruin-cancel feedback; scenario-remaining-commands@976; scenario-ruin-cancel@476
+command,/powers shadow learning reset <player>,server feedback / Reset bounded Shadow combat learning for Tester,scenario-remaining-commands feedback; scenario-remaining-commands@1086
+command,/powers travel <dimension>,server feedback / operatorAudit action=forced_travel; result=success; count=2,scenario-body-travel feedback; scenario-body-travel@1020; scenario-body-travel@850
+command,/powers testing status,server feedback / Testing limits — energy,scenario-remaining-commands feedback; scenario-remaining-commands@1146
+command,/powers testing on,"server feedback / Testing limits — energy: DISABLED, cooldowns: DISABLED",scenario-remaining-commands feedback; 3491749-innates@80; 86a45d1-retry@80; 956ad4f-final-toggle@80; 956ad4f-time-shift@80; anchor@600; blight-ground@80; cartographer-scenario@100; client-interactions@300; crystals@80; dark-creation-uniques@80; dark-crystals-uniques@240; dark-routed-innates@80; functional-scenario@80; items@80; light-partisan-combat@120; light-partisan@240; practical-spells@1068; practical-spells@300; realm-return@320; scenario-body-travel@80; scenario-remaining-commands@1536; scenario-remaining-commands@80; scenario-ruin-cancel@80; soul-scenario@100; targeted-routed-innates@80; targeted-spells@300; visual-scenario@80
+command,/powers testing off,"server feedback / Testing limits — energy: normal, cooldowns: normal",scenario-remaining-commands feedback; scenario-remaining-commands@1496
+command,/powers testing reset,"server feedback / Testing limits — energy: normal, cooldowns: normal",scenario-remaining-commands feedback; scenario-remaining-commands@1516
+command,/powers testing energy <on\|off>,"server feedback / energy: DISABLED, cooldowns: DISABLED",scenario-remaining-commands feedback; scenario-remaining-commands@1166; scenario-remaining-commands@1186
+command,/powers testing cooldowns <on\|off>,"server feedback / energy: DISABLED, cooldowns: DISABLED",scenario-remaining-commands feedback; scenario-remaining-commands@1206; scenario-remaining-commands@1226
+command,/powers testing refill,server feedback / Energy refilled and saved power cooldowns cleared.,scenario-remaining-commands feedback; scenario-remaining-commands@1246
+command,/powers testing coverage,"server feedback / Acceptance catalogue — innate=23, spell=12, crystal=11, artifact=56",scenario-remaining-commands feedback; scenario-remaining-commands@1266
+command,/powers testing quest-telemetry,server feedback / questTelemetrySamples=0,scenario-remaining-commands feedback; scenario-remaining-commands@1286
+command,/powers testing profile [status],inactive then active then inactive,scenario-remaining-commands feedback; scenario-remaining-commands@1566; scenario-remaining-commands@1596; scenario-remaining-commands@1636; scenario-remaining-commands@2836
+command,/powers testing profile start <minutes> <expectedPlayers>,server feedback / expectedPlayers=1; connectedPlayers=1,scenario-remaining-commands feedback; scenario-remaining-commands@1596
+command,/powers testing arena <spawn\|clear>,seven targets spawned and cleared,scenario-remaining-commands feedback; scenario-remaining-commands@1316; scenario-remaining-commands@1366
+command,/powers testing actor spawn [username],server feedback / TEST_ACTOR_PRESENT,scenario-remaining-commands feedback; 3491749-innates@1280; 3491749-innates@1570; 3491749-innates@1840; 3491749-innates@2050; 3491749-innates@2210; 3491749-innates@2400; 3491749-innates@530; 3491749-innates@740; 3491749-innates@940; 86a45d1-retry@1100; 86a45d1-retry@1250; 86a45d1-retry@280; 86a45d1-retry@500; 86a45d1-retry@740; 86a45d1-retry@940; 956ad4f-final-toggle@210; 956ad4f-time-shift@150; crystals@1140; crystals@150; crystals@740; crystals@750; dark-crystals-uniques@1728; dark-crystals-uniques@1748; dark-crystals-uniques@2002; dark-crystals-uniques@2818; dark-crystals-uniques@690; dark-routed-innates@1178; dark-routed-innates@1382; dark-routed-innates@1640; dark-routed-innates@1754; dark-routed-innates@2112; dark-routed-innates@2666; dark-routed-innates@2800; dark-routed-innates@3206; dark-routed-innates@3350; dark-routed-innates@532; dark-routed-innates@746; dark-routed-innates@930; light-partisan-combat@684; light-partisan-combat@958; light-partisan@1286; light-partisan@2980; light-partisan@724; scenario-remaining-commands@1416
