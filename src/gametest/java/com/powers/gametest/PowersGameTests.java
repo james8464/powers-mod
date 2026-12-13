@@ -1627,7 +1627,7 @@ public final class PowersGameTests {
 
 		// This GameTest deliberately exercises two independent wounds in one server
 		// tick, so remove vanilla's post-hit immunity between those stimuli.
-		first.invulnerableTime = 0;
+		first.setInvulnerableTime(0);
 		boolean secondPrimaryDamaged = first.hurtServer(
 				helper.getLevel(), first.damageSources().generic(), 3.0F);
 		helper.assertTrue(secondPrimaryDamaged,
@@ -2201,7 +2201,7 @@ public final class PowersGameTests {
 			helper.assertTrue(BrittleArmorManager.active(target.getUUID())
 					&& armour.getValue() == 15.0,
 					"Ice hit did not apply the exact finite 25% armour fracture");
-			target.invulnerableTime = 0;
+			target.setInvulnerableTime(0);
 			helper.assertTrue(target.hurtServer(helper.getLevel(), target.damageSources().inFire(), 2.0F),
 					"Fire counterplay did not produce a successful damage event");
 			helper.assertTrue(!BrittleArmorManager.active(target.getUUID())
@@ -3810,16 +3810,15 @@ public final class PowersGameTests {
 
 	@GameTest
 	public void operatorTestingTreeExposesCoverageAndArenaControls(GameTestHelper helper) {
-		var powers = helper.getLevel().getServer().getCommands().getDispatcher()
-				.getRoot().getChild("powers");
-		helper.assertTrue(powers != null, "The /powers root command was not registered");
-		var testing = powers.getChild("testing");
-		var vfx = testing == null ? null : testing.getChild("vfx");
-		helper.assertTrue(testing != null && testing.getChild("coverage") != null
-				&& testing.getChild("arena") != null && vfx != null
-				&& vfx.getChild("locator-entity") != null
-				&& vfx.getChild("advancement-dark") != null,
-				"The manual acceptance coverage/arena/VFX commands were not registered");
+		var server = helper.getLevel().getServer();
+		for (String leaf : java.util.List.of("coverage", "arena", "vfx locator-entity", "vfx advancement-dark")) {
+			String command = "powers testing " + leaf;
+			try {
+				FixtureCommands.parse(command, server.createCommandSourceStack());
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+				throw new AssertionError("Missing or unusable command /" + command, error);
+			}
+		}
 		helper.succeed();
 	}
 

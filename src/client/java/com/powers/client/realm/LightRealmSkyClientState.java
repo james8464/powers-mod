@@ -1,6 +1,6 @@
 package com.powers.client.realm;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.powers.PowersMod;
 import com.powers.visual.LightRealmSkyProfile;
 
@@ -10,9 +10,9 @@ public final class LightRealmSkyClientState implements AutoCloseable {
 	private LightRealmSkyProfile profile;
 	private boolean closed;
 
-	public LightRealmSkyClientState(RenderTarget renderTarget) {
+	public LightRealmSkyClientState() {
 		try {
-			renderer = new LightRealmSkyRenderer(renderTarget);
+			renderer = new LightRealmSkyRenderer();
 		} catch (RuntimeException | LinkageError failure) {
 			PowersMod.LOGGER.warn("Light Realm sky enhancement unavailable; using static white fallback", failure);
 		}
@@ -26,8 +26,8 @@ public final class LightRealmSkyClientState implements AutoCloseable {
 		profile = nextProfile;
 	}
 
-	public boolean tryRender() {
-		return profile != null && renderer != null && renderer.tryRender(profile);
+	public boolean tryRender(RenderPass pass) {
+		return profile != null && renderer != null && renderer.tryRender(profile, pass);
 	}
 
 	@Override

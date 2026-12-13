@@ -101,7 +101,7 @@ public final class ConnectedBotProfileGameTests {
 			ServerPlayer bot = helper.makeMockServerPlayerInLevel();
 			int index = bots.size();
 			bot.snapTo(origin.add(index % 10, 0.0, index / 10), 0.0F, 0.0F);
-			bot.setInvulnerable(true);
+			bot.setPermanentlyInvulnerable(true);
 			PlayerPowers.PlayerPowersData data = PlayerPowers.get(bot);
 			data.setSkillLevel(bot, 10);
 			data.setSlots(bot, PROFILE_ACTIONS.stream()

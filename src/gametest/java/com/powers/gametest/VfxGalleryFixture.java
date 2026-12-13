@@ -64,14 +64,14 @@ public final class VfxGalleryFixture {
 			Entity entity = entities.get(index);
 			if (entity == null) throw new AssertionError("Gallery entity factory returned null at " + index);
 			entity.setPos(viewer.getX() + index % 5 - 2.0, viewer.getY(), viewer.getZ() + 8.0 + index / 5);
-			entity.setInvulnerable(true);
+			entity.setPermanentlyInvulnerable(true);
 			entity.addTag("powers_vfx_gallery");
 			if (entity instanceof Mob mob) {
 				mob.setNoAi(true);
 				mob.setPersistenceRequired();
 				mob.setItemSlot(EquipmentSlot.MAINHAND, PowersWeapons.weapon("solstice").getDefaultInstance());
 				mob.setItemSlot(EquipmentSlot.OFFHAND, PowersWeapons.weapon("nocturne").getDefaultInstance());
-				mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+				mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, mob.getMainHandItem().getAttackAnimation(), true);
 			}
 			if (!level.addFreshEntity(entity)) {
 				throw new AssertionError("Authoritative gallery rejected entity "
@@ -94,7 +94,7 @@ public final class VfxGalleryFixture {
 		if (!(boss instanceof Mob mob)) throw new AssertionError("VFX boss factory returned null for " + id);
 		mob.setPos(viewer.getX(), viewer.getY(), viewer.getZ() + 12.0);
 		mob.setNoAi(false);
-		mob.setInvulnerable(true);
+		mob.setPermanentlyInvulnerable(true);
 		mob.setPersistenceRequired();
 		mob.addTag("powers_vfx_ui_boss");
 		if (mob instanceof FirstVessel vessel) {
@@ -125,7 +125,7 @@ public final class VfxGalleryFixture {
 	public static void teleportDimension(ServerPlayer viewer, String dimension) {
 		try {
 			var server = viewer.level().getServer();
-			int result = server.getCommands().getDispatcher().execute(
+			int result = com.powers.gametest.FixtureCommands.execute(
 					"execute in " + dimension + " run tp @s 0 100 0",
 					server.createCommandSourceStack().withEntity(viewer).withPosition(viewer.position()));
 			if (result <= 0) throw new AssertionError("Dimension command rejected " + dimension);
@@ -152,7 +152,7 @@ public final class VfxGalleryFixture {
 			if (entity.entityTags().contains("powers_vfx_ui_mount")) entity.discard();
 		}
 		viewer.setGameMode(GameType.SURVIVAL);
-		viewer.setInvulnerable(true);
+		viewer.setPermanentlyInvulnerable(true);
 		viewer.setNoGravity(true);
 		viewer.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 		viewer.setHealth(viewer.getMaxHealth());
@@ -200,7 +200,7 @@ public final class VfxGalleryFixture {
 		}
 		viewer.snapTo(0.5, 100.0, 0.5, 0.0F, 8.0F);
 		viewer.setNoGravity(true);
-		viewer.setInvulnerable(true);
+		viewer.setPermanentlyInvulnerable(true);
 		viewer.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
 	}
 
@@ -209,10 +209,10 @@ public final class VfxGalleryFixture {
 		var level = viewer.level();
 		var server = level.getServer();
 		try {
-			server.getCommands().getDispatcher().execute("time set noon", server.createCommandSourceStack());
-			server.getCommands().getDispatcher().execute("gamerule advance_time false",
+			com.powers.gametest.FixtureCommands.execute("time set noon", server.createCommandSourceStack());
+			com.powers.gametest.FixtureCommands.execute("gamerule advance_time false",
 					server.createCommandSourceStack());
-			server.getCommands().getDispatcher().execute("gamerule advance_weather false",
+			com.powers.gametest.FixtureCommands.execute("gamerule advance_weather false",
 					server.createCommandSourceStack());
 		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
 			throw new AssertionError("Could not stabilize VFX gallery time", error);

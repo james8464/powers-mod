@@ -18,7 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
@@ -74,7 +74,7 @@ final class FireballImpactResolver {
 				directTarget != null && SpellFieldManager.isSanctuaryProtected(level, directTarget),
 				false, hasForcefield(level, directTarget),
 				(directTarget != null && directTarget.isInWater())
-						|| block.getFluidState().is(FluidTags.WATER),
+						|| block.getFluidState().is(MagicFluidTags.WATER),
 				block.is(BlockTags.ICE) || block.is(BlockTags.SNOW));
 
 		if (decision == FireballRules.ImpactDecision.FORCEFIELD
@@ -210,7 +210,7 @@ final class FireballImpactResolver {
 		if (impulse.equals(Vec3.ZERO)
 				|| !level.noBlockCollision(target, target.getBoundingBox().move(velocity))) return;
 		target.setDeltaMovement(velocity);
-		target.hurtMarked = true;
+		target.syncVelocity = true;
 		target.fallDistance = 0.0F;
 		FireballFx.pressureTarget(level, center, bodyCenter(target), steam, index);
 	}

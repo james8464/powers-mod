@@ -10,7 +10,6 @@ import com.powers.mind.BodyProxyManager;
 import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.testing.TestingOverrides;
 import com.powers.visual.LightRealmSkyProfile;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -53,7 +52,6 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 		context.getInput().resizeWindow(1280, 720);
 		AtomicInteger resourceReloadRevision = new AtomicInteger();
 		AtomicBoolean fallbackClosed = new AtomicBoolean();
-		AtomicReference<RenderTarget> fallbackRenderTarget = new AtomicReference<>();
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			context.waitFor(client -> client.player != null && client.level != null);
 			context.runOnClient(LightRealmSkyClientGameTests::beginMetadata);
@@ -65,11 +63,11 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 					capture(context, capture.id(), resourceReloadRevision.get(),
 							expectedEnhancedMode(capture.reduced()), capture.raining());
 				}
-				prepareFallback(context, singleplayer, fallbackClosed, fallbackRenderTarget);
+				prepareFallback(context, singleplayer, fallbackClosed);
 				capture(context, "vfx009/fallback/clear/distance12", resourceReloadRevision.get(),
 						LightRealmSkyProfile.Mode.STATIC_WHITE, false);
 			} finally {
-				cleanupAfterFixture(context, singleplayer, fallbackClosed.get(), fallbackRenderTarget.get());
+				cleanupAfterFixture(context, singleplayer, fallbackClosed.get());
 			}
 		}
 	}
@@ -127,8 +125,7 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 	}
 
 	private static void prepareFallback(ClientGameTestContext context,
-			TestSingleplayerContext singleplayer, AtomicBoolean fallbackClosed,
-			AtomicReference<RenderTarget> fallbackRenderTarget) {
+			TestSingleplayerContext singleplayer, AtomicBoolean fallbackClosed) {
 		setWeather(singleplayer, false);
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(12);
@@ -136,9 +133,7 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 			client.options.screenEffectScale().set(1.0);
 			LightRealmSkyClientState state = actualSkyState(client);
 			LightRealmSkyRenderer renderer = reflectedField(state, LightRealmSkyRenderer.class);
-			RenderTarget renderTarget = reflectedField(renderer, RenderTarget.class);
-			if (renderTarget == null) throw new AssertionError("Enhanced renderer has no owned render target");
-			fallbackRenderTarget.set(renderTarget);
+			if (renderer == null || !renderer.available()) throw new AssertionError("Missing enhanced renderer");
 			state.close();
 			fallbackClosed.set(true);
 		});
@@ -169,7 +164,7 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 		String command = raining ? "execute in " + LIGHT_REALM + " run weather rain 12000"
 				: "execute in " + LIGHT_REALM + " run weather clear 12000";
 		try {
-			if (server.getCommands().getDispatcher().execute(command, server.createCommandSourceStack()) <= 0) {
+			if (com.powers.gametest.FixtureCommands.execute(command, server.createCommandSourceStack()) <= 0) {
 				throw new AssertionError("Weather command reported failure: /" + command);
 			}
 		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
@@ -199,13 +194,12 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 		});
 	}
 
-	private static void restoreSkyState(ClientGameTestContext context, RenderTarget renderTarget) {
-		if (renderTarget == null) throw new AssertionError("Fallback cleanup lost the renderer target");
+	private static void restoreSkyState(ClientGameTestContext context) {
 		context.runOnClient(client -> {
 			SkyRenderer skyRenderer = activeSkyRenderer(client);
 			Field stateField = reflectedFieldDefinition(skyRenderer, LightRealmSkyClientState.class);
 			try {
-				stateField.set(skyRenderer, new LightRealmSkyClientState(renderTarget));
+				stateField.set(skyRenderer, new LightRealmSkyClientState());
 			} catch (IllegalAccessException error) {
 				throw new IllegalStateException("Could not restore GameTest-only sky state", error);
 			}
@@ -309,10 +303,10 @@ public final class LightRealmSkyClientGameTests implements FabricClientGameTest 
 	}
 
 	private static void cleanupAfterFixture(ClientGameTestContext context,
-			TestSingleplayerContext singleplayer, boolean fallbackClosed, RenderTarget renderTarget) {
+			TestSingleplayerContext singleplayer, boolean fallbackClosed) {
 		Throwable failure = null;
 		if (fallbackClosed) {
-			failure = captureCleanupFailure(() -> restoreSkyState(context, renderTarget), null);
+			failure = captureCleanupFailure(() -> restoreSkyState(context), null);
 		}
 		failure = captureCleanupFailure(() -> cleanup(singleplayer), failure);
 		failure = captureCleanupFailure(context::restoreDefaultGameOptions, failure);

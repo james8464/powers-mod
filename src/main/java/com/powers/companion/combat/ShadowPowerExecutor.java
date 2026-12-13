@@ -122,7 +122,7 @@ public final class ShadowPowerExecutor {
 			if (target == null) return false;
 			Vec3 direction = target.position().subtract(shadow.position());
 			Vec3 destination = target.position().subtract(direction.normalize().scale(3.5));
-			return shadow.randomTeleport(destination.x, destination.y, destination.z, true);
+			return shadow.randomTeleport(destination.x, destination.y, destination.z, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
 		}
 		Vec3 direction = target == null ? shadow.getLookAngle()
 				: target.getEyePosition().subtract(shadow.getEyePosition());
@@ -246,7 +246,7 @@ public final class ShadowPowerExecutor {
 		if (!mayControl(level, shadow, target)) return false;
 		Vec3 destination = id.equals("vessel_possession") ? target.position()
 				: target.position().subtract(target.getLookAngle().scale(3.0));
-		boolean moved = shadow.randomTeleport(destination.x, destination.y, destination.z, true);
+		boolean moved = shadow.randomTeleport(destination.x, destination.y, destination.z, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
 		if (moved) {
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.DARKNESS, 80, 0, false, true));
 			harm(level, shadow, target, bossDamage(target, 48.0F, 0.1F));

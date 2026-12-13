@@ -49,7 +49,7 @@ public final class EnergyBeamFx {
 			PowerFx.beam(level, from, to, ParticleTypes.FLAME, Math.max(6, steps / 2));
 			PowerFx.burst(level, from, PowersParticles.SPARK,
 					ancientMastery ? 13 : 9, 0.28, 0.12);
-			PowerFx.sound(level, from, SoundEvents.BLAZE_SHOOT, 0.92F, 1.42F);
+			PowerFx.sound(level, from, SoundEvents.BLAZE_SHOOT.value(), 0.92F, 1.42F);
 		}
 	}
 

@@ -1,8 +1,8 @@
 package com.powers.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.powers.player.PlayerPowers;
@@ -56,20 +56,19 @@ public final class PowerCommand {
 				.then(Commands.literal("slots")
 						.executes(PowerCommand::slotsSelf)
 						.then(Commands.argument("player", EntityArgument.player())
-								.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("slots")))
+								.requires(PermissionNodes.require("slots", false))
 								.executes(PowerCommand::slotsOther)))
 				.then(Commands.literal("assign")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("assign")))
+						.requires(PermissionNodes.require("assign", false))
 						.then(Commands.argument("player", EntityArgument.player())
-								.then(Commands.argument("power", StringArgumentType.word())
-										.then(Commands.argument("slot", IntegerArgumentType.integer(0, PlayerPowers.SLOT_COUNT - 1))
+								.then(Commands.argument("power", StringArgument.word())
+										.then(Commands.argument("slot", IntegerArgument.integer(0, PlayerPowers.SLOT_COUNT - 1))
 												.executes(PowerCommand::assign)))))
 				.then(Commands.literal("reroll")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("reroll"))
-								|| PowersConfigLoader.get().allowSelfReroll())
+						.requires(PermissionNodes.require("reroll", true))
 						.executes(PowerCommand::rerollSelf)
 						.then(Commands.argument("player", EntityArgument.player())
-								.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("reroll")))
+								.requires(PermissionNodes.require("reroll", false))
 								.executes(PowerCommand::rerollOther)))
 				.then(Commands.literal("consent")
 						.then(consentLiteral("teleport", com.powers.protection.ConsentKind.TELEPORT))
@@ -78,21 +77,21 @@ public final class PowerCommand {
 						.then(consentLiteral("dreamwalk", com.powers.protection.ConsentKind.DREAMWALK))
 						.then(consentLiteral("possession", com.powers.protection.ConsentKind.POSSESSION)))
 				.then(Commands.literal("reload")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("reload")))
+						.requires(PermissionNodes.require("reload", false))
 						.executes(PowerCommand::reloadConfig))
 				.then(Commands.literal("return")
 						.executes(PowerCommand::returnToBody))
 				.then(Commands.literal("recover")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("recover")))
+						.requires(PermissionNodes.require("recover", false))
 						.then(Commands.argument("player", EntityArgument.player())
 								.executes(PowerCommand::recoverBody)))
 				.then(Commands.literal("path")
 						.then(Commands.literal("list").executes(PowerCommand::pathList))
 						.then(Commands.literal("unlock")
-								.then(Commands.argument("node", StringArgumentType.word())
+								.then(Commands.argument("node", StringArgument.word())
 										.executes(PowerCommand::pathUnlock)))
 						.then(Commands.literal("focus")
-								.then(Commands.argument("node", StringArgumentType.word())
+								.then(Commands.argument("node", StringArgument.word())
 										.executes(PowerCommand::pathFocus)))
 						.then(Commands.literal("respec").executes(PowerCommand::pathRespec)))
 				.then(Commands.literal("darkprefix")
@@ -102,31 +101,31 @@ public final class PowerCommand {
 						.then(Commands.literal("false")
 								.executes(PowerCommand::darkPrefixHide)))
 				.then(Commands.literal("boss")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("boss")))
+						.requires(PermissionNodes.require("boss", false))
 						.then(Commands.literal("spawn")
 								.executes(PowerCommand::spawnFirstVessel)))
 				.then(Commands.literal("diagnose")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("diagnose")))
+						.requires(PermissionNodes.require("diagnose", false))
 						.executes(PowerDiagnosticsCommand::run)
 						.then(Commands.literal("export").executes(PowerDiagnosticsCommand::export)))
 				.then(Commands.literal("ruin")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("ruin")))
+						.requires(PermissionNodes.require("ruin", false))
 							.then(Commands.literal("preview").executes(CelestialRuinCommand::preview))
 							.then(Commands.literal("cancel").executes(CelestialRuinCommand::cancel)))
 				.then(Commands.literal("shadow")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("shadow")))
+						.requires(PermissionNodes.require("shadow", false))
 						.then(Commands.literal("learning")
 								.then(Commands.literal("reset")
 										.then(Commands.argument("player", EntityArgument.player())
 												.executes(PowerCommand::resetShadowLearning)))))
 				.then(TestingCommand.create())
 				.then(Commands.literal("travel")
-						.requires(source -> PermissionNodes.allows(source, PermissionCommandRoutes.forControl("travel")))
+						.requires(PermissionNodes.require("travel", false))
 						.then(Commands.argument("dimension", dimensionArgument())
 								.executes(PowerTravelCommand::run))));
 	}
 
-	static StringArgumentType dimensionArgument() { return StringArgumentType.greedyString(); }
+	static com.mojang.brigadier.arguments.ArgumentType<String> dimensionArgument() { return StringArgument.greedyString(); }
 
 	private static int resetShadowLearning(CommandContext<CommandSourceStack> context)
 			throws CommandSyntaxException {
@@ -191,7 +190,7 @@ public final class PowerCommand {
 	private static int pathUnlock(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		boolean darkness = SkillSystem.hasDarknessTag(player);
-		String nodeId = StringArgumentType.getString(context, "node");
+		String nodeId = StringArgument.getString(context, "node");
 		RankGraph graph = darkness ? RankGraphRegistry.darkness() : RankGraphRegistry.light();
 		RankNode node = graph.node(nodeId);
 		if (node == null || !PlayerPowers.get(player).unlockRankNode(darkness, nodeId)) {
@@ -207,7 +206,7 @@ public final class PowerCommand {
 	private static int pathFocus(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		boolean darkness = SkillSystem.hasDarknessTag(player);
-		String nodeId = StringArgumentType.getString(context, "node");
+		String nodeId = StringArgument.getString(context, "node");
 		if (!PlayerPowers.get(player).setRankFocus(darkness, nodeId)) {
 			context.getSource().sendFailure(Component.literal("You have not unlocked that title."));
 			return 0;
@@ -321,8 +320,8 @@ public final class PowerCommand {
 
 	private static int assign(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = EntityArgument.getPlayer(context, "player");
-		String powerId = StringArgumentType.getString(context, "power");
-		int slot = IntegerArgumentType.getInteger(context, "slot");
+		String powerId = StringArgument.getString(context, "power");
+		int slot = IntegerArgument.getInteger(context, "slot");
 
 		Power power = PowerRegistry.get(powerId);
 		if (power == null) {

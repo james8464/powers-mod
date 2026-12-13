@@ -22,7 +22,7 @@ abstract class FlightModelMixin {
 		var trailingLeg = right ? model.leftLeg : model.rightLeg;
 		trailingLeg.xRot += 0.23F * weight;
 		model.head.xRot += (-1.28F - model.head.xRot) * weight;
-		if (state.isUsingItem || state.attackTime > 0) return;
+		if (state.isUsingItem || state.swingAnimation > 0) return;
 		var lead = right ? model.rightArm : model.leftArm;
 		var rear = right ? model.leftArm : model.rightArm;
 		lead.xRot += (-3.10F - lead.xRot) * weight;

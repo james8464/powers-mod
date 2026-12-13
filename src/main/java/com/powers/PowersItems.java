@@ -75,7 +75,7 @@ public final class PowersItems {
 	/** Registers an operator testing egg bound to one exact custom mob type. */
 	private static Item spawnEgg(String name, net.minecraft.world.entity.EntityType<?> entityType) {
 		return ModItemIds.register(ModItemIds.create(name), SpawnEggItem::new,
-				new Item.Properties().spawnEgg(entityType));
+				new Item.Properties().spawns(entityType));
 	}
 
 	/** True for any of the mod's crystals; these never despawn, burn, or get picked up by mobs. */

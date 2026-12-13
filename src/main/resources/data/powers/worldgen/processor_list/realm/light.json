@@ -10,7 +10,7 @@
 						"probability": 0.08
 					},
 					"location_predicate": { "predicate_type": "minecraft:always_true" },
-					"output_state": { "Name": "minecraft:calcite" }
+					"output_state": "minecraft:calcite"
 				}
 			]
 		},

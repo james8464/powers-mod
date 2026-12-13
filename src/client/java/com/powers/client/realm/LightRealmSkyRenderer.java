@@ -1,10 +1,9 @@
 package com.powers.client.realm;
 
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -13,27 +12,23 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.powers.PowersMod;
 import com.powers.visual.LightRealmSkyGeometry;
 import com.powers.visual.LightRealmSkyProfile;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 /** Owns bounded procedural sky meshes and disables enhancement after the first draw failure. */
 public final class LightRealmSkyRenderer implements AutoCloseable {
-	private final RenderTarget renderTarget;
 	private final List<Mesh> meshes;
 	private boolean circuitBroken;
 	private boolean failureLogged;
 	private boolean closeFailureLogged;
 	private boolean closed;
 
-	public LightRealmSkyRenderer(RenderTarget renderTarget) {
-		this.renderTarget = renderTarget;
+	public LightRealmSkyRenderer() {
 		this.meshes = buildMeshes();
 	}
 
@@ -41,11 +36,11 @@ public final class LightRealmSkyRenderer implements AutoCloseable {
 		return !closed && !circuitBroken;
 	}
 
-	public boolean tryRender(LightRealmSkyProfile profile) {
+	public boolean tryRender(LightRealmSkyProfile profile, RenderPass pass) {
 		if (!available() || profile.mode() == LightRealmSkyProfile.Mode.NONE
 				|| profile.mode() == LightRealmSkyProfile.Mode.STATIC_WHITE) return false;
 		try {
-			render(profile);
+			render(profile, pass);
 			return true;
 		} catch (RuntimeException | LinkageError failure) {
 			circuitBroken = true;
@@ -57,7 +52,7 @@ public final class LightRealmSkyRenderer implements AutoCloseable {
 		}
 	}
 
-	private void render(LightRealmSkyProfile profile) {
+	private void render(LightRealmSkyProfile profile, RenderPass pass) {
 		List<GpuBufferSlice> transforms = new ArrayList<>(profile.layers().size());
 		for (LightRealmSkyProfile.Layer layer : profile.layers()) {
 			double angle = profile.effectiveRotationRadians(layer);
@@ -70,18 +65,16 @@ public final class LightRealmSkyRenderer implements AutoCloseable {
 			transforms.add(RenderSystem.getDynamicUniforms().writeTransform(
 					transform, ARGB.vector4fFromARGB32(color)));
 		}
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-				() -> "POWERS ancient-white sky", renderTarget.getColorTextureView(), Optional.empty(),
-				renderTarget.getDepthTextureView(), OptionalDouble.empty())) {
-			pass.setPipeline(RenderPipelines.SUNRISE_SUNSET);
-			RenderSystem.bindDefaultUniforms(pass);
-			for (int index = 0; index < profile.layers().size(); index++) {
-				pass.setUniform("DynamicTransforms", transforms.get(index));
-				Mesh mesh = meshes.get(index);
-				pass.setVertexBuffer(0, mesh.buffer().slice());
-				for (LightRealmSkyGeometry.DrawRange range : mesh.drawRanges()) {
-					pass.draw(range.vertexCount(), 1, range.firstVertex(), 0);
-				}
+		var pipeline = RenderPipelines.sky(new RenderPipelines.SkyParameters(
+				net.minecraft.client.renderer.SkyRenderer.SkyElement.SUNRISE_SUNSET));
+		pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+		RenderSystem.bindDefaultUniforms(pass);
+		for (int index = 0; index < profile.layers().size(); index++) {
+			pass.setUniform("DynamicTransforms", transforms.get(index));
+			Mesh mesh = meshes.get(index);
+			pass.setVertexBuffer(0, mesh.buffer().slice());
+			for (LightRealmSkyGeometry.DrawRange range : mesh.drawRanges()) {
+				pass.draw(range.vertexCount(), 1, range.firstVertex(), 0);
 			}
 		}
 	}

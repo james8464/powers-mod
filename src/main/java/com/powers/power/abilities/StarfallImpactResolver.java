@@ -16,7 +16,7 @@ import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -159,7 +159,7 @@ final class StarfallImpactResolver {
 				state.is(AmethystDampening.AMETHYST_BLOCKS)
 						|| AmethystDampening.findPoweredWard(level, support).isPresent(),
 				false, false, state.is(PowersBlocks.DARKNESS),
-				state.getFluidState().is(FluidTags.WATER),
+				state.getFluidState().is(MagicFluidTags.WATER),
 				state.is(PowersBlocks.PURE_LIGHT), roof);
 		return new StrikeSite(sky, point, support, counterplay);
 	}
@@ -260,7 +260,7 @@ final class StarfallImpactResolver {
 		if (decision != StarfallRules.Counterplay.STRIKE) return decision;
 		velocity = ControlResistance.adjustImpulse(velocity, ControlResistance.outcome(target));
 		target.setDeltaMovement(velocity);
-		target.hurtMarked = true;
+		target.syncVelocity = true;
 		target.fallDistance = 0.0F;
 		return StarfallRules.Counterplay.STRIKE;
 	}

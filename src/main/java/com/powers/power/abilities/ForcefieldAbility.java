@@ -101,14 +101,14 @@ public class ForcefieldAbility extends Ability {
 		com.powers.fx.PowerFx.burst(level, center, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
 				impact.shattered() ? 34 : 12, impact.shattered() ? 1.2 : 0.5, 0.08);
 		com.powers.fx.PowerFx.sound(level, center, impact.shattered()
-				? net.minecraft.sounds.SoundEvents.GLASS_BREAK : net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(),
+				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value() : net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(),
 				1.0f, impact.shattered() ? 0.65f : 1.2f);
 		if (impact.reflective()) {
 			Entity direct = source.getDirectEntity();
 			if (direct instanceof Projectile projectile && PowerEntityState.tryReflect(projectile, 1)) {
 				projectile.setOwner(shieldOwner);
 				projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.15));
-				projectile.hurtMarked = true;
+				projectile.syncVelocity = true;
 			}
 			Entity attacker = source.getEntity();
 			if (shieldOwner instanceof ServerPlayer player

@@ -638,7 +638,7 @@ public final class PacketFaultGameTests {
 		PlayerPowers.get(player).forceRestoreEnergy();
 		List<Object> payloads = capture(player);
 		player.setNoGravity(true);
-		player.setInvulnerable(true);
+		player.setPermanentlyInvulnerable(true);
 		player.setGameMode(GameType.SPECTATOR);
 		Vec3 fixture = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
 		// Other required GameTests include event-scale damage. Keep this presentation-only
@@ -698,7 +698,7 @@ public final class PacketFaultGameTests {
 			helper.assertTrue(player.getHealth() == player.getMaxHealth(),
 					"Presentation faulting altered physical damage state: before=" + health
 							+ ", after=" + player.getHealth() + ", currentMax=" + player.getMaxHealth());
-			player.setInvulnerable(false);
+			player.setPermanentlyInvulnerable(false);
 			player.setGameMode(GameType.SURVIVAL);
 			locator(helper, player, payloads);
 		});

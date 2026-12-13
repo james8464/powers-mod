@@ -260,7 +260,7 @@ public final class AcceptanceClientAgent {
 		}
 		if (target != null) {
 			client.gameMode.attack(client.player, target);
-			client.player.swing(InteractionHand.MAIN_HAND);
+			client.player.swing(InteractionHand.MAIN_HAND, client.player.getMainHandItem().getAttackAnimation(), false);
 		}
 	}
 

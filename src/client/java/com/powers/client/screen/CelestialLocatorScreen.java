@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -103,15 +103,15 @@ public final class CelestialLocatorScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractBackground(graphics, mouseX, mouseY, delta);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, PANEL, panelX(), panelY(), 0, 0,
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, PANEL, panelX(), panelY(), 0, 0,
 				PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, panelY() + 15, 0xFFF1E8FF);
 		if (empty) graphics.centeredText(font, Component.translatable("screen.powers.locator.empty"),
 				width / 2, panelY() + 118, 0xFF9C91AF);
@@ -166,8 +166,8 @@ public final class CelestialLocatorScreen extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor graphics, int index, int y,
-				boolean hovered, float delta) {
+		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+			int y = getContentY();
 			int center = getContentXMiddle();
 			if (hovered) graphics.fill(center - 94, y + 1, center + 94, y + 23, 0x553E2C61);
 			drawDiamond(graphics, center - 82, y + 12, 3, hovered ? 0xFFD6B7FF : 0xFF7455A8);

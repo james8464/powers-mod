@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 
 /** Classifies, plans, authorizes, and commits bounded thermal block changes. */
 public final class ThermalWorldService {
@@ -23,8 +23,8 @@ public final class ThermalWorldService {
 		if (state.is(PowersBlocks.DARKNESS)) return ThermalMaterial.DARKNESS;
 		if (state.isAir()) return ThermalMaterial.AIR;
 		if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) return ThermalMaterial.FIRE;
-		if (state.getFluidState().is(FluidTags.WATER)) return ThermalMaterial.WATER;
-		if (state.getFluidState().is(FluidTags.LAVA)) return ThermalMaterial.LAVA;
+		if (state.getFluidState().is(MagicFluidTags.WATER)) return ThermalMaterial.WATER;
+		if (state.getFluidState().is(MagicFluidTags.LAVA)) return ThermalMaterial.LAVA;
 		if (state.is(BlockTags.ICE)) return ThermalMaterial.ICE;
 		if (state.is(BlockTags.SNOW)) return ThermalMaterial.SNOW;
 		if (state.getBlock() instanceof BonemealableBlock) return ThermalMaterial.PLANT;
@@ -47,7 +47,7 @@ public final class ThermalWorldService {
 		}
 		if (transition.outcome() == ThermalOutcome.GROW
 				&& (!(observed.getBlock() instanceof BonemealableBlock growable)
-				|| !growable.isValidBonemealTarget(level, immutable, observed))) {
+				|| !growable.isValidBonemealTarget(level, immutable, observed, net.minecraft.world.level.block.BonemealSource.INTERACTION))) {
 			return Optional.empty();
 		}
 		return Optional.of(new ThermalBlockPlan(immutable, observed, transition, replacement));
@@ -64,8 +64,8 @@ public final class ThermalWorldService {
 				|| !level.getBlockState(plan.position()).equals(plan.observed())) return false;
 		if (plan.transition().outcome() == ThermalOutcome.GROW) {
 			if (!(plan.observed().getBlock() instanceof BonemealableBlock growable)
-					|| !growable.isValidBonemealTarget(level, plan.position(), plan.observed())) return false;
-			growable.performBonemeal(level, level.getRandom(), plan.position(), plan.observed());
+					|| !growable.isValidBonemealTarget(level, plan.position(), plan.observed(), net.minecraft.world.level.block.BonemealSource.INTERACTION)) return false;
+			growable.performBonemeal(level, level.getRandom(), plan.position(), plan.observed(), net.minecraft.world.level.block.BonemealSource.INTERACTION);
 			return true;
 		}
 		return plan.replacement() != null

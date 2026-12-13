@@ -157,7 +157,7 @@ class AcceptanceClientScriptTest {
 	@Test
 	void advancementPressQueuesTheVanillaClickConsumedByTheClientLoop() {
 		var mapping = new KeyMapping("key.powers.acceptance_test",
-				InputConstants.Type.KEYSYM, 299, KeyMapping.Category.MISC);
+				InputConstants.Type.KEYBOARD, 299, KeyMapping.Category.MISC);
 
 		AcceptanceKeyInput.apply(mapping, "advancements", true);
 
@@ -167,7 +167,7 @@ class AcceptanceClientScriptTest {
 	@Test
 	void powersScreenPressQueuesTheCustomClickConsumedByTheClientLoop() {
 		var mapping = new KeyMapping("key.powers.acceptance_rank_maze",
-				InputConstants.Type.KEYSYM, 300, KeyMapping.Category.MISC);
+				InputConstants.Type.KEYBOARD, 300, KeyMapping.Category.MISC);
 
 		AcceptanceKeyInput.apply(mapping, "rank_maze", true);
 

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -94,11 +94,11 @@ public final class RankMazeScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		int left = panelX();
 		int top = panelY();
 		Identifier panel = ClientPowerState.darkness() ? DARK_PANEL : LIGHT_PANEL;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, panel, left, top, 0, 0,
+		graphics.blit(GuiPipeline.TEXTURED, panel, left, top, 0, 0,
 				PANEL_WIDTH, PANEL_HEIGHT, 512, 256, 512, 256);
 		drawEdges(graphics, left + 12, top + 26);
 	}
@@ -117,8 +117,8 @@ public final class RankMazeScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, panelY() + 9,
 				ClientPowerState.darkness() ? 0xFFE8C8FF : 0xFFFFF0BE);
 		if (selected != null) {
@@ -178,13 +178,13 @@ public final class RankMazeScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			boolean earned = completed.contains(node.id());
 			boolean available = unlockable.contains(node.id());
 			boolean focused = node.id().equals(ClientPowerState.rankFocus());
 			int fill = focused ? 0xE0AE7D24 : earned ? 0xD02A6370 : available ? 0xD04D3265 : 0xC4141720;
 			int border = focused ? 0xFFFFFFA8 : earned ? 0xFF9EF2FF : available ? 0xFFD7A4FF : 0xFF575B66;
-			if (isHoveredOrFocused()) border = 0xFFFFFFFF;
+			if ((isHovered() || isFocused())) border = 0xFFFFFFFF;
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
 			graphics.outline(getX(), getY(), getWidth(), getHeight(), border);
 			drawScaledCentered(graphics, node.title(), getX() + getWidth() / 2,

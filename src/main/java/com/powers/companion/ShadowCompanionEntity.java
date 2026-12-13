@@ -81,7 +81,7 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		setInvisible(!presentation.globallyVisible());
 		noPhysics = !presentation.collidable();
 		setNoGravity(!presentation.collidable());
-		setInvulnerable(!presentation.externallyVulnerable());
+		setPermanentlyInvulnerable(!presentation.externallyVulnerable());
 	}
 
 	public int energy() {

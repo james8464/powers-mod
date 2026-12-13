@@ -60,8 +60,8 @@ public final class GrimoireIndexScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractBackground(graphics, mouseX, mouseY, delta);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int left = panelX();
 		int top = panelY();
 		graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF0D8C99D);
@@ -70,8 +70,8 @@ public final class GrimoireIndexScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int left = panelX();
 		int top = panelY();
 		graphics.centeredText(font, title, width / 2, top + 12, 0xFF3A211C);

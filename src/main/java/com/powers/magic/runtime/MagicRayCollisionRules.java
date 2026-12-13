@@ -45,16 +45,16 @@ public final class MagicRayCollisionRules {
 		double secondFraction;
 		if (denominator < EPSILON) {
 			firstFraction = 0.0;
-			secondFraction = Mth.clamp(e / c, 0.0, 1.0);
+			secondFraction = Math.clamp(e / c, 0.0, 1.0);
 		} else {
-			firstFraction = Mth.clamp((b * e - c * d) / denominator, 0.0, 1.0);
-			secondFraction = Mth.clamp((a * e - b * d) / denominator, 0.0, 1.0);
+			firstFraction = Math.clamp((b * e - c * d) / denominator, 0.0, 1.0);
+			secondFraction = Math.clamp((a * e - b * d) / denominator, 0.0, 1.0);
 		}
 
 		// Clamping one segment can move the closest point on the other. Reproject
 		// once in each direction; convex segments need no iterative solver.
-		firstFraction = Mth.clamp((b * secondFraction - d) / a, 0.0, 1.0);
-		secondFraction = Mth.clamp((b * firstFraction + e) / c, 0.0, 1.0);
+		firstFraction = Math.clamp((b * secondFraction - d) / a, 0.0, 1.0);
+		secondFraction = Math.clamp((b * firstFraction + e) / c, 0.0, 1.0);
 		Vec3 firstPoint = first.start().add(u.scale(firstFraction));
 		Vec3 secondPoint = second.start().add(v.scale(secondFraction));
 		if (firstPoint.distanceToSqr(secondPoint) > COLLISION_THICKNESS * COLLISION_THICKNESS) {

@@ -92,7 +92,7 @@ class VisualScarReachabilityTest {
 		assertFalse(client.contains("ClientVisualScarManager.resetResources"));
 		String renderer = Files.readString(Path.of(
 				"src/client/java/com/powers/client/fx/ClientVisualScarRenderer.java"));
-		assertTrue(renderer.contains("RenderPipelines.DEBUG_QUADS"));
+		assertTrue(renderer.contains("RenderTypes.debugQuads()"));
 		assertTrue(renderer.contains("VisualScarPresentation.profile"));
 		assertTrue(renderer.contains("VisualScarMotifGeometry.mesh"));
 		assertTrue(renderer.contains("VisualScarMotifGeometry.batchNearestCandidates"));

@@ -54,7 +54,7 @@ public class TelekinesisAbility extends Ability {
 			if (fling.lengthSqr() == 0.0) continue;
 			target.setDeltaMovement(target.getDeltaMovement().add(fling));
 			// flag the velocity change so the client replays it and the throw looks instant
-			target.hurtMarked = true;
+			target.syncVelocity = true;
 			moved++;
 			Vec3 targetCenter = target.position().add(0, target.getBbHeight() * 0.5, 0);
 			PowerFx.beam(level, center.add(0, 1.2, 0), targetCenter,
@@ -71,7 +71,7 @@ public class TelekinesisAbility extends Ability {
 			intercepted++;
 			projectile.setOwner(player);
 			projectile.setDeltaMovement(player.getLookAngle().normalize().scale(1.8 * force));
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			PowerFx.beam(level, center.add(0, 1.2, 0), projectile.position(),
 					ParticleTypes.ELECTRIC_SPARK, 6);
 			PowerFx.rune(level, projectile.position(), 0.45, 0xC27CFF, 10, intercepted);

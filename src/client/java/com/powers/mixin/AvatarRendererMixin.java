@@ -51,8 +51,9 @@ abstract class AvatarRendererMixin {
 		state.walkAnimationSpeed = animation.walkSpeed();
 		state.scale = pose.scale();
 		state.mainArm = mainArm;
-		state.attackArm = swingingHand == InteractionHand.MAIN_HAND ? mainArm : mainArm.getOpposite();
-		state.attackTime = animation.attackAnimation();
+		state.currentSwing = animation.swinging() ? new net.minecraft.world.entity.LivingEntity.SwingDescription(
+				swingingHand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, 6) : null;
+		state.swingAnimation = animation.attackAnimation();
 		state.isUsingItem = animation.usingItem();
 		state.useItemHand = usedHand;
 		state.ticksUsingItem = animation.useTicks();

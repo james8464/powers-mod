@@ -92,7 +92,7 @@ public final class ArtifactFieldManager {
 			else {
 				Vec3 push = projectile.position().subtract(field.center()).normalize().scale(1.6);
 				projectile.setDeltaMovement(push);
-				projectile.hurtMarked = true;
+				projectile.syncVelocity = true;
 			}
 		}
 		for (LivingEntity target : BoundedEntityCandidates.living(level, bounds, 192,
@@ -119,7 +119,7 @@ public final class ArtifactFieldManager {
 			if (decision.move() && direction.lengthSqr() > 1.0E-6) {
 				Vec3 force = direction.normalize().scale(0.55);
 				target.setDeltaMovement(target.getDeltaMovement().scale(0.55).add(force));
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 			}
 			if (decision.damage() && ArtifactFieldPulseRules.heavyPulse(tick, ownerHash)) {
 				target.hurtServer(level, PowerDamage.source(owner),

@@ -115,7 +115,7 @@ public final class ArtifactWorldActions {
 				if (decision.move()) {
 					target.setDeltaMovement(target.getDeltaMovement().add(
 							look.x * 3.5, 0.5, look.z * 3.5));
-					target.hurtMarked = true;
+					target.syncVelocity = true;
 				}
 			}
 		}

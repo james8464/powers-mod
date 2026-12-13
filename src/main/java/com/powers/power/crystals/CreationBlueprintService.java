@@ -52,7 +52,7 @@ public final class CreationBlueprintService {
 					origin.offset(entry.offset().x(), entry.offset().y(), entry.offset().z()),
 					BuiltInRegistries.BLOCK.getValue(entry.block()).defaultBlockState())).toList();
 		}
-		var template = level.getStructureManager().get(definition.template()).orElse(null);
+		var template = level.getStructureTemplateManager().get(definition.template()).orElse(null);
 		if (template == null || template.getSize().getX() > CreationBlueprintParser.MAX_SPAN
 				|| template.getSize().getY() > CreationBlueprintParser.MAX_SPAN
 				|| template.getSize().getZ() > CreationBlueprintParser.MAX_SPAN) {

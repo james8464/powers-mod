@@ -67,7 +67,7 @@ public class FlightAbility extends ToggleAbility {
 			player.setDeltaMovement(step.motion().x(), step.motion().y(), step.motion().z());
 			flightStep = step;
 			data.setFlightSnapshot((step.sonic() ? 1 : 0) | (inWater ? 2 : 0));
-			player.hurtMarked = true;
+			player.syncVelocity = true;
 			player.resetFallDistance();
 			if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
 				flightFeedback(level, player, step, wasInWater != inWater);

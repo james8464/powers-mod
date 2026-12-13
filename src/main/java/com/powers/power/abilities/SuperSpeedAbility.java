@@ -226,7 +226,7 @@ public final class SuperSpeedAbility extends Ability {
 				|| !level.noBlockCollision(owner, owner.getBoundingBox().move(rebound))) return;
 		overdrive.secondStepSpent = true;
 		owner.setDeltaMovement(rebound);
-		owner.hurtMarked = true;
+		owner.syncVelocity = true;
 		owner.fallDistance = 0.0F;
 		SuperSpeedFx.rebound(level, from, from.add(rebound));
 		PowerMessages.send(owner, "ability.powers.super_speed.rebound", 3);
@@ -268,7 +268,7 @@ public final class SuperSpeedAbility extends Ability {
 			if (decision == SuperSpeedRules.PressureDecision.MOVE) {
 				velocity = ControlResistance.adjustImpulse(velocity, ControlResistance.outcome(target));
 				target.setDeltaMovement(velocity);
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 				target.fallDistance = 0.0F;
 				moved++;
 			} else if (resistanceCues < MAX_RESISTANCE_CUES) {
@@ -331,7 +331,7 @@ public final class SuperSpeedAbility extends Ability {
 					|| !level.noBlockCollision(projectile,
 							projectile.getBoundingBox().move(curved))) continue;
 			projectile.setDeltaMovement(curved);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			overdrive.curvedProjectiles.add(projectile.getUUID());
 			SuperSpeedFx.projectileCurve(level, projectile.position(), curved,
 					overdrive.curvedProjectiles.size() - 1);

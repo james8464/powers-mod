@@ -57,16 +57,19 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.minecraft.client.DeltaTracker;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
-import org.lwjgl.glfw.GLFW;
 
 /** client entry point: registers the v/x/c slot keys, wires up the huds and the teleport screen */
 public class PowersClient implements ClientModInitializer {
@@ -86,22 +89,24 @@ public class PowersClient implements ClientModInitializer {
 		ClientHudPreferences.initialize();
 		ClientInteractionPreferences.initialize();
 		ClientLayeredAudioMixer.initialize();
-		MenuScreens.register(PowersMenus.ARCANE_CRUCIBLE, ArcaneCrucibleScreen::new);
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+				BuiltInRegistries.MENU.getKey(PowersMenus.ARCANE_CRUCIBLE),
+				(MenuScreens.ScreenConstructor<com.powers.forge.ArcaneCrucibleMenu, ArcaneCrucibleScreen>) ArcaneCrucibleScreen::new);
 		CrucibleWeaponTooltip.register();
 		RelicTooltip.register();
 		slotKey1 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.slot1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY));
+				"key.powers.slot1", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, CATEGORY));
 		slotKey2 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.slot2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY));
+				"key.powers.slot2", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, CATEGORY));
 		slotKey3 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.slot3", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY));
+				"key.powers.slot3", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY));
 		rankMazeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.rank_maze", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+				"key.powers.rank_maze", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY));
 		companionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.companion", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
+				"key.powers.companion", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, CATEGORY));
 		releaseCastToggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.powers.release_cast_toggle", InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+				"key.powers.release_cast_toggle", InputConstants.Type.KEYBOARD,
+				InputConstants.UNKNOWN.getValue(), CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(PowerStatePayload.TYPE,
 				(payload, context) -> context.client().execute(() -> ClientPowerState.update(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(SuperSpeedComfortPackets.Payload.TYPE,
@@ -254,20 +259,20 @@ public class PowersClient implements ClientModInitializer {
 				});
 
 		registerParticles();
-		EntityRenderers.register(PowersEntities.DARKNESS_CREATURE,
+		registerRenderer(PowersEntities.DARKNESS_CREATURE,
 				context -> new PlayerLikeMobRenderer(context, "darkness_player"));
-		EntityRenderers.register(PowersEntities.POWER_TEST_ACTOR,
+		registerRenderer(PowersEntities.POWER_TEST_ACTOR,
 				context -> new PlayerLikeMobRenderer(context, "test_actor"));
-		EntityRenderers.register(PowersEntities.RADIANT_SENTINEL,
+		registerRenderer(PowersEntities.RADIANT_SENTINEL,
 				context -> new PlayerLikeMobRenderer(context, "radiant_sentinel"));
-		EntityRenderers.register(PowersEntities.DARK_HERALD,
+		registerRenderer(PowersEntities.DARK_HERALD,
 				context -> new PlayerLikeMobRenderer(context, "dark_herald", 0.8F));
-		EntityRenderers.register(PowersEntities.LIGHT_HERALD,
+		registerRenderer(PowersEntities.LIGHT_HERALD,
 				context -> new PlayerLikeMobRenderer(context, "light_herald", 0.8F));
-		EntityRenderers.register(PowersEntities.FIRST_VESSEL,
+		registerRenderer(PowersEntities.FIRST_VESSEL,
 				context -> new PlayerLikeMobRenderer(context, "first_vessel", 0.65F));
-		EntityRenderers.register(PowersEntities.ECHO_CLONE, EchoCloneRenderer::new);
-		EntityRenderers.register(PowersEntities.SHADOW_COMPANION, ShadowCompanionRenderer::new);
+		registerRenderer(PowersEntities.ECHO_CLONE, EchoCloneRenderer::new);
+		registerRenderer(PowersEntities.SHADOW_COMPANION, ShadowCompanionRenderer::new);
 
 		// Join vanilla's survival-bar layer so extra heart/armour rows are known
 		// before the adaptive energy vessel and icon rail are extracted.
@@ -275,17 +280,17 @@ public class PowersClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(
 				VanillaHudElements.AIR_BAR,
 				energyHud,
-				(graphics, tickCounter) -> EnergyHudRenderer.render(graphics));
+				graphics -> EnergyHudRenderer.render(graphics));
 		HudElementRegistry.attachElementAfter(
 				energyHud,
 				PowersMod.id("power_hud"),
 				PowersClient::renderHud);
 		HudElementRegistry.attachElementAfter(
 				PowersMod.id("power_hud"), PowersMod.id("celestial_ruin_flash"),
-				(graphics, tickCounter) -> ClientCelestialRuinFx.renderFlash(graphics));
+				graphics -> ClientCelestialRuinFx.renderFlash(graphics));
 		HudElementRegistry.attachElementAfter(
 				PowersMod.id("power_hud"), PowersMod.id("shadow_status_hud"),
-				(graphics, tickCounter) -> ShadowStatusHudRenderer.render(graphics));
+				graphics -> ShadowStatusHudRenderer.render(graphics));
 
 		ClientTickEvents.END_CLIENT_TICK.register(PowersClient::tick);
 	}
@@ -388,10 +393,14 @@ public class PowersClient implements ClientModInitializer {
 		}
 	}
 
-	private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
+	private static <T extends Entity> void registerRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+		Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+	}
+
+	private static void renderHud(GuiGraphicsExtractor graphics) {
 		if (Minecraft.getInstance().player == null) {
 			return;
 		}
-		PowerHudRenderer.render(graphics, tickCounter);
+		PowerHudRenderer.render(graphics, graphics.deltaTracker());
 	}
 }

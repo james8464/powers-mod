@@ -1,6 +1,6 @@
 # POWERS
 
-POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.2. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
+POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
 
 Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
 
@@ -10,9 +10,9 @@ This README documents released behavior only. Exact per-item, per-level, per-act
 
 | Requirement | Version |
 | --- | --- |
-| Minecraft Java Edition | 26.2 |
-| Fabric Loader | 0.19.3 or newer |
-| Fabric API | 0.156.0+26.2 or newer |
+| Minecraft Java Edition | 26.4 |
+| Fabric Loader | 0.20.1 or newer |
+| Fabric API | 0.169.4+26.4 or newer |
 | Java | 25 |
 | Installation | Server and every connecting client |
 

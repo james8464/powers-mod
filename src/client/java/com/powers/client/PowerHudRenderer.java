@@ -9,7 +9,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /** Renders the compact, icon-first vertical power rail. */
@@ -54,7 +54,7 @@ public final class PowerHudRenderer {
 		boolean activeToggle = power != null && power.ability() != null && power.ability().isToggle()
 				&& ClientPowerState.isToggleActive(power.id().toString());
 		Identifier texture = activeToggle && (tick / 5) % 2 == 0 ? ACTIVE_SLOT : SLOT;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, centerX - SIZE / 2, centerY - SIZE / 2,
+		graphics.blit(GuiPipeline.TEXTURED, texture, centerX - SIZE / 2, centerY - SIZE / 2,
 				0, 0, SIZE, SIZE, SIZE, SIZE);
 		AbilityGlyphRenderer.draw(graphics, power == null ? null : power.id().getPath(), centerX, centerY,
 				activeToggle ? 0xFFF5FDFF : color);

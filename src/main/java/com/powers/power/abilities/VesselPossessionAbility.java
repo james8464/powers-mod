@@ -279,7 +279,7 @@ public class VesselPossessionAbility extends Ability {
 				|| !Float.isFinite(input.yaw()) || !Float.isFinite(input.pitch())) return;
 
 		float yaw = net.minecraft.util.Mth.wrapDegrees(input.yaw());
-		float pitch = net.minecraft.util.Mth.clamp(input.pitch(), -90.0F, 90.0F);
+		float pitch = Math.clamp(input.pitch(), -90.0F, 90.0F);
 		host.setYRot(yaw);
 		host.setYHeadRot(yaw);
 		host.setXRot(pitch);
@@ -296,7 +296,7 @@ public class VesselPossessionAbility extends Ability {
 		if (!(victim instanceof LivingEntity living)
 				|| !VesselControlRules.mayAttack(host.distanceToSqr(victim), victim.isAlive(), victim == host)
 				|| BodyProxyManager.isProxy(living) || !PowerProtection.mayHarm(owner, living)) return;
-		host.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+		host.swing(net.minecraft.world.InteractionHand.MAIN_HAND, host.getMainHandItem().getAttackAnimation(), true);
 		if (host instanceof ServerPlayer playerHost) playerHost.attack(victim);
 		else host.doHurtTarget((ServerLevel) host.level(), victim);
 	}

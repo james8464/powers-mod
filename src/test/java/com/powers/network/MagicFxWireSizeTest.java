@@ -19,8 +19,8 @@ class MagicFxWireSizeTest {
 	}
 
 	@Test
-	void resolvesTheExactMinecraft262ClientboundCustomPayloadPacketId() {
-		assertEquals(24, SemanticFxTransport.playCustomPayloadPacketId());
+	void resolvesTheExactMinecraft264ClientboundCustomPayloadPacketId() {
+		assertEquals(25, SemanticFxTransport.playCustomPayloadPacketId());
 	}
 
 	@Test

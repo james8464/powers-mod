@@ -118,7 +118,7 @@ public final class ArcaneCrucibleMenu extends AbstractContainerMenu {
 
 		private CrucibleSlot(Container container, int slot, int x, int y,
 				ArcaneCrucibleBlockEntity crucible) {
-			super(container, slot, x, y);
+			super(container, slot, x, y, slot == ArcaneCrucibleBlockEntity.WEAPON_SLOT ? Slot.Section.INPUT : Slot.Section.SECOND_INPUT);
 			this.crucible = crucible;
 		}
 

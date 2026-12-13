@@ -302,7 +302,7 @@ public final class StarfallAbility extends Ability {
 					PROJECTILE_DIVERSION, MAX_PROJECTILE_SPEED);
 			if (velocity.equals(Vec3.ZERO) || !PowerEntityState.tryReflect(projectile, 1)) continue;
 			projectile.setDeltaMovement(velocity);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			StarfallFx.wardProjectile(level, storm.center, projectile.position(), age, diverted++);
 		}
 	}

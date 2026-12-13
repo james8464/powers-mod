@@ -1,6 +1,6 @@
 package com.powers.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.powers.audit.OperatorAudit;
@@ -30,7 +30,7 @@ final class PowerTravelCommand {
 
 	static int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		String dimensionName = StringArgumentType.getString(context, "dimension").strip();
+		String dimensionName = StringArgument.getString(context, "dimension").strip();
 		Identifier id = Identifier.tryParse(dimensionName);
 		if (id == null) return reject(context, player, dimensionName, "invalid_dimension");
 		ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);

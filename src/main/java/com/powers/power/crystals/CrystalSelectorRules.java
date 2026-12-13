@@ -11,9 +11,10 @@ public final class CrystalSelectorRules {
 		return modeCount > 0 && modeCount <= 8 && selection >= 0 && selection < modeCount;
 	}
 
+	/** SDL keyboard scancodes for digits one through eight and their keypad equivalents. */
 	public static int numberSlot(int key, int modeCount) {
-		int slot = key >= 49 && key <= 56 ? key - 49
-				: key >= 321 && key <= 328 ? key - 321 : NONE;
+		int slot = key >= 30 && key <= 37 ? key - 30
+				: key >= 89 && key <= 96 ? key - 89 : NONE;
 		return validSelection(modeCount, slot) ? slot : NONE;
 	}
 

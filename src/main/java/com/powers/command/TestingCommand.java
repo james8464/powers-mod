@@ -1,8 +1,8 @@
 package com.powers.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -47,8 +47,7 @@ final class TestingCommand {
 
 	static LiteralArgumentBuilder<CommandSourceStack> create() {
 		return Commands.literal("testing")
-				.requires(source -> PermissionNodes.allows(source,
-						PermissionCommandRoutes.forControl("testing")))
+				.requires(PermissionNodes.require("testing", false))
 				.executes(TestingCommand::status)
 				.then(Commands.literal("status").executes(TestingCommand::status))
 				.then(Commands.literal("on").executes(context -> setAll(context, true)))
@@ -85,12 +84,12 @@ final class TestingCommand {
 						.executes(TestingCommand::profileStatus)
 						.then(Commands.literal("status").executes(TestingCommand::profileStatus))
 						.then(Commands.literal("start")
-								.then(Commands.argument("minutes", IntegerArgumentType.integer(1, 180))
+								.then(Commands.argument("minutes", IntegerArgument.integer(1, 180))
 										.then(Commands.argument("expectedPlayers",
-												IntegerArgumentType.integer(0, 1_000))
+												IntegerArgument.integer(0, 1_000))
 										.executes(TestingCommand::profileStart)))))
 				.then(Commands.literal("fx-capture")
-						.then(Commands.argument("duplicates", IntegerArgumentType.integer(4, 4_096))
+						.then(Commands.argument("duplicates", IntegerArgument.integer(4, 4_096))
 								.executes(TestingCommand::captureDuplicateFx)))
 				.then(Commands.literal("packets")
 						.executes(TestingCommand::packetFaultStatus)
@@ -98,8 +97,8 @@ final class TestingCommand {
 						.then(Commands.literal("off").executes(TestingCommand::disablePacketFaults))
 						.then(Commands.literal("reset").executes(TestingCommand::resetPacketFaults))
 						.then(Commands.literal("profile")
-								.then(Commands.argument("name", StringArgumentType.word())
-										.then(Commands.argument("seed", LongArgumentType.longArg())
+								.then(Commands.argument("name", StringArgument.word())
+										.then(Commands.argument("seed", LongArgument.longArg())
 												.executes(TestingCommand::configurePacketFaults)))))
 				.then(Commands.literal("arena")
 						.executes(TestingCommand::spawnArena)
@@ -110,18 +109,18 @@ final class TestingCommand {
 						.then(Commands.literal("spawn")
 								.executes(context -> TestActorCommandSupport.spawn(context, null, TestActorProfile.defaults()))
 								.then(Commands.literal("profile")
-										.then(Commands.argument("settings", StringArgumentType.word())
+										.then(Commands.argument("settings", StringArgument.word())
 												.executes(context -> TestActorCommandSupport.spawn(context, null,
-														TestActorCommandSupport.parse(StringArgumentType.getString(context, "settings"))))))
-								.then(Commands.argument("username", StringArgumentType.word())
+														TestActorCommandSupport.parse(StringArgument.getString(context, "settings"))))))
+								.then(Commands.argument("username", StringArgument.word())
 										.executes(context -> TestActorCommandSupport.spawn(context,
-												StringArgumentType.getString(context, "username"), TestActorProfile.defaults())))));
+												StringArgument.getString(context, "username"), TestActorProfile.defaults())))));
 	}
 
 	private static int captureDuplicateFx(CommandContext<CommandSourceStack> context)
 			throws CommandSyntaxException {
 		ServerPlayer observer = context.getSource().getPlayerOrException();
-		int duplicates = IntegerArgumentType.getInteger(context, "duplicates");
+		int duplicates = IntegerArgument.getInteger(context, "duplicates");
 		Vec3 from = observer.getEyePosition().add(observer.getLookAngle().scale(1.5));
 		Vec3 to = from.add(observer.getLookAngle().scale(12.0));
 		long eventId = Integer.toUnsignedLong(java.util.Objects.hash(
@@ -147,12 +146,12 @@ final class TestingCommand {
 	private static LiteralArgumentBuilder<CommandSourceStack> soakPhase(String literal,
 			SoakPhase phase) {
 		return Commands.literal(literal)
-				.then(Commands.argument("cycle", IntegerArgumentType.integer(1, MAX_SOAK_CYCLE))
+				.then(Commands.argument("cycle", IntegerArgument.integer(1, MAX_SOAK_CYCLE))
 						.executes(context -> runSoakPhase(context, phase)));
 	}
 
 	private static int runSoakPhase(CommandContext<CommandSourceStack> context, SoakPhase phase) {
-		int cycle = IntegerArgumentType.getInteger(context, "cycle");
+		int cycle = IntegerArgument.getInteger(context, "cycle");
 		ServerPlayer client = context.getSource().getServer().getPlayerList().getPlayers().stream()
 				.filter(player -> RestartSoakScenario.CLIENT_NAME.equals(player.getScoreboardName()))
 				.findFirst().orElse(null);
@@ -230,8 +229,8 @@ final class TestingCommand {
 	}
 
 	private static int profileStart(CommandContext<CommandSourceStack> context) {
-		int minutes = IntegerArgumentType.getInteger(context, "minutes");
-		int expectedPlayers = IntegerArgumentType.getInteger(context, "expectedPlayers");
+		int minutes = IntegerArgument.getInteger(context, "minutes");
+		int expectedPlayers = IntegerArgument.getInteger(context, "expectedPlayers");
 		boolean started = com.powers.performance.ServerTickProfiler.start(
 				context.getSource().getServer(), expectedPlayers, minutes * 60 * 20,
 				expectedPlayers + "p-" + minutes + "m");
@@ -329,8 +328,8 @@ final class TestingCommand {
 	}
 
 	private static int configurePacketFaults(CommandContext<CommandSourceStack> context) {
-		String name = StringArgumentType.getString(context, "name");
-		long seed = LongArgumentType.getLong(context, "seed");
+		String name = StringArgument.getString(context, "name");
+		long seed = LongArgument.getLong(context, "seed");
 		try {
 			com.powers.testing.network.PacketFaultController.configure(
 					context.getSource().getServer(),

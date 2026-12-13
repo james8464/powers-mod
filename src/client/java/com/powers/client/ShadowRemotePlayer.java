@@ -21,7 +21,7 @@ final class ShadowRemotePlayer extends RemotePlayer {
 		setNoGravity(true);
 		noPhysics = true;
 		setSilent(true);
-		setInvulnerable(true);
+		setPermanentlyInvulnerable(true);
 		getInventory().clearContent();
 	}
 

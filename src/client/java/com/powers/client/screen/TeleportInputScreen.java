@@ -13,7 +13,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -160,11 +160,11 @@ public final class TeleportInputScreen extends Screen {
 	private void updateModeWidgets() {
 		if (xField == null) return;
 		boolean coordinates = mode == 0;
-		xField.visible = coordinates;
-		yField.visible = coordinates;
-		zField.visible = coordinates;
-		dimensionButton.visible = coordinates;
-		targetNameField.visible = mode == 1;
+		xField.setVisible(coordinates);
+		yField.setVisible(coordinates);
+		zField.setVisible(coordinates);
+		dimensionButton.setVisible(coordinates);
+		targetNameField.setVisible(mode == 1);
 		targetNameField.setY(panelY() + 76);
 	}
 
@@ -209,15 +209,15 @@ public final class TeleportInputScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractBackground(graphics, mouseX, mouseY, delta);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, PANEL, panelX(), panelY(), 0, 0,
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, PANEL, panelX(), panelY(), 0, 0,
 				PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, panelY() + 14, 0xFFEAFBFF);
 		if (error != null) graphics.centeredText(font, error, width / 2, panelY() + 174, 0xFFFF7777);
 	}

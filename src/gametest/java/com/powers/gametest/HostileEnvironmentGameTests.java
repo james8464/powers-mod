@@ -333,7 +333,7 @@ public final class HostileEnvironmentGameTests {
 					helper.assertTrue(bodyId != null && helper.getLevel().getEntity(bodyId) != null,
 							"Astral lifecycle did not create its real body proxy");
 					player.setGameMode(GameType.SURVIVAL);
-					player.setInvulnerable(false);
+					player.setPermanentlyInvulnerable(false);
 					player.getAbilities().invulnerable = false;
 					for (int i = 0; i < 60; i++) player.connection.tickClientLoadTimeout();
 					player.setNoGravity(false);

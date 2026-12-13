@@ -13,7 +13,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -35,7 +35,7 @@ public final class PowersBlocks {
 			.instrument(NoteBlockInstrument.BASEDRUM)
 			.strength(-1.0F, 3600000.0F)
 			.noLootTable()
-			.sound(SoundType.STONE)
+			.sound(BlockSoundSets.STONE)
 			.randomTicks());
 
 	public static final ResourceKey<Block> PURE_LIGHT_KEY = key("pure_light");
@@ -46,7 +46,7 @@ public final class PowersBlocks {
 			.instrument(NoteBlockInstrument.BASEDRUM)
 			.strength(-1.0F, 3600000.0F)
 			.noLootTable()
-			.sound(SoundType.STONE)
+			.sound(BlockSoundSets.STONE)
 			.randomTicks()
 			.lightLevel((state) -> 15));
 
@@ -57,7 +57,7 @@ public final class PowersBlocks {
 					.mapColor(MapColor.COLOR_PURPLE)
 					.instrument(NoteBlockInstrument.BASEDRUM)
 					.strength(5.0F, 1200.0F)
-					.sound(SoundType.AMETHYST)
+					.sound(BlockSoundSets.AMETHYST_BLOCK)
 					.lightLevel(state -> AmethystWardBlock.isPowered(state) ? 10 : 2));
 
 	public static final ResourceKey<Block> ARCANE_CRUCIBLE_KEY = key("arcane_crucible");
@@ -65,7 +65,7 @@ public final class PowersBlocks {
 			ArcaneCrucibleBlock::new, BlockBehaviour.Properties.of()
 					.mapColor(MapColor.COLOR_PURPLE)
 					.strength(6.0F, 1200.0F)
-					.sound(SoundType.DEEPSLATE)
+					.sound(BlockSoundSets.DEEPSLATE)
 					.lightLevel(state -> state.getValue(ArcaneCrucibleBlock.LIT) ? 9 : 0));
 
 	private PowersBlocks() {

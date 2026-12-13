@@ -5,10 +5,9 @@ import com.powers.fx.ClientVisualScarState;
 import com.powers.fx.VisualScarMotifGeometry;
 import com.powers.fx.VisualScarPresentation;
 import com.powers.fx.VisualScarRules;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +20,6 @@ import java.util.Map;
 
 /** Builds all visible surface motifs into one bounded DEBUG_QUADS submission per frame. */
 public final class ClientVisualScarRenderer {
-	private static final Object PIPELINE_CONTRACT = RenderPipelines.DEBUG_QUADS;
 	private static boolean registered;
 	private static volatile boolean resourcesOpen = true;
 
@@ -34,8 +32,8 @@ public final class ClientVisualScarRenderer {
 		LevelRenderEvents.COLLECT_SUBMITS.register(ClientVisualScarRenderer::render);
 	}
 
-	private static void render(LevelRenderContext context) {
-		if (!resourcesOpen || PIPELINE_CONTRACT == null) return;
+	private static void render(LevelSubmitContext context) {
+		if (!resourcesOpen) return;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
 		Vec3 camera = context.levelState().cameraRenderState.pos;

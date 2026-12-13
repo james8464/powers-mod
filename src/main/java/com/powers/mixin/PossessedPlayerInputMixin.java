@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -58,8 +58,8 @@ public abstract class PossessedPlayerInputMixin {
 		if (powers$controlled()) ci.cancel();
 	}
 
-	@Inject(method = "handleAnimate", at = @At("HEAD"), cancellable = true)
-	private void powers$blockSwing(ServerboundSwingPacket packet, CallbackInfo ci) {
+	@Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
+	private void powers$blockPlayerAction(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
 		if (powers$controlled()) ci.cancel();
 	}
 }

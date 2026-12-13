@@ -5,7 +5,7 @@ import com.powers.client.fx.FxAccessibility;
 import com.powers.client.realm.LightRealmSkyClientState;
 import com.powers.visual.LightRealmSkyProfile;
 import com.powers.visual.LightRealmSkyRules;
-import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,16 +20,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Makes the 26.2 overworld sky disc an unbroken white field in the Light Realm. */
+/** Makes the 26.4 overworld sky disc an unbroken white field in the Light Realm. */
 @Mixin(SkyRenderer.class)
 abstract class LightRealmSkyMixin {
 	@Unique
 	private LightRealmSkyClientState powers$sky;
 
 	@Inject(method = "<init>", at = @At("RETURN"))
-	private void powers$createLightRealmSky(TextureManager textures, AtlasManager atlases,
-			RenderTarget renderTarget, CallbackInfo info) {
-		powers$sky = new LightRealmSkyClientState(renderTarget);
+	private void powers$createLightRealmSky(TextureManager textures, AtlasManager atlases, CallbackInfo info) {
+		powers$sky = new LightRealmSkyClientState();
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -38,11 +37,11 @@ abstract class LightRealmSkyMixin {
 		boolean lightRealm = level.dimension().identifier().equals(PowersMod.id("light_realm"));
 		if (lightRealm) {
 			state.skybox = DimensionType.Skybox.OVERWORLD;
-			state.skyColor = 0xFFFFFFFF;
-			state.sunriseAndSunsetColor = 0;
+			state.skyColor = new org.joml.Vector3f(1.0F);
+			state.sunriseAndSunsetColor = new org.joml.Vector4f();
 			state.rainBrightness = 0.0f;
 			state.starBrightness = 0.0f;
-			state.shouldRenderDarkDisc = false;
+			state.hasSkyOccluder = false;
 		}
 		LightRealmSkyProfile profile = LightRealmSkyRules.resolve(lightRealm,
 				FxAccessibility.reducedMotion(Minecraft.getInstance()), powers$sky != null
@@ -51,8 +50,8 @@ abstract class LightRealmSkyMixin {
 	}
 
 	@Inject(method = "renderSkyDisc", at = @At("TAIL"))
-	private void powers$renderAncientWhiteSky(int color, CallbackInfo info) {
-		if (powers$sky != null) powers$sky.tryRender();
+	private void powers$renderAncientWhiteSky(RenderPass pass, org.joml.Vector3fc color, CallbackInfo info) {
+		if (powers$sky != null) powers$sky.tryRender(pass);
 	}
 
 	@Inject(method = "close", at = @At("HEAD"))

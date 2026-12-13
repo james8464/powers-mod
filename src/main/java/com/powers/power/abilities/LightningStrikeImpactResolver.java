@@ -15,7 +15,7 @@ import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -158,7 +158,7 @@ final class LightningStrikeImpactResolver {
 		LightningStrikeRules.Counterplay counterplay = LightningStrikeRules.environmentDecision(
 				true, true, PowerProtection.isSafeZone(level, point), amethyst,
 				sanctuary, kineticWard, state.is(PowersBlocks.DARKNESS),
-				state.getFluidState().is(FluidTags.WATER),
+				state.getFluidState().is(MagicFluidTags.WATER),
 				state.is(PowersBlocks.PURE_LIGHT), roof);
 		return new StrikeSite(sky, point, support, counterplay);
 	}

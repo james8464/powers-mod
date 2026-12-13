@@ -25,7 +25,7 @@ public abstract class ProjectileDeflectionMixin {
 
 	@Inject(method = "deflect", at = @At("HEAD"), cancellable = true)
 	private void powers$authorizeCinderheartDeflection(ProjectileDeflection deflection,
-			Entity deflectingEntity, EntityReference<Entity> newOwner, boolean byAttack,
+			Entity deflectingEntity, EntityReference<Entity> newOwner, boolean byAttack, net.minecraft.world.phys.Vec3 direction,
 			CallbackInfoReturnable<Boolean> cir) {
 		Projectile projectile = (Projectile) (Object) this;
 		if (!(projectile instanceof LargeFireball fireball)

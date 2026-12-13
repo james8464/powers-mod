@@ -86,7 +86,7 @@ public final class SpeedBurstAbility extends Ability {
 		double safeFraction = collisionFraction(level, player, impulse);
 		Vec3 movement = impulse.scale(safeFraction);
 		player.setDeltaMovement(movement);
-		player.hurtMarked = true;
+		player.syncVelocity = true;
 		player.fallDistance = 0.0F;
 		player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,
 				scaledDuration(player, 120), 0, false, true));
@@ -283,7 +283,7 @@ public final class SpeedBurstAbility extends Ability {
 		impulse = ControlResistance.adjustImpulse(impulse, ControlResistance.outcome(target));
 		if (impulse.lengthSqr() == 0.0) return;
 		target.push(impulse.x, impulse.y, impulse.z);
-		target.hurtMarked = true;
+		target.syncVelocity = true;
 	}
 
 	private static boolean mayDamage(ServerLevel level, ServerPlayer caster, LivingEntity target) {

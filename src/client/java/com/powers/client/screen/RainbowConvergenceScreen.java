@@ -74,9 +74,8 @@ public final class RainbowConvergenceScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics,
-			int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		CrystalSelectorRules.Layout layout = CrystalSelectorRules.layout(width, height);
 		graphics.centeredText(font, title, layout.centerX(), layout.titleY(), 0xFFFFD9FF);
 		for (int slot = 0; slot < modes.size(); slot++) {

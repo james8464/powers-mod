@@ -258,7 +258,7 @@ public final class VfxGalleryClientAgent {
 		}
 
 		@Override
-		public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		public void extractBackground(GuiGraphicsExtractor graphics) {
 			int dark = 0xFF101014;
 			int light = 0xFFF4F0E8;
 			if (background == Background.LIGHT || background == Background.DARK) {
@@ -274,8 +274,8 @@ public final class VfxGalleryClientAgent {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-			super.extractRenderState(graphics, mouseX, mouseY, delta);
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+			super.extractRenderState(graphics);
 			int columns = Math.max(1, Math.min(6, stacks.size()));
 			int rows = Math.max(1, (stacks.size() + columns - 1) / columns);
 			int cellWidth = Math.max(48, width / columns);
@@ -350,7 +350,7 @@ public final class VfxGalleryClientAgent {
 		}
 
 		@Override
-		public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		public void extractBackground(GuiGraphicsExtractor graphics) {
 			int first = background == Background.LIGHT ? 0xFFF4F0E8 : 0xFF101014;
 			int second = background == Background.DARK ? 0xFF101014 : 0xFF777777;
 			for (int y = 0; y < height; y += 48) for (int x = 0; x < width; x += 48) {
@@ -361,8 +361,8 @@ public final class VfxGalleryClientAgent {
 
 		@Override
 		@SuppressWarnings({"rawtypes", "unchecked"})
-		public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-			super.extractRenderState(graphics, mouseX, mouseY, delta);
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+			super.extractRenderState(graphics);
 			int columns = 5;
 			int cellWidth = Math.min(150, width / columns);
 			int cellHeight = Math.min(250, (height - 28) / 2);

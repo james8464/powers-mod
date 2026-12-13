@@ -36,7 +36,7 @@ public final class SuperSpeedFx {
 				secondStep ? 14 : 9, 0.46, 0.08);
 		PowerFx.sound(level, center, PowersSounds.TIME_SUSPEND, 0.95F,
 				ancientMastery ? 1.55F : 1.38F);
-		PowerFx.sound(level, center, SoundEvents.FIREWORK_ROCKET_SHOOT, 0.9F,
+		PowerFx.sound(level, center, SoundEvents.FIREWORK_ROCKET_SHOOT.value(), 0.9F,
 				1.55F + Math.min(0.25F, durationTicks / 1600.0F));
 	}
 

@@ -50,8 +50,9 @@ public record BodySnapshot(Profile profile, PoseState pose, AnimationState anima
 		}
 		String bed = player.getBedOrientation() == null ? ""
 				: player.getBedOrientation().name().toLowerCase(Locale.ROOT);
-		String swingingHand = player.swingingArm == null ? "main_hand"
-				: handName(player.swingingArm);
+		var swing = player.getCurrentSwing();
+		String swingingHand = swing == null ? "main_hand"
+				: handName(swing.hand());
 		String usedHand = player.isUsingItem() ? handName(player.getUsedItemHand()) : "main_hand";
 		return new BodySnapshot(
 				new Profile(player.getUUID(), player.getGameProfile().name(), modelParts, equipment),
@@ -60,7 +61,9 @@ public record BodySnapshot(Profile profile, PoseState pose, AnimationState anima
 						player.getYRot(), player.getXRot(), player.getYHeadRot(), player.yBodyRot,
 						player.getScale(), player.getDeltaMovement().x, player.getDeltaMovement().y,
 						player.getDeltaMovement().z),
-				new AnimationState(player.swinging, swingingHand, player.swingTime, player.attackAnim,
+				new AnimationState(player.isSwinging(), swingingHand,
+						swing == null ? 0 : Math.round(player.getSwingAnimation(1.0F) * swing.durationTicks()),
+						player.getSwingAnimation(1.0F),
 						player.walkAnimation.position(), player.walkAnimation.speed(), player.isUsingItem(),
 						usedHand, player.getTicksUsingItem()));
 	}

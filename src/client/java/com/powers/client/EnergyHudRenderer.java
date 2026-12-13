@@ -7,7 +7,7 @@ import com.powers.hud.HudMath;
 import com.powers.hud.HudLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,17 +47,15 @@ public final class EnergyHudRenderer {
 			int x = HudLayout.energySymbolX(bounds, symbol);
 			if (com.powers.hud.EnergyAssetDecision.resolve(atlasAvailable)
 					== com.powers.hud.EnergyAssetDecision.AUTHORED_ATLAS) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, SYMBOLS, x, bounds.y(), fill * SYMBOL_SIZE,
+				graphics.blit(GuiPipeline.TEXTURED, SYMBOLS, x, bounds.y(), fill * SYMBOL_SIZE,
 						textureRow(mode) * SYMBOL_SIZE, SYMBOL_SIZE, SYMBOL_SIZE,
 						TEXTURE_WIDTH, TEXTURE_HEIGHT);
 			} else {
 				drawProceduralSymbol(graphics, x, bounds.y(), fill, mode);
 			}
 		}
-		int mouseX = (int) (client.mouseHandler.xpos() * client.getWindow().getGuiScaledWidth()
-				/ client.getWindow().getScreenWidth());
-		int mouseY = (int) (client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight()
-				/ client.getWindow().getScreenHeight());
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (mouseX >= bounds.x() && mouseX < bounds.right()
 				&& mouseY >= bounds.y() && mouseY < bounds.bottom()) {
 			java.util.List<Component> tooltip = new java.util.ArrayList<>();

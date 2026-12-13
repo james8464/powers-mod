@@ -280,7 +280,7 @@ public final class EnergyBeamAbility extends Ability {
 				impulse = ControlResistance.adjustImpulse(impulse, ControlResistance.outcome(target));
 				if (level.noBlockCollision(target, target.getBoundingBox().move(impulse))) {
 					target.setDeltaMovement(target.getDeltaMovement().add(impulse));
-					target.hurtMarked = true;
+					target.syncVelocity = true;
 				}
 			}
 		}

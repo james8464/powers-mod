@@ -36,7 +36,7 @@ public final class ShadowItemRetrieval {
 	public static boolean deliver(ServerPlayer owner, ItemEntity source, int requested) {
 		int count = Math.min(Math.max(1, requested), source.getItem().getCount());
 		ItemStack delivery = source.getItem().copyWithCount(count);
-		if (!owner.addItem(delivery) && !delivery.isEmpty()) owner.drop(delivery, false);
+		if (!owner.addItem(delivery) && !delivery.isEmpty()) owner.drop(delivery, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		source.getItem().shrink(count);
 		if (source.getItem().isEmpty()) source.discard();
 		return true;

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
 
 /** Injects imported food additively so datapacks and future vanilla loot remain intact. */
 public final class PowersLoot {
@@ -22,7 +22,7 @@ public final class PowersLoot {
 			for (LootDropGroup group : LootInjectionCatalog.groups()) {
 				if (!group.tableId().equals(id)) continue;
 				LootPool.Builder pool = LootPool.lootPool()
-						.setRolls(ConstantValue.exactly(1))
+						.setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))
 						.when(LootItemRandomChanceCondition.randomChance(group.chance()));
 				for (String itemId : group.itemIds()) {
 					Item item = resolveItem(itemId);

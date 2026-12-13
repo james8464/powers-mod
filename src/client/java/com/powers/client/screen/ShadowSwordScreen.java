@@ -55,7 +55,7 @@ public final class ShadowSwordScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		// The wheel deliberately leaves gameplay visible and unpaused.
 	}
 
@@ -118,11 +118,11 @@ public final class ShadowSwordScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		int centerX = width / 2;
 		int centerY = wheelCenterY();
 		ArtifactWheelRules.Layout layout = ArtifactWheelRules.layout(width, height);
-		hovered = ArtifactWheelRules.targetAt(centerX, centerY, mouseX, mouseY,
+		hovered = ArtifactWheelRules.targetAt(centerX, centerY, graphics.mouseX(), graphics.mouseY(),
 				layout.outerRadius());
 		drawWheel(graphics, centerX, centerY, layout);
 		int titleY = Math.max(8, centerY - layout.outerRadius() - 19);

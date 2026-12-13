@@ -348,7 +348,7 @@ public final class CelestialRuinManager {
 					double x = horizontal < 1.0E-6 ? 0.0 : direction.x / horizontal;
 					double z = horizontal < 1.0E-6 ? 0.0 : direction.z / horizontal;
 					entity.push(x * force, Math.min(4.0, 0.6 + force * 0.18), z * force);
-					entity.hurtMarked = true;
+					entity.syncVelocity = true;
 				}
 			}
 		}

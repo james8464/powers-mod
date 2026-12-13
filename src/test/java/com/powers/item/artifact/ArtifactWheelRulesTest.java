@@ -22,17 +22,21 @@ class ArtifactWheelRulesTest {
 
 	@Test
 	void topRowAndKeypadDigitsSelectTheMatchingFavourite() {
-		assertEquals(0, ArtifactWheelRules.numberSlot(49));
-		assertEquals(7, ArtifactWheelRules.numberSlot(56));
-		assertEquals(0, ArtifactWheelRules.numberSlot(321));
-		assertEquals(7, ArtifactWheelRules.numberSlot(328));
-		assertEquals(ArtifactWheelRules.NONE, ArtifactWheelRules.numberSlot(57));
-		assertEquals(true, ArtifactWheelRules.isShift(340));
-		assertEquals(true, ArtifactWheelRules.isShift(344));
-		assertEquals(3, ArtifactWheelRules.releasedSelection(340, 3));
+		for (int slot = 0; slot < 8; slot++) {
+			assertEquals(slot, ArtifactWheelRules.numberSlot(com.mojang.blaze3d.platform.InputConstants.KEY_1 + slot));
+			assertEquals(slot, ArtifactWheelRules.numberSlot(com.mojang.blaze3d.platform.InputConstants.KEY_NUMPAD1 + slot));
+		}
+		assertEquals(ArtifactWheelRules.NONE, ArtifactWheelRules.numberSlot(49));
+		assertEquals(7, ArtifactWheelRules.numberSlot(37));
+		assertEquals(0, ArtifactWheelRules.numberSlot(89));
+		assertEquals(7, ArtifactWheelRules.numberSlot(96));
+		assertEquals(ArtifactWheelRules.NONE, ArtifactWheelRules.numberSlot(38));
+		assertEquals(true, ArtifactWheelRules.isShift(225));
+		assertEquals(true, ArtifactWheelRules.isShift(229));
+		assertEquals(3, ArtifactWheelRules.releasedSelection(225, 3));
 		assertEquals(ArtifactWheelRules.NONE, ArtifactWheelRules.releasedSelection(65, 3));
 		assertEquals(ArtifactWheelRules.NONE,
-				ArtifactWheelRules.releasedSelection(340, ArtifactWheelRules.CENTER));
+				ArtifactWheelRules.releasedSelection(225, ArtifactWheelRules.CENTER));
 	}
 
 	@Test
@@ -60,9 +64,9 @@ class ArtifactWheelRulesTest {
 	@Test
 	void releaseToCastIsExplicitlyOptInWhileSafeReleaseOnlySelects() {
 		assertEquals(ArtifactWheelRules.ReleaseAction.SELECT,
-				ArtifactWheelRules.releaseAction(false, 340, 2));
+				ArtifactWheelRules.releaseAction(false, 225, 2));
 		assertEquals(ArtifactWheelRules.ReleaseAction.CAST,
-				ArtifactWheelRules.releaseAction(true, 340, 2));
+				ArtifactWheelRules.releaseAction(true, 225, 2));
 		assertEquals(ArtifactWheelRules.ReleaseAction.NONE,
 				ArtifactWheelRules.releaseAction(true, 65, 2));
 	}

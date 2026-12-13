@@ -69,7 +69,7 @@ public final class ShadowConjurationManager {
 
 		shadow.setEnergy(shadow.energy() - decision.cost());
 		ItemStack created = new ItemStack(item, decision.boundedCount());
-		if (!owner.addItem(created) && !created.isEmpty()) owner.drop(created, false);
+		if (!owner.addItem(created) && !created.isEmpty()) owner.drop(created, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		ServerLevel level = (ServerLevel) shadow.level();
 		PowerFx.rune(level, shadow.position().add(0.0, 0.1, 0.0), 1.0,
 				0x49204F, 18, level.getGameTime() * 0.08);
@@ -125,7 +125,7 @@ public final class ShadowConjurationManager {
 		RITES.remove(owner.getUUID());
 		rite.reservation().commit();
 		ItemStack crystal = new ItemStack(PowersItems.DARK_CRYSTAL);
-		if (!owner.addItem(crystal) && !crystal.isEmpty()) owner.drop(crystal, false);
+		if (!owner.addItem(crystal) && !crystal.isEmpty()) owner.drop(crystal, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		PowerFx.rune(level, shadow.position(), 7.0, 0x130018, 64, 0.0);
 		PowerFx.burst(level, shadow.getEyePosition(), com.powers.PowersParticles.ECLIPSE, 48, 1.4, 0.03);
 		PowerFx.sound(level, shadow.position(), SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 0.45F);

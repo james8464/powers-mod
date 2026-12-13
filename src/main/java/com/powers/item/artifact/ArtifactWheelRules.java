@@ -45,14 +45,15 @@ public final class ArtifactWheelRules {
 		return 2.0 * layout.glyphRadius() * Math.sin(Math.PI / SLOT_COUNT);
 	}
 
+	/** SDL keyboard scancodes for digits one through eight and their keypad equivalents. */
 	public static int numberSlot(int key) {
-		if (key >= 49 && key <= 56) return key - 49;
-		if (key >= 321 && key <= 328) return key - 321;
+		if (key >= 30 && key <= 37) return key - 30;
+		if (key >= 89 && key <= 96) return key - 89;
 		return NONE;
 	}
 
 	public static boolean isShift(int key) {
-		return key == 340 || key == 344;
+		return key == 225 || key == 229;
 	}
 
 	public static int releasedSelection(int key, int hoveredTarget) {

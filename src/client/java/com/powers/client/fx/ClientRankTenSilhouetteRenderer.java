@@ -4,15 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.powers.fx.ClientRankTenSilhouetteState;
 import com.powers.fx.RankTenSilhouetteGeometry;
 import com.powers.fx.RankTenSilhouetteRenderBatch;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** Collects all active rank-ten profiles into one bounded depth-tested world-geometry submission. */
 public final class ClientRankTenSilhouetteRenderer {
-	private static final Object PIPELINE_CONTRACT = RenderPipelines.DEBUG_QUADS;
+	private static final Object PIPELINE_CONTRACT = RenderTypes.debugQuads();
 	private static boolean registered;
 	private static volatile boolean resourcesOpen = true;
 
@@ -25,7 +24,7 @@ public final class ClientRankTenSilhouetteRenderer {
 		LevelRenderEvents.COLLECT_SUBMITS.register(ClientRankTenSilhouetteRenderer::render);
 	}
 
-	private static void render(LevelRenderContext context) {
+	private static void render(LevelSubmitContext context) {
 		if (!resourcesOpen || PIPELINE_CONTRACT == null) return;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;

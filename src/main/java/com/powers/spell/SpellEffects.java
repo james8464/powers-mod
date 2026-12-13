@@ -229,7 +229,7 @@ final class SpellEffects {
 		int radius = Math.clamp((int) Math.round(values.fieldRadius()), 2, 8);
 		int inspected = 0;
 		int changed = 0;
-		for (BlockPos candidate : BlockPos.withinManhattan(caster.blockPosition(), radius, radius, radius)) {
+		for (BlockPos candidate : BlockPos.withinManhattan(caster.blockPosition(), radius)) {
 			if (inspected++ >= VerdantTendingRules.MAX_INSPECTED_BLOCKS
 					|| changed >= VerdantTendingRules.MAX_CHANGED_BLOCKS) break;
 			BlockPos pos = candidate.immutable();
@@ -281,8 +281,8 @@ final class SpellEffects {
 
 	private static boolean grow(ServerLevel level, BlockPos pos, BlockState state) {
 		if (!(state.getBlock() instanceof BonemealableBlock growable)
-				|| !growable.isValidBonemealTarget(level, pos, state)) return false;
-		growable.performBonemeal(level, level.getRandom(), pos, state);
+				|| !growable.isValidBonemealTarget(level, pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION)) return false;
+		growable.performBonemeal(level, level.getRandom(), pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION);
 		return !level.getBlockState(pos).equals(state);
 	}
 

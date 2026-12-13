@@ -27,9 +27,9 @@
 		"powers.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.3",
-		"minecraft": "~26.2",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
 		"java": ">=25",
-		"fabric-api": ">=0.156.0+26.2"
+		"fabric-api": ">=0.169.4+26.4"
 	}
 }

@@ -1,6 +1,8 @@
 package com.powers.command;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -15,6 +17,16 @@ public final class PermissionNodes {
 	private static volatile Provider provider;
 
 	private PermissionNodes() { }
+
+	/** Keep command parsing and server actions on the same live policy after config reload. */
+	static Predicate<CommandSourceStack> require(String control, boolean selfReroll) {
+		PermissionNode node = PermissionCommandRoutes.forControl(control);
+		return PermissionPredicates.custom(context -> {
+			if (selfReroll && com.powers.config.PowersConfigLoader.get().allowSelfReroll()) return true;
+			CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+			return source != null && allows(source, node);
+		}, false);
+	}
 
 	public static boolean allows(CommandSourceStack source, PermissionNode node) {
 		Optional<Boolean> decision = Optional.empty();

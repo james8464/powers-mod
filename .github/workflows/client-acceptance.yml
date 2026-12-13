@@ -2,7 +2,7 @@ name: POWERS client acceptance
 
 on:
   push:
-    branches: [finalise-stages]
+    branches: [finalise-stages, minecraft-26.4]
     paths:
       - '.github/workflows/client-acceptance.yml'
       - 'build.gradle'
@@ -47,8 +47,8 @@ jobs:
       - name: Fetch and verify pinned compatibility artifacts
         if: matrix.profile == 'sodium'
         run: |
-          python3 -B scripts/compatibility_harness.py fetch --manifest config/compatibility/net-011.json --cache .compatibility-cache/net-011 --allowed-root .
-          ./gradlew verifyCompatibilityArtifacts --console=plain
+          curl --retry 3 -fsSL 'https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar' -o "$RUNNER_TEMP/sodium.jar"
+          echo "e4dea8840af5397584f0b665b6acc551ce0170e41f47428b11f18755269203c7ab3133d89e171ea28af14dfdad279e328252246e7d1d137315e258df6cb3f391  $RUNNER_TEMP/sodium.jar" | sha512sum -c -
       - name: Exercise the integrated client or connected restart
         run: |
           set -euo pipefail
@@ -63,8 +63,7 @@ jobs:
               ;;
             flight) args+=(-Ppwr015ClientOnly) ;;
             sodium)
-              jar=$(python3 -c 'import json; print(next(a["filename"] for a in json.load(open("config/compatibility/net-011.json"))["artifacts"] if a["id"]=="sodium"))')
-              args+=("-Pvfx009SodiumJar=$PWD/.compatibility-cache/net-011/$jar" -Ppwr015ClientOnly)
+              args+=("-Pvfx009SodiumJar=$RUNNER_TEMP/sodium.jar" -Ppwr015ClientOnly)
               ;;
             restart-smoke)
               "${display[@]}" python3 -B scripts/restart_soak.py --cycles 2 --cycle-seconds 300

@@ -26,7 +26,7 @@ public final class PlayerGuide {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		if (data.hasReceivedGuide()) return;
 		ItemStack guide = create(player);
-		if (!player.addItem(guide)) player.drop(guide, false);
+		if (!player.addItem(guide)) player.drop(guide, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		data.markGuideReceived();
 	}
 

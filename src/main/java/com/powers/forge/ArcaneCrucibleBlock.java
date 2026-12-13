@@ -1,6 +1,5 @@
 package com.powers.forge;
 
-import com.mojang.serialization.MapCodec;
 import com.powers.PowersBlockEntities;
 import com.powers.fx.PowerFx;
 import net.minecraft.core.BlockPos;
@@ -29,16 +28,10 @@ import net.minecraft.world.phys.BlockHitResult;
 /** Two-input, server-owned transmutation forge with an explicit active state. */
 public final class ArcaneCrucibleBlock extends BaseEntityBlock {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
-	public static final MapCodec<ArcaneCrucibleBlock> CODEC = simpleCodec(ArcaneCrucibleBlock::new);
 
 	public ArcaneCrucibleBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(LIT, false));
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
 	}
 
 	@Override

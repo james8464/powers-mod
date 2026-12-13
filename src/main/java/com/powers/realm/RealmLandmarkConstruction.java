@@ -65,7 +65,7 @@ public final class RealmLandmarkConstruction {
 
 	private static boolean placePiece(ServerLevel level, RealmKind kind, Task task,
 			RealmLandmarkTemplates.Piece piece) {
-		StructureTemplate template = level.getStructureManager().get(piece.template()).orElse(null);
+		StructureTemplate template = level.getStructureTemplateManager().get(piece.template()).orElse(null);
 		if (template == null) return false;
 		BlockPos origin = new BlockPos(task.site().x() + piece.offsetX(),
 				task.floorY() + piece.offsetY(), task.site().z() + piece.offsetZ());

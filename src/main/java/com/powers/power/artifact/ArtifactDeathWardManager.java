@@ -45,7 +45,7 @@ public final class ArtifactDeathWardManager {
 				player.level().getServer().getTickCount(), ward.expiresAt())
 				|| !WARDS.remove(player.getUUID(), ward)) return false;
 		player.setHealth(ArtifactDominionRules.restoredHealth(ward.alignment(), player.getMaxHealth()));
-		player.invulnerableTime = 40;
+		player.setInvulnerableTime(40);
 		player.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 40, 4, false, true));
 		if (ward.alignment() == ArtifactAlignment.DARKNESS) {
 			PlayerPowers.get(player).refundEnergy(40);

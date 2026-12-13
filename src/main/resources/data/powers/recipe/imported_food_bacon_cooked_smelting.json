@@ -6,5 +6,5 @@
 		"id": "powers:imported_food_bacon_cooked"
 	},
 	"experience": 0.35,
-	"cooking_time": 200
+	"cookingtime": 200
 }

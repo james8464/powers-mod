@@ -45,7 +45,7 @@ class LightRealmSkyGalleryContractTest {
 				"every renderer capture must observe a deterministic upward real-client camera orientation");
 		assertTrue(source.contains("client.options.renderDistance().set"));
 		assertTrue(source.contains("client.reloadResourcePacks()"));
-		assertTrue(source.contains("getCommands().getDispatcher().execute")
+		assertTrue(source.contains("FixtureCommands.execute")
 					&& source.contains("weather rain") && source.contains("weather clear"),
 				"fixture must use the production weather command so the client observes rain state");
 		assertTrue(source.contains("weatherCommandRain"),

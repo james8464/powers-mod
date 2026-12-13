@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -123,7 +123,7 @@ final class EnergyBeamRayResolver {
 		}
 		BlockPos originPos = BlockPos.containing(origin);
 		boolean foundWater = LoadedChunks.contains(level, originPos)
-				&& level.getFluidState(originPos).is(FluidTags.WATER);
+				&& level.getFluidState(originPos).is(MagicFluidTags.WATER);
 		if (foundWater) {
 			result.add(new EnergyBeamRules.Intercept(
 					EnergyBeamRules.Counterplay.WATER, 0.0));
@@ -138,7 +138,7 @@ final class EnergyBeamRayResolver {
 			}
 			BlockPos pos = BlockPos.containing(point);
 			if (!foundWater && LoadedChunks.contains(level, pos)
-					&& level.getFluidState(pos).is(FluidTags.WATER)) {
+					&& level.getFluidState(pos).is(MagicFluidTags.WATER)) {
 				result.add(new EnergyBeamRules.Intercept(
 						EnergyBeamRules.Counterplay.WATER, distance));
 				foundWater = true;

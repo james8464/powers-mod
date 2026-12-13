@@ -281,7 +281,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		}
 		double angle = (tickCount % 7) * Math.PI * 2.0 / 7.0;
 		randomTeleport(target.getX() + Math.cos(angle) * 5.0, target.getY(),
-				target.getZ() + Math.sin(angle) * 5.0, true);
+				target.getZ() + Math.sin(angle) * 5.0, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
 	}
 
 	private void beginReconstitution(ServerLevel level) {

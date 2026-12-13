@@ -315,7 +315,7 @@ public final class BossSupportResponseGameTests {
 		level.getServer().getPlayerList().placeNewPlayer(connection, caster, cookie);
 		caster.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
 		caster.setGameMode(GameType.SURVIVAL);
-		caster.setInvulnerable(false);
+		caster.setPermanentlyInvulnerable(false);
 		var origin = helper.absolutePos(new BlockPos(4, 2, 4));
 		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		var data = PlayerPowers.get(caster);
@@ -330,7 +330,7 @@ public final class BossSupportResponseGameTests {
 				data.forceRestoreEnergy();
 				int energy = data.energy();
 				caster.setHealth(1);
-				caster.invulnerableTime = 0;
+				caster.setInvulnerableTime(0);
 				caster.removeEffect(MobEffects.RESISTANCE);
 				caster.removeEffect(MobEffects.ABSORPTION);
 				caster.setAbsorptionAmount(0);

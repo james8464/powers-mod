@@ -12,9 +12,9 @@ class CrystalSelectorRulesTest {
 		assertTrue(CrystalSelectorRules.validSelection(7, 0));
 		assertTrue(CrystalSelectorRules.validSelection(7, 6));
 		assertFalse(CrystalSelectorRules.validSelection(7, 7));
-		assertEquals(0, CrystalSelectorRules.numberSlot(49, 7));
-		assertEquals(6, CrystalSelectorRules.numberSlot(55, 7));
-		assertEquals(CrystalSelectorRules.NONE, CrystalSelectorRules.numberSlot(56, 7));
+		assertEquals(0, CrystalSelectorRules.numberSlot(30, 7));
+		assertEquals(6, CrystalSelectorRules.numberSlot(36, 7));
+		assertEquals(CrystalSelectorRules.NONE, CrystalSelectorRules.numberSlot(37, 7));
 	}
 
 	@Test

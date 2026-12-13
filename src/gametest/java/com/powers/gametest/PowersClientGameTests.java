@@ -549,7 +549,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
                 "powers reload")) {
 			int result = singleplayer.getServer().computeOnServer(server -> {
 				try {
-					return server.getCommands().getDispatcher().execute(
+					return com.powers.gametest.FixtureCommands.execute(
 							command, server.createCommandSourceStack());
 				} catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
 					throw new AssertionError("Operator command did not parse: /" + command, exception);

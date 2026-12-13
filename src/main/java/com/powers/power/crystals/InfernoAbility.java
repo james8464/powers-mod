@@ -68,7 +68,7 @@ public class InfernoAbility extends Ability {
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.coloredBurst(level, player.position().add(0, 1, 0), 0xFF3D00, 30, 1.5);
 		PowerFx.burst(level, player.position().add(0, 1, 0), ParticleTypes.FLAME, 40, 1.2, 0.4);
-		PowerFx.sound(level, player.position(), SoundEvents.BLAZE_SHOOT, 1.0f, 0.6f);
+		PowerFx.sound(level, player.position(), SoundEvents.BLAZE_SHOOT.value(), 1.0f, 0.6f);
 		return true;
 	}
 

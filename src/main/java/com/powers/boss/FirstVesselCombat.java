@@ -250,7 +250,7 @@ public final class FirstVesselCombat {
 				look.x, look.z, target.getYRot());
 		Vec3 destination = target.position().subtract(
 				new Vec3(forward.x(), 0.0, forward.z()).scale(radius));
-		if (boss.randomTeleport(destination.x, destination.y, destination.z, true)) {
+		if (boss.randomTeleport(destination.x, destination.y, destination.z, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO)) {
 			PowerFx.spiral(level, destination, 1.2, 3.5, 0x54206B, 22, 0.0);
 			return true;
 		}

@@ -75,7 +75,7 @@ public final class ArtifactChainManager {
 			if (pull.lengthSqr() > 4.0) {
 				Vec3 force = pull.normalize().scale(0.14);
 				target.setDeltaMovement(target.getDeltaMovement().scale(0.82).add(force.x, 0.03, force.z));
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 			}
 			if (server.getTickCount() % 20 == 0) {
 				target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 30, 6, false, true));

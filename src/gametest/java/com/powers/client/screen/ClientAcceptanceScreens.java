@@ -43,7 +43,7 @@ public final class ClientAcceptanceScreens {
 	}
 
 	public static void moveDown(ArtifactCatalogueScreen screen) {
-		screen.verificationKey(org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN);
+		screen.verificationKey(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN);
 	}
 
 	public static ArtifactCatalogueScreen syntheticCatalogue(int count) {

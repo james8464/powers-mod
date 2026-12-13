@@ -160,7 +160,7 @@ public final class PowerFx {
 		beam(level, center, end, dust(secondary, followUp ? 1.15F : 0.9F), followUp ? 16 : 12);
 		rune(level, center.add(0.0, -0.42, 0.0), followUp ? 1.35 : 1.05,
 				primary, followUp ? 24 : 18, followUp ? Math.PI : 0.0);
-		sound(level, center, SoundEvents.FIREWORK_ROCKET_SHOOT, followUp ? 1.4F : 1.0F,
+		sound(level, center, SoundEvents.FIREWORK_ROCKET_SHOOT.value(), followUp ? 1.4F : 1.0F,
 				followUp ? 1.75F : 1.48F);
 		sound(level, center, SoundEvents.BREEZE_SHOOT, followUp ? 1.2F : 0.75F,
 				followUp ? 0.82F : 1.05F);

@@ -180,7 +180,7 @@ public final class BreezyBashAbility extends Ability {
 				TARGET_OWNERS.put(target.getUUID(), rite.owner);
 				rite.captured.add(target.getUUID());
 				target.setDeltaMovement(velocity);
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 				target.fallDistance = 0.0F;
 				BreezyBashFx.captured(level, rite.center,
 						bodyCenter(target), rite.captured.size() - 1);
@@ -252,7 +252,7 @@ public final class BreezyBashAbility extends Ability {
 					target.getDeltaMovement(), rite.slamStrength);
 			slam = ControlResistance.adjustImpulse(slam, ControlResistance.outcome(target));
 			target.setDeltaMovement(slam);
-			target.hurtMarked = true;
+			target.syncVelocity = true;
 			target.fallDistance = 0.0F;
 			BreezyBashFx.slam(level, bodyCenter(target), rite.empoweredImpact, index++);
 			releaseClaim(rite, targetId);
@@ -291,7 +291,7 @@ public final class BreezyBashAbility extends Ability {
 					|| !level.noBlockCollision(projectile,
 							projectile.getBoundingBox().move(curved))) continue;
 			projectile.setDeltaMovement(curved);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			rite.curvedProjectiles.add(projectile.getUUID());
 			BreezyBashFx.projectileCurve(
 					level, projectile.position(), curved, rite.curvedProjectiles.size() - 1);

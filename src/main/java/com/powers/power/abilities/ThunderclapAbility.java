@@ -71,7 +71,7 @@ public final class ThunderclapAbility extends Ability {
 						.scale(2.2 * scaling(player).potencyMultiplier());
 				push = ControlResistance.adjustImpulse(push, control);
 				target.setDeltaMovement(push.x, Math.max(0.45, push.y + 0.35), push.z);
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 			}
 		}
 		for (Projectile projectile : BoundedEntityCandidates.collect(level,
@@ -80,7 +80,7 @@ public final class ThunderclapAbility extends Ability {
 				Comparator.comparingDouble(player::distanceToSqr))) {
 			Vec3 push = projectile.position().subtract(player.position()).normalize().scale(4.0);
 			projectile.setDeltaMovement(push);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 		}
 		BlockPos support = player.blockPosition().offset(
 				(int) Math.round(horizontal.x * 2.0), -1, (int) Math.round(horizontal.z * 2.0));

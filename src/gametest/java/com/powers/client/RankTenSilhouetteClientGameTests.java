@@ -131,7 +131,7 @@ public final class RankTenSilhouetteClientGameTests implements FabricClientGameT
 			player.setYRot(0.0F);
 			player.setXRot(CAMERA_PITCH);
 			player.setNoGravity(true);
-			player.setInvulnerable(true);
+			player.setPermanentlyInvulnerable(true);
 			player.setDeltaMovement(Vec3.ZERO);
 			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		});
@@ -302,7 +302,7 @@ public final class RankTenSilhouetteClientGameTests implements FabricClientGameT
 			body.setXRot(0.0F);
 			body.setNoAi(true);
 			body.setNoGravity(true);
-			body.setInvulnerable(true);
+			body.setPermanentlyInvulnerable(true);
 			body.setPersistenceRequired();
 			body.setCustomNameVisible(false);
 			body.setDeltaMovement(Vec3.ZERO);

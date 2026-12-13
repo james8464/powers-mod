@@ -6,5 +6,5 @@
 		"id": "powers:imported_food_slab_beef_cooked"
 	},
 	"experience": 0.35,
-	"cooking_time": 200
+	"cookingtime": 200
 }

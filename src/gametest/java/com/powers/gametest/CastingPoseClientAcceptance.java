@@ -103,7 +103,7 @@ public final class CastingPoseClientAcceptance {
 			player.setYRot(0.0F);
 			player.setXRot((float) GALLERY_PITCH);
 			player.setNoGravity(true);
-			player.setInvulnerable(true);
+			player.setPermanentlyInvulnerable(true);
 			player.setDeltaMovement(Vec3.ZERO);
 			CastingPoseService.clearAll();
 		});
@@ -294,7 +294,7 @@ public final class CastingPoseClientAcceptance {
 		entity.setYRot(180.0F);
 		entity.setXRot(0.0F);
 		entity.setNoGravity(true);
-		entity.setInvulnerable(true);
+		entity.setPermanentlyInvulnerable(true);
 		entity.setDeltaMovement(Vec3.ZERO);
 		entity.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD));
 		entity.addTag(SUBJECT_TAG);

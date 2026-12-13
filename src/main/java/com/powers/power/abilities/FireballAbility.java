@@ -25,7 +25,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
+import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.level.block.state.BlockState;
@@ -170,7 +170,7 @@ public final class FireballAbility extends Ability {
 			int age = (int) Math.max(0L, now - heart.startedAt);
 			if (!heart.launched) {
 				projectile.setDeltaMovement(Vec3.ZERO);
-				projectile.hurtMarked = true;
+				projectile.syncVelocity = true;
 				if (age % HOVER_PULSE_INTERVAL == 0) {
 					FireballFx.hover(level, projectile.position(), heart.tier, age,
 							heart.afterimage, heart.trueSight, heart.ancientMastery);
@@ -276,7 +276,7 @@ public final class FireballAbility extends Ability {
 		heart.lastPosition = projectile.position();
 		projectile.setOwner(player);
 		projectile.setDeltaMovement(release.velocity());
-		projectile.hurtMarked = true;
+		projectile.syncVelocity = true;
 		ServerLevel level = (ServerLevel) player.level();
 		FireballFx.launch(level, projectile.position(), release.velocity(),
 				heart.tier, heart.ancientMastery);
@@ -332,7 +332,7 @@ public final class FireballAbility extends Ability {
 			}
 		}
 		BlockState block = level.getBlockState(projectile.blockPosition());
-		boolean water = projectile.isInWater() || block.getFluidState().is(FluidTags.WATER);
+		boolean water = projectile.isInWater() || block.getFluidState().is(MagicFluidTags.WATER);
 		boolean frost = block.is(BlockTags.ICE) || block.is(BlockTags.SNOW);
 		if (!water && !frost) return false;
 		FireballImpactResolver.resolveSteam(level, projectile, heart, current, frost);

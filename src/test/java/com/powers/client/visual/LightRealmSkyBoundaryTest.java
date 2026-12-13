@@ -21,12 +21,12 @@ class LightRealmSkyBoundaryTest {
 		String mixin = source(MIXIN);
 		assertTrue(mixin.contains("method = \"<init>\"") && mixin.contains("@At(\"RETURN\")"),
 				"owned render state must be constructed once with its SkyRenderer");
-		assertTrue(mixin.contains("RenderTarget renderTarget")
-				&& mixin.contains("new LightRealmSkyClientState(renderTarget)"),
-				"construction must use SkyRenderer's injected target, not a global framebuffer");
+		assertTrue(mixin.contains("RenderPass pass")
+				&& mixin.contains("powers$sky.tryRender(pass)"),
+				"draw into the active vanilla sky pass");
 		assertFalse(mixin.contains("getMainRenderTarget"), "the renderer cannot capture global target state");
-		assertTrue(mixin.contains("state.skyColor = 0xFFFFFFFF"), "static white fallback must remain unconditional");
-		assertTrue(mixin.indexOf("state.skyColor = 0xFFFFFFFF") < mixin.indexOf("LightRealmSkyRules.resolve"),
+		assertTrue(mixin.contains("state.skyColor = new org.joml.Vector3f(1.0F)"), "static white fallback must remain unconditional");
+		assertTrue(mixin.indexOf("state.skyColor = new org.joml.Vector3f(1.0F)") < mixin.indexOf("LightRealmSkyRules.resolve"),
 				"profile selection must happen only after installing the white fallback");
 		assertFalse(mixin.contains("if (!lightRealm) return"),
 				"non-Light-Realm extraction must overwrite any profile retained by a reused SkyRenderer");
@@ -46,7 +46,7 @@ class LightRealmSkyBoundaryTest {
 		String renderer = source(RENDERER);
 		String state = source(STATE);
 		assertTrue(renderer.contains("implements AutoCloseable"));
-		assertTrue(renderer.contains("RenderPipelines.SUNRISE_SUNSET"),
+		assertTrue(renderer.contains("SkyElement.SUNRISE_SUNSET"),
 				"alpha geometry needs Minecraft's built-in translucent position-colour pipeline");
 		assertFalse(renderer.contains("RenderPipelines.SKY"), "the opaque sky pipeline cannot blend ancient layers");
 		assertTrue(renderer.contains("GpuBuffer") && renderer.contains("buildMeshes"),
@@ -56,8 +56,8 @@ class LightRealmSkyBoundaryTest {
 		assertTrue(renderer.contains("for (LightRealmSkyGeometry.DrawRange range : mesh.drawRanges())")
 				&& renderer.contains("pass.draw(range.vertexCount(), 1, range.firstVertex(), 0)"),
 				"each bounded polygon must retain vanilla's vertex-count/instance-count draw order");
-		assertTrue(renderer.indexOf("writeTransform") < renderer.indexOf("createRenderPass"),
-				"dynamic uniforms must be written before opening the backend render pass");
+		assertTrue(renderer.indexOf("writeTransform") < renderer.indexOf("pass.setPipeline") && !renderer.contains("createRenderPass"),
+				"dynamic uniforms must be written before submitting geometry to the existing sky pass");
 		assertTrue(renderer.contains("tryRender(LightRealmSkyProfile"));
 		assertTrue(renderer.contains("circuitBroken") && renderer.contains("failureLogged"),
 				"one failed enhanced draw must log once and leave later frames on static white");

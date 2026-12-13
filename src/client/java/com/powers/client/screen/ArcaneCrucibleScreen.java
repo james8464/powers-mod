@@ -70,7 +70,7 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xEE16121C);
 		graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + 19, 0xFF34283E);
 		graphics.fill(leftPos + 7, topPos + 23, leftPos + imageWidth - 7, topPos + 79, 0xFF211927);
@@ -97,7 +97,7 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		graphics.text(font, title, titleLabelX, titleLabelY, 0xFFE6D5FF, false);
 		graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY,
 				0xFFC9BDD4, false);

@@ -97,8 +97,8 @@ public final class QuestTelemetryCampaignScenario {
 				player.removeTag(SkillSystem.DARKNESS_TAG);
 			}
 			QuestCompletionTelemetry.noteActivity(player, alignment);
-			actors.add(new Actor(player.getUUID(), profiles.get(index), player.isInvulnerable()));
-			player.setInvulnerable(true);
+			actors.add(new Actor(player.getUUID(), profiles.get(index), player.isPermanentlyInvulnerable()));
+			player.setPermanentlyInvulnerable(true);
 		}
 		ACTIVE.put(server, new State(alignment, List.copyOf(actors), server.getTickCount(),
 				equivalentTicksPerServerTick));
@@ -158,7 +158,7 @@ public final class QuestTelemetryCampaignScenario {
 		if (state == null) return;
 		for (Actor actor : state.actors) {
 			ServerPlayer player = server.getPlayerList().getPlayer(actor.player);
-			if (player != null) player.setInvulnerable(actor.previouslyInvulnerable);
+			if (player != null) player.setPermanentlyInvulnerable(actor.previouslyInvulnerable);
 		}
 	}
 

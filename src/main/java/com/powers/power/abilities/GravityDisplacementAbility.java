@@ -270,7 +270,7 @@ public final class GravityDisplacementAbility extends Ability {
 				}
 			}
 			target.setDeltaMovement(velocity);
-			target.hurtMarked = true;
+			target.syncVelocity = true;
 			target.fallDistance = 0.0F;
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,
 					12, 0, true, true));
@@ -296,7 +296,7 @@ public final class GravityDisplacementAbility extends Ability {
 					projectile.getDeltaMovement(), field.center, PROJECTILE_BEND, MAX_PROJECTILE_SPEED);
 			if (bent.equals(Vec3.ZERO)) continue;
 			projectile.setDeltaMovement(bent);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			if (index < 4) GravityFx.projectileCurve(level, projectile.position(), bent, now);
 		}
 	}
@@ -333,7 +333,7 @@ public final class GravityDisplacementAbility extends Ability {
 			impulse = ControlResistance.adjustImpulse(impulse, ControlResistance.outcome(target));
 			if (level.noBlockCollision(target, target.getBoundingBox().move(impulse))) {
 				target.setDeltaMovement(impulse);
-				target.hurtMarked = true;
+				target.syncVelocity = true;
 			}
 			if (empowered && PowerProtection.mayHarm(owner, target)
 					&& !MagicShieldManager.global().active(

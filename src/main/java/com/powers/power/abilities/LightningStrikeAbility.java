@@ -387,7 +387,7 @@ public final class LightningStrikeAbility extends Ability {
 					projectile.getDeltaMovement(), 0.55);
 			if (velocity.equals(Vec3.ZERO)) continue;
 			projectile.setDeltaMovement(velocity);
-			projectile.hurtMarked = true;
+			projectile.syncVelocity = true;
 			tribunal.groundedProjectiles.add(projectile.getUUID());
 			LightningStrikeFx.groundedProjectile(level, point,
 					projectile.position(), tribunal.groundedProjectiles.size() - 1);

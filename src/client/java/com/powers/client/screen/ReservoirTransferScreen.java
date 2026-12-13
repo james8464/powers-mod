@@ -41,9 +41,8 @@ public final class ReservoirTransferScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics,
-			int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int center = width / 2;
 		int top = height / 2 - 52;
 		graphics.centeredText(font, title, center, top, 0xFFD7A7FF);

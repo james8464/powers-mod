@@ -1,4 +1,5 @@
 package com.powers.client.screen;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.powers.client.AbilityGlyphRenderer;
 import com.powers.cooldown.CooldownPresentation;
 import com.powers.item.artifact.ArtifactActionDefinition;
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -133,16 +133,16 @@ public final class ArtifactCatalogueScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		int delta = switch (event.key()) {
-			case GLFW.GLFW_KEY_UP -> -1;
-			case GLFW.GLFW_KEY_DOWN -> 1;
-			case GLFW.GLFW_KEY_LEFT -> -layout.rows();
-			case GLFW.GLFW_KEY_RIGHT -> layout.rows();
-			case GLFW.GLFW_KEY_PAGE_UP -> -model.poolSize();
-			case GLFW.GLFW_KEY_PAGE_DOWN -> model.poolSize();
+			case InputConstants.KEY_UP -> -1;
+			case InputConstants.KEY_DOWN -> 1;
+			case InputConstants.KEY_LEFT -> -layout.rows();
+			case InputConstants.KEY_RIGHT -> layout.rows();
+			case InputConstants.KEY_PAGEUP -> -model.poolSize();
+			case InputConstants.KEY_PAGEDOWN -> model.poolSize();
 			default -> 0;
 		};
 		boolean horizontalEditing = searchBox != null && searchBox.isFocused()
-				&& (event.key() == GLFW.GLFW_KEY_LEFT || event.key() == GLFW.GLFW_KEY_RIGHT);
+				&& (event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT);
 		if (delta != 0 && !horizontalEditing) {
 			model.moveSelection(delta);
 			selected = model.selected();
@@ -231,10 +231,10 @@ public final class ArtifactCatalogueScreen extends Screen {
 		}
 		boolean selectable = selected != null && !state.locked(selected);
 		if (selectButton != null) selectButton.active = selectable;
-		if (sizeMorphControl != null) sizeMorphControl.visible = selected != null
-				&& selected.abilityId().equals("size_shift");
-		if (gravityControl != null) gravityControl.visible = selected != null
-				&& selected.abilityId().equals("gravity_displacement");
+		if (sizeMorphControl != null) sizeMorphControl.setVisible(selected != null
+				&& selected.abilityId().equals("size_shift"));
+		if (gravityControl != null) gravityControl.setVisible(selected != null
+				&& selected.abilityId().equals("gravity_displacement"));
 		for (int slot = 0; slot < favouriteButtons.size(); slot++) {
 			ArtifactActionDefinition favourite = state.action(favourites.get(slot));
 			Button button = favouriteButtons.get(slot);
@@ -252,7 +252,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 		for (int slot = 0; slot < actionButtons.size(); slot++) {
 			actionButtons.get(slot).bind(slot < visible.size() ? visible.get(slot) : null);
 		}
-		if (getFocused() instanceof ArtifactActionButton focused && (!focused.visible || focused.action == null
+		if (getFocused() instanceof ArtifactActionButton focused && (!focused.isVisible() || focused.action == null
 				|| !focused.action.key().equals(model.selectedKey()))) {
 			setFocused(searchBox);
 		}
@@ -260,7 +260,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	private void focusSelectedButton() {
 		for (ArtifactActionButton button : actionButtons) {
-			if (button.visible && button.action != null
+			if (button.isVisible() && button.action != null
 					&& button.action.key().equals(model.selectedKey())) {
 				setFocused(button);
 				return;
@@ -275,8 +275,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractBackground(graphics, mouseX, mouseY, delta);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		graphics.fill(layout.panelX(), layout.panelY(),
 				layout.panelX() + layout.panelWidth(), layout.panelY() + layout.panelHeight(),
 				state.alignment() == ArtifactAlignment.DARKNESS ? 0xF0140E1A : 0xF0191720);
@@ -284,8 +284,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, layout.panelY() + 6, accent());
 		graphics.text(font, Component.translatable("screen.powers.artifact.catalogue.summary",
 				Component.translatable("screen.powers.artifact.alignment."
@@ -315,7 +315,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	String firstActionLabel() {
-		return actionButtons.isEmpty() || !actionButtons.getFirst().visible
+		return actionButtons.isEmpty() || !actionButtons.getFirst().isVisible()
 				? "" : actionButtons.getFirst().getMessage().getString();
 	}
 
@@ -343,7 +343,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	boolean hiddenActionHasFocus() {
-		return getFocused() instanceof ArtifactActionButton button && !button.visible;
+		return getFocused() instanceof ArtifactActionButton button && !button.isVisible();
 	}
 
 	String favouriteKey(int slot) {
@@ -370,7 +370,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	void verificationKey(int key) {
-		keyPressed(new KeyEvent(key, 0, 0));
+		keyPressed(new KeyEvent(key, 0, 0, false));
 	}
 
 	ArtifactMenuState verificationState() {
@@ -420,7 +420,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 		private void bind(ArtifactActionDefinition next) {
 			action = next;
-			visible = next != null;
+			setVisible(next != null);
 			active = next != null;
 			if (next != null) {
 				setMessage(rowLabel(next));
@@ -432,10 +432,10 @@ public final class ArtifactCatalogueScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (action == null) return;
 			int fill = action.key().equals(model.selectedKey()) ? 0xE04C3B59
-					: isHoveredOrFocused() ? 0xD0393045 : 0xC0221B28;
+					: (isHovered() || isFocused()) ? 0xD0393045 : 0xC0221B28;
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
 			graphics.outline(getX(), getY(), getWidth(), getHeight(),
 					state.locked(action) ? 0xFF55505C : accent());
