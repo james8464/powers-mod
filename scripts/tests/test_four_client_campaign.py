@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
@@ -24,6 +25,15 @@ class FourClientTest(unittest.TestCase):
                 if power not in slots:
                     slots[int(slot)] = power
             self.assertEqual(set(slots), {"speed_burst", "fireball", "size_shift"})
+
+    def test_launch_failure_reports_role_and_exit_before_join_timeout(self):
+        clients = [Mock() for role in campaign.ROLES]
+        for client in clients:
+            client.poll.return_value = None
+        self.assertFalse(campaign.connected_clients([], clients))
+        clients[0].poll.return_value = -7
+        with self.assertRaisesRegex(RuntimeError, "Caster exited with status -7"):
+            campaign.connected_clients([], clients)
 
     def test_disconnect_before_last_join_is_not_a_campaign(self):
         joins = [f"[Dormant] {role} joined the game" for role in campaign.ROLES]

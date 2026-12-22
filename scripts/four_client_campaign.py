@@ -20,6 +20,14 @@ SCRIPTS = ROOT / "docs/verification/evidence/2026-08-14-qa-005-7455a02/four-clie
 OUTPUT = ROOT / "build/four-client"
 
 
+def connected_clients(rows, clients):
+    for role, client in zip(ROLES, clients):
+        code = client.poll()
+        if code is not None:
+            raise RuntimeError(f"{role} exited with status {code} during the campaign. Inspect {role}.log")
+    return together(rows)
+
+
 def prepare_slots(role):
     """Vacate the campaign powers even if a fresh save rolled them in the wrong slots."""
     # The other two slots can block at most two of these three distinct shared powers.
@@ -107,13 +115,16 @@ def run() -> None:
             (home / "options.txt").write_text(
                 "pauseOnLostFocus:false\nmaxFps:20\nrenderDistance:2\nsimulationDistance:5\ntutorialStep:none\nguiScale:2\n")
             command = client_command(*inputs, home, script(role), role=role, username=role)
-            command.insert(1, "-Dpowers.qa.arenaFloor=100")
+            # Concurrent JVMs must not unpack native libraries into the same directory.
+            scratch = home / "tmp"
+            scratch.mkdir()
+            command[1:1] = [f"-Djava.io.tmpdir={scratch.resolve()}", "-Dpowers.qa.arenaFloor=100"]
             output = stack.enter_context((OUTPUT / f"{role}.log").open("wb"))
             client = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
                                       start_new_session=True)
             stack.callback(stop_process_group, client)
             clients.append(client)
-        wait(together, "four concurrent clients", 300)
+        wait(lambda rows: connected_clients(rows, clients), "four concurrent clients", 300)
         for cmd in ("op Caster", "op Ally", "op Enemy", "gamemode spectator Observer",
                     "tp Caster 1000.5 100 1000.5 0 0", "tp Ally 1001.5 100 1000.5 0 0",
                     "tp Enemy 1000.5 100 1008.5 180 0", "tp Observer 1010.5 104 1004.5 90 18",
@@ -131,10 +142,7 @@ def run() -> None:
                               for role, name, slot in expected),
              "server-confirmed loadouts", 30)
         def campaign_complete(rows):
-            for role, client in zip(ROLES, clients):
-                if client.poll() is not None:
-                    raise RuntimeError(f"{role} exited before completing the campaign. Inspect {role}.log")
-            return together(rows) and all(complete(role) for role in ROLES)
+            return connected_clients(rows, clients) and all(complete(role) for role in ROLES)
 
         wait(campaign_complete, "script execution, screenshots and visible Shadow dialogue", 300)
         send(server, "forceload remove all")
