@@ -12,8 +12,9 @@
     "FIELD",
     "SUPPORT"
   ],
-  "answer": "Plant Healing Acceleration is a innate field action with support intent. Aspects: LIFE. Baseline potency 7, range 12.000, duration 200, energy 18, cooldown 200, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the life motif, innate_life sound, and colours #78E06B / #78E06B.",
+  "answer": "Aim at a plant to coax it into growth. Crouch when you cast to heal yourself and nearby injured players.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

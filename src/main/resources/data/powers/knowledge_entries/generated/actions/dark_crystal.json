@@ -12,8 +12,9 @@
     "PROJECTION",
     "MOVEMENT"
   ],
-  "answer": "Dark Crystal is a crystal projection action with movement intent. Aspects: DARKNESS, MIND. Baseline potency 13, range 48.000, duration 600, energy 55, cooldown 1200, residue 100, priority 20, and 2 generic presentation beats. Its standard signature uses the darkness motif, crystal_darkness sound, and colours #55265F / #C27CFF.",
+  "answer": "Make sure everyone within two blocks is ready before you cross into the Dark Realm. Your bodies will remain vulnerable here.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

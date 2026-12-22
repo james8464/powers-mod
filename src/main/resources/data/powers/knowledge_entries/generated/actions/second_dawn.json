@@ -12,8 +12,9 @@
     "AURA",
     "DEFENCE"
   ],
-  "answer": "Second Dawn is a artifact aura action with defence intent. Aspects: LIFE, LIGHT, PROTECTION. Baseline potency 21, range 8.000, duration 200, energy 40, cooldown 800, residue 100, priority 22, and 4 generic presentation beats. Its ritual signature uses the light motif, artifact_light sound, and colours #FFF2B0 / #78E06B.",
+  "answer": "A single fatal blow can spend this blessing. It fades after five minutes even if you never need it.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

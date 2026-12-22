@@ -12,8 +12,9 @@
     "TOGGLE",
     "CONTROL"
   ],
-  "answer": "Size Morph is a innate toggle action with control intent. Aspects: CREATION, GRAVITY. Baseline potency 8, range 8.000, duration 600, energy 26, cooldown 0, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the creation motif, innate_creation sound, and colours #FF9D42 / #8C66FF.",
+  "answer": "Choose a size that fits the path ahead. A low ceiling limits your growth. Dismount before you try.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

@@ -12,8 +12,9 @@
     "FIELD",
     "WORLD_INTERACTION"
   ],
-  "answer": "Darkness Block is a realm field action with world_interaction intent. Aspects: DARKNESS. Baseline potency 25, range 12.000, duration 200, energy 0, cooldown 0, residue 100, priority 30, and 0 generic presentation beats. Its none signature uses the darkness motif, realm_darkness sound, and colours #55265F / #55265F.",
+  "answer": "Darkness feeds its own and withers outsiders. Leave space between it and Pure Light or the meeting will throw you back.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

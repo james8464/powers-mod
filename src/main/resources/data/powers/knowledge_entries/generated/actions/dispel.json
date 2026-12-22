@@ -11,8 +11,9 @@
     "INSTANT",
     "SUPPORT"
   ],
-  "answer": "Dispel is a spell instant action with support intent. Aspects: LIGHT, SUPPRESSION. Baseline potency 10, range 16.000, duration 20, energy 20, cooldown 600, residue 30, priority 15, and 4 generic presentation beats. Its ritual signature uses the suppression motif, spell_suppression sound, and colours #B36BFF / #FFF2B0.",
+  "answer": "Read the name of the field before you commit. If it vanishes during the cast, the spell cannot jump to another field.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

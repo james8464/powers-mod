@@ -108,7 +108,7 @@ final class ShadowCommandRuntime {
 		var result = ShadowPlaceCommands.rememberPlace(owner, request.subject());
 		String reply = result.accepted()
 				? result.updated() ? "I moved that remembered place." : "I will remember that place."
-				: "I can remember only sixteen named places; forget one first.";
+				: "I can remember only sixteen named places. Forget one first.";
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
 	}
 
@@ -121,7 +121,7 @@ final class ShadowCommandRuntime {
 	private static void listPlaces(ServerPlayer owner, ShadowRequest request) {
 		String names = ShadowPlaceCommands.placeNames(owner);
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), names.isEmpty()
-				? "You have named no places for me." : "I remember: " + names + ".");
+				? "You have named no places for me." : "I remember " + names + ".");
 	}
 
 	private static void goToPlace(ServerPlayer owner, ShadowRequest request) {
@@ -201,7 +201,10 @@ final class ShadowCommandRuntime {
 		}
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.TASK)
 				.withMemory(rememberReferent(state.memory(), request)));
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), DIALOGUE.accepted(request));
+		// Power orders resolve in this call. Give one truthful answer after the attempt.
+		if (request.kind() != ShadowRequest.Kind.USE_POWER && request.kind() != ShadowRequest.Kind.STOP_POWER) {
+			ShadowCompanionMessaging.replyAndRemember(owner, request.original(), DIALOGUE.accepted(request));
+		}
 		// Validation and execution are separate authored stages. The executor below
 		// remains the only authority and owns every payment/rollback side effect.
 		session.tasks.advance();
@@ -265,7 +268,7 @@ final class ShadowCommandRuntime {
 		String id = localId(request.subject());
 		ShadowPowerAction action = ShadowPowerCatalogue.find(id);
 		if (action == null) {
-			finishTask(owner, session, false, "unknown_power");
+			finishTask(owner, session, false, "unknown_power", request);
 			return;
 		}
 		LivingEntity target = session.body.getTarget();
@@ -273,13 +276,15 @@ final class ShadowCommandRuntime {
 		var result = ShadowPowerExecutor.execute((ServerLevel) session.body.level(), session.body,
 				target, action, new ShadowPowerExecutor.ExecutionContext(owner, true,
 						owner.level().getServer().getTickCount()));
-		finishTask(owner, session, result.success(), result.reason());
+		finishTask(owner, session, result.success(), result.reason(), request);
 	}
 
 	private static void stopPower(ServerPlayer owner, PrivateCompanionSession session,
 			ShadowRequest request) {
-		ShadowPowerRuntime.stop(owner, session.body, localId(request.subject()));
-		finishTask(owner, session, true, "power_stopped");
+		String id = localId(request.subject());
+		boolean active = ShadowPowerRuntime.active(owner.getUUID(), id);
+		if (active) ShadowPowerRuntime.stop(owner, session.body, id);
+		finishTask(owner, session, active, active ? "power_stopped" : "inactive_power", request);
 	}
 
 	private static void executeConjuration(ServerPlayer owner,
@@ -315,9 +320,20 @@ final class ShadowCommandRuntime {
 
 	private static void finishTask(ServerPlayer owner, PrivateCompanionSession session,
 			boolean success, String reason) {
+		finishTask(owner, session, success, reason, null);
+	}
+
+	private static void finishTask(ServerPlayer owner, PrivateCompanionSession session,
+			boolean success, String reason, ShadowRequest power) {
 		ShadowTask.Result result = success ? session.tasks.complete(reason) : session.tasks.fail(reason);
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW)
 				.withMemory(success ? state.memory() : state.memory().rememberFailure(reason)));
+		if (power != null) {
+			String id = localId(power.subject());
+			String line = DIALOGUE.powerResult(id, success, result.reason());
+			ShadowCompanionMessaging.replyAndRemember(owner, power.original(), line);
+			return;
+		}
 		String line = success ? switch (reason) {
 			case "conjured" -> "It is shaped and delivered. Remember whose dark answered you.";
 			case "dark_crystal_conjured" -> "The Dark Crystal is yours. The abyss now knows your hand.";

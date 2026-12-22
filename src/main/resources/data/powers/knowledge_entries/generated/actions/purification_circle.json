@@ -12,8 +12,9 @@
     "FIELD",
     "SUPPORT"
   ],
-  "answer": "Purification Circle is a spell field action with support intent. Aspects: LIFE, LIGHT, SUPPRESSION. Baseline potency 10, range 12.000, duration 200, energy 20, cooldown 600, residue 100, priority 15, and 4 generic presentation beats. Its ritual signature uses the life motif, spell_life sound, and colours #78E06B / #FFF2B0.",
+  "answer": "Bring your allies within eight blocks. The catalyst in your other hand changes what the circle cleanses.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

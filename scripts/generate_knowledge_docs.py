@@ -74,6 +74,8 @@ def item_entries(root: Path) -> list[dict]:
 def action_entries(root: Path) -> list[dict]:
     source = "docs/interactions/action-catalogue.md"
     result = []
+    guide = "docs/gameplay/shadow-advice.md"
+    advice = dict(table_rows(root / guide, 2))
     for row in table_rows(root / source, 17):
         (action_id, origin, aspects, delivery, intent, significance, beats, potency,
          reach, duration, energy, cooldown, residue, priority, motif, sound, colours) = row
@@ -82,13 +84,11 @@ def action_entries(root: Path) -> list[dict]:
             f"generated/actions/{action_id}", title,
             [f"magic action {action_id.replace('_', ' ')}", action_id,
              action_id.replace("_", " "), title, origin, aspects, delivery, intent],
-            f"{title} is a {origin.lower()} {delivery.lower()} action with {intent.lower()} intent. "
-            f"Aspects: {aspects}. Baseline potency {potency}, range {reach}, duration {duration}, "
-            f"energy {energy}, cooldown {cooldown}, residue {residue}, priority {priority}, and "
-            f"{beats} generic presentation beats. Its {significance.lower()} signature uses the "
-            f"{motif} motif, {sound} sound, and colours {colours}.",
-            [source],
+            advice.pop(action_id),
+            [guide, source],
         ))
+    if advice:
+        raise ValueError(f"Unknown Shadow actions: {sorted(advice)}")
     return result
 
 

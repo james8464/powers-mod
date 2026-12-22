@@ -32,7 +32,8 @@ final class ShadowCompanionMessaging {
 	}
 
 	static void replyAndRemember(ServerPlayer owner, String request, String line) {
-		String voiced = ShadowAgendaVoice.compose(line, ShadowCompanionStore.get(owner).memory());
+		var memory = ShadowCompanionStore.get(owner).memory();
+		String voiced = ShadowAgendaVoice.forTurn(request, line, memory);
 		ShadowCompanionStore.update(owner, state -> state.withMemory(
 				state.memory().remember(request, voiced).advanceAgenda(request)));
 		reply(owner, voiced);

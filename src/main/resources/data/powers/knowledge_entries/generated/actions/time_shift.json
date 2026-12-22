@@ -12,8 +12,9 @@
     "TRAVEL",
     "MOVEMENT"
   ],
-  "answer": "Time Shift is a innate travel action with movement intent. Aspects: SPACE, TIME. Baseline potency 5, range 48.000, duration 40, energy 18, cooldown 200, residue 20, priority 10, and 0 generic presentation beats. Its standard signature uses the space motif, innate_space sound, and colours #5267D8 / #68E0D5.",
+  "answer": "Pick a destination or a single named target. Find cover first. The storm leaves you exposed for five seconds.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

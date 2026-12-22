@@ -949,7 +949,7 @@
 	"spell.powers.index.purpose.verdant_tending": "Repair and regrow a bounded patch of natural vegetation.",
 	"spell.powers.index.target.verdant_tending": "Loaded, unprotected nearby terrain",
 	"spell.powers.index.counter.verdant_tending": "Protection claims, unsupported blocks, budget, or interruption",
-	"spell.powers.index.purpose.hearth_sanctuary": "Give every nearby living being an independent sacrificial forcefield.",
+	"spell.powers.index.purpose.hearth_sanctuary": "Aim at a player within 32 blocks to lend your ward. Aim down to shield the group.",
 	"spell.powers.index.target.hearth_sanctuary": "Living beings within three blocks",
 	"spell.powers.index.counter.hearth_sanctuary": "Leaving before completion, amethyst, dispel, or exhausted integrity",
 	"spell.powers.index.purpose.ward_breaking_ritual": "Unmake one powered amethyst ward after a visible channel.",

@@ -11,8 +11,9 @@
     "TRAVEL",
     "MOVEMENT"
   ],
-  "answer": "Middleworld is a crystal travel action with movement intent. Aspects: MIND, SPACE. Baseline potency 13, range 48.000, duration 40, energy 55, cooldown 1200, residue 20, priority 20, and 2 generic presentation beats. Its standard signature uses the space motif, crystal_space sound, and colours #5267D8 / #C27CFF.",
+  "answer": "The Indigo Crystal takes nearby minds into the Between. Keep your bodies safe and use the crystal again to return.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

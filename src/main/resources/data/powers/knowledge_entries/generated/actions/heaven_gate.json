@@ -12,8 +12,9 @@
     "TRAVEL",
     "MOVEMENT"
   ],
-  "answer": "Heaven Gate is a artifact travel action with movement intent. Aspects: LIGHT, SPACE. Baseline potency 19, range 48.000, duration 40, energy 40, cooldown 800, residue 20, priority 22, and 4 generic presentation beats. Its ritual signature uses the light motif, artifact_light sound, and colours #FFF2B0 / #5267D8.",
+  "answer": "Place a pair of gates for your own passage. Your companions will need another way through.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

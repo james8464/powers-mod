@@ -11,8 +11,9 @@
     "PROJECTILE",
     "HARM"
   ],
-  "answer": "Fireball is a innate projectile action with harm intent. Aspects: FLAME, FORCE. Baseline potency 10, range 32.000, duration 20, energy 26, cooldown 200, residue 30, priority 10, and 0 generic presentation beats. Its minimal signature uses the flame motif, innate_flame sound, and colours #FF5A24 / #B9E7FF.",
+  "answer": "Tap for a quick shot. Hold to build a Cinderheart. Aim clear of a ward or the whole blast will die against the glass.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

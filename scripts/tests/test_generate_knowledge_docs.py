@@ -27,6 +27,11 @@ class GenerateKnowledgeDocsTest(unittest.TestCase):
             {domain: len(entries) for domain, entries in inventory.items()},
         )
         self.assertEqual(435, sum(len(entries) for entries in inventory.values()))
+        actions = {row["id"]: row["answer"] for row in inventory["actions"]}
+        self.assertEqual(64, len(set(actions.values())))
+        self.assertIn("same control", actions["generated/actions/forcefield"])
+        self.assertIn("32 blocks", actions["generated/actions/hearth_sanctuary"])
+        self.assertTrue(all("presentation beats" not in line for line in actions.values()))
         self.assertTrue(all("Numerical profile" in entry["answer"] for entry in inventory["ranks"]))
         for entries in inventory.values():
             for entry in entries:

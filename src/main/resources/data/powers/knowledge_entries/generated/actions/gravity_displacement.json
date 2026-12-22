@@ -12,8 +12,9 @@
     "FIELD",
     "CONTROL"
   ],
-  "answer": "Gravity Displacement is a innate field action with control intent. Aspects: FORCE, GRAVITY. Baseline potency 8, range 12.000, duration 200, energy 26, cooldown 200, residue 100, priority 10, and 2 generic presentation beats. Its standard signature uses the gravity motif, innate_gravity sound, and colours #8C66FF / #B9E7FF.",
+  "answer": "Choose pull to gather a group, orbit to hold them close, or repel to clear your escape. Watch the paths of nearby arrows.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

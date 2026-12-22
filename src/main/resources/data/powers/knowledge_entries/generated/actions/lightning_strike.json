@@ -12,8 +12,9 @@
     "INSTANT",
     "HARM"
   ],
-  "answer": "Lightning Strike is a innate instant action with harm intent. Aspects: STORM. Baseline potency 10, range 16.000, duration 20, energy 26, cooldown 200, residue 30, priority 10, and 0 generic presentation beats. Its minimal signature uses the storm motif, innate_storm sound, and colours #FFF59D / #FFF59D.",
+  "answer": "Watch for rods and copper. The bolt can take a different path from the one you meant. A forcefield grounds the strike.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

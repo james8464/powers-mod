@@ -12,8 +12,9 @@
     "INSTANT",
     "MOVEMENT"
   ],
-  "answer": "Super Speed is a innate instant action with movement intent. Aspects: MOTION, TIME. Baseline potency 5, range 16.000, duration 20, energy 18, cooldown 200, residue 30, priority 10, and 0 generic presentation beats. Its standard signature uses the motion motif, innate_motion sound, and colours #D7F8FF / #68E0D5.",
+  "answer": "You have eight seconds of speed. Plan the turn before you start running.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

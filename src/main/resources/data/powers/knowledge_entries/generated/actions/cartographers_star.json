@@ -12,8 +12,9 @@
     "INSTANT",
     "INFORMATION"
   ],
-  "answer": "Cartographers Star is a spell instant action with information intent. Aspects: LIGHT, SPACE. Baseline potency 8, range 16.000, duration 20, energy 20, cooldown 600, residue 30, priority 15, and 4 generic presentation beats. Its ritual signature uses the space motif, spell_space sound, and colours #5267D8 / #FFF2B0.",
+  "answer": "Choose a biome, structure or landmark and enter its name. The search has a limit. Try again from new ground if the star finds nothing.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

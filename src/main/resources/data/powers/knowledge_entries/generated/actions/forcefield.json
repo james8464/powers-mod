@@ -11,8 +11,9 @@
     "AURA",
     "DEFENCE"
   ],
-  "answer": "Forcefield is a innate aura action with defence intent. Aspects: FORCE, PROTECTION. Baseline potency 7, range 8.000, duration 200, energy 18, cooldown 200, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the protection motif, innate_protection sound, and colours #58C7FF / #B9E7FF.",
+  "answer": "Raise it once. Press the same control to lower it. The blow that breaks the shell cannot touch you, but the next one can. Opposing magic cracks it faster.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

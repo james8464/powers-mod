@@ -12,8 +12,9 @@
     "AURA",
     "DEFENCE"
   ],
-  "answer": "Nightfall Dominion is a artifact aura action with defence intent. Aspects: DARKNESS, PROTECTION, SOUL. Baseline potency 21, range 8.000, duration 200, energy 40, cooldown 800, residue 100, priority 22, and 6 generic presentation beats. Its cosmic signature uses the darkness motif, artifact_darkness sound, and colours #55265F / #8FE9FF.",
+  "answer": "At the tenth Darkness rank the sword can sustain a dominion around you. Enemies within twenty-four blocks face its withering pressure.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

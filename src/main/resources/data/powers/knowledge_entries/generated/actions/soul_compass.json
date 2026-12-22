@@ -12,8 +12,9 @@
     "INSTANT",
     "INFORMATION"
   ],
-  "answer": "Soul Compass is a spell instant action with information intent. Aspects: MIND, SOUL. Baseline potency 8, range 16.000, duration 20, energy 20, cooldown 600, residue 30, priority 15, and 4 generic presentation beats. Its ritual signature uses the soul motif, spell_soul sound, and colours #8FE9FF / #C27CFF.",
+  "answer": "Give the compass one unique name. Your eyes travel to the target while your body stays behind. Find shelter first.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

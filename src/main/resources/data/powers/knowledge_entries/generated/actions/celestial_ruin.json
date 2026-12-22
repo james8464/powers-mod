@@ -12,8 +12,9 @@
     "FIELD",
     "WORLD_INTERACTION"
   ],
-  "answer": "Celestial Ruin is a spell field action with world_interaction intent. Aspects: CREATION, FORCE, LIGHT. Baseline potency 8, range 12.000, duration 200, energy 20, cooldown 600, residue 100, priority 15, and 6 generic presentation beats. Its cosmic signature uses the light motif, spell_light sound, and colours #FFF2B0 / #FF9D42.",
+  "answer": "Choose the ground carefully. After ten seconds of casting, the sky gives everyone a minute to flee. Leaving the world will not stop it.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

@@ -11,8 +11,9 @@
     "CHANNEL",
     "CONTROL"
   ],
-  "answer": "Telekinesis is a innate channel action with control intent. Aspects: FORCE, MIND. Baseline potency 8, range 20.000, duration 80, energy 26, cooldown 200, residue 60, priority 10, and 0 generic presentation beats. Its standard signature uses the force motif, innate_force sound, and colours #B9E7FF / #C27CFF.",
+  "answer": "Wait until a volley closes in. Aim back at the archer and release to throw the shots back.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

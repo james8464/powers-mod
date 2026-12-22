@@ -12,8 +12,9 @@
     "FIELD",
     "DEFENCE"
   ],
-  "answer": "Hearth Sanctuary is a spell field action with defence intent. Aspects: LIFE, PROTECTION. Baseline potency 10, range 12.000, duration 200, energy 20, cooldown 600, residue 100, priority 15, and 4 generic presentation beats. Its ritual signature uses the life motif, spell_life sound, and colours #78E06B / #58C7FF.",
+  "answer": "Open the Wild Grimoire. Aim at a friend within 32 blocks to lend them your ward. They can crouch to refuse it. Aim down to shelter everyone within three blocks.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

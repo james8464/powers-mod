@@ -12,8 +12,9 @@
     "FIELD",
     "CONTROL"
   ],
-  "answer": "Breezy Bash is a innate field action with control intent. Aspects: FORCE, MOTION. Baseline potency 8, range 12.000, duration 200, energy 26, cooldown 200, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the motion motif, innate_motion sound, and colours #D7F8FF / #B9E7FF.",
+  "answer": "Catch them near you. The wind lifts them before it slams them down. A target can escape between the two.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

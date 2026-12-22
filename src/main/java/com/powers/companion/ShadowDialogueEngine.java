@@ -21,11 +21,35 @@ public final class ShadowDialogueEngine {
 		};
 	}
 
+	/** Speak only the committed outcome of an immediate power order. */
+	public String powerResult(String id, boolean success, String reason) {
+		if (!success) return failure(reason);
+		boolean stop = "power_stopped".equals(reason);
+		if ("forcefield".equals(id)) {
+			return stop ? "My ward is down." : "My ward is up. Let them waste a volley.";
+		}
+		String name = id.replace('_', ' ');
+		if (stop) return "I’ve released " + name + ".";
+		return switch (id) {
+			case "time_freeze" -> "Time stands still.";
+			case "flight" -> "I’ll take the air.";
+			case "invisibility" -> "Out of sight.";
+			case "fireball" -> "Fireball away.";
+			case "lightning_strike" -> "The storm answered.";
+			default -> "I’ve cast " + name + ".";
+		};
+	}
+
 	public String failure(String reason) {
+		if ("inactive_power".equals(reason)) return "That power is already down.";
+		if ("friendly_target".equals(reason)) return "That’s a friend. Choose another target.";
+		if ("protected_target".equals(reason)) return "That target is under protection.";
+		if ("amethyst_suppressed".equals(reason)) return "Amethyst is choking my magic. Lead me away from it.";
+		if ("unknown_power".equals(reason)) return "I don’t know that power.";
 		String normalized = reason == null ? "" : reason.toLowerCase(Locale.ROOT);
 		if (normalized.equals("target_too_far")) return "Bring that target within "
 				+ com.powers.companion.combat.ShadowCombatController.PURSUIT_RANGE + " blocks of you.";
-		if (normalized.contains("target")) return "There was no valid target; I did not cast blindly.";
+		if (normalized.contains("target")) return "I need a target. Look at an enemy and ask again.";
 		if (normalized.contains("energy")) return "My Darkness energy was insufficient for that act.";
 		if (normalized.contains("forbidden")) return "That object cannot be conjured. Some powers must remain earned.";
 		if (normalized.contains("timeout")) return "The task expired before I could complete it.";

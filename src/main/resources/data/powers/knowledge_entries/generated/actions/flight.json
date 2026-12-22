@@ -11,8 +11,9 @@
     "TOGGLE",
     "MOVEMENT"
   ],
-  "answer": "Flight is a innate toggle action with movement intent. Aspects: MOTION. Baseline potency 5, range 8.000, duration 600, energy 18, cooldown 0, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the motion motif, innate_motion sound, and colours #D7F8FF / #D7F8FF.",
+  "answer": "Look where you want to fly. Ease off the controls to brake before a tight turn.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0

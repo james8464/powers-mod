@@ -12,8 +12,9 @@
     "PROJECTION",
     "CONTROL"
   ],
-  "answer": "Vessel Possession is a innate projection action with control intent. Aspects: MIND, SOUL. Baseline potency 8, range 48.000, duration 600, energy 26, cooldown 200, residue 100, priority 10, and 2 generic presentation beats. Its standard signature uses the mind motif, innate_mind sound, and colours #C27CFF / #8FE9FF.",
+  "answer": "Guard your own body before taking another. A stronger mind may resist you. If your host dies, you will pay for it.",
   "sources": [
+    "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"
   ],
   "reveal_rank": 0
