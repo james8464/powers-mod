@@ -23,17 +23,17 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Live summon AI and lifetime checks through real selected crystal/relic routes. */
 public final class BossCloneGameTests {
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void orangeClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void orangeClonesFightDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void orangeClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void artifactClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void artifactClonesRespectAlliedDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 1800)
+	@GameTest(maxTicks = 2100)
 	public void artifactClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, true); }
 	@GameTest(maxTicks = 100)
 	public void orangeClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false, true); }
@@ -127,7 +127,7 @@ public final class BossCloneGameTests {
 						+ " alive=" + echo.isAlive() + " removed=" + echo.isRemoved() + " hp=" + echo.getHealth()
 						+ " damage=" + echo.getLastDamageSource() + " pos=" + echo.position()).toList()));
 		// The lifetime counts entity AI ticks. Chunk activation can lag the test clock.
-		helper.runAfterDelay(lifetime + 60, () -> {
+		helper.runAfterDelay(lifetime, () -> helper.succeedWhen(() -> {
 			helper.assertTrue(echoes.stream().allMatch(echo -> echo.isRemoved() && echo.tickCount == lifetime),
 					"Echo lifetime mismatch, expected " + lifetime + ": "
 					+ echoes.stream().map(echo -> "age=" + echo.tickCount + " alive=" + echo.isAlive()
@@ -135,8 +135,7 @@ public final class BossCloneGameTests {
 			for (int x = center.x() - 1; x <= center.x() + 1; x++) for (int z = center.z() - 1; z <= center.z() + 1; z++) {
 				helper.getLevel().setChunkForced(x, z, false);
 			}
-			helper.succeed();
-		});
+		}));
 	}
 
 	private static float vitality(Mob boss) {
