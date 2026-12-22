@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.fx.PowerFx;
 import com.powers.entity.PlayerLikeTarget;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
@@ -96,17 +97,26 @@ public class ForcefieldAbility extends Ability {
 		ServerLevel level = (ServerLevel) visualTarget.level();
 		Vec3 center = visualTarget.position().add(0, 1, 0);
 		int color = impact.shattered() ? 0xE8F8FF : impact.fractureStage() == 0 ? 0x40C4FF : 0x8ADCF7;
-		com.powers.fx.PowerFx.rune(level, center, impact.shattered() ? 2.0 : 1.4,
-				color, impact.shattered() ? 30 : 18, tick * 0.1);
-		com.powers.fx.PowerFx.burst(level, center, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-				impact.shattered() ? 34 : 12, impact.shattered() ? 1.2 : 0.5, 0.08);
-		com.powers.fx.PowerFx.sound(level, center, impact.shattered()
-				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value() : net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(),
-				1.0f, impact.shattered() ? 0.65f : 1.2f);
+		Entity direct = source.getDirectEntity();
+		Vec3 normal = direct instanceof Projectile shot ? shot.getDeltaMovement().reverse()
+				: source.getSourcePosition() == null ? Vec3.ZERO : source.getSourcePosition().subtract(center);
+		normal = normal.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : normal.normalize();
+		Vec3 contact = center.add(normal.scale(1.32));
+		PowerFx.wardImpact(level, center, normal, color, impact.shattered());
+		PowerFx.burst(level, contact, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+				impact.shattered() ? 16 : 5, 0.16, 0.08);
+		PowerFx.sound(level, contact, impact.shattered()
+				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value()
+				: net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
+				0.95f, impact.shattered() ? 0.65f : 1.5f - 0.28f * impact.fractureStage());
 		if (impact.reflective()) {
-			Entity direct = source.getDirectEntity();
 			if (direct instanceof Projectile projectile && PowerEntityState.tryReflect(projectile, 1)) {
+				if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
+					((com.powers.power.state.WardReflection) arrow).powers$markWardReturn(visualTarget);
+				}
 				projectile.setOwner(shieldOwner);
+				PowerFx.sound(level, contact, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.85f);
+				PowerFx.beam(level, contact, contact.add(normal.scale(1.6)), PowerFx.dust(0xABFFFF, 0.65f), 8);
 				projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.15));
 				projectile.syncVelocity = true;
 			}
@@ -139,11 +149,8 @@ public class ForcefieldAbility extends Ability {
 			int ownerColor = 0x4080FF | ((sourceOwner.hashCode() & 0x3F) << 8);
 			double phase = tick * 0.04;
 			int color = fracture == 0 ? 0x40C4FF : fracture == 1 ? 0x8ADCF7 : 0xD6F5FF;
-			com.powers.fx.PowerFx.ring(level, target.position().add(0, 0.15, 0), 1.5, ownerColor, 20, phase);
-			com.powers.fx.PowerFx.ring(level, target.position().add(0, 1.0, 0), 1.25, color, 20, -phase);
-			com.powers.fx.PowerFx.ring(level, target.position().add(0, 1.85, 0), 1.5, color, 20, phase);
-			if (fracture > 0) com.powers.fx.PowerFx.burst(level, target.position().add(0, 1, 0),
-					net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, 2 + fracture * 2, 0.5, 0.03);
+			PowerFx.ward(level, target.position().add(0, 1, 0),
+					fracture == 0 ? ownerColor : color, fracture, phase);
 		}
 	}
 

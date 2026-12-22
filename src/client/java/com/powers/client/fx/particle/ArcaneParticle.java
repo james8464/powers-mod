@@ -9,6 +9,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /** Lightweight full-bright particle shared by the eight authored shape sprites. */
@@ -18,18 +19,22 @@ public final class ArcaneParticle extends SimpleAnimatedParticle {
 	@Override
 	public float getQuadSize(float partialTick) {
 		float size = super.getQuadSize(partialTick);
-		return animate ? size * SpellMotion.size((age + partialTick) / lifetime) : size;
+		if (animate) size *= SpellMotion.size((age + partialTick) / lifetime);
+		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+		return SpellMotion.cameraSize(size, camera.distanceToSqr(
+				Mth.lerp(partialTick, xo, x), Mth.lerp(partialTick, yo, y), Mth.lerp(partialTick, zo, z)));
 	}
 
 	private ArcaneParticle(ClientLevel level, double x, double y, double z,
 			double velocityX, double velocityY, double velocityZ, SpriteSet sprites, float scale) {
 		super(level, x, y, z, sprites, -0.006f);
 		animate = !FxAccessibility.reducedMotion(Minecraft.getInstance());
-		this.xd = velocityX;
-		this.yd = velocityY;
-		this.zd = velocityZ;
+		double speed = animate ? 1 : 0.25;
+		this.xd = velocityX * speed;
+		this.yd = velocityY * speed;
+		this.zd = velocityZ * speed;
 		this.quadSize *= scale;
-		this.lifetime = 18 + random.nextInt(11);
+		this.lifetime = animate ? 18 + random.nextInt(11) : 12 + random.nextInt(5);
 		this.friction = 0.94f;
 		this.hasPhysics = false;
 		this.setSpriteFromAge(sprites);

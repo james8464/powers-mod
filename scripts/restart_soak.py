@@ -390,6 +390,8 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                     sys.stdout.flush()
                 if READY_MARKER in line and ready_at is None:
                     ready_at = now
+                    # Keep the four arena chunks ticking through the initial login handshake.
+                    send(process, "execute in minecraft:overworld run forceload add -16 -16 15 15")
                     java, launch, argument_file = launch_inputs
                     client_log_handle = client_log.open("wb")
                     client = subprocess.Popen(
@@ -421,12 +423,15 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                     raise TimeoutError("Restart arena chunks never started ticking")
                 if not any("POWERS_SOAK_ARENA_READY" in line for line in lines):
                     if now >= next_probe:
-                        for command in arena_setup_commands():
-                            send(process, command)
+                        # A fresh teleport every half second can replace an unacknowledged arrival.
+                        if next_probe == 0.0:
+                            for command in arena_setup_commands():
+                                send(process, command)
                         send(process, "powers testing soak ready")
                         next_probe = now + 0.5
                     time.sleep(0.05)
                     continue
+                send(process, "execute in minecraft:overworld run forceload remove -16 -16 15 15")
                 send(process, "execute as SoakClient run powers testing on")
                 send(process, f"powers testing soak verify {index}")
                 send(process, f"powers testing soak seed {index}")

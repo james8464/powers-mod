@@ -36,7 +36,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import static com.powers.power.abilities.TeleportDelayedState.MARKING;
@@ -314,10 +313,7 @@ public class TeleportAbility extends Ability {
 		pending = pending.withBodyStarted(bodyStarted);
 		PENDING_TELEPORTS.put(ownerId, pending);
 		Vec3 origin = player.position();
-		PowerFx.rune(originLevel, origin, 2.0, 0x8AE8FF, 24, 0.0);
-		PowerFx.rune(targetLevel, pending.target(), 2.0, 0x8AE8FF, 24, Math.PI * 0.5);
-		PowerFx.sound(originLevel, origin, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.0f);
-		PowerFx.sound(targetLevel, pending.target(), SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.15f);
+		PowerFx.stormGates(originLevel, origin, targetLevel, pending.target());
 		// Delay the blink until both storms have built up.
 		PowersMod.startStorm(originLevel, origin,
 				player instanceof ServerPlayer serverPlayer ? serverPlayer : null,
@@ -359,6 +355,7 @@ public class TeleportAbility extends Ability {
 			return;
 		}
 		TravelCohort.Snapshot cohort = TravelCohort.capture(origin, caster, traveller);
+		Vec3 departure = traveller.position();
 		var moved = traveller.teleport(new TeleportTransition(target, pending.target(), Vec3.ZERO,
 				traveller.getYRot(), traveller.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND));
 		if (!(moved instanceof LivingEntity arrived) || arrived.level() != target) {
@@ -368,6 +365,8 @@ public class TeleportAbility extends Ability {
 		if (pending.bodyStarted() && traveller instanceof ServerPlayer subject) {
 			BodyProxyManager.finish(subject);
 		}
+		PowerFx.crossing(origin, departure, arrived.getBbHeight(), arrived.getYRot(), false);
+		PowerFx.crossing(target, arrived.position(), arrived.getBbHeight(), arrived.getYRot(), true);
 		pending.transaction().succeed();
 		PENDING_TELEPORTS.remove(ownerId, pending);
 		TravelCohort.move(cohort, target, pending.target());

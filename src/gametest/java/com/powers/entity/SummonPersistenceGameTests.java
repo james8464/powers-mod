@@ -3,6 +3,8 @@ package com.powers.entity;
 import com.powers.PowersEntities;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.power.artifact.ArtifactGuardianSummons;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -101,6 +103,26 @@ public final class SummonPersistenceGameTests {
 		ArtifactGuardianSummons.clear();
 		var caster = helper.makeMockServerPlayerInLevel();
 		caster.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4))));
+		String claim = "guardian_destination_denial";
+		int[] denied = {0};
+		helper.assertTrue(PowerProtectionAdapters.register(claim, 20_000, query -> {
+			if (query.action() != ProtectionAction.RITUAL || !caster.getUUID().equals(query.actor())
+					|| caster.blockPosition().equals(query.position())) return true;
+			denied[0]++;
+			return false;
+		}), "Could not install guardian destination claim");
+		try {
+			int rejected = ArtifactGuardianSummons.summon(caster, ArtifactAlignment.DARKNESS,
+					1, false, caster, true);
+			helper.assertTrue(denied[0] > 0 && rejected == 0,
+					"An allowed caster must still check and respect denied landing sites");
+			helper.assertTrue(ArtifactGuardianSummons.indexedGuardianCount() == 0
+					&& ArtifactGuardianSummons.lifecycleIndexRebuildCount() == 0
+					&& ArtifactGuardianSummons.ownedGuardianCount(caster.getUUID(), false) == 0,
+					"Denied guardian consumed a lifecycle insertion or capacity");
+		} finally {
+			PowerProtectionAdapters.unregister(claim);
+		}
 		int spawned = ArtifactGuardianSummons.summon(caster, ArtifactAlignment.DARKNESS,
 				1, false, caster, false);
 		helper.assertTrue(spawned == 1, "Unowned guardian fixture did not summon");

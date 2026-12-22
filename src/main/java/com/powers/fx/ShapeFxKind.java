@@ -4,7 +4,12 @@ package com.powers.fx;
 public enum ShapeFxKind {
 	RING,
 	RUNE,
-	SPIRAL;
+	SPIRAL,
+	WARD,
+	WARD_HIT,
+	WARD_BREAK,
+	DEPARTURE,
+	ARRIVAL;
 
 	/** Returns the bounded number of particles represented by an authored shape. */
 	public int requestedParticles(int authoredPoints) {

@@ -31,7 +31,19 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 			SynchedEntityData.defineId(ShadowCompanionEntity.class, EntityDataSerializers.BOOLEAN);
 
 	private UUID ownerId;
+	private UUID orderedTarget;
 	private int energy = ShadowCompanionRules.MAX_ENERGY;
+
+	/** A combat order lasts only while this body retains that target. */
+	public void orderAttack(LivingEntity target) {
+		setTarget(target);
+		orderedTarget = target == null ? null : target.getUUID();
+	}
+
+	public boolean followingAttackOrder() {
+		if (getTarget() == null || !getTarget().getUUID().equals(orderedTarget)) orderedTarget = null;
+		return orderedTarget != null;
+	}
 
 	public ShadowCompanionEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);

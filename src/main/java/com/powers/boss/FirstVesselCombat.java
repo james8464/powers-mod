@@ -153,7 +153,7 @@ public final class FirstVesselCombat {
 			double radius, float damage, boolean vertical) {
 		boolean committed = false;
 		for (LivingEntity target : candidates(level, boss, center, radius)) {
-			if (!harm(level, boss, target, damage)) continue;
+			if (!boss.hasLineOfSight(target) || !harm(level, boss, target, damage)) continue;
 			committed = true;
 			if (!mayControl(level, target)) continue;
 			Vec3 push = target.position().subtract(center);
@@ -191,7 +191,7 @@ public final class FirstVesselCombat {
 	private static boolean freeze(ServerLevel level, FirstVessel boss, LivingEntity target) {
 		boolean committed = false;
 		for (LivingEntity affected : candidates(level, boss, target.position(), 10.0)) {
-			if (!mayControl(level, affected)) continue;
+			if (!boss.hasLineOfSight(affected) || !mayControl(level, affected)) continue;
 			affected.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 80, 8, false, true));
 			affected.addEffect(PowerStatusEffects.hidden(MobEffects.MINING_FATIGUE, 80, 4, false, true));
 			committed = true;

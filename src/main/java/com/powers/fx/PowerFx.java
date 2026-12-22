@@ -79,6 +79,32 @@ public final class PowerFx {
 		ServerFxTransport.eventBeam(level, from, to, particle, steps);
 	}
 
+	/** Tilt three interlocking orbits. Fewer arcs survive as integrity is spent. */
+	public static void ward(ServerLevel level, Vec3 center, int color, int fracture, double phase) {
+		sendShape(level, center, 1.32, fracture, color, 48 - fracture * 10, phase, ShapeFxKind.WARD);
+	}
+
+	/** Pack the normal as azimuth and elevation so the seal faces the incoming blow. */
+	public static void wardImpact(ServerLevel level, Vec3 center, Vec3 outward, int color, boolean broken) {
+		sendShape(level, center, 1.32, Math.atan2(outward.y, outward.horizontalDistance()),
+				color, broken ? 44 : 28, Math.atan2(outward.z, outward.x),
+				broken ? ShapeFxKind.WARD_BREAK : ShapeFxKind.WARD_HIT);
+	}
+
+	/** Signal a storm at both ends while travel is still pending. */
+	public static void stormGates(ServerLevel originLevel, Vec3 origin, ServerLevel targetLevel, Vec3 target) {
+		rune(originLevel, origin, 2.0, 0x8AE8FF, 24, 0.0);
+		rune(targetLevel, target, 2.0, 0x8AE8FF, 24, Math.PI * 0.5);
+		sound(originLevel, origin, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.0f);
+		sound(targetLevel, target, SoundEvents.ENDERMAN_TELEPORT, 0.9f, 1.15f);
+	}
+
+	/** The same silhouette unwinds at departure and assembles at arrival. */
+	public static void crossing(ServerLevel level, Vec3 feet, double height, float yaw, boolean arriving) {
+		sendShape(level, feet, 0.85, Math.clamp(height, 0.25, 4.0), 0x8AE8FF, 54,
+				Math.toRadians(yaw), arriving ? ShapeFxKind.ARRIVAL : ShapeFxKind.DEPARTURE);
+	}
+
 	/** draws a flat magic circle; the phase makes it look like it slowly rotates */
 	public static void ring(ServerLevel level, Vec3 center, double radius, int rgb, int points, double phase) {
 		sendShape(level, center, radius, 0.0, rgb, points, phase, ShapeFxKind.RING);

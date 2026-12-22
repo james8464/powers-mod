@@ -81,8 +81,16 @@ public final class ShadowPowerExecutor {
 		}
 		if (requiresTarget(action.id()) && (target == null || !target.isAlive()
 				|| target == shadow || target == context.owner())) return failed("no_target", handler);
-		if (requiresTarget(action.id()) && (target.entityTags().contains(SkillSystem.DARKNESS_TAG)
-				|| shadow.isAlliedTo(target))) return failed("friendly_target", handler);
+		if (shadow.level() != level || context.owner().level() != level) return failed("no_target", handler);
+		if (target != null && !ShadowCombatController.opponent(context.owner(), shadow, target)) {
+			if (requiresTarget(action.id())) return failed("friendly_target", handler);
+			target = null;
+		}
+		if (target != null && (PowerProtection.isSafeZone(level, target.position())
+				|| SpellFieldManager.isSanctuaryProtected(level, target))) {
+			if (requiresTarget(action.id())) return failed("protected_target", handler);
+			target = null;
+		}
 		if (shadow.energy() < action.cost()) return failed("insufficient_energy", handler);
 		if (!ShadowPowerRuntime.tryReserve(action.workClass(), context.serverTick())) {
 			return failed("server_work_budget", handler);
@@ -92,7 +100,7 @@ public final class ShadowPowerExecutor {
 			case MOBILITY -> mobility(level, shadow, target, action.id());
 			case PROJECTILE -> projectile(level, shadow, target, action.id());
 			case BEAM -> beam(level, shadow, target, action.id(), context.allowTerrain());
-			case AREA -> area(level, shadow, target, action.id(), context.allowTerrain());
+			case AREA -> area(level, shadow, target, action.id(), context);
 			case CONTROL -> control(level, shadow, target, action.id(), context);
 			case DEFENSE -> defense(level, shadow, action.id());
 			case RECOVERY -> recovery(level, shadow, target, action.id());
@@ -161,18 +169,18 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean area(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id, boolean terrain) {
+			LivingEntity target, String id, ExecutionContext context) {
 		Vec3 center = id.equals("thunderclap") ? shadow.position() : target.position();
 		double radius = id.equals("thunderclap") ? 14.0 : 11.0;
 		int hits = 0;
-		for (LivingEntity affected : nearby(level, shadow, center, radius)) {
+		for (LivingEntity affected : nearby(level, shadow, context.owner(), center, radius)) {
 			if (!harm(level, shadow, affected, bossDamage(affected, 68.0F, 0.16F))) continue;
 			Vec3 away = affected.position().subtract(center);
 			if (away.lengthSqr() > 1.0E-6) affected.setDeltaMovement(
 					away.normalize().scale(1.7).add(0.0, id.equals("starfall") ? 1.3 : 0.45, 0.0));
 			hits++;
 		}
-		if (terrain) CombatTerrainImpact.craterLiving(level, shadow, center, 10);
+		if (hits > 0 && context.allowTerrain()) CombatTerrainImpact.craterLiving(level, shadow, center, 10);
 		return hits > 0;
 	}
 
@@ -217,9 +225,10 @@ public final class ShadowPowerExecutor {
 			return before - participant.energy();
 		}).orElseGet(() -> harm(level, shadow, target,
 				bossDamage(target, 64.0F, 0.14F)) ? 80 : 0);
+		if (drained <= 0) return false;
 		shadow.setEnergy(shadow.energy() + drained);
 		shadow.heal(Math.max(4.0F, drained * 0.18F));
-		return drained > 0;
+		return true;
 	}
 
 	private static boolean toggle(ServerLevel level, ShadowCompanionEntity shadow,
@@ -293,13 +302,10 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static List<LivingEntity> nearby(ServerLevel level, ShadowCompanionEntity shadow,
-			Vec3 center, double radius) {
+			ServerPlayer owner, Vec3 center, double radius) {
 		return BoundedEntityCandidates.living(level,
 				AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0), 96,
-				entity -> entity != shadow && entity.isAlive()
-						&& !entity.getUUID().equals(shadow.ownerId())
-						&& !entity.entityTags().contains(SkillSystem.DARKNESS_TAG)
-						&& !shadow.isAlliedTo(entity)
+				entity -> ShadowCombatController.opponent(owner, shadow, entity)
 						&& entity.distanceToSqr(center) <= radius * radius,
 				Comparator.comparingDouble(entity -> entity.distanceToSqr(center)));
 	}

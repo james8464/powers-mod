@@ -1,5 +1,7 @@
 package com.powers.entity;
 
+import com.powers.companion.ShadowCompanionEntity;
+import com.powers.companion.combat.ShadowCombatController;
 import com.powers.fx.PowerFx;
 import com.powers.player.SkillSystem;
 import com.powers.power.AmethystDampening;
@@ -46,11 +48,19 @@ public final class DarknessFireballProjectile extends LargeFireball {
 			discard();
 			return;
 		}
+		ShadowCompanionEntity shadow = owner instanceof ShadowCompanionEntity body ? body : null;
+		var master = shadow == null || shadow.ownerId() == null ? null
+				: level.getServer().getPlayerList().getPlayer(shadow.ownerId());
+		if (shadow != null && (master == null || master.level() != level)) {
+			discard();
+			return;
+		}
 		Vec3 center = hit.getLocation();
 		AABB bounds = AABB.ofSize(center, RADIUS * 2.0, RADIUS * 2.0, RADIUS * 2.0);
 		for (LivingEntity target : BoundedEntityCandidates.living(level, bounds, 48,
 				candidate -> candidate != owner && candidate.isAlive()
 						&& !owner.isAlliedTo(candidate)
+						&& (shadow == null || ShadowCombatController.opponent(master, shadow, candidate))
 						&& (radiant == candidate.entityTags().contains(SkillSystem.DARKNESS_TAG))
 						&& candidate.distanceToSqr(center) <= RADIUS * RADIUS
 						&& !AmethystDampening.isDampened(candidate)

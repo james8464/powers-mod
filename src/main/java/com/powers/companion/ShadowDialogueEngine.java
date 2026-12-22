@@ -23,6 +23,8 @@ public final class ShadowDialogueEngine {
 
 	public String failure(String reason) {
 		String normalized = reason == null ? "" : reason.toLowerCase(Locale.ROOT);
+		if (normalized.equals("target_too_far")) return "Bring that target within "
+				+ com.powers.companion.combat.ShadowCombatController.PURSUIT_RANGE + " blocks of you.";
 		if (normalized.contains("target")) return "There was no valid target; I did not cast blindly.";
 		if (normalized.contains("energy")) return "My Darkness energy was insufficient for that act.";
 		if (normalized.contains("forbidden")) return "That object cannot be conjured. Some powers must remain earned.";

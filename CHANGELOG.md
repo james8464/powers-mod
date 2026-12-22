@@ -2,6 +2,10 @@
 
 ## 1.0.7 - 2026-12-22
 
+- Forcefield loses orbits as it weakens. Blows ripple across the struck face. Reflective Ward now prevents vanilla arrows bouncing back into their defender.
+- A successful storm crossing leaves a figure unravelling behind you and reforms it at the destination.
+- Close-up glyphs shrink and fade clear of the camera. Reduced motion slows their flight. The guide follows your controls and owned equipment.
+- First Vessel checks cover for bystanders too. Shadow honours valid orders within 32 blocks, spares allies and gains no health from an empty drain.
 - Lightning preserves copper oxidation and leaves redstone alone. A nearby rod grounds outgoing chains.
 - Guardians require an active, permitted spawn position and a successful server tracking event. Restart tests wait for the full arena to tick.
 - The First Vessel commits to its warned target. Both Heralds give one second to dodge a beam or take cover.

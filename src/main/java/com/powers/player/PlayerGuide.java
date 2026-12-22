@@ -1,7 +1,9 @@
 package com.powers.player;
 
 import com.powers.PowersItems;
-import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.item.GrimoireItem;
+import com.powers.item.MythicArtifactItem;
+import com.powers.spell.SpellDefinition;
 import com.powers.spell.SpellCastingManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -52,8 +54,11 @@ public final class PlayerGuide {
 		return List.of(
 				page("FIRST AWAKENING\n\nYour three innate powers are bound to V, X, C. "
 						+ "Watch the blue gems above hunger. Sleep or wait to recover energy."),
-				page("THE LABYRINTH\n\nPress B. Hover over a locked title to see both routes to your next rank, "
-						+ "then awaken connected titles. Rank strengthens innate powers."),
+				Filterable.passThrough(Component.literal("THE LABYRINTH\n\nPress ")
+						.withStyle(ChatFormatting.DARK_PURPLE)
+						.append(Component.keybind("key.powers.rank_maze"))
+						.append(". Hover over a locked title to see both routes to your next rank, "
+								+ "then awaken connected titles. Rank strengthens innate powers.")),
 				page("BOOKS & CRYSTALS\n\nSneak-use a grimoire to turn its page; use normally to cast. "
 						+ "Sneak-use multi-form crystals to change mode. Amethyst suppresses and poisons magic."),
 				page("MIND & REALMS\n\nRealm travel, projection, possession, and distant marking leave a vulnerable "
@@ -66,16 +71,18 @@ public final class PlayerGuide {
 
 	private static List<Filterable<Component>> pages(ServerPlayer player) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		List<String> spells = SpellCastingManager.registry().definitions().stream()
-				.map(book -> book.spells().get(data.selectedSpell(book.key(), book.spells().size())).id())
-				.toList();
-		List<String> crystals = player.getInventory().getNonEquipmentItems().stream()
-				.filter(PowersItems::isCrystal)
+		var inventory = player.getInventory().getNonEquipmentItems();
+		List<String> spells = inventory.stream().map(ItemStack::getItem)
+				.filter(GrimoireItem.class::isInstance).map(GrimoireItem.class::cast)
+				.map(item -> SpellCastingManager.registry().forTexture(item.key()))
+				.filter(java.util.Objects::nonNull).limit(1)
+				.map(book -> {
+					List<String> ids = book.spells().stream().map(SpellDefinition::id).toList();
+					return ids.get(data.selectedSpell(book.key(), ids));
+				}).toList();
+		List<String> crystals = inventory.stream().filter(PowersItems::isCrystal)
 				.map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())
-				.distinct().limit(3).toList();
-		List<String> artifactFavourites = new java.util.ArrayList<>(
-				ArtifactSelectionState.favourites(player, ArtifactAlignment.DARKNESS));
-		artifactFavourites.addAll(ArtifactSelectionState.favourites(player, ArtifactAlignment.LIGHT));
+				.limit(1).toList();
 		java.util.ArrayList<Filterable<Component>> result = new java.util.ArrayList<>(pages());
 		var first = Component.literal("FIRST AWAKENING\n\n").withStyle(ChatFormatting.DARK_PURPLE);
 		List<String> slots = data.getSlotIds();
@@ -85,8 +92,24 @@ public final class PlayerGuide {
 		}
 		first.append("\nEnergy sits above hunger. Wait or sleep to refill it.");
 		if (slots.size() == 3) result.set(0, Filterable.passThrough(first));
-		String equipment = bindingDiagram(List.of(), spells, crystals, artifactFavourites);
-		if (!equipment.equals("CURRENT BINDINGS\n\n")) result.add(1, page(equipment));
+		// Fresh players own no books or relics. Never create defaults for equipment they lack.
+		int insert = 1;
+		if (!spells.isEmpty() || !crystals.isEmpty()) {
+			result.add(insert++, page(bindingDiagram(List.of(), spells, crystals, List.of())));
+		}
+		var alignments = inventory.stream().map(ItemStack::getItem)
+				.filter(MythicArtifactItem.class::isInstance).map(MythicArtifactItem.class::cast)
+				.map(MythicArtifactItem::alignment).distinct().toList();
+		for (var alignment : alignments) {
+			List<String> bindings = ArtifactSelectionState.favourites(player, alignment);
+			for (int start = 0; start < bindings.size(); start += 3) {
+				StringBuilder wheel = new StringBuilder(alignment.name() + " WHEEL\n\n");
+				for (int i = start; i < Math.min(start + 3, bindings.size()); i++) {
+					append(wheel, Integer.toString(i + 1), bindings.get(i));
+				}
+				result.add(insert++, page(wheel.toString()));
+			}
+		}
 		return List.copyOf(result);
 	}
 

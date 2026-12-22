@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.companion.combat.ShadowCombatController;
 import com.powers.companion.combat.ShadowPowerAction;
 import com.powers.companion.combat.ShadowPowerCatalogue;
 import com.powers.companion.combat.ShadowPowerExecutor;
@@ -171,6 +172,8 @@ final class ShadowCommandRuntime {
 		PrivateCompanionSession session = PrivateCompanionManager.session(owner.getUUID());
 		if (session != null) {
 			session.tasks.cancel("owner_stop");
+			session.body.orderAttack(null);
+			session.body.getNavigation().stop();
 			if (ShadowConjurationManager.active(owner.getUUID())) {
 				ShadowConjurationManager.interrupt(owner, session.body, "owner_stop");
 			}
@@ -238,12 +241,12 @@ final class ShadowCommandRuntime {
 				return;
 			}
 		}
-		if (target == null) target = PowerTargeting.findLivingTarget(owner, 128.0);
-		if (target == null || target == owner || target == session.body) {
-			finishTask(owner, session, false, "no_target");
+		if (!ShadowCombatController.canPursue(owner, session.body, target)) {
+			finishTask(owner, session, false,
+					ShadowCombatController.opponent(owner, session.body, target) ? "target_too_far" : "no_target");
 			return;
 		}
-		session.body.setTarget(target);
+		session.body.orderAttack(target);
 		String targetName = target.getName().getString();
 		ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
 				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)));

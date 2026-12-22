@@ -137,9 +137,9 @@ final class ServerFxTransport {
 		FxPayloadBatch.Shape payloads = FxPayloadBatch.shape(eventId, kind,
 				center.x, center.y, center.z, radius, height, rgb, phase);
 		FxShapeFamily family = switch (kind) {
-			case RING -> FxShapeFamily.RING;
+			case RING, WARD, WARD_HIT, WARD_BREAK -> FxShapeFamily.RING;
 			case RUNE -> FxShapeFamily.RUNE;
-			case SPIRAL -> FxShapeFamily.SPIRAL;
+			case SPIRAL, DEPARTURE, ARRIVAL -> FxShapeFamily.SPIRAL;
 		};
 		if (scope != FxLodScope.LOCAL) requested = Math.max(family.minimumSamples(), requested);
 		for (ServerPlayer viewer : nearby(level, center, scope.maximumRange())) {

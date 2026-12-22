@@ -6,6 +6,9 @@ import com.powers.boss.FirstVesselPhase;
 import com.powers.boss.FirstVesselPowerCatalogue;
 import com.powers.companion.combat.ShadowCombatController;
 import com.powers.companion.combat.ShadowRequestRange;
+import com.powers.companion.combat.ShadowPowerExecutor;
+import com.powers.companion.combat.ShadowPowerCatalogue;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
 import com.powers.animation.CastingPoseService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -59,6 +62,13 @@ public final class FirstVesselTelegraphGameTests {
 		helper.assertTrue(!FirstVesselCombat.cast(helper.getLevel(), vessel, target, fireball,
 				FirstVesselPhase.AWAKENING) && target.getHealth() == initial,
 				"Taking cover did not cancel the warned shot");
+		var exposed = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(1, 2, 5));
+		var freeze = FirstVesselPowerCatalogue.actions().stream()
+				.filter(action -> action.powerId().equals("time_freeze")).findFirst().orElseThrow();
+		helper.assertTrue(FirstVesselCombat.cast(helper.getLevel(), vessel, exposed, freeze,
+				FirstVesselPhase.LAST_COVENANT) && exposed.hasEffect(MobEffects.SLOWNESS)
+				&& !target.hasEffect(MobEffects.SLOWNESS) && !target.hasEffect(MobEffects.MINING_FATIGUE),
+				"Freeze must affect the exposed target and spare the bystander behind cover");
 		for (int y = 2; y <= 5; y++) helper.setBlock(new BlockPos(3, y, 2), Blocks.AIR);
 		helper.assertTrue(FirstVesselCombat.cast(helper.getLevel(), vessel, target, fireball,
 				FirstVesselPhase.AWAKENING) && target.getHealth() < initial,
@@ -75,13 +85,33 @@ public final class FirstVesselTelegraphGameTests {
 		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 2, 2));
 		shadow.configure(owner, com.powers.companion.ShadowCompanionData.defaults());
 		owner.setPos(shadow.position());
-		shadow.setTarget(target);
-		helper.assertTrue(shadow.getTarget() == target, "Shadow fixture failed to engage");
+		var board = helper.getLevel().getServer().getScoreboard();
+		var team = board.addPlayerTeam("sh" + shadow.getUUID().toString().substring(0, 12));
+		try {
+			board.addPlayerToTeam(owner.getScoreboardName(), team);
+			board.addPlayerToTeam(target.getScoreboardName(), team);
+			int energy = shadow.energy();
+			var rejected = ShadowPowerExecutor.execute(helper.getLevel(), shadow, target,
+					ShadowPowerCatalogue.find("lightning_strike"), new ShadowPowerExecutor.ExecutionContext(
+							owner, false, helper.getLevel().getServer().getTickCount()));
+			helper.assertTrue(!ShadowCombatController.canPursue(owner, shadow, target)
+					&& !rejected.success() && rejected.reason().equals("friendly_target")
+					&& shadow.energy() == energy, "Shadow cast on its owner's scoreboard ally");
+		} finally {
+			board.removePlayerTeam(team);
+		}
+		helper.assertTrue(ShadowCombatController.canPursue(owner, shadow, target),
+				"Former teammate remained ineligible");
+		shadow.orderAttack(target);
+		helper.assertTrue(shadow.getTarget() == target && shadow.followingAttackOrder(),
+				"Shadow fixture failed to engage");
 		target.setPos(owner.position().add(0, 36, 0));
 		try {
 			ShadowCombatController.tick(helper.getLevel(), shadow, owner, 10, 0L,
 					ShadowRequestRange.AUTO, "");
-			helper.assertTrue(shadow.getTarget() != target, "Shadow pursued an enemy outside owner range");
+			helper.assertTrue(shadow.getTarget() != target && !shadow.followingAttackOrder()
+					&& !ShadowCombatController.canPursue(owner, shadow, target),
+					"Shadow pursued an enemy outside owner range");
 		} finally {
 			ShadowCombatController.clearBody(shadow.getUUID());
 		}

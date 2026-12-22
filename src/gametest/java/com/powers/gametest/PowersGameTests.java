@@ -853,12 +853,26 @@ public final class PowersGameTests {
 	}
 
 	@GameTest
+	@SuppressWarnings("removal") // In-level player needed for inventory and saved spell selections.
 	public void firstJoinGuideIsAResolvedVanillaWrittenBook(GameTestHelper helper) {
 		ItemStack guide = PlayerGuide.create();
 		var content = guide.get(DataComponents.WRITTEN_BOOK_CONTENT);
 		helper.assertTrue(guide.is(Items.WRITTEN_BOOK), "Guide did not use the vanilla written book");
 		helper.assertTrue(content != null && content.resolved() && content.pages().size() >= 5,
 				"Guide pages were incomplete or unresolved");
+		ServerPlayer reader = helper.makeMockServerPlayerInLevel();
+		var powers = com.powers.player.PlayerPowers.get(reader);
+		powers.assignRandom(reader, false);
+		var starter = PlayerGuide.create(reader).get(DataComponents.WRITTEN_BOOK_CONTENT);
+		helper.assertTrue(starter.pages().size() == content.pages().size(),
+				"An unequipped player received phantom spell or wheel bindings");
+		reader.setItemInHand(InteractionHand.MAIN_HAND, com.powers.ImportedPackItems.item(
+				"imported_book_grimoire_blight").getDefaultInstance());
+		powers.setSelectedSpellKey("book_grimoire_blight", "grave_recall");
+		var equipped = PlayerGuide.create(reader).get(DataComponents.WRITTEN_BOOK_CONTENT);
+		helper.assertTrue(equipped.pages().size() == starter.pages().size() + 1
+						&& equipped.pages().get(1).raw().getString().contains("Spell → Grave Recall"),
+				"Guide did not use the selected spell of the carried grimoire");
 		helper.succeed();
 	}
 
@@ -1599,6 +1613,22 @@ public final class PowersGameTests {
 				"Overkill impact bypassed the sacrificial shield");
 		helper.assertFalse(MagicShieldManager.global().active(ally.getUUID(), tick),
 				"Broken shield retained integrity after sacrificing itself");
+		var defender = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(4, 1, 4));
+		MagicShieldManager.global().raise(defender.getUUID(), 40, tick + 20, true);
+		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(
+				net.minecraft.world.entity.EntityTypes.ARROW, helper.getLevel()) {
+			void strike() {
+				onHitEntity(new net.minecraft.world.phys.EntityHitResult(defender));
+			}
+		};
+		arrow.setPos(defender.position().add(-1, 0.5, 0));
+		arrow.setDeltaMovement(2, 0, 0);
+		arrow.strike();
+		helper.assertTrue(arrow.getOwner() == defender && arrow.getDeltaMovement().x < -2
+				&& !arrow.isRemoved() && defender.getHealth() == defender.getMaxHealth(),
+				"Vanilla bounced a returned arrow back through its ward");
+		helper.assertFalse(com.powers.power.state.PowerEntityState.tryReflect(arrow, 1),
+				"An arrow could ping-pong between reflective wards");
 		MagicShieldManager.global().clear();
 		helper.succeed();
 	}
@@ -2275,7 +2305,24 @@ public final class PowersGameTests {
 		helper.assertTrue(LightningConductanceRuntime.classify(helper.getLevel(), target)
 				== LightningStrikeRules.Conductance.BLOCK,
 				"Tagged copper did not remain a conductive relay");
-		helper.succeed();
+
+		// Aim exactly at the top face. Vanilla samples just below the bolt and
+		// powers a rod for eight ticks even when the bolt is visual-only.
+		var rod = Blocks.LIGHTNING_ROD.weathering().unaffected();
+		helper.setBlock(support, rod);
+		Vec3 point = Vec3.atBottomCenterOf(helper.absolutePos(support.above()));
+		com.powers.fx.VisualLightning.spawn(helper.getLevel(), point);
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(!helper.getLevel().getEntitiesOfClass(LightningBolt.class,
+					target.getBoundingBox().inflate(1.0),
+					bolt -> bolt.tickCount > 0 && bolt.position().distanceToSqr(point) < 0.001).isEmpty(),
+					"Rod check did not observe a ticking bolt at the contact point");
+			var state = helper.getBlockState(support);
+			helper.assertTrue(state.is(rod)
+					&& !state.getValue(net.minecraft.world.level.block.LightningRodBlock.POWERED),
+					"A presentation bolt powered or replaced a lightning rod");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 30)

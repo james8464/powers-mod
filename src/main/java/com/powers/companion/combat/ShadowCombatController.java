@@ -23,6 +23,7 @@ import java.util.UUID;
 /** Staggered controller: bounded target query, pure plan, one movement, optional one cast. */
 public final class ShadowCombatController {
 	public static final int MAX_TARGET_CANDIDATES = 64;
+	public static final int PURSUIT_RANGE = 32;
 	public static final int CREDIT_WINDOW_TICKS = 100;
 	private static final int PLAN_INTERVAL = 10;
 	private static final int CAST_INTERVAL = 20;
@@ -171,26 +172,34 @@ public final class ShadowCombatController {
 
 	private static LivingEntity chooseTarget(ServerLevel level, ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
+		if (shadow.followingAttackOrder()) {
+			if (canPursue(owner, shadow, shadow.getTarget())) return shadow.getTarget();
+			shadow.orderAttack(null);
+			shadow.getNavigation().stop();
+		}
 		LivingEntity[] preferredTargets = {
 				owner.getLastAttacker(), shadow.getTarget(), owner.getLastHurtMob()};
 		for (LivingEntity preferred : preferredTargets) {
-			if (valid(owner, shadow, preferred)) return preferred;
+			if (canPursue(owner, shadow, preferred)) return preferred;
 		}
 		for (var observation : PerceptionSnapshotService.observe(level, owner.position(),
 				24.0, 12.0, MAX_TARGET_CANDIDATES,
 				candidate -> candidate.monster() && !candidate.darknessAligned(),
 				PerceptionQueryProfile.SHADOW_TARGET)) {
 			LivingEntity candidate = PerceptionSnapshotService.resolve(level, observation);
-			if (valid(owner, shadow, candidate)) return candidate;
+			if (canPursue(owner, shadow, candidate)) return candidate;
 		}
 		return null;
 	}
 
-	private static boolean valid(ServerPlayer owner, ShadowCompanionEntity shadow,
+	public static boolean canPursue(ServerPlayer owner, ShadowCompanionEntity shadow,
 			LivingEntity target) {
+		return opponent(owner, shadow, target) && owner.distanceToSqr(target) <= PURSUIT_RANGE * PURSUIT_RANGE;
+	}
+
+	public static boolean opponent(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
 		return target != null && target.isAlive() && target != owner && target != shadow
 				&& target.level() == shadow.level() && target.level() == owner.level()
-				&& owner.distanceToSqr(target) <= 32.0 * 32.0
 				&& !target.isSpectator() && !(target instanceof ServerPlayer player && player.isCreative())
 				&& !target.entityTags().contains(SkillSystem.DARKNESS_TAG)
 				&& !owner.isAlliedTo(target) && !shadow.isAlliedTo(target);
@@ -198,7 +207,8 @@ public final class ShadowCombatController {
 
 	private static ShadowCombatFacts facts(ServerPlayer owner, ShadowCompanionEntity shadow,
 			LivingEntity target, ShadowRequestRange preference, boolean allyInLane) {
-		double attack = target.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		var damage = target.getAttribute(Attributes.ATTACK_DAMAGE);
+		double attack = damage == null ? 0.0 : damage.getValue();
 		return new ShadowCombatFacts(Math.sqrt(shadow.distanceToSqr(target)), ratio(target),
 				Math.clamp(attack / 24.0, 0.0, 1.0), target instanceof RangedAttackMob,
 				target.getMaxHealth() >= 200.0F, ratio(owner), ratio(shadow),

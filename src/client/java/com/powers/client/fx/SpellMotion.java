@@ -51,8 +51,22 @@ public final class SpellMotion {
 
 	public static float size(float age) {
 		float t = Math.clamp(age, 0f, 1f);
-		float growth = Math.min(1f, t * 6f);
-		float decay = Math.clamp((1f - t) * 1.65f, 0f, 1f);
+		float growth = smooth(Math.min(1f, t * 6f));
+		float decay = smooth(Math.min(1f, (1f - t) * 1.65f));
 		return (0.55f + 0.65f * growth) * decay;
+	}
+
+	private static float smooth(float t) {
+		return t * t * (3f - 2f * t);
+	}
+
+	/** Cap apparent half-width, then feather away sprites crossing the camera. */
+	public static float cameraSize(float size, double distanceSquared) {
+		if (distanceSquared <= 0.01) return 0;
+		// Distant sprites keep their authored size without a square root.
+		if (distanceSquared >= 1 && distanceSquared * 0.0016 >= size * size) return size;
+		float distance = (float) Math.sqrt(distanceSquared);
+		float fade = smooth(Math.clamp((distance - 0.1f) / 0.6f, 0f, 1f));
+		return Math.min(size, distance * 0.04f) * fade;
 	}
 }

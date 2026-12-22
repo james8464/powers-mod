@@ -16,7 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Enforces the finite launch and reflection budget of owned Cinderhearts. */
 @Mixin(Projectile.class)
-public abstract class ProjectileDeflectionMixin {
+public abstract class ProjectileDeflectionMixin implements com.powers.power.state.WardReflection {
+	@org.spongepowered.asm.mixin.Unique private long powers$returnCollision;
+
+	@Override
+	public void powers$markWardReturn(Entity defender) {
+		Projectile arrow = (Projectile) (Object) this;
+		powers$returnCollision = ((long) arrow.tickCount << 32) | Integer.toUnsignedLong(defender.getId());
+	}
+
 	/** Only projectiles can currently own moving magic presences; avoid touching every entity tick. */
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void powers$movePhysicalMagicPresence(CallbackInfo callback) {
@@ -28,6 +36,13 @@ public abstract class ProjectileDeflectionMixin {
 			Entity deflectingEntity, EntityReference<Entity> newOwner, boolean byAttack, net.minecraft.world.phys.Vec3 direction,
 			CallbackInfoReturnable<Boolean> cir) {
 		Projectile projectile = (Projectile) (Object) this;
+		if (powers$returnCollision != 0 && !byAttack && deflection == ProjectileDeflection.REVERSE
+				&& deflectingEntity != null && powers$returnCollision == (((long) projectile.tickCount << 32)
+						| Integer.toUnsignedLong(deflectingEntity.getId()))) {
+			powers$returnCollision = 0;
+			cir.setReturnValue(true);
+			return;
+		}
 		if (!(projectile instanceof LargeFireball fireball)
 				|| com.powers.compat.ThirdPartyCombatCompatibility.projectile(
 						PowerEntityState.isPowerProjectile(fireball))

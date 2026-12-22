@@ -1,5 +1,16 @@
 # Reading the battle
 
+## Catching an arrow
+
+Raise Forcefield beside a friend. Each of you gets a separate ward. Three blue
+orbits mean your shield is strong. When you hear a lower note, check the rings.
+One broken orbit means it is time to find cover. Even the blow that shatters
+the ward is absorbed in full. The next one can hurt you.
+
+Watch the ripple to see where a shot came from. With Reflective Ward unlocked,
+a higher chime marks the return flight. An arrow can only be returned once.
+A friend who wants to stay outside the spell can crouch before you cast.
+
 ## Two ways to use Fireball
 
 Press the power key once to shoot. A shield or ward can stop the shot, and an
