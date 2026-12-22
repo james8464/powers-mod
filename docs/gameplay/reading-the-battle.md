@@ -49,6 +49,14 @@ Concord can stagger the Light Herald. Light does the same to the Dark Herald.
 The Vessel remembers both, so either alignment can open a Covenant Breach.
 Watch for the glow and use the opening.
 
+### Changing allegiance
+
+Store the Shadow Sword in a chest before you leave Darkness. The sword calls
+two hostile guardians if it finds itself in the inventory of an unauthorised
+bearer. Moving it off your hotbar still counts as carrying it. Storing the
+sword stops further summons, but you still have to deal with any guardians
+already in the world.
+
 ### Opening the covenant
 
 At Darkness rank ten, place an Arcane Crucible. On the same level, put Darkness
