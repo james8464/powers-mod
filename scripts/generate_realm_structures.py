@@ -130,7 +130,7 @@ def authored(alignment: str, site: str) -> list[Block]:
     put(0, 1, 0, p["core"])
     # Each site has a real, deterministic reward container and an authored interaction clue.
     put(2, 1, 2, "minecraft:chest", {"facing": "north", "type": "single", "waterlogged": "false"},
-        {"LootTable": "powers:chests/realm_memory", "LootTableSeed": 31 + SITES.index(site)})
+        {"id": "minecraft:chest", "LootTable": "powers:chests/realm_memory", "LootTableSeed": 31 + SITES.index(site)})
     put(-2, 1, 2, "minecraft:stone_button", {"face": "floor", "facing": "north", "powered": "false"})
     result = list(blocks.values())
     if not 1 <= len(result) <= MAX_SITE_BLOCKS:
@@ -170,13 +170,17 @@ def structure_nbt(blocks: list[Block]) -> bytes:
         key = (block.name, block.properties)
         if key not in states: states.append(key)
     out = bytearray((10, 0, 0))
-    tag_header(out, 3, "DataVersion"); out.extend(struct.pack(">i", 0))
-    tag_header(out, 11, "size"); out.extend(struct.pack(">i", 3)); out.extend(struct.pack(">iii", *size))
+    # 26.4.1 reads size through CompoundTag.getListOrEmpty. An IntArrayTag
+    # silently loads as a zero-volume structure and every placement fails.
+    tag_header(out, 3, "DataVersion"); out.extend(struct.pack(">i", 5141))
+    tag_header(out, 9, "size")
+    out.append(3)
+    out.extend(struct.pack(">iiii", 3, *size))
     tag_header(out, 9, "palette"); out.append(10); out.extend(struct.pack(">i", len(states)))
     for name, properties in states:
-        tag_header(out, 8, "Name"); write_string_payload(out, name)
+        tag_header(out, 8, "id"); write_string_payload(out, name)
         if properties:
-            tag_header(out, 10, "Properties")
+            tag_header(out, 10, "properties")
             for key, value in properties:
                 tag_header(out, 8, key); write_string_payload(out, value)
             out.append(0)

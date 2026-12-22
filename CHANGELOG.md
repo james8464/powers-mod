@@ -2,6 +2,7 @@
 
 ## 1.0.8 - 2026-12-22
 
+- All 68 Light and Dark landmark pieces now use Minecraft integer lists for dimensions and the current block palette keys. The old templates loaded with zero size and could not be placed.
 - Forcefield unfolds around the caster in 42 interlocking cells. Hits compress the surface, send a wave through the glass and leave amber fractures before it breaks apart.
 - Arrows drop or reflect at the surface, fireballs burst without splash damage and blocked lightning arcs to nearby ground.
 - Energy, Void and Shadow beams have continuous cores. Electric links branch between endpoints. Runes draw counter-rotating petals and spirals trail paired ribbons.
