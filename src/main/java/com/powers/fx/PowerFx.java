@@ -150,7 +150,7 @@ public final class PowerFx {
 	/** Releases a server-authoritative kinetic dash with a readable direction. */
 	public static void speedBurstRelease(ServerLevel level, Vec3 center, Vec3 movement,
 			boolean followUp) {
-		burst(level, center, ParticleTypes.CLOUD, followUp ? 5 : 3, 0.22, 0.06);
+		burst(level, center, ParticleTypes.POOF, followUp ? 5 : 3, 0.22, 0.06);
 		sound(level, center, SoundEvents.BREEZE_SHOOT, 0.58F, followUp ? 0.82F : 1.05F);
 	}
 
@@ -158,7 +158,7 @@ public final class PowerFx {
 	public static void speedBurstWake(ServerLevel level, Vec3 from, Vec3 to,
 			boolean followUp, int age) {
 		if (age % 4 == 0 && from.distanceToSqr(to) > 1.0E-4) {
-			burst(level, to.add(0.0, 0.2, 0.0), ParticleTypes.CLOUD, 1, 0.08, 0.02);
+			burst(level, to.add(0.0, 0.2, 0.0), ParticleTypes.POOF, 1, 0.08, 0.02);
 		}
 	}
 
@@ -170,7 +170,7 @@ public final class PowerFx {
 
 	/** Detonates the dash endpoint without creating terrain damage. */
 	public static void speedBurstImpact(ServerLevel level, Vec3 center, boolean followUp) {
-		burst(level, center, ParticleTypes.CLOUD, followUp ? 8 : 4, 0.5, 0.06);
+		burst(level, center, ParticleTypes.POOF, followUp ? 8 : 4, 0.5, 0.06);
 		if (followUp) ring(level, center, 1.6, 0xFFD166, 12, 0.0);
 		sound(level, center, SoundEvents.BREEZE_SHOOT, 0.6F, 0.8F);
 	}

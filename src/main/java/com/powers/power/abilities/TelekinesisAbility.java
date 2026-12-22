@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.PowersParticles;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
@@ -57,7 +58,7 @@ public class TelekinesisAbility extends Ability {
 			target.syncVelocity = true;
 			moved++;
 			if (moved <= 3) {
-				PowerFx.burst(level, target.position(), ParticleTypes.CLOUD, 2, 0.16, 0.02);
+				PowerFx.burst(level, target.position(), PowersParticles.MOTE, 2, 0.16, 0.02);
 			}
 		}
 		int intercepted = 0;

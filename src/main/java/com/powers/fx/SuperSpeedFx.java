@@ -22,7 +22,7 @@ public final class SuperSpeedFx {
 	public static void open(ServerLevel level, Vec3 center, int durationTicks,
 			boolean secondStep, boolean empoweredImpact, boolean afterimage,
 			boolean ancientMastery) {
-		PowerFx.burst(level, center, ParticleTypes.CLOUD, 4, 0.2, 0.04);
+		PowerFx.burst(level, center, ParticleTypes.POOF, 4, 0.2, 0.04);
 		PowerFx.sound(level, center, SoundEvents.BREEZE_SHOOT, 0.52F, 1.4F);
 	}
 
@@ -31,7 +31,7 @@ public final class SuperSpeedFx {
 			boolean inWater, int age, boolean afterimage, boolean ancientMastery) {
 		if (segments <= 0 || age % 6 != 0) return;
 		PowerFx.burst(level, to.add(0.0, 0.2, 0.0),
-				inWater ? ParticleTypes.SPLASH : ParticleTypes.CLOUD, 1, 0.08, 0.01);
+				inWater ? ParticleTypes.SPLASH : ParticleTypes.POOF, 1, 0.08, 0.01);
 	}
 
 	/** Announces water grounding or release so the speed change never feels like a hidden debuff. */
