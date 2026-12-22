@@ -1,5 +1,8 @@
 package com.powers.client;
 
+import com.powers.client.screen.ArcaneCrucibleScreen;
+import com.powers.client.screen.RainbowConvergenceScreen;
+import com.powers.client.screen.ShadowSwordScreen;
 import com.powers.cooldown.CooldownPresentation;
 import com.powers.PowersMod;
 import com.powers.hud.HudMath;
@@ -25,6 +28,13 @@ public final class PowerHudRenderer {
 	public static void render(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) return;
+		// The horizontal rail would cover wheel choices and the edge of the crucible.
+		var screen = client.gui.screen();
+		if (screen instanceof ShadowSwordScreen || screen instanceof RainbowConvergenceScreen
+				|| screen instanceof ArcaneCrucibleScreen) {
+			drawHealthRowPulse(graphics, client);
+			return;
+		}
 		HudLayout layout = HudLayout.forScreen(client.getWindow().getGuiScaledWidth(),
 				client.getWindow().getGuiScaledHeight());
 		for (int slot = 0; slot < 3; slot++) {
