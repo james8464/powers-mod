@@ -80,11 +80,13 @@ Every cast resolves its applicable targeting, protection, amethyst, safe-zone, r
 
 Terrain effects are authored, capped transformations rather than unbounded vanilla explosions. They obey configuration, protected blocks, block entities, world borders, safe zones, and the `#powers:living_force_immune`/related tags unless a feature explicitly documents its catastrophic policy.
 
-Energy Beam, Breezy Bash, Thunderclap, Ice Manipulation, and Fireball also leave short-lived
+Energy Beam, Breezy Bash, Thunderclap, Ice Manipulation, and charged Fireballs also leave short-lived
 presentation-only surface scars. Their five motifs adapt to stone, earth, wood, metal, sand, or cold
 supports; they never replace blocks, load chunks, persist world state, create collision, or alter loot.
 
 ## Innate powers
+
+[Field guide to power clashes and the First Vessel](docs/gameplay/reading-the-battle.md)
 
 Random assignment guarantees one allegiance-exclusive option and never duplicates a slot. Radiant characters may uniquely receive Starfall and Plant & Healing Acceleration; Darkness characters may uniquely receive Void Beam and Energy Drain. Alignment changes preserve compatible powers and deterministically migrate forbidden or retired slots. Merely owning a power grants no passive potion effects or ambient particle cloud.
 
@@ -95,8 +97,8 @@ Random assignment guarantees one allegiance-exclusive option and never duplicate
 | Flight | Server-owned survival propulsion with bounded momentum turns, no-input air braking, directional rise/descent, capped water transitions, and faster sprint flight; never creative flight. Forward flight gradually tips the avatar into an extended-arm pose. Reduced motion limits the lean. Sonic-threshold rings, banked wake placement, and steady/low-energy audio expose speed and stamina without trusting client velocity. While authorised propulsion is active it resets only that connection's vanilla floating counter, so a normal `allow-flight=false` server does not kick the caster. |
 | Starfall | A finite warned Astral Convergence: deterministic strikes, roof/water/force reactions, repeat-hit caps, bounded scars, and rank branches for more strikes, moving focus, revelation, diversion, echoes, and dominion. |
 | Void Beam | A telegraphed live-aim penetrating ray with diminishing later hits, rank bores, distinct force/ward/amethyst terminals, and a finite terrain-safe void scar. |
-| Fireball | One server-owned chargeable Cinderheart per caster; recast charges and crouch-use deliberately releases it without changing ownership. Punch catch/deflection remains finite, and impact creates bounded terrain/fire instead of vanilla explosion grief. Simulation and remaining world-time lifetime pause under every global freeze; lifecycle loss and local-freeze interruption still clean up. |
-| Lightning Strike | Opens a warned Storm Tribunal at the aimed column. It has no gameplay cooldown; energy, concurrency, protection, and targeting still apply. Water, tagged copper contact, and tagged conductive armour relay a capped chain; lightning rods ground it harmlessly with a distinct cue. |
+| Fireball | Cast to shoot a Minecraft fireball. Crouch-cast to suspend one instead. Cast while standing to charge it, then crouch-cast again to launch. Wards, reflection and freeze rules still apply. Only charged shots can scorch terrain. |
+| Lightning Strike | A brief warning marks the bolt. Blocks stay intact. Wet targets, copper and conductive armour can relay a chain. Lightning rods ground it. Wait for the current strike to finish before casting again. |
 | Thunderclap | Wide boss-scale pressure cone with rank-scaled damage, stun, projectile deflection, protected fragile-terrain dust, and obstruction-gated cave echo. |
 | Speed Burst | Collision-predicted physical dash with afterimages and an ending shockwave; Motion rank can pay for one Second Step while the original cooldown remains. |
 | Telekinesis | Radially throws permitted living targets and reflects up to 16 hostile projectiles along aim. An empty release refunds energy and cooldown. |

@@ -11,10 +11,24 @@ public enum AbilityGlyphStyle {
 	SHADOW,
 	HEALING,
 	SPEED,
+	SHIELD,
+	SUMMON,
+	GROUND,
+	CROWN,
+	STAR,
+	BEAM,
+	SIZE,
 	GENERIC;
 
 	public static AbilityGlyphStyle forAbility(String abilityId) {
 		if (abilityId == null || abilityId.isBlank()) return EMPTY;
+		if (abilityId.endsWith("forcefield")) return SHIELD;
+		if (abilityId.endsWith("call_hollowed") || abilityId.endsWith("call_radiant")) return SUMMON;
+		if (abilityId.endsWith("blight_ground") || abilityId.endsWith("consecrate_ground")) return GROUND;
+		if (abilityId.endsWith("nightfall_dominion") || abilityId.endsWith("host_heaven")) return CROWN;
+		if (abilityId.endsWith("starfall")) return STAR;
+		if (abilityId.endsWith("energy_beam")) return BEAM;
+		if (abilityId.endsWith("size_shift") || abilityId.endsWith("size_morph")) return SIZE;
 		if (abilityId.contains("lightning") || abilityId.contains("thunder")) return LIGHTNING;
 		if (abilityId.contains("fire") || abilityId.contains("campfire")) return FLAME;
 		if (abilityId.contains("flight") || abilityId.contains("breezy")) return AIR;

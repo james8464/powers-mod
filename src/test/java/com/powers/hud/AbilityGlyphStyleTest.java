@@ -6,6 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AbilityGlyphStyleTest {
 	@Test
+	void defaultWheelSlotsRemainDistinctWithoutLabels() {
+		for (var wheel : java.util.List.of(
+				"lightning_strike fireball time_shift forcefield flight call_hollowed blight_ground nightfall_dominion",
+				"lightning_strike starfall energy_beam forcefield plant_healing_acceleration call_radiant consecrate_ground host_heaven")) {
+			var styles = java.util.EnumSet.noneOf(AbilityGlyphStyle.class);
+			for (String id : wheel.split(" ")) styles.add(AbilityGlyphStyle.forAbility("powers:" + id));
+			assertEquals(8, styles.size());
+			org.junit.jupiter.api.Assertions.assertFalse(styles.contains(AbilityGlyphStyle.GENERIC));
+		}
+	}
+
+	@Test
 	void semanticIdsResolveToReusableGlyphFamilies() {
 		assertEquals(AbilityGlyphStyle.LIGHTNING, AbilityGlyphStyle.forAbility("lightning_strike"));
 		assertEquals(AbilityGlyphStyle.FLAME, AbilityGlyphStyle.forAbility("fireball"));

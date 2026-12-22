@@ -2,6 +2,7 @@
 
 ## 1.0.6 - 2026-12-22
 
+- Both artifact wheels now have a distinct icon for each default power.
 - Fireball fires on one press. Crouch-cast to hold one for charging or reflection.
 - Player and Shadow lightning preserve terrain. Shadow applies damage once.
 - The First Vessel and major magic collisions produce directional shockwaves and

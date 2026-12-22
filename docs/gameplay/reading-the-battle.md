@@ -1,0 +1,69 @@
+# Reading the battle
+
+## Two ways to use Fireball
+
+Press the power key once to shoot. A shield or ward can stop the shot, and an
+opponent can send it back. Keep an eye on the projectile even after it passes you.
+
+To prepare a stronger shot, crouch as you cast. The fireball hangs where you cast it.
+Stand and cast again to add a charge. Aim, crouch and cast to release. You can
+also punch a hovering fireball. The pitch rises with each charge. Only charged
+shots can scorch blocks when the server allows it.
+
+Water and ice turn an impact into steam. Expect less damage and a shove.
+The steam cannot set you on fire.
+
+## Reading a storm
+
+The sparks mark where Lightning will land. A roof catches the strike. The bolt
+leaves the roof standing. Water spreads the strike over a wider area at lower
+damage. Move away from wet allies and conductive armour before the chain jumps.
+A lightning rod ends the chain.
+
+## When two powers meet
+
+| What meets | What to watch for | What to do |
+| --- | --- | --- |
+| Flame and frost | Steam puts out nearby fires on living targets and briefly blinds them. | Move clear before lining up another shot. |
+| Balanced Light and Darkness | An eclipse reveals hidden bodies for three seconds. | Look for a glowing outline. Invisibility can give you away here. |
+| Void and Light | A star rift closes around nearby magical projectiles. | Let it close before firing again. |
+| Sunfire and Void beams | The beams collide and the shock travels outwards. | Keep clear of the crossing point and leave room behind you. |
+
+A wave shows the direction of the force. The hit can happen as it starts.
+Use the boss warning to move early. Lowering screen effects suppresses the
+moving rings without changing the hit.
+
+## The First Vessel
+
+*From a page kept by the Archivists of the Between*
+
+> The Concord drew a sun where its face should have been. The Court scraped
+> the page clean. Hold it up to a lamp and you can still see the dents left
+> by the pen. Two hands drew the same face.
+>
+> We asked the Vessel which hand it remembered. It raised ours.
+
+The Vessel once tried to carry both Light and Darkness. It recognises the powers
+you bring into the arena and can turn them against you. A Dark artifact or Umbral
+Concord can stagger the Light Herald. Light does the same to the Dark Herald.
+The Vessel remembers both, so either alignment can open a Covenant Breach.
+Watch for the glow and use the opening.
+
+### Opening the covenant
+
+At Darkness rank ten, place an Arcane Crucible. On the same level, put Darkness
+three blocks north, south, east and west of the Crucible. Place Pure Light two
+blocks out along each diagonal. Crouch and use the Shadow Sword on the Crucible.
+The ritual consumes all eight anchors.
+
+### Surviving the fight
+
+- **Awakening.** Read the attack name above the boss bar. Keep space to dodge.
+- **Unbound, at 70% health.** World Suture pulls opponents in and consumes
+  projectiles. Move away during the warning and hold your shot.
+- **Reconstitution, below half health.** The widening seal gives you five seconds.
+  Deal 8% of the Vessel's maximum health during that window to interrupt it.
+  Otherwise it recovers up to a quarter of its maximum health. It tries this once.
+- **Last Covenant, at 35% health.** Keep solid ground behind you. Below 15%,
+  Last Firmament can throw you up and away. The pale wave spreads from the
+  Vessel. A ledge is the worst place to face it.

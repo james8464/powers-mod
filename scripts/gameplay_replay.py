@@ -58,9 +58,11 @@ def live_menus(script, home, role):
             has_revision = True
         if action == "ARTIFACT":
             output.append(f"{tick}\tBIND\t{arg}")
-            output.append(f"{tick+10}\tSCREENSHOT\tbinding-{tick}")
-            shift += 14
-            tick += 14
+            # Binding opens a new server-authored wheel. Allow its round trip
+            # before capturing the selection and submitting the original action.
+            output.append(f"{tick+26}\tSCREENSHOT\tbinding-{tick}")
+            shift += 30
+            tick += 30
         output.append(f"{tick}\t{action}\t{arg}")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")
@@ -76,7 +78,7 @@ def replay(name, scripts, inputs, output):
         211 if name in ("cartographer-scenario", "soul-scenario") else 164)
     (runtime / "server.properties").write_text(
         "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nwhite-list=false\n"
-        "enforce-secure-profile=false\nlevel-type=minecraft:flat\n"
+        "enforce-secure-profile=false\nlevel-type=minecraft:flat\ngenerate-structures=false\n"
         'generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock",'
         '"height":1},{"block":"minecraft:stone","height":' + str(height) + '}]}\n'
         "view-distance=5\nsimulation-distance=5\nmax-players=2\n")
