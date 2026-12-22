@@ -87,6 +87,15 @@ class PowerRegistryTest {
 	}
 
 	@Test
+	void refreshPreservesExplicitSharedSlotsWithoutInjectingAnExclusivePower() {
+		PowerRegistry.initialize();
+		var assigned = List.of("powers:fireball", "powers:size_shift", "powers:time_shift");
+		for (var allegiance : List.of(PowerAffinity.RADIANT, PowerAffinity.DARKNESS)) {
+			assertEquals(assigned, PowerRegistry.reconcile(assigned, allegiance));
+		}
+	}
+
+	@Test
 	void allegianceMigrationPreservesCompatiblePowersAndReplacesForbiddenOnes() {
 		PowerRegistry.initialize();
 		List<String> existing = List.of("powers:flight", "powers:starfall", "powers:fireball");

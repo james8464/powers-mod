@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 - 2026-12-22
+
+- Keep all three explicitly assigned shared powers across skill refreshes and reloads.
+  Random loadouts still include an allegiance-specific power.
+- Position the test cursor over the catalogue before testing wheel input on Retina displays.
+
 ## 1.0.3 - 2026-12-22
 
 - Updated the build to Minecraft Java 26.4.1 and Fabric API 0.170.0.

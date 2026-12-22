@@ -163,6 +163,12 @@ public final class PowerRegistry {
 			if (result.size() == targetSize) break;
 		}
 
+		// Refresh also runs after explicit assignments. A complete, legal loadout
+		// needs no migration, even if every power is shared by both allegiances.
+		if (result.size() == existing.size()) {
+			return result.stream().map(power -> power.id().toString()).toList();
+		}
+
 		String exclusiveId = allegiance == PowerAffinity.DARKNESS ? "energy_drain" : "starfall";
 		for (String fallbackId : List.of("flight", "forcefield", exclusiveId)) {
 			Power fallback = get(fallbackId);

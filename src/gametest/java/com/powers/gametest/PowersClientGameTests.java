@@ -701,6 +701,15 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		verifyVirtualCatalogue(context, singleplayer);
     }
 
+	private static void scrollCatalogue(ClientGameTestContext context, double amount) {
+		// SDL mouse coordinates use window points, which can differ from Retina framebuffer pixels.
+		var center = context.computeOnClient(client -> new double[] {
+				client.getWindow().getScreenWidth() / 2.0, client.getWindow().getScreenHeight() / 2.0});
+		context.getInput().setCursorPos(center[0], center[1]);
+		context.waitTick();
+		context.getInput().scroll(amount);
+	}
+
 	private static void verifyVirtualCatalogue(ClientGameTestContext context,
 			TestSingleplayerContext singleplayer) {
 		context.runOnClient(client -> ClientAcceptanceScreens.searchInnate(
@@ -710,7 +719,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		if (before.widgets() <= 0 || before.widgets() != before.allocations()) {
 			throw new AssertionError("Catalogue did not allocate exactly one fixed visible widget pool: " + before);
 		}
-		context.getInput().scroll(-6.0);
+		scrollCatalogue(context, -6.0);
 		context.waitTick();
 		ClientAcceptanceScreens.CatalogueProbe afterScroll = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
@@ -813,7 +822,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 				(ArtifactCatalogueScreen) client.gui.screen(), ""));
 		ClientAcceptanceScreens.CatalogueProbe before = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
-		context.getInput().scroll(-100.0);
+		scrollCatalogue(context, -100.0);
 		context.waitTick();
 		ClientAcceptanceScreens.CatalogueProbe scrolled = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
