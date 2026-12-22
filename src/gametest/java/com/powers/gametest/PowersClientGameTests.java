@@ -133,6 +133,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 			verifyPacketFaultClientConvergence(context, singleplayer);
 			verifySemanticFxBatching(context, singleplayer);
 			verifyDistantSemanticRendering(context, singleplayer);
+			captureSpellMotion(context);
 			verifyDistantEventAudio(context, singleplayer);
 			verifyOverlappingRuinRinging(context, singleplayer);
 			quiesceVisuals(context);
@@ -484,6 +485,36 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 				&& particleCount(client.particleEngine.countParticles()) > 0);
 	}
 
+	/** Render through the production packet handlers, with fixed geometry relative to the camera. */
+	private static void captureSpellMotion(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			client.particleEngine.clearParticles();
+			var player = client.player;
+			var forward = player.getLookAngle();
+			var center = player.getEyePosition().add(forward.scale(5));
+			var right = forward.cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+			var start = center.subtract(right.scale(3)).add(0, 1, 0);
+			var end = center.add(right.scale(3)).add(0, 1, 0);
+			com.powers.client.fx.ClientBeamFx.handle(new com.powers.network.MagicFxPackets.BeamFxPayload(
+					801, com.powers.fx.BeamFxStyle.ELECTRIC, start.x, start.y, start.z,
+					end.x, end.y, end.z, 64, 0xBCEAFF, true));
+			com.powers.client.fx.ClientShapeFx.handle(new com.powers.network.MagicFxPackets.ShapeFxPayload(
+					802, com.powers.fx.ShapeFxKind.RUNE, center.x, center.y - 1, center.z,
+					1.8, 0, 96, 0x77DEFF, 0, true));
+			com.powers.client.fx.ClientShapeFx.handle(new com.powers.network.MagicFxPackets.ShapeFxPayload(
+					803, com.powers.fx.ShapeFxKind.SPIRAL, center.x, center.y - 1, center.z,
+					0.8, 2, 56, 0xD6A1FF, 0, true));
+		});
+		context.waitTick();
+		if (!context.computeOnClient(client -> particleCount(client.particleEngine.countParticles()) > 0)) {
+			throw new AssertionError("No particles reached the client during the spell motion capture");
+		}
+		context.takeScreenshot("powers-spell-motion-release");
+		context.waitTicks(5);
+		context.takeScreenshot("powers-spell-motion-falloff");
+		quiesceVisuals(context);
+	}
+
 	private static int particleCount(String diagnostic) {
 		java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d+)(?!.*\\d)")
 				.matcher(diagnostic == null ? "" : diagnostic);
@@ -641,10 +672,10 @@ public final class PowersClientGameTests implements FabricClientGameTest {
         capture(context, "powers-rank-maze-light", RankMazeScreen::new, RankMazeScreen.class);
         setClientState(context, true, 100, 100, List.of());
         capture(context, "powers-rank-maze-dark", RankMazeScreen::new, RankMazeScreen.class);
-        context.clickScreenButton(">");
-        context.waitTick();
-        context.takeScreenshot("powers-rank-maze-next");
         context.clickScreenButton("<");
+        context.waitTick();
+        context.takeScreenshot("powers-rank-maze-previous");
+        context.clickScreenButton(">");
         context.waitTick();
 
         List<ArtifactActionSnapshot> snapshots = artifactSnapshots();

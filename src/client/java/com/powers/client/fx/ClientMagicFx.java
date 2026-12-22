@@ -76,18 +76,23 @@ public final class ClientMagicFx {
 		SimpleParticleType sprite = particleFor(motif);
 		FxGeometry.TransformBuffer transformed = TRANSFORM_BUFFER.get()
 				.configure(frame.geometryScale(), orientation, billboardAngle);
+		var flow = SpellMotion.flow(frame.beat(), motif, reducedMotion);
+		var primary = new DustParticleOptions(payload.primaryColor() & 0xFFFFFF, 1.05F);
+		var secondary = new DustParticleOptions(payload.secondaryColor() & 0xFFFFFF, 0.78F);
 		for (int index = 0; index < points.size(); index++) {
 			transformed.apply(points.get(index));
 			double x = origin.x + transformed.x();
 			double y = origin.y + frame.verticalOffset() + transformed.y();
 			double z = origin.z + transformed.z();
-			double velocity = frame.velocityScale();
-			add(client, payload, sprite, x, y, z, transformed.x() * 0.006 * velocity,
-					0.008 * velocity, transformed.z() * 0.006 * velocity);
+			double dx = transformed.x(), dz = transformed.z();
+			double speed = frame.velocityScale() / Math.max(1, Math.sqrt(dx * dx + dz * dz));
+			double vx = (dx * flow.radial() - dz * flow.tangent()) * speed;
+			double vz = (dz * flow.radial() + dx * flow.tangent()) * speed;
+			double vy = flow.rise() * frame.velocityScale() * (0.7 + (index % 5) * 0.15);
+			add(client, payload, sprite, x, y, z, vx, vy, vz);
 			if (index % 4 == 0) {
-				int color = index % 8 == 0 ? payload.primaryColor() : payload.secondaryColor();
-				ParticleOptions tint = new DustParticleOptions(color & 0xFFFFFF, 0.85F);
-				add(client, payload, tint, x, y, z, 0.0, 0.004, 0.0);
+				add(client, payload, index % 8 == 0 ? primary : secondary, x, y, z,
+						vx * 0.35, vy * 0.35, vz * 0.35);
 			}
 		}
 	}

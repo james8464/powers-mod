@@ -260,7 +260,7 @@ def main() -> int:
     expected_client_errors, unexpected_client_errors = classify_client_errors(client_lines)
     errors = server_errors + unexpected_client_errors
     report = {
-        "schema": 1, "commit": commit, "minecraft": "26.4",
+        "schema": 1, "commit": commit, "minecraft": "26.4.1",
         "fabric_clients": 20, "sessions_per_alignment": 10,
         "cadence_basis": "server game ticks at authored human-equivalent intervals",
         "wall_seconds": round(time.monotonic() - started, 3), "phases": phases,

@@ -1,5 +1,8 @@
 package com.powers.client.fx.particle;
 
+import com.powers.client.fx.FxAccessibility;
+import com.powers.client.fx.SpellMotion;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -10,9 +13,18 @@ import net.minecraft.util.RandomSource;
 
 /** Lightweight full-bright particle shared by the eight authored shape sprites. */
 public final class ArcaneParticle extends SimpleAnimatedParticle {
+	private final boolean animate;
+
+	@Override
+	public float getQuadSize(float partialTick) {
+		float size = super.getQuadSize(partialTick);
+		return animate ? size * SpellMotion.size((age + partialTick) / lifetime) : size;
+	}
+
 	private ArcaneParticle(ClientLevel level, double x, double y, double z,
 			double velocityX, double velocityY, double velocityZ, SpriteSet sprites, float scale) {
 		super(level, x, y, z, sprites, -0.006f);
+		animate = !FxAccessibility.reducedMotion(Minecraft.getInstance());
 		this.xd = velocityX;
 		this.yd = velocityY;
 		this.zd = velocityZ;

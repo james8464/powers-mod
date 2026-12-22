@@ -273,7 +273,7 @@ def _write_evidence(output: Path, implementation_sha: str, rows: list[dict],
     _write_json(evidence / "build-metadata.json", {
         "schemaVersion": 1, "implementationSha": implementation_sha,
         "captureCommand": "JAVA_HOME=<java25> python3 scripts/vfx007_audio_capture.py",
-        "minecraft": "26.4", "java": "25", "dedicatedServer": True,
+        "minecraft": "26.4.1", "java": "25", "dedicatedServer": True,
         "realClientProcesses": 2, "result": "PENDING",
         "coverage": {"rows": len(rows), "open": len(open_rows), "wall": len(wall_rows),
                      "burst": len(burst), "subtitles": len(captures)},

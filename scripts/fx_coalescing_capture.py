@@ -210,7 +210,7 @@ def main() -> int:
     report = {
         "schema": 1,
         "commit": commit,
-        "minecraft": "26.4",
+        "minecraft": "26.4.1",
         "fabric_clients": 1,
         "connected_client": "FxCapture",
         "collision_gametest_passed": True,

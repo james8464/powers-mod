@@ -231,7 +231,7 @@ def main() -> int:
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                           text=True).strip(),
         "java": java_line,
-        "minecraft": "26.4", "server": "dedicated/offline", "realClients": 2,
+        "minecraft": "26.4.1", "server": "dedicated/offline", "realClients": 2,
         "screenshots": expected,
         "logs": [{"file": path.name, "sha256": sha(path)} for path in logs],
         "options": [{"file": str(path.relative_to(OUTPUT)), "sha256": sha(path)}
