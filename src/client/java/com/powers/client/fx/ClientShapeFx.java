@@ -17,12 +17,15 @@ public final class ClientShapeFx {
 	public static void handle(MagicFxPackets.ShapeFxPayload payload) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
+		if (payload.kind() == ShapeFxKind.DARKNESS_AURA) {
+			ClientDarknessAura.accept(client, payload);
+			return;
+		}
 		if (payload.kind() == ShapeFxKind.ASTRAL) {
 			ClientAstralRenderer.accept(client, payload);
 			return;
 		}
 		ClientSigilRenderer.accept(client, payload);
-		DustParticleOptions dust = new DustParticleOptions(payload.color(), 1.0F);
 		int count = Math.max(1, (int) Math.round(payload.count() * FxAccessibility.effectScale(client)));
 		boolean reduced = FxAccessibility.reducedMotion(client);
 		if (payload.kind() == ShapeFxKind.DEPARTURE || payload.kind() == ShapeFxKind.ARRIVAL) {
@@ -34,6 +37,8 @@ public final class ClientShapeFx {
 			ward(client, payload, count, reduced);
 			return;
 		}
+		DustParticleOptions dust = new DustParticleOptions(payload.color(), 1.0F);
+		boolean dark = CastPalette.isDark(payload.color());
 		for (int index = 0; index < count; index++) {
 			double progress = index / (double) count;
 			double angle = payload.phase() + progress * Math.PI * 2;
@@ -68,7 +73,7 @@ public final class ClientShapeFx {
 					}
 				}
 			}
-			if (payload.color() == CastPalette.DARK && particle != dust) {
+			if (dark && particle != dust) {
 				particle = PowersParticles.ECLIPSE;
 				drift = -Math.abs(drift);
 			}
@@ -87,6 +92,7 @@ public final class ClientShapeFx {
 
 	/** Reuse each sample's height and handedness at both ends of the crossing. */
 	private static void crossing(Minecraft client, MagicFxPackets.ShapeFxPayload p, int count, boolean reduced) {
+		boolean dark = CastPalette.isDark(p.color());
 		boolean arriving = p.kind() == ShapeFxKind.ARRIVAL;
 		double cs = Math.cos(p.phase()), sn = Math.sin(p.phase());
 		double scale = Math.min(1.5, p.height() / 1.8);
@@ -101,7 +107,7 @@ public final class ClientShapeFx {
 			double dy = (h - 0.5) * 0.46 * scale;
 			double start = arriving && !reduced ? 1 : 0;
 			double speed = reduced ? 0 : arriving ? -0.102 : 0.072;
-			client.level.addParticle(p.color() == CastPalette.DARK ? PowersParticles.ECLIPSE
+			client.level.addParticle(dark ? PowersParticles.ECLIPSE
 					: i % 6 == 0 ? PowersParticles.GLYPH : PowersParticles.MOTE,
 					p.x() + x + start * dx, p.y() + h * p.height() + start * dy, p.z() + z + start * dz,
 					dx * speed, dy * speed, dz * speed);
@@ -117,7 +123,7 @@ public final class ClientShapeFx {
 			return;
 		}
 		ClientWardRenderer.strike(client, p, broken);
-		boolean dark = p.color() == CastPalette.DARK;
+		boolean dark = CastPalette.isDark(p.color());
 		int tint = dark ? CastPalette.THORN : p.color() == CastPalette.LIGHT ? p.color() : p.color() | 0x7090C0;
 		double yaw = p.phase();
 		double cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -134,7 +140,7 @@ public final class ClientShapeFx {
 			x = cy * (depth * cp - v * sp) - sy * u;
 			y = depth * sp + v * cp;
 			z = sy * (depth * cp - v * sp) + cy * u;
-			if (i % 3 == 0) rgb = dark ? 0xFFB1D9 : 0xFFFBE0;
+			if (i % 3 == 0) rgb = dark ? 0xAAAAAA : 0xFFFBE0;
 			if (!reduced && (broken || i % 3 == 1)) {
 				particle = dark ? PowersParticles.ECLIPSE : broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
 				double speed = broken ? 0.065 + 0.012 * (i % 5) : 0.09;

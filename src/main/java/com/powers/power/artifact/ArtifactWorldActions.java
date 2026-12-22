@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactActionDefinition;
@@ -11,7 +12,6 @@ import com.powers.power.PowerTargeting;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -53,7 +53,7 @@ public final class ArtifactWorldActions {
 		int queued = ArtifactGroundWorkQueue.enqueueDisc(player, alignment, 6);
 		if (queued <= 0) return false;
 		ServerLevel level = (ServerLevel) player.level();
-		int color = alignment == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFF2B2;
+		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2;
 		PowerFx.rune(level, player.position(), 6.0, color, 40, 0.0);
 		PowerFx.spiral(level, player.position(), 1.5, 4.0, color, 30, Math.PI / 8.0);
 		PowerFx.sound(level, player.position(), alignment == ArtifactAlignment.DARKNESS
@@ -76,10 +76,10 @@ public final class ArtifactWorldActions {
 			if (!ArtifactChainManager.bind(player, target, alignment)) return false;
 		}
 		PowerFx.beam(level, player.getEyePosition(), target.getEyePosition(),
-				alignment == ArtifactAlignment.DARKNESS ? ParticleTypes.SOUL_FIRE_FLAME
+				alignment == ArtifactAlignment.DARKNESS ? PowerFx.dust(CastPalette.DARK, 1.0F)
 						: com.powers.PowersParticles.GLYPH, 36);
 		PowerFx.rune(level, target.position(), 2.2,
-				alignment == ArtifactAlignment.DARKNESS ? 0x48105D : 0xFFF2B2, 32, 0.0);
+				alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2, 32, 0.0);
 		return true;
 	}
 
@@ -125,7 +125,7 @@ public final class ArtifactWorldActions {
 						&& !PowerProtection.isSafeZone(level, projectile.position()),
 				Comparator.comparingDouble(player::distanceToSqr));
 		for (Projectile projectile : projectiles) projectile.discard();
-		int color = alignment == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFFFFF;
+		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFFFFF;
 		for (int distance = 4; distance <= 32; distance += 4) {
 			PowerFx.ring(level, origin.add(look.scale(distance)), distance * 0.22,
 					color, 28, distance * 0.12);
@@ -147,10 +147,10 @@ public final class ArtifactWorldActions {
 		ArtifactFieldManager.start(player, player.position(), alignment);
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.beam(level, player.position(), player.position().add(0.0, 72.0, 0.0),
-				alignment == ArtifactAlignment.DARKNESS ? ParticleTypes.SOUL_FIRE_FLAME
+				alignment == ArtifactAlignment.DARKNESS ? PowerFx.dust(CastPalette.DARK, 1.0F)
 						: com.powers.PowersParticles.GLYPH, 64);
 		PowerFx.rune(level, player.position(), 14.0,
-				alignment == ArtifactAlignment.DARKNESS ? 0x21002E : 0xFFFFFF, 64, 0.0);
+				alignment == ArtifactAlignment.DARKNESS ? CastPalette.INK : 0xFFFFFF, 64, 0.0);
 		PowerFx.sound(level, player.position(), alignment == ArtifactAlignment.DARKNESS
 				? SoundEvents.WITHER_SPAWN : SoundEvents.END_PORTAL_SPAWN, 4.0F,
 				alignment == ArtifactAlignment.DARKNESS ? 0.45F : 1.55F);

@@ -4,6 +4,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Server entry point for bounded, non-consuming natural Shadow conversation. */
 public final class ShadowChatRuntime {
+	/** Read the optional server-local Shadow model once per server lifetime. */
+	public static void startDialogue() {
+		ShadowLocalDialogue.start();
+	}
+
 	private ShadowChatRuntime() {
 	}
 

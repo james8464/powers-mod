@@ -148,7 +148,7 @@ public final class PowerCommand {
 		boss.setPos(position.x, position.y, position.z);
 		source.getLevel().addFreshEntity(boss);
 		source.sendSuccess(() -> Component.literal("The First Vessel has awakened.")
-				.withStyle(ChatFormatting.DARK_PURPLE), true);
+				.withStyle(ChatFormatting.DARK_GRAY), true);
 		return 1;
 	}
 	private static int returnToBody(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

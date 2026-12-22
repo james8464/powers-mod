@@ -1,5 +1,7 @@
 package com.powers.realm;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
@@ -69,7 +71,7 @@ public final class RealmConfinementManager {
 					RealmTerrain.arrivalY(currentRealm, (int) RealmLayout.ENTRY_X, (int) RealmLayout.ENTRY_Z),
 					RealmLayout.ENTRY_Z, Set.of(), captive.getYRot(), captive.getXRot(), false);
 			PowerFx.rune(currentRealm, captive.position(), 2.0,
-					realmId.equals(PowersMod.id("dark_realm")) ? 0x2A143D : 0xFFFFFF, 28, Math.PI);
+					realmId.equals(PowersMod.id("dark_realm")) ? CastPalette.DARK : 0xFFFFFF, 28, Math.PI);
 			PowerMessages.sendImportant(captive, "realm.powers.death_confined", 1);
 		}, (current, owner) -> scheduleRetry(current, owner, realmKey, realmId, failures + 1));
 	}

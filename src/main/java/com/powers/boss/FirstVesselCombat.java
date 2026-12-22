@@ -1,5 +1,7 @@
 package com.powers.boss;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersSounds;
@@ -70,7 +72,7 @@ public final class FirstVesselCombat {
 		}
 		if (committed && phase == FirstVesselPhase.LAST_COVENANT) {
 			PowerFx.ring(level, boss.position().add(0.0, 0.08, 0.0), 2.2,
-					0x9A4FB4, 18, level.getGameTime() * 0.13);
+					CastPalette.THORN, 18, level.getGameTime() * 0.13);
 		}
 		if (committed) {
 			CastingPoseService.start(boss, CastingPoseMapping.forFirstVessel(action.kind()),
@@ -107,7 +109,7 @@ public final class FirstVesselCombat {
 					target.getDeltaMovement().scale(0.25).add(pull.normalize().scale(1.15)));
 			harm(level, boss, target, 42.0F);
 		}
-		front(level, boss, "world_suture", 0xB26CD0, 0x51205F);
+		front(level, boss, "world_suture", CastPalette.THORN, CastPalette.DARK);
 		PowerFx.sound(level, center, PowersSounds.DARK_WHISPER, 2.2F, 0.42F);
 		CastingPoseService.start(boss, com.powers.animation.CastingPose.RELEASE,
 				com.powers.animation.CastingStyle.FIRST_VESSEL, CastingHand.BOTH, 20);
@@ -123,7 +125,7 @@ public final class FirstVesselCombat {
 			Vec3 away = target.position().subtract(center);
 			if (away.lengthSqr() > 1.0E-6) target.setDeltaMovement(away.normalize().scale(2.2).add(0, 1.1, 0));
 		}
-		front(level, boss, "last_firmament", 0xECE2FF, 0x8838AF);
+		front(level, boss, "last_firmament", 0xECE2FF, CastPalette.THORN);
 		PowerFx.sound(level, center, SoundEvents.END_PORTAL_SPAWN, 4.0F, 0.45F);
 		PowerFx.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 4.0F, 0.6F);
 		CastingPoseService.start(boss, com.powers.animation.CastingPose.RELEASE,
@@ -170,7 +172,7 @@ public final class FirstVesselCombat {
 					.add(0.0, vertical ? 1.3 : 0.55, 0.0));
 		}
 		if (!committed) return false;
-		PowerFx.rune(level, center, radius, 0x7C3E92, 44, 0.0);
+		PowerFx.rune(level, center, radius, CastPalette.THORN, 44, 0.0);
 		PowerFx.burst(level, center, ParticleTypes.EXPLOSION, 5, 1.5, 0.06);
 		return true;
 	}
@@ -186,7 +188,7 @@ public final class FirstVesselCombat {
 		Vec3 away = target.position().subtract(boss.position()).normalize();
 		target.setDeltaMovement(away.scale(2.0).add(0.0, 1.4, 0.0));
 		target.syncVelocity = true;
-		PowerFx.spiral(level, target.position(), 1.2, 4.0, 0xB481D1, 24, 0.0);
+		PowerFx.spiral(level, target.position(), 1.2, 4.0, CastPalette.THORN, 24, 0.0);
 		return true;
 	}
 
@@ -194,7 +196,7 @@ public final class FirstVesselCombat {
 		if (!mayControl(level, target) || !harm(level, boss, target, 68.0F)) return false;
 		target.setDeltaMovement(Vec3.ZERO);
 		target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 80, 6, false, true));
-		PowerFx.rune(level, target.position(), 2.8, 0x431252, 32, 0.0);
+		PowerFx.rune(level, target.position(), 2.8, CastPalette.INK, 32, 0.0);
 		return true;
 	}
 

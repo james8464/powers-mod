@@ -368,7 +368,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	private int accent() {
-		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFC89AD4 : 0xFFFFE7A0;
+		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFCECECE : 0xFFFFE7A0;
 	}
 
 	private Component rowLabel(ArtifactActionDefinition action) {
@@ -435,9 +435,9 @@ public final class ArtifactCatalogueScreen extends Screen {
 			graphics.text(font, detail, getX() + getWidth() - font.width(detail) - 6, getY() + 6,
 					state.locked(action) ? 0xFFAAAAAA : state.cost(action) > state.energy() ? 0xFFFF8888 : 0xFFAAEEEE, false);
 			AbilityGlyphRenderer.draw(graphics, action.abilityId(), getX() + 12, getY() + 10,
-					state.locked(action) ? 0xFF68636D : accent());
+					state.locked(action) ? 0xFF686868 : accent());
 			graphics.text(font, label, getX() + 23, getY() + 6,
-					state.locked(action) ? 0xFFAAAAAA : 0xFFF1EDF5, false);
+					state.locked(action) ? 0xFFAAAAAA : 0xFFF1F1F1, false);
 		}
 	}
 }

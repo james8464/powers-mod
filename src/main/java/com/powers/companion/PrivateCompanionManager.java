@@ -146,6 +146,7 @@ public final class PrivateCompanionManager {
 	}
 
 	static void setVisibility(ServerPlayer owner, boolean revealed) {
+		ShadowLocalDialogue.forget(owner.getUUID());
 		REQUESTED.add(owner.getUUID());
 		if (revealed) REVEALED.add(owner.getUUID());
 		else REVEALED.remove(owner.getUUID());
@@ -388,6 +389,7 @@ public final class PrivateCompanionManager {
 	}
 
 	private static void despawn(ServerPlayer owner) {
+		ShadowLocalDialogue.forget(owner.getUUID());
 		ShadowCalloutRuntime.clearOwner(owner.getUUID());
 		PrivateCompanionSession removed = SESSIONS.remove(owner.getUUID());
 		if (removed == null) {
@@ -436,6 +438,7 @@ public final class PrivateCompanionManager {
 		ShadowCommandRuntime.clear();
 		ShadowStatusSync.clear();
 		ShadowChatContext.clear();
+		ShadowLocalDialogue.stop();
 		ShadowCalloutRuntime.clear();
 		com.powers.knowledge.KnowledgeRemoteProviderRuntime.clear();
 		com.powers.knowledge.MagicAttemptJournal.global().clear();

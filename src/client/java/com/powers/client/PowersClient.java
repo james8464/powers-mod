@@ -321,6 +321,7 @@ public class PowersClient implements ClientModInitializer {
 		ClientCastingPoseManager.tick(client);
 		ClientLayeredAudioMixer.tick(client);
 		ClientMagicFx.tick();
+		com.powers.client.fx.ClientDarknessAura.tick(client);
 		ClientCelestialRuinFx.tick();
 		ClientPowerState.tickCooldowns();
 		ClientSuperSpeedComfort.tick();

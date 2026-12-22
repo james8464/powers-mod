@@ -1,5 +1,7 @@
 package com.powers.boss;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersBlocks;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
@@ -63,7 +65,7 @@ public final class FirstVesselRitual {
 		LIGHT_OFFSETS.forEach(offset -> level.setBlockAndUpdate(altar.offset(offset),
 				Blocks.AIR.defaultBlockState()));
 		PowerFx.eventRune(level, center, 12.0, 0xE4D6FF, 64, 0.0);
-		PowerFx.eventSpiral(level, center, 6.0, 16.0, 0x54205F, 56, 0.0);
+		PowerFx.eventSpiral(level, center, 6.0, 16.0, CastPalette.DARK, 56, 0.0);
 		PowerFx.burst(level, center.add(0, 1, 0),
 				com.powers.PowersParticles.ECLIPSE, 48, 3.5, 0.18);
 		PowerFx.sound(level, center, PowersSounds.DARK_WHISPER, 4.0F, 0.35F);

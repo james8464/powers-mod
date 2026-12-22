@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.SuperSpeedFx;
@@ -144,7 +145,7 @@ public final class SuperSpeedAbility extends Ability {
 			ServerLevel level = (ServerLevel) owner.level();
 			boolean inWater = owner.isInWater();
 			if (inWater != overdrive.inWater) {
-				SuperSpeedFx.waterShift(level, owner.position(), inWater);
+				CastPalette.run(overdrive.dark, () -> SuperSpeedFx.waterShift(level, owner.position(), inWater));
 			}
 			if (!applyOwnedModifier(owner, overdrive, inWater)) {
 				finish(server, overdrive, owner, true);
@@ -152,14 +153,16 @@ public final class SuperSpeedAbility extends Ability {
 				continue;
 			}
 			int age = (int) Math.max(0L, now - overdrive.startedAt);
-			tickWake(level, owner, overdrive, inWater, age);
-			tickCollision(level, owner, overdrive, now);
-			if (overdrive.afterimage && age > 0 && age % AFTERIMAGE_INTERVAL == 0) {
-				slipHostileMemories(level, owner, overdrive);
-			}
-			if (overdrive.ancientMastery && (age & 1) == 0) {
-				curveHostileProjectiles(level, owner, overdrive);
-			}
+			CastPalette.run(overdrive.dark, () -> {
+				tickWake(level, owner, overdrive, inWater, age);
+				tickCollision(level, owner, overdrive, now);
+				if (overdrive.afterimage && age > 0 && age % AFTERIMAGE_INTERVAL == 0) {
+					slipHostileMemories(level, owner, overdrive);
+				}
+				if (overdrive.ancientMastery && (age & 1) == 0) {
+					curveHostileProjectiles(level, owner, overdrive);
+				}
+			});
 			owner.fallDistance = 0.0F;
 			overdrive.lastPosition = owner.position();
 			overdrive.inWater = inWater;
@@ -381,8 +384,8 @@ public final class SuperSpeedAbility extends Ability {
 				? player.position() : overdrive.lastPosition;
 		boolean amethyst = player != null && AmethystDampening.isDampened(player);
 		boolean frozen = MagicUseGate.timeLocked(player);
-		SuperSpeedFx.finish(level, point, interrupted, amethyst, frozen,
-				overdrive.ancientMastery);
+		CastPalette.run(overdrive.dark, () -> SuperSpeedFx.finish(level, point, interrupted,
+				amethyst, frozen, overdrive.ancientMastery));
 	}
 
 	/** Returns whether the owner still carries Super Speed in any configured slot. */
@@ -402,6 +405,7 @@ public final class SuperSpeedAbility extends Ability {
 
 	/** Mutable, server-thread-only state for one finite overdrive cast. */
 	private static final class Overdrive {
+		private final boolean dark = CastPalette.corrupted();
 		private final UUID owner;
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;

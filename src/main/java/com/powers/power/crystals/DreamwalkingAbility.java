@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.mind.BodyProxyKind;
@@ -46,7 +47,7 @@ public class DreamwalkingAbility extends Ability {
 	private static final Map<UUID, Dream> ACTIVE = new HashMap<>();
 
 	private record Dream(UUID sessionId, UUID hostId, ResourceKey<Level> dimension,
-			CastSource castSource, long endsAt) {}
+			CastSource castSource, int color, long endsAt) {}
 
 	public DreamwalkingAbility() {
 		super(PowersMod.id("dreamwalking"), Component.translatable("ability.powers.dreamwalking"),
@@ -155,6 +156,7 @@ public class DreamwalkingAbility extends Ability {
 		MinecraftServer server = player.level().getServer();
 		Vec3 bodyPosition = player.position();
 		Dream dream = new Dream(sessionId, host.getUUID(), host.level().dimension(), castSource,
+				CastPalette.corrupted() ? CastPalette.DARK : 0x7986CB,
 				server.getTickCount() + Math.clamp(durationTicks, 20, DURATION));
 		player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 		if (crossDimension) {
@@ -203,7 +205,7 @@ public class DreamwalkingAbility extends Ability {
 				end(dream, dreamer);
 				it.remove();
 			} else if (now % 20 == 0) {
-				PowerFx.coloredBurst(hostLevel, host.getEyePosition(), 0x7986CB, 3, 0.22);
+				PowerFx.coloredBurst(hostLevel, host.getEyePosition(), dream.color(), 3, 0.22);
 			}
 		}
 	}
@@ -212,7 +214,7 @@ public class DreamwalkingAbility extends Ability {
 		MindSessionManager.release(dream.sessionId());
 		if (dreamer == null) return;
 		ServerLevel level = (ServerLevel) dreamer.level();
-		PowerFx.rune(level, dreamer.position(), 1.1, 0x7986CB, 18, Math.PI);
+		PowerFx.rune(level, dreamer.position(), 1.1, dream.color(), 18, Math.PI);
 		PowerFx.sound(level, dreamer.position(), SoundEvents.BEACON_DEACTIVATE, 0.65f, 1.35f);
 		dreamer.setCamera(null);
 		BodyProxyManager.returnToBody(dreamer);

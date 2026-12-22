@@ -1,5 +1,7 @@
 package com.powers.force;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.fx.VisualLightning;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
@@ -118,7 +120,7 @@ public final class FactionInvasionManager {
 		ACTIVE.put(guardian.getUUID(), level.dimension());
 		manifestScar(level, spawn.below(), force);
 		VisualLightning.spawn(level, guardian.position());
-		int color = force == LivingForceKind.DARKNESS ? 0x351047 : 0xFFF1B8;
+		int color = force == LivingForceKind.DARKNESS ? CastPalette.DARK : 0xFFF1B8;
 		PowerFx.rune(level, guardian.position(), 2.2, color, 28, 0.0);
 		PowerFx.spiral(level, guardian.position(), 1.0, 4.0, color, 30, 0.0);
 		PowerFx.sound(level, guardian.position(), force == LivingForceKind.DARKNESS

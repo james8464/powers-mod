@@ -1,5 +1,7 @@
 package com.powers.realm;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
@@ -61,7 +63,7 @@ public final class RealmMindscapeManager {
 		double dz = player.getZ() - RealmLayout.ENTRY_Z;
 		if (dx * dx + dz * dz <= RealmLayout.TETHER_RADIUS * RealmLayout.TETHER_RADIUS) return;
 		Vec3 from = player.position().add(0, 1, 0);
-		PowerFx.rune(level, from, 1.8, kind == RealmKind.LIGHT ? 0xFFFFFF : 0x2A143D, 20, 0);
+		PowerFx.rune(level, from, 1.8, kind == RealmKind.LIGHT ? 0xFFFFFF : CastPalette.DARK, 20, 0);
 		player.teleportTo(level, RealmLayout.ENTRY_X,
 				RealmTerrain.arrivalY(level, (int) RealmLayout.ENTRY_X, (int) RealmLayout.ENTRY_Z),
 				RealmLayout.ENTRY_Z,
@@ -75,7 +77,7 @@ public final class RealmMindscapeManager {
 			double dx = player.getX() - (site.x() + 0.5);
 			double dz = player.getZ() - (site.z() + 0.5);
 			if (dx * dx + dz * dz > 4.5 * 4.5 || !data.discoverRealmMemory(site.id())) continue;
-			int color = kind == RealmKind.LIGHT ? 0xFFF4C2 : 0x5B2C83;
+			int color = kind == RealmKind.LIGHT ? 0xFFF4C2 : CastPalette.THORN;
 			Vec3 center = new Vec3(site.x() + 0.5,
 					RealmTerrain.arrivalY(level, site.x(), site.z()) + 1.0, site.z() + 0.5);
 			PowerFx.rune(level, center, 3.2, color, 30, 0);

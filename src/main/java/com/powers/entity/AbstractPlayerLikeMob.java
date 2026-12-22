@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.VisualLightning;
 import com.powers.PowersSounds;
 import com.powers.animation.CastingHand;
@@ -161,15 +162,17 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	}
 
 	private void castLightning(ServerLevel level, LivingEntity target) {
+		int color = radiantCombat() ? 0x7C68FF : CastPalette.DARK;
 		if (AmethystDampening.isDampened(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
-			PowerFx.cancelled(level, target.position().add(0.0, 1.0, 0.0), 0x7C68FF);
+			PowerFx.cancelled(level, target.position().add(0.0, 1.0, 0.0), color);
 			return;
 		}
 		VisualLightning.spawn(level, target.position());
 		target.hurtServer(level, PowerDamage.source(this), 28.0F);
-		PowerFx.beam(level, getEyePosition(), target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 16);
-		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.5, 0x7C68FF, 20, 0.0);
+		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
+				radiantCombat() ? ParticleTypes.ELECTRIC_SPARK : com.powers.PowersParticles.ECLIPSE, 16);
+		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.5, color, 20, 0.0);
 		PowerFx.sound(level, target.position(), PowersSounds.INTERACTION_CLASH, 1.4F, 0.65F);
 		emitGuardianProjectPose();
 	}
@@ -181,7 +184,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 		fireball.setPos(getEyePosition().add(direction.scale(1.2)));
 		level.addFreshEntity(fireball);
 		PowerFx.rune(level, getEyePosition(), 0.65,
-				radiantCombat() ? 0xFFE89B : 0x7B173E, 14, tickCount * 0.1);
+				radiantCombat() ? 0xFFE89B : CastPalette.DARK, 14, tickCount * 0.1);
 		PowerFx.sound(level, getEyePosition(), radiantCombat()
 				? PowersSounds.LIGHT_CHORUS : PowersSounds.DARK_WHISPER, 1.1F,
 				radiantCombat() ? 1.35F : 0.8F);

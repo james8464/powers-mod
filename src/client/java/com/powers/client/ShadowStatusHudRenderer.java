@@ -30,16 +30,16 @@ final class ShadowStatusHudRenderer {
 		int x = graphics.guiWidth() - panel - 9;
 		int y = 9;
 		int track = panel - 10;
-		graphics.fill(x, y, x + panel, y + 29, 0xB0100C16);
-		graphics.outline(x, y, panel, 29, 0xFF8B5AA0);
+		graphics.fill(x, y, x + panel, y + 29, 0xD0060606);
+		graphics.outline(x, y, panel, 29, 0xFF666666);
 		graphics.text(client.font, client.font.plainSubstrByWidth(label.getString(), track),
-				x + 5, y + (status.active() ? 5 : 10), 0xFFE2C7EA, false);
+				x + 5, y + (status.active() ? 5 : 10), 0xFFE8E8E8, false);
 		if (status.active()) {
 			int width = Math.clamp(Math.round((float) track * status.energy()
 					/ Math.max(1, status.maximumEnergy())), 0, track);
-			graphics.fill(x + 5, y + 18, x + 5 + track, y + 22, 0xFF241A2A);
+			graphics.fill(x + 5, y + 18, x + 5 + track, y + 22, 0xFF222222);
 			graphics.fill(x + 5, y + 18, x + 5 + width, y + 22,
-					status.suppressed() ? 0xFFB35D72 : 0xFF8D58AE);
+					status.suppressed() ? 0xFF696969 : 0xFFB0B0B0);
 		}
 	}
 }

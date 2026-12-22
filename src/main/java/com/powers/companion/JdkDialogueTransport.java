@@ -56,7 +56,7 @@ public final class JdkDialogueTransport implements DialogueTransport, AutoClosea
 		return builder.build();
 	}
 
-	private static String boundedBody(HttpResponse<java.io.InputStream> response) {
+	static String boundedBody(HttpResponse<java.io.InputStream> response) {
 		try (var stream = response.body()) {
 			if (response.statusCode() < 200 || response.statusCode() >= 300) return "";
 			byte[] bytes = stream.readNBytes(8_193);

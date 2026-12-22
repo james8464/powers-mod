@@ -1,5 +1,6 @@
 package com.powers.power;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.boss.BossReactionManager;
 import com.powers.PowersParticles;
@@ -74,8 +75,8 @@ public final class ConcordCastManager {
 					ability.name()));
 		}
 		impact(level, first, second, center, darkness);
-		int primary = darkness ? 0x24002F : 0xFFF2AD;
-		int secondary = darkness ? 0x8E3CB0 : 0xFFFFFF;
+		int primary = darkness ? CastPalette.INK : 0xFFF2AD;
+		int secondary = darkness ? CastPalette.THORN : 0xFFFFFF;
 		PowerFx.beam(level, first.getEyePosition(), second.getEyePosition(),
 				PowerFx.dust(secondary, 1.25F), 24);
 		PowerFx.rune(level, center.subtract(0.0, 1.0, 0.0), 6.0, primary, 48, 0.0);

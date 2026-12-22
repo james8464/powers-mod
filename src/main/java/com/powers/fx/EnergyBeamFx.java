@@ -112,7 +112,7 @@ public final class EnergyBeamFx {
 			case WATER -> 0xBDEFFF;
 			case AMETHYST -> 0xB36BFF;
 			case PURE_LIGHT -> 0xFFF4D6;
-			case DARKNESS -> 0x4A185F;
+			case DARKNESS -> CastPalette.DARK;
 			case KINETIC_WARD -> 0x70D6FF;
 			case SANCTUARY -> 0x8CFF98;
 			case FORCEFIELD -> 0x40C4FF;
@@ -124,7 +124,7 @@ public final class EnergyBeamFx {
 			case WATER, KINETIC_WARD, FORCEFIELD, SAFE_ZONE -> SUN_WHITE;
 			case AMETHYST -> 0x5E2A84;
 			case PURE_LIGHT -> SUN_GOLD;
-			case DARKNESS -> 0x14051F;
+			case DARKNESS -> CastPalette.INK;
 			case SANCTUARY -> 0xFFE8A3;
 			case RESISTED -> 0x665C4B;
 		};

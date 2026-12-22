@@ -2,6 +2,7 @@ package com.powers.client.fx;
 
 import com.powers.PowersParticles;
 import com.powers.fx.BeamFxStyle;
+import com.powers.fx.CastPalette;
 import com.powers.network.MagicFxPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -77,7 +78,8 @@ public final class ClientBeamFx {
 			case ENCHANT -> ParticleTypes.ENCHANT;
 			case CLOUD -> PowersParticles.FRACTURE;
 			case PORTAL -> PowersParticles.ECLIPSE;
-			case COLORED -> new DustParticleOptions(color & 0xFFFFFF, 1.0F);
+			case COLORED -> new DustParticleOptions(BeamPath.kind(style, color) == BeamPath.Kind.SHADOW
+					? CastPalette.INK : color & 0xFFFFFF, 1.0F);
 		};
 	}
 }

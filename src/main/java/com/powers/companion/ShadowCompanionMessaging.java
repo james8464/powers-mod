@@ -16,6 +16,10 @@ final class ShadowCompanionMessaging {
 
 	static void answer(ServerPlayer owner, String question) {
 		UUID ownerId = owner.getUUID();
+		if (question.strip().equalsIgnoreCase("mind status")) {
+			owner.sendSystemMessage(Component.literal(ShadowLocalDialogue.status()));
+			return;
+		}
 		var session = PrivateCompanionManager.session(ownerId);
 		if (session != null) {
 			String reason = session.takeExplanation(question, owner.level().getServer().getTickCount());
@@ -32,6 +36,21 @@ final class ShadowCompanionMessaging {
 			return;
 		}
 		String personal = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(owner).memory());
+		if (ShadowLocalDialogue.enabled()) {
+			KnowledgeAnswer knowledge = KnowledgeService.answer(owner, question);
+			String offline = personal.isEmpty() ? spokenAnswer(knowledge) : personal;
+			if ("recipe".equals(knowledge.entryId()) || "recent_magic_diagnostic".equals(knowledge.entryId())
+					|| !com.powers.knowledge.KnowledgeRemoteRules.mayFallback(question, 0.0)) {
+				replyAndRemember(owner, question, offline);
+				return;
+			}
+			String fact = knowledge.confidence() >= 0.5 && !"registry".equals(knowledge.entryId())
+					&& !"context".equals(knowledge.entryId()) ? spokenAnswer(knowledge) : "";
+			if (!ShadowLocalDialogue.answer(owner, question, fact, offline)) {
+				replyAndRemember(owner, question, offline);
+			}
+			return;
+		}
 		if (!personal.isEmpty()) {
 			replyAndRemember(owner, question, personal);
 			return;
@@ -82,7 +101,7 @@ final class ShadowCompanionMessaging {
 			if (recipient == null) continue;
 			sendReply(recipient, owner, spoken);
 			recipient.sendSystemMessage(Component.literal(visual).withStyle(critical
-					? ChatFormatting.RED : ChatFormatting.DARK_PURPLE), true);
+					? ChatFormatting.RED : ChatFormatting.DARK_GRAY), true);
 		}
 	}
 

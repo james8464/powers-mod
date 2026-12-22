@@ -22,7 +22,7 @@ class ContinuousPartyTests(unittest.TestCase):
                 steps = [line.split("\t", 2) for line in gameplay_replay.instructions(prepared)]
                 ticks = [int(t) for t, _, _ in steps]
                 self.assertEqual(ticks, sorted(ticks))
-                self.assertEqual(ticks[-1], 15100)
+                self.assertEqual(ticks[-1], 15700)
                 pages.update(arg for _, op, arg in steps if op == "GRIMOIRE")
                 artifacts.update(arg.split()[1] for _, op, arg in steps if op == "ARTIFACT")
             self.assertEqual(12, len(pages))

@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.magic.runtime.CastScalingContext;
@@ -44,7 +45,7 @@ public class InfernoAbility extends Ability {
 	private static final int RADIUS = 12;
 
 	// one inferno per owner uuid, cleaned up on disconnect and server stop so it can't leak
-	private record InfernoField(CastSource castSource, int remainingTicks,
+	private record InfernoField(CastSource castSource, boolean dark, int remainingTicks,
 			double radius, float damage, int fireSeconds) {
 	}
 	private static final Map<UUID, InfernoField> ACTIVE = new HashMap<>();
@@ -61,13 +62,14 @@ public class InfernoAbility extends Ability {
 		if (ACTIVE.containsKey(player.getUUID())) {
 			return false;
 		}
-		ACTIVE.put(player.getUUID(), new InfernoField(CastScalingContext.currentSource(),
+		ACTIVE.put(player.getUUID(), new InfernoField(CastScalingContext.currentSource(), CastPalette.corrupted(),
 				scaledDuration(player, DURATION_TICKS),
 				scaledRange(player, RADIUS), scaledPotency(player, 2.0f),
 				Math.max(1, scaledDuration(player, 160) / 20)));
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.coloredBurst(level, player.position().add(0, 1, 0), 0xFF3D00, 30, 1.5);
-		PowerFx.burst(level, player.position().add(0, 1, 0), ParticleTypes.FLAME, 40, 1.2, 0.4);
+		PowerFx.burst(level, player.position().add(0, 1, 0),
+				CastPalette.corrupted() ? PowerFx.dust(CastPalette.DARK, 1.0F) : ParticleTypes.FLAME, 40, 1.2, 0.4);
 		PowerFx.sound(level, player.position(), SoundEvents.BLAZE_SHOOT.value(), 1.0f, 0.6f);
 		return true;
 	}
@@ -92,12 +94,13 @@ public class InfernoAbility extends Ability {
 			// Fixed pulse cadence bounds repeated damage and FX work.
 			if (left % 8 == 0) {
 				Vec3 origin = player.position().add(0, 1.2, 0);
+				var flame = field.dark() ? PowerFx.dust(CastPalette.DARK, 1.0F) : ParticleTypes.FLAME;
 				for (int i = 0; i < 6; i++) {
 					Vec3 impact = origin.add((level.getRandom().nextDouble() - 0.5) * 2 * field.radius(),
 							-1.0, (level.getRandom().nextDouble() - 0.5) * 2 * field.radius());
 					ThermalWorldService.applySurface(player, level, BlockPos.containing(impact),
 							ThermalInfluence.INFERNO);
-					PowerFx.beam(level, impact.add(0, 8, 0), impact, ParticleTypes.FLAME, 10);
+					PowerFx.beam(level, impact.add(0, 8, 0), impact, flame, 10);
 					PowerFx.burst(level, impact, ParticleTypes.LARGE_SMOKE, 4, 0.4, 0.04);
 				}
 				// Keep the ignition window finite so one cast cannot leave permanent pulse ownership.
@@ -111,7 +114,7 @@ public class InfernoAbility extends Ability {
 					target.hurtServer(level, PowerDamage.source(player), field.damage());
 					target.igniteForSeconds(field.fireSeconds());
 				}
-				PowerFx.burst(level, origin, ParticleTypes.FLAME, 20, 2.5, 0.2);
+				PowerFx.burst(level, origin, flame, 20, 2.5, 0.2);
 			}
 
 			if (--left <= 0) {
@@ -119,7 +122,7 @@ public class InfernoAbility extends Ability {
 				it.remove();
 				PowerFx.burst(level, player.position().add(0, 1, 0), ParticleTypes.SMOKE, 24, 1.2, 0.1);
 			} else {
-				entry.setValue(new InfernoField(field.castSource(), left,
+				entry.setValue(new InfernoField(field.castSource(), field.dark(), left,
 						field.radius(), field.damage(), field.fireSeconds()));
 			}
 		}

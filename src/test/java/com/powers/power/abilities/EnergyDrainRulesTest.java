@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,8 +25,19 @@ class EnergyDrainRulesTest {
 		assertFalse(EnergyDrainRules.countered(progress));
 		assertEquals(0, EnergyDrainRules.resistanceProgress(progress, false));
 		assertTrue(EnergyDrainRules.countered(EnergyDrainRules.resistanceProgress(progress, true)));
-		assertEquals(0x7A22A8, EnergyDrainRules.tetherStressColor(0));
-		assertEquals(0xE8D7FF, EnergyDrainRules.tetherStressColor(EnergyDrainRules.RESISTANCE_TICKS));
+	}
+
+	@Test
+	void resistanceBrightensTheBlackTetherWithoutIntroducingColor() {
+		int previous = EnergyDrainRules.tetherStressColor(0);
+		assertEquals(CastPalette.DARK, previous);
+		for (int i = 1; i <= EnergyDrainRules.RESISTANCE_TICKS; i++) {
+			int color = EnergyDrainRules.tetherStressColor(i);
+			assertEquals((color & 0xFF) * 0x010101, color);
+			assertTrue(color > previous);
+			previous = color;
+		}
+		assertEquals(0xD8D8D8, previous);
 	}
 
 	@Test

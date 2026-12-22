@@ -1,6 +1,7 @@
 package com.powers.client.fx;
 
 import com.powers.PowersParticles;
+import com.powers.fx.CastPalette;
 import com.powers.fx.FxGeometry;
 import com.powers.magic.fx.FxChoreography;
 import com.powers.magic.fx.FxFrame;
@@ -78,7 +79,8 @@ public final class ClientMagicFx {
 		Vec3 viewer = client.player.position();
 		double billboardAngle = Math.atan2(-(viewer.x - origin.x), viewer.z - origin.z);
 		var points = FxGeometry.points(motif, payload.glyphSeed(), payload.intensity(), budget);
-		SimpleParticleType sprite = particleFor(motif);
+		SimpleParticleType sprite = CastPalette.isDark(payload.primaryColor())
+				? PowersParticles.ECLIPSE : particleFor(motif);
 		FxGeometry.TransformBuffer transformed = TRANSFORM_BUFFER.get()
 				.configure(frame.geometryScale(), orientation, billboardAngle);
 		var flow = SpellMotion.flow(frame.beat(), motif, reducedMotion);

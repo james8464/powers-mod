@@ -1,5 +1,7 @@
 package com.powers.force;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersParticles;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
@@ -16,7 +18,7 @@ final class LivingForcePresentation {
 			LivingForceKind kind, RandomSource random) {
 		Vec3 origin = Vec3.atCenterOf(source);
 		Vec3 center = Vec3.atCenterOf(target);
-		int color = kind == LivingForceKind.DARKNESS ? 0x2A0C3D : 0xFFF4C7;
+		int color = kind == LivingForceKind.DARKNESS ? CastPalette.INK : 0xFFF4C7;
 		PowerFx.beam(level, origin, center, PowerFx.dust(color, 1.0F), 6);
 		PowerFx.coloredBurst(level, center, color, 5, 0.32);
 		PowerFx.burst(level, center, kind == LivingForceKind.DARKNESS

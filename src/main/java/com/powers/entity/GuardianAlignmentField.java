@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.ai.PerceptionQueryProfile;
 import com.powers.ai.PerceptionSnapshotService;
@@ -10,7 +11,6 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,7 +45,7 @@ public final class GuardianAlignmentField {
 					? MobEffects.WITHER : MobEffects.WEAKNESS, 80,
 					guardian.eliteGuardian() ? 2 : 1, false, true));
 		}
-		int color = alignment == ArtifactAlignment.DARKNESS ? 0x3B104D : 0xFFE8A3;
+		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE8A3;
 		PowerFx.rune(level, guardian.position(), radius, color,
 				guardian.eliteGuardian() ? 36 : 24, level.getGameTime() * 0.08);
 		PowerFx.burst(level, guardian.position().add(0, 1, 0),

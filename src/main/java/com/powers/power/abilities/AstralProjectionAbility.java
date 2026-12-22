@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.mind.BodyProxyKind;
@@ -43,7 +44,7 @@ public class AstralProjectionAbility extends Ability {
 	private static final Map<UUID, Projection> ACTIVE = new HashMap<>();
 
 	private record Projection(ResourceKey<Level> dimension, Vec3 origin,
-			GameType gameMode, CastSource castSource, long endsAt, double radius) {}
+			GameType gameMode, CastSource castSource, boolean dark, long endsAt, double radius) {}
 
 	public AstralProjectionAbility() {
 		super(POWER_ID,
@@ -62,7 +63,7 @@ public class AstralProjectionAbility extends Ability {
 		Vec3 origin = player.position();
 		if (!BodyProxyManager.start(player, BodyProxyKind.ASTRAL)) return false;
 		Projection projection = new Projection(level.dimension(), origin, player.gameMode(),
-				CastScalingContext.currentSource(),
+				CastScalingContext.currentSource(), CastPalette.corrupted(),
 				level.getServer().getTickCount() + scaledDuration(player, DURATION),
 				scaledRange(player, RADIUS));
 		ACTIVE.put(player.getUUID(), projection);
@@ -125,17 +126,17 @@ public class AstralProjectionAbility extends Ability {
 			if (player.position().distanceToSqr(projection.origin()) > projection.radius() * projection.radius()) {
 				// Enforce the hard leash without loading or searching a replacement destination.
 				PowerFx.sound((ServerLevel) player.level(), player.position(), SoundEvents.ENDERMAN_TELEPORT, 0.75f, 0.75f);
-				PowerFx.rune((ServerLevel) player.level(), player.position(), 1.2, 0x7C4DFF, 18, now * 0.125);
+				PowerFx.rune((ServerLevel) player.level(), player.position(), 1.2, projection.dark() ? CastPalette.DARK : 0x7C4DFF, 18, now * 0.125);
 				player.teleport(new TeleportTransition((ServerLevel) player.level(), projection.origin(), Vec3.ZERO,
 						player.getYRot(), player.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND));
 				PowerMessages.send(player, "ability.powers.astral_boundary", 3);
 			}
 			if (now % 5 == 0) {
-				// every 5 ticks trail soul flames behind the ghost so it's visible
+				// Keep the ghost visible without flashing a second aura around a dark caster.
 				ServerLevel activeLevel = (ServerLevel) player.level();
-				PowerFx.rune(activeLevel, player.position().add(0, 0.5, 0), 1.0, 0x7C4DFF, 16, now * 0.1);
+				if (!projection.dark()) PowerFx.rune(activeLevel, player.position().add(0, 0.5, 0), 1.0, 0x7C4DFF, 16, now * 0.1);
 				PowerFx.burst(activeLevel, player.position().add(0, 1, 0),
-						ParticleTypes.SOUL_FIRE_FLAME, 2, 0.35, 0.01);
+						projection.dark() ? PowerFx.dust(CastPalette.DARK, 1.0F) : ParticleTypes.SOUL_FIRE_FLAME, 2, 0.35, 0.01);
 			}
 			if (now % 20 == 0) {
 				PowerMessages.overlay(player, AstralReturnIndicator.message(

@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.magic.runtime.CastScalingContext;
@@ -55,7 +56,7 @@ public class SoulLinkAbility extends Ability {
 	}
 
 	private record ActiveLink(UUID sessionId, CastSource castSource, int ticksLeft,
-			List<Link> links, double damageMultiplier) {
+			List<Link> links, double damageMultiplier, int color) {
 	}
 
 	private record MirrorBaseline(float health, long tick) { }
@@ -124,7 +125,7 @@ public class SoulLinkAbility extends Ability {
 		}
 		ACTIVE.put(player.getUUID(), new ActiveLink(sessionId, CastScalingContext.currentSource(),
 				scaledDuration(player, DURATION_TICKS), links,
-				scaling(player).potencyMultiplier()));
+				scaling(player).potencyMultiplier(), CastPalette.corrupted() ? CastPalette.DARK : 0x9C27B0));
 		PowerFx.coloredBurst(level, player.position().add(0, 1, 0), 0x9C27B0, 24, 1.2);
 		PowerFx.sound(level, player.position(), SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.9f);
 		return true;
@@ -190,7 +191,7 @@ public class SoulLinkAbility extends Ability {
 						LayeredDamageLedger.global().recordMirror(mirror, applied);
 						MIRROR_BASELINES.put(entity.getUUID(),
 								new MirrorBaseline(entity.getHealth(), now));
-						PowerFx.coloredBurst(level, entity.position().add(0, 1, 0), 0x9C27B0, 6, 0.4);
+						PowerFx.coloredBurst(level, entity.position().add(0, 1, 0), active.color(), 6, 0.4);
 					}
 				}
 				// Mirror damage happened after the first snapshot pass. Refresh every
@@ -212,7 +213,7 @@ public class SoulLinkAbility extends Ability {
 				Vec3 previous = caster.getEyePosition();
 				for (Link link : updated) {
 					PowerFx.beam(level, previous, link.entity().getEyePosition(),
-							PowerFx.dust(0x9C27B0, 0.65F), 8);
+							PowerFx.dust(active.color(), 0.65F), 8);
 					previous = link.entity().getEyePosition();
 				}
 				var topology = Component.translatable("crystal.powers.soul_link.status", updated.size());
@@ -231,7 +232,7 @@ public class SoulLinkAbility extends Ability {
 				it.remove();
 			} else {
 				entry.setValue(new ActiveLink(active.sessionId(), active.castSource(), left,
-						updated, active.damageMultiplier()));
+						updated, active.damageMultiplier(), active.color()));
 			}
 		}
 	}

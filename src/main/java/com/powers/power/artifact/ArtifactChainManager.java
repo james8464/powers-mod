@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -7,7 +8,6 @@ import com.powers.item.ArtifactWeaponManager;
 import com.powers.power.AmethystDampening;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -84,7 +84,7 @@ public final class ArtifactChainManager {
 			if (server.getTickCount() % 10 == 0) {
 				PowerFx.beam(level, owner.getEyePosition(), target.getEyePosition(),
 						chain.alignment() == ArtifactAlignment.DARKNESS
-								? ParticleTypes.SOUL_FIRE_FLAME : com.powers.PowersParticles.GLYPH, 24);
+								? PowerFx.dust(CastPalette.DARK, 1.0F) : com.powers.PowersParticles.GLYPH, 24);
 			}
 		}
 	}

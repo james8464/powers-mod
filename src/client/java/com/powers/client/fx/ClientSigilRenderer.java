@@ -91,7 +91,7 @@ public final class ClientSigilRenderer {
 		double spin = reduced ? 0 : age * 0.035;
 		int hue = p.color() & 0xffffff;
 		int ink = hue | (int) (178 * fade) << 24;
-		boolean dark = hue == CastPalette.DARK;
+		boolean dark = CastPalette.isDark(hue);
 		int pearl = (dark ? CastPalette.THORN : hue | 0xC8C4AB) | (int) (220 * fade) << 24;
 		if (dark) {
 			CorruptionVines.draw(out, center, p.radius() * Math.cos(p.phase()),

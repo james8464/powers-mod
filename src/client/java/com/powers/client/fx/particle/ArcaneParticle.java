@@ -1,5 +1,6 @@
 package com.powers.client.fx.particle;
 
+import com.powers.PowersParticles;
 import com.powers.client.fx.FxAccessibility;
 import com.powers.client.fx.SpellMotion;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,16 @@ import net.minecraft.util.RandomSource;
 /** Lightweight full-bright particle shared by the eight authored shape sprites. */
 public final class ArcaneParticle extends SimpleAnimatedParticle {
 	private final boolean animate;
+	private boolean mist;
+
+	public void darkMist() {
+		mist = true;
+		setColor(0);
+		gravity = 0;
+		friction = 0.99f;
+		quadSize = 0.105f;
+		lifetime = 32;
+	}
 
 	/** Keep the bright core of a ward strike in place as the sparks peel off. */
 	public void wardSample(int rgb) {
@@ -27,7 +38,8 @@ public final class ArcaneParticle extends SimpleAnimatedParticle {
 	@Override
 	public float getQuadSize(float partialTick) {
 		float size = super.getQuadSize(partialTick);
-		if (animate) size *= SpellMotion.size((age + partialTick) / lifetime);
+		if (mist) size *= Math.sin(Math.PI * Math.clamp((age + partialTick) / lifetime, 0f, 1f));
+		else if (animate) size *= SpellMotion.size((age + partialTick) / lifetime);
 		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		return SpellMotion.cameraSize(size, camera.distanceToSqr(
 				Mth.lerp(partialTick, xo, x), Mth.lerp(partialTick, yo, y), Mth.lerp(partialTick, zo, z)));
@@ -62,7 +74,10 @@ public final class ArcaneParticle extends SimpleAnimatedParticle {
 		public Particle createParticle(SimpleParticleType options, ClientLevel level,
 				double x, double y, double z, double velocityX, double velocityY,
 				double velocityZ, RandomSource random) {
-			return new ArcaneParticle(level, x, y, z, velocityX, velocityY, velocityZ, sprites, scale);
+			ArcaneParticle particle = new ArcaneParticle(level, x, y, z, velocityX, velocityY, velocityZ, sprites, scale);
+			// Tint the sprite itself, including when a resource pack supplies coloured pixels.
+			if (options == PowersParticles.ECLIPSE) particle.setColor(0);
+			return particle;
 		}
 	}
 }

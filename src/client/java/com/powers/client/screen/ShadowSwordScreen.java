@@ -133,7 +133,7 @@ public final class ShadowSwordScreen extends Screen {
 				layout.outerRadius());
 		drawWheel(graphics, centerX, centerY, layout);
 		int titleY = Math.max(8, centerY - layout.outerRadius() - 19);
-		graphics.fill(centerX - 80, titleY - 3, centerX + 80, titleY + 10, 0xDF171321);
+		graphics.fill(centerX - 80, titleY - 3, centerX + 80, titleY + 10, 0xDF101010);
 		graphics.centeredText(font, title, centerX, titleY, accent());
 		Component secondary = Component.translatable(ClientInteractionPreferences.releaseToCast()
 				? "screen.powers.artifact.wheel.hint_cast" : "screen.powers.artifact.wheel.hint");
@@ -154,16 +154,16 @@ public final class ShadowSwordScreen extends Screen {
 			drawSegment(graphics, glyphX, glyphY, slot == hovered);
 			ArtifactActionDefinition action = state.action(favourites.get(slot));
 			int color = action == null || state.locked(action)
-					? 0xFF66616D : action.key().equals(state.selectedKey()) ? 0xFFFFFFFF : accent();
+					? 0xFF666666 : action.key().equals(state.selectedKey()) ? 0xFFFFFFFF : accent();
 			AbilityGlyphRenderer.draw(graphics, action == null ? null : action.abilityId(),
 					glyphX, glyphY, color);
 			graphics.text(font, Integer.toString(slot + 1), glyphX - 14, glyphY - 13,
-					slot == hovered ? 0xFFFFFFFF : 0xFFAAA3B2, true);
+					slot == hovered ? 0xFFFFFFFF : 0xFFAAAAAA, true);
 			if (action != null) drawLiveStatus(graphics, action, glyphX, glyphY, layout, slot == hovered);
 		}
-		int centerColor = hovered == ArtifactWheelRules.CENTER ? 0xE06E547E : 0xD01A1621;
+		int centerColor = hovered == ArtifactWheelRules.CENTER ? 0xE0545454 : 0xD0101010;
 		graphics.fill(centerX - 31, centerY - 11, centerX + 31, centerY + 11, centerColor);
-		graphics.fill(centerX - 28, centerY - 8, centerX + 28, centerY + 8, 0xEE0D0B11);
+		graphics.fill(centerX - 28, centerY - 8, centerX + 28, centerY + 8, 0xEE080808);
 		graphics.centeredText(font, Component.translatable("screen.powers.artifact.wheel.catalogue"),
 				centerX, centerY - 4, hovered == ArtifactWheelRules.CENTER ? 0xFFFFFFFF : accent());
 	}
@@ -181,7 +181,7 @@ public final class ShadowSwordScreen extends Screen {
 		int halfWidth = Math.max(14, (font.width(name) + 1) / 2 + 2);
 		graphics.fill(glyphX - halfWidth, glyphY + 8, glyphX + halfWidth, glyphY + (details ? 28 : 19), 0xC0000000);
 		graphics.centeredText(font, name, glyphX, glyphY + 9,
-				status.locked() ? 0xFFADA6B5 : 0xFFE8E2EC);
+				status.locked() ? 0xFFADADAD : 0xFFE8E8E8);
 		int costY = glyphY + 18;
 		String variant = switch (action.abilityId()) {
 			case "size_shift" -> status.variant() >= 0 && SizeMorphRules.isValidOption(status.variant())
@@ -196,12 +196,12 @@ public final class ShadowSwordScreen extends Screen {
 			default -> "";
 		};
 		if (details) graphics.centeredText(font, status.cost() + "E" + variant, glyphX, costY,
-				status.locked() ? 0xFFADA6B5
-						: status.energySufficient() ? 0xFFBDB5C7 : 0xFFFF7777);
+				status.locked() ? 0xFFADADAD
+						: status.energySufficient() ? 0xFFBDBDBD : 0xFFFF7777);
 		int barLeft = glyphX - 12;
 		int barY = details ? costY + 9 : costY + 1;
 		if (status.cooldownPips() > 0) {
-			graphics.fill(barLeft, barY, barLeft + 24, barY + 2, 0xB0201A26);
+			graphics.fill(barLeft, barY, barLeft + 24, barY + 2, 0xB0202020);
 			graphics.fill(barLeft, barY, barLeft + status.cooldownPips() * 3,
 					barY + 2, 0xFFE08A6A);
 		}
@@ -215,9 +215,9 @@ public final class ShadowSwordScreen extends Screen {
 
 	private void drawSegment(GuiGraphicsExtractor graphics, int glyphX, int glyphY,
 			boolean highlighted) {
-		int fill = highlighted ? 0xE06E547E : 0xC02A2231;
+		int fill = highlighted ? 0xE0545454 : 0xC0202020;
 		graphics.fill(glyphX - 12, glyphY - 12, glyphX + 12, glyphY + 12, fill);
-		graphics.fill(glyphX - 10, glyphY - 10, glyphX + 10, glyphY + 10, 0xD00D0B11);
+		graphics.fill(glyphX - 10, glyphY - 10, glyphX + 10, glyphY + 10, 0xD0080808);
 	}
 
 	private int wheelCenterY() {
@@ -225,6 +225,6 @@ public final class ShadowSwordScreen extends Screen {
 	}
 
 	private int accent() {
-		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFC89AD4 : 0xFFFFE7A0;
+		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFCECECE : 0xFFFFE7A0;
 	}
 }

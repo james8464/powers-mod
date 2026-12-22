@@ -62,7 +62,8 @@ public final class PowerHudRenderer {
 	private static void drawSlot(GuiGraphicsExtractor graphics, Font font, int slot,
 			int centerX, int centerY, int tick, boolean compact) {
 		Power power = ClientPowerState.getPower(slot);
-		int color = power == null ? 0xFF626874 : 0xFF000000 | power.color();
+		int color = power == null ? 0xFF626874
+				: ClientPowerState.darkness() ? 0xFFC0C0C0 : 0xFF000000 | power.color();
 		boolean ward = power != null && power.id().getPath().equals("forcefield");
 		boolean activeToggle = power != null && power.ability() != null && (power.ability().isToggle() || ward)
 				&& ClientPowerState.isToggleActive(power.id().toString());

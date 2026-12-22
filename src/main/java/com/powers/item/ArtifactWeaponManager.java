@@ -1,5 +1,6 @@
 package com.powers.item;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.fx.ShadowSwordFx;
 import com.powers.boss.BossReactionManager;
@@ -31,7 +32,6 @@ import com.powers.power.artifact.AlignedArtifactAbility;
 import com.powers.power.artifact.NightfallDominionAbility;
 import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.util.PowerMessages;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -261,7 +261,7 @@ public final class ArtifactWeaponManager {
 
 	private static int sourceColor(Action action) {
 		Power power = PowerRegistry.get(action.definition().abilityId());
-		return power == null ? 0x55265F : power.color();
+		return power == null ? CastPalette.DARK : power.color();
 	}
 
 	private static void refuse(ServerPlayer player, ArtifactAlignment alignment) {

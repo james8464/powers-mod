@@ -1,6 +1,7 @@
 package com.powers.client.fx;
 
 import com.powers.fx.BeamFxStyle;
+import com.powers.fx.CastPalette;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,7 @@ class BeamPathTest {
 		assertEquals(BeamPath.Kind.CHAIN, BeamPath.kind(BeamFxStyle.ELECTRIC, 0xFFFFFF));
 		assertEquals(BeamPath.Kind.SOLAR, BeamPath.kind(BeamFxStyle.COLORED, 0xFFD166));
 		assertEquals(BeamPath.Kind.VOID, BeamPath.kind(BeamFxStyle.COLORED, 0x6D32A8));
-		assertEquals(BeamPath.Kind.VOID, BeamPath.kind(BeamFxStyle.COLORED, 0x48105F));
+		assertEquals(BeamPath.Kind.SHADOW, BeamPath.kind(BeamFxStyle.COLORED, 0x48105F));
 		assertEquals(BeamPath.Kind.SHADOW, BeamPath.kind(BeamFxStyle.COLORED, 0xA1222C));
 		assertNull(BeamPath.kind(BeamFxStyle.COLORED, 0xFFFFFF));
 		for (var style : BeamFxStyle.values()) {
@@ -20,6 +21,17 @@ class BeamPathTest {
 				assertNull(BeamPath.kind(style, 0xFFD166));
 			}
 		}
+	}
+
+	@Test
+	void darkRaysHaveBlackCoresAndSeparateAshEdgesWhileOrdinaryVoidKeepsItsColour() {
+		for (var kind : new BeamPath.Kind[]{BeamPath.Kind.SHADOW, BeamPath.Kind.CORRUPTED}) {
+			assertTrue(CastPalette.isDark(kind.edge));
+			assertTrue(CastPalette.isDark(kind.core));
+			assertTrue(kind.edge > kind.core);
+		}
+		assertFalse(CastPalette.isDark(BeamPath.Kind.VOID.edge));
+		assertFalse(CastPalette.isDark(BeamPath.Kind.SOLAR.core));
 	}
 
 	@Test

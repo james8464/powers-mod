@@ -6,13 +6,17 @@ import java.util.function.Supplier;
 
 /** Immutable alignment colours. The bounded scope follows synchronous effects through nested casts. */
 public final class CastPalette {
-	public static final int DARK = 0x701046;
+	public static final int DARK = 0x121212;
 	public static final int LIGHT = 0xFFD96C;
-	public static final int THORN = 0xFF467F;
-	public static final int INK = 0x1B082C;
+	public static final int THORN = 0x393939;
+	public static final int INK = 0x030303;
 	private static final ScopedValue<Boolean> CORRUPTED = ScopedValue.newInstance();
 
 	private CastPalette() {}
+
+	public static boolean isDark(int rgb) {
+		return rgb <= 0x555555 && rgb == (rgb & 255) * 0x010101;
+	}
 
 	/** Keep low-key fireballs, lightning and passive matter in their authored palettes. */
 	public static boolean themed(MagicSignificance significance) {

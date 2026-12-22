@@ -54,13 +54,19 @@ def plan(output, short=False):
                        (2310, "COMMAND", "forceload add 300 300 300 305")])
         # The default ward dampens within 20 blocks. Aim from beyond it but within spell reach.
         practical = [s.replace("40 101 12", "40 101 26").replace("40 102 12", "40 102 26")
-                     .replace("60 101 0 0 0", "60 101 0 0 12")
+                     .replace("60 101 0 0 0", "60 101 0 0 10")
+                     .replace("10 101 0 0 0", "10 101 0 0 10")
+                     .replace("summon minecraft:cow 10 101 5 {", "summon minecraft:cow 10.5 101 5.5 {Invulnerable:1b,")
+                     .replace("summon minecraft:cow 60 101 5 {", "summon minecraft:cow 60.5 101 5.5 {Invulnerable:1b,")
                      .replace("summon powers:power_test_actor 0 101 5",
-                              "summon powers:power_test_actor 0 101 5 {NoAI:1b,PersistenceRequired:1b}")
+                              "powers testing actor spawn AnchorTarget")
                      for s in archived("practical-spells")]
-        practical.extend(["511\tCOMMAND\ttp @s 0.5 101 0.5 0 0",
+        # Remove leftover combatants from the disposable arena before spawning spell targets.
+        practical.extend(["350\tCOMMAND\tkill @e[type=!minecraft:player,distance=..96]",
+                          "511\tCOMMAND\ttp @s 0.5 101 0.5 0 6",
                           "515\tCOMMAND\tfill -2 100 -1 2 100 7 minecraft:stone",
-                          "521\tCOMMAND\tdata merge entity @e[type=powers:power_test_actor,sort=nearest,limit=1] {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"])
+                          "530\tCOMMAND\ttp @e[name=AnchorTarget,limit=1] 0.5 101 5.5",
+                          "535\tCOMMAND\tdata merge entity @e[name=AnchorTarget,limit=1] {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"])
         append(second, 2350, practical, "Ally")
         append(second, 4550, archived("soul-scenario"))
         # Exercise the time-lock race. Retry once after the other player's freeze window.
@@ -81,6 +87,10 @@ def plan(output, short=False):
         append(second, 6500, archived("crystals"))
         # The menu driver inserts 50 ticks per binding and 36 per menu opening.
         # Keep the second client active while the first finishes its realm journeys.
+        # Compensate for menu expansion and the second connection joining after Tester.
+        menus = 36 * sum(op == "GRIMOIRE" for _, op, _ in second)
+        second.extend([(12860 - menus, "LOOK", "180 5"), (12900 - menus, "SCREENSHOT", "aura"),
+                       (12910 - menus, "SCREENSHOT", "aura-moving")])
         for tick in range(8550, 13100, 600):
             second.extend([(tick, "COMMAND", "tick query"), (tick+60, "SCREENSHOT", "party")])
         # A real recipient takes three hits. Even the breaking hit must be absorbed.
@@ -89,16 +99,23 @@ def plan(output, short=False):
             (12810, "COMMAND", "execute in minecraft:overworld run tp @s 3.5 101 1.5 0 0"),
             (12825, "COMMAND", "fill -8 100 -8 10 100 15 minecraft:stone"),
             (12835, "COMMAND", "fill -8 101 -8 10 108 15 minecraft:air"),
+            (12840, "COMMAND", "kill @e[type=!minecraft:player,distance=..30]"),
             (12845, "COMMAND", "tp Ally 3.5 101 8.5 180 0"),
+            (12850, "COMMAND", "tp @s 3.5 101 1.5 0 0"),
             (12855, "COMMAND", "effect clear Ally"),
             (12865, "COMMAND", "effect give Ally minecraft:instant_health 1 7 true"),
             (12875, "COMMAND", "gamemode survival Ally"),
+            (12880, "COMMAND", "powers testing refill"),
             (12885, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_wild"),
             (12905, "GRIMOIRE", "book_grimoire_wild 2"), (12945, "LOOK", "0 0"), (12955, "USE", "main"),
             (13025, "SCREENSHOT", "party-ward"), (13030, "COMMAND", "damage Ally 12 minecraft:magic"),
             (13045, "COMMAND", "data get entity Ally Health"), (13055, "COMMAND", "damage Ally 500 minecraft:magic"),
             (13075, "COMMAND", "data get entity Ally Health"), (13090, "COMMAND", "damage Ally 4 minecraft:magic"),
-            (13100, "COMMAND", "data get entity Ally Health")]
+            (13100, "COMMAND", "data get entity Ally Health"),
+            (13110, "COMMAND", "execute as Ally run powers consent locator allow"),
+            (13120, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_blight"),
+            (13135, "GRIMOIRE", "book_grimoire_blight 0"), (13160, "USE", "main"),
+            (13225, "SCREENSHOT", "paired-reading")]
         offset = 86 + 50 * sum(op == "ARTIFACT" for _, op, _ in first)
         first.extend((t - offset, op, arg) for t, op, arg in finale)
         # A second pass targets an actual consenting player, independent of mob positioning.
@@ -119,20 +136,21 @@ def plan(output, short=False):
                          (tick+60, "SCREENSHOT", "paired-cast")])
             if action != "innate/energy_drain":
                 duel.append((tick+120, "ARTIFACT", "darkness " + action + " -1"))
+        # Allow the full 600-tick dreamwalk to end before the next ritual.
         # Anchor a consenting player, then remove their active effect with Dispel.
-        duel.extend([(14300, "COMMAND", "tp @s 3.5 101 1.5 0 0"),
-                     (14310, "COMMAND", "tp Ally 3.5 101 7.5 180 0"),
-                     (14320, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_deep"),
-                     (14340, "GRIMOIRE", "book_grimoire_deep 0"), (14360, "USE", "main"),
-                     (14440, "COMMAND", "effect give Ally minecraft:resistance 90 1 true"),
-                     (14460, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_abyssal"),
-                     (14490, "GRIMOIRE", "book_grimoire_abyssal 1"), (14510, "USE", "main"),
-                     (14570, "COMMAND", "execute unless data entity Ally active_effects[{id:'minecraft:resistance'}] run say PARTY_DISPEL")])
-        first.extend((t - offset - 36, op, arg) for t, op, arg in duel)
+        duel.extend([(14900, "COMMAND", "tp @s 3.5 101 1.5 0 0"),
+                     (14910, "COMMAND", "tp Ally 3.5 101 7.5 180 0"),
+                     (14920, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_deep"),
+                     (14940, "GRIMOIRE", "book_grimoire_deep 0"), (14960, "USE", "main"),
+                     (15040, "COMMAND", "effect give Ally minecraft:resistance 90 1 true"),
+                     (15060, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_abyssal"),
+                     (15090, "GRIMOIRE", "book_grimoire_abyssal 1"), (15110, "USE", "main"),
+                     (15170, "COMMAND", "execute unless data entity Ally active_effects[{id:'minecraft:resistance'}] run say PARTY_DISPEL")])
+        first.extend((t - offset - 72, op, arg) for t, op, arg in duel)
         for role in (first, second):
-            shift = offset + 108 + 250 if role is first else 36 * sum(op == "GRIMOIRE" for _, op, _ in second)
-            role.extend([(15000 - shift, "COMMAND", "execute if entity Tester if entity Ally run say PARTY_TOGETHER"),
-                         (15050 - shift, "COMMAND", "powers diagnose"), (15100 - shift, "SCREENSHOT", "finish")])
+            shift = offset + 144 + 250 if role is first else 36 * sum(op == "GRIMOIRE" for _, op, _ in second)
+            role.extend([(15600 - shift, "COMMAND", "execute if entity Tester if entity Ally run say PARTY_TOGETHER"),
+                         (15650 - shift, "COMMAND", "powers diagnose"), (15700 - shift, "SCREENSHOT", "finish")])
     paths = {}
     for role, rows in (("Tester", first), ("Ally", second)):
         path = output / (role + ".tsv")

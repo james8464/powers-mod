@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
+import com.powers.fx.CastPalette;
 import com.powers.fx.GravityFx;
 import com.powers.magic.runtime.CastScalingContext;
 import com.powers.magic.runtime.CastSource;
@@ -129,16 +130,18 @@ public final class GravityDisplacementAbility extends Ability {
 				iterator.remove();
 				continue;
 			}
-			if (now % SCAN_INTERVAL_TICKS == 0) {
-				refreshTargets(level, owner, field, now);
-				bendProjectiles(level, field, now);
-			}
-			steerCaptured(level, field, now);
-			if (now % VISUAL_INTERVAL_TICKS == 0) {
-				GravityFx.sustain(level, field.center, field.radius,
-						(int) Math.max(0L, now - field.openedAt), field.ancientMastery);
-				emitTethers(level, field);
-			}
+			CastPalette.run(field.dark, () -> {
+				if (now % SCAN_INTERVAL_TICKS == 0) {
+					refreshTargets(level, owner, field, now);
+					bendProjectiles(level, field, now);
+				}
+				steerCaptured(level, field, now);
+				if (now % VISUAL_INTERVAL_TICKS == 0) {
+					GravityFx.sustain(level, field.center, field.radius,
+							(int) Math.max(0L, now - field.openedAt), field.ancientMastery);
+					emitTethers(level, field);
+				}
+			});
 		}
 	}
 	public static void clear(MinecraftServer server, UUID owner) {
@@ -343,8 +346,8 @@ public final class GravityDisplacementAbility extends Ability {
 		}
 		field.captured.clear();
 		TARGET_OWNERS.entrySet().removeIf(entry -> entry.getValue().equals(field.owner));
-		GravityFx.collapse(level, field.center, field.radius, empowered,
-				interrupted, field.ancientMastery);
+		CastPalette.run(field.dark, () -> GravityFx.collapse(level, field.center, field.radius,
+				empowered, interrupted, field.ancientMastery));
 	}
 	private static void safeRelease(LivingEntity target) {
 		target.fallDistance = 0.0F;
@@ -397,6 +400,7 @@ public final class GravityDisplacementAbility extends Ability {
 	public record FieldSnapshot(UUID owner, String mode, long deadline,
 			Map<UUID, GravityDisplacementRules.CaptureDecision> stableResistance) { }
 	private static final class GravityField {
+		private final boolean dark = CastPalette.corrupted();
 		private final UUID owner;
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;

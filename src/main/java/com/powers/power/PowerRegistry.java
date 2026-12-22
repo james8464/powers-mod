@@ -1,5 +1,6 @@
 package com.powers.power;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.power.abilities.AstralProjectionAbility;
 import com.powers.power.abilities.BreezyBashAbility;
@@ -51,7 +52,7 @@ public final class PowerRegistry {
 		register("time_shift", 0xFFD700, new TeleportAbility());
 		register("flight", 0xFFFFFF, new FlightAbility());
 		register("starfall", 0x3949AB, new StarfallAbility(), PowerAffinity.RADIANT);
-		register("void_beam", 0x1A237E, new VoidBeamAbility(), PowerAffinity.DARKNESS);
+		register("void_beam", CastPalette.DARK, new VoidBeamAbility(), PowerAffinity.DARKNESS);
 		register("fireball", 0xFF4500, new FireballAbility());
 		register("lightning_strike", 0x4FC3F7, new LightningStrikeAbility());
 		register("thunderclap", 0xD7F8FF, new ThunderclapAbility());
@@ -66,7 +67,7 @@ public final class PowerRegistry {
 		register("gravity_displacement", 0x7C4DFF, new GravityDisplacementAbility());
 		register("vessel_possession", 0xE040FB, new VesselPossessionAbility());
 		register("astral_projection", 0x7E57C2, new AstralProjectionAbility());
-		register("energy_drain", 0x6A1B9A, new EnergyDrainAbility(), PowerAffinity.DARKNESS);
+		register("energy_drain", CastPalette.THORN, new EnergyDrainAbility(), PowerAffinity.DARKNESS);
 		register("ice_manipulation", 0x81D4FA, new IceManipulationAbility());
 		register("plant_healing_acceleration", 0x66FF66, new PlantHealingAbility(), PowerAffinity.RADIANT);
 		register("double_health", 0xFF1744, new DoubleHealthAbility());

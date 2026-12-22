@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.VisualLightning;
 import com.powers.PowersEntities;
 import com.powers.entity.AbstractPlayerLikeMob;
@@ -83,10 +84,10 @@ public final class ArtifactGuardianSummons {
 
 	private static void arrival(ServerLevel level, AbstractPlayerLikeMob guardian,
 			ArtifactAlignment alignment, boolean elite) {
-		int color = alignment == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFE89B;
+		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE89B;
 		PowerFx.rune(level, guardian.position(), elite ? 3.0 : 1.7, color, elite ? 44 : 26, 0.0);
 		PowerFx.spiral(level, guardian.position(), elite ? 1.8 : 0.8, elite ? 5.0 : 2.5,
-				alignment == ArtifactAlignment.DARKNESS ? 0x6C2383 : 0xFFFFFF,
+				alignment == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFFFFF,
 				elite ? 42 : 22, Math.PI / 8.0);
 	}
 

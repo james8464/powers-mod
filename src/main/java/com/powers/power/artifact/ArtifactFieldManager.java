@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -12,7 +13,6 @@ import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.BoundedRoundRobinQueue;
 import com.powers.util.ChunkSpatialIndex;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +57,7 @@ public final class ArtifactFieldManager {
 		INDEX.put(ownerId, dimensionId(field.dimension()), center.x, center.z, RADIUS, field);
 		WORK.offer(ownerId);
 		PowerFx.rune((ServerLevel) owner.level(), center, RADIUS,
-				alignment == ArtifactAlignment.DARKNESS ? 0x21002E : 0xFFF2B2, 64, 0.0);
+				alignment == ArtifactAlignment.DARKNESS ? CastPalette.INK : 0xFFF2B2, 64, 0.0);
 		return true;
 	}
 
@@ -131,10 +131,10 @@ public final class ArtifactFieldManager {
 		if (tick % 5 == 0) {
 			double phase = tick * 0.08;
 			PowerFx.ring(level, field.center(), RADIUS,
-					field.alignment() == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFE89B,
+					field.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE89B,
 					56, phase);
 			PowerFx.spiral(level, field.center().add(0.0, -1.0, 0.0), RADIUS * 0.25, 8.0,
-					field.alignment() == ArtifactAlignment.DARKNESS ? 0x6C2383 : 0xFFFFFF,
+					field.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFFFFF,
 					28, -phase);
 			PowerFx.burst(level, field.center(), field.alignment() == ArtifactAlignment.DARKNESS
 					? com.powers.PowersParticles.ECLIPSE : com.powers.PowersParticles.GLYPH, 10, 4.0, 0.05);

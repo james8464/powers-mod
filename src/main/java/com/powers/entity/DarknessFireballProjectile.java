@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.CastPalette;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.companion.combat.ShadowCombatController;
 import com.powers.fx.PowerFx;
@@ -10,7 +11,6 @@ import com.powers.power.state.PowerEntityState;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -106,8 +106,8 @@ public final class DarknessFireballProjectile extends LargeFireball {
 			}
 		}
 		PowerFx.burst(level, center, radiant ? com.powers.PowersParticles.GLYPH
-				: ParticleTypes.SOUL_FIRE_FLAME, 28, 1.5, 0.12);
-		PowerFx.rune(level, center, RADIUS, radiant ? 0xFFE89B : 0x51113F,
+				: com.powers.PowersParticles.ECLIPSE, 28, 1.5, 0.12);
+		PowerFx.rune(level, center, RADIUS, radiant ? 0xFFE89B : CastPalette.DARK,
 				28, level.getGameTime() * 0.08);
 		PowerFx.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 1.5F,
 				radiant ? 1.4F : 0.55F);

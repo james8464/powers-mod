@@ -49,7 +49,7 @@ public final class ShadowSenses {
 	private static final String[] BEARINGS = {"south", "southwest", "west", "northwest",
 			"north", "northeast", "east", "southeast"};
 	record Scout(UUID body, Vec3 destination, long expires) {}
-	private record Sight(LivingEntity entity, BlockPos block) {}
+	record Sight(LivingEntity entity, BlockPos block) {}
 
 	private ShadowSenses() {}
 
@@ -63,10 +63,10 @@ public final class ShadowSenses {
 		return shadow == null || !shadow.isAlive() ? null : sight(shadow).entity();
 	}
 
-	private static Sight sight(ShadowCompanionEntity shadow) {
-		ServerLevel level = (ServerLevel) shadow.level();
-		Vec3 eye = shadow.getEyePosition();
-		Vec3 look = shadow.getViewVector(1.0F);
+	static Sight sight(LivingEntity viewer) {
+		ServerLevel level = (ServerLevel) viewer.level();
+		Vec3 eye = viewer.getEyePosition();
+		Vec3 look = viewer.getViewVector(1.0F);
 		Vec3 end = eye;
 		for (int step = 1; step <= RANGE; step++) {
 			Vec3 next = eye.add(look.scale(step));
@@ -74,12 +74,12 @@ public final class ShadowSenses {
 			end = next;
 		}
 		var wall = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE,
-				ClipContext.Fluid.NONE, shadow));
+				ClipContext.Fluid.NONE, viewer));
 		end = wall.getLocation();
 		double best = eye.distanceToSqr(end);
 		LivingEntity nearest = null;
 		for (var entity : BoundedEntityCandidates.living(level, new AABB(eye, end).inflate(1), LIMIT,
-				e -> e != shadow && e.isAlive() && !e.isSpectator() && !e.isInvisible() && e.isPickable())) {
+				e -> e != viewer && e.isAlive() && !e.isSpectator() && !e.isInvisible() && e.isPickable())) {
 			var box = entity.getBoundingBox();
 			var contact = box.contains(eye) ? eye : box.clip(eye, end).orElse(null);
 			if (contact == null || eye.distanceToSqr(contact) >= best) continue;
@@ -137,7 +137,7 @@ public final class ShadowSenses {
 		return "Nothing I can name lies in my sight.";
 	}
 
-	private static boolean observable(ServerPlayer owner, BlockPos pos, UUID target) {
+	static boolean observable(ServerPlayer owner, BlockPos pos, UUID target) {
 		ServerLevel level = (ServerLevel) owner.level();
 		return level.getWorldBorder().isWithinBounds(pos)
 				&& !PowerProtection.isSafeZone(level, Vec3.atCenterOf(pos))
@@ -146,7 +146,7 @@ public final class ShadowSenses {
 	}
 
 	// Sensing must never spend the owner's Empyrean Jewel surcharge merely by sweeping a crowd.
-	private static boolean observable(ServerPlayer owner, LivingEntity target) {
+	static boolean observable(ServerPlayer owner, LivingEntity target) {
 		if (target.isInvisible() || target.isSpectator() || !observable(owner, target.blockPosition(), target.getUUID())) return false;
 		if (target instanceof ServerPlayer player) {
 			return !ResolvedPowerPolicy.resolve((ServerLevel) player.level()).requireLocatorConsent()

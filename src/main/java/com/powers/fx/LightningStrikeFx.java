@@ -71,7 +71,7 @@ public final class LightningStrikeFx {
 			case GROUNDING_ROD -> 0xD47A36;
 			case BODY_ANCHOR -> 0xBCA7FF;
 			case TIME_LOCK -> 0xE8FFFF;
-			case DARKNESS -> 0x250632;
+			case DARKNESS -> CastPalette.DARK;
 			case STRIKE, WATER, PURE_LIGHT -> CYAN;
 		};
 		PowerFx.rune(level, point, 1.18, color, 24,

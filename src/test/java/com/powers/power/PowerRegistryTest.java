@@ -1,5 +1,6 @@
 package com.powers.power;
 
+import com.powers.fx.CastPalette;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -71,6 +72,14 @@ class PowerRegistryTest {
 		assertTrue(darkness.stream().anyMatch(power -> power.affinity() == PowerAffinity.DARKNESS));
 		assertFalse(radiant.stream().anyMatch(power -> power.affinity() == PowerAffinity.DARKNESS));
 		assertFalse(darkness.stream().anyMatch(power -> power.affinity() == PowerAffinity.RADIANT));
+	}
+
+	@Test
+	void darknessExclusivePowersUseNeutralTints() {
+		PowerRegistry.initialize();
+		assertEquals(CastPalette.DARK, PowerRegistry.get("void_beam").color());
+		assertEquals(CastPalette.THORN, PowerRegistry.get("energy_drain").color());
+		assertEquals(0x9C27B0, PowerRegistry.get("telekinesis").color());
 	}
 
 	@Test

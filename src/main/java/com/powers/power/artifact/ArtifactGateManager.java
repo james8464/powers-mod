@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.ArtifactWeaponManager;
@@ -137,8 +138,8 @@ public final class ArtifactGateManager {
 	}
 
 	private static void draw(ServerLevel level, Vec3 center, ArtifactAlignment alignment, double phase) {
-		int primary = alignment == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFF2B2;
-		int secondary = alignment == ArtifactAlignment.DARKNESS ? 0x7B3F91 : 0xFFFFFF;
+		int primary = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2;
+		int secondary = alignment == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFFFFF;
 		PowerFx.rune(level, center.add(0.0, 0.08, 0.0), 1.6, primary, 28, phase);
 		PowerFx.ring(level, center.add(0.0, 1.0, 0.0), 1.0, secondary, 20, -phase);
 	}

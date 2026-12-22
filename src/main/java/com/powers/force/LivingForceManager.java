@@ -386,7 +386,7 @@ public final class LivingForceManager {
 			}
 			entity.addEffect(PowerStatusEffects.hidden(
 					MobEffects.WITHER, 50, policy.witherAmplifier(), true, true));
-			if (kind == LivingForceKind.DARKNESS) PowerFx.darknessAura(level, center, false);
+			if (kind == LivingForceKind.DARKNESS) PowerFx.darknessAura(level, entity);
 			else {
 				PowerFx.rune(level, center, 1.1, 0xFFF5C4, 14, level.getGameTime() * 0.1);
 				PowerFx.coloredBurst(level, center, 0xFFFFFF, 7, 0.7);
@@ -425,7 +425,7 @@ public final class LivingForceManager {
 				}
 			}
 		}
-		PowerFx.darknessAura(level, center, true);
+		if (!(entity instanceof ServerPlayer)) PowerFx.darknessAura(level, entity);
 	}
 
 	static LivingForceIndex index(ServerLevel level) {

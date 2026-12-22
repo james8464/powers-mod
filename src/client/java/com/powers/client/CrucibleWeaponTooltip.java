@@ -19,7 +19,7 @@ final class CrucibleWeaponTooltip {
 			lines.add(Component.translatable("tooltip.powers.crucible.alignment",
 					Component.translatable("tooltip.powers.crucible." + data.alignment().serializedName()))
 					.withStyle(data.alignment().serializedName().equals("darkness")
-							? ChatFormatting.DARK_PURPLE : ChatFormatting.GOLD));
+							? ChatFormatting.GRAY : ChatFormatting.GOLD));
 			lines.add(Component.translatable("tooltip.powers.crucible.level", data.level(), data.xp())
 					.withStyle(ChatFormatting.GRAY));
 			if (data.starBound()) {

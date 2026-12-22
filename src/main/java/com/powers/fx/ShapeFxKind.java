@@ -10,7 +10,8 @@ public enum ShapeFxKind {
 	WARD_BREAK,
 	DEPARTURE,
 	ARRIVAL,
-	ASTRAL;
+	ASTRAL,
+	DARKNESS_AURA;
 
 	/** Returns the bounded number of particles represented by an authored shape. */
 	public int requestedParticles(int authoredPoints) {

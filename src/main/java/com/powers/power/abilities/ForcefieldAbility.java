@@ -147,7 +147,7 @@ public class ForcefieldAbility extends Ability {
 				}
 				projectile.setOwner(shieldOwner);
 				PowerFx.sound(level, contact, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.85f);
-				PowerFx.beam(level, contact, contact.add(normal.scale(1.6)), PowerFx.dust(0xABFFFF, 0.65f), 8);
+				PowerFx.beam(level, contact, contact.add(normal.scale(1.6)), PowerFx.dust(impact.dark() ? CastPalette.DARK : 0xABFFFF, 0.65f), 8);
 				projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.15));
 				projectile.syncVelocity = true;
 			}
@@ -158,7 +158,8 @@ public class ForcefieldAbility extends Ability {
 					&& !SpellFieldManager.blocksForcedMovement(level, living, player.getUUID())) {
 				Vec3 away = attacker.position().subtract(visualTarget.position()).normalize().scale(0.65);
 				attacker.push(away.x, 0.25, away.z);
-				com.powers.fx.PowerFx.clash(level, center, attacker.position().add(0, 1, 0), 0x40C4FF, 0xFFFFFF);
+				com.powers.fx.PowerFx.clash(level, center, attacker.position().add(0, 1, 0),
+						impact.dark() ? CastPalette.DARK : 0x40C4FF, impact.dark() ? CastPalette.THORN : 0xFFFFFF);
 			}
 		}
 		return true;
@@ -197,7 +198,8 @@ public class ForcefieldAbility extends Ability {
 		int color = impact.dark() ? CastPalette.DARK : CastPalette.LIGHT;
 		Vec3 contact = center.add(normal.scale(RADIUS));
 		PowerFx.wardImpact(level, center, normal, color, impact.shattered());
-		PowerFx.burst(level, contact, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+		PowerFx.burst(level, contact, impact.dark()
+				? PowerFx.dust(CastPalette.THORN, 1.0F) : net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
 				impact.shattered() ? 16 : 5, 0.16, 0.08);
 		PowerFx.sound(level, contact, impact.shattered()
 				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value()

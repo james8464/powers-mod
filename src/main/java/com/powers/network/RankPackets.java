@@ -1,5 +1,7 @@
 package com.powers.network;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersMod;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
@@ -69,10 +71,10 @@ public final class RankPackets {
 		SkillSystem.refreshPrefix(player);
 		ServerLevel level = (ServerLevel) player.level();
 		Vec3 center = player.position().add(0, 1.0, 0);
-		PowerFx.rune(level, center, 1.25, darkness ? 0x7C36C8 : 0xFFE08A, 26,
+		PowerFx.rune(level, center, 1.25, darkness ? CastPalette.THORN : 0xFFE08A, 26,
 				Math.floorMod(node.id().hashCode(), 360) * Math.PI / 180.0);
 		PowerFx.spiral(level, center.add(0, -0.5, 0), 0.8, 1.8,
-				darkness ? 0xA456E8 : 0xFFF1B8, 32, 0.0);
+				darkness ? CastPalette.THORN : 0xFFF1B8, 32, 0.0);
 		PowerFx.sound(level, center, PowersSounds.RANK_AWAKEN, 1.0f, payload.focus() ? 1.12f : 0.92f);
 		PowersPackets.syncTo(player);
 	}

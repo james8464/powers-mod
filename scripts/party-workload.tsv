@@ -32,7 +32,11 @@
 1450	CHAT	shadow, sense life
 1560	CHAT	shadow, follow
 1680	CHAT	shadow, hide yourself
+1690	COMMAND	item replace entity @s weapon.offhand with minecraft:golden_apple
+1700	CHAT	shadow, I'm calling my sword Frostbite. What is in my off hand?
 1750	CHAT	shadow, what is hearth sanctuary?
+1820	CHAT	shadow, what did I just name my sword?
+1870	CHAT	shadow, mind status
 1880	CHAT	shadow, what do you see?
 2000	CHAT	shadow, dismiss
 2120	COMMAND	powers diagnose

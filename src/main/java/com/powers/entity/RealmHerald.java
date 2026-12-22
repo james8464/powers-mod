@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
 import com.powers.PowerStatusEffects;
@@ -62,7 +63,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		RealmKind kind = realmKind();
 		if (kind == RealmKind.DARK) addTag(SkillSystem.DARKNESS_TAG);
 		bossBar = new ServerBossEvent(getUUID(), phaseName(kind, courtPhase),
-				kind == RealmKind.LIGHT ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE,
+				kind == RealmKind.LIGHT ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE,
 				BossEvent.BossBarOverlay.NOTCHED_10);
 		applyBossPresentation();
 		setPersistenceRequired();
@@ -149,7 +150,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 
 	private void tickBeam(ServerLevel level, RealmHeraldCourtRules.Profile profile) {
 		LivingEntity target = getTarget();
-		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
+		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : CastPalette.DARK;
 		if (beamWarning == null) {
 			if (tickCount % profile.beamCadenceTicks() != 0 || !canBeam(level, target)) return;
 			beamWarning = new BeamWarning(target.getUUID(), target.position(),
@@ -174,7 +175,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		}
 		if (AmethystDampening.isDampened(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
-			PowerFx.cancelled(level, target.getEyePosition(), 0x9B78FF);
+			PowerFx.cancelled(level, target.getEyePosition(), realmKind() == RealmKind.LIGHT ? 0x9B78FF : color);
 			return;
 		}
 		boolean landed = target.hurtServer(level, PowerDamage.source(this), warning.damage());
@@ -186,7 +187,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
 				realmKind() == RealmKind.LIGHT
 						? com.powers.PowersParticles.GLYPH
-						: net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, 24);
+						: com.powers.PowersParticles.ECLIPSE, 24);
 		PowerFx.rune(level, target.position(), 3.4, color, 38, tickCount * 0.05);
 		PowerFx.spiral(level, target.position(), 0.8, 5.5, color, 30, 0.0);
 		PowerFx.sound(level, target.position(), realmKind() == RealmKind.LIGHT
@@ -254,7 +255,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 					profile.hazardDurationTicks(), 0, false, true));
 			affected++;
 		}
-		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
+		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : CastPalette.DARK;
 		PowerFx.rune(level, position(), profile.hazardRadius(), color,
 				18 + courtPhase.ordinal() * 8, tickCount * 0.04);
 	}
@@ -354,7 +355,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		bossBar.setColor(courtPhase == RealmHeraldCourtRules.Phase.LAST_COVENANT
 				? BossEvent.BossBarColor.RED
 				: realmKind() == RealmKind.LIGHT
-						? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
+						? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE);
 		bossBar.setDarkenScreen(realmKind() == RealmKind.DARK);
 	}
 

@@ -9,10 +9,10 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `amethyst_ward` | AMETHYST | PROTECTION, SUPPRESSION | FIELD | DEFENCE | NONE | 0 | 7 | 12.000 | 200 | 0 | 0 | 100 | 25 | `suppression` | `amethyst_suppression` | `#B36BFF / #58C7FF` |
 | `astral_projection` | INNATE | MIND, SOUL | PROJECTION | INFORMATION | STANDARD | 2 | 5 | 48.000 | 600 | 18 | 200 | 100 | 10 | `soul` | `innate_soul` | `#8FE9FF / #C27CFF` |
 | `augury` | SPELL | LIGHT, MIND | CHANNEL | INFORMATION | RITUAL | 4 | 8 | 20.000 | 80 | 20 | 600 | 60 | 15 | `light` | `spell_light` | `#FFF2B0 / #C27CFF` |
-| `blight_ground` | ARTIFACT | CREATION, DARKNESS | FIELD | WORLD_INTERACTION | STANDARD | 2 | 19 | 12.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#55265F / #FF9D42` |
+| `blight_ground` | ARTIFACT | CREATION, DARKNESS | FIELD | WORLD_INTERACTION | STANDARD | 2 | 19 | 12.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#121212 / #FF9D42` |
 | `blood_reading` | SPELL | LIFE, SOUL | CHANNEL | INFORMATION | RITUAL | 4 | 8 | 20.000 | 80 | 20 | 600 | 60 | 15 | `life` | `spell_life` | `#78E06B / #8FE9FF` |
 | `breezy_bash` | INNATE | FORCE, MOTION | FIELD | CONTROL | STANDARD | 0 | 8 | 12.000 | 200 | 26 | 200 | 100 | 10 | `motion` | `innate_motion` | `#D7F8FF / #B9E7FF` |
-| `call_hollowed` | ARTIFACT | CREATION, DARKNESS | FIELD | SUPPORT | STANDARD | 2 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#55265F / #FF9D42` |
+| `call_hollowed` | ARTIFACT | CREATION, DARKNESS | FIELD | SUPPORT | STANDARD | 2 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#121212 / #FF9D42` |
 | `call_radiant` | ARTIFACT | CREATION, LIGHT | FIELD | SUPPORT | STANDARD | 2 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #FF9D42` |
 | `cartographers_star` | SPELL | LIGHT, SPACE | INSTANT | INFORMATION | RITUAL | 4 | 8 | 16.000 | 20 | 20 | 600 | 30 | 15 | `space` | `spell_space` | `#5267D8 / #FFF2B0` |
 | `celestial_ruin` | SPELL | CREATION, FORCE, LIGHT | FIELD | WORLD_INTERACTION | COSMIC | 6 | 8 | 12.000 | 200 | 20 | 600 | 100 | 15 | `light` | `spell_light` | `#FFF2B0 / #FF9D42` |
@@ -21,15 +21,15 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `consecrate_ground` | ARTIFACT | CREATION, LIGHT | FIELD | WORLD_INTERACTION | STANDARD | 2 | 19 | 12.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #FF9D42` |
 | `covenant_chain` | ARTIFACT | LIFE, LIGHT, PROTECTION | CHANNEL | SUPPORT | STANDARD | 2 | 21 | 20.000 | 80 | 40 | 800 | 60 | 22 | `light` | `artifact_light` | `#FFF2B0 / #78E06B` |
 | `creativity_manifestation` | CRYSTAL | CREATION, LIGHT | INSTANT | WORLD_INTERACTION | STANDARD | 2 | 13 | 16.000 | 20 | 55 | 1200 | 30 | 20 | `creation` | `crystal_creation` | `#FF9D42 / #FFF2B0` |
-| `dark_crystal` | CRYSTAL | DARKNESS, MIND | PROJECTION | MOVEMENT | STANDARD | 2 | 13 | 48.000 | 600 | 55 | 1200 | 100 | 20 | `darkness` | `crystal_darkness` | `#55265F / #C27CFF` |
-| `darkness_block` | REALM | DARKNESS | FIELD | WORLD_INTERACTION | NONE | 0 | 25 | 12.000 | 200 | 0 | 0 | 100 | 30 | `darkness` | `realm_darkness` | `#55265F / #55265F` |
+| `dark_crystal` | CRYSTAL | DARKNESS, MIND | PROJECTION | MOVEMENT | STANDARD | 2 | 13 | 48.000 | 600 | 55 | 1200 | 100 | 20 | `darkness` | `crystal_darkness` | `#121212 / #C27CFF` |
+| `darkness_block` | REALM | DARKNESS | FIELD | WORLD_INTERACTION | NONE | 0 | 25 | 12.000 | 200 | 0 | 0 | 100 | 30 | `darkness` | `realm_darkness` | `#121212 / #121212` |
 | `daybreak_wave` | ARTIFACT | FORCE, LIFE, LIGHT | FIELD | SUPPORT | RITUAL | 4 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #78E06B` |
 | `dimensional_anchor` | SPELL | SPACE, SUPPRESSION | CHANNEL | CONTROL | RITUAL | 4 | 11 | 20.000 | 80 | 28 | 600 | 60 | 15 | `space` | `spell_space` | `#5267D8 / #B36BFF` |
 | `dispel` | SPELL | LIGHT, SUPPRESSION | INSTANT | SUPPORT | RITUAL | 4 | 10 | 16.000 | 20 | 20 | 600 | 30 | 15 | `suppression` | `spell_suppression` | `#B36BFF / #FFF2B0` |
 | `double_health` | INNATE | LIFE, PROTECTION | AURA | DEFENCE | STANDARD | 0 | 7 | 8.000 | 200 | 18 | 200 | 100 | 10 | `life` | `innate_life` | `#78E06B / #58C7FF` |
 | `dreamwalking` | CRYSTAL | MIND, SOUL | PROJECTION | CONTROL | STANDARD | 2 | 16 | 48.000 | 600 | 63 | 1200 | 100 | 20 | `mind` | `crystal_mind` | `#C27CFF / #8FE9FF` |
 | `energy_beam` | INNATE | FLAME, FORCE | BEAM | HARM | STANDARD | 0 | 10 | 32.000 | 20 | 26 | 200 | 30 | 10 | `force` | `innate_force` | `#B9E7FF / #FF5A24` |
-| `energy_drain` | INNATE | DARKNESS, SOUL | CHANNEL | HARM | STANDARD | 2 | 10 | 20.000 | 80 | 26 | 200 | 60 | 10 | `soul` | `innate_soul` | `#8FE9FF / #55265F` |
+| `energy_drain` | INNATE | DARKNESS, SOUL | CHANNEL | HARM | STANDARD | 2 | 10 | 20.000 | 80 | 26 | 200 | 60 | 10 | `soul` | `innate_soul` | `#8FE9FF / #121212` |
 | `fireball` | INNATE | FLAME, FORCE | PROJECTILE | HARM | MINIMAL | 0 | 10 | 32.000 | 20 | 26 | 200 | 30 | 10 | `flame` | `innate_flame` | `#FF5A24 / #B9E7FF` |
 | `flight` | INNATE | MOTION | TOGGLE | MOVEMENT | STANDARD | 0 | 5 | 8.000 | 600 | 18 | 0 | 100 | 10 | `motion` | `innate_motion` | `#D7F8FF / #D7F8FF` |
 | `forcefield` | INNATE | FORCE, PROTECTION | AURA | DEFENCE | STANDARD | 0 | 7 | 8.000 | 200 | 18 | 200 | 100 | 10 | `protection` | `innate_protection` | `#58C7FF / #B9E7FF` |
@@ -45,7 +45,7 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `light_crystal` | CRYSTAL | LIGHT, MIND | PROJECTION | MOVEMENT | STANDARD | 2 | 13 | 48.000 | 600 | 55 | 1200 | 100 | 20 | `light` | `crystal_light` | `#FFF2B0 / #C27CFF` |
 | `lightning_strike` | INNATE | STORM | INSTANT | HARM | MINIMAL | 0 | 10 | 16.000 | 20 | 26 | 200 | 30 | 10 | `storm` | `innate_storm` | `#FFF59D / #FFF59D` |
 | `middleworld` | CRYSTAL | MIND, SPACE | TRAVEL | MOVEMENT | STANDARD | 2 | 13 | 48.000 | 40 | 55 | 1200 | 20 | 20 | `space` | `crystal_space` | `#5267D8 / #C27CFF` |
-| `nightfall_dominion` | ARTIFACT | DARKNESS, PROTECTION, SOUL | AURA | DEFENCE | COSMIC | 6 | 21 | 8.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#55265F / #8FE9FF` |
+| `nightfall_dominion` | ARTIFACT | DARKNESS, PROTECTION, SOUL | AURA | DEFENCE | COSMIC | 6 | 21 | 8.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#121212 / #8FE9FF` |
 | `plant_healing_acceleration` | INNATE | LIFE | FIELD | SUPPORT | STANDARD | 0 | 7 | 12.000 | 200 | 18 | 200 | 100 | 10 | `life` | `innate_life` | `#78E06B / #78E06B` |
 | `pure_light_block` | REALM | LIGHT | FIELD | WORLD_INTERACTION | NONE | 0 | 25 | 12.000 | 200 | 0 | 0 | 100 | 30 | `light` | `realm_light` | `#FFF2B0 / #FFF2B0` |
 | `purification_circle` | SPELL | LIFE, LIGHT, SUPPRESSION | FIELD | SUPPORT | RITUAL | 4 | 10 | 12.000 | 200 | 20 | 600 | 100 | 15 | `life` | `spell_life` | `#78E06B / #FFF2B0` |
@@ -56,7 +56,7 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `soul_compass` | SPELL | MIND, SOUL | INSTANT | INFORMATION | RITUAL | 4 | 8 | 16.000 | 20 | 20 | 600 | 30 | 15 | `soul` | `spell_soul` | `#8FE9FF / #C27CFF` |
 | `soul_link` | CRYSTAL | LIFE, SOUL | CHANNEL | CONTROL | STANDARD | 2 | 16 | 20.000 | 80 | 63 | 1200 | 60 | 20 | `soul` | `crystal_soul` | `#8FE9FF / #78E06B` |
 | `speed_burst` | INNATE | FORCE, MOTION | INSTANT | MOVEMENT | STANDARD | 0 | 5 | 16.000 | 20 | 18 | 200 | 30 | 10 | `motion` | `innate_motion` | `#D7F8FF / #B9E7FF` |
-| `starbound_dark_lightning` | ARTIFACT | DARKNESS, STORM | INSTANT | HARM | MINIMAL | 0 | 24 | 16.000 | 20 | 48 | 800 | 30 | 22 | `storm` | `artifact_storm` | `#FFF59D / #55265F` |
+| `starbound_dark_lightning` | ARTIFACT | DARKNESS, STORM | INSTANT | HARM | MINIMAL | 0 | 24 | 16.000 | 20 | 48 | 800 | 30 | 22 | `storm` | `artifact_storm` | `#FFF59D / #121212` |
 | `starbound_light_lightning` | ARTIFACT | LIGHT, STORM | INSTANT | HARM | MINIMAL | 0 | 24 | 16.000 | 20 | 48 | 800 | 30 | 22 | `storm` | `artifact_storm` | `#FFF59D / #FFF2B0` |
 | `starfall` | INNATE | FORCE, LIGHT, STORM | FIELD | HARM | STANDARD | 2 | 10 | 12.000 | 200 | 26 | 200 | 100 | 10 | `storm` | `innate_storm` | `#FFF59D / #FFF2B0` |
 | `super_speed` | INNATE | MOTION, TIME | INSTANT | MOVEMENT | STANDARD | 0 | 5 | 16.000 | 20 | 18 | 200 | 30 | 10 | `motion` | `innate_motion` | `#D7F8FF / #68E0D5` |
@@ -66,5 +66,5 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `time_shift` | INNATE | SPACE, TIME | TRAVEL | MOVEMENT | STANDARD | 0 | 5 | 48.000 | 40 | 18 | 200 | 20 | 10 | `space` | `innate_space` | `#5267D8 / #68E0D5` |
 | `verdant_tending` | SPELL | CREATION, LIFE | FIELD | WORLD_INTERACTION | RITUAL | 4 | 8 | 12.000 | 200 | 20 | 600 | 100 | 15 | `life` | `spell_life` | `#78E06B / #FF9D42` |
 | `vessel_possession` | INNATE | MIND, SOUL | PROJECTION | CONTROL | STANDARD | 2 | 8 | 48.000 | 600 | 26 | 200 | 100 | 10 | `mind` | `innate_mind` | `#C27CFF / #8FE9FF` |
-| `void_beam` | INNATE | DARKNESS, VOID | BEAM | HARM | STANDARD | 2 | 10 | 32.000 | 20 | 26 | 200 | 30 | 10 | `void` | `innate_void` | `#241044 / #55265F` |
-| `ward_breaking_ritual` | SPELL | SUPPRESSION, VOID | CHANNEL | HARM | RITUAL | 4 | 13 | 20.000 | 80 | 28 | 600 | 60 | 15 | `suppression` | `spell_suppression` | `#B36BFF / #241044` |
+| `void_beam` | INNATE | DARKNESS, VOID | BEAM | HARM | STANDARD | 2 | 10 | 32.000 | 20 | 26 | 200 | 30 | 10 | `void` | `innate_void` | `#030303 / #121212` |
+| `ward_breaking_ritual` | SPELL | SUPPRESSION, VOID | CHANNEL | HARM | RITUAL | 4 | 13 | 20.000 | 80 | 28 | 600 | 60 | 15 | `suppression` | `spell_suppression` | `#B36BFF / #030303` |

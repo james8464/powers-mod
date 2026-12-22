@@ -106,7 +106,7 @@ public record ArtifactMenuState(
 				.withStyle(locked(action) ? ChatFormatting.DARK_GRAY
 						: action.category() == ArtifactActionCategory.DOMINION
 								? alignment == ArtifactAlignment.DARKNESS
-										? ChatFormatting.DARK_PURPLE : ChatFormatting.GOLD
+										? ChatFormatting.WHITE : ChatFormatting.GOLD
 								: ChatFormatting.GRAY);
 	}
 

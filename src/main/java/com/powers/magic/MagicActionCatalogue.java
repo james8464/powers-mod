@@ -1,5 +1,7 @@
 package com.powers.magic;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.item.artifact.ArtifactActionCatalogue;
 
 import java.util.Collection;
@@ -37,8 +39,8 @@ public final class MagicActionCatalogue {
 			Map.entry(MagicAspect.SOUL, 0x8FE9FF),
 			Map.entry(MagicAspect.LIFE, 0x78E06B),
 			Map.entry(MagicAspect.LIGHT, 0xFFF2B0),
-			Map.entry(MagicAspect.DARKNESS, 0x55265F),
-			Map.entry(MagicAspect.VOID, 0x241044),
+			Map.entry(MagicAspect.DARKNESS, CastPalette.DARK),
+			Map.entry(MagicAspect.VOID, CastPalette.INK),
 			Map.entry(MagicAspect.PROTECTION, 0x58C7FF),
 			Map.entry(MagicAspect.CONCEALMENT, 0x6E7180),
 			Map.entry(MagicAspect.CREATION, 0xFF9D42),

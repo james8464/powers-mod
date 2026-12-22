@@ -150,7 +150,7 @@ public final class StarfallFx {
 			case AMETHYST -> 0xB36BFF;
 			case SANCTUARY -> 0x8CFF98;
 			case KINETIC_WARD, FORCEFIELD -> 0x40C4FF;
-			case DARKNESS -> 0x2A0C3D;
+			case DARKNESS -> CastPalette.INK;
 			case TIME_LOCK -> 0xE8FFFF;
 			case BODY_ANCHOR -> 0xBCA7FF;
 			case STRIKE, WATER, PURE_LIGHT -> GOLD;

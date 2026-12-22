@@ -10,7 +10,7 @@ record BeamPath(Vec3 start, Vec3 end, Vec3 axis, Vec3 side, Vec3 up, double leng
 		CHAIN(0x92DCFF, 0xE4FAFF, 5),
 		SOLAR(0xFF962E, 0xFFF5CB, 3),
 		VOID(0xB975FF, 0x260A3F, 7),
-		SHADOW(0xC43551, 0xFFD3BF, 5),
+		SHADOW(CastPalette.THORN, CastPalette.INK, 5),
 		CORRUPTED(CastPalette.THORN, CastPalette.INK, 5);
 
 		final int edge, core, ticks;
@@ -29,8 +29,8 @@ record BeamPath(Vec3 start, Vec3 end, Vec3 axis, Vec3 side, Vec3 up, double leng
 		return switch (color) {
 			case CastPalette.DARK -> Kind.CORRUPTED;
 			case 0xFFD166 -> Kind.SOLAR;
-			case 0x6D32A8, 0x48105F -> Kind.VOID;
-			case 0xA1222C -> Kind.SHADOW;
+			case 0x6D32A8 -> Kind.VOID;
+			case 0x48105F, 0xA1222C -> Kind.SHADOW;
 			default -> null;
 		};
 	}

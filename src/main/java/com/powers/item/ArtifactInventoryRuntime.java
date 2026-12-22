@@ -18,7 +18,6 @@ import com.powers.power.artifact.ArtifactFieldManager;
 import com.powers.power.artifact.ArtifactGateManager;
 import com.powers.power.artifact.ArtifactGroundWorkQueue;
 import com.powers.power.artifact.ArtifactGuardianSummons;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,11 +74,11 @@ public final class ArtifactInventoryRuntime {
 
 	private static void tickAuthorized(ServerPlayer player, ArtifactAlignment alignment, int tick) {
 		tickToggles(player, alignment, tick);
-		if (tick % 10 == 0) {
+		// Authorized Shadow Sword carriers already have the persistent Darkness aura.
+		if (alignment == ArtifactAlignment.LIGHT && tick % 10 == 0) {
 			ServerLevel level = (ServerLevel) player.level();
 			PowerFx.burst(level, player.position().add(0.0, 1.0, 0.0),
-					alignment == ArtifactAlignment.DARKNESS ? com.powers.PowersParticles.ECLIPSE
-							: com.powers.PowersParticles.GLYPH,
+					com.powers.PowersParticles.GLYPH,
 					ArtifactWeaponManager.rank(player, alignment) >= 10 ? 2 : 1, 0.25, 0.01);
 		}
 		if (tick % 20 != 0) return;

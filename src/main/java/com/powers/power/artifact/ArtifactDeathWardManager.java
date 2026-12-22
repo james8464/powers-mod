@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -33,7 +34,7 @@ public final class ArtifactDeathWardManager {
 				player.level().getServer().getTickCount() + DURATION_TICKS));
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.rune(level, player.position(), 2.2,
-				alignment == ArtifactAlignment.DARKNESS ? 0x3A0B52 : 0xFFE89B, 32, 0.0);
+				alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE89B, 32, 0.0);
 		return true;
 	}
 
@@ -59,7 +60,7 @@ public final class ArtifactDeathWardManager {
 				ward.alignment() == ArtifactAlignment.DARKNESS ? com.powers.PowersParticles.ECLIPSE
 						: ParticleTypes.TOTEM_OF_UNDYING, 42, 1.1, 0.2);
 		PowerFx.rune(level, player.position(), 3.4,
-				ward.alignment() == ArtifactAlignment.DARKNESS ? 0x6C2383 : 0xFFF2B2, 44, Math.PI);
+				ward.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFF2B2, 44, Math.PI);
 		return true;
 	}
 

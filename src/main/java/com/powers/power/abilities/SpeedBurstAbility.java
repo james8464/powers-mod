@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
@@ -91,7 +92,7 @@ public final class SpeedBurstAbility extends Ability {
 		player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,
 				scaledDuration(player, 120), 0, false, true));
 
-		DashTrace trace = new DashTrace(level.dimension(), castSource, player.position(), TRACE_TICKS,
+		DashTrace trace = new DashTrace(level.dimension(), castSource, CastPalette.corrupted(), player.position(), TRACE_TICKS,
 				safeFraction < 1.0, followUp, scaledPotency(player, BASE_IMPACT_DAMAGE),
 				scaledPotency(player, BASE_IMPACT_FORCE));
 		DASHES.put(player.getUUID(), trace);
@@ -145,8 +146,8 @@ public final class SpeedBurstAbility extends Ability {
 			ServerLevel level = (ServerLevel) player.level();
 			Vec3 current = player.position();
 			int remaining = trace.remainingTicks() - 1;
-			PowerFx.speedBurstWake(level, trace.lastPosition(), current, trace.followUp(),
-					TRACE_TICKS - remaining);
+			CastPalette.run(trace.dark(), () -> PowerFx.speedBurstWake(level, trace.lastPosition(),
+					current, trace.followUp(), TRACE_TICKS - remaining));
 			if (SpeedBurstRules.traceFinished(
 					trace.predictedObstruction(), player.horizontalCollision, remaining)) {
 				emitImpact(level, player, current, trace);
@@ -253,7 +254,8 @@ public final class SpeedBurstAbility extends Ability {
 
 	/** Applies one terrain-safe, nearest-target-capped endpoint shockwave. */
 	private static void emitImpact(ServerLevel level, ServerPlayer caster, Vec3 center, DashTrace trace) {
-		PowerFx.speedBurstImpact(level, center.add(0.0, 0.35, 0.0), trace.followUp());
+		CastPalette.run(trace.dark(), () -> PowerFx.speedBurstImpact(level,
+				center.add(0.0, 0.35, 0.0), trace.followUp()));
 		AABB area = AABB.ofSize(center, IMPACT_RADIUS * 2.0,
 				IMPACT_RADIUS * 2.0, IMPACT_RADIUS * 2.0);
 		BoundedEntityCandidates.living(level, area, 64,
@@ -300,11 +302,11 @@ public final class SpeedBurstAbility extends Ability {
 	}
 
 	/** Immutable wake state snapshots potency while the prepared cast adjustment is active. */
-	private record DashTrace(ResourceKey<Level> dimension, CastSource castSource,
+	private record DashTrace(ResourceKey<Level> dimension, CastSource castSource, boolean dark,
 			Vec3 lastPosition, int remainingTicks,
 			boolean predictedObstruction, boolean followUp, float damage, float force) {
 		DashTrace advance(Vec3 position, int ticks) {
-			return new DashTrace(dimension, castSource, position, ticks, false, followUp, damage, force);
+			return new DashTrace(dimension, castSource, dark, position, ticks, false, followUp, damage, force);
 		}
 	}
 

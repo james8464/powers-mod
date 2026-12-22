@@ -1,5 +1,7 @@
 package com.powers.forge;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.fx.VisualLightning;
 import com.powers.PowersDataComponents;
 import com.powers.fx.PowerFx;
@@ -78,7 +80,7 @@ public final class CrucibleWeaponRuntime {
 			return false;
 		}
 		VisualLightning.spawn(level, target.position());
-		int color = weapon.alignment() == ArtifactAlignment.DARKNESS ? 0x6C2383 : 0xFFF2B2;
+		int color = weapon.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2;
 		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.6, color, 20, 0.0);
 		PowerFx.burst(level, target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 6, 0.25, 0.03);
 		PowerFx.sound(level, target.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.6F,

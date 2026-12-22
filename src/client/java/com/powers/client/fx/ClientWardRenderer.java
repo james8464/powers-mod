@@ -118,7 +118,7 @@ public final class ClientWardRenderer {
 	private static void draw(VertexConsumer out, Frame f) {
 		double distance = f.center.length();
 		boolean detail = distance < 14 && !f.inside;
-		boolean dark = f.tint == CastPalette.DARK;
+		boolean dark = CastPalette.isDark(f.tint);
 		boolean light = f.tint == CastPalette.LIGHT;
 		double open = f.reduced ? 1 : Math.clamp(f.life / 7, 0, 1);
 		double expansion = !f.reduced && f.breakAge >= 0 ? f.breakAge * 0.09 : 0;
@@ -137,7 +137,7 @@ public final class ClientWardRenderer {
 			double hit = f.hitAge < 8 ? Math.max(0, (alignment - 0.56) * 2.27) * (1 - f.hitAge / 8) : 0;
 			if (f.inside && hit + pulse < 0.08) continue;
 			double rim = 1 - Math.min(1, Math.abs(facing - rimOffset));
-			double flash = f.reduced ? 0 : Math.max(0, Math.cos(f.life * 0.09 - n.y * 4 + nx));
+			double flash = dark || f.reduced ? 0 : Math.max(0, Math.cos(f.life * 0.09 - n.y * 4 + nx));
 			double cube = flash * flash * flash;
 			double glint = cube * cube;
 			boolean key = cell.corners().size() == 5;
@@ -147,12 +147,12 @@ public final class ClientWardRenderer {
 					+ 0.055 * pulse - (f.reduced ? 0 : 0.11 * hit);
 			double aperture = (cracked ? 0.84 : 0.955) * (1 - expansion * 0.65);
 			double fall = expansion * expansion * (seed / 32.0);
-			int hue = dark ? (cracked ? 0xFA2D53 : key ? 0xA82076 : CastPalette.DARK)
+			int hue = dark ? (cracked ? 0x888888 : key ? CastPalette.THORN : CastPalette.DARK)
 					: light ? (cracked ? 0xFF8441 : key ? 0xFFFADE : CastPalette.LIGHT)
 					: cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
 			double shine = Math.min(1, pulse + hit + (f.breakAge >= 0 ? 0.8 : 0));
 			int edge = color(alpha * (81 + 101 * rim * rim + 70 * glint + 160 * shine),
-					dark ? (shine > 0.4 ? 0xFF99C2 : hue | 0xA02040)
+					dark ? (shine > 0.4 ? 0xB0B0B0 : hue)
 							: shine > 0.4 ? 0xF1FFFF : light ? hue : hue | 0x406040);
 			int glass = color(alpha * ((dark ? 32 : 4) + 18 * rim * rim + 9 * glint + 72 * shine),
 					dark ? CastPalette.INK : hue);

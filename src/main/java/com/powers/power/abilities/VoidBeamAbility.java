@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
 import com.powers.PowersMod;
@@ -221,7 +222,7 @@ public final class VoidBeamAbility extends Ability {
 			return;
 		}
 		CombatTerrainImpact.rayScar(level, player, origin, terminal,
-				charge.terrainTier(), 0x6D32A8);
+				charge.terrainTier(), CastPalette.DARK);
 		VoidScarManager.create(player, terminal, charge.scarRadius(), charge.scarTicks(),
 				charge.scarDamage(), charge.witherAmplifier(),
 				Math.max(20, charge.witherTicks() / 3), charge.ancientMastery());

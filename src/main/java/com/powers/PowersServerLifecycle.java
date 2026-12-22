@@ -78,6 +78,7 @@ final class PowersServerLifecycle {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> PowersApiRuntime.global().stopServer());
 		ServerLifecycleEvents.SERVER_STARTED.register(com.powers.util.ServerCallbackGate::bind);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			com.powers.companion.ShadowChatRuntime.startDialogue();
 			PowersApiRuntime.global().startServer(server);
 			com.powers.magic.ActionRegistryReloadListener.completeInitialRegistration();
 		});

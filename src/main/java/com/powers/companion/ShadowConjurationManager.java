@@ -1,5 +1,7 @@
 package com.powers.companion;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersItems;
 import com.powers.fx.PowerFx;
 import com.powers.testing.TestingOverrides;
@@ -72,7 +74,7 @@ public final class ShadowConjurationManager {
 		if (!owner.addItem(created) && !created.isEmpty()) owner.drop(created, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		ServerLevel level = (ServerLevel) shadow.level();
 		PowerFx.rune(level, shadow.position().add(0.0, 0.1, 0.0), 1.0,
-				0x49204F, 18, level.getGameTime() * 0.08);
+				CastPalette.DARK, 18, level.getGameTime() * 0.08);
 		PowerFx.burst(level, owner.getEyePosition(), com.powers.PowersParticles.ECLIPSE,
 				12, 0.35, 0.01);
 		PowerFx.sound(level, shadow.position(), SoundEvents.SCULK_CATALYST_BLOOM, 0.65F, 0.65F);
@@ -111,7 +113,7 @@ public final class ShadowConjurationManager {
 		if (elapsed % 20L == 0L) {
 			double radius = 1.5 + 4.5 * Math.min(1.0,
 					elapsed / (double) ShadowConjurationRules.DARK_CRYSTAL_CHANNEL_TICKS);
-			PowerFx.rune(level, shadow.position(), radius, 0x2A0637, 32,
+			PowerFx.rune(level, shadow.position(), radius, CastPalette.INK, 32,
 					elapsed * 0.025);
 			PowerFx.burst(level, shadow.getEyePosition(), com.powers.PowersParticles.ECLIPSE,
 					Math.min(28, 8 + (int) (elapsed / 80L)), radius * 0.18, 0.01);
@@ -126,7 +128,7 @@ public final class ShadowConjurationManager {
 		rite.reservation().commit();
 		ItemStack crystal = new ItemStack(PowersItems.DARK_CRYSTAL);
 		if (!owner.addItem(crystal) && !crystal.isEmpty()) owner.drop(crystal, false, net.minecraft.util.Prediction.SERVER_ONLY);
-		PowerFx.rune(level, shadow.position(), 7.0, 0x130018, 64, 0.0);
+		PowerFx.rune(level, shadow.position(), 7.0, CastPalette.INK, 64, 0.0);
 		PowerFx.burst(level, shadow.getEyePosition(), com.powers.PowersParticles.ECLIPSE, 48, 1.4, 0.03);
 		PowerFx.sound(level, shadow.position(), SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 0.45F);
 		completedConjurations++;

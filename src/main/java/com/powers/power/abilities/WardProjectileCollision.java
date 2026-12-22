@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.entity.DarknessFireballProjectile;
 import com.powers.magic.participant.MagicParticipant.Alignment;
@@ -73,13 +74,15 @@ public final class WardProjectileCollision {
 		Alignment attack = ball instanceof DarknessFireballProjectile bolt
 				? (bolt.radiant() ? Alignment.RADIANT : Alignment.DARKNESS)
 				: ForcefieldAbility.magicAlignment(controller);
-		if (!ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal(), attack).blocked()) return false;
+		var impact = ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal(), attack);
+		if (!impact.blocked()) return false;
 		LayeredDamageLedger.global().recordIncoming(amount);
 		if (ball instanceof LargeFireball large) FireballAbility.intercepted(large);
 		else ball.discard();
 		// Cosmetic only. Neither vanilla explosions nor Cinderheart area damage run here.
 		PowerFx.burst(level, hit.point(), ParticleTypes.EXPLOSION, 1, 0, 0);
-		PowerFx.burst(level, hit.point(), ParticleTypes.SOUL_FIRE_FLAME, 10, 0.16, 0.08);
+		PowerFx.burst(level, hit.point(), impact.dark() || attack == Alignment.DARKNESS
+				? PowerFx.dust(CastPalette.DARK, 1.0F) : ParticleTypes.SOUL_FIRE_FLAME, 10, 0.16, 0.08);
 		PowerFx.sound(level, hit.point(), SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 1.55F);
 		return true;
 	}

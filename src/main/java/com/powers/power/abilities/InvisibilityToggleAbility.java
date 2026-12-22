@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.PowerStatusEffects;
 import com.powers.player.PlayerPowers;
@@ -36,7 +37,9 @@ public class InvisibilityToggleAbility extends ToggleAbility {
 		MobEffectInstance current = player.getEffect(MobEffects.INVISIBILITY);
 		if (isOwnedEffect(current)) player.removeEffect(MobEffects.INVISIBILITY);
 		if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
-			com.powers.fx.PowerFx.burst(level, player.position(), net.minecraft.core.particles.ParticleTypes.PORTAL, 18, 0.5, 0.02);
+			com.powers.fx.PowerFx.burst(level, player.position(), com.powers.player.SkillSystem.hasDarknessTag(player)
+					? com.powers.fx.PowerFx.dust(CastPalette.DARK, 1.0F)
+					: net.minecraft.core.particles.ParticleTypes.PORTAL, 18, 0.5, 0.02);
 		}
 	}
 

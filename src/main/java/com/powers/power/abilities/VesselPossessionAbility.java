@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.magic.runtime.CastScalingContext;
 import com.powers.magic.runtime.CastSource;
@@ -45,7 +46,7 @@ public class VesselPossessionAbility extends Ability {
 	private static final int POSSESS_TICKS = 200;
 	private record Possession(UUID sessionId, ServerPlayer owner, LivingEntity target,
 			boolean targetOriginallyNoAi, PossessionRules.SessionKind kind,
-			CastSource castSource, long endsAt) {}
+			CastSource castSource, boolean dark, long endsAt) {}
 	// one possession per owner uuid, cleaned up on disconnect and server stop so it can't leak
 	private static final Map<UUID, Possession> POSSESSING = new HashMap<>();
 
@@ -166,7 +167,7 @@ public class VesselPossessionAbility extends Ability {
 		boolean targetOriginallyNoAi = target instanceof Mob mob && mob.isNoAi();
 		if (target instanceof Mob mob) mob.setNoAi(true);
 		POSSESSING.put(player.getUUID(), new Possession(sessionId, player, target,
-				targetOriginallyNoAi, kind, castSource,
+				targetOriginallyNoAi, kind, castSource, CastPalette.corrupted(),
 				server.getTickCount() + ControlResistance.adjustDuration(
 						PossessionRules.durationTicks(durationTicks), ControlResistance.outcome(target))));
 		player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
@@ -210,7 +211,8 @@ public class VesselPossessionAbility extends Ability {
 				it.remove();
 			} else if (now % 20 == 0 && owner.level() == possession.target().level()) {
 				com.powers.fx.PowerFx.clash((ServerLevel) owner.level(), owner.getEyePosition(),
-						possession.target().getEyePosition(), 0xC27CFF, 0x8FE9FF);
+						possession.target().getEyePosition(), possession.dark() ? CastPalette.DARK : 0xC27CFF,
+						possession.dark() ? CastPalette.THORN : 0x8FE9FF);
 			}
 		}
 	}

@@ -1,5 +1,7 @@
 package com.powers.realm;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowerStatusEffects;
 import com.powers.PowersParticles;
 import com.powers.PowersSounds;
@@ -81,7 +83,7 @@ public final class RealmEventManager {
 	private static void present(ServerLevel level, Vec3 center, RealmKind kind,
 			RealmEventType event, int tier) {
 		boolean light = kind == RealmKind.LIGHT;
-		int color = light ? 0xFFF8E8 : 0x260735;
+		int color = light ? 0xFFF8E8 : CastPalette.DARK;
 		PowerFx.rune(level, center.subtract(0.0, 0.95, 0.0), 1.2 + tier * 0.25,
 				color, 12 + tier * 4, level.getGameTime() * (light ? 0.035 : -0.035));
 		PowerFx.burst(level, center, light ? PowersParticles.MOTE : PowersParticles.ECLIPSE,
@@ -90,7 +92,7 @@ public final class RealmEventManager {
 		PowerFx.ring(level, center, 8.0 + tier * 2.0, color, 28,
 				level.getGameTime() * 0.02);
 		PowerFx.spiral(level, center.subtract(0.0, 6.0, 0.0), 5.0, 24.0,
-				light ? 0xFFFFFF : 0x09000F, 36, level.getGameTime() * 0.02);
+				light ? 0xFFFFFF : CastPalette.INK, 36, level.getGameTime() * 0.02);
 		PowerFx.burst(level, center, light ? com.powers.PowersParticles.GLYPH : com.powers.PowersParticles.ECLIPSE,
 				6, 7.0, 0.02);
 		if (level.getGameTime() % 200L == 0L) {

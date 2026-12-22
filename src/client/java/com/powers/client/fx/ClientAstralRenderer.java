@@ -109,7 +109,7 @@ public final class ClientAstralRenderer {
 		boolean near = horizontal < 1.25;
 		boolean detailed = !reduced && origin.lengthSqr() < 28 * 28 && bloom.shape.count() >= 8;
 		int rim = alpha(dark ? CastPalette.THORN : bloom.shape.color(), fade * 0.86);
-		int core = alpha(dark ? 0xFFC4E4 : 0xFFFCEC, fade);
+		int core = alpha(dark ? 0x969696 : 0xFFFCEC, fade);
 		int veil = alpha(dark ? CastPalette.INK : bloom.shape.color(), fade * (dark ? 0.83 : 0.42));
 		double rise = channel ? 0.10 * Math.sin(t * 0.15) : 0.68 * growth;
 		double base = origin.y + 0.86 + rise;

@@ -483,6 +483,14 @@ The server file uses schema version 4. Values are sanitized at load; `/powers re
 
 `livingForces` defaults to spreading enabled, two attempts, radius 8, Wither amplifier 2 (Wither III), 24 energy/second, clash radius 48, and 4,096 checks/tick. Bounds are enforced at load.
 
+### Give Shadow a local voice
+
+To enable generated conversation on the computer hosting the world, run Ollama with a locally installed chat model. Put its exact model name on one line in `config/powers-shadow-model.txt` and restart the server or reopen the single-player world. The test preset uses `qwen3.5:2b-q4_K_M`. No weights ship with the mod. Keep the file out of shared servers until the operator and players agree to local processing. Remove it and restart to return to the existing dialogue settings.
+
+Ask `shadow, mind status` to see whether a model was configured. **Ready** means the configuration loaded. After a conversation, **responding** means the local service returned a usable reply. If it fails or times out, Shadow uses offline dialogue. Try naming a blade, swapping your held item and asking what changed. Exact sight commands, targeting, spell diagnosis and actions still run on the server. Generated speech can be mistaken.
+
+The local conversation path uses the server's loopback Ollama service. Private replies can draw on four recent owner turns, the current question, selected game facts, equipment types, active task, recent damage and separate sight checks. Revealing Shadow drops previous turns and private observations from the prompt. Dialogue never grants command authority. Use a locally served model and avoid sensitive information in game chat. Up to two requests run together. A rapid follow-up replaces the waiting follow-up for that owner. The local path takes precedence over the optional remote knowledge fallback for ordinary conversation.
+
 `dialogueProvider` defaults to disabled with blank endpoint/model, credential environment variable `POWERS_DIALOGUE_API_KEY`, 2,500 ms timeout, four global requests, and 30-second owner cooldown. Only HTTPS or loopback HTTP endpoints pass runtime validation; hosted HTTPS requires the configured environment credential, while loopback Ollama may run without one and receives no `Authorization` header. The OpenAI-compatible Ollama URL is `http://127.0.0.1:11434/v1/chat/completions`. Provider output is prose-only and no network work runs on the server tick thread.
 
 The inert-by-default SHD-016 evaluator can be explicitly run with `python3 scripts/shd016_ollama_benchmark.py --run --model qwen3.5:9b --output /tmp/shd016.json`. It accepts localhost only, sends curated fictional prompts rather than player/world state, and records latency, Ollama process CPU/RAM, moderation/redaction checks, memory-isolation behavior, and an unreachable-endpoint fallback probe.

@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersEffects;
 import com.powers.PowersMod;
@@ -23,7 +24,6 @@ import com.powers.spell.ChannelRules;
 import com.powers.spell.ChannelState;
 import com.powers.spell.ChannelStatus;
 import com.powers.spell.SpellFieldManager;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -155,7 +155,7 @@ public class EnergyDrainAbility extends Ability {
 				if (EnergyDrainRules.countered(resistance)) {
 					it.remove();
 					PowerFx.clash((ServerLevel) target.level(), target.getEyePosition(), caster.getEyePosition(),
-							0xE8D7FF, 0x6A1B9A);
+							0xD8D8D8, CastPalette.DARK);
 					PowerMessages.overlay(targetPlayer, Component.translatable(
 							"ability.powers.energy_drain.resisted"));
 					PowerMessages.overlay(caster, Component.translatable("spell.powers.countered"));
@@ -165,12 +165,12 @@ public class EnergyDrainAbility extends Ability {
 			ServerLevel level = (ServerLevel) caster.level();
 			Vec3 from = caster.getEyePosition();
 			Vec3 to = target.getEyePosition();
-			PowerFx.beam(level, from, to, ParticleTypes.SOUL_FIRE_FLAME, 12);
+			var tether = PowerFx.dust(EnergyDrainRules.tetherStressColor(ritual.resistanceProgress()), 0.8F);
+			PowerFx.beam(level, from, to, tether, 12);
 			for (int i = 0; i < 8; i++) {
 				double angle = Math.PI * 2.0 * i / 8.0 + now * 0.08;
 				Vec3 rune = target.position().add(Math.cos(angle) * 1.4, 0.15, Math.sin(angle) * 1.4);
-				PowerFx.burst(level, rune, PowerFx.dust(
-						EnergyDrainRules.tetherStressColor(ritual.resistanceProgress()), 0.8F), 2, 0.03, 0.0);
+				PowerFx.burst(level, rune, tether, 2, 0.03, 0.0);
 			}
 			if (now >= ritual.state().finishesAt()) {
 				// Apply Exhaustion only after the full channel completes successfully.
@@ -278,7 +278,7 @@ public class EnergyDrainAbility extends Ability {
 		ServerPlayer caster = counter.level().getServer().getPlayerList().getPlayer(ritual.casterId());
 		if (caster == null) return false;
 		PowerFx.clash((ServerLevel) counter.level(), counter.getEyePosition(), caster.getEyePosition(),
-				0x7455A8, 0x6A1B9A);
+				CastPalette.THORN, CastPalette.DARK);
 		PowerMessages.overlay(caster,
 				net.minecraft.network.chat.Component.translatable("spell.powers.countered"));
 		return true;

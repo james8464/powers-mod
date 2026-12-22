@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersSounds;
 import com.powers.animation.CastingHand;
 import com.powers.animation.CastingPose;
@@ -23,7 +24,6 @@ import com.powers.player.PlayerPowers;
 import com.powers.power.AmethystDampening;
 import com.powers.power.artifact.ArtifactFieldManager;
 import com.powers.item.artifact.ArtifactAlignment;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +54,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	private static final int RECONSTITUTION_TICKS = 100;
 	private final ServerBossEvent bossEvent = new ServerBossEvent(getUUID(),
 			Component.translatable("entity.powers.first_vessel"),
-			BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_20);
+			BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_20);
 	private final Map<String, Integer> lastActionAt = new HashMap<>();
 	private final FirstVesselTacticalPlanner planner = new FirstVesselTacticalPlanner();
 	private final LoreDialogueEngine dialogue = new LoreDialogueEngine();
@@ -217,7 +217,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 
 	private void showPhase() {
 		bossEvent.setColor(phase == FirstVesselPhase.LAST_COVENANT
-				? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
+				? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.WHITE);
 		bossEvent.setName(Component.translatable("boss.powers.first_vessel.phase."
 				+ phase.name().toLowerCase(java.util.Locale.ROOT)));
 	}
@@ -286,11 +286,11 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		for (int step = 0; step < 7; step++) {
 			double angle = step * Math.PI * 2.0 / 7.0;
 			PowerFx.spiral(level, target.position().add(Math.cos(angle) * 5.0, 0,
-					Math.sin(angle) * 5.0), 0.65, 3.0, 0x8C4AA3, 12, angle);
+					Math.sin(angle) * 5.0), 0.65, 3.0, CastPalette.DARK, 12, angle);
 		}
 		double angle = (tickCount % 7) * Math.PI * 2.0 / 7.0;
 		randomTeleport(target.getX() + Math.cos(angle) * 5.0, target.getY(),
-				target.getZ() + Math.sin(angle) * 5.0, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
+				target.getZ() + Math.sin(angle) * 5.0, false, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
 	}
 
 	private void beginReconstitution(ServerLevel level) {
@@ -313,22 +313,21 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			reconstitutionTicks = 0;
 			CastingPoseService.clear(this);
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.interrupted");
-			PowerFx.cancelled(level, position().add(0, 1, 0), 0xA878BC);
+			PowerFx.cancelled(level, position().add(0, 1, 0), CastPalette.THORN);
 			return;
 		}
 		if (reconstitutionTicks % 5 == 0) {
 			double progress = 1.0 - reconstitutionTicks / (double) RECONSTITUTION_TICKS;
-			PowerFx.rune(level, position(), 2.5 + progress * 5.5, 0x69357A,
+			PowerFx.rune(level, position(), 2.5 + progress * 5.5, CastPalette.DARK,
 					28, level.getGameTime() * 0.09);
-			PowerFx.spiral(level, position(), 1.8, 6.0, 0xC697D5, 24, progress * Math.PI * 2.0);
+			PowerFx.spiral(level, position(), 1.8, 6.0, CastPalette.THORN, 24, progress * Math.PI * 2.0);
 		}
 		if (--reconstitutionTicks == 0) {
 			CastingPoseService.clear(this);
 			heal(effectiveMaximumHealth * 0.25F);
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.restored");
 			PowerFx.burst(level, position().add(0, 1, 0),
-					net.minecraft.core.particles.ColorParticleOption.create(
-							ParticleTypes.FLASH, 0xFFEBD7FF), 6, 0.7, 0.0);
+					com.powers.PowersParticles.ECLIPSE, 6, 0.7, 0.02);
 		}
 	}
 
@@ -403,9 +402,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	public void die(DamageSource source) {
 		if (level() instanceof ServerLevel level) {
 			announceLore(level, "defeated");
-			PowerFx.rune(level, position(), 16.0, 0xE9D7FF, 64, 0.0);
-			PowerFx.spiral(level, position(), 8.0, 20.0, 0x3E104B, 64, 0.0);
-			PowerFx.burst(level, position().add(0, 1, 0), com.powers.PowersParticles.GLYPH,
+			PowerFx.rune(level, position(), 16.0, CastPalette.THORN, 64, 0.0);
+			PowerFx.spiral(level, position(), 8.0, 20.0, CastPalette.INK, 64, 0.0);
+			PowerFx.burst(level, position().add(0, 1, 0), com.powers.PowersParticles.ECLIPSE,
 					32, 3.0, 0.16);
 			PowerFx.sound(level, position(), net.minecraft.sounds.SoundEvents.END_PORTAL_SPAWN,
 					3.0F, 0.55F);

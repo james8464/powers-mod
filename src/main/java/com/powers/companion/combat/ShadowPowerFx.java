@@ -1,5 +1,7 @@
 package com.powers.companion.combat;
 
+import com.powers.fx.CastPalette;
+
 import com.powers.PowersSounds;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.fx.PowerFx;
@@ -15,11 +17,11 @@ public final class ShadowPowerFx {
 	public static void cast(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, ShadowPowerAction action) {
 		int color = switch (action.intent()) {
-			case DEFENSE, RECOVERY -> 0x8A4B9F;
-			case MOBILITY -> 0x4A2264;
-			case CONTROL -> 0x2E0A47;
-			case SUMMON, TERRAIN -> 0x180321;
-			case OFFENSE -> 0x681C72;
+			case DEFENSE, RECOVERY -> CastPalette.THORN;
+			case MOBILITY -> CastPalette.DARK;
+			case CONTROL -> CastPalette.INK;
+			case SUMMON, TERRAIN -> CastPalette.INK;
+			case OFFENSE -> CastPalette.DARK;
 		};
 		PowerFx.rune(level, shadow.position().add(0.0, 0.08, 0.0),
 				action.workClass() == ShadowPowerAction.WorkClass.GLOBAL ? 5.0 : 1.5,

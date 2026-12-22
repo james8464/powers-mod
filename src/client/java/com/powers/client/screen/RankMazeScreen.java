@@ -129,7 +129,8 @@ public final class RankMazeScreen extends Screen {
 		int top = panelY();
 		Identifier panel = ClientPowerState.darkness() ? DARK_PANEL : LIGHT_PANEL;
 		graphics.blit(GuiPipeline.TEXTURED, panel, left, top, 0, 0,
-				PANEL_WIDTH, PANEL_HEIGHT, 512, 256, 512, 256);
+				PANEL_WIDTH, PANEL_HEIGHT, 512, 256, 512, 256, panel == DARK_PANEL ? 0xFF303C22 : 0xFFFFFFFF);
+		if (panel == DARK_PANEL) graphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF555555);
 		graphics.fill(left + 10, top + 48, left + PANEL_WIDTH - 10, top + 172, 0x70101010);
 		drawEdges(graphics, left + 12, top + 62);
 	}
@@ -144,7 +145,7 @@ public final class RankMazeScreen extends Screen {
 			int to = graph.node(edge.child()).depth() - pageStart;
 			if (from < 0 || to > 3) continue;
 			int color = completed.contains(edge.parent()) && completed.contains(edge.child())
-					? 0xE8FFF0B0 : 0x804F5264;
+					? (ClientPowerState.darkness() ? 0xE8CCCCCC : 0xE8FFF0B0) : 0x80525252;
 			drawLine(graphics, left + parent.centerX(), top + from * 32,
 					left + child.centerX(), top + to * 32, color);
 		}
@@ -164,11 +165,11 @@ public final class RankMazeScreen extends Screen {
 							: unlockable.contains(selected.id())
 									? Component.translatable("screen.powers.rank.available").getString()
 									: Component.translatable("screen.powers.rank.locked").getString();
-			graphics.fill(panelX() + 7, panelY() + 177, panelX() + PANEL_WIDTH - 7, panelY() + 203, 0xF0171321);
+			graphics.fill(panelX() + 7, panelY() + 177, panelX() + PANEL_WIDTH - 7, panelY() + 203, 0xF0101010);
 			drawScaledCentered(graphics, selected.title() + " — " + status,
 					width / 2, panelY() + 180, PANEL_WIDTH - 18, 0xFFFFFFFF);
 			drawScaledCentered(graphics, perkSummary(selected), width / 2,
-					panelY() + 191, PANEL_WIDTH - 18, 0xFFC7C2D2);
+					panelY() + 191, PANEL_WIDTH - 18, 0xFFC7C7C7);
 		}
 	}
 
@@ -220,6 +221,10 @@ public final class RankMazeScreen extends Screen {
 			boolean focused = node.id().equals(ClientPowerState.rankFocus());
 			int fill = focused ? 0xE0AE7D24 : earned ? 0xD02A6370 : available ? 0xD04D3265 : 0xC4141720;
 			int border = focused ? 0xFFFFFFA8 : earned ? 0xFF9EF2FF : available ? 0xFFD7A4FF : 0xFF575B66;
+			if (ClientPowerState.darkness()) {
+				fill = focused ? 0xF0555555 : earned ? 0xEE333333 : available ? 0xEE141414 : 0xD0080808;
+				border = focused ? 0xFFFFFFFF : earned ? 0xFFDCDCDC : available ? 0xFF999999 : 0xFF484848;
+			}
 			if (node.equals(selected)) border = 0xFFFFD85C;
 			if (isHovered() || isFocused()) border = 0xFFFFFFFF;
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);

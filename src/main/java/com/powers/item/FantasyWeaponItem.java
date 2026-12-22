@@ -42,7 +42,8 @@ public final class FantasyWeaponItem extends Item {
 		Vec3 impact = target.getEyePosition();
 		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 0.9,
 				archetype.color(), 14, level.getGameTime() * 0.08);
-		PowerFx.burst(level, impact, PowersParticles.FRACTURE, 6, 0.35, 0.08);
+		PowerFx.burst(level, impact, archetype == FantasyWeaponArchetype.ABYSSAL
+				? PowersParticles.ECLIPSE : PowersParticles.FRACTURE, 6, 0.35, 0.08);
 		PowerFx.coloredBurst(level, impact, archetype.color(), 6, 0.35);
 		PowerFx.sound(level, impact, SoundEvents.ENCHANTMENT_TABLE_USE, 0.38F,
 				0.72F + archetype.ordinal() * 0.045F);

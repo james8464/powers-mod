@@ -7,6 +7,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CastPaletteTest {
 	@Test
+	void shadowColorsAreNeutralAndSeparatedFromLightAndAmethyst() {
+		for (int tone : new int[] { CastPalette.INK, CastPalette.DARK, CastPalette.THORN, 0x363636 }) {
+			assertTrue(CastPalette.isDark(tone));
+			assertEquals(tone, (tone & 255) * 0x010101);
+		}
+		assertTrue(CastPalette.INK < CastPalette.DARK && CastPalette.DARK < CastPalette.THORN);
+		assertFalse(CastPalette.isDark(0x2A0C3D));
+		assertFalse(CastPalette.isDark(0xB36BFF));
+		assertFalse(CastPalette.isDark(CastPalette.LIGHT));
+	}
+
+	@Test
 	void nestedFailureDoesNotStealDefendersColourOrPolluteNextCast() {
 		assertFalse(CastPalette.corrupted());
 		boolean rebound = CastPalette.during(true, () -> {

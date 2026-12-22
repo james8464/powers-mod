@@ -125,7 +125,7 @@ public record ShadowConversationMemory(List<Turn> turns, Map<ReferentType, Strin
 				.reduce((left, right) -> left + "\n" + right).orElse("");
 	}
 
-	private static String redact(String value) {
+	static String redact(String value) {
 		return SECRET.matcher(IPV4.matcher(value).replaceAll("[redacted]")).replaceAll("[redacted]");
 	}
 

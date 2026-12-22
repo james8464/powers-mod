@@ -92,8 +92,8 @@ public final class GodlyPunishment {
 	public static void voidReject(ServerLevel level, ServerPlayer player) {
 		Vec3 pos = player.position().add(0, 1, 0);
 		PowerFx.burst(level, pos, com.powers.PowersParticles.ECLIPSE, 22, 0.9, 0.05);
-		PowerFx.spiral(level, pos, 0.9, 2.8, 0x2E0854, 22, 0.0);
-		PowerFx.coloredBurst(level, pos, 0x4A235A, 18, 0.6);
+		PowerFx.spiral(level, pos, 0.9, 2.8, CastPalette.DARK, 22, 0.0);
+		PowerFx.coloredBurst(level, pos, CastPalette.THORN, 18, 0.6);
 		PowerFx.sound(level, pos, SoundEvents.WITHER_AMBIENT, 0.9f, 0.5f);
 	}
 

@@ -106,8 +106,8 @@ final class ServerFxTransport {
 		Vec3 midpoint = from.add(to).scale(0.5);
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
-		BeamFxStyle style = BeamFxStyle.from(particle);
-		int color = CastPalette.corrupted() && style == BeamFxStyle.COLORED
+		BeamFxStyle style = CastPalette.corrupted() ? BeamFxStyle.COLORED : BeamFxStyle.from(particle);
+		int color = CastPalette.corrupted()
 				? CastPalette.DARK : BeamFxStyle.color(particle);
 		long eventId = Integer.toUnsignedLong(Objects.hash(tick, from, to, style, color));
 		FxPayloadBatch.Beam payloads = FxPayloadBatch.beam(eventId, style,
@@ -149,7 +149,7 @@ final class ServerFxTransport {
 		FxShapeFamily family = switch (kind) {
 			case RING, WARD, WARD_HIT, WARD_BREAK -> FxShapeFamily.RING;
 			case RUNE, ASTRAL -> FxShapeFamily.RUNE;
-			case SPIRAL, DEPARTURE, ARRIVAL -> FxShapeFamily.SPIRAL;
+			case SPIRAL, DARKNESS_AURA, DEPARTURE, ARRIVAL -> FxShapeFamily.SPIRAL;
 		};
 		if (scope != FxLodScope.LOCAL) requested = Math.max(family.minimumSamples(), requested);
 		for (ServerPlayer viewer : nearby(level, center, scope.maximumRange())) {

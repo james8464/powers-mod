@@ -14,7 +14,7 @@ import java.util.StringJoiner;
 public final class RankTenSilhouetteProfile {
 	public static final int MAX_PRIMITIVES = 64;
 	private static final Palette RADIANT = new Palette(0xFFF6D6, 0xE6B65C, 0xFFF9EB, 0.52);
-	private static final Palette DARKNESS = new Palette(0x17091F, 0xBD34BC, 0x351040, 0.44);
+	private static final Palette DARKNESS = new Palette(CastPalette.INK, CastPalette.THORN, CastPalette.DARK, 0.44);
 	private static final Map<String, RankTenSilhouetteProfile> BY_POWER = catalogue();
 	private static final Map<Integer, RankTenSilhouetteProfile> BY_NETWORK = byNetworkId();
 

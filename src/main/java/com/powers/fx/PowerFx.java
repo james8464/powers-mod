@@ -208,9 +208,9 @@ public final class PowerFx {
 		int elapsed = VoidBeamRules.CHARGE_TICKS - bounded;
 		double radius = 0.38 + bounded * 0.055;
 		double phase = level.getGameTime() * 0.24;
-		rune(level, center, radius, 0x16051F, ancientMastery ? 16 : 12, phase);
+		rune(level, center, radius, CastPalette.INK, ancientMastery ? 16 : 12, phase);
 		ring(level, center.add(0.0, 0.08, 0.0), radius * 0.72,
-				0x7846B8, ancientMastery ? 14 : 10, -phase * 1.35);
+				CastPalette.THORN, ancientMastery ? 14 : 10, -phase * 1.35);
 		burst(level, center, PowersParticles.ECLIPSE, ancientMastery ? 5 : 3, radius * 0.35, 0.025);
 		if (elapsed == 0 || elapsed == 4 || elapsed == 8 || bounded == 1) {
 			sound(level, center, PowersSounds.DARK_WHISPER, 0.45F + elapsed * 0.035F,
@@ -230,7 +230,7 @@ public final class PowerFx {
 				Math.max(12, steps - 12));
 		burst(level, from, com.powers.PowersParticles.ECLIPSE, ancientMastery ? 22 : 14, 0.42, 0.12);
 		burst(level, to, PowersParticles.FRACTURE, empoweredImpact ? 26 : 18, 0.7, 0.16);
-		ring(level, to, empoweredImpact ? 1.6 : 1.25, 0x2A0C3D,
+		ring(level, to, empoweredImpact ? 1.6 : 1.25, CastPalette.INK,
 				empoweredImpact ? 28 : 22, level.getGameTime() * 0.18);
 		sound(level, from, PowersSounds.DARK_WHISPER, ancientMastery ? 1.3F : 0.9F,
 				ancientMastery ? 0.48F : 0.62F);
@@ -244,7 +244,7 @@ public final class PowerFx {
 		int count = Math.max(0, Math.min(VoidBeamRules.MAX_PENETRATIONS - 1, index));
 		burst(level, point, PowersParticles.FRACTURE, 7 + count * 2, 0.34, 0.09);
 		burst(level, point, com.powers.PowersParticles.MOTE, darkResurgence ? 8 : 5, 0.28, 0.07);
-		ring(level, point, 0.48 + count * 0.08, darkResurgence ? 0x7C36C8 : 0x2A0C3D,
+		ring(level, point, 0.48 + count * 0.08, darkResurgence ? CastPalette.THORN : CastPalette.INK,
 				10 + count * 2, count * Math.PI / 5.0);
 	}
 
@@ -257,14 +257,14 @@ public final class PowerFx {
 			case AMETHYST -> 0xB36BFF;
 			case SANCTUARY -> 0x8CFF98;
 			case KINETIC_WARD, FORCEFIELD, SAFE_ZONE -> 0x70D6FF;
-			case NONE -> 0x2A0C3D;
+			case NONE -> CastPalette.INK;
 		};
 		int secondary = switch (counterplay) {
 			case LIGHT -> 0xFFFFFF;
 			case AMETHYST -> 0x5E2A84;
 			case SANCTUARY -> 0xFFE8A3;
 			case KINETIC_WARD, FORCEFIELD, SAFE_ZONE -> 0xD6F5FF;
-			case NONE -> 0x7846B8;
+			case NONE -> CastPalette.THORN;
 		};
 		rune(level, point, 1.35, primary, 24, level.getGameTime() * 0.12);
 		ring(level, point.add(0.0, 0.12, 0.0), 0.82, secondary, 18,
@@ -283,8 +283,8 @@ public final class PowerFx {
 	public static void voidScarPulse(ServerLevel level, Vec3 center, double radius,
 			int age, boolean ancientMastery) {
 		double phase = age * 0.17;
-		ring(level, center, radius, 0x16051F, ancientMastery ? 30 : 24, phase);
-		ring(level, center.add(0.0, 0.1, 0.0), radius * 0.68, 0x7846B8,
+		ring(level, center, radius, CastPalette.INK, ancientMastery ? 30 : 24, phase);
+		ring(level, center.add(0.0, 0.1, 0.0), radius * 0.68, CastPalette.THORN,
 				ancientMastery ? 24 : 18, -phase * 1.45);
 		spiral(level, center.add(0.0, -0.55, 0.0), radius * 0.42, 1.1,
 				0x4C1D73, ancientMastery ? 18 : 13, -phase);
@@ -297,7 +297,7 @@ public final class PowerFx {
 	public static void voidScarCollapse(ServerLevel level, Vec3 center, double radius) {
 		burst(level, center, com.powers.PowersParticles.ECLIPSE, 28, radius * 0.48, 0.18);
 		burst(level, center, PowersParticles.FRACTURE, 18, radius * 0.4, 0.09);
-		rune(level, center, Math.max(0.7, radius * 0.6), 0x7846B8, 20, Math.PI / 8.0);
+		rune(level, center, Math.max(0.7, radius * 0.6), CastPalette.THORN, 20, Math.PI / 8.0);
 		sound(level, center, PowersSounds.RIFT_CLOSE, 0.9F, 0.58F);
 	}
 
@@ -308,7 +308,7 @@ public final class PowerFx {
 		burst(level, center, PowersParticles.FRACTURE, 48, 3.5, 0.35);
 		burst(level, center, PowersParticles.ECLIPSE, 40, 2.6, 0.22);
 		rune(level, center, Math.min(8.0, radius * 0.2), 0xFFF4C7, 48, 0.0);
-		rune(level, center.add(0, 0.15, 0), Math.min(6.5, radius * 0.16), 0x2A0C3D, 40, Math.PI / 16.0);
+		rune(level, center.add(0, 0.15, 0), Math.min(6.5, radius * 0.16), CastPalette.INK, 40, Math.PI / 16.0);
 		sound(level, center, PowersSounds.LIGHT_CHORUS, 8.0F, 0.5F);
 		sound(level, center, PowersSounds.DARK_WHISPER, 8.0F, 0.5F);
 		sound(level, center, PowersSounds.INTERACTION_CLASH, 12.0F, 0.35F);
@@ -321,7 +321,7 @@ public final class PowerFx {
 		double phase = age * 0.16;
 		int points = Math.max(16, Math.min(64, (int) Math.ceil(radius * 2.0)));
 		ring(level, center, radius, 0xFFF4C7, points, phase);
-		ring(level, center.add(0, 0.12, 0), Math.max(0.5, radius - 0.55), 0x2A0C3D, points, -phase);
+		ring(level, center.add(0, 0.12, 0), Math.max(0.5, radius - 0.55), CastPalette.INK, points, -phase);
 		if (age % 4 == 0) {
 			burst(level, center, com.powers.PowersParticles.GLYPH, 8, Math.min(radius, 10.0), 0.05);
 			burst(level, center, ParticleTypes.LARGE_SMOKE, 8, Math.min(radius, 10.0), 0.04);
@@ -337,16 +337,12 @@ public final class PowerFx {
 		sound(level, center, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 6.0F, 0.45F);
 	}
 
-	/** Shows whether darkness is poisoning or welcoming an entity. */
-	public static void darknessAura(ServerLevel level, Vec3 center, boolean restorative) {
-		burst(level, center, restorative ? PowersParticles.MOTE : PowersParticles.ECLIPSE,
-				restorative ? 9 : 13, 0.65, restorative ? 0.035 : 0.075);
-		coloredBurst(level, center, restorative ? 0x7C36C8 : 0x190522, restorative ? 8 : 12, 0.55);
-		spiral(level, center.add(0, -0.45, 0), 0.55, 1.15,
-				restorative ? 0xA456E8 : 0x2A0C3D, 10, level.getGameTime() * 0.12);
-		if (level.getRandom().nextInt(8) == 0) {
-			sound(level, center, PowersSounds.DARK_WHISPER, 0.45F, restorative ? 1.15F : 0.62F);
-		}
+	/** One refresh per second. The client follows the tracked entity between refreshes. */
+	public static void darknessAura(ServerLevel level, net.minecraft.world.entity.LivingEntity entity) {
+		if (!entity.isAlive() || entity.isInvisible() || entity.isSpectator()) return;
+		// The phase seed is the tracking ID so a moving subject needs no position stream.
+		sendShape(level, entity.position(), 0.45, entity.getBbHeight(), CastPalette.INK,
+				10, entity.getId(), ShapeFxKind.DARKNESS_AURA);
 	}
 
 	/** Visual counter-cue when carried amethyst blocks darkness-fed restoration. */
@@ -372,13 +368,7 @@ public final class PowerFx {
 
 	/** Marks a low-energy Darkness affinity pulse awakening the Dark Resurgence variant. */
 	public static void darknessResurgence(ServerLevel level, Vec3 center) {
-		burst(level, center, ParticleTypes.SOUL_FIRE_FLAME, 12, 0.58, 0.075);
-		burst(level, center, PowersParticles.ECLIPSE, 10, 0.48, 0.045);
-		coloredBurst(level, center, 0xA456E8, 14, 0.62);
-		rune(level, center.add(0.0, -0.42, 0.0), 0.78, 0x2A0C3D, 16,
-				level.getGameTime() * 0.16);
-		spiral(level, center.add(0.0, -0.55, 0.0), 0.48, 1.65, 0x7C36C8, 14,
-				level.getGameTime() * 0.12);
+		burst(level, center, PowersParticles.ECLIPSE, 5, 0.36, 0.012);
 		if (level.getRandom().nextInt(4) == 0) {
 			sound(level, center, PowersSounds.DARK_WHISPER, 0.65F, 1.22F);
 			sound(level, center, SoundEvents.SOUL_ESCAPE.value(), 0.45F, 0.72F);
@@ -389,13 +379,13 @@ public final class PowerFx {
 	public static void rankAwakening(ServerPlayer player, boolean darkness, int level) {
 		ServerLevel world = player.level();
 		Vec3 feet = player.position().add(0.0, 0.08, 0.0);
-		int primary = darkness ? 0x4A174F : 0xFFF0A6;
-		int secondary = darkness ? 0xA04FC7 : 0x77E8FF;
+		int primary = darkness ? CastPalette.DARK : 0xFFF0A6;
+		int secondary = darkness ? CastPalette.THORN : 0x77E8FF;
 		double radius = 1.5 + Math.min(level, 10) * 0.08;
 		rune(world, feet, radius, primary, 28, level * 0.17);
 		rune(world, feet.add(0.0, 1.0, 0.0), radius * 0.68, secondary, 20, -level * 0.13);
 		spiral(world, feet, radius * 0.7, 2.5, secondary, 36, level * 0.2);
-		burst(world, player.getEyePosition(), darkness ? ParticleTypes.SOUL_FIRE_FLAME
+		burst(world, player.getEyePosition(), darkness ? PowersParticles.ECLIPSE
 				: com.powers.PowersParticles.GLYPH, 18, 0.65, 0.06);
 		sound(world, feet, PowersSounds.RANK_AWAKEN, 1.5F, darkness ? 0.72F : 1.18F);
 	}

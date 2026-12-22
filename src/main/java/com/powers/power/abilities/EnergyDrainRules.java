@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 /** Boss-capable but hard-capped vitality conversion for non-player vessels. */
 public final class EnergyDrainRules {
 	public static final int RESISTANCE_TICKS = 8;
@@ -39,9 +40,8 @@ public final class EnergyDrainRules {
 	/** Brightens the tether as the target approaches a successful interruption. */
 	public static int tetherStressColor(int resistanceProgress) {
 		double progress = Math.clamp((double) resistanceProgress / RESISTANCE_TICKS, 0.0D, 1.0D);
-		int red = (int) Math.round(0x7A + (0xE8 - 0x7A) * progress);
-		int green = (int) Math.round(0x22 + (0xD7 - 0x22) * progress);
-		int blue = (int) Math.round(0xA8 + (0xFF - 0xA8) * progress);
-		return red << 16 | green << 8 | blue;
+		int base = CastPalette.DARK & 0xFF;
+		int intensity = (int) Math.round(base + (0xD8 - base) * progress);
+		return intensity * 0x010101;
 	}
 }

@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.BreezyBashFx;
@@ -115,19 +116,21 @@ public final class BreezyBashAbility extends Ability {
 				continue;
 			}
 			if (now >= rite.resolvesAt) {
-				resolveSlam(level, owner, rite);
+				CastPalette.run(rite.dark, () -> resolveSlam(level, owner, rite));
 				iterator.remove();
 				continue;
 			}
 			int age = (int) Math.max(0L, now - rite.startedAt);
-			if ((age & 1) == 0) {
-				revalidateCaptured(level, owner, rite);
-				curveProjectiles(level, owner, rite);
-			}
-			if (age % 3 == 0) {
-				BreezyBashFx.sustain(level, rite.center, rite.radius, age, rite.ancientMastery);
-				emitTethers(level, rite);
-			}
+			CastPalette.run(rite.dark, () -> {
+				if ((age & 1) == 0) {
+					revalidateCaptured(level, owner, rite);
+					curveProjectiles(level, owner, rite);
+				}
+				if (age % 3 == 0) {
+					BreezyBashFx.sustain(level, rite.center, rite.radius, age, rite.ancientMastery);
+					emitTethers(level, rite);
+				}
+			});
 		}
 	}
 
@@ -350,7 +353,7 @@ public final class BreezyBashAbility extends Ability {
 			releaseClaim(rite, targetId);
 		}
 		rite.captured.clear();
-		BreezyBashFx.close(level, rite.center, rite.radius, interrupted);
+		CastPalette.run(rite.dark, () -> BreezyBashFx.close(level, rite.center, rite.radius, interrupted));
 	}
 
 	private static void safeRelease(LivingEntity target) {
@@ -383,6 +386,7 @@ public final class BreezyBashAbility extends Ability {
 
 	/** Mutable rite state is private and accessed only from the server thread. */
 	private static final class TempestRite {
+		private final boolean dark = CastPalette.corrupted();
 		private final UUID owner;
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;

@@ -1,5 +1,6 @@
 package com.powers.item;
 
+import com.powers.fx.CastPalette;
 import java.util.Locale;
 
 /** Authored combat identity shared by visually related fantasy weapons. */
@@ -12,7 +13,7 @@ public enum FantasyWeaponArchetype {
 	ARCANE(6.6F, 1.55F, 40, 0xA35CFF),
 	VITAL(6.4F, 1.60F, 45, 0x5FE06C),
 	RADIANT(7.6F, 1.40F, 55, 0xFFF0A8),
-	ABYSSAL(8.0F, 1.25F, 55, 0x3A0D4A),
+	ABYSSAL(8.0F, 1.25F, 55, CastPalette.DARK),
 	GUARDIAN(7.0F, 1.30F, 60, 0x7BA9D9),
 	HUNTER(6.8F, 1.70F, 35, 0xD69B45),
 	PIERCER(6.2F, 1.85F, 30, 0xE2E8F0);
