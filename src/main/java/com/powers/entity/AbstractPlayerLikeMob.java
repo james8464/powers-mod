@@ -147,20 +147,17 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 					? com.powers.item.artifact.ArtifactAlignment.LIGHT
 					: com.powers.item.artifact.ArtifactAlignment.DARKNESS);
 		}
-		LivingEntity target = getTarget();
 		if (!usesSharedRangedCombat()) return;
+		var cast = PlayerLikeMobRules.castAt(tickCount);
+		if (cast == PlayerLikeMobRules.Cast.NONE) return;
+		LivingEntity target = getTarget();
 		if (target == null || !target.isAlive() || distanceToSqr(target) > 32.0 * 32.0
 				|| !getSensing().hasLineOfSight(target)
 				|| PowerProtection.isSafeZone(level, target.position())) {
 			return;
 		}
-		switch (PlayerLikeMobRules.castAt(tickCount)) {
-			case LIGHTNING -> castLightning(level, target);
-			case FIREBALL -> castFireball(level, target);
-			case NONE -> {
-				// The cadence deliberately leaves most AI ticks free of ranged work.
-			}
-		}
+		if (cast == PlayerLikeMobRules.Cast.LIGHTNING) castLightning(level, target);
+		else if (cast == PlayerLikeMobRules.Cast.FIREBALL) castFireball(level, target);
 	}
 
 	private void castLightning(ServerLevel level, LivingEntity target) {

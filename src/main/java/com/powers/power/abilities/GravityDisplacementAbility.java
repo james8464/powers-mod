@@ -171,7 +171,7 @@ public final class GravityDisplacementAbility extends Ability {
 		candidates.sort(Comparator
 				.comparing((LivingEntity entity) -> !field.captured.contains(entity.getUUID()))
 				.thenComparingDouble(entity -> entity.position().distanceToSqr(field.center))
-				.thenComparing(entity -> entity.getUUID().toString()));
+				.thenComparing(entity -> entity.getStringUUID()));
 		Set<UUID> retained = new LinkedHashSet<>();
 		int cues = 0;
 		for (int index = 0; index < Math.min(MAX_SCAN_CANDIDATES, candidates.size()); index++) {

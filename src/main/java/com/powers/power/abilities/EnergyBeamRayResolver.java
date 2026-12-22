@@ -85,7 +85,7 @@ final class EnergyBeamRayResolver {
 						&& entity.position().distanceToSqr(center) <= radius * radius,
 				Comparator.comparingDouble((LivingEntity entity) ->
 				entity.position().distanceToSqr(center)).thenComparing(
-				entity -> entity.getUUID().toString()));
+				entity -> entity.getStringUUID()));
 		return targets.subList(0, Math.min(Math.max(0, scanLimit), targets.size()));
 	}
 

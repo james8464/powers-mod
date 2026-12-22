@@ -1,0 +1,39 @@
+60	CLOSE	screen
+80	COMMAND	powers testing on
+100	COMMAND	gamemode survival @s
+110	COMMAND	tp @s 40.5 101 40.5 0 0
+140	COMMAND	fill 29 100 29 58 100 58 minecraft:stone
+146	COMMAND	effect give @s minecraft:resistance 999999 255 true
+150	COMMAND	tag @s add darkness
+160	COMMAND	item replace entity @s weapon.mainhand with powers:lycanbane
+180	CHAT	shadow, come
+200	CHAT	shadow, reveal yourself
+220	CHAT	shadow, scout ahead
+245	COMMAND	setblock 40 99 54 minecraft:diamond_ore
+310	CHAT	shadow, sense diamond
+355	CHAT	shadow, view
+380	SCREENSHOT	eyes
+405	CHAT	shadow, return my sight
+440	CHAT	shadow, follow
+500	COMMAND	summon minecraft:husk 40 101 50 {NoAI:1b,PersistenceRequired:1b,CustomName:'Quarry'}
+530	CHAT	shadow, attack Quarry
+620	SCREENSHOT	quarry
+650	CHAT	shadow, stop
+700	CHAT	shadow, use forcefield
+730	CHAT	shadow, why didn't that work?
+775	CHAT	shadow, what is a forcefield?
+850	CHAT	shadow, stop forcefield
+895	CHAT	shadow, guard
+925	COMMAND	summon minecraft:husk 41 101 49 {NoAI:1b}
+1000	CHAT	shadow, sense danger
+1120	CHAT	shadow, remember this place as watch
+1210	CHAT	shadow, list places
+1330	CHAT	shadow, scout ahead
+1450	CHAT	shadow, sense life
+1560	CHAT	shadow, follow
+1680	CHAT	shadow, hide yourself
+1750	CHAT	shadow, what is hearth sanctuary?
+1880	CHAT	shadow, what do you see?
+2000	CHAT	shadow, dismiss
+2120	COMMAND	powers diagnose
+2200	SCREENSHOT	after

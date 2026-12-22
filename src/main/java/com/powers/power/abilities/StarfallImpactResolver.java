@@ -172,7 +172,7 @@ final class StarfallImpactResolver {
 						&& entity.position().distanceToSqr(site.point()) <= radius * radius);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
 				entity.position().distanceToSqr(site.point())).thenComparing(
-				entity -> entity.getUUID().toString()));
+				entity -> entity.getStringUUID()));
 
 		int limit = Math.min(StarfallRules.targetLimit(storm.ancientMastery), candidates.size());
 		int affected = 0;

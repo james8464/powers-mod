@@ -170,7 +170,7 @@ final class LightningStrikeImpactResolver {
 						&& bodyCenter(entity).distanceToSqr(site.point()) <= radius * radius,
 				Comparator.comparingDouble((LivingEntity entity) ->
 						bodyCenter(entity).distanceToSqr(site.point())).thenComparing(
-						entity -> entity.getUUID().toString()));
+						entity -> entity.getStringUUID()));
 
 		int limit = Math.min(LightningStrikeRules.targetLimit(
 				tribunal.empoweredImpact, tribunal.ancientMastery), candidates.size());
@@ -378,7 +378,7 @@ final class LightningStrikeImpactResolver {
 								!= LightningStrikeRules.Conductance.NONE,
 				Comparator.comparingDouble((LivingEntity candidate) ->
 						candidate.distanceToSqr(origin)).thenComparing(
-						candidate -> candidate.getUUID().toString()));
+						candidate -> candidate.getStringUUID()));
 		return candidates.isEmpty() ? null : candidates.getFirst();
 	}
 

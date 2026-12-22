@@ -245,7 +245,7 @@ public final class SuperSpeedAbility extends Ability {
 								<= PRESSURE_RADIUS * PRESSURE_RADIUS);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
 				entity.position().distanceToSqr(center)).thenComparing(
-				entity -> entity.getUUID().toString()));
+				entity -> entity.getStringUUID()));
 
 		int moved = 0;
 		int resistanceCues = 0;
@@ -292,7 +292,7 @@ public final class SuperSpeedAbility extends Ability {
 						&& !PowerProtection.isSafeZone(level, mob.position())
 						&& !SpellFieldManager.isSanctuaryProtected(level, mob));
 		mobs.sort(Comparator.comparingDouble((Mob mob) -> mob.distanceToSqr(owner))
-				.thenComparing(mob -> mob.getUUID().toString()));
+				.thenComparing(mob -> mob.getStringUUID()));
 		for (int index = 0; index < Math.min(limit, mobs.size()); index++) {
 			Mob mob = mobs.get(index);
 			mob.setTarget(null);

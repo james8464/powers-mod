@@ -8,6 +8,9 @@ import java.util.Map;
 
 /** Minecraft adapter which stamps attempts and emits one bounded private Shadow hint. */
 public final class MagicAttemptReporter {
+	private static final boolean RECORD = "1".equals(System.getenv("POWERS_QA_CASTS"))
+			&& net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment();
+
 	private MagicAttemptReporter() {
 	}
 
@@ -20,6 +23,7 @@ public final class MagicAttemptReporter {
 		if (player == null) return;
 		MagicAttempt attempt = MagicAttempt.failure(actionId, reason,
 				player.level().getGameTime(), facts);
+		if (RECORD) trace(player, attempt);
 		if (MagicAttemptJournal.global().record(player.getUUID(), attempt)) {
 			PowerMessages.overlay(player, Component.translatable("shadow.powers.failure_hint"));
 		}
@@ -27,8 +31,14 @@ public final class MagicAttemptReporter {
 
 	public static void success(ServerPlayer player, String actionId) {
 		if (player == null) return;
-		MagicAttemptJournal.global().record(player.getUUID(),
-				MagicAttempt.success(actionId, player.level().getGameTime()));
+		var attempt = MagicAttempt.success(actionId, player.level().getGameTime());
+		if (RECORD) trace(player, attempt);
+		MagicAttemptJournal.global().record(player.getUUID(), attempt);
+	}
+
+	private static void trace(ServerPlayer player, MagicAttempt attempt) {
+		com.powers.PowersMod.LOGGER.info("POWERS_QA_CAST {} {} {} {}", attempt.gameTick(),
+				player.getId(), attempt.actionId(), attempt.reason());
 	}
 
 	/** Adds a generic failure only when a lower layer did not already report the precise cause. */

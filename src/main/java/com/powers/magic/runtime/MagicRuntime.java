@@ -26,6 +26,8 @@ public final class MagicRuntime {
 	private record CueKey(ActionPair pair, String dimension, int x, int y, int z, long gameTime) {
 	}
 
+	private static final MagicCastPreview NO_INTERACTIONS =
+			new MagicCastPreview(CastAdjustment.combine(List.of()), List.of());
 	private static final MagicActionCatalogue GLOBAL_CATALOGUE = MagicActionCatalogue.defaults();
 	private static final MagicRuntime GLOBAL = new MagicRuntime(GLOBAL_CATALOGUE,
 			MagicInteractionResolver.defaults(GLOBAL_CATALOGUE), new ActiveMagicIndex(16));
@@ -74,6 +76,7 @@ public final class MagicRuntime {
 		}
 		List<MagicPresence> nearby = index.nearby(cast.dimension(), cast.anchor().x(), cast.anchor().y(),
 				cast.anchor().z(), cast.queryRadius(), cast.gameTime());
+		if (nearby.isEmpty()) return NO_INTERACTIONS;
 		List<MagicReactionEvent> reactions = new ArrayList<>(nearby.size());
 		for (MagicPresence presence : nearby) {
 			var existingDefinition = catalogue.definition(presence.action());
@@ -81,6 +84,11 @@ public final class MagicRuntime {
 			InteractionResolution resolution = resolver.resolve(cast.definition(), existingDefinition,
 					cast.interactionContext());
 			reactions.add(new MagicReactionEvent(cast, presence, resolution));
+		}
+		if (reactions.isEmpty()) return NO_INTERACTIONS;
+		if (reactions.size() == 1) {
+			var only = reactions.getFirst();
+			return new MagicCastPreview(CastAdjustment.combine(List.of(only.resolution())), List.of(only));
 		}
 		List<MagicReactionEvent> ordered = MagicInteractionArbitrator.orderEvents(reactions);
 		List<InteractionResolution> orderedResolutions = ordered.stream()

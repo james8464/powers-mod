@@ -64,21 +64,28 @@ public final class BoundedEntityCandidates {
 	public static <T extends Entity> List<T> collect(ServerLevel level,
 			EntityTypeTest<Entity, T> type, AABB bounds, int inspectionLimit,
 			Predicate<? super T> eligibility) {
-		return new ArrayList<>(collectBatch(
-				level, type, bounds, inspectionLimit, eligibility).candidates());
+		List<T> candidates = new ArrayList<>();
+		inspect(level, type, bounds, inspectionLimit, eligibility, candidates);
+		return candidates;
 	}
 
 	/** Exposes actual inspection cost for callers that share a larger work budget. */
 	public static <T extends Entity> Batch<T> collectBatch(ServerLevel level,
 			EntityTypeTest<Entity, T> type, AABB bounds, int inspectionLimit,
 			Predicate<? super T> eligibility) {
-		List<T> candidates = new ArrayList<>(Math.max(0, inspectionLimit));
-		if (inspectionLimit <= 0) return new Batch<>(candidates, 0);
+		List<T> candidates = new ArrayList<>();
+		int inspected = inspect(level, type, bounds, inspectionLimit, eligibility, candidates);
+		return new Batch<>(candidates, inspected);
+	}
+
+	private static <T extends Entity> int inspect(ServerLevel level, EntityTypeTest<Entity, T> type,
+			AABB bounds, int inspectionLimit, Predicate<? super T> eligibility, List<T> candidates) {
+		if (inspectionLimit <= 0) return 0;
 		level.getEntities(type, bounds, ignored -> true, candidates, inspectionLimit);
 		int inspected = candidates.size();
 		ServerRuntimeMetrics.recordEntityInspections(level.getServer(),
 				level.getServer().getTickCount(), inspected);
-		candidates.removeIf(eligibility.negate());
-		return new Batch<>(candidates, inspected);
+		if (inspected > 0) candidates.removeIf(eligibility.negate());
+		return inspected;
 	}
 }

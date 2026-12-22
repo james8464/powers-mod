@@ -153,7 +153,7 @@ final class FireballImpactResolver {
 						&& entity.position().distanceToSqr(center) <= radius * radius);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
 				entity.position().distanceToSqr(center)).thenComparing(
-				entity -> entity.getUUID().toString()));
+				entity -> entity.getStringUUID()));
 		int affected = 0;
 		int counterCues = 0;
 		int limit = Math.min(FireballRules.targetLimit(heart.ancientMastery), candidates.size());

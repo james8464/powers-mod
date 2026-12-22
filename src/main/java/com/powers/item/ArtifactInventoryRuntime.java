@@ -112,9 +112,10 @@ public final class ArtifactInventoryRuntime {
 
 	private static void tickToggles(ServerPlayer player, ArtifactAlignment alignment, int tick) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (ArtifactWeaponManager.Action action : ArtifactWeaponManager.actions(alignment)) {
-			String key = ArtifactWeaponManager.toggleKey(action);
-			if (action.ability().isToggle() && data.isToggleActive(key)
+		if (data.getActiveToggles().isEmpty()) return;
+		for (var action : ArtifactWeaponManager.toggles(alignment)) {
+			String key = action.key();
+			if (data.isToggleActive(key)
 					&& tick % Math.max(1, action.ability().activeTickInterval()) == 0) {
 				CastScalingContext.withSource(CastSource.ARTIFACT,
 						() -> CastPalette.run(alignment == ArtifactAlignment.DARKNESS,
@@ -125,10 +126,11 @@ public final class ArtifactInventoryRuntime {
 
 	private static boolean drainToggles(ServerPlayer player, ArtifactAlignment alignment,
 			PlayerPowers.PlayerPowersData data) {
+		if (data.getActiveToggles().isEmpty()) return false;
 		boolean changed = false;
-		for (ArtifactWeaponManager.Action action : ArtifactWeaponManager.actions(alignment)) {
-			String key = ArtifactWeaponManager.toggleKey(action);
-			if (!action.ability().isToggle() || !data.isToggleActive(key)) continue;
+		for (var action : ArtifactWeaponManager.toggles(alignment)) {
+			String key = action.key();
+			if (!data.isToggleActive(key)) continue;
 			int cost = CastScalingContext.withSource(CastSource.ARTIFACT,
 					() -> PowerEnergy.ongoingCost(player, action.ability()));
 			if (cost > 0 && !data.consumeEnergy(cost)) {
@@ -142,9 +144,10 @@ public final class ArtifactInventoryRuntime {
 
 	private static void stopToggles(ServerPlayer player, ArtifactAlignment alignment) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (ArtifactWeaponManager.Action action : ArtifactWeaponManager.actions(alignment)) {
-			String key = ArtifactWeaponManager.toggleKey(action);
-			if (!action.ability().isToggle() || !data.isToggleActive(key)) continue;
+		if (data.getActiveToggles().isEmpty()) return;
+		for (var action : ArtifactWeaponManager.toggles(alignment)) {
+			String key = action.key();
+			if (!data.isToggleActive(key)) continue;
 			action.ability().activateToggleOff(player, data);
 			data.setToggleActive(player, key, false);
 		}

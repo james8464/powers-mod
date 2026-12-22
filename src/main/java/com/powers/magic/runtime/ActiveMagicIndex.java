@@ -1,7 +1,6 @@
 package com.powers.magic.runtime;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,10 +20,14 @@ public final class ActiveMagicIndex {
 	private record CellKey(String dimension, int x, int z) {
 	}
 
+	// A sphere covers a rectangular range of horizontal cells. Retain only its four bounds.
+	private record Coverage(String dimension, int minX, int maxX, int minZ, int maxZ) {
+	}
+
 	private final int cellSize;
 	private final Map<CellKey, Set<MagicPresenceId>> cells = new HashMap<>();
 	private final Map<MagicPresenceId, MagicPresence> presences = new HashMap<>();
-	private final Map<MagicPresenceId, Set<CellKey>> memberships = new HashMap<>();
+	private final Map<MagicPresenceId, Coverage> memberships = new HashMap<>();
 	private final Map<UUID, Set<MagicPresenceId>> byOwner = new HashMap<>();
 	private final TreeMap<Long, Set<MagicPresenceId>> byExpiry = new TreeMap<>();
 
@@ -45,11 +48,7 @@ public final class ActiveMagicIndex {
 		if (presences.putIfAbsent(presence.id(), presence) != null) {
 			throw new IllegalArgumentException("Duplicate magic presence: " + presence.id());
 		}
-		Set<CellKey> occupied = cellsFor(presence.dimension(), presence.anchor(), presence.radius());
-		memberships.put(presence.id(), occupied);
-		for (CellKey cell : occupied) {
-			cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(presence.id());
-		}
+		addCellMembership(presence.id(), coverage(presence.dimension(), presence.anchor(), presence.radius()));
 		byOwner.computeIfAbsent(presence.owner(), ignored -> new LinkedHashSet<>()).add(presence.id());
 		scheduleExpiry(presence.id(), presence.expiresAt());
 	}
@@ -77,15 +76,16 @@ public final class ActiveMagicIndex {
 		MagicPresenceId id = moved.id();
 		MagicPresence previous = presences.get(id);
 		if (previous == null) return false;
-		removeCellMembership(id);
-		unscheduleExpiry(id, previous.expiresAt());
-		presences.put(id, moved);
-		Set<CellKey> occupied = cellsFor(moved.dimension(), moved.anchor(), moved.radius());
-		memberships.put(id, occupied);
-		for (CellKey cell : occupied) {
-			cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(id);
+		Coverage next = coverage(moved.dimension(), moved.anchor(), moved.radius());
+		if (!next.equals(memberships.get(id))) {
+			removeCellMembership(id);
+			addCellMembership(id, next);
 		}
-		scheduleExpiry(id, moved.expiresAt());
+		if (previous.expiresAt() != moved.expiresAt()) {
+			unscheduleExpiry(id, previous.expiresAt());
+			scheduleExpiry(id, moved.expiresAt());
+		}
+		presences.put(id, moved);
 		return true;
 	}
 
@@ -101,19 +101,26 @@ public final class ActiveMagicIndex {
 			throw new IllegalArgumentException("Query radius must be finite and within 0..128");
 		}
 		expire(gameTime);
-		Set<MagicPresenceId> candidates = new LinkedHashSet<>();
-		for (CellKey cell : cellsFor(dimension, query, radius)) {
-			candidates.addAll(cells.getOrDefault(cell, Set.of()));
-		}
+		if (presences.isEmpty()) return List.of();
+		Coverage area = coverage(dimension, query, radius);
 		List<MagicPresence> result = new ArrayList<>();
-		for (MagicPresenceId id : candidates) {
-			MagicPresence presence = presences.get(id);
-			if (presence == null || !presence.dimension().equals(dimension)) continue;
-			double combined = radius + presence.radius();
-			double dx = x - presence.anchor().x();
-			double dy = y - presence.anchor().y();
-			double dz = z - presence.anchor().z();
-			if (dx * dx + dy * dy + dz * dz <= combined * combined) result.add(presence);
+		for (int cx = area.minX(); cx <= area.maxX(); cx++) {
+			for (int cz = area.minZ(); cz <= area.maxZ(); cz++) {
+				var entries = cells.get(new CellKey(dimension, cx, cz));
+				if (entries == null) continue;
+				for (var id : entries) {
+					// A pair of rectangles has one first shared cell. Test the sphere only there.
+					Coverage occupied = memberships.get(id);
+					if (cx != Math.max(area.minX(), occupied.minX())
+							|| cz != Math.max(area.minZ(), occupied.minZ())) continue;
+					MagicPresence presence = presences.get(id);
+					double combined = radius + presence.radius();
+					double dx = x - presence.anchor().x();
+					double dy = y - presence.anchor().y();
+					double dz = z - presence.anchor().z();
+					if (dx * dx + dy * dy + dz * dz <= combined * combined) result.add(presence);
+				}
+			}
 		}
 		return List.copyOf(result);
 	}
@@ -144,10 +151,14 @@ public final class ActiveMagicIndex {
 	/** Removes every presence whose expiry tick has been reached. */
 	public int expire(long gameTime) {
 		if (gameTime < 0L) throw new IllegalArgumentException("Game time cannot be negative");
-		List<MagicPresenceId> expired = byExpiry.headMap(gameTime, true).values().stream()
-				.flatMap(Collection::stream).toList();
-		expired.forEach(this::remove);
-		return expired.size();
+		int removed = 0;
+		while (!byExpiry.isEmpty() && byExpiry.firstKey() <= gameTime) {
+			var due = byExpiry.pollFirstEntry().getValue();
+			for (var id : due) {
+				if (remove(id)) removed++;
+			}
+		}
+		return removed;
 	}
 
 	/** Clears all state during server stop or full runtime reload. */
@@ -174,32 +185,36 @@ public final class ActiveMagicIndex {
 		return presences.get(id);
 	}
 
-	private Set<CellKey> cellsFor(String dimension, PresenceAnchor anchor, double radius) {
-		int minX = floorCell(anchor.x() - radius);
-		int maxX = floorCell(anchor.x() + radius);
-		int minZ = floorCell(anchor.z() - radius);
-		int maxZ = floorCell(anchor.z() + radius);
-		Set<CellKey> result = new LinkedHashSet<>();
-		for (int cellX = minX; cellX <= maxX; cellX++) {
-			for (int cellZ = minZ; cellZ <= maxZ; cellZ++) {
-				result.add(new CellKey(dimension, cellX, cellZ));
-			}
-		}
-		return result;
+	private Coverage coverage(String dimension, PresenceAnchor anchor, double radius) {
+		return new Coverage(dimension, floorCell(anchor.x() - radius), floorCell(anchor.x() + radius),
+				floorCell(anchor.z() - radius), floorCell(anchor.z() + radius));
 	}
 
 	private int floorCell(double coordinate) {
 		return (int) Math.floor(coordinate / cellSize);
 	}
 
+	private void addCellMembership(MagicPresenceId id, Coverage area) {
+		memberships.put(id, area);
+		for (int x = area.minX(); x <= area.maxX(); x++) {
+			for (int z = area.minZ(); z <= area.maxZ(); z++) {
+				var cell = new CellKey(area.dimension(), x, z);
+				cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(id);
+			}
+		}
+	}
+
 	private void removeCellMembership(MagicPresenceId id) {
-		Collection<CellKey> occupied = memberships.remove(id);
-		if (occupied == null) return;
-		for (CellKey cell : occupied) {
-			Set<MagicPresenceId> entries = cells.get(cell);
-			if (entries == null) continue;
-			entries.remove(id);
-			if (entries.isEmpty()) cells.remove(cell);
+		var area = memberships.remove(id);
+		if (area == null) return;
+		for (int x = area.minX(); x <= area.maxX(); x++) {
+			for (int z = area.minZ(); z <= area.maxZ(); z++) {
+				var cell = new CellKey(area.dimension(), x, z);
+				Set<MagicPresenceId> entries = cells.get(cell);
+				if (entries == null) continue;
+				entries.remove(id);
+				if (entries.isEmpty()) cells.remove(cell);
+			}
 		}
 	}
 

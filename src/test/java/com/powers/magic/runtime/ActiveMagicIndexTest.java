@@ -3,6 +3,9 @@ package com.powers.magic.runtime;
 import com.powers.magic.MagicActionId;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -83,6 +86,63 @@ class ActiveMagicIndexTest {
 		assertThrows(IllegalArgumentException.class, () -> index.register(presence));
 		assertThrows(IllegalArgumentException.class, () -> PresenceAnchor.fixed(Double.NaN, 64, 0));
 		assertThrows(IllegalArgumentException.class, () -> new ActiveMagicIndex(0));
+	}
+
+	@Test
+	void sameCellsRetainExactVerticalGeometryAndNewExpiry() {
+		var index = new ActiveMagicIndex(16);
+		var field = presence("00000000-0000-0000-0000-000000000009", "field",
+				"overworld", -16, 64, -16, 16, 15);
+		index.register(field);
+		int originalCells = index.cellCount();
+		var anchor = PresenceAnchor.fixed(-16, 120, -16);
+		assertTrue(index.rebind(field.id(), "overworld", anchor, 30));
+		assertEquals(originalCells, index.cellCount());
+		assertTrue(index.nearby("overworld", -16, 64, -16, 16, 20).isEmpty());
+		assertEquals(List.of(field.rebound("overworld", anchor, 30)),
+				index.nearby("overworld", -16, 152, -16, 16, 29));
+		assertEquals(1, index.expire(30));
+		assertEquals(0, index.cellCount());
+	}
+
+	@Test
+	void overlappingCellsMatchExactSphereScanThroughMovesAndExpiryBuckets() {
+		var index = new ActiveMagicIndex(16);
+		var fields = new ArrayList<MagicPresence>();
+		Random random = new Random(7291);
+		for (int i = 0; i < 96; i++) {
+			var field = new MagicPresence(new MagicPresenceId(new UUID(1, i)),
+					new MagicActionId("field"), OWNER, i % 3 == 0 ? "nether" : "overworld",
+					randomPosition(random), random.nextInt(49), 60 + i % 4);
+			index.register(field);
+			fields.add(field);
+		}
+		for (int tick = 0; tick < 60; tick++) {
+			var moved = fields.get(tick).moved("overworld", randomPosition(random));
+			fields.set(tick, moved);
+			assertTrue(index.move(moved.id(), moved.dimension(), moved.anchor()));
+			var point = randomPosition(random);
+			int radius = random.nextInt(65);
+			var found = index.nearby("overworld", point.x(), point.y(), point.z(), radius, tick);
+			var expected = fields.stream().filter(field -> {
+				double x = point.x() - field.anchor().x();
+				double y = point.y() - field.anchor().y();
+				double z = point.z() - field.anchor().z();
+				double combined = radius + field.radius();
+				return field.dimension().equals("overworld") && x*x + y*y + z*z <= combined*combined;
+			}).collect(Collectors.toSet());
+			assertEquals(expected.size(), found.size(), "duplicate cell hits at tick " + tick);
+			assertEquals(expected, Set.copyOf(found));
+		}
+		assertEquals(48, index.expire(61));
+		assertEquals(48, index.expire(100));
+		assertEquals(0, index.cellCount());
+		assertEquals(0, index.removeOwner(OWNER));
+		assertThrows(IllegalArgumentException.class, () -> index.nearby("overworld", 0, 0, 0, 16, -1));
+	}
+
+	private static PresenceAnchor randomPosition(Random random) {
+		return PresenceAnchor.fixed(random.nextInt(129) - 64, random.nextInt(65), random.nextInt(129) - 64);
 	}
 
 	private static MagicPresence presence(String id, String action, String dimension,

@@ -51,10 +51,13 @@ public record ShadowCompanionData(int schemaVersion, int energy, ShadowStance st
 		calloutMode = ShadowCalloutMode.parse(calloutMode).savedName();
 	}
 
+	private static final ShadowCompanionData DEFAULTS = new ShadowCompanionData(
+			CURRENT_SCHEMA_VERSION, ShadowCompanionRules.MAX_ENERGY,
+			ShadowStance.FOLLOW, false, "", 0L, ShadowConversationMemory.empty(), "auto", "",
+			ShadowPlaceMemory.empty(), "normal");
+
 	public static ShadowCompanionData defaults() {
-		return new ShadowCompanionData(CURRENT_SCHEMA_VERSION, ShadowCompanionRules.MAX_ENERGY,
-				ShadowStance.FOLLOW, false, "", 0L, ShadowConversationMemory.empty(), "auto", "",
-				ShadowPlaceMemory.empty(), "normal");
+		return DEFAULTS;
 	}
 
 	public Optional<UUID> bodyUuid() {
@@ -79,8 +82,14 @@ public record ShadowCompanionData(int schemaVersion, int energy, ShadowStance st
 				recallReadyAt, memory, combatRange, learnedCombat);
 	}
 
+	/** Commit one body sample without rebuilding an identical persistent record. */
+	ShadowCompanionData sampleBody(int nextEnergy, boolean visible, String identity) {
+		if (energy == nextEnergy && revealed == visible && bodyId.equals(identity)) return this;
+		return copy(nextEnergy, stance, visible, identity, recallReadyAt, memory, combatRange, learnedCombat);
+	}
+
 	public ShadowCompanionData withoutBody() {
-		return withBodyId(null);
+		return bodyId.isEmpty() ? this : withBodyId(null);
 	}
 
 	public ShadowCompanionData withRecallReadyAt(long value) {

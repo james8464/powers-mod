@@ -95,6 +95,7 @@ final class PlayerPowerTicker {
 
 	private static void tickToggles(ServerPlayer player, int serverTick) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+		if (data.getActiveToggles().isEmpty()) return;
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
 			if (power == null) continue;
@@ -109,6 +110,7 @@ final class PlayerPowerTicker {
 	private static void drainToggleEnergy(ServerPlayer player) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		boolean drainedOut = false;
+		if (data.getActiveToggles().isEmpty()) return;
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
 			if (power == null || power.ability() == null || !power.ability().isToggle()

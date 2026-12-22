@@ -15,6 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowDialogueEngineTest {
 	@Test
+	void asksForRecentFailureWithoutMistakingGeneralQuestionsForAnAttempt() {
+		assertTrue(ShadowDialogueEngine.failureQuestion("Why didn’t that work?"));
+		assertTrue(ShadowDialogueEngine.failureQuestion("why did it fail"));
+		assertFalse(ShadowDialogueEngine.failureQuestion("Why did the Herald attack?"));
+	}
+
+	@Test
 	void repeatedGreetingsVaryByOwnerWithoutReroutingCommandsOrFactualQuestions() {
 		var initial = ShadowConversationMemory.empty();
 		var owner = initial;

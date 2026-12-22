@@ -372,7 +372,7 @@ public final class LightningStrikeAbility extends Ability {
 						&& LoadedChunks.contains(level, projectile.blockPosition()),
 				Comparator.comparingDouble((Projectile projectile) ->
 						projectile.position().distanceToSqr(point)).thenComparing(
-						projectile -> projectile.getUUID().toString()));
+						projectile -> projectile.getStringUUID()));
 		for (Projectile projectile : projectiles) {
 			if (tribunal.groundedProjectiles.size() >= limit) break;
 			Vec3 velocity = LightningStrikeRules.groundedProjectileVelocity(
@@ -401,7 +401,7 @@ public final class LightningStrikeAbility extends Ability {
 						&& !PowerProtection.isSafeZone(level, mob.position())
 						&& !SpellFieldManager.isSanctuaryProtected(level, mob),
 				Comparator.comparingDouble((Mob mob) -> mob.distanceToSqr(owner))
-						.thenComparing(mob -> mob.getUUID().toString()));
+						.thenComparing(mob -> mob.getStringUUID()));
 		int cleared = Math.min(limit, mobs.size());
 		for (int index = 0; index < cleared; index++) mobs.get(index).setTarget(null);
 		LightningStrikeFx.afterimage(level, point, cleared);

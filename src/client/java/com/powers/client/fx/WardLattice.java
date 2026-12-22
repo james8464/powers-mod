@@ -67,7 +67,11 @@ final class WardLattice {
 	// A pulse crosses the sphere in twelve ticks. Dot distance avoids acos per cell.
 	static double pulse(double dot, double age) {
 		if (age < 0 || age >= 12) return 0;
-		double gap = Math.abs(dot - Math.cos(age * Math.PI / 12));
+		return pulse(dot, age, Math.cos(age * Math.PI / 12));
+	}
+
+	static double pulse(double dot, double age, double front) {
+		double gap = Math.abs(dot - front);
 		return Math.max(0, 1 - gap * 3.4) * (1 - age / 12);
 	}
 }

@@ -162,7 +162,7 @@ public final class BreezyBashAbility extends Ability {
 						&& entity.position().distanceToSqr(rite.center) <= rite.radius * rite.radius);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
 				entity.position().distanceToSqr(rite.center)).thenComparing(
-				entity -> entity.getUUID().toString()));
+				entity -> entity.getStringUUID()));
 
 		int cues = 0;
 		for (int index = 0; index < Math.min(MAX_SCAN_CANDIDATES, candidates.size()); index++) {

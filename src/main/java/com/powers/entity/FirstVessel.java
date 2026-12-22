@@ -107,9 +107,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	}
 
 	@Override
-	public long lastBossReactionAt() {
-		return lastBossReactionAt;
-	}
+	public long lastBossReactionAt() { return lastBossReactionAt; }
 
 	@Override
 	public void markBossReaction(long tick) {
@@ -144,8 +142,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (melee.blocksPlanning(this, bossEvent, phase.name())) return;
 		if (pendingAction != null || pendingTechnique != null) {
 			if (tickCount < pendingCastAt) return;
-			bossEvent.setName(Component.translatable("boss.powers.first_vessel.phase."
-					+ phase.name().toLowerCase(java.util.Locale.ROOT)));
+			showPhase();
 			if (pendingTechnique != null) {
 				String technique = pendingTechnique;
 				pendingTechnique = null;
@@ -200,16 +197,13 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	}
 
 	private void updateBossState(ServerLevel level) {
-		bossEvent.setProgress(Math.clamp(effectiveHealthRatio(), 0.0F, 1.0F));
 		if (scaledPlayers == 0) updatePlayerScaling(level);
-		FirstVesselPhase nextPhase = FirstVesselRules.phase(
-				effectiveHealthRatio());
+		float ratio = effectiveHealthRatio();
+		bossEvent.setProgress(Math.clamp(ratio, 0.0F, 1.0F));
+		FirstVesselPhase nextPhase = FirstVesselRules.phase(ratio);
 		if (nextPhase != phase) {
 			phase = nextPhase;
-			bossEvent.setColor(phase == FirstVesselPhase.LAST_COVENANT
-					? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
-			bossEvent.setName(Component.translatable("boss.powers.first_vessel.phase."
-					+ phase.name().toLowerCase(java.util.Locale.ROOT)));
+			showPhase();
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.phase_"
 					+ phase.name().toLowerCase(java.util.Locale.ROOT));
 			announceLore(level, "phase_" + phase.name().toLowerCase(java.util.Locale.ROOT));
@@ -221,8 +215,14 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		}
 	}
 
+	private void showPhase() {
+		bossEvent.setColor(phase == FirstVesselPhase.LAST_COVENANT
+				? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
+		bossEvent.setName(Component.translatable("boss.powers.first_vessel.phase."
+				+ phase.name().toLowerCase(java.util.Locale.ROOT)));
+	}
+
 	private void updatePlayerScaling(ServerLevel level) {
-		if (scaledPlayers != 0) return;
 		int players = FirstVesselEncounterSnapshot.participants(this, level);
 		if (players == 0) return;
 		float ratio = effectiveHealthRatio();
@@ -373,13 +373,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		super.heal(Math.min(amount, getMaxHealth() - getHealth()));
 	}
 
-	public float effectiveHealth() {
-		return effectiveHealth;
-	}
+	public float effectiveHealth() { return effectiveHealth; }
 
-	public float effectiveMaximumHealth() {
-		return effectiveMaximumHealth;
-	}
+	public float effectiveMaximumHealth() { return effectiveMaximumHealth; }
 
 	private float effectiveHealthRatio() {
 		return effectiveHealth / Math.max(1.0F, effectiveMaximumHealth);
@@ -446,5 +442,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		scaledPlayers = Math.clamp(input.getIntOr("PowersFirstVesselScaledPlayers",
 				effectiveMaximumHealth > FirstVesselRules.BASE_HEALTH ? 1 : 0),
 				0, FirstVesselRules.MAX_CANDIDATES);
+		showPhase();
+		bossEvent.setProgress(effectiveHealthRatio());
 	}
 }

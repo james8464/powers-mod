@@ -95,7 +95,7 @@ public final class ConcordCastManager {
 						&& (target.entityTags().contains(SkillSystem.DARKNESS_TAG) != darkness
 								|| BossReactionManager.acceptsConcordTarget(target, darkness)),
 				Comparator.comparingDouble((LivingEntity target) -> target.position().distanceToSqr(center))
-						.thenComparing(target -> target.getUUID().toString()))) {
+						.thenComparing(target -> target.getStringUUID()))) {
 			if (!PowerProtection.mayHarm(second, target)) continue;
 			boolean harmed = target.hurtServer(level, PowerDamage.source(second), 48.0F);
 			if (harmed) BossReactionManager.onConcordImpact(level, target, darkness);

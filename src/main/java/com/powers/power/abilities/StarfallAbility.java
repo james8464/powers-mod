@@ -293,7 +293,7 @@ public final class StarfallAbility extends Ability {
 								<= storm.stormRadius * storm.stormRadius);
 		projectiles.sort(Comparator.comparingDouble((Projectile projectile) ->
 				projectile.position().distanceToSqr(storm.center)).thenComparing(
-				projectile -> projectile.getUUID().toString()));
+				projectile -> projectile.getStringUUID()));
 		int diverted = 0;
 		for (Projectile projectile : projectiles) {
 			if (diverted >= limit) break;

@@ -98,8 +98,9 @@ public final class ClientWardRenderer {
 			Seal seal = entry.getValue();
 			if (body == null || !body.isAlive() || body.isInvisibleTo(client.player)) continue;
 			Vec3 point = (seal.shards == null ? body.getPosition(partial).add(0, 1, 0) : seal.shards).subtract(camera);
-			boolean inside = point.lengthSqr() < 2.56;
-			if (point.lengthSqr() > 32 * 32 || (inside && time - seal.struck >= 8)) continue;
+			double squared = point.lengthSqr();
+			boolean inside = squared < 2.56;
+			if (squared > 32 * 32 || (inside && time - seal.struck >= 8)) continue;
 			double angle = reduced ? 0 : 0.011 * time + entry.getKey() * 0.13;
 			double fade = seal.shards == null ? (26 - (time - seal.refreshed)) / 6 : 1 - (time - seal.broken) / 10;
 			frames.add(new Frame(point, seal.damage, seal.tint, seal.normal, time - seal.struck,
@@ -121,6 +122,10 @@ public final class ClientWardRenderer {
 		boolean light = f.tint == CastPalette.LIGHT;
 		double open = f.reduced ? 1 : Math.clamp(f.life / 7, 0, 1);
 		double expansion = !f.reduced && f.breakAge >= 0 ? f.breakAge * 0.09 : 0;
+		double baseRadius = 1.32 * (1 - 0.45 * Math.pow(1 - open, 3));
+		double rimOffset = 1.32 / Math.max(distance, 1);
+		boolean wave = !f.reduced && f.hitAge >= 0 && f.hitAge < 12;
+		double front = wave ? Math.cos(f.hitAge * Math.PI / 12) : 0;
 		int index = 0;
 		for (var cell : WardLattice.CELLS) {
 			int seed = index++ * 73 % 41;
@@ -128,15 +133,17 @@ public final class ClientWardRenderer {
 			double nx = n.x * f.cos - n.z * f.sin, nz = n.z * f.cos + n.x * f.sin;
 			double facing = -(nx * f.center.x + n.y * f.center.y + nz * f.center.z) / Math.max(0.01, distance);
 			double alignment = nx * f.normal.x + n.y * f.normal.y + nz * f.normal.z;
-			double pulse = f.reduced ? 0 : WardLattice.pulse(alignment, f.hitAge);
+			double pulse = wave ? WardLattice.pulse(alignment, f.hitAge, front) : 0;
 			double hit = f.hitAge < 8 ? Math.max(0, (alignment - 0.56) * 2.27) * (1 - f.hitAge / 8) : 0;
 			if (f.inside && hit + pulse < 0.08) continue;
-			double rim = 1 - Math.min(1, Math.abs(facing - 1.32 / Math.max(distance, 1)));
-			double glint = f.reduced ? 0 : Math.pow(Math.max(0, Math.cos(f.life * 0.09 - n.y * 4 + nx)), 6);
+			double rim = 1 - Math.min(1, Math.abs(facing - rimOffset));
+			double flash = f.reduced ? 0 : Math.max(0, Math.cos(f.life * 0.09 - n.y * 4 + nx));
+			double cube = flash * flash * flash;
+			double glint = cube * cube;
 			boolean key = cell.corners().size() == 5;
 			boolean cracked = seed < f.damage * 10;
 			double alpha = f.opacity * (f.inside ? 0.37 : facing < -0.15 ? 0.34 : 1);
-			double radius = 1.32 * (1 - 0.45 * Math.pow(1 - open, 3)) + expansion * (1 + seed / 50.0)
+			double radius = baseRadius + expansion * (1 + seed / 50.0)
 					+ 0.055 * pulse - (f.reduced ? 0 : 0.11 * hit);
 			double aperture = (cracked ? 0.84 : 0.955) * (1 - expansion * 0.65);
 			double fall = expansion * expansion * (seed / 32.0);

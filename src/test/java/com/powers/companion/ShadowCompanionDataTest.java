@@ -8,6 +8,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ShadowCompanionDataTest {
 	@Test
@@ -30,6 +31,21 @@ class ShadowCompanionDataTest {
 		assertEquals(body, changed.bodyUuid().orElseThrow());
 		assertEquals(0L, changed.recallReadyAt());
 		assertEquals(ShadowCalloutMode.VERBOSE, changed.preferredCalloutMode());
+	}
+
+	@Test
+	void idleAndUnchangedBodySamplesNeedNoAttachmentWrite() {
+		var idle = ShadowCompanionData.defaults();
+		assertSame(idle, ShadowCompanionData.defaults());
+		assertSame(idle, idle.withoutBody());
+		String id = "2d4277a8-1716-4a35-bd28-1ba94484f9d4";
+		var active = idle.sampleBody(417, true, id);
+		assertEquals(idle.withEnergy(417).withRevealed(true).withBodyId(UUID.fromString(id)), active);
+		assertSame(active, active.sampleBody(417, true, id));
+		assertEquals(active.withEnergy(418), active.sampleBody(418, true, id));
+		assertEquals(active.withRevealed(false), active.sampleBody(417, false, id));
+		assertEquals(active.withoutBody(), active.sampleBody(417, true, ""));
+		assertTrue(idle.bodyUuid().isEmpty());
 	}
 
 	@Test

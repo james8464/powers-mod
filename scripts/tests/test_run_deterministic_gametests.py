@@ -49,9 +49,9 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_428_server_tests(self):
-        # 424 annotated server cases plus the vanilla bootstrap test.
-        self.assertEqual(428, len(RUNNER.discover_test_ids(ROOT)))
+    def test_repository_inventory_matches_the_registered_431_server_tests(self):
+        # 430 annotated server cases plus the vanilla bootstrap test.
+        self.assertEqual(431, len(RUNNER.discover_test_ids(ROOT)))
 
     def test_identifier_conversion_matches_fabric_lower_to_upper_boundaries(self):
         self.assertEqual("p1acceptance_game_tests",
@@ -134,7 +134,8 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         tests = RUNNER.discover_test_ids(ROOT)
         shards = [RUNNER.shard(tests, i, 12) for i in range(12)]
         self.assertEqual(tests, sorted(case for group in shards for case in group))
-        self.assertEqual([35] * 4 + [36] * 8, sorted(map(len, shards)))
+        small, extra = divmod(len(tests), len(shards))
+        self.assertEqual([small] * (len(shards) - extra) + [small + 1] * extra, sorted(map(len, shards)))
         for index, count in ((-1, 12), (12, 12), (0, 0), (0, len(tests) + 1)):
             with self.assertRaises(ValueError):
                 RUNNER.shard(tests, index, count)

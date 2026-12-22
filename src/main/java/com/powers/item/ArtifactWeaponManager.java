@@ -49,6 +49,11 @@ public final class ArtifactWeaponManager {
 		}
 	}
 
+	record Toggle(String key, Ability ability) {
+	}
+
+	private static final Map<ArtifactAlignment, List<Toggle>> TOGGLES =
+			new EnumMap<>(ArtifactAlignment.class);
 	private static final Map<ArtifactAlignment, List<Action>> ACTIONS =
 			new EnumMap<>(ArtifactAlignment.class);
 
@@ -57,10 +62,22 @@ public final class ArtifactWeaponManager {
 
 	public static void initialize() {
 		ACTIONS.clear();
+		TOGGLES.clear();
 		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
 			ACTIONS.put(alignment, ArtifactActionCatalogue.forAlignment(alignment).stream()
 					.map(definition -> new Action(definition, resolve(definition))).toList());
+			TOGGLES.put(alignment, indexToggles(ACTIONS.get(alignment)));
 		}
+	}
+
+	static List<Toggle> indexToggles(List<Action> actions) {
+		return actions.stream().filter(action -> action.ability().isToggle())
+				.map(action -> new Toggle(toggleKey(action), action.ability())).toList();
+	}
+
+	static List<Toggle> toggles(ArtifactAlignment alignment) {
+		if (ACTIONS.isEmpty()) initialize();
+		return TOGGLES.getOrDefault(alignment, List.of());
 	}
 
 	public static List<Action> actions(ArtifactAlignment alignment) {

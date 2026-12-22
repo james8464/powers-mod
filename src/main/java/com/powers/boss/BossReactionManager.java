@@ -35,7 +35,7 @@ public final class BossReactionManager {
 				BossReactionRules.MAX_BOSS_CANDIDATES,
 				entity -> entity.isAlive() && entity instanceof BossReactionTarget,
 				Comparator.comparingDouble((LivingEntity entity) -> entity.distanceToSqr(caster))
-						.thenComparing(entity -> entity.getUUID().toString()))) {
+						.thenComparing(entity -> entity.getStringUUID()))) {
 			if (!PowerProtection.mayHarm(caster, candidate)) continue;
 			if (react(level, candidate, artifactStimulus(alignment))) reacted++;
 		}

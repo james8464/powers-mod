@@ -308,7 +308,7 @@ public final class LivingForceManager {
 				LivingForceRules.clashEntityInspectionLimit(), Entity::isAlive,
 				Comparator.comparingDouble((LivingEntity entity) ->
 						entity.position().distanceToSqr(center)).thenComparing(
-						entity -> entity.getUUID().toString()));
+						entity -> entity.getStringUUID()));
 		for (LivingEntity entity : candidates) {
 			double distance = entity.position().distanceTo(center);
 			double damage = LivingForceRules.clashDamage(distance, radius, PEAK_CLASH_DAMAGE);
@@ -331,7 +331,7 @@ public final class LivingForceManager {
 			ForceAuraWorkBudget budget = new ForceAuraWorkBudget(
 					MAX_AURA_CANDIDATES_PER_LEVEL, MAX_AURA_CANDIDATES_PER_PLAYER);
 			List<ServerPlayer> anchors = level.players().stream()
-					.sorted(Comparator.comparing(player -> player.getUUID().toString()))
+					.sorted(Comparator.comparing(player -> player.getStringUUID()))
 					.limit(MAX_AURA_PLAYERS_PER_LEVEL).toList();
 			for (ServerPlayer anchor : anchors) {
 				if (!budget.hasWork()) break;

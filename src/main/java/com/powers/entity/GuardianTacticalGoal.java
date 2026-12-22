@@ -12,6 +12,8 @@ import java.util.EnumSet;
 /** Bounded ranged, cover, and retreat movement layered above ordinary melee AI. */
 final class GuardianTacticalGoal extends Goal {
 	private final AbstractPlayerLikeMob guardian;
+	private int nextNavigation;
+	private int nextCoverSearch;
 
 	GuardianTacticalGoal(AbstractPlayerLikeMob guardian) {
 		this.guardian = guardian;
@@ -21,9 +23,8 @@ final class GuardianTacticalGoal extends Goal {
 	@Override
 	public boolean canUse() {
 		if (!guardian.usesSharedRangedCombat()) return false;
-		LivingEntity target = guardian.getTarget();
-		return stance(target) != GuardianTactics.Stance.IDLE
-				&& stance(target) != GuardianTactics.Stance.MELEE;
+		var current = stance(guardian.getTarget());
+		return current != GuardianTactics.Stance.IDLE && current != GuardianTactics.Stance.MELEE;
 	}
 
 	@Override
@@ -41,7 +42,9 @@ final class GuardianTacticalGoal extends Goal {
 		LivingEntity target = guardian.getTarget();
 		if (target == null) return;
 		guardian.getLookControl().setLookAt(target, 30.0F, 30.0F);
-		if (guardian.tickCount % GuardianTactics.NAVIGATION_INTERVAL != 0) return;
+		// Alternate-tick goal updates may never land on a multiple of ten.
+		if (guardian.tickCount < nextNavigation) return;
+		nextNavigation = guardian.tickCount + GuardianTactics.NAVIGATION_INTERVAL;
 		switch (stance(target)) {
 			case ADVANCE -> guardian.getNavigation().moveTo(target, 1.15);
 			case RANGED -> holdRangedSpacing(target);
@@ -52,10 +55,10 @@ final class GuardianTacticalGoal extends Goal {
 	}
 
 	private GuardianTactics.Stance stance(LivingEntity target) {
-		return GuardianTactics.choose(target == null ? 0.0 : guardian.distanceTo(target),
+		if (target == null || !target.isAlive() || !guardian.canAttack(target)) return GuardianTactics.Stance.IDLE;
+		return GuardianTactics.choose(guardian.distanceTo(target),
 				guardian.getHealth() / Math.max(1.0F, guardian.getMaxHealth()),
-				target != null && guardian.getSensing().hasLineOfSight(target),
-				target != null && target.isAlive() && guardian.canAttack(target));
+				guardian.getSensing().hasLineOfSight(target), true);
 	}
 
 	private void holdRangedSpacing(LivingEntity target) {
@@ -70,10 +73,12 @@ final class GuardianTacticalGoal extends Goal {
 	}
 
 	private void seekCover(LivingEntity target) {
-		if (guardian.tickCount % GuardianTactics.COVER_SEARCH_INTERVAL != 0) return;
+		if (guardian.tickCount < nextCoverSearch) return;
+		nextCoverSearch = guardian.tickCount + GuardianTactics.COVER_SEARCH_INTERVAL;
 		BlockPos origin = guardian.blockPosition();
 		BlockPos best = null;
 		double bestDistance = Double.MAX_VALUE;
+		Vec3 targetEye = target.getEyePosition();
 		int visited = 0;
 		for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++) {
 			for (int dz = -2; dz <= 2 && visited < GuardianTactics.MAX_COVER_CANDIDATES; dz++, visited++) {
@@ -84,10 +89,11 @@ final class GuardianTacticalGoal extends Goal {
 						|| guardian.level().getBlockState(ground)
 								.getCollisionShape(guardian.level(), ground).isEmpty()) continue;
 				Vec3 end = Vec3.atBottomCenterOf(candidate).add(0.0, guardian.getEyeHeight(), 0.0);
-				HitResult hit = guardian.level().clip(new ClipContext(target.getEyePosition(), end,
-						ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, guardian));
 				double distance = guardian.distanceToSqr(end);
-				if (hit.getType() != HitResult.Type.MISS && distance < bestDistance) {
+				if (distance >= bestDistance) continue;
+				HitResult hit = guardian.level().clip(new ClipContext(targetEye, end,
+						ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, guardian));
+				if (hit.getType() != HitResult.Type.MISS) {
 					best = candidate;
 					bestDistance = distance;
 				}

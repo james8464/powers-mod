@@ -53,6 +53,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 	private long lastBossReactionAt = Long.MIN_VALUE;
 	private RealmHeraldCourtRules.Phase courtPhase = RealmHeraldCourtRules.Phase.VERDICT;
 	private int scaledParticipants;
+	private RealmHeraldCourtRules.Profile courtProfile;
 	private long nextSummonAt;
 	private boolean courtEncounter;
 
@@ -210,8 +211,12 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			courtPhase = nextPhase;
 			applyBossPresentation();
 		}
-		RealmHeraldCourtRules.Profile profile = RealmHeraldCourtRules.profile(courtPhase,
-				scaledParticipants == 0 ? 1 : scaledParticipants);
+		int participants = Math.max(1, scaledParticipants);
+		if (courtProfile == null || courtProfile.phase() != courtPhase
+				|| courtProfile.participants() != participants) {
+			courtProfile = RealmHeraldCourtRules.profile(courtPhase, participants);
+		}
+		var profile = courtProfile;
 		if (courtEncounter) {
 			if (tickCount % profile.hazardPulseTicks() == 0) pulseReversibleHazard(level, profile);
 			maintainCourtSummons(level, profile);

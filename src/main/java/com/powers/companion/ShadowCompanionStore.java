@@ -32,8 +32,9 @@ public final class ShadowCompanionStore {
 
 	public static ShadowCompanionData update(ServerPlayer owner,
 			UnaryOperator<ShadowCompanionData> operation) {
-		ShadowCompanionData updated = Objects.requireNonNull(operation, "operation").apply(get(owner));
-		set(owner, Objects.requireNonNull(updated, "updated"));
+		ShadowCompanionData current = get(owner);
+		ShadowCompanionData updated = Objects.requireNonNull(operation, "operation").apply(current);
+		if (updated != current) set(owner, updated);
 		return updated;
 	}
 

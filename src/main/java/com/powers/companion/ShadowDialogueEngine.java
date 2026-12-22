@@ -4,6 +4,15 @@ import java.util.Locale;
 
 /** Shadow's personal replies, combat voice and explanations of actual order outcomes. */
 public final class ShadowDialogueEngine {
+	static boolean failureQuestion(String question) {
+		return switch (question.strip().toLowerCase(java.util.Locale.ROOT).replace('’', '\'')
+				.replaceAll("[.!?]+$", "")) {
+			case "why didn't that work", "why didnt that work", "why did that fail",
+					"why did it fail", "why did that not work", "why didn't it work" -> true;
+			default -> false;
+		};
+	}
+
 	/** Exact phrases only. Small talk never issues an order or consumes a more specific question. */
 	static String conversation(String question, ShadowConversationMemory memory) {
 		String cue = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'')

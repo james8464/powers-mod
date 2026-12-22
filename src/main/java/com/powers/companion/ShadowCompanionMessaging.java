@@ -24,6 +24,13 @@ final class ShadowCompanionMessaging {
 				return;
 			}
 		}
+		if (ShadowDialogueEngine.failureQuestion(question)) {
+			var recent = com.powers.knowledge.MagicAttemptJournal.global().latestFailure(
+					ownerId, question, owner.level().getGameTime());
+			replyAndRemember(owner, question, recent.map(com.powers.knowledge.MagicDiagnosticAnswer::text)
+					.orElse("I saw no spell fail. Try it again while I’m watching."));
+			return;
+		}
 		String personal = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(owner).memory());
 		if (!personal.isEmpty()) {
 			replyAndRemember(owner, question, personal);

@@ -335,7 +335,7 @@ public final class CelestialRuinManager {
 			List<LivingEntity> entities = BoundedEntityCandidates.living(level, bounds,
 					CelestialRuinRules.ENTITY_LIMIT, Entity::isAlive,
 						Comparator.comparingDouble((LivingEntity entity) -> entity.distanceToSqr(epicenter))
-								.thenComparing(entity -> entity.getUUID().toString()));
+								.thenComparing(entity -> entity.getStringUUID()));
 			for (LivingEntity entity : entities) {
 				if (!PowerProtection.mayPowerDamage(null, entity)) continue;
 				double distance = entity.position().distanceTo(epicenter);

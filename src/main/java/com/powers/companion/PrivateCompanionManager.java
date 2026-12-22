@@ -42,13 +42,13 @@ public final class PrivateCompanionManager {
 
 	public static void tickPlayer(ServerPlayer player, int serverTick) {
 		UUID ownerId = player.getUUID();
-		if (!eligible(player)) {
-			REQUESTED.remove(ownerId);
-			REVEALED.remove(ownerId);
+		if (!REQUESTED.contains(ownerId)) {
 			despawn(player);
 			return;
 		}
-		if (!REQUESTED.contains(ownerId)) {
+		if (!eligible(player)) {
+			REQUESTED.remove(ownerId);
+			REVEALED.remove(ownerId);
 			despawn(player);
 			return;
 		}
@@ -68,9 +68,8 @@ public final class PrivateCompanionManager {
 		boolean revealed = REVEALED.contains(ownerId);
 		if (session.body.revealed() != revealed) session.body.setRevealed(revealed);
 		ShadowCompanionEntity body = session.body;
-		ShadowCompanionStore.update(player, current -> current
-				.withEnergy(body.energy()).withRevealed(revealed)
-				.withBodyId(body.getUUID()));
+		ShadowCompanionStore.update(player, current ->
+				current.sampleBody(body.energy(), revealed, body.getStringUUID()));
 		ShadowMagicState.tick(player, body);
 		ShadowPowerRuntime.tick(player, body, player.level().getServer().getTickCount());
 		ShadowSenses.tick(player, body, serverTick);

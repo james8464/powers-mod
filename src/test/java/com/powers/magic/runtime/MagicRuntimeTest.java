@@ -33,6 +33,23 @@ class MagicRuntimeTest {
 	}
 
 	@Test
+	void emptySingleAndExpiredPreviewsKeepIndependentImmutableEvidence() {
+		var fire = cast("fireball", CASTER, 0, 64, 0, 32, 100);
+		var empty = runtime.previewCast(fire);
+		assertTrue(empty.reactions().isEmpty());
+		var ice = presence("00000000-0000-0000-0000-000000000017", OTHER,
+				"ice_manipulation", 1, 64, 1, 12, 101);
+		index.register(ice);
+		var hit = runtime.previewCast(fire);
+		assertEquals(1, hit.reactions().size());
+		assertEquals(List.of(hit.reactions().getFirst().resolution()), hit.adjustment().resolutions());
+		assertEquals(empty, runtime.previewCast(fire.rebased("overworld", fire.anchor(), 101)));
+		assertEquals(0, index.size());
+		assertEquals(ice, hit.reactions().getFirst().existing());
+		assertEquals(CastAdjustment.combine(List.of()), empty.adjustment());
+	}
+
+	@Test
 	void anchorCancelsTravelBeforeAResidueCanCommit() {
 		index.register(presence("00000000-0000-0000-0000-000000000001", OTHER,
 				"dimensional_anchor", 0, 64, 0, 12, 200));
