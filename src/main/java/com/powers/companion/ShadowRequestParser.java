@@ -65,6 +65,7 @@ public final class ShadowRequestParser {
 		if (SUMMON.contains(command)) return request(ShadowRequest.Kind.SUMMON, "", 1, original);
 		if (command.equals("follow") || command.equals("follow me")) return request(ShadowRequest.Kind.FOLLOW, "owner", 1, original);
 		if (command.equals("stay") || command.equals("stay here") || command.equals("wait here")) return request(ShadowRequest.Kind.STAY, "here", 1, original);
+		if (command.equals("guard") || command.equals("guard me")) return request(ShadowRequest.Kind.GUARD, "owner", 1, original);
 		if (command.startsWith("guard ")) return request(ShadowRequest.Kind.GUARD, after(command, "guard "), 1, original);
 		if (command.startsWith("defend ") || command.equals("protect me")) return request(ShadowRequest.Kind.DEFEND, command.endsWith("me") ? "owner" : after(command, "defend "), 1, original);
 		if (isDiagnose(command)) return request(ShadowRequest.Kind.DIAGNOSE, memory.recentFailure(), 1, original);

@@ -8,7 +8,8 @@ public final class ShadowDialogueEngine {
 		return switch (request.kind()) {
 			case FOLLOW -> "I follow. The dark keeps pace without complaint.";
 			case STAY -> "I remain here. Even still shadows are watching.";
-			case GUARD -> "I will guard it. The dark remembers what enters.";
+			case GUARD -> request.subject().equals("owner") ? "I’ll guard you. The dark is watching."
+					: "I will guard it. The dark remembers what enters.";
 			case ATTACK -> "I see the target. Let it learn to fear your shadow.";
 			case DEFEND -> "I will defend you. Depend on the dark for this breath.";
 			case GET_ITEM -> "I will search for it; I will not pretend I found what is absent.";
@@ -41,6 +42,9 @@ public final class ShadowDialogueEngine {
 	}
 
 	public String failure(String reason) {
+		if ("gifted_ward".equals(reason)) return "I’m still wearing a borrowed ward. I can raise mine once it breaks.";
+		if ("countered_or_blocked".equals(reason)) return "Something blocked that cast. Try a different angle or break their defences.";
+		if ("server_work_budget".equals(reason)) return "Too many spells at once. Give me a moment.";
 		if ("inactive_power".equals(reason)) return "That power is already down.";
 		if ("friendly_target".equals(reason)) return "That’s a friend. Choose another target.";
 		if ("protected_target".equals(reason)) return "That target is under protection.";
@@ -54,7 +58,7 @@ public final class ShadowDialogueEngine {
 		if (normalized.contains("forbidden")) return "That object cannot be conjured. Some powers must remain earned.";
 		if (normalized.contains("timeout")) return "The task expired before I could complete it.";
 		if (normalized.contains("busy")) return "I am already carrying out another command.";
-		return "I could not complete it. Ask why, and I will name the recorded cause.";
+		return "I couldn’t finish that task.";
 	}
 
 	public String clarification(ShadowRequest request) {

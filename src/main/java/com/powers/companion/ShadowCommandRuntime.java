@@ -45,6 +45,10 @@ final class ShadowCommandRuntime {
 		if (PrivateCompanionManager.isRevealed(owner.getUUID())) {
 			ShadowCompanionMessaging.broadcastAddress(owner, request.original());
 		}
+		if (request.kind() != ShadowRequest.Kind.CONVERSE && request.kind() != ShadowRequest.Kind.DIAGNOSE) {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			if (session != null) session.powerFailure = null;
+		}
 		switch (request.kind()) {
 			case EMPTY -> ShadowCompanionMessaging.replyAndRemember(
 					owner, request.original(), "Speak, and I will listen.");
@@ -271,6 +275,12 @@ final class ShadowCommandRuntime {
 			finishTask(owner, session, false, "unknown_power", request);
 			return;
 		}
+		if (id.equals("forcefield") && com.powers.power.state.MagicShieldManager.global()
+				.snapshot(session.body.getUUID(), owner.level().getServer().getTickCount())
+				.filter(ward -> !session.body.getUUID().equals(ward.sourceOwner())).isPresent()) {
+			finishTask(owner, session, false, "gifted_ward", request);
+			return;
+		}
 		LivingEntity target = session.body.getTarget();
 		if (target == null || !target.isAlive()) target = PowerTargeting.findLivingTarget(owner, 128.0);
 		var result = ShadowPowerExecutor.execute((ServerLevel) session.body.level(), session.body,
@@ -331,6 +341,10 @@ final class ShadowCommandRuntime {
 		if (power != null) {
 			String id = localId(power.subject());
 			String line = DIALOGUE.powerResult(id, success, result.reason());
+			if (!success) {
+				session.powerFailure = line;
+				session.failureDeadline = owner.level().getServer().getTickCount() + 600L;
+			}
 			ShadowCompanionMessaging.replyAndRemember(owner, power.original(), line);
 			return;
 		}

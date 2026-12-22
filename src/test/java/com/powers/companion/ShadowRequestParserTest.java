@@ -25,6 +25,8 @@ class ShadowRequestParserTest {
 		assertEquals(ShadowRequest.Kind.FOLLOW, parse("follow me", memory).kind());
 		assertEquals(ShadowRequest.Kind.STAY, parse("stay here", memory).kind());
 		assertEquals(ShadowRequest.Kind.GUARD, parse("guard this place", memory).kind());
+		assertEquals(ShadowRequest.Kind.GUARD, parse("guard", memory).kind());
+		assertEquals("owner", parse("guard me", memory).subject());
 		assertEquals(ShadowRequest.Kind.STOP, parse("stop", memory).kind());
 		assertEquals(ShadowRequest.Kind.ATTACK, parse("attack that zombie", memory).kind());
 		assertEquals(ShadowRequest.Kind.DEFEND, parse("defend me", memory).kind());

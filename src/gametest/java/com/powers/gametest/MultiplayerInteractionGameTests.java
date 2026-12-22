@@ -195,6 +195,15 @@ public final class MultiplayerInteractionGameTests {
 			ShadowCompanionEntity shadow = PrivateCompanionManager.body(owner.getUUID()).orElseThrow();
 			helper.assertTrue(shadow.ownerId().equals(owner.getUUID()) && shadow.revealed(),
 					"Manifested Shadow was not bound and visible to its owner");
+			var shield = com.powers.power.state.MagicShieldManager.global();
+			shield.raise(shadow.getUUID(), owner.getUUID(), 40, Long.MAX_VALUE, false, true);
+			PrivateCompanionManager.handleChat(owner, "shadow, use forcefield");
+			PrivateCompanionManager.handleChat(owner, "shadow, why?");
+			helper.assertTrue(ShadowCompanionStore.get(owner).memory().turns().getLast().shadow()
+					.contains("borrowed ward"), "Shadow confused its ward conflict with the owner's cast history");
+			helper.assertTrue(shield.snapshot(shadow.getUUID(), 0L).orElseThrow().sourceOwner().equals(owner.getUUID()),
+					"Shadow replaced a gift with its own ward");
+			shield.remove(shadow.getUUID());
 			List<ShadowPowerAction> actions = ShadowPowerCatalogue.actions().stream()
 					.sorted(Comparator.comparing(ShadowPowerAction::id)).toList();
 			helper.assertTrue(actions.size() == 26,

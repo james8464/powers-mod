@@ -14,6 +14,18 @@ final class PrivateCompanionSession {
 	final Set<UUID> apparitionViewers = new HashSet<>();
 	final ShadowTaskController tasks = new ShadowTaskController();
 	int dimensionTransferFailures;
+	String powerFailure;
+	long failureDeadline;
+
+	String takeExplanation(String question, long now) {
+		String previous = powerFailure;
+		powerFailure = null;
+		if (previous == null || now > failureDeadline) return null;
+		return switch (question.strip().toLowerCase(java.util.Locale.ROOT).replaceAll("[.!?]+$", "")) {
+			case "why", "why not", "why did that fail", "why didn't that work" -> previous;
+			default -> null;
+		};
+	}
 	UUID realmMindSessionId;
 	UUID realmParticipantId;
 

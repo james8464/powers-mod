@@ -16,6 +16,14 @@ final class ShadowCompanionMessaging {
 
 	static void answer(ServerPlayer owner, String question) {
 		UUID ownerId = owner.getUUID();
+		var session = PrivateCompanionManager.session(ownerId);
+		if (session != null) {
+			String reason = session.takeExplanation(question, owner.level().getServer().getTickCount());
+			if (reason != null) {
+				replyAndRemember(owner, question, reason);
+				return;
+			}
+		}
 		long callbackEpoch = com.powers.util.ServerCallbackGate.capture(owner.level().getServer());
 		KnowledgeService.answerAsync(owner, ShadowChatContext.contextualize(owner, question)).thenAccept(answer ->
 				com.powers.util.ServerCallbackGate.execute(callbackEpoch, server -> {
