@@ -3,7 +3,6 @@ package com.powers.power.abilities;
 import com.powers.fx.PowerFx;
 import com.powers.entity.DarknessFireballProjectile;
 import com.powers.magic.participant.MagicParticipant.Alignment;
-import com.powers.player.SkillSystem;
 import com.powers.power.damage.LayeredDamageLedger;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
@@ -105,7 +104,7 @@ public final class WardProjectileCollision {
 				entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
 						&& shields.active(entity.getUUID(), now)
 						&& (!(shot instanceof DarknessFireballProjectile bolt)
-								|| bolt.radiant() == entity.entityTags().contains(SkillSystem.DARKNESS_TAG))
+								|| bolt.permitsVictim(entity))
 						&& (owner == null || !owner.isAlliedTo(entity) && !entity.isAlliedTo(owner)))) {
 			Vec3 center = target.position().add(0, 1, 0);
 			Vec3 delta = center.subtract(start);

@@ -27,8 +27,8 @@ class ShadowAgendaTest {
 		assertTrue(late.startsWith(FACT));
 		assertNotEquals(early, middle);
 		assertNotEquals(middle, late);
-		assertTrue(middle.contains("Verify it yourself"));
-		assertTrue(late.contains("safety still permit"));
+		assertTrue(middle.contains("Test my word"));
+		assertTrue(late.contains("Keep yourself alive"));
 	}
 
 	@Test

@@ -9,6 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowRequestParserTest {
+	@Test
+	void eyesAndSensingRequireExplicitAddress() {
+		var memory = ShadowConversationMemory.empty();
+		assertEquals(ShadowRequest.Kind.VIEW, parse("show me what you see", memory).kind());
+		assertEquals(ShadowRequest.Kind.RETURN_VIEW, parse("stop viewing", memory).kind());
+		assertEquals("sight", parse("what are you looking at?", memory).subject());
+		assertEquals("players", parse("sense nearby players", memory).subject());
+		assertEquals("diamond", parse("scan for diamond", memory).subject());
+		assertFalse(ShadowRequestParser.parse("sense nearby players", memory, NAMES).addressed());
+	}
+
 	private static final ShadowNameResolver NAMES = ShadowNameResolver.from(
 			Map.of("lightning", "powers:lightning", "void beam", "powers:void_beam",
 					"flight", "powers:flight"),
@@ -31,6 +42,14 @@ class ShadowRequestParserTest {
 		assertEquals(ShadowRequest.Kind.ATTACK, parse("attack that zombie", memory).kind());
 		assertEquals(ShadowRequest.Kind.DEFEND, parse("defend me", memory).kind());
 		assertEquals(ShadowRequest.Kind.USE_POWER, parse("use lightning", memory).kind());
+		for (String join : java.util.List.of("on", "against", "at")) {
+			var named = parse("cast lightning " + join + " Rival_2", memory);
+			assertEquals(ShadowRequest.Kind.USE_POWER, named.kind());
+			assertEquals("powers:lightning", named.subject());
+			assertEquals("rival_2", named.targetName());
+		}
+		assertEquals("rival", parse("target Rival", memory).subject());
+		assertEquals(ShadowRequest.Kind.ATTACK, parse("attack", memory).kind());
 		assertEquals(ShadowRequest.Kind.STOP_POWER, parse("stop flight", memory).kind());
 		assertEquals(ShadowRequest.Kind.GET_ITEM, parse("bring me 16 torches", memory).kind());
 		assertEquals(ShadowRequest.Kind.CONJURE_ITEM, parse("conjure a torch", memory).kind());

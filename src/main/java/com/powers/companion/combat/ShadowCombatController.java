@@ -198,14 +198,21 @@ public final class ShadowCombatController {
 
 	public static boolean canPursue(ServerPlayer owner, ShadowCompanionEntity shadow,
 			LivingEntity target) {
-		return opponent(owner, shadow, target) && owner.distanceToSqr(target) <= PURSUIT_RANGE * PURSUIT_RANGE;
+		boolean directed = target != null && shadow.getTarget() == target && shadow.followingAttackOrder();
+		return (directed ? orderable(owner, shadow, target) : opponent(owner, shadow, target))
+				&& owner.distanceToSqr(target) <= PURSUIT_RANGE * PURSUIT_RANGE;
 	}
 
 	public static boolean opponent(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
+		return orderable(owner, shadow, target) && !target.entityTags().contains(SkillSystem.DARKNESS_TAG);
+	}
+
+	/** Explicit owner orders may override shared Darkness, never PvP or team policy. */
+	public static boolean orderable(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
 		return target != null && target.isAlive() && target != owner && target != shadow
 				&& target.level() == shadow.level() && target.level() == owner.level()
 				&& !target.isSpectator() && !(target instanceof ServerPlayer player && player.isCreative())
-				&& !target.entityTags().contains(SkillSystem.DARKNESS_TAG)
+				&& (!(target instanceof ServerPlayer player) || owner.canHarmPlayer(player))
 				&& !owner.isAlliedTo(target) && !shadow.isAlliedTo(target);
 	}
 

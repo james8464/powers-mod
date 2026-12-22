@@ -362,6 +362,7 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
     client_log_handle = None
     setup_sent = False
     next_probe = 0.0
+    next_arrival = 0.0
     pre_shutdown_sent = False
     pre_shutdown_at: float | None = None
     shutdown_sent = False
@@ -424,7 +425,9 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                 if not any("POWERS_SOAK_ARENA_READY" in line for line in lines):
                     if now >= next_probe:
                         # A fresh teleport every half second can replace an unacknowledged arrival.
-                        if next_probe == 0.0:
+                        # Recover if the scripted client walked away before the arena ticked.
+                        if now >= next_arrival:
+                            next_arrival = now + 10.0
                             for command in arena_setup_commands():
                                 send(process, command)
                         send(process, "powers testing soak ready")

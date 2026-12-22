@@ -35,14 +35,14 @@ public final class ShadowCalloutPolicy {
 
 	public static String spoken(Kind kind) {
 		return switch (kind) {
-			case ARRIVAL -> "A teleport is forming nearby. Expect company.";
-			case DREAM -> "Someone is trying to enter your dreams.";
-			case WATCHED -> "I sense unseen eyes on us.";
-			case OWNER_DANGER -> "Your life is failing. Fall back now.";
-			case INTRUSION -> "A hostile has breached your reach.";
-			case SUPPRESSED -> "Amethyst has silenced my power.";
-			case ENGAGE -> "I have the threat.";
-			case DISENGAGE -> "The immediate threat is gone.";
+			case ARRIVAL -> "Someone’s teleporting in. Let’s give them a welcome.";
+			case DREAM -> "A trespasser at the door of your dreams. Stay sharp.";
+			case WATCHED -> "We’re being watched. How brave of them.";
+			case OWNER_DANGER -> "Fall back now. I won’t lose you here.";
+			case INTRUSION -> "Enemy close. Draw your blade.";
+			case SUPPRESSED -> "Amethyst. I can’t cast here.";
+			case ENGAGE -> "I’ve found our prey.";
+			case DISENGAGE -> "Clear for now. Pity.";
 		};
 	}
 

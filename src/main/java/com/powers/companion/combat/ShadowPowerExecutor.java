@@ -11,7 +11,6 @@ import com.powers.entity.DarknessFireballProjectile;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.participant.MagicParticipants;
-import com.powers.player.SkillSystem;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.abilities.CombatTerrainImpact;
@@ -42,7 +41,12 @@ public final class ShadowPowerExecutor {
 		MIND, SUMMON, TERRAIN, APOTHEOSIS, UNSUPPORTED
 	}
 
-	public record ExecutionContext(ServerPlayer owner, boolean allowTerrain, long serverTick) { }
+	public record ExecutionContext(ServerPlayer owner, boolean allowTerrain, long serverTick,
+			boolean explicitOrder) {
+		public ExecutionContext(ServerPlayer owner, boolean allowTerrain, long serverTick) {
+			this(owner, allowTerrain, serverTick, false);
+		}
+	}
 	public record ExecutionResult(boolean success, String reason, int energySpent,
 			Handler handler, List<UUID> ownedEntities) {
 		public ExecutionResult {
@@ -83,11 +87,14 @@ public final class ShadowPowerExecutor {
 		if (requiresTarget(action.id()) && (target == null || !target.isAlive()
 				|| target == shadow || target == context.owner())) return failed("no_target", handler);
 		if (shadow.level() != level || context.owner().level() != level) return failed("no_target", handler);
-		if (target != null && !ShadowCombatController.opponent(context.owner(), shadow, target)) {
+		boolean directed = context.explicitOrder() || target != null
+				&& shadow.getTarget() == target && shadow.followingAttackOrder();
+		if (target != null && !(directed ? ShadowCombatController.orderable(context.owner(), shadow, target)
+				: ShadowCombatController.opponent(context.owner(), shadow, target))) {
 			if (requiresTarget(action.id())) return failed("friendly_target", handler);
 			target = null;
 		}
-		if (target != null && (PowerProtection.isSafeZone(level, target.position())
+		if (target != null && (!PowerProtection.mayHarm(context.owner(), target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target))) {
 			if (requiresTarget(action.id())) return failed("protected_target", handler);
 			target = null;
@@ -100,7 +107,7 @@ public final class ShadowPowerExecutor {
 		float beforeWard = CombatCombinations.wardIntegrity(level, target);
 		boolean success = switch (handler) {
 			case MOBILITY -> mobility(level, shadow, target, action.id());
-			case PROJECTILE -> projectile(level, shadow, target, action.id());
+			case PROJECTILE -> projectile(level, shadow, target, action.id(), directed);
 			case BEAM -> beam(level, shadow, target, action.id(), context);
 			case AREA -> area(level, shadow, target, action.id(), context);
 			case CONTROL -> control(level, shadow, target, action.id(), context);
@@ -147,13 +154,14 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean projectile(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id) {
+			LivingEntity target, String id, boolean directed) {
 		if (id.equals("lightning_strike")) {
 			VisualLightning.spawn(level, target.position());
 			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F), new PowerDamage.Lightning(shadow));
 		}
 		Vec3 direction = target.getEyePosition().subtract(shadow.getEyePosition()).normalize();
-		DarknessFireballProjectile fireball = new DarknessFireballProjectile(level, shadow, direction);
+		DarknessFireballProjectile fireball = new DarknessFireballProjectile(level, shadow, direction,
+				directed ? target.getUUID() : null);
 		fireball.setPos(shadow.getEyePosition().add(direction.scale(1.4)));
 		level.addFreshEntity(fireball);
 		return true;
@@ -187,11 +195,13 @@ public final class ShadowPowerExecutor {
 		Vec3 center = id.equals("thunderclap") ? shadow.position() : target.position();
 		double radius = id.equals("thunderclap") ? 14.0 : 11.0;
 		int hits = 0;
-		for (LivingEntity affected : nearby(level, shadow, context.owner(), center, radius)) {
+		for (LivingEntity affected : nearby(level, shadow, context.owner(), center, radius, target)) {
 			if (!harm(level, shadow, affected, bossDamage(affected, 68.0F, 0.16F))) continue;
 			Vec3 away = affected.position().subtract(center);
-			if (away.lengthSqr() > 1.0E-6) affected.setDeltaMovement(
-					away.normalize().scale(1.7).add(0.0, id.equals("starfall") ? 1.3 : 0.45, 0.0));
+			if (away.lengthSqr() > 1.0E-6 && PowerProtection.mayForceMove(context.owner(), affected)) {
+				affected.setDeltaMovement(
+						away.normalize().scale(1.7).add(0.0, id.equals("starfall") ? 1.3 : 0.45, 0.0));
+			}
 			hits++;
 		}
 		if (hits > 0 && context.allowTerrain()) CombatTerrainImpact.craterLiving(level, shadow, center, 10);
@@ -201,7 +211,7 @@ public final class ShadowPowerExecutor {
 	private static boolean control(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id, ExecutionContext context) {
 		if (id.equals("time_freeze")) return GlobalTimeStopManager.startShadow(context.owner(), shadow);
-		if (!mayControl(level, shadow, target)) return false;
+		if (!mayControl(level, shadow, target) || !PowerProtection.mayForceMove(context.owner(), target)) return false;
 		Vec3 delta = target.position().subtract(shadow.position());
 		if (id.equals("gravity_displacement")) {
 			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO
@@ -300,7 +310,6 @@ public final class ShadowPowerExecutor {
 	private static boolean harm(ServerLevel level, ShadowCompanionEntity shadow, LivingEntity target,
 			float damage, net.minecraft.world.damagesource.DamageSource source) {
 		if (target == null || PowerProtection.isSafeZone(level, target.position())
-				|| target.entityTags().contains(SkillSystem.DARKNESS_TAG)
 				|| shadow.isAlliedTo(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) return false;
 		float adjusted = AmethystDampening.isDampened(target) ? damage * 0.35F : damage;
@@ -309,7 +318,7 @@ public final class ShadowPowerExecutor {
 
 	private static boolean mayControl(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target) {
-		return target != null && !target.entityTags().contains(SkillSystem.DARKNESS_TAG)
+		return target != null
 				&& !shadow.isAlliedTo(target)
 				&& !PowerProtection.isSafeZone(level, target.position())
 				&& !SpellFieldManager.isSanctuaryProtected(level, target)
@@ -321,11 +330,12 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static List<LivingEntity> nearby(ServerLevel level, ShadowCompanionEntity shadow,
-			ServerPlayer owner, Vec3 center, double radius) {
+			ServerPlayer owner, Vec3 center, double radius, LivingEntity approvedTarget) {
 		return BoundedEntityCandidates.living(level,
 				AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0), 96,
-				entity -> ShadowCombatController.opponent(owner, shadow, entity)
-						&& entity.distanceToSqr(center) <= radius * radius,
+				entity -> (entity == approvedTarget || ShadowCombatController.opponent(owner, shadow, entity))
+						&& entity.distanceToSqr(center) <= radius * radius
+						&& PowerProtection.mayHarm(owner, entity),
 				Comparator.comparingDouble(entity -> entity.distanceToSqr(center)));
 	}
 

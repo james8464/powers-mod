@@ -907,6 +907,17 @@ public final class PowersGameTests {
 			helper.assertTrue(worldBody instanceof ShadowCompanionEntity,
 					"Revealed Shadow body identity was absent from the live world");
 			ShadowCompanionEntity body = (ShadowCompanionEntity) worldBody;
+			var before = player.position();
+			PrivateCompanionManager.handleChat(player, "shadow, show me what you see");
+			helper.assertTrue(com.powers.companion.ShadowSight.active(player) && before.equals(player.position())
+					&& player.getCamera() == player, "Shadow sight moved the owner or hijacked server reach");
+			player.setShiftKeyDown(true);
+			PrivateCompanionManager.tickPlayer(player, 1);
+			helper.assertFalse(com.powers.companion.ShadowSight.active(player), "Crouch left sight active");
+			player.setShiftKeyDown(false);
+			PrivateCompanionManager.handleChat(player, "shadow, share your sight");
+			PrivateCompanionManager.handleChat(player, "shadow, return my sight");
+			helper.assertFalse(com.powers.companion.ShadowSight.active(player), "Return left sight active");
 			helper.assertTrue(body.getMainHandItem().isEmpty() && body.getOffhandItem().isEmpty(),
 					"Shadow copied equipment despite owning only the user's skin");
 			PrivateCompanionManager.handleChat(player, "shadow, hide yourself");
@@ -993,13 +1004,13 @@ public final class PowersGameTests {
 				&& memory.agendaPhase() == ShadowAgendaPhase.COVENANT,
 				"Owner-local agenda did not advance through all three bounded phases");
 		helper.assertTrue(memory.turns().get(0).shadow().startsWith("I will guard it.")
-				&& memory.turns().get(0).shadow().contains("Remember:"),
+				&& memory.turns().get(0).shadow().contains("Remember who came"),
 				"Whisper phase rewrote the command fact or lost its distinct tone");
 		helper.assertTrue(memory.turns().get(9).shadow().startsWith("I will guard it.")
-				&& memory.turns().get(9).shadow().contains("Verify it yourself"),
+				&& memory.turns().get(9).shadow().contains("Test my word"),
 				"Invitation phase rewrote the command fact or lost its distinct tone");
 		helper.assertTrue(memory.turns().get(17).shadow().startsWith("I will guard it.")
-				&& memory.turns().get(17).shadow().contains("safety still permit"),
+				&& memory.turns().get(17).shadow().contains("Keep yourself alive"),
 				"Covenant phase rewrote the command fact or safety qualifier");
 		helper.succeed();
 	}
@@ -1105,6 +1116,24 @@ public final class PowersGameTests {
 				"Shadow area attack did not affect the hostile encounter target");
 		helper.assertTrue(ally.getHealth() == allyBefore,
 				"Shadow area attack damaged a Darkness-aligned ally");
+
+		String mark = ally.testingUsername();
+		com.powers.network.NamedLivingTargetIndex.track(ally);
+		PrivateCompanionManager.handleChat(owner, "shadow, attack " + mark);
+		helper.assertTrue(shadow.followingAttackOrder() && shadow.getTarget() == ally
+				&& com.powers.companion.combat.ShadowCombatController.canPursue(owner, shadow, ally),
+				"An explicit order did not override shared Darkness");
+		PrivateCompanionManager.handleChat(owner, "shadow, stop");
+		helper.assertFalse(shadow.followingAttackOrder()
+				|| com.powers.companion.combat.ShadowCombatController.canPursue(owner, shadow, ally),
+				"Stopping a hunt left a permanent faction exception");
+		shadow.setTarget(hostile);
+		int energy = shadow.energy();
+		PrivateCompanionManager.handleChat(owner, "shadow, cast lightning on AbsentRival");
+		helper.assertTrue(energy == shadow.energy(), "Missing named target fell back to a bystander");
+		PrivateCompanionManager.handleChat(owner, "shadow, cast lightning on " + mark);
+		helper.assertTrue(shadow.energy() < energy && ally.getHealth() < allyBefore
+				&& shadow.getTarget() == hostile, "One-shot Darkness order lost its target or changed the hunt");
 
 		var facts = new com.powers.companion.combat.ShadowCombatFacts(
 				4, .8, .8, false, false, .9, .9, .8,

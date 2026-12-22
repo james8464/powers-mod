@@ -24,6 +24,11 @@ final class ShadowCompanionMessaging {
 				return;
 			}
 		}
+		String personal = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(owner).memory());
+		if (!personal.isEmpty()) {
+			replyAndRemember(owner, question, personal);
+			return;
+		}
 		long callbackEpoch = com.powers.util.ServerCallbackGate.capture(owner.level().getServer());
 		KnowledgeService.answerAsync(owner, ShadowChatContext.contextualize(owner, question)).thenAccept(answer ->
 				com.powers.util.ServerCallbackGate.execute(callbackEpoch, server -> {
@@ -81,14 +86,27 @@ final class ShadowCompanionMessaging {
 	}
 
 	private static void sendReply(ServerPlayer recipient, ServerPlayer owner, String line) {
-		Component prefix = Component.literal("Shadow of " + owner.getScoreboardName() + ": ")
-				.withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD);
-		recipient.sendSystemMessage(prefix.copy().append(
-				Component.literal(line).withStyle(ChatFormatting.GRAY)));
+		recipient.sendSystemMessage(chatLine(owner.getScoreboardName(), line));
 	}
 
-	private static String spokenAnswer(KnowledgeAnswer answer) {
+	static Component chatLine(String owner, String line) {
+		return Component.literal("Shadow of " + owner + ": ")
+				.withStyle(ChatFormatting.BLACK, ChatFormatting.BOLD)
+				.append(Component.literal(line).withStyle(ChatFormatting.GRAY));
+	}
+
+	static String spokenAnswer(KnowledgeAnswer answer) {
 		String text = answer.answer().strip();
-		return text.isEmpty() ? "That truth has not yet left a trace I can verify." : text;
+		if (text.isEmpty() || answer.entryId().isEmpty() && answer.confidence() == 0
+				&& text.startsWith("I cannot verify")) {
+			return "The dark is quiet on that one. Give me a name, a spell or something I can see.";
+		}
+		if (answer.registryIds().isEmpty()) return text;
+		return switch (answer.entryId()) {
+			case "registry" -> "I know that name. You’ll find it under " + answer.registryIds().getFirst() + ".";
+			case "recipe" -> "I found these recipe names in this world. " + String.join(", ", answer.registryIds()) + ".";
+			case "context" -> "I can make out " + String.join(", ", answer.registryIds()).replace('=', ' ') + ".";
+			default -> text;
+		};
 	}
 }

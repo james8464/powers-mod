@@ -1,10 +1,63 @@
 package com.powers.companion;
 
+import com.powers.knowledge.KnowledgeAnswer;
+import net.minecraft.network.chat.TextColor;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowDialogueEngineTest {
+	@Test
+	void repeatedGreetingsVaryByOwnerWithoutReroutingCommandsOrFactualQuestions() {
+		var initial = ShadowConversationMemory.empty();
+		var owner = initial;
+		var greetings = new HashSet<String>();
+		for (int i = 0; i < 3; i++) {
+			String line = ShadowDialogueEngine.conversation("  Hello?! ", owner);
+			assertFalse(line.isBlank());
+			assertTrue(greetings.add(line));
+			owner = owner.remember("Hello", line);
+		}
+		assertEquals(ShadowDialogueEngine.conversation("hello", initial),
+				ShadowDialogueEngine.conversation("hello", owner));
+		assertEquals("", ShadowDialogueEngine.conversation("hello, what is hearth sanctuary?", owner));
+		assertEquals("", ShadowDialogueEngine.conversation("attack Morgan", owner));
+		assertNotEquals(ShadowDialogueEngine.conversation("can I trust you?", initial),
+				ShadowDialogueEngine.conversation("can I trust you?", owner.withInfluence(90)));
+		assertTrue(ShadowDialogueEngine.conversation("can I see what you see?", owner)
+				.contains("shadow, return my sight"));
+	}
+
+	@Test
+	void personalVoicePreservesSafetyFactsAndDoesNotInventUnknownAnswers() {
+		String diagnostic = "The last cast failed because your target was protected.";
+		assertEquals(diagnostic, ShadowCompanionMessaging.spokenAnswer(new KnowledgeAnswer(
+				"recent_magic_diagnostic", diagnostic, 1.0, List.of(), List.of())));
+		String unknown = ShadowCompanionMessaging.spokenAnswer(new KnowledgeAnswer(
+				"", "I cannot verify that from loaded registries.", 0, List.of(), List.of()));
+		assertFalse(unknown.contains("registries"));
+		assertFalse(unknown.isBlank());
+		var engine = new ShadowDialogueEngine();
+		assertTrue(engine.failure("ambiguous_target").contains("name"));
+		assertTrue(engine.failure("protected_target").contains("protection"));
+		assertTrue(engine.failure("gifted_ward").contains("borrowed ward"));
+	}
+
+	@Test
+	void chatNameIsBlackAndOwnerLabelledWhileSpeechStaysReadable() {
+		var line = ShadowCompanionMessaging.chatLine("Morgan", "At your word.");
+		assertEquals("Shadow of Morgan: At your word.", line.getString());
+		assertEquals(TextColor.BLACK, line.getStyle().getColor());
+		assertEquals(TextColor.GRAY, line.getSiblings().getFirst().getStyle().getColor());
+	}
+
 	@Test
 	void wardOrdersReportOnlyRealOutcomesAndKeepPersuasionOutOfCommands() {
 		var engine = new ShadowDialogueEngine();

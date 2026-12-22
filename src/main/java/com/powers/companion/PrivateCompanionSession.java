@@ -1,6 +1,8 @@
 package com.powers.companion;
 
 import com.powers.mind.MindSessionManager;
+import com.powers.network.CompanionPackets;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.HashSet;
@@ -11,9 +13,13 @@ import java.util.UUID;
 final class PrivateCompanionSession {
 	final long id;
 	ShadowCompanionEntity body;
+	ShadowCompanionEntity viewing;
+	boolean resendView;
 	final Set<UUID> apparitionViewers = new HashSet<>();
 	final ShadowTaskController tasks = new ShadowTaskController();
 	int dimensionTransferFailures;
+	ShadowSenses.Scout scout;
+	long nextSense;
 	String powerFailure;
 	long failureDeadline;
 
@@ -58,5 +64,30 @@ final class PrivateCompanionSession {
 	private static boolean isMindscape(ServerLevel level) {
 		return level.dimension().identifier().equals(com.powers.PowersMod.id("light_realm"))
 				|| level.dimension().identifier().equals(com.powers.PowersMod.id("dark_realm"));
+	}
+
+	static void syncApparition(ServerPlayer owner, PrivateCompanionSession session, boolean teleport) {
+		ShadowCompanionEntity body = session.body;
+		if (body == null) return;
+		if (body.revealed()) {
+			removeClientViewers(owner, session);
+			return;
+		}
+		if (CompanionPackets.sendState(owner, owner.getUUID(), session.id, true, teleport,
+				body.level().dimension().identifier().toString(), body.getX(), body.getY(), body.getZ(),
+				body.getYRot())) {
+			session.apparitionViewers.add(owner.getUUID());
+		}
+	}
+
+	static void removeClientViewers(ServerPlayer owner, PrivateCompanionSession session) {
+		for (UUID viewer : Set.copyOf(session.apparitionViewers)) {
+			ServerPlayer recipient = owner.level().getServer().getPlayerList().getPlayer(viewer);
+			if (recipient != null && recipient.connection != null) {
+				CompanionPackets.sendCriticalState(recipient, owner.getUUID(), session.id, false, true,
+						owner.level().dimension().identifier().toString(), 0.0, 0.0, 0.0, 0.0F);
+			}
+		}
+		session.apparitionViewers.clear();
 	}
 }

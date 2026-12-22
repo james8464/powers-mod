@@ -2,13 +2,18 @@ package com.powers.companion;
 
 /** Side-effect-free result of interpreting one explicitly addressed Shadow message. */
 public record ShadowRequest(boolean addressed, Kind kind, String subject, int count,
-		Range range, String original, String reason) {
+		Range range, String original, String reason, String targetName) {
+	public ShadowRequest(boolean addressed, Kind kind, String subject, int count,
+			Range range, String original, String reason) {
+		this(addressed, kind, subject, count, range, original, reason, "");
+	}
+
 	public static final int MAX_MESSAGE_LENGTH = 256;
 
 	public enum Kind {
 		NONE, EMPTY, TOO_LONG, CLARIFY, SUMMON, DISMISS, REVEAL, HIDE, FOLLOW, STAY,
 		GUARD, STOP, ATTACK, DEFEND, USE_POWER, STOP_POWER, GET_ITEM, CONJURE_ITEM,
-		SCOUT, DIAGNOSE, RANGE_PREFERENCE, FEEDBACK_GOOD, FEEDBACK_BAD,
+		SCOUT, SENSE, VIEW, RETURN_VIEW, DIAGNOSE, RANGE_PREFERENCE, FEEDBACK_GOOD, FEEDBACK_BAD,
 		RESET_LEARNING, REMEMBER_PLACE, GO_TO_PLACE, FORGET_PLACE, LIST_PLACES, CALLOUT_MODE, CONVERSE
 	}
 
@@ -20,6 +25,7 @@ public record ShadowRequest(boolean addressed, Kind kind, String subject, int co
 		range = range == null ? Range.AUTO : range;
 		original = sanitize(original, MAX_MESSAGE_LENGTH);
 		reason = sanitize(reason, 512);
+		targetName = sanitize(targetName, MAX_MESSAGE_LENGTH);
 	}
 
 	public static ShadowRequest unaddressed() {

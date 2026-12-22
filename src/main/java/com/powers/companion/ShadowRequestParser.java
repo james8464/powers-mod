@@ -41,6 +41,26 @@ public final class ShadowRequestParser {
 			return request(ShadowRequest.Kind.TOO_LONG, "", 1, "");
 		}
 		String command = normalize(original);
+		if (command.equals("what do you see") || command.equals("what are you looking at")
+				|| command.equals("what can you see") || command.equals("report what you see")) {
+			return request(ShadowRequest.Kind.SENSE, "sight", 1, original);
+		}
+		if (command.equals("show me what you see") || command.equals("let me see through your eyes")
+				|| command.equals("see through your eyes") || command.equals("share your sight")
+				|| command.equals("view") || command.equals("use your eyes")) {
+			return request(ShadowRequest.Kind.VIEW, "", 1, original);
+		}
+		if (command.equals("return my sight") || command.equals("stop viewing")
+				|| command.equals("stop sharing") || command.equals("give me back my eyes")) {
+			return request(ShadowRequest.Kind.RETURN_VIEW, "", 1, original);
+		}
+		for (String verb : List.of("sense", "detect", "scan", "find")) {
+			if (command.equals(verb) || command.startsWith(verb + " ")) {
+				String subject = command.substring(verb.length()).strip()
+						.replaceFirst("^(for |nearby |the nearest )", "");
+				return request(ShadowRequest.Kind.SENSE, subject.isBlank() ? "danger" : subject, 1, original);
+			}
+		}
 		if (GOOD_FEEDBACK.contains(command)) return request(ShadowRequest.Kind.FEEDBACK_GOOD, "", 1, original);
 		if (BAD_FEEDBACK.contains(command)) return request(ShadowRequest.Kind.FEEDBACK_BAD, "", 1, original);
 		if (RESET_LEARNING.contains(command)) return request(ShadowRequest.Kind.RESET_LEARNING, "", 1, original);
@@ -74,14 +94,22 @@ public final class ShadowRequestParser {
 		if (command.startsWith("stop ")) return resolvePower(ShadowRequest.Kind.STOP_POWER,
 				after(command, "stop "), original, memory, names);
 		if (command.equals("stop") || command.equals("cancel") || command.equals("enough")) return request(ShadowRequest.Kind.STOP, "", 1, original);
-		if (command.startsWith("attack ") || command.startsWith("fight ")) {
-			String target = after(command, command.startsWith("attack ") ? "attack " : "fight ");
+		if (command.equals("attack") || command.equals("target")) {
+			return request(ShadowRequest.Kind.ATTACK, "", 1, original);
+		}
+		if (command.startsWith("attack ") || command.startsWith("fight ") || command.startsWith("target ")) {
+			String target = command.substring(command.indexOf(' ') + 1).strip();
 			return request(ShadowRequest.Kind.ATTACK, resolvePronoun(target, memory,
 					ShadowConversationMemory.ReferentType.ENTITY), 1, original);
 		}
 		if (command.startsWith("use ") || command.startsWith("cast ")) {
 			String query = after(command, command.startsWith("use ") ? "use " : "cast ");
-			return resolvePower(ShadowRequest.Kind.USE_POWER, query, original, memory, names);
+			String[] parts = query.split(" (?:on|at|against) ", 2);
+			ShadowRequest cast = resolvePower(ShadowRequest.Kind.USE_POWER, parts[0], original, memory, names);
+			if (parts.length == 1 || cast.kind() != ShadowRequest.Kind.USE_POWER) return cast;
+			String name = resolvePronoun(parts[1], memory, ShadowConversationMemory.ReferentType.ENTITY);
+			return new ShadowRequest(true, cast.kind(), cast.subject(), cast.count(), cast.range(),
+					original, "", name);
 		}
 		Matcher get = COUNT_ITEM.matcher(command);
 		if (get.matches()) return resolveItem(ShadowRequest.Kind.GET_ITEM, get, original, names);

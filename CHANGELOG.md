@@ -6,6 +6,8 @@
 - Aim Hearth Sanctuary at another player to give them a Light or Darkness ward with your Forcefield capacity. Crouching declines the gift.
 - Matching magic spends 25% less ward integrity. Opposing magic spends 25% more. Ordinary damage and unknown sources keep their original cost.
 - Darkness grows through glyphs, beams and shield facets. Each of the twelve grimoire spells traces a distinct constellation and reverses its orbit for Darkness.
+- Shadow follows explicit attack and power orders against fellow Darkness users. His black chat name, taunts and evolving ambitions distinguish his voice.
+- Borrow Shadow’s sight, send him scouting or ask him to sense nearby creatures, threats and ores. Reports stay private.
 - Shadow gives practical advice for all 64 magic actions and reports power commands once, after execution.
 - Shadow now keeps a reflective Darkness ward without a timer or upkeep. Shattering it retires the active command.
 

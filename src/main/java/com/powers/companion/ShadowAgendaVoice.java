@@ -20,13 +20,13 @@ public final class ShadowAgendaVoice {
 
 	public static String compose(String verifiedText, ShadowConversationMemory memory) {
 		String fact = verifiedText == null ? "" : verifiedText.strip();
-		if (fact.isEmpty()) return "That truth has not left a trace I can verify.";
+		if (fact.isEmpty()) return "The dark is keeping that secret.";
 		ShadowAgendaPhase phase = memory == null
 				? ShadowAgendaPhase.WHISPER : memory.agendaPhase();
 		String persuasion = switch (phase) {
-			case WHISPER -> "Remember: even the dark has its uses.";
-			case INVITATION -> "Verify it yourself. Then tell me if the dark has earned your trust.";
-			case COVENANT -> "Choose the Darkness only when the verified rule and your safety still permit it.";
+			case WHISPER -> "Remember who came when you called.";
+			case INVITATION -> "Test my word. I’ll enjoy watching you admit I was right.";
+			case COVENANT -> "Keep yourself alive. We have a throne to steal.";
 		};
 		return fact + " " + persuasion;
 	}

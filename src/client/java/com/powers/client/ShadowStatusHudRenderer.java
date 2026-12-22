@@ -23,6 +23,9 @@ final class ShadowStatusHudRenderer {
 						status.energy(), status.maximumEnergy())
 				: Component.translatable("hud.powers.shadow.recall",
 						(int) Math.ceil(status.recallTicks() / 20.0));
+		if (client.getCameraEntity() instanceof com.powers.companion.ShadowCompanionEntity) {
+			label = Component.translatable("hud.powers.shadow.sight", client.options.keyShift.getTranslatedKeyMessage());
+		}
 		int panel = ShadowHudRules.panelWidth(graphics.guiWidth(), client.font.width(label));
 		int x = graphics.guiWidth() - panel - 9;
 		int y = 9;

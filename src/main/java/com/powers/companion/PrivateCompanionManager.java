@@ -6,7 +6,6 @@ import com.powers.fx.PowerFx;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.runtime.MagicLifecycleRules;
-import com.powers.network.CompanionPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.companion.combat.ShadowPowerRuntime;
@@ -56,13 +55,9 @@ public final class PrivateCompanionManager {
 		ShadowCompanionData data = ShadowCompanionStore.get(player);
 		if (!ShadowStatusSync.mayProceed(player, data)) return;
 
-		PrivateCompanionSession session = SESSIONS.get(ownerId);
-		if (session == null) {
-			ShadowCompanionEntity body = ensureBody(player, data);
-			if (body == null) return;
-			session = new PrivateCompanionSession(NEXT_SESSION.getAndIncrement(), body);
-			SESSIONS.put(ownerId, session);
-		}
+		PrivateCompanionSession session = ensureSession(player, data);
+		if (session == null) return;
+		ShadowSight.tick(player, session);
 		if (!CompanionSyncRules.shouldUpdate(serverTick, session.id)) return;
 		if (session.body == null || !session.body.isAlive() || session.body.isRemoved()) {
 			dismissBrokenBody(player, session,
@@ -78,7 +73,8 @@ public final class PrivateCompanionManager {
 				.withBodyId(body.getUUID()));
 		ShadowMagicState.tick(player, body);
 		ShadowPowerRuntime.tick(player, body, player.level().getServer().getTickCount());
-		if (!ShadowConjurationManager.active(ownerId)) {
+		ShadowSenses.tick(player, body, serverTick);
+		if (!ShadowConjurationManager.active(ownerId) && !ShadowSenses.scouting(body)) {
 			ShadowCompanionData combatData = ShadowCompanionStore.get(player);
 			var combat = ShadowCombatController.tick((ServerLevel) body.level(), body, player,
 					serverTick, session.id, combatData.preferredCombatRange(),
@@ -103,7 +99,7 @@ public final class PrivateCompanionManager {
 		ShadowStatusSync.active(player, body);
 		boolean dimensionMismatch = body.level() != player.level();
 		boolean teleported = (dimensionMismatch
-				|| ShadowCompanionStore.get(player).stance() == ShadowStance.FOLLOW)
+				|| !ShadowSenses.scouting(body) && ShadowCompanionStore.get(player).stance() == ShadowStance.FOLLOW)
 				&& followOwner(player, session);
 		if (dimensionMismatch && session.body.level() != player.level()) {
 			session.dimensionTransferFailures++;
@@ -116,7 +112,7 @@ public final class PrivateCompanionManager {
 		} else {
 			session.dimensionTransferFailures = 0;
 		}
-		syncApparition(player, session, teleported);
+		PrivateCompanionSession.syncApparition(player, session, teleported);
 	}
 
 	/** Item/body/death eligibility is reconciled even while the global clock is frozen. */
@@ -160,7 +156,8 @@ public final class PrivateCompanionManager {
 	/** G-key compatibility: summon or dismiss without creating a chat message. */
 	public static void interact(ServerPlayer owner, long request) {
 		if (!eligible(owner)) return;
-		if (request == -1L) summon(owner);
+		if (request == -3L) ShadowSight.close(owner, session(owner.getUUID()));
+		else if (request == -1L) summon(owner);
 		else if (request == -2L) {
 			REQUESTED.remove(owner.getUUID());
 			REVEALED.remove(owner.getUUID());
@@ -180,6 +177,26 @@ public final class PrivateCompanionManager {
 		REQUESTED.add(owner.getUUID());
 		if (data.revealed()) REVEALED.add(owner.getUUID());
 		ShadowCompanionMessaging.reply(owner, "I am beside you.");
+	}
+
+	/** A direct order can draw Shadow from the sword without a second chat command. */
+	static void answerOrder(ServerPlayer owner) {
+		if (SESSIONS.containsKey(owner.getUUID()) || !eligible(owner)) return;
+		var data = ShadowCompanionStore.get(owner);
+		if (!ShadowStatusSync.mayProceed(owner, data)) return;
+		request(owner);
+		if (data.revealed()) REVEALED.add(owner.getUUID());
+		ensureSession(owner, data);
+	}
+
+	private static PrivateCompanionSession ensureSession(ServerPlayer owner, ShadowCompanionData data) {
+		var current = SESSIONS.get(owner.getUUID());
+		if (current != null) return current;
+		var body = ensureBody(owner, data);
+		if (body == null) return null;
+		var session = new PrivateCompanionSession(NEXT_SESSION.getAndIncrement(), body);
+		SESSIONS.put(owner.getUUID(), session);
+		return session;
 	}
 
 	private static ShadowCompanionEntity ensureBody(ServerPlayer owner,
@@ -251,23 +268,9 @@ public final class PrivateCompanionManager {
 			ShadowManifestationRules.visibility(session.body.getUUID(),
 					session.body.revealed(), revealed);
 			session.body.setRevealed(revealed);
-			syncApparition(owner, session, true);
+			PrivateCompanionSession.syncApparition(owner, session, true);
 		}
 		ShadowCompanionStore.update(owner, state -> state.withRevealed(revealed));
-	}
-
-	private static void syncApparition(ServerPlayer owner, PrivateCompanionSession session, boolean teleport) {
-		ShadowCompanionEntity body = session.body;
-		if (body == null) return;
-		if (body.revealed()) {
-			removeClientViewers(owner, session);
-			return;
-		}
-		if (CompanionPackets.sendState(owner, owner.getUUID(), session.id, true, teleport,
-				body.level().dimension().identifier().toString(), body.getX(), body.getY(), body.getZ(),
-				body.getYRot())) {
-			session.apparitionViewers.add(owner.getUUID());
-		}
 	}
 
 	/** Called by the common death hook; memories remain on the sword owner. */
@@ -288,7 +291,8 @@ public final class PrivateCompanionManager {
 		REVEALED.remove(ownerId);
 		ServerPlayer owner = entity.level().getServer().getPlayerList().getPlayer(ownerId);
 		if (owner != null) {
-			if (session != null) removeClientViewers(owner, session);
+			ShadowSight.close(owner, session);
+			if (session != null) PrivateCompanionSession.removeClientViewers(owner, session);
 			ShadowPowerRuntime.clearOwner(owner, body);
 			ShadowCompanionStore.set(owner, ShadowManifestationRules.afterDeath(
 					ShadowCompanionStore.get(owner), owner.level().getGameTime()));
@@ -303,8 +307,9 @@ public final class PrivateCompanionManager {
 		REQUESTED.remove(owner.getUUID());
 		REVEALED.remove(owner.getUUID());
 		SESSIONS.remove(owner.getUUID(), session);
+		ShadowSight.close(owner, session);
 		session.releaseRealmParticipation();
-		removeClientViewers(owner, session);
+		PrivateCompanionSession.removeClientViewers(owner, session);
 		if (session.body != null) BODY_OWNERS.remove(session.body.getUUID());
 		if (session.body != null) ShadowCombatController.clearBody(session.body.getUUID());
 		if (session.body != null) ShadowPowerRuntime.clearOwner(owner, session.body);
@@ -314,17 +319,6 @@ public final class PrivateCompanionManager {
 		ShadowBodyPresentation.collapse((ServerLevel) owner.level(), position);
 		ShadowCompanionMessaging.replyPrivate(owner,
 				"This vessel is broken. Call me from the blade, and I will remember.");
-	}
-
-	private static void removeClientViewers(ServerPlayer owner, PrivateCompanionSession session) {
-		for (UUID viewer : Set.copyOf(session.apparitionViewers)) {
-			ServerPlayer recipient = owner.level().getServer().getPlayerList().getPlayer(viewer);
-			if (recipient != null && recipient.connection != null) {
-				CompanionPackets.sendCriticalState(recipient, owner.getUUID(), session.id, false, true,
-						owner.level().dimension().identifier().toString(), 0.0, 0.0, 0.0, 0.0F);
-			}
-		}
-		session.apparitionViewers.clear();
 	}
 
 	static boolean eligible(ServerPlayer player) {
@@ -402,8 +396,9 @@ public final class PrivateCompanionManager {
 			ShadowStatusSync.inactive(owner);
 			return;
 		}
+		ShadowSight.close(owner, removed);
 		removed.releaseRealmParticipation();
-		removeClientViewers(owner, removed);
+		PrivateCompanionSession.removeClientViewers(owner, removed);
 		if (removed.body != null) {
 			if (ShadowConjurationManager.active(owner.getUUID())) {
 				ShadowConjurationManager.interrupt(owner, removed.body, "source_lost");
@@ -428,6 +423,7 @@ public final class PrivateCompanionManager {
 				if (owner != null) ShadowConjurationManager.interrupt(owner, session.body,
 						"server_stopping");
 			}
+			if (owner != null) ShadowSight.close(owner, session);
 			if (owner != null && session.body != null) ShadowPowerRuntime.clearOwner(owner, session.body);
 			if (session.body != null && !session.body.isRemoved()) session.body.discard();
 		}

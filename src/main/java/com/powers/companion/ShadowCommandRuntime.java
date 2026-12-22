@@ -1,16 +1,12 @@
 package com.powers.companion;
 
-import com.powers.companion.combat.ShadowCombatController;
 import com.powers.companion.combat.ShadowPowerAction;
 import com.powers.companion.combat.ShadowPowerCatalogue;
 import com.powers.companion.combat.ShadowPowerExecutor;
 import com.powers.companion.combat.ShadowPowerRuntime;
 import com.powers.companion.combat.ShadowRequestRange;
-import com.powers.network.NamedLivingTargetIndex;
-import com.powers.network.NamedTargetRules;
 import com.powers.power.Power;
 import com.powers.power.PowerRegistry;
-import com.powers.power.PowerTargeting;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -18,7 +14,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,7 +37,8 @@ final class ShadowCommandRuntime {
 			return true;
 		}
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());
-		if (PrivateCompanionManager.isRevealed(owner.getUUID())) {
+		if (PrivateCompanionManager.isRevealed(owner.getUUID()) && request.kind() != ShadowRequest.Kind.SENSE
+				&& request.kind() != ShadowRequest.Kind.VIEW && request.kind() != ShadowRequest.Kind.RETURN_VIEW) {
 			ShadowCompanionMessaging.broadcastAddress(owner, request.original());
 		}
 		if (request.kind() != ShadowRequest.Kind.CONVERSE && request.kind() != ShadowRequest.Kind.DIAGNOSE) {
@@ -50,10 +46,25 @@ final class ShadowCommandRuntime {
 			if (session != null) session.powerFailure = null;
 		}
 		switch (request.kind()) {
+			case ATTACK, DEFEND, USE_POWER, GET_ITEM, CONJURE_ITEM, SENSE, VIEW, SCOUT, GO_TO_PLACE ->
+					PrivateCompanionManager.answerOrder(owner);
+			default -> { }
+		}
+		switch (request.kind()) {
+			case FOLLOW, STAY, GUARD, STOP, GO_TO_PLACE, ATTACK, DEFEND -> ShadowSenses.cancel(owner);
+			default -> { }
+		}
+		switch (request.kind()) {
+			case VIEW, RETURN_VIEW -> ShadowCompanionMessaging.replyPrivate(owner, ShadowSight.change(owner,
+					PrivateCompanionManager.session(owner.getUUID()), request.kind() == ShadowRequest.Kind.RETURN_VIEW));
+			case SENSE -> ShadowCompanionMessaging.replyPrivate(owner, ShadowSenses.report(owner,
+					PrivateCompanionManager.body(owner.getUUID()).orElse(null), request.subject()));
+			case SCOUT -> ShadowCompanionMessaging.replyPrivate(owner, ShadowSenses.scout(owner,
+					PrivateCompanionManager.body(owner.getUUID()).orElse(null)));
 			case EMPTY -> ShadowCompanionMessaging.replyAndRemember(
-					owner, request.original(), "Speak, and I will listen.");
+					owner, request.original(), "Whose name is on your lips this time?");
 			case TOO_LONG -> ShadowCompanionMessaging.replyAndRemember(
-					owner, "", "One thought at a time. Your request is too long.");
+					owner, "", "Shorter orders, please. We have enemies to make.");
 			case SUMMON -> PrivateCompanionManager.summon(owner);
 			case DISMISS -> {
 				PrivateCompanionManager.dismiss(owner);
@@ -62,7 +73,7 @@ final class ShadowCommandRuntime {
 			case REVEAL -> {
 				PrivateCompanionManager.request(owner);
 				PrivateCompanionManager.setVisibility(owner, true);
-				ShadowCompanionMessaging.reply(owner, "Let every witness see what follows you.");
+				ShadowCompanionMessaging.reply(owner, "Let them see what walks beside you.");
 			}
 			case HIDE -> {
 				PrivateCompanionManager.request(owner);
@@ -83,14 +94,14 @@ final class ShadowCommandRuntime {
 			case RESET_LEARNING -> {
 				PrivateCompanionManager.resetLearning(owner);
 				ShadowCompanionMessaging.replyAndRemember(owner, request.original(),
-						"What combat taught me is quiet again.");
+						"A clean slate. Teach me how you want this fight won.");
 			}
 			case REMEMBER_PLACE -> rememberPlace(owner, request);
 			case FORGET_PLACE -> forgetPlace(owner, request);
 			case LIST_PLACES -> listPlaces(owner, request);
 			case GO_TO_PLACE -> goToPlace(owner, request);
 			case CALLOUT_MODE -> setCalloutMode(owner, request);
-			case ATTACK, DEFEND, USE_POWER, STOP_POWER, GET_ITEM, CONJURE_ITEM, SCOUT,
+			case ATTACK, DEFEND, USE_POWER, STOP_POWER, GET_ITEM, CONJURE_ITEM,
 					RANGE_PREFERENCE -> submit(owner, request);
 			case NONE -> {
 				return false;
@@ -103,41 +114,41 @@ final class ShadowCommandRuntime {
 		boolean positive = request.kind() == ShadowRequest.Kind.FEEDBACK_GOOD;
 		boolean applied = PrivateCompanionManager.applyFeedback(owner, positive);
 		String reply = applied
-				? positive ? "I will remember that choice." : "I will weigh that choice less."
-				: "I have no completed combat choice to judge yet.";
+				? positive ? "You liked that? I’ll remember." : "Too much? I’ll favour another approach."
+				: "Let me strike first. Then you can judge my work.";
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
 	}
 
 	private static void rememberPlace(ServerPlayer owner, ShadowRequest request) {
 		var result = ShadowPlaceCommands.rememberPlace(owner, request.subject());
 		String reply = result.accepted()
-				? result.updated() ? "I moved that remembered place." : "I will remember that place."
-				: "I can remember only sixteen named places. Forget one first.";
+				? result.updated() ? "I’ve moved the mark." : "I’ve marked this place in the dark."
+				: "Sixteen marks already. Tell me which one to erase.";
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
 	}
 
 	private static void forgetPlace(ServerPlayer owner, ShadowRequest request) {
 		boolean removed = ShadowPlaceCommands.forgetPlace(owner, request.subject()).removed();
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), removed
-				? "That place is forgotten." : "I do not remember a place by that name.");
+				? "I’ve erased the mark." : "I know no place by that name.");
 	}
 
 	private static void listPlaces(ServerPlayer owner, ShadowRequest request) {
 		String names = ShadowPlaceCommands.placeNames(owner);
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), names.isEmpty()
-				? "You have named no places for me." : "I remember " + names + ".");
+				? "You haven’t given me a place to remember yet." : "I remember " + names + ".");
 	}
 
 	private static void goToPlace(ServerPlayer owner, ShadowRequest request) {
 		var result = ShadowPlaceCommands.goToPlace(owner, request.subject());
 		String reply = switch (result.reason()) {
-			case "navigating" -> "I am moving there through the loaded world.";
+			case "navigating" -> "I’m on my way. I know the path.";
 			case "wrong_dimension" -> "That place is in another dimension.";
-			case "chunk_unloaded" -> "That place is not currently loaded.";
-			case "too_far" -> "That place is beyond my local pathing range.";
-			case "manifest_first" -> "Manifest me first; a place needs a body.";
-			case "no_path" -> "No loaded path reaches that place.";
-			default -> "I do not remember a place by that name.";
+			case "chunk_unloaded" -> "I can’t feel the mark from here. Take me closer.";
+			case "too_far" -> "Bring me within 128 blocks of the mark.";
+			case "manifest_first" -> "Call me out of the sword first. Say “shadow, come”.";
+			case "no_path" -> "The path is blocked. Show me another way in.";
+			default -> "I know no place by that name.";
 		};
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
 	}
@@ -146,10 +157,10 @@ final class ShadowCommandRuntime {
 		ShadowCalloutMode mode = ShadowCalloutMode.parse(request.subject());
 		ShadowCompanionStore.update(owner, state -> state.withCalloutMode(mode));
 		String description = mode == ShadowCalloutMode.CRITICAL_ONLY
-				? "Only critical warnings will break the silence."
+				? "I’ll be silent until danger comes."
 				: mode == ShadowCalloutMode.VERBOSE
-						? "I will report combat changes more often."
-						: "Combat callouts return to their normal pace.";
+						? "I’ll tell you every move I see."
+						: "I’ll keep my warnings brief.";
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), description);
 	}
 
@@ -168,6 +179,9 @@ final class ShadowCommandRuntime {
 
 	private static void setStance(ServerPlayer owner, ShadowStance stance, ShadowRequest request) {
 		PrivateCompanionManager.request(owner);
+		if (stance == ShadowStance.STAY || stance == ShadowStance.GUARD) {
+			PrivateCompanionManager.body(owner.getUUID()).ifPresent(body -> body.getNavigation().stop());
+		}
 		ShadowCompanionStore.update(owner, state -> state.withStance(stance));
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), DIALOGUE.accepted(request));
 	}
@@ -175,6 +189,7 @@ final class ShadowCommandRuntime {
 	private static void stop(ServerPlayer owner, ShadowRequest request) {
 		PrivateCompanionSession session = PrivateCompanionManager.session(owner.getUUID());
 		if (session != null) {
+			ShadowSight.close(owner, session);
 			session.tasks.cancel("owner_stop");
 			session.body.orderAttack(null);
 			session.body.getNavigation().stop();
@@ -191,7 +206,7 @@ final class ShadowCommandRuntime {
 		PrivateCompanionSession session = PrivateCompanionManager.session(owner.getUUID());
 		if (session == null) {
 			ShadowCompanionMessaging.replyAndRemember(
-					owner, request.original(), "Manifest me first; a command needs a body.");
+					owner, request.original(), "Draw me from the blade first. Say “shadow, come”.");
 			return;
 		}
 		long now = owner.level().getGameTime();
@@ -219,7 +234,6 @@ final class ShadowCommandRuntime {
 			case STOP_POWER -> stopPower(owner, session, request);
 			case RANGE_PREFERENCE -> setRangePreference(owner, session, request);
 			case ATTACK, DEFEND -> executeCombatOrder(owner, session, request);
-			case SCOUT -> executeScout(owner, session);
 			default -> { }
 		}
 	}
@@ -238,33 +252,17 @@ final class ShadowCommandRuntime {
 
 	private static void executeCombatOrder(ServerPlayer owner,
 			PrivateCompanionSession session, ShadowRequest request) {
-		LivingEntity target = request.kind() == ShadowRequest.Kind.DEFEND
-				? owner.getLastAttacker() : null;
-		if (target == null && !request.subject().isBlank() && !request.subject().equals("owner")) {
-			var resolution = NamedLivingTargetIndex.resolve(owner.level().getServer(), request.subject());
-			if (resolution.status() == NamedTargetRules.Status.FOUND) target = resolution.target();
-			else if (resolution.status() == NamedTargetRules.Status.AMBIGUOUS) {
-				finishTask(owner, session, false, "ambiguous_target");
-				return;
-			}
-		}
-		if (!ShadowCombatController.canPursue(owner, session.body, target)) {
-			finishTask(owner, session, false,
-					ShadowCombatController.opponent(owner, session.body, target) ? "target_too_far" : "no_target");
+		var choice = ShadowOrderTarget.attack(owner, session.body, request);
+		if (choice.failure() != null) {
+			finishTask(owner, session, false, choice.failure());
 			return;
 		}
+		LivingEntity target = choice.target();
 		session.body.orderAttack(target);
 		String targetName = target.getName().getString();
 		ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
 				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)));
 		finishTask(owner, session, true, "combat_order_accepted");
-	}
-
-	private static void executeScout(ServerPlayer owner, PrivateCompanionSession session) {
-		Vec3 look = owner.getLookAngle();
-		Vec3 destination = owner.position().add(look.x * 24.0, 2.0, look.z * 24.0);
-		session.body.getNavigation().moveTo(destination.x, destination.y, destination.z, 1.25);
-		finishTask(owner, session, true, "scout_started");
 	}
 
 	private static void executePower(ServerPlayer owner, PrivateCompanionSession session,
@@ -281,11 +279,18 @@ final class ShadowCommandRuntime {
 			finishTask(owner, session, false, "gifted_ward", request);
 			return;
 		}
-		LivingEntity target = session.body.getTarget();
-		if (target == null || !target.isAlive()) target = PowerTargeting.findLivingTarget(owner, 128.0);
+		var choice = ShadowOrderTarget.cast(owner, session.body, request);
+		if (choice.failure() != null) {
+			finishTask(owner, session, false, choice.failure(), request);
+			return;
+		}
 		var result = ShadowPowerExecutor.execute((ServerLevel) session.body.level(), session.body,
-				target, action, new ShadowPowerExecutor.ExecutionContext(owner, true,
-						owner.level().getServer().getTickCount()));
+				choice.target(), action, new ShadowPowerExecutor.ExecutionContext(owner, true,
+						owner.level().getServer().getTickCount(), true));
+		if (result.success() && !request.targetName().isBlank()) {
+			ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
+					.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, request.targetName())));
+		}
 		finishTask(owner, session, result.success(), result.reason(), request);
 	}
 
@@ -349,10 +354,10 @@ final class ShadowCommandRuntime {
 			return;
 		}
 		String line = success ? switch (reason) {
-			case "conjured" -> "It is shaped and delivered. Remember whose dark answered you.";
-			case "dark_crystal_conjured" -> "The Dark Crystal is yours. The abyss now knows your hand.";
-			case "item_retrieved" -> "I found the dropped item and placed it in your keeping.";
-			default -> "The task is complete.";
+			case "conjured" -> "There. Fresh from the dark. Try to keep it this time.";
+			case "dark_crystal_conjured" -> "The Dark Crystal is yours. Feel it beating?";
+			case "item_retrieved" -> "Found it. It’s yours again.";
+			default -> "As you wish.";
 		} : DIALOGUE.failure(result.reason());
 		ShadowCompanionMessaging.replyAndRemember(owner, "", line);
 	}
@@ -392,6 +397,7 @@ final class ShadowCommandRuntime {
 			powers.put(power.id().getPath().replace('_', ' '), id);
 			powers.putIfAbsent(power.name().getString(), id);
 		}
+		powers.putIfAbsent("lightning", "powers:lightning_strike");
 		// Sword-exclusive invocations share the same spoken-name route as innate powers.
 		// They have no PowerRegistry entry because only Shadow may execute them.
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {

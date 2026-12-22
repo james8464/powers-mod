@@ -1157,6 +1157,7 @@
 	"screen.powers.reservoir.pending": "Slot 1 cast: %s energy · shortfall %s",
 	"screen.powers.reservoir.store": "Store up to 100",
 	"screen.powers.reservoir.release": "Release up to 100",
+	"hud.powers.shadow.sight": "Shadow’s eyes · %s to return",
 	"hud.powers.shadow.status": "Shadow · %s · %s/%s",
 	"hud.powers.shadow.recall": "Shadow reforms in %ss",
 	"hud.powers.shadow.stance.follow": "Following",

@@ -6,6 +6,7 @@ import com.powers.boss.FirstVesselPhase;
 import com.powers.boss.FirstVesselPowerAction;
 import com.powers.companion.ShadowCompanionData;
 import com.powers.companion.ShadowCompanionEntity;
+import com.powers.companion.ShadowSenses;
 import com.powers.companion.combat.ShadowPowerCatalogue;
 import com.powers.companion.combat.ShadowPowerExecutor;
 import com.powers.animation.CastingHand;
@@ -93,7 +94,42 @@ public final class CastingPoseGameTests {
 		helper.assertTrue(event.pose() == CastingPose.INVOKE
 				&& event.style() == CastingStyle.SHADOW,
 				"Committed Shadow power did not emit its mapped pose");
+		verifyShadowPerception(helper, owner, shadow);
 		helper.succeed();
+	}
+
+	private static void verifyShadowPerception(GameTestHelper helper, ServerPlayer owner,
+			ShadowCompanionEntity shadow) {
+		var level = helper.getLevel();
+		shadow.setYRot(0);
+		shadow.setYHeadRot(0);
+		shadow.setXRot(0);
+		owner.setPos(shadow.position().add(2, 0, 0));
+		var monster = helper.spawn(net.minecraft.world.entity.EntityTypes.HUSK, new BlockPos(2, 2, 6));
+		monster.setPos(shadow.position().add(0, 0, 4));
+		monster.setNoAi(true);
+		monster.setCustomName(net.minecraft.network.chat.Component.literal("Hunter"));
+		var wall = BlockPos.containing(shadow.getEyePosition().add(0, 0, 2));
+		var previous = level.getBlockState(wall);
+		try {
+			level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			helper.assertTrue(ShadowSenses.sightTarget(shadow) == monster
+					&& ShadowSenses.report(owner, shadow, "sight").contains("Hunter"),
+					"Shadow's sight did not follow its own head");
+			level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState());
+			helper.assertTrue(ShadowSenses.sightTarget(shadow) == null
+					&& ShadowSenses.report(owner, shadow, "sight").contains(wall.toShortString()),
+					"Shadow aimed through a wall");
+			helper.assertTrue(ShadowSenses.report(owner, shadow, "diamond").contains(wall.toShortString())
+					&& ShadowSenses.report(owner, shadow, "husk").contains("Hunter"),
+					"Darkness did not sense buried ore or a nearby unseen creature");
+			monster.setInvisible(true);
+			helper.assertFalse(ShadowSenses.report(owner, shadow, "husk").contains("Hunter"),
+					"Shadow leaked an invisible target");
+		} finally {
+			level.setBlockAndUpdate(wall, previous);
+			monster.discard();
+		}
 	}
 
 	@GameTest(maxTicks = 20)

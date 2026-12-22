@@ -1,0 +1,54 @@
+package com.powers.companion;
+
+import com.powers.companion.combat.ShadowCombatController;
+import com.powers.network.NamedLivingTargetIndex;
+import com.powers.network.NamedTargetRules;
+import com.powers.power.PowerTargeting;
+import com.powers.protection.PowerProtection;
+import com.powers.spell.SpellFieldManager;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+
+/** Resolves explicit commands against loaded identities. A failed name never falls back to a bystander. */
+record ShadowOrderTarget(LivingEntity target, String failure) {
+	static ShadowOrderTarget attack(ServerPlayer owner, ShadowCompanionEntity shadow, ShadowRequest request) {
+		if (request.kind() == ShadowRequest.Kind.DEFEND && request.subject().equals("owner")) {
+			return checked(owner, shadow, owner.getLastAttacker());
+		}
+		if (!request.subject().isBlank()) return named(owner, shadow, request.subject());
+		return checked(owner, shadow, aimed(owner, shadow));
+	}
+
+	static ShadowOrderTarget cast(ServerPlayer owner, ShadowCompanionEntity shadow, ShadowRequest request) {
+		if (!request.targetName().isBlank()) return named(owner, shadow, request.targetName());
+		LivingEntity target = shadow.getTarget();
+		if (ShadowSight.active(owner) || target == null || !target.isAlive()) target = aimed(owner, shadow);
+		return new ShadowOrderTarget(target, null);
+	}
+
+	private static LivingEntity aimed(ServerPlayer owner, ShadowCompanionEntity shadow) {
+		return ShadowSight.active(owner) ? ShadowSight.target(owner, shadow)
+				: PowerTargeting.findLivingTarget(owner, 128.0);
+	}
+
+	private static ShadowOrderTarget named(ServerPlayer owner, ShadowCompanionEntity shadow, String name) {
+		var resolved = NamedLivingTargetIndex.resolve(owner.level().getServer(), name);
+		if (resolved.status() == NamedTargetRules.Status.AMBIGUOUS) {
+			return new ShadowOrderTarget(null, "ambiguous_target");
+		}
+		return checked(owner, shadow, resolved.target());
+	}
+
+	private static ShadowOrderTarget checked(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
+		if (target == null) return new ShadowOrderTarget(null, "no_target");
+		if (!ShadowCombatController.orderable(owner, shadow, target)) return new ShadowOrderTarget(null, "friendly_target");
+		int range = ShadowCombatController.PURSUIT_RANGE;
+		if (owner.distanceToSqr(target) > range * range) return new ShadowOrderTarget(null, "target_too_far");
+		if (!PowerProtection.mayHarm(owner, target)
+				|| SpellFieldManager.isSanctuaryProtected((ServerLevel) owner.level(), target)) {
+			return new ShadowOrderTarget(null, "protected_target");
+		}
+		return new ShadowOrderTarget(target, null);
+	}
+}

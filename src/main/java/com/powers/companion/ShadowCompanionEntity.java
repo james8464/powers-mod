@@ -130,6 +130,7 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		if (ownerId == null || tickCount % 10 != 0 || getTarget() != null) return;
 		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerId);
 		if (owner == null || owner.level() != level || !owner.isAlive()) return;
+		if (ShadowSenses.scouting(this) || ShadowCompanionStore.get(owner).stance() != ShadowStance.FOLLOW) return;
 		if (ShadowCompanionRules.shouldFollow(distanceToSqr(owner))) {
 			getNavigation().moveTo(owner, 1.15);
 		}

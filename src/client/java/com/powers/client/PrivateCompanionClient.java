@@ -15,6 +15,7 @@ public final class PrivateCompanionClient {
 	private static final Map<UUID, Apparition> APPARITIONS = new HashMap<>();
 	private static int nextLocalEntityId = -1_930_062_001;
 	private static CompanionPackets.StatusPayload ownerStatus;
+	private static boolean releasingSight;
 
 	private static final class Apparition {
 		private final long sessionId;
@@ -66,6 +67,13 @@ public final class PrivateCompanionClient {
 
 	public static void tick() {
 		Minecraft client = Minecraft.getInstance();
+		boolean borrowed = client.getCameraEntity() instanceof com.powers.companion.ShadowCompanionEntity;
+		if (!borrowed || !client.options.keyShift.isDown()) releasingSight = false;
+		else if (!releasingSight && client.player != null && client.getConnection() != null) {
+			releasingSight = true;
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+					new CompanionPackets.InteractPayload(-3L));
+		}
 		for (UUID owner : java.util.List.copyOf(APPARITIONS.keySet())) {
 			Apparition apparition = APPARITIONS.get(owner);
 			if (apparition == null || apparition.avatar.isRemoved()
@@ -73,6 +81,7 @@ public final class PrivateCompanionClient {
 				remove(owner);
 				continue;
 			}
+			apparition.avatar.setInvisible(borrowed);
 			Vec3 previous = apparition.avatar.position();
 			Vec3 next = previous.lerp(apparition.target, 0.34);
 			apparition.avatar.setDeltaMovement(next.subtract(previous));
