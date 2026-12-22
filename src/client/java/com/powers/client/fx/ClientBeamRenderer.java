@@ -57,7 +57,8 @@ public final class ClientBeamRenderer {
 			if (old.path.kind() != kind || !dimension.equals(old.dimension)) continue;
 			if (old.path.seed() == path.seed() && old.start == now) return true;
 			// Sunfire updates every tick. Discard its previous aim instead of painting a fan.
-			if (kind == BeamPath.Kind.SOLAR && old.start < now && start.distanceToSqr(old.path.start()) < 0.25) {
+			if ((kind == BeamPath.Kind.SOLAR || kind == BeamPath.Kind.CORRUPTED)
+					&& old.start < now && start.distanceToSqr(old.path.start()) < 0.25) {
 				ACTIVE.set(i, new Ray(path, dimension, now));
 				return true;
 			}
@@ -124,6 +125,12 @@ public final class ClientBeamRenderer {
 				}
 			} else {
 				strip(out, a, next, normal, 0.022, edge);
+				if (kind == BeamPath.Kind.CORRUPTED && distance < 32 * 32) {
+					var axis = path.start().lerp(path.end(), (double) i / segments).subtract(camera);
+					var opposite = axis.add(axis.subtract(next));
+					strip(out, next, axis, normal, 0.011, core);
+					strip(out, axis, opposite, normal, 0.008, edge);
+				}
 			}
 			a = next;
 		}

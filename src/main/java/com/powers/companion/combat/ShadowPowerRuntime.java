@@ -71,7 +71,9 @@ public final class ShadowPowerRuntime {
 		if (state == null || !state.body().equals(shadow.getUUID())) return;
 		Set<String> expired = new HashSet<>();
 		state.toggles().entrySet().removeIf(entry -> {
-			boolean remove = entry.getValue() != Long.MAX_VALUE && tick >= entry.getValue();
+			boolean remove = entry.getKey().equals("forcefield")
+					? !ownsWard(shadow, tick)
+					: entry.getValue() != Long.MAX_VALUE && tick >= entry.getValue();
 			if (remove) expired.add(entry.getKey());
 			return remove;
 		});
@@ -82,7 +84,7 @@ public final class ShadowPowerRuntime {
 		}
 		if (tick % 20L == 0L) {
 			int drain = state.toggles().keySet().stream()
-					.filter(id -> !id.equals("time_freeze"))
+					.filter(id -> !id.equals("time_freeze") && !id.equals("forcefield"))
 					.mapToInt(PowerEnergy::baseCost).map(cost -> Math.max(1, cost / 4)).sum();
 			if (shadow.energy() < drain) {
 				clearOwner(owner, shadow);
@@ -132,9 +134,16 @@ public final class ShadowPowerRuntime {
 				.mapToInt(state -> state.toggles().size()).sum(), USED.size(), casts);
 	}
 
+	private static boolean ownsWard(ShadowCompanionEntity shadow, long tick) {
+		return MagicShieldManager.global().snapshot(shadow.getUUID(), tick)
+				.filter(ward -> ward.sourceOwner().equals(shadow.getUUID())).isPresent();
+	}
+
 	private static void cleanup(ServerPlayer owner, ShadowCompanionEntity shadow, Set<String> ids) {
 		if (ids.contains("time_freeze")) GlobalTimeStopManager.stopShadow(owner, shadow.getUUID());
-		if (ids.contains("forcefield")) MagicShieldManager.global().remove(shadow.getUUID());
+		if (ids.contains("forcefield") && ownsWard(shadow, 0L)) {
+			MagicShieldManager.global().remove(shadow.getUUID());
+		}
 		if (ids.contains("size_shift")) shadow.getAttribute(Attributes.SCALE).setBaseValue(1.0);
 		if (ids.contains("flight")) shadow.setNoGravity(false);
 		if (ids.contains("invisibility")) shadow.removeEffect(MobEffects.INVISIBILITY);

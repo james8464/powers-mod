@@ -26,6 +26,10 @@ public final class EntityRuntimeLifecycle {
 			PhysicalMagicPresences.unload(entity);
 			if (entity instanceof PlayerLikeTarget) {
 				TestActorPowerState.clear(entity.getUUID());
+			}
+			// Sanctuary can protect any living body. Unloaded mobs must not leak permanent wards.
+			if (entity instanceof net.minecraft.world.entity.LivingEntity
+					&& !(entity instanceof net.minecraft.server.level.ServerPlayer)) {
 				ForcefieldAbility.clear(entity.getUUID());
 			}
 			if (entity instanceof AbstractPlayerLikeMob guardian) {

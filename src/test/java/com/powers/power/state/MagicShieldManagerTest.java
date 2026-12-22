@@ -1,5 +1,6 @@
 package com.powers.power.state;
 
+import com.powers.magic.participant.MagicParticipant.Alignment;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -80,5 +81,47 @@ class MagicShieldManagerTest {
 		assertEquals(caster, snapshot.sourceOwner());
 		assertEquals(18.0F, snapshot.integrity());
 		assertTrue(snapshot.reflective());
+	}
+
+	@Test void alignmentChangesOnlyIntegrityCostEvenOnBreakingHit() {
+		for (boolean dark : new boolean[] {false, true}) {
+			var shields = new MagicShieldManager();
+			UUID owner = UUID.randomUUID();
+			UUID caster = UUID.randomUUID();
+			assertTrue(shields.raise(owner, caster, 40, Long.MAX_VALUE, false, dark));
+			assertTrue(shields.active(owner, 999_999));
+			Alignment same = dark ? Alignment.DARKNESS : Alignment.RADIANT;
+			Alignment opposed = dark ? Alignment.RADIANT : Alignment.DARKNESS;
+			var resisted = shields.absorb(owner, 8, 1_000_000, same);
+			assertEquals(6, resisted.integritySpent());
+			assertEquals(8, resisted.blockedDamage());
+			assertEquals(dark, resisted.dark());
+			assertEquals(10, shields.absorb(owner, 8, 1_000_001, opposed).integritySpent());
+			assertEquals(8, shields.absorb(owner, 8, 1_000_002).integritySpent());
+			var broken = shields.absorb(owner, Float.MAX_VALUE, 1_000_003, opposed);
+			assertTrue(broken.shattered());
+			assertEquals(16, broken.integritySpent());
+			assertEquals(Float.MAX_VALUE, broken.blockedDamage());
+			assertTrue(shields.isEmpty());
+		}
+	}
+
+	@Test void giftedWardCannotBeHijackedOrRecolouredAndSurvivesCasterDismissal() {
+		var shields = new MagicShieldManager();
+		UUID owner = UUID.randomUUID();
+		UUID caster = UUID.randomUUID();
+		shields.raise(caster, caster, 40, Long.MAX_VALUE, false, true);
+		shields.raise(owner, caster, 40, Long.MAX_VALUE, false, true);
+		shields.absorb(owner, 20, 1);
+		shields.remove(caster);
+		assertFalse(shields.raise(owner, UUID.randomUUID(), 500, Long.MAX_VALUE, true, true));
+		assertFalse(shields.raise(owner, caster, 500, Long.MAX_VALUE, true, false));
+		var ward = shields.snapshot(owner, 2).orElseThrow();
+		assertEquals(caster, ward.sourceOwner());
+		assertEquals(20, ward.integrity());
+		assertTrue(ward.dark());
+		assertFalse(ward.reflective());
+		shields.remove(owner);
+		assertTrue(shields.isEmpty());
 	}
 }

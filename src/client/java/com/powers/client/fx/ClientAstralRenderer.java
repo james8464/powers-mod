@@ -1,0 +1,201 @@
+package com.powers.client.fx;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.powers.fx.AstralSign;
+import com.powers.fx.CastPalette;
+import com.powers.network.MagicFxPackets.ShapeFxPayload;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Rolling crescents and a spell-specific chart that writes itself above the ritual. */
+public final class ClientAstralRenderer {
+	private static final int LIMIT = 12;
+	private static final List<Bloom> ACTIVE = new ArrayList<>(LIMIT);
+
+	record Bloom(AstralSign sign, ShapeFxPayload shape, ResourceKey<Level> dimension, Vec3 center,
+			long start, long until, double heading) {
+		boolean channel() { return shape.height() < 0; }
+		boolean expired(long now) { return now < start || now >= until; }
+	}
+
+	private ClientAstralRenderer() {}
+
+	public static void initialize() {
+		LevelRenderEvents.COLLECT_SUBMITS.register(ClientAstralRenderer::render);
+	}
+
+	static void reset() {
+		ACTIVE.clear();
+	}
+
+	static void tick(Minecraft client) {
+		if (client.level == null) reset();
+		else if (!ACTIVE.isEmpty()) {
+			var dimension = client.level.dimension();
+			long now = client.level.getGameTime();
+			ACTIVE.removeIf(b -> !b.dimension.equals(dimension) || b.expired(now));
+		}
+	}
+
+	static void accept(Minecraft client, ShapeFxPayload p) {
+		if (client.level == null || FxAccessibility.effectScale(client) <= 0) return;
+		Vec3 center = new Vec3(p.x(), p.y(), p.z());
+		if (center.distanceToSqr(client.gameRenderer.mainCamera().position()) > 48 * 48) return;
+		double heading = client.player == null ? 0 : Math.toRadians(client.player.getYRot());
+		add(ACTIVE, p, center, client.level.dimension(), client.level.getGameTime(), heading);
+	}
+
+	static void add(List<Bloom> active, ShapeFxPayload p, Vec3 center, ResourceKey<Level> dimension, long now, double heading) {
+		AstralSign sign = AstralSign.decode(p.phase());
+		if (sign == null || !(p.radius() >= 1 && p.radius() <= 5) || Math.abs(p.height()) > 4) return;
+		boolean channel = p.height() < 0;
+		long start = now;
+		for (int i = 0; i < active.size(); i++) {
+			Bloom old = active.get(i);
+			if (old.shape.phase() != p.phase() || !old.dimension.equals(dimension)
+					|| old.center.distanceToSqr(center) > 0.36 || !old.channel()) continue;
+			// A refresh extends the lifetime without restarting the choreography.
+			if (channel && !old.expired(now)) {
+				start = old.start;
+				heading = old.heading;
+			}
+			active.remove(i);
+			break;
+		}
+		if (active.size() == LIMIT) active.removeFirst();
+		active.add(new Bloom(sign, p, dimension, center, start, now + (channel ? 11 : 34), heading));
+	}
+
+	private static void render(LevelSubmitContext context) {
+		if (ACTIVE.isEmpty()) return;
+		var client = Minecraft.getInstance();
+		if (client.level == null) return;
+		var camera = context.levelState().cameraRenderState.pos;
+		var world = client.level.dimension();
+		double time = client.level.getGameTime() + (double) client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		double scale = FxAccessibility.effectScale(client);
+		if (scale <= 0) return;
+		boolean reduced = FxAccessibility.reducedMotion(client);
+		var snapshot = List.copyOf(ACTIVE);
+		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (ignored, out) -> {
+			for (Bloom bloom : snapshot) {
+				if (!world.equals(bloom.dimension) || bloom.expired((long) time)) continue;
+				Vec3 origin = bloom.center.subtract(camera);
+				if (origin.lengthSqr() > 48 * 48) continue;
+				draw(out, bloom, origin, time, scale, reduced);
+			}
+		});
+	}
+
+	static void draw(VertexConsumer out, Bloom bloom, Vec3 origin, double time, double scale, boolean reduced) {
+		double age = time - bloom.start;
+		boolean dark = bloom.shape.phase() < 0;
+		boolean channel = bloom.channel();
+		double fade = scale * Math.min(1, Math.min(age / 3, (bloom.until - time) / (channel ? 5 : 11)));
+		double t = reduced ? 0 : age;
+		double spin = t * (dark ? -1 : 1) * (channel ? 0.065 : 0.113);
+		double growth = reduced ? 1 : 1 - Math.pow(Math.max(0, 1 - age / 11), 3);
+		double size = bloom.shape.radius() * (0.36 + 0.64 * growth);
+		double horizontal = Math.hypot(origin.x, origin.z);
+		boolean near = horizontal < 1.25;
+		boolean detailed = !reduced && origin.lengthSqr() < 28 * 28 && bloom.shape.count() >= 8;
+		int rim = alpha(dark ? CastPalette.THORN : bloom.shape.color(), fade * 0.86);
+		int core = alpha(dark ? 0xFFC4E4 : 0xFFFCEC, fade);
+		int veil = alpha(dark ? CastPalette.INK : bloom.shape.color(), fade * (dark ? 0.83 : 0.42));
+		double rise = channel ? 0.10 * Math.sin(t * 0.15) : 0.68 * growth;
+		double base = origin.y + 0.86 + rise;
+		for (int wing = 0; wing < (detailed ? 3 : 2); wing++) {
+			double a = wing * Math.TAU / 3 + spin;
+			double tilt = (0.28 + 0.1 * wing) * Math.min(2, size);
+			double radius = size * (1 - 0.12 * wing);
+			int steps = detailed ? 32 : 16;
+			double x = 0, y = 0, z = 0, width = 0;
+			for (int i = 0; i <= steps; i++) {
+				double f = i / (double) steps;
+				double angle = a + f * 3.55;
+				double depth = radius * (0.73 + 0.27 * f);
+				double nx = origin.x + depth * Math.cos(angle);
+				double nz = origin.z + depth * Math.sin(angle);
+				double ny = base + tilt * Math.sin(angle - wing * 2.1 + spin * 0.4);
+				double w = Math.sin(Math.PI * f) * (0.10 + 0.085 * f);
+				if (dark) w *= 1 + 0.39 * Math.sin(29 * f - 0.41 * t);
+				if (i > 0) {
+					point(out, x, y, z, rim);
+					point(out, nx, ny, nz, rim);
+					point(out, nx, ny - w, nz, veil);
+					point(out, x, y - width, z, veil);
+					if (detailed && i % 8 == 0) {
+						double r = i == steps ? 0.085 : 0.043;
+						star(out, nx, ny, nz, Math.sin(angle), -Math.cos(angle), r, core, rim);
+					}
+					if (detailed && dark && i % 3 == 0) {
+						// Veins peel inward, branching away from the orbit.
+						double tipX = nx + (origin.x - nx) * 0.17, tipZ = nz + (origin.z - nz) * 0.17;
+						point(out, nx, ny, nz, rim);
+						point(out, tipX, ny - w * 2.6, tipZ, veil);
+						point(out, tipX, ny - w * 2.6, tipZ, veil);
+						point(out, nx, ny - w * 0.58, nz, veil);
+					}
+				}
+				x = nx;
+				y = ny;
+				z = nz;
+				width = w;
+			}
+		}
+		// A caster standing inside the orbit sees a smaller chart on its far edge.
+		// Anchor to the initial bearing so the player can turn away freely.
+		if (near) {
+			double distance = Math.max(1.8, size);
+			origin = origin.add(-Math.sin(bloom.heading) * distance, 0, Math.cos(bloom.heading) * distance);
+			horizontal = Math.hypot(origin.x, origin.z);
+		}
+		AstralChart chart = AstralChart.of(bloom.sign);
+		double dx = -origin.z / horizontal, dz = origin.x / horizontal;
+		double span = near ? Math.min(0.41, size * 0.2) : Math.min(1.5, size * 0.41);
+		double cy = origin.y + (near ? 2.18 + rise * 0.24 : Math.abs(bloom.shape.height()) - 0.3 + rise);
+		double traced = (chart.stars() - 1) * (reduced ? 1 : Math.min(1, age / 12));
+		for (int i = 0; i < chart.stars() && i <= traced; i++) {
+			double u = span * chart.x(i), v = span * chart.y(i);
+			double x = origin.x + u * dx, y = cy + v, z = origin.z + u * dz;
+			double r = 0.049 + 0.012 * Math.sin(t * 0.31 + i) + (i == 0 ? 0.045 : 0);
+			star(out, x, y, z, dx, dz, near ? r * 0.52 : r, core, rim);
+			if (i + 1 == chart.stars()) continue;
+			double du = span * chart.x(i + 1) - u, dv = span * chart.y(i + 1) - v;
+			double width = 0.012 / Math.max(0.01, Math.hypot(du, dv));
+			double sx = -dv * width, sy = du * width, f = Math.min(1, traced - i);
+			point(out, x + sx * dx, y + sy, z + sx * dz, rim);
+			point(out, x - sx * dx, y - sy, z - sx * dz, core);
+			point(out, x + (du * f - sx) * dx, y + dv * f - sy, z + (du * f - sx) * dz, rim);
+			point(out, x + (du * f + sx) * dx, y + dv * f + sy, z + (du * f + sx) * dz, rim);
+		}
+	}
+
+	private static void star(VertexConsumer out, double x, double y, double z, double dx, double dz,
+			double r, int core, int halo) {
+		for (int i = 0; i < 2; i++) {
+			double w = r * (i == 0 ? 1.35 : 0.36), h = r * (i == 0 ? 0.34 : 2.15);
+			point(out, x + dx * w, y, z + dz * w, halo);
+			point(out, x, y + h, z, core);
+			point(out, x - dx * w, y, z - dz * w, halo);
+			point(out, x, y - h, z, core);
+		}
+	}
+
+	private static int alpha(int color, double opacity) {
+		return color | (int) (255 * Math.clamp(opacity, 0, 1)) << 24;
+	}
+
+	private static void point(VertexConsumer out, double x, double y, double z, int color) {
+		out.addVertex((float) x, (float) y, (float) z).setColor(color);
+	}
+}

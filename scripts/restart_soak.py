@@ -138,9 +138,9 @@ def client_command(java: Path, launch_config: Path, argument_file: Path,
 def arena_setup_commands() -> tuple[str, str, str]:
     """Reset each reconnect to an open, loaded arena before spawning test entities."""
     return (
+        "execute in minecraft:overworld run fill -12 99 -12 12 99 12 minecraft:stone",
+        "execute in minecraft:overworld run fill -12 100 -12 12 108 12 minecraft:air",
         "execute in minecraft:overworld run teleport SoakClient 0.5 100 0.5 0 0",
-        "execute at SoakClient run fill ~-12 ~ ~-12 ~12 ~8 ~12 minecraft:air",
-        "execute at SoakClient run fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:stone",
     )
 
 
@@ -431,10 +431,11 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                         next_probe = now + 0.5
                     time.sleep(0.05)
                     continue
-                send(process, "execute in minecraft:overworld run forceload remove -16 -16 15 15")
                 send(process, "execute as SoakClient run powers testing on")
                 send(process, f"powers testing soak verify {index}")
                 send(process, f"powers testing soak seed {index}")
+                # Keep the summon pad entity-ticking through guardian registration.
+                send(process, "execute in minecraft:overworld run forceload remove -16 -16 15 15")
                 setup_sent = True
             if (connected_at is not None and not pre_shutdown_sent
                     and now - connected_at >= cycle_seconds - rollover_lead_seconds(cycle_seconds)):

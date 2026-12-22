@@ -217,12 +217,24 @@ public final class MultiplayerInteractionGameTests {
 						"Shadow power chat leaked for " + action.id());
 				helper.assertTrue(ShadowPowerRuntime.diagnostics().casts() == before + 1,
 						"Shadow chat did not execute " + action.id());
+				if (action.id().equals("forcefield")) {
+					var wards = com.powers.power.state.MagicShieldManager.global();
+					long later = helper.getLevel().getServer().getTickCount() + 7_000L;
+					ShadowPowerRuntime.tick(owner, shadow, later);
+					var ward = wards.snapshot(shadow.getUUID(), later).orElseThrow();
+					helper.assertTrue(ward.dark() && ward.reflective() && ward.integrity() == 500.0F,
+							"Shadow lost its Darkness ward before a break or stop");
+				}
 				if (action.toggle()) {
 					helper.assertTrue(PrivateCompanionManager.handleChat(owner,
 							"shadow, stop " + action.id().replace('_', ' ')),
 							"Shadow stop chat leaked for " + action.id());
 					helper.assertFalse(ShadowPowerRuntime.active(owner.getUUID(), action.id()),
 							"Shadow toggle remained active after stop: " + action.id());
+				}
+				if (action.id().equals("forcefield")) {
+					helper.assertFalse(com.powers.power.state.MagicShieldManager.global()
+							.active(shadow.getUUID(), 0L), "Chat stop left a ward on Shadow");
 				}
 				if (action.id().equals("double_health")) {
 					helper.assertFalse(shadow.hasEffect(MobEffects.ABSORPTION)

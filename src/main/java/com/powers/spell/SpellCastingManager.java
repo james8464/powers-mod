@@ -2,6 +2,7 @@ package com.powers.spell;
 
 import com.powers.cooldown.CooldownPresentation;
 import com.powers.fx.PowerFx;
+import com.powers.fx.AstralSign;
 import com.powers.item.GrimoireItem;
 import com.powers.network.PowersPackets;
 import com.powers.network.PacketRateLimiter;
@@ -111,7 +112,7 @@ public final class SpellCastingManager {
 		CHANNELS.put(player.getUUID(), new Session(state, spell, grimoire.key(), transaction,
 				target, player.level().dimension()));
 		ServerLevel level = (ServerLevel) player.level();
-		PowerFx.rune(level, player.position().add(0, 0.08, 0), 1.7, 0x7455A8, 20, 0);
+		AstralSign.of(spell.effect()).channel(player);
 		PowerFx.sound(level, player.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 0.9f, 0.7f);
 		PowerMessages.overlay(player, Component.translatable("spell.powers.channeling", spellName(spell)));
 	}
@@ -146,6 +147,7 @@ public final class SpellCastingManager {
 		boolean committed = transaction.complete(effect);
 		PowersPackets.syncTo(player);
 		if (!committed) MagicAttemptReporter.executionFailure(player, spell.id());
+		else AstralSign.of(expectedEffect).release(player, player.position());
 		return committed;
 	}
 
@@ -206,7 +208,7 @@ public final class SpellCastingManager {
 					player.getX(), player.getY(), player.getZ(), holding(player, session.grimoireKey()),
 					AmethystDampening.isDampened(player)) : ChannelStatus.INTERRUPTED;
 			if (status == ChannelStatus.CHANNELING) {
-				if (player.level().getGameTime() % 5L == 0L) channelFx(player, session);
+				if (player.level().getGameTime() % 5L == 0L) AstralSign.of(session.spell().effect()).channel(player);
 				continue;
 			}
 			iterator.remove();
@@ -220,14 +222,6 @@ public final class SpellCastingManager {
 			}
 			finish(player, session.spell(), session.transaction(), session.target());
 		}
-	}
-
-	private static void channelFx(ServerPlayer player, Session session) {
-		ServerLevel level = (ServerLevel) player.level();
-		double phase = level.getGameTime() * 0.08;
-		PowerFx.ring(level, player.position().add(0, 0.08, 0), 1.8, 0x7455A8, 14, phase);
-		PowerFx.burst(level, player.position().add(0, 1, 0),
-				PowerFx.dust(0xBCA7FF, 0.85F), 3, 0.45, 0.0);
 	}
 
 	private static void finish(ServerPlayer player, SpellDefinition spell,

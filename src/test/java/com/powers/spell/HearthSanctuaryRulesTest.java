@@ -11,6 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HearthSanctuaryRulesTest {
 	@Test
+	void focusedGiftsUseTheGiversFullBoundedCapacityCurve() {
+		for (int level = -1; level <= 11; level++) {
+			assertEquals(40 + 28 * Math.clamp(level, 0, 10), HearthSanctuaryRules.giftIntegrity(level));
+		}
+	}
+
+	@Test
 	void radiusAndWorkBudgetAreStrictlyBounded() {
 		assertTrue(HearthSanctuaryRules.withinRadius(0.0));
 		assertTrue(HearthSanctuaryRules.withinRadius(9.0));

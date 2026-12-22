@@ -65,8 +65,8 @@ public final class PlayerGuide {
 						+ "physical body. Harm to that body returns to you. Realm exit requirements cannot be bypassed."),
 				page("THE TWO RELICS\n\nThe Shadow Sword answers Darkness; the Heavenly Partisan answers Light. "
 						+ "Sneak-use either to open its combat wheel. The Shadow can be addressed with messages beginning “shadow, …”."),
-				page("COUNTER-MAGIC\n\nCopper carries lightning between nearby targets. A rod can break the chain. "
-						+ "A forcefield absorbs even the hit that breaks it."));
+				page("COUNTER-MAGIC\n\nCopper chains lightning. Rods can stop it. "
+						+ "Use Forcefield again to lower it. Matching magic costs 25% less HP, opposing 25% more. Even the breaking hit is blocked."));
 	}
 
 	private static List<Filterable<Component>> pages(ServerPlayer player) {

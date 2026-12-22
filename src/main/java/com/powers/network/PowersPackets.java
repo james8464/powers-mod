@@ -297,12 +297,18 @@ public final class PowersPackets {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		boolean darkness = data.isDarknessUser();
 		var rankProgress = data.rankProgress(darkness);
+		// Expose ward state only in the HUD snapshot. Persistent toggle keys carry upkeep.
+		List<String> active = data.getActiveToggles();
 		List<Integer> cooldowns = new ArrayList<>();
 		List<Integer> cooldownMaximums = new ArrayList<>();
 		List<Integer> reactivations = new ArrayList<>();
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
 			Ability ability = power == null ? null : power.ability();
+			if (ability instanceof com.powers.power.abilities.ForcefieldAbility ward && ward.isSelectionAction(player)) {
+				active = new ArrayList<>(active);
+				active.add(ability.id().toString());
+			}
 			cooldowns.add(ability == null || ability.isToggle()
 					? 0 : ActivationCooldowns.remainingTicks(player, ability));
 			cooldownMaximums.add(ability == null || ability.isToggle()
@@ -315,7 +321,7 @@ public final class PowersPackets {
 		boolean sizeMorphActive = data.isToggleActive("powers:size_shift");
 		PowerStatePayload payload = new PowerStatePayload(
 				data.getSlotIds(),
-				data.getActiveToggles(),
+				active,
 				cooldowns,
 				cooldownMaximums,
 				reactivations,

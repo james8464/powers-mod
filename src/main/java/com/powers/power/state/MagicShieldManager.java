@@ -1,6 +1,7 @@
 package com.powers.power.state;
 
 import com.powers.power.damage.LayeredDamageResolver;
+import com.powers.magic.participant.MagicParticipant.Alignment;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +17,7 @@ import java.util.Optional;
 public final class MagicShieldManager {
 	private static final MagicShieldManager GLOBAL = new MagicShieldManager();
 	private static final Impact MISSED = new Impact(false, false, 0.0f, 0, false,
-			0.0F, 0.0F);
+			0.0F, 0.0F, false);
 	private final Map<UUID, ShieldState> shields = new HashMap<>();
 
 	/** Returns the server-thread-owned production shield manager. */
@@ -36,39 +37,53 @@ public final class MagicShieldManager {
 
 	/** Repairs a same-caster ward while preserving its target ownership and strongest traits. */
 	public void raise(UUID owner, UUID sourceOwner, float integrity, long expiresAt, boolean reflective) {
-		if (owner == null || !Float.isFinite(integrity) || integrity <= 0 || expiresAt < 0) {
+		raise(owner, sourceOwner, integrity, expiresAt, reflective, false);
+	}
+
+	/** A different caster cannot overwrite, recolour, or infuse an existing independent ward. */
+	public boolean raise(UUID owner, UUID sourceOwner, float integrity, long expiresAt, boolean reflective,
+			boolean dark) {
+		if (sourceOwner == null || owner == null || !Float.isFinite(integrity) || integrity <= 0 || expiresAt < 0) {
 			throw new IllegalArgumentException("Invalid magical shield");
 		}
 		ShieldState current = shields.get(owner);
-		if (current != null && current.sourceOwner().equals(sourceOwner)) {
+		if (current != null) {
+			if (!current.sourceOwner().equals(sourceOwner) || current.dark() != dark) return false;
 			float maximum = Math.max(current.maximum(), integrity);
 			float repaired = Math.min(maximum, current.integrity() + integrity);
 			shields.put(owner, new ShieldState(sourceOwner, maximum, repaired,
-					Math.max(current.expiresAt(), expiresAt), current.reflective() || reflective));
-		} else if (current != null) {
-			shields.put(owner, new ShieldState(current.sourceOwner(),
-					Math.max(current.maximum(), integrity), Math.max(current.integrity(), integrity),
-					Math.max(current.expiresAt(), expiresAt), current.reflective() || reflective));
+					Math.max(current.expiresAt(), expiresAt), current.reflective() || reflective, dark));
 		} else {
-			shields.put(owner, new ShieldState(sourceOwner, integrity, integrity, expiresAt, reflective));
+			shields.put(owner, new ShieldState(sourceOwner, integrity, integrity, expiresAt, reflective, dark));
 		}
+		return true;
 	}
 
 	/** Consumes integrity for one positive finite impact. */
 	public Impact absorb(UUID owner, float damage, long currentTick) {
+		return absorb(owner, damage, currentTick, Alignment.NEUTRAL);
+	}
+
+	/** Matching magic spends three quarters of the hit, opposing magic five quarters. */
+	public Impact absorb(UUID owner, float damage, long currentTick, Alignment attack) {
 		if (owner == null || !Float.isFinite(damage) || damage <= 0) return MISSED;
 		ShieldState state = live(owner, currentTick);
 		if (state == null) return MISSED;
+		float cost = damage;
+		if (attack != Alignment.NEUTRAL) {
+			boolean matching = state.dark() == (attack == Alignment.DARKNESS);
+			cost = Math.min(Float.MAX_VALUE, damage * (matching ? 0.75F : 1.25F));
+		}
 		LayeredDamageResolver.WardDecision decision = LayeredDamageResolver.ward(
-				damage, state.integrity(), true);
+				cost, state.integrity(), true);
 		float remaining = decision.remainingIntegrity();
 		boolean shattered = decision.shattered();
 		if (shattered) shields.remove(owner);
 		else shields.put(owner, new ShieldState(state.sourceOwner(), state.maximum(), remaining,
-				state.expiresAt(), state.reflective()));
+				state.expiresAt(), state.reflective(), state.dark()));
 		return new Impact(true, shattered, remaining,
 				fractureStage(state.maximum(), remaining), state.reflective(),
-				decision.blockedDamage(), decision.integritySpent());
+				damage, decision.integritySpent(), state.dark());
 	}
 
 	/** Cheap negative check before a projectile performs any spatial query. */
@@ -85,7 +100,7 @@ public final class MagicShieldManager {
 		ShieldState state = live(owner, currentTick);
 		return state == null ? Optional.empty() : Optional.of(new ShieldSnapshot(state.sourceOwner(),
 				state.maximum(), state.integrity(), state.expiresAt(), state.reflective(),
-				fractureStage(state.maximum(), state.integrity())));
+				fractureStage(state.maximum(), state.integrity()), state.dark()));
 	}
 
 	/** Returns 0 intact, 1 cracked, 2 fractured, or 3 absent. */
@@ -139,12 +154,12 @@ public final class MagicShieldManager {
 	/** Result of an attempted impact absorption. */
 	public record Impact(boolean blocked, boolean shattered, float integrity,
 			int fractureStage, boolean reflective, float blockedDamage,
-			float integritySpent) {
+			float integritySpent, boolean dark) {
 	}
 
 	public record ShieldSnapshot(UUID sourceOwner, float maximum, float integrity, long expiresAt,
-			boolean reflective, int fractureStage) { }
+			boolean reflective, int fractureStage, boolean dark) { }
 
-	private record ShieldState(UUID sourceOwner, float maximum, float integrity, long expiresAt, boolean reflective) {
+	private record ShieldState(UUID sourceOwner, float maximum, float integrity, long expiresAt, boolean reflective, boolean dark) {
 	}
 }

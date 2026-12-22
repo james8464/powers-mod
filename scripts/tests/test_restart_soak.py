@@ -50,9 +50,9 @@ class RestartSoakPolicyTest(unittest.TestCase):
         commands = SOAK.arena_setup_commands()
         self.assertEqual(
             "execute in minecraft:overworld run teleport SoakClient 0.5 100 0.5 0 0",
-            commands[0])
+            commands[2])
         self.assertIn("minecraft:air", commands[1])
-        self.assertIn("minecraft:stone", commands[2])
+        self.assertIn("minecraft:stone", commands[0])
 
     def test_fresh_worktree_bootstraps_looms_client_argument_file(self):
         with tempfile.TemporaryDirectory() as directory:

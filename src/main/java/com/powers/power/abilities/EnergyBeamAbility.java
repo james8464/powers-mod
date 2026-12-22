@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.EnergyBeamFx;
@@ -90,8 +91,8 @@ public final class EnergyBeamAbility extends Ability {
 			ServerLevel originalLevel = server.getLevel(channel.dimension);
 			if (now >= channel.expiresAt) {
 				if (originalLevel != null) {
-					EnergyBeamFx.complete(originalLevel, channel.lastVisualPoint,
-							channel.ancientMastery);
+					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.complete(
+							originalLevel, channel.lastVisualPoint, channel.ancientMastery));
 				}
 				iterator.remove();
 				continue;
@@ -109,7 +110,7 @@ public final class EnergyBeamAbility extends Ability {
 				if (originalLevel != null) {
 					Vec3 point = sameDimension && owner != null
 							? owner.getEyePosition() : channel.lastVisualPoint;
-					EnergyBeamFx.interrupted(originalLevel, point, dampened);
+					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.interrupted(originalLevel, point, dampened));
 				}
 				iterator.remove();
 				continue;
@@ -124,9 +125,9 @@ public final class EnergyBeamAbility extends Ability {
 			}
 			if (EnergyBeamRules.phase(channel.startedAt, now) == EnergyBeamRules.Phase.FOCUS) {
 				if ((age & 1L) == 0L) {
-					EnergyBeamFx.focus(level, owner.getEyePosition(),
+					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.focus(level, owner.getEyePosition(),
 							EnergyBeamRules.focusRemaining(channel.startedAt, now),
-							channel.ancientMastery);
+							channel.ancientMastery));
 				}
 				continue;
 			}
@@ -138,8 +139,8 @@ public final class EnergyBeamAbility extends Ability {
 			Vec3 origin = owner.getEyePosition();
 			var collision = MagicRayCollisionRuntime.publish(level, "energy_beam",
 					owner.getUUID(), origin, ray.endpoint(), now);
-			EnergyBeamFx.ray(level, origin, collision.orElse(ray.endpoint()),
-					damageBeat, channel.ancientMastery);
+			CastPalette.run(channel.corrupted, () -> EnergyBeamFx.ray(level, origin, collision.orElse(ray.endpoint()),
+					damageBeat, channel.ancientMastery));
 			channel.visualFrames++;
 			if (collision.isPresent()) {
 				resetStreak(channel);
@@ -147,7 +148,7 @@ public final class EnergyBeamAbility extends Ability {
 			}
 			if (damageBeat) {
 				channel.damageBeats++;
-				resolveDamageBeat(level, owner, channel, ray);
+				CastPalette.run(channel.corrupted, () -> resolveDamageBeat(level, owner, channel, ray));
 			}
 		}
 	}
@@ -355,6 +356,7 @@ public final class EnergyBeamAbility extends Ability {
 
 	/** Mutable channel state is private and accessed only from the server tick thread. */
 	private static final class Channel {
+		private final boolean corrupted = CastPalette.corrupted();
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;
 		private final long startedAt;

@@ -249,6 +249,11 @@ public final class FireballAbility extends Ability {
 		return true;
 	}
 
+	static ServerPlayer wardController(LargeFireball projectile) {
+		Cinderheart heart = BY_PROJECTILE.get(projectile.getUUID());
+		return heart == null ? null : projectile.level().getServer().getPlayerList().getPlayer(heart.controller);
+	}
+
 	static float wardDamage(LargeFireball projectile) {
 		Cinderheart heart = BY_PROJECTILE.get(projectile.getUUID());
 		return heart == null ? 6.0f : heart.launched ? FireballImpactResolver.impactDamage(heart) : 0;

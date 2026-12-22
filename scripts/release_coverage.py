@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 1.0.8 source inventory and validate its links to the canonical pair matrix.
+"""Build the 1.0.9 source inventory and validate its links to the canonical pair matrix.
 
 Run python3 scripts/release_coverage.py --check to detect drift. Add --ordered FILE
 to export both cast orders as test cases. Neither command claims runtime coverage.
@@ -134,7 +134,7 @@ def report(features, ids):
     result = io.StringIO()
     writer = csv.writer(result, lineterminator="\n")
     writer.writerow(["type", "feature", "source", "interaction-matrix.csv action", "implementation",
-                     "historical only (26.4-live-coverage.csv)", "remaining 1.0.8 verification"])
+                     "historical only (26.4-live-coverage.csv)", "remaining 1.0.9 verification"])
     for (kind, key), source in sorted(features.items()):
         prior = historical[kind, screens.get(key, key) if kind == "screen" else key]
         if key == "RankMazeScreen":
@@ -167,7 +167,7 @@ def main():
     features = inventory()
     ids, matrix = validate_matrix(features)
     content = report(features, ids)
-    target = VERIFY / "1.0.8-coverage.csv"
+    target = VERIFY / "1.0.9-coverage.csv"
     if args.check:
         if read(target) != content:
             raise SystemExit(f"Outdated {target}. Run python3 scripts/release_coverage.py")

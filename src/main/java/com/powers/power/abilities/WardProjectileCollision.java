@@ -1,6 +1,9 @@
 package com.powers.power.abilities;
 
 import com.powers.fx.PowerFx;
+import com.powers.entity.DarknessFireballProjectile;
+import com.powers.magic.participant.MagicParticipant.Alignment;
+import com.powers.player.SkillSystem;
 import com.powers.power.damage.LayeredDamageLedger;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
@@ -67,7 +70,11 @@ public final class WardProjectileCollision {
 		Contact hit = first(level, ball);
 		if (hit == null) return false;
 		float amount = ball instanceof LargeFireball large ? FireballAbility.wardDamage(large) : 5;
-		if (!ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal()).blocked()) return false;
+		ServerPlayer controller = ball instanceof LargeFireball large ? FireballAbility.wardController(large) : null;
+		Alignment attack = ball instanceof DarknessFireballProjectile bolt
+				? (bolt.radiant() ? Alignment.RADIANT : Alignment.DARKNESS)
+				: ForcefieldAbility.magicAlignment(controller);
+		if (!ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal(), attack).blocked()) return false;
 		LayeredDamageLedger.global().recordIncoming(amount);
 		if (ball instanceof LargeFireball large) FireballAbility.intercepted(large);
 		else ball.discard();
@@ -97,6 +104,8 @@ public final class WardProjectileCollision {
 				new AABB(start, start.add(motion)).inflate(radius, radius + 1, radius), 48,
 				entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
 						&& shields.active(entity.getUUID(), now)
+						&& (!(shot instanceof DarknessFireballProjectile bolt)
+								|| bolt.radiant() == entity.entityTags().contains(SkillSystem.DARKNESS_TAG))
 						&& (owner == null || !owner.isAlliedTo(entity) && !entity.isAlliedTo(owner)))) {
 			Vec3 center = target.position().add(0, 1, 0);
 			Vec3 delta = center.subtract(start);
@@ -118,7 +127,7 @@ public final class WardProjectileCollision {
 				&& collision.getLocation().distanceToSqr(start) < first.distance() * first.distance()) return null;
 		if (owner != null && SpellFieldManager.firstHarmfulRayIntercept(level, owner.getUUID(),
 				start, first.point()).isPresent()) return null;
-		if ((PowerEntityState.isPowerProjectile(shot) || shot instanceof com.powers.entity.DarknessFireballProjectile)
+		if ((PowerEntityState.isPowerProjectile(shot) || shot instanceof DarknessFireballProjectile)
 				&& (!PowerProtection.mayPowerDamage(owner, first.target())
 				|| SpellFieldManager.isSanctuaryProtected(level, first.target())
 				|| com.powers.power.AmethystDampening.isDampened(first.target()))) return null;

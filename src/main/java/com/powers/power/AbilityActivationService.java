@@ -74,7 +74,9 @@ public final class AbilityActivationService {
 		// even when the destination suppresses outbound magic.
 		boolean realmReturn = ability instanceof com.powers.power.crystals.MindscapeCrystalAbility
 				&& ability.isSelectionAction(player);
-		if (!realmReturn && !passesCasterChecks(player, ability.id().getPath())) return Result.FAILED;
+		boolean loweringWard = ability instanceof com.powers.power.abilities.ForcefieldAbility
+				&& ability.isSelectionAction(player);
+		if (!realmReturn && !loweringWard && !passesCasterChecks(player, ability.id().getPath())) return Result.FAILED;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		return switch (activationRoute(player, ability)) {
 			case INPUT -> Result.REQUIRES_INPUT;

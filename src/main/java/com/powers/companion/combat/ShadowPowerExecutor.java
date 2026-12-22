@@ -118,7 +118,8 @@ public final class ShadowPowerExecutor {
 		}
 		if (!success) return failed("countered_or_blocked", handler);
 		if (action.toggle()) ShadowPowerRuntime.activate(context.owner().getUUID(), shadow.getUUID(),
-				action.id(), action.id().equals("time_freeze") ? Long.MAX_VALUE : context.serverTick() + 1_200L);
+				action.id(), action.id().equals("time_freeze") || action.id().equals("forcefield")
+						? Long.MAX_VALUE : context.serverTick() + 1_200L);
 		shadow.setEnergy(shadow.energy() - action.cost());
 		ShadowPowerFx.cast(level, shadow, target, action);
 		ShadowPowerRuntime.recordCast();
@@ -215,8 +216,8 @@ public final class ShadowPowerExecutor {
 
 	private static boolean defense(ServerLevel level, ShadowCompanionEntity shadow, String id) {
 		if (id.equals("forcefield")) {
-			MagicShieldManager.global().raise(shadow.getUUID(), 500.0F,
-					level.getServer().getTickCount() + 20L * 60L * 5L, true);
+			return MagicShieldManager.global().raise(shadow.getUUID(), shadow.getUUID(),
+					500.0F, Long.MAX_VALUE, true, true);
 		} else {
 			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 1_200, 9, false, true));
 			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 1_200, 2, false, true));

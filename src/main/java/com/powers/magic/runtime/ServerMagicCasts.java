@@ -1,6 +1,7 @@
 package com.powers.magic.runtime;
 
 import com.powers.PowersSounds;
+import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.knowledge.MagicAttemptReporter;
 import com.powers.knowledge.MagicFailureReason;
@@ -57,7 +58,8 @@ public final class ServerMagicCasts {
 				InteractionContext.DEFAULT);
 		MagicRuntime runtime = MagicRuntime.global();
 		MagicCastPreview preview = runtime.previewCast(context);
-		PreparedMagicCast prepared = new PreparedMagicCast(context, preview, source, registrySnapshot);
+		PreparedMagicCast prepared = new PreparedMagicCast(context, preview, source, registrySnapshot,
+				CastPalette.themed(definition.significance()) && SkillSystem.hasDarknessTag(player));
 		if (!prepared.allowed()) {
 			runtime.emitBlockingReactions(preview,
 					event -> emitReaction((ServerLevel) player.level(), event));
@@ -80,7 +82,7 @@ public final class ServerMagicCasts {
 				TemporalClocks.world((ServerLevel) player.level()).value());
 		MagicPresenceId presenceId = runtime.commitCast(completed, prepared.adjustment());
 		try {
-			emitCast((ServerLevel) player.level(), completed, presenceId, player, prepared.source());
+			emitCast((ServerLevel) player.level(), completed, presenceId, player, prepared);
 			MagicAttemptReporter.success(player, completed.definition().id().value());
 			return presenceId;
 		} catch (RuntimeException failure) {
@@ -103,11 +105,20 @@ public final class ServerMagicCasts {
 	public static <T> T execute(PreparedMagicCast prepared, Supplier<T> operation) {
 		if (!prepared.allowed()) throw new IllegalStateException("Blocked magic cannot execute");
 		return CastScalingContext.withSource(prepared.source(),
-				() -> CastScalingContext.with(prepared.adjustment(), operation));
+				() -> CastScalingContext.with(prepared.adjustment(),
+						() -> CastPalette.during(prepared.corrupted(), operation)));
 	}
 
 	private static void emitCast(ServerLevel level, MagicCastContext cast, MagicPresenceId presenceId,
-			ServerPlayer player, CastSource source) {
+			ServerPlayer player, PreparedMagicCast prepared) {
+		CastSource source = prepared.source();
+		boolean dark = prepared.corrupted();
+		// Even bespoke casts acquire roots at their origin. Never reveal an invisible caster.
+		if (dark && !player.isInvisible() && source != CastSource.SPELL
+				&& !cast.definition().id().value().equals("invisibility")) {
+			double phase = Math.floorMod(cast.definition().signature().glyphSeed(), 360) * Math.PI / 180;
+			PowerFx.rune(level, player.position(), 1.2, CastPalette.DARK, 8, phase);
+		}
 		if (!cast.definition().genericCeremony()) return;
 		boolean ranked = cast.definition().origin() == MagicOrigin.INNATE
 				&& source.appliesPlayerRank(true);
@@ -122,8 +133,8 @@ public final class ServerMagicCasts {
 		long eventId = Integer.toUnsignedLong(java.util.Objects.hash(cast.owner(),
 				cast.definition().id(), cast.gameTime(), presenceId.value()));
 		MagicFxPackets.broadcast(level, MagicFxEvent.cast(eventId, signature.motif(),
-				presentation.soundCue(), origin.x, origin.y, origin.z, signature.primaryColor(),
-				signature.secondaryColor(), signature.glyphSeed(), presentation.intensity(),
+				presentation.soundCue(), origin.x, origin.y, origin.z, dark ? CastPalette.DARK : signature.primaryColor(),
+				dark ? CastPalette.THORN : signature.secondaryColor(), signature.glyphSeed(), presentation.intensity(),
 				presentation.genericBeatCount()));
 		float volume = 0.45F + presentation.intensity() * 0.12F;
 		float pitch = 0.84F + presentation.intensity() * 0.035F

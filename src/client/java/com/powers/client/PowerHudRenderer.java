@@ -63,7 +63,8 @@ public final class PowerHudRenderer {
 			int centerX, int centerY, int tick, boolean compact) {
 		Power power = ClientPowerState.getPower(slot);
 		int color = power == null ? 0xFF626874 : 0xFF000000 | power.color();
-		boolean activeToggle = power != null && power.ability() != null && power.ability().isToggle()
+		boolean ward = power != null && power.id().getPath().equals("forcefield");
+		boolean activeToggle = power != null && power.ability() != null && (power.ability().isToggle() || ward)
 				&& ClientPowerState.isToggleActive(power.id().toString());
 		Identifier texture = activeToggle ? ACTIVE_SLOT : SLOT;
 		graphics.blit(GuiPipeline.TEXTURED, texture, centerX - SIZE / 2, centerY - SIZE / 2,
@@ -71,7 +72,7 @@ public final class PowerHudRenderer {
 		AbilityGlyphRenderer.draw(graphics, power == null ? null : power.id().getPath(), centerX, centerY,
 				activeToggle ? 0xFFF5FDFF : color);
 
-		int remaining = ClientPowerState.cooldownTicks(slot);
+		int remaining = ward && activeToggle ? 0 : ClientPowerState.cooldownTicks(slot);
 		int reactivation = ClientPowerState.reactivationTicks(slot);
 		int maximum = Math.max(1, ClientPowerState.cooldownMaximum(slot));
 		int blockedRunes = HudMath.cooldownSegments(remaining, maximum, COOLDOWN_RUNES);

@@ -37,6 +37,11 @@ public final class DarknessFireballProjectile extends LargeFireball {
 		PowerEntityState.markEphemeral(this);
 	}
 
+	/** The projectile keeps its original faction when its controller changes. */
+	public boolean radiant() {
+		return radiant;
+	}
+
 	@Override
 	protected void onHitEntity(EntityHitResult hit) {
 		// The bounded detonation below owns all damage; suppress vanilla's extra six points.

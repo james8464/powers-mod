@@ -4,7 +4,7 @@ import java.util.TreeSet;
 
 /**
  * Exercise both caller orders in the packaged resolver. Run on Java 25 with
- * java -cp "powers-1.0.8.jar:$MINECRAFT_RUNTIME_CLASSPATH" scripts/OrderedInteractions.java > ordered.csv
+ * java -cp "powers-1.0.9.jar:$MINECRAFT_RUNTIME_CLASSPATH" scripts/OrderedInteractions.java > ordered.csv
  * This checks arithmetic and ordering. World effects need separate observations.
  */
 class OrderedInteractions {

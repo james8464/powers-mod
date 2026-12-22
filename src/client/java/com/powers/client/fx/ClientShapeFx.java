@@ -1,5 +1,6 @@
 package com.powers.client.fx;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowersParticles;
 import com.powers.client.fx.particle.ArcaneParticle;
 import com.powers.fx.ShapeFxKind;
@@ -16,6 +17,10 @@ public final class ClientShapeFx {
 	public static void handle(MagicFxPackets.ShapeFxPayload payload) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
+		if (payload.kind() == ShapeFxKind.ASTRAL) {
+			ClientAstralRenderer.accept(client, payload);
+			return;
+		}
 		ClientSigilRenderer.accept(client, payload);
 		DustParticleOptions dust = new DustParticleOptions(payload.color(), 1.0F);
 		int count = Math.max(1, (int) Math.round(payload.count() * FxAccessibility.effectScale(client)));
@@ -63,6 +68,10 @@ public final class ClientShapeFx {
 					}
 				}
 			}
+			if (payload.color() == CastPalette.DARK && particle != dust) {
+				particle = PowersParticles.ECLIPSE;
+				drift = -Math.abs(drift);
+			}
 			double cos = Math.cos(angle), sin = Math.sin(angle);
 			double x = payload.x() + cos * radius;
 			double z = payload.z() + sin * radius;
@@ -92,7 +101,8 @@ public final class ClientShapeFx {
 			double dy = (h - 0.5) * 0.46 * scale;
 			double start = arriving && !reduced ? 1 : 0;
 			double speed = reduced ? 0 : arriving ? -0.102 : 0.072;
-			client.level.addParticle(i % 6 == 0 ? PowersParticles.GLYPH : PowersParticles.MOTE,
+			client.level.addParticle(p.color() == CastPalette.DARK ? PowersParticles.ECLIPSE
+					: i % 6 == 0 ? PowersParticles.GLYPH : PowersParticles.MOTE,
 					p.x() + x + start * dx, p.y() + h * p.height() + start * dy, p.z() + z + start * dz,
 					dx * speed, dy * speed, dz * speed);
 		}
@@ -107,7 +117,8 @@ public final class ClientShapeFx {
 			return;
 		}
 		ClientWardRenderer.strike(client, p, broken);
-		int tint = p.color() | 0x7090C0;
+		boolean dark = p.color() == CastPalette.DARK;
+		int tint = dark ? CastPalette.THORN : p.color() == CastPalette.LIGHT ? p.color() : p.color() | 0x7090C0;
 		double yaw = p.phase();
 		double cy = Math.cos(yaw), sy = Math.sin(yaw);
 		double cp = Math.cos(p.height()), sp = Math.sin(p.height());
@@ -123,10 +134,11 @@ public final class ClientShapeFx {
 			x = cy * (depth * cp - v * sp) - sy * u;
 			y = depth * sp + v * cp;
 			z = sy * (depth * cp - v * sp) + cy * u;
-			if (i % 3 == 0) rgb = 0xF0FFFF;
+			if (i % 3 == 0) rgb = dark ? 0xFFB1D9 : 0xFFFBE0;
 			if (!reduced && (broken || i % 3 == 1)) {
-				particle = broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
+				particle = dark ? PowersParticles.ECLIPSE : broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
 				double speed = broken ? 0.065 + 0.012 * (i % 5) : 0.09;
+				if (dark && broken) speed *= -0.65;
 				vx = speed * (broken ? x : x - depth * cy * cp);
 				vy = speed * (broken ? y : y - depth * sp);
 				vz = speed * (broken ? z : z - depth * sy * cp);

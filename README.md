@@ -74,7 +74,7 @@ Every cast resolves its applicable targeting, protection, amethyst, safe-zone, r
 | Cast source | Rank scaling |
 | --- | --- |
 | `INNATE` | Uses the caster's 0–10 rank profile and selected rank nodes. |
-| `SPELL` | Uses fixed grimoire values; never inherits innate rank. |
+| `SPELL` | Uses fixed grimoire values. A focused Hearth Sanctuary gift borrows the caster’s Forcefield capacity. |
 | `CRYSTAL` | Uses fixed crystal values; never inherits innate rank. |
 | `ARTIFACT` | Uses only explicit artifact/apotheosis modifiers. |
 
@@ -107,7 +107,7 @@ Random assignment guarantees one allegiance-exclusive option and never duplicate
 | Breezy Bash | Eighteen-tick two-stage Tempest Rite: bounded spherical capture, collision-safe lift/apex, independent slam revalidation, and safe Slow Falling release. |
 | Invisibility | Infinite owned toggle with amplifier 255, no vanilla particles or effect icon, continuous energy drain, and counter-magic/revelation without removing unrelated invisibility. |
 | Time Freeze | Owns Minecraft's true global tick freeze across loaded dimensions through a source-matched lease with no fixed deadline. Before activation it reports the exact per-second drain and safe whole seconds, with an advisory warning above 50 MSPT. Upkeep consumes at least 15% of full capacity each control-clock second; every external tick-state write supersedes POWERS without being undone. |
-| Forcefield | Gives the caster and compatible entities within two blocks independent finite-integrity wards. A glass shell ripples outward from the hit and cracks amber as its pitch falls. Incoming arrows drop, fireballs burst harmlessly against the surface and lightning arcs down to the floor. Reflective Ward sends arrows back once. Same-caster recasts repair/merge safely, crouching allies opt out, and the breaking ward sacrificially absorbs the complete overkill hit. It follows a mind traveller's vulnerable physical body. |
+| Forcefield | Gives the caster and compatible entities within two blocks independent finite-integrity wards. A glass shell ripples outward from the hit and cracks amber as its pitch falls. Incoming arrows drop, fireballs burst harmlessly against the surface and lightning arcs down to the floor. Reflective Ward sends arrows back once. Use the same control again to lower your own ward for free. Matching magic spends 75% of the incoming amount, opposing magic spends 125%, crouching allies opt out, and the breaking ward sacrificially absorbs the complete overkill hit. It follows a mind traveller's vulnerable physical body. |
 | Gravity Displacement | Five-second deterministic pull/orbit/repel field for up to 16 nearby permitted bodies, collision-safe steering, stable boss resistance and overlap arbitration, ranked collapse, projectile curvature, and Slow Falling release. Crouch-selection and artifact snapshots expose the server-owned mode. |
 | Vessel Possession | Up to 30 seconds of server-owned movement, aim, jump, crouch, hotbar, and attack control over a consented player or suitable mob while the caster's body remains vulnerable. Mob AI is restored; higher-ranked players resist. Host death returns the controller under Divine Wrath. |
 | Astral Projection | Bounded 150-block soul-form scouting that begins clear of the vulnerable skin-matched body, with validated return and no invulnerability shortcut. An owner-only actionbar tether shows the body's realm plus compass direction and rounded horizontal distance; cross-realm state redacts direction and distance, and the cue never searches or loads chunks. |
@@ -175,7 +175,7 @@ Crouch-use turns the selected page; normal use casts. A channel locks its item, 
 | Blight — Grave Recall | 10 / 10s / instant | Reports the dimension and block coordinates of the caster's last retained death; in the same dimension it also gives a private compass bearing. Death memories expire after seven in-game days; legacy untimed records remain readable. |
 | Wild — Purification Circle | 20 / 30s / 2.5s | Heals allies in eight blocks. A retained offhand sacred/inert, soul/bound, or blood/dark catalyst selects ordinary cleanse, Soul Link severance, or Exhaustion/anchor relief; unknown or empty catalysts default to cleanse. Amethyst Poisoning is never cleansed. |
 | Wild — Verdant Tending | 22 / 30s / 2s | Bounded plant growth, farmland hydration, and local fire extinguishing. |
-| Wild — Hearth Sanctuary | 28 / 50s / 2s | Gives every living entity in a strict three-block radius an independent 40-integrity sacrificial forcefield. |
+| Wild — Hearth Sanctuary | 28 / 50s / 2s | Aim at another player within 32 blocks to give them your Light or Darkness ward (40–320 integrity). Otherwise protect up to 32 living beings within three blocks for 40 each. Crouching players decline. |
 | Abyssal — Ward-Breaking Ritual | 26 / 60s / 4s | Suppresses the aimed powered Amethyst Ward for 45 seconds without destroying it. |
 | Abyssal — Dispel | 18 / 25s / 1s | Inspection names the exact nearest currently removable field before channel commitment; release revalidates that snapshot, then removes it and/or removable non-amethyst effects and anchor from a valid target. |
 

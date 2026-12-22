@@ -15,7 +15,7 @@ import java.util.Objects;
  * @param preview side-effect-free collision adjustments and pending reactions
  */
 public record PreparedMagicCast(MagicCastContext context, MagicCastPreview preview,
-		CastSource source, ActionRegistrySnapshot registrySnapshot) {
+		CastSource source, ActionRegistrySnapshot registrySnapshot, boolean corrupted) {
 	/** Validates the immutable transaction handle. */
 	public PreparedMagicCast {
 		Objects.requireNonNull(context, "context");

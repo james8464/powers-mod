@@ -3,6 +3,7 @@ package com.powers.spell;
 import com.powers.AmethystWardBlock;
 import com.powers.PowersEffects;
 import com.powers.fx.PowerFx;
+import com.powers.fx.AstralSign;
 import com.powers.player.LastDeathRecord;
 import com.powers.player.PlayerPowers;
 import com.powers.power.AmethystDampening;
@@ -44,6 +45,10 @@ final class SpellEffects {
 		double range = SpellCastValues.from(PowerScalingService.unranked(spell.id()))
 				.targetRange();
 		return switch (spell.effect()) {
+			case HEARTH_SANCTUARY -> {
+				LivingEntity aimed = PowerTargeting.findLivingTarget(caster, range);
+				yield aimed instanceof ServerPlayer ? SpellTarget.entity(aimed) : SpellTarget.none();
+			}
 			case CELESTIAL_RUIN -> SpellTarget.block(celestialTarget(caster, range));
 			case DIMENSIONAL_ANCHOR, BLOOD_READING ->
 					SpellTarget.entity(PowerTargeting.findLivingTarget(caster, range));
@@ -70,7 +75,8 @@ final class SpellEffects {
 		boolean success = switch (spell.effect()) {
 			case AUGURY -> augury(caster);
 			case CARTOGRAPHERS_STAR -> false;
-			case HEARTH_SANCTUARY -> hearthSanctuary(caster);
+			case HEARTH_SANCTUARY -> lockedTarget != null && lockedTarget.entityId() != null
+					? bestowWard(caster, target) : hearthSanctuary(caster);
 			case BLOOD_READING -> bloodReading(caster, target);
 			case GRAVE_RECALL -> graveRecall(caster);
 			case VERDANT_TENDING -> verdantTending(caster, values);
@@ -85,11 +91,13 @@ final class SpellEffects {
 		};
 		if (success) {
 			Vec3 origin = caster.position().add(0, 1, 0);
-			PowerFx.rune(level, origin, 1.9 * values.fieldRadius() / 7.0,
-					color(spell.effect()), 22,
-					level.getGameTime() * 0.04);
-			PowerFx.spiral(level, origin, 0.65, 2.8,
-					color(spell.effect()), 18, 0);
+			AstralSign sign = AstralSign.of(spell.effect());
+			Vec3 locus = lockedTarget != null && lockedTarget.blockPos() != null
+					? Vec3.atCenterOf(focus).add(0, 0.5, 0)
+					: target != null && spell.effect() != SpellEffect.DISPEL ? target.position() : caster.position();
+			sign.release(caster, locus);
+			PowerFx.rune(level, caster.position().add(0, 0.08, 0), 1.9 * values.fieldRadius() / 7.0,
+					sign.tint(caster), 22, level.getGameTime() * 0.04);
 			PowerFx.sound(level, origin, SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.9f);
 		}
 		return success;
@@ -257,22 +265,42 @@ final class SpellEffects {
 		return true;
 	}
 
+	private static boolean bestowWard(ServerPlayer caster, LivingEntity target) {
+		if (!(target instanceof ServerPlayer recipient) || recipient.isSpectator()
+				|| recipient.isShiftKeyDown() || recipient == caster) return false;
+		boolean dark = com.powers.player.SkillSystem.hasDarknessTag(caster);
+		float integrity = HearthSanctuaryRules.giftIntegrity(com.powers.player.SkillSystem.effectiveLevel(caster));
+		if (!ForcefieldAbility.grantWard(caster, recipient, integrity, dark)) return false;
+		ServerLevel level = (ServerLevel) caster.level();
+		int color = dark ? 0x9D43DE : 0x63ECFF;
+		PowerFx.beam(level, caster.getEyePosition(), recipient.position().add(0, 1, 0),
+				PowerFx.dust(color, 0.8F), 32);
+		PowerFx.sound(level, recipient.position(), SoundEvents.BEACON_ACTIVATE, 0.85F, dark ? 0.58F : 1.2F);
+		Component message = Component.translatable(dark ? "spell.powers.hearth_sanctuary.dark"
+				: "spell.powers.hearth_sanctuary.light", caster.getDisplayName(),
+				recipient.getDisplayName(), Math.round(integrity));
+		caster.sendSystemMessage(message);
+		recipient.sendSystemMessage(message);
+		return true;
+	}
+
 	private static boolean hearthSanctuary(ServerPlayer caster) {
 		ServerLevel level = (ServerLevel) caster.level();
-		ForcefieldAbility.raiseSpellWard(level, caster, HearthSanctuaryRules.INTEGRITY);
-		int raised = 1;
+		boolean dark = com.powers.player.SkillSystem.hasDarknessTag(caster);
+		int raised = ForcefieldAbility.grantWard(caster, caster, HearthSanctuaryRules.INTEGRITY, dark) ? 1 : 0;
 		for (LivingEntity target : BoundedEntityCandidates.living(level,
 				caster.getBoundingBox().inflate(HearthSanctuaryRules.RADIUS),
 				HearthSanctuaryRules.MAX_TARGETS - 1,
 				entity -> entity != caster && entity.isAlive() && !entity.isSpectator()
 						&& HearthSanctuaryRules.withinRadius(entity.distanceToSqr(caster)))) {
-			ForcefieldAbility.raiseSpellWard(level, target, HearthSanctuaryRules.INTEGRITY);
-			raised++;
+			if (target instanceof ServerPlayer player && player.isShiftKeyDown()) continue;
+			if (ForcefieldAbility.grantWard(caster, target, HearthSanctuaryRules.INTEGRITY, dark)) raised++;
 		}
+		if (raised == 0) return false;
 		Vec3 center = caster.position().add(0.0, 0.08, 0.0);
-		PowerFx.ring(level, center, HearthSanctuaryRules.RADIUS, 0xD8B85B,
+		PowerFx.ring(level, center, HearthSanctuaryRules.RADIUS, dark ? 0x7420B4 : 0xD8B85B,
 				32, level.getGameTime() * 0.04);
-		PowerFx.ring(level, center.add(0.0, 0.12, 0.0), 2.4, 0x5BE2D2,
+		PowerFx.ring(level, center.add(0.0, 0.12, 0.0), 2.4, dark ? 0xEB58D4 : 0x5BE2D2,
 				28, level.getGameTime() * -0.05);
 		PowerFx.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.0F, 0.72F);
 		caster.sendSystemMessage(Component.translatable("spell.powers.hearth_sanctuary.raised", raised));
@@ -353,15 +381,5 @@ final class SpellEffects {
 		return target != null && target.isAlive() && !AmethystDampening.isDampened(target)
 				&& PowerProtection.mayHarm(caster, target)
 				&& !SpellFieldManager.isSanctuaryProtected((ServerLevel) target.level(), target);
-	}
-
-	private static int color(SpellEffect effect) {
-		return switch (effect) {
-			case SOUL_COMPASS, AUGURY, CARTOGRAPHERS_STAR, CELESTIAL_RUIN -> 0xD9E9FF;
-			case DIMENSIONAL_ANCHOR -> 0x665C99;
-			case BLOOD_READING, GRAVE_RECALL -> 0x67405B;
-			case PURIFICATION_CIRCLE, VERDANT_TENDING, HEARTH_SANCTUARY -> 0x65A765;
-			case WARD_BREAKING_RITUAL, DISPEL -> 0x7455A8;
-		};
 	}
 }

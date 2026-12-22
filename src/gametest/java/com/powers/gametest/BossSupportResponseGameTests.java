@@ -516,6 +516,24 @@ public final class BossSupportResponseGameTests {
 			var shields = MagicShieldManager.global();
 			helper.assertTrue(result == AbilityActivationService.Result.ACTIVATED && data.energy() < energy
 					&& shields.active(caster.getUUID(), tick), "Forcefield was not raised and paid for: " + route);
+			var raised = shields.snapshot(caster.getUUID(), tick).orElseThrow();
+			helper.assertTrue(raised.dark() == (alignment == ArtifactAlignment.DARKNESS)
+					&& raised.expiresAt() == Long.MAX_VALUE, "Wrong ward affinity or expiry: " + route);
+			long deadline = data.cooldownReadyAt("powers:forcefield");
+			int paid = data.energy();
+			var lowered = alignment == null ? AbilityActivationService.activate(caster, ability, "powers:forcefield")
+					: ArtifactWeaponManager.activateSelected(caster, alignment);
+			helper.assertTrue(lowered == AbilityActivationService.Result.ACTIVATED
+					&& !shields.active(caster.getUUID(), tick) && paid == data.energy()
+					&& deadline == data.cooldownReadyAt("powers:forcefield"),
+					"Second press failed to lower field freely during recovery: " + route);
+			data.clearCooldown("powers:forcefield");
+			data.forceRestoreEnergy();
+			var recast = alignment == null ? AbilityActivationService.activate(caster, ability, "powers:forcefield")
+					: ArtifactWeaponManager.activateSelected(caster, alignment);
+			helper.assertTrue(recast == AbilityActivationService.Result.ACTIVATED
+					&& raised.equals(shields.snapshot(caster.getUUID(), tick).orElseThrow()),
+					"Recast did not raise a fresh ward: " + route);
 			helper.assertFalse(shields.active(boss.getUUID(), tick), "Forcefield shielded the opposing boss: " + route);
 			var attack = caster.damageSources().mobAttack(boss);
 			helper.assertFalse(caster.isInvulnerableTo(level, attack), "Survival fixture is invulnerable: " + route);

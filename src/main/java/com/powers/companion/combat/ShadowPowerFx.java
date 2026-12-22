@@ -23,7 +23,7 @@ public final class ShadowPowerFx {
 		};
 		PowerFx.rune(level, shadow.position().add(0.0, 0.08, 0.0),
 				action.workClass() == ShadowPowerAction.WorkClass.GLOBAL ? 5.0 : 1.5,
-				color, action.workClass() == ShadowPowerAction.WorkClass.GLOBAL ? 48 : 20,
+				com.powers.fx.CastPalette.DARK, action.workClass() == ShadowPowerAction.WorkClass.GLOBAL ? 48 : 20,
 				level.getGameTime() * 0.06);
 		PowerFx.burst(level, shadow.getEyePosition(), com.powers.PowersParticles.ECLIPSE,
 				action.workClass() == ShadowPowerAction.WorkClass.GLOBAL ? 28 : 8, 0.45, 0.02);

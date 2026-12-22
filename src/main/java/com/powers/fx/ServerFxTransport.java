@@ -61,6 +61,14 @@ final class ServerFxTransport {
 	static void burst(ServerLevel level, Vec3 position, ParticleOptions particle,
 			int count, double spread, double speed, boolean protectFirstPerson) {
 		if (count <= 0) return;
+		if (CastPalette.corrupted()) {
+			if (particle instanceof net.minecraft.core.particles.DustParticleOptions dust) {
+				particle = PowerFx.dust(CastPalette.THORN, dust.getScale());
+			} else if (particle == com.powers.PowersParticles.MOTE || particle == com.powers.PowersParticles.SPARK
+					|| particle == com.powers.PowersParticles.RIBBON) {
+				particle = com.powers.PowersParticles.ECLIPSE;
+			}
+		}
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
 		int adaptiveCount = AdaptiveFxBudget.scaleCount(count, adaptiveScale(level), 1);
@@ -99,7 +107,8 @@ final class ServerFxTransport {
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
 		BeamFxStyle style = BeamFxStyle.from(particle);
-		int color = BeamFxStyle.color(particle);
+		int color = CastPalette.corrupted() && style == BeamFxStyle.COLORED
+				? CastPalette.DARK : BeamFxStyle.color(particle);
 		long eventId = Integer.toUnsignedLong(Objects.hash(tick, from, to, style, color));
 		FxPayloadBatch.Beam payloads = FxPayloadBatch.beam(eventId, style,
 				from.x, from.y, from.z, to.x, to.y, to.z, color);
@@ -126,6 +135,7 @@ final class ServerFxTransport {
 
 	private static void shape(ServerLevel level, Vec3 center, double radius, double height,
 			int rgb, int points, double phase, ShapeFxKind kind, FxLodScope scope) {
+		rgb = CastPalette.shape(kind, rgb);
 		int requested = kind.requestedParticles(points);
 		if (requested <= 0 || !finite(center) || !Double.isFinite(radius)
 				|| !Double.isFinite(height) || !Double.isFinite(phase)) return;
@@ -138,7 +148,7 @@ final class ServerFxTransport {
 				center.x, center.y, center.z, radius, height, rgb, phase);
 		FxShapeFamily family = switch (kind) {
 			case RING, WARD, WARD_HIT, WARD_BREAK -> FxShapeFamily.RING;
-			case RUNE -> FxShapeFamily.RUNE;
+			case RUNE, ASTRAL -> FxShapeFamily.RUNE;
 			case SPIRAL, DEPARTURE, ARRIVAL -> FxShapeFamily.SPIRAL;
 		};
 		if (scope != FxLodScope.LOCAL) requested = Math.max(family.minimumSamples(), requested);

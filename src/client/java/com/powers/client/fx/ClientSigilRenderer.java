@@ -2,6 +2,7 @@ package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.powers.fx.CastPalette;
 import com.powers.fx.ShapeFxKind;
 import com.powers.network.MagicFxPackets.ShapeFxPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -55,7 +56,7 @@ public final class ClientSigilRenderer {
 		var center = new Vec3(p.x(), p.y() + 0.035, p.z());
 		if (center.distanceToSqr(client.gameRenderer.mainCamera().position()) > 40 * 40) return;
 		for (Mark mark : ACTIVE) {
-			if (mark.shape.kind() == p.kind() && mark.center.distanceToSqr(center) < 0.04
+			if (mark.shape.kind() == p.kind() && mark.shape.color() == p.color() && mark.center.distanceToSqr(center) < 0.04
 					&& Math.abs(mark.shape.radius() - p.radius()) < 0.12) return;
 		}
 		if (ACTIVE.size() < 12) ACTIVE.add(new Mark(p, client.level.dimension(), center, client.level.getGameTime()));
@@ -90,7 +91,14 @@ public final class ClientSigilRenderer {
 		double spin = reduced ? 0 : age * 0.035;
 		int hue = p.color() & 0xffffff;
 		int ink = hue | (int) (178 * fade) << 24;
-		int pearl = hue | 0xC8C4AB | (int) (220 * fade) << 24;
+		boolean dark = hue == CastPalette.DARK;
+		int pearl = (dark ? CastPalette.THORN : hue | 0xC8C4AB) | (int) (220 * fade) << 24;
+		if (dark) {
+			CorruptionVines.draw(out, center, p.radius() * Math.cos(p.phase()),
+					p.radius() * Math.sin(p.phase()), reduced ? 12 : age, fade);
+			ink = CastPalette.INK | (int) (220 * fade) << 24;
+			spin *= -1;
+		}
 		if (p.kind() == ShapeFxKind.SPIRAL) {
 			if (reduced) return;
 			for (int strand = 0; strand < 2; strand++) {
@@ -101,11 +109,11 @@ public final class ClientSigilRenderer {
 					double weight = Math.max(0, 1 - Math.abs(age / 11 - t) * 2.5);
 					if (weight <= 0) continue;
 					double y = t * p.height(), end = y + p.height() / STEPS;
-					double width = weight * 0.095;
+					double width = weight * (dark ? 0.135 : 0.095);
 					int k = i * 2 % STEPS, j = (k + 2) % STEPS;
 					point(out, center, c, s, k, 1, y, hue);
 					point(out, center, c, s, k, 1, y + width, ink);
-					point(out, center, c, s, j, 1, end + width, ink);
+					point(out, center, c, s, j, 1, end + width, dark ? pearl : ink);
 					point(out, center, c, s, j, 1, end, hue);
 				}
 			}
@@ -117,6 +125,7 @@ public final class ClientSigilRenderer {
 			int j = (i + 1) % STEPS;
 			band(out, center, c, s, i, j, 1, 1, 0.014, ink, pearl);
 			if (i % 3 == 0) band(out, center, c, s, i, j, 0.964, 0.964, i % 12 == 0 ? 0.1 : 0.041, hue, pearl);
+			if (dark && i % 12 > 6) continue;
 			band(out, center, u, v, i, j, PETAL[i], PETAL[j], 0.11, hue, ink);
 			band(out, center, u, v, i, j, PETAL[i], PETAL[j], 0.018, ink, pearl);
 		}

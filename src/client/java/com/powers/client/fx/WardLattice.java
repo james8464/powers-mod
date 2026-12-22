@@ -49,8 +49,8 @@ final class WardLattice {
 			Vec3 v = normal.cross(u);
 			corners.sort(Comparator.comparingDouble(point -> Math.atan2(point.dot(v), point.dot(u))));
 			var spokes = new ArrayList<Vec3>(5);
-			if (corners.size() == 5) for (int i = 0; i < 5; i++)
-				spokes.add(corners.get(i).lerp(corners.get((i + 1) % 5), 0.11));
+			for (int i = 0; i < corners.size(); i++)
+				spokes.add(corners.get(i).lerp(corners.get((i + 1) % corners.size()), 0.11));
 			cells.add(new Cell(normal, List.copyOf(corners), List.copyOf(spokes)));
 		}
 		return List.copyOf(cells);

@@ -2,6 +2,11 @@ package com.powers.power.abilities;
 
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
+import com.powers.fx.CastPalette;
+import com.powers.magic.participant.MagicParticipant;
+import com.powers.magic.participant.MagicParticipant.Alignment;
+import com.powers.magic.participant.MagicParticipants;
+import com.powers.player.SkillSystem;
 import com.powers.entity.PlayerLikeTarget;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
@@ -12,6 +17,7 @@ import com.powers.power.state.PowerEntityState;
 import com.powers.progression.ScaledMagicValues;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
+import com.powers.util.PowerMessages;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,21 +41,37 @@ public class ForcefieldAbility extends Ability {
 				500, false);
 	}
 
+	/** The shield itself owns dismissal, so breaking it never leaves a stale toggle. */
+	@Override
+	public boolean isSelectionAction(ServerPlayer player) {
+		return MagicShieldManager.global().active(player.getUUID(), player.level().getServer().getTickCount());
+	}
+
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
+		ServerLevel level = (ServerLevel) player.level();
+		if (isSelectionAction(player)) {
+			var ward = MagicShieldManager.global().snapshot(player.getUUID(), level.getServer().getTickCount()).orElseThrow();
+			clear(player.getUUID());
+			PowerFx.wardImpact(level, player.position().add(0, 1, 0), new Vec3(0, 1, 0),
+					ward.dark() ? CastPalette.DARK : CastPalette.LIGHT, true);
+			PowerFx.sound(level, player.position(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, 0.65f, 1.4f);
+			PowerMessages.overlay(player, Component.translatable("ability.powers.toggle_off", name()));
+			return true;
+		}
 		ScaledMagicValues scaled = scaling(player);
 		float integrity = (float) (BASE_INTEGRITY * innateLevel(player).capacityMultiplier());
 		boolean reflective = scaled.unlockedVariants().contains("reflective_ward");
-		ServerLevel level = (ServerLevel) player.level();
+		boolean dark = SkillSystem.hasDarknessTag(player);
 		// The caster is never displaced by a crowded entity-section prefix.
-		raiseWard(level, player, integrity, reflective);
+		raiseWard(level, player, player.getUUID(), integrity, reflective, dark);
 		for (LivingEntity protectedTarget : com.powers.util.BoundedEntityCandidates.living(
 				level, player.getBoundingBox().inflate(2.0), 16,
 				target -> target != player && target.isAlive() && !target.isSpectator()
 						&& ForcefieldRules.mayShare(PlayerLikeTarget.isCompatible(target),
 								target instanceof ServerPlayer ally && ally.isShiftKeyDown(),
 								target.distanceToSqr(player)))) {
-			raiseWard(level, protectedTarget, player.getUUID(), integrity, reflective);
+			raiseWard(level, protectedTarget, player.getUUID(), integrity, reflective, dark);
 		}
 		for (ServerPlayer ally : level.players()) {
 			if (ally != player && ally.isShiftKeyDown() && ally.distanceToSqr(player) <= 4.0) {
@@ -61,21 +83,35 @@ public class ForcefieldAbility extends Ability {
 		return true;
 	}
 
-	private static void raiseWard(ServerLevel level, LivingEntity target,
-			float integrity, boolean reflective) {
-		raiseWard(level, target, target.getUUID(), integrity, reflective);
+	private static boolean raiseWard(ServerLevel level, LivingEntity target, UUID sourceOwner,
+			float integrity, boolean reflective, boolean dark) {
+		long tick = level.getServer().getTickCount();
+		var shields = MagicShieldManager.global();
+		shields.active(target.getUUID(), tick); // Drop a timed ward that expired between ambience ticks.
+		if (!shields.raise(target.getUUID(), sourceOwner, integrity,
+				ForcefieldRules.expiryTick(), reflective, dark)) return false;
+		showWard(level, target, target.getUUID(), tick);
+		if (target instanceof ServerPlayer player) {
+			shields.snapshot(target.getUUID(), tick).ifPresent(ward -> reportIntegrity(player, ward.integrity()));
+		}
+		return true;
 	}
 
-	private static void raiseWard(ServerLevel level, LivingEntity target, UUID sourceOwner,
-			float integrity, boolean reflective) {
-		MagicShieldManager.global().raise(target.getUUID(), sourceOwner, integrity,
-				ForcefieldRules.expiryTick(), reflective);
-		showWard(level, target, target.getUUID(), level.getServer().getTickCount());
+	/** A chosen recipient keeps the original caster's alignment even after they leave. */
+	public static boolean grantWard(ServerPlayer caster, LivingEntity target, float integrity, boolean dark) {
+		if (target.level() != caster.level() || !target.isAlive() || target.isSpectator()
+				|| !Float.isFinite(integrity) || integrity <= 0) return false;
+		return raiseWard((ServerLevel) caster.level(), target, caster.getUUID(), integrity, false, dark);
+	}
+
+	private static void reportIntegrity(ServerPlayer player, float integrity) {
+		PowerMessages.overlay(player, Component.translatable("ability.powers.forcefield.integrity",
+				(int) Math.ceil(integrity)));
 	}
 
 	/** Raises a fixed-integrity, non-reflective ward for an unranked spell target. */
 	public static void raiseSpellWard(ServerLevel level, LivingEntity target, float integrity) {
-		raiseWard(level, target, integrity, false);
+		raiseWard(level, target, target.getUUID(), integrity, false, false);
 	}
 
 	public static boolean absorbDamage(LivingEntity target, DamageSource source, float amount) {
@@ -85,7 +121,9 @@ public class ForcefieldAbility extends Ability {
 	/** Lets a detached physical body consume the shield owned by its remote mind. */
 	public static boolean absorbDamage(LivingEntity shieldOwner, LivingEntity visualTarget,
 			DamageSource source, float amount) {
-		if (MagicShieldManager.global().isEmpty() || !ForcefieldRules.interceptable(source.is(DamageTypes.GENERIC_KILL),
+		if (MagicShieldManager.global().isEmpty()
+				|| !MagicShieldManager.global().active(shieldOwner.getUUID(), visualTarget.level().getServer().getTickCount())
+				|| !ForcefieldRules.interceptable(source.is(DamageTypes.GENERIC_KILL),
 				source.is(DamageTypes.FELL_OUT_OF_WORLD), amount)) return false;
 		boolean lightning = source.is(DamageTypes.LIGHTNING_BOLT)
 				|| source instanceof com.powers.power.PowerDamage.Lightning;
@@ -95,7 +133,9 @@ public class ForcefieldAbility extends Ability {
 				: direct instanceof Projectile shot ? shot.getDeltaMovement().reverse()
 				: source.getSourcePosition() == null ? Vec3.ZERO : source.getSourcePosition().subtract(center);
 		normal = normal.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : normal.normalize();
-		MagicShieldManager.Impact impact = intercept(shieldOwner, visualTarget, amount, normal);
+		Alignment attack = com.powers.power.PowerDamage.isPowerDamage(source)
+				? magicAlignment(source.getEntity()) : Alignment.NEUTRAL;
+		MagicShieldManager.Impact impact = intercept(shieldOwner, visualTarget, amount, normal, attack);
 		if (!impact.blocked()) return false;
 		ServerLevel level = (ServerLevel) visualTarget.level();
 		if (lightning) com.powers.fx.WardGrounding.discharge(level, center);
@@ -124,13 +164,27 @@ public class ForcefieldAbility extends Ability {
 		return true;
 	}
 
+	static Alignment magicAlignment(Entity source) {
+		if (source instanceof com.powers.entity.RealmHerald herald) {
+			return herald.realmKind() == com.powers.realm.RealmKind.DARK ? Alignment.DARKNESS : Alignment.RADIANT;
+		}
+		if (!(source instanceof LivingEntity caster)) return Alignment.NEUTRAL;
+		if (caster.entityTags().contains(SkillSystem.DARKNESS_TAG)) return Alignment.DARKNESS;
+		return MagicParticipants.resolve(caster).map(MagicParticipant::alignment).orElse(Alignment.NEUTRAL);
+	}
+
 	static MagicShieldManager.Impact intercept(LivingEntity shieldOwner, LivingEntity visualTarget,
 			float amount, Vec3 normal) {
+		return intercept(shieldOwner, visualTarget, amount, normal, Alignment.NEUTRAL);
+	}
+
+	static MagicShieldManager.Impact intercept(LivingEntity shieldOwner, LivingEntity visualTarget,
+			float amount, Vec3 normal, Alignment attack) {
 		ServerLevel level = (ServerLevel) visualTarget.level();
 		long tick = level.getServer().getTickCount();
 		var shields = MagicShieldManager.global();
 		int previous = shields.fractureStage(shieldOwner.getUUID(), tick);
-		var impact = shields.absorb(shieldOwner.getUUID(), amount, tick);
+		var impact = shields.absorb(shieldOwner.getUUID(), amount, tick, attack);
 		if (!impact.blocked()) return impact;
 		LayeredDamageLedger.global().recordWard(new LayeredDamageResolver.WardDecision(
 				true, amount, impact.blockedDamage(), impact.integritySpent(),
@@ -139,7 +193,8 @@ public class ForcefieldAbility extends Ability {
 			showWard(level, visualTarget, shieldOwner.getUUID(), tick);
 		}
 		Vec3 center = visualTarget.position().add(0, 1, 0);
-		int color = impact.shattered() ? 0xE8F8FF : impact.fractureStage() == 0 ? 0x40C4FF : 0x8ADCF7;
+		if (shieldOwner instanceof ServerPlayer player) reportIntegrity(player, impact.integrity());
+		int color = impact.dark() ? CastPalette.DARK : CastPalette.LIGHT;
 		Vec3 contact = center.add(normal.scale(RADIUS));
 		PowerFx.wardImpact(level, center, normal, color, impact.shattered());
 		PowerFx.burst(level, contact, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
@@ -154,18 +209,14 @@ public class ForcefieldAbility extends Ability {
 	private static void showWard(ServerLevel level, LivingEntity target, UUID owner, long tick) {
 		MagicShieldManager.global().snapshot(owner, tick).ifPresent(ward -> {
 			int fracture = ward.fractureStage();
-			int ownerColor = 0x4080FF | ((ward.sourceOwner().hashCode() & 0x3F) << 8);
-			int color = fracture == 0 ? ownerColor : fracture == 1 ? 0x8ADCF7 : 0xD6F5FF;
+			int color = ward.dark() ? CastPalette.DARK : CastPalette.LIGHT;
 			PowerFx.ward(level, target.position().add(0, 1, 0), color, fracture, target.getId());
 		});
 	}
 
 	public static void tickAll(MinecraftServer server) {
 		long tick = server.getTickCount();
-		if (tick % 10 != 0) {
-			MagicShieldManager.global().expire(tick);
-			return;
-		}
+		if (tick % 10 != 0 || MagicShieldManager.global().isEmpty()) return;
 		for (UUID owner : MagicShieldManager.global().activeOwners(tick)) {
 			LivingEntity target = findLiving(server, owner);
 			if (target == null || !target.isAlive()) continue;

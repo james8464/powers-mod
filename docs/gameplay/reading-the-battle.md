@@ -15,6 +15,32 @@ Watch the ripple to see where a shot came from. With Reflective Ward unlocked,
 a higher chime marks the return flight. An arrow can only be returned once.
 A friend who wants to stay outside the spell can crouch before you cast.
 
+Use the same power or weapon control again to lower your shell. It costs no
+energy to lower and leaves your allies protected. The original cooldown still
+applies to raising another. Death, disconnect and server shutdown clear wards.
+
+## A ward for one friend
+
+Select Hearth Sanctuary in the Wild Grimoire. Aim at another player within
+32 blocks and use the book. The spell remembers who you picked. If they move
+out of range, break line of sight or crouch before release, the gift fails.
+Your alignment determines the colour and your rank grants 40 integrity plus
+28 per level. The gift does not copy Reflective Ward. Aim at the ground for
+the usual three-block circle with 40 integrity each.
+
+A hit worth 20 from matching magic costs 15 integrity. Opposing magic costs
+25. An ordinary arrow or unfamiliar attack costs its usual amount. The void
+and administrative kills bypass wards. A different caster cannot overwrite
+your ward. Ask Shadow to “use forcefield” or “stop forcefield” by starting
+your chat line with “shadow,”.
+
+## Reading a ritual
+
+Watch the stars draw the shape of your spell. A sprout marks Verdant Tending,
+an hourglass marks Grave Recall and a comet warns of Celestial Ruin.
+Darkness reverses the orbit and grows thorn-like branches between the stars.
+The release lights the place where the spell succeeds.
+
 ## Two ways to use Fireball
 
 Press the power key once to shoot. A shield or ward can stop the shot, and an

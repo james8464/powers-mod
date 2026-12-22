@@ -1,5 +1,6 @@
 package com.powers.client.fx;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.BeamFxStyle;
 import net.minecraft.world.phys.Vec3;
 
@@ -9,7 +10,8 @@ record BeamPath(Vec3 start, Vec3 end, Vec3 axis, Vec3 side, Vec3 up, double leng
 		CHAIN(0x92DCFF, 0xE4FAFF, 5),
 		SOLAR(0xFF962E, 0xFFF5CB, 3),
 		VOID(0xB975FF, 0x260A3F, 7),
-		SHADOW(0xC43551, 0xFFD3BF, 5);
+		SHADOW(0xC43551, 0xFFD3BF, 5),
+		CORRUPTED(CastPalette.THORN, CastPalette.INK, 5);
 
 		final int edge, core, ticks;
 
@@ -25,6 +27,7 @@ record BeamPath(Vec3 start, Vec3 end, Vec3 axis, Vec3 side, Vec3 up, double leng
 		if (style == BeamFxStyle.ELECTRIC) return Kind.CHAIN;
 		if (style != BeamFxStyle.COLORED) return null;
 		return switch (color) {
+			case CastPalette.DARK -> Kind.CORRUPTED;
 			case 0xFFD166 -> Kind.SOLAR;
 			case 0x6D32A8, 0x48105F -> Kind.VOID;
 			case 0xA1222C -> Kind.SHADOW;
@@ -65,6 +68,10 @@ record BeamPath(Vec3 start, Vec3 end, Vec3 axis, Vec3 side, Vec3 up, double leng
 		} else {
 			angle = t * Math.PI * Math.min(6, segments / 4.0)
 					+ time * (kind == Kind.VOID ? 0.34 : -0.48);
+			if (kind == Kind.CORRUPTED) {
+				angle += 0.9 * Math.sin(t * 18 + time * 0.42);
+				radius *= 0.67 + 0.33 * Math.cos(t * 29 - time * 0.62);
+			}
 		}
 		return start.lerp(end, t).add(side.scale(radius * Math.cos(angle)))
 				.add(up.scale(radius * Math.sin(angle)));

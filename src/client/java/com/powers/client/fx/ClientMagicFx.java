@@ -45,6 +45,7 @@ public final class ClientMagicFx {
 		ClientImpactFront.tick(client);
 		ClientWardRenderer.tick(client);
 		ClientSigilRenderer.tick(client);
+		ClientAstralRenderer.tick(client);
 		if (client.level == null || client.player == null) {
 			PENDING.clear();
 			return;
@@ -117,6 +118,7 @@ public final class ClientMagicFx {
 		ClientImpactFront.reset();
 		ClientWardRenderer.reset();
 		ClientSigilRenderer.reset();
+		ClientAstralRenderer.reset();
 		PENDING.clear();
 		TRANSFORM_BUFFER.remove();
 	}

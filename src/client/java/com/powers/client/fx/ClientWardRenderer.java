@@ -1,5 +1,6 @@
 package com.powers.client.fx;
 
+import com.powers.fx.CastPalette;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.powers.network.MagicFxPackets.ShapeFxPayload;
@@ -116,6 +117,8 @@ public final class ClientWardRenderer {
 	private static void draw(VertexConsumer out, Frame f) {
 		double distance = f.center.length();
 		boolean detail = distance < 14 && !f.inside;
+		boolean dark = f.tint == CastPalette.DARK;
+		boolean light = f.tint == CastPalette.LIGHT;
 		double open = f.reduced ? 1 : Math.clamp(f.life / 7, 0, 1);
 		double expansion = !f.reduced && f.breakAge >= 0 ? f.breakAge * 0.09 : 0;
 		int index = 0;
@@ -137,13 +140,20 @@ public final class ClientWardRenderer {
 					+ 0.055 * pulse - (f.reduced ? 0 : 0.11 * hit);
 			double aperture = (cracked ? 0.84 : 0.955) * (1 - expansion * 0.65);
 			double fall = expansion * expansion * (seed / 32.0);
-			int hue = cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
+			int hue = dark ? (cracked ? 0xFA2D53 : key ? 0xA82076 : CastPalette.DARK)
+					: light ? (cracked ? 0xFF8441 : key ? 0xFFFADE : CastPalette.LIGHT)
+					: cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
 			double shine = Math.min(1, pulse + hit + (f.breakAge >= 0 ? 0.8 : 0));
 			int edge = color(alpha * (81 + 101 * rim * rim + 70 * glint + 160 * shine),
-					shine > 0.4 ? 0xF1FFFF : hue | 0x406040);
-			int glass = color(alpha * (4 + 18 * rim * rim + 9 * glint + 72 * shine), hue);
+					dark ? (shine > 0.4 ? 0xFF99C2 : hue | 0xA02040)
+							: shine > 0.4 ? 0xF1FFFF : light ? hue : hue | 0x406040);
+			int glass = color(alpha * ((dark ? 32 : 4) + 18 * rim * rim + 9 * glint + 72 * shine),
+					dark ? CastPalette.INK : hue);
 			int halo = color(alpha * (38 + 48 * rim * rim + 45 * glint + 84 * shine), hue);
-			int gold = color(alpha * (175 + 80 * glint), 0xFFF2BE);
+			int gold = color(alpha * (175 + 80 * glint), dark ? CastPalette.THORN : 0xFFF2BE);
+			// Corruption grows upward across the facets, racing ahead where a blow lands.
+			double growth = !dark || f.reduced ? 1 : Math.clamp(
+					(f.life - 3 * (n.y + 1) - seed * 0.06) / 6 + shine, 0, 1);
 			var corners = cell.corners();
 			for (int i = 0; i < corners.size(); i++) {
 				Vec3 a = corners.get(i), b = corners.get((i + 1) % corners.size());
@@ -153,6 +163,15 @@ public final class ClientWardRenderer {
 					if (detail) strip(out, f, n, a, b, radius, fall, aperture * 0.62, aperture, hue & 0xffffff, halo);
 				}
 				strip(out, f, n, a, b, radius, fall, aperture - (detail ? 0.036 + shine * 0.055 : 0.05), aperture, edge, edge);
+				if (detail && dark && growth > 0 && (i + seed) % 3 == 0) {
+					// Taper from the keystone to the rim, then fork along the neighbouring facet.
+					Vec3 fork = cell.spokes().get(i);
+					strip(out, f, n, a, fork, radius, fall, 0, growth * aperture, gold, edge);
+					if (growth > 0.48) {
+						strip(out, f, n, fork, b, radius, fall, 0.48 * aperture, (0.48 + 0.3 * (growth - 0.48)) * aperture,
+								edge, CastPalette.DARK);
+					}
+				}
 				if (detail && (key || shine > 0.18)) {
 					strip(out, f, n, a, b, radius, fall, aperture * 0.77, aperture * 0.81, edge, edge);
 					if (key) {

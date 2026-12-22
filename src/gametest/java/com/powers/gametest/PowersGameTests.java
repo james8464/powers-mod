@@ -1609,6 +1609,20 @@ public final class PowersGameTests {
 				"Caster did not receive shared integrity");
 		helper.assertTrue(MagicShieldManager.global().active(ally.getUUID(), tick),
 				"Nearby ally did not receive shared integrity");
+		var shared = MagicShieldManager.global().snapshot(ally.getUUID(), tick).orElseThrow();
+		helper.assertTrue(shared.sourceOwner().equals(caster.getUUID()) && !shared.dark(),
+				"Shared ward lost its caster or affinity");
+		helper.assertTrue(ForcefieldAbility.absorbDamage(ally, com.powers.power.PowerDamage.source(caster), 8F)
+				&& MagicShieldManager.global().snapshot(ally.getUUID(), tick).orElseThrow().integrity()
+				== shared.integrity() - 6F, "Matching magic failed to resist");
+		caster.addTag(SkillSystem.DARKNESS_TAG);
+		helper.assertTrue(ForcefieldAbility.absorbDamage(ally, new com.powers.power.PowerDamage.Lightning(caster), 8F)
+				&& MagicShieldManager.global().snapshot(ally.getUUID(), tick).orElseThrow().integrity()
+				== shared.integrity() - 16F, "Opposing lightning did not strain the original light ward");
+		helper.assertTrue(new ForcefieldAbility().activate(caster, com.powers.player.PlayerPowers.get(caster))
+				&& !MagicShieldManager.global().active(caster.getUUID(), tick)
+				&& MagicShieldManager.global().active(ally.getUUID(), tick),
+				"Dismissing a personal ward also destroyed an independent shared ward");
 		helper.assertTrue(ForcefieldAbility.absorbDamage(ally, ally.damageSources().generic(), 50_000.0F),
 				"Overkill impact bypassed the sacrificial shield");
 		helper.assertFalse(MagicShieldManager.global().active(ally.getUUID(), tick),

@@ -1,5 +1,6 @@
 package com.powers.item;
 
+import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -116,7 +117,8 @@ public final class ArtifactInventoryRuntime {
 			if (action.ability().isToggle() && data.isToggleActive(key)
 					&& tick % Math.max(1, action.ability().activeTickInterval()) == 0) {
 				CastScalingContext.withSource(CastSource.ARTIFACT,
-						() -> action.ability().tickActive(player, data));
+						() -> CastPalette.run(alignment == ArtifactAlignment.DARKNESS,
+								() -> action.ability().tickActive(player, data)));
 			}
 		}
 	}

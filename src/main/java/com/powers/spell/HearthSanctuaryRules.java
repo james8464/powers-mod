@@ -9,6 +9,12 @@ public final class HearthSanctuaryRules {
 	private HearthSanctuaryRules() {
 	}
 
+	/** Focus borrows only the giver’s ward capacity. Costs, range and channel remain fixed. */
+	public static float giftIntegrity(int level) {
+		return (float) (INTEGRITY * com.powers.progression.InnatePowerLevels.forPower(
+				"forcefield", level).capacityMultiplier());
+	}
+
 	public static boolean withinRadius(double distanceSquared) {
 		return Double.isFinite(distanceSquared) && distanceSquared >= 0.0
 				&& distanceSquared <= RADIUS * RADIUS;

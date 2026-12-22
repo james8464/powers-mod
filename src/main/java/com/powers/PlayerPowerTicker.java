@@ -1,5 +1,6 @@
 package com.powers;
 
+import com.powers.fx.CastPalette;
 import com.powers.companion.PrivateCompanionManager;
 import com.powers.fx.GodlyPunishment;
 import com.powers.item.ArtifactInventoryRuntime;
@@ -100,7 +101,7 @@ final class PlayerPowerTicker {
 			Ability ability = power.ability();
 			if (ability != null && ability.isToggle() && data.isToggleActive(power.id().toString())
 					&& serverTick % Math.max(1, ability.activeTickInterval()) == 0) {
-				ability.tickActive(player, data);
+				CastPalette.run(SkillSystem.hasDarknessTag(player), () -> ability.tickActive(player, data));
 			}
 		}
 	}

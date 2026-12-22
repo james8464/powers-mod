@@ -19,6 +19,7 @@ import com.powers.network.PowersPackets;
 import com.powers.player.ArtifactSelectionState;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
+import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.Ability;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.ActivationCooldowns;
@@ -114,10 +115,11 @@ public final class ArtifactWeaponManager {
 			ShadowSwordPackets.openTeleport(player, alignment);
 			return AbilityActivationService.Result.REQUIRES_INPUT;
 		}
+		boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
 		int cooldown = cooldown(player, alignment, action);
 		AbilityActivationService.Result result = AbilityActivationService.activateWithCooldown(
 				player, action.ability(), toggleKey(action), cooldown, CastSource.ARTIFACT);
-		if (result == AbilityActivationService.Result.ACTIVATED) {
+		if (result == AbilityActivationService.Result.ACTIVATED && !dismissing) {
 			castFx(player, alignment, action);
 			if (!action.ability().isToggle()
 					|| PlayerPowers.get(player).isToggleActive(toggleKey(action))) {
@@ -140,10 +142,11 @@ public final class ArtifactWeaponManager {
 			ArtifactEnergyModifiers.Quote quote = ArtifactEnergyModifiers.quote(
 					ArtifactEnergyModifiers.carries(player, ArtifactRole.DESTRUCTIVE_FOCUS),
 					action.ability().id().getPath(), authoredCost);
-			int maximum = action.ability().isToggle() ? 0 : cooldown(player, alignment, action);
+			boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
+			int maximum = dismissing || action.ability().isToggle() ? 0 : cooldown(player, alignment, action);
 			int remaining = maximum <= 0 ? 0 : Math.min(maximum,
 					ActivationCooldowns.remainingTicks(player, action.ability()));
-			boolean active = action.ability().isToggle() && data.isToggleActive(toggleKey(action));
+			boolean active = dismissing || action.ability().isToggle() && data.isToggleActive(toggleKey(action));
 			boolean locked = !ArtifactSelectionRules.maySelect(action.definition(), alignment,
 					rank(player, alignment));
 			int variant = com.powers.item.artifact.ArtifactMenuRules.selectionVariant(
@@ -151,7 +154,7 @@ public final class ArtifactWeaponManager {
 					com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(
 							player.getUUID()));
 			return new ArtifactActionSnapshot(action.definition().key(), action.definition().category(),
-					quote.cost(), quote.saved(), remaining, maximum, active, locked, variant);
+					dismissing ? 0 : quote.cost(), dismissing ? 0 : quote.saved(), remaining, maximum, active, locked, variant);
 		}).toList();
 		ShadowSwordPackets.openMenu(player, alignment, ArtifactSelectionState.selected(player, alignment),
 				rank(player, alignment), data.getSizeMorphOption(), data.energy(),
