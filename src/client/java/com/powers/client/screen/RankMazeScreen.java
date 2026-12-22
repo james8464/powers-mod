@@ -27,7 +27,7 @@ public final class RankMazeScreen extends Screen {
 	private static final int PANEL_WIDTH = 304;
 	private static final int PANEL_HEIGHT = 232;
 	private static final int GRAPH_WIDTH = 280;
-	private static final int GRAPH_HEIGHT = 166;
+	private static final int GRAPH_HEIGHT = 138;
 	private static final Identifier LIGHT_PANEL =
 			PowersMod.id("textures/gui/rank_maze/light_panel.png");
 	private static final Identifier DARK_PANEL =
@@ -39,6 +39,11 @@ public final class RankMazeScreen extends Screen {
 	private Set<String> completed = Set.of();
 	private Set<String> unlockable = Set.of();
 	private RankNode selected;
+	private int pageStart = -1;
+	private int maximum;
+	private Button earlier;
+	private Button later;
+	private final Map<String, RankNodeButton> buttons = new HashMap<>();
 	private Button unlockButton;
 	private Button focusButton;
 
@@ -53,6 +58,8 @@ public final class RankMazeScreen extends Screen {
 		completed = Set.copyOf(ClientPowerState.rankNodes());
 		unlockable = graph.unlockable(completed, ClientPowerState.rankDepth());
 		layout = RankMazeLayout.arrange(graph, GRAPH_WIDTH, GRAPH_HEIGHT);
+		maximum = graph.nodes().stream().mapToInt(RankNode::depth).max().orElse(0);
+		buttons.clear();
 		boxes.clear();
 		int left = panelX() + 12;
 		int top = panelY() + 26;
@@ -63,14 +70,36 @@ public final class RankMazeScreen extends Screen {
 			RankNodeButton button = new RankNodeButton(left + box.x(), top + box.y(),
 					box.width(), box.height(), node);
 			button.setTooltip(Tooltip.create(Component.literal(node.title() + " — " + perkSummary(node))));
-			addRenderableWidget(button);
+			buttons.put(node.id(), addRenderableWidget(button));
 		}
 
 		unlockButton = addRenderableWidget(Button.builder(Component.translatable("screen.powers.rank.unlock"),
 				button -> act(false)).bounds(panelX() + 72, panelY() + 207, 76, 18).build());
 		focusButton = addRenderableWidget(Button.builder(Component.translatable("screen.powers.rank.focus"),
 				button -> act(true)).bounds(panelX() + 156, panelY() + 207, 76, 18).build());
-		select(focusedNode());
+		earlier = addRenderableWidget(Button.builder(Component.literal("<"), button -> showPage(pageStart - 3))
+				.bounds(panelX() + 12, panelY() + 27, 24, 18).build());
+		later = addRenderableWidget(Button.builder(Component.literal(">"), button -> showPage(pageStart + 3))
+				.bounds(panelX() + PANEL_WIDTH - 36, panelY() + 27, 24, 18).build());
+		if (selected == null || graph.node(selected.id()) == null) selected = focusedNode();
+		showPage(pageStart < 0 ? selected.depth() - 1 : pageStart);
+	}
+
+	private void showPage(int start) {
+		pageStart = Math.clamp(start, 0, Math.max(0, maximum - 3));
+		earlier.active = pageStart > 0;
+		later.active = pageStart + 3 < maximum;
+		for (RankNodeButton button : buttons.values()) {
+			int row = button.node.depth() - pageStart;
+			button.setVisible(row >= 0 && row < 4);
+			button.setY(panelY() + 53 + row * 32);
+			button.setHeight(18);
+		}
+		if (selected.depth() < pageStart || selected.depth() > pageStart + 3) {
+			selected = graph.nodes().stream().filter(node -> node.depth() >= pageStart && node.depth() <= pageStart + 3)
+					.min(java.util.Comparator.comparingInt(RankNode::depth).thenComparing(RankNode::id)).orElseThrow();
+		}
+		select(selected);
 	}
 
 	private RankNode focusedNode() {
@@ -100,7 +129,8 @@ public final class RankMazeScreen extends Screen {
 		Identifier panel = ClientPowerState.darkness() ? DARK_PANEL : LIGHT_PANEL;
 		graphics.blit(GuiPipeline.TEXTURED, panel, left, top, 0, 0,
 				PANEL_WIDTH, PANEL_HEIGHT, 512, 256, 512, 256);
-		drawEdges(graphics, left + 12, top + 26);
+		graphics.fill(left + 10, top + 48, left + PANEL_WIDTH - 10, top + 172, 0x70101010);
+		drawEdges(graphics, left + 12, top + 62);
 	}
 
 	private void drawEdges(GuiGraphicsExtractor graphics, int left, int top) {
@@ -109,10 +139,13 @@ public final class RankMazeScreen extends Screen {
 			RankMazeLayout.NodeBox parent = boxes.get(edge.parent());
 			RankMazeLayout.NodeBox child = boxes.get(edge.child());
 			if (parent == null || child == null) continue;
+			int from = graph.node(edge.parent()).depth() - pageStart;
+			int to = graph.node(edge.child()).depth() - pageStart;
+			if (from < 0 || to > 3) continue;
 			int color = completed.contains(edge.parent()) && completed.contains(edge.child())
 					? 0xE8FFF0B0 : 0x804F5264;
-			drawLine(graphics, left + parent.centerX(), top + parent.centerY(),
-					left + child.centerX(), top + child.centerY(), color);
+			drawLine(graphics, left + parent.centerX(), top + from * 32,
+					left + child.centerX(), top + to * 32, color);
 		}
 	}
 
@@ -120,6 +153,8 @@ public final class RankMazeScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 9, PANEL_WIDTH - 24);
+		PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.rank.range",
+				pageStart, Math.min(pageStart + 3, maximum)), width / 2, panelY() + 32, 148);
 		if (selected != null) {
 			String status = selected.id().equals(ClientPowerState.rankFocus())
 					? Component.translatable("screen.powers.rank.focused").getString()
@@ -184,12 +219,13 @@ public final class RankMazeScreen extends Screen {
 			boolean focused = node.id().equals(ClientPowerState.rankFocus());
 			int fill = focused ? 0xE0AE7D24 : earned ? 0xD02A6370 : available ? 0xD04D3265 : 0xC4141720;
 			int border = focused ? 0xFFFFFFA8 : earned ? 0xFF9EF2FF : available ? 0xFFD7A4FF : 0xFF575B66;
-			if ((isHovered() || isFocused())) border = 0xFFFFFFFF;
+			if (node.equals(selected)) border = 0xFFFFD85C;
+			if (isHovered() || isFocused()) border = 0xFFFFFFFF;
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
 			graphics.outline(getX(), getY(), getWidth(), getHeight(), border);
 			drawScaledCentered(graphics, node.title(), getX() + getWidth() / 2,
-					getY() + 1, getWidth() - 7,
-					earned || available ? 0xFFFFFFFF : 0xFF8D909A);
+					getY() + 5, getWidth() - 5,
+					earned || available ? 0xFFFFFFFF : 0xFFBBBBBB);
 		}
 	}
 }

@@ -70,21 +70,14 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
-		PowersMenuChrome.frame(graphics, leftPos, topPos, imageWidth, imageHeight);
-		for (int index = 2; index < menu.slots.size(); index++) {
-			var slot = menu.slots.get(index);
-			int x = leftPos + slot.x;
-			int y = topPos + slot.y;
-			graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF776C82);
-			graphics.fill(x - 1, y - 1, x + 16, y + 16, 0xFF0D0A12);
-			graphics.fill(x, y, x + 16, y + 16, 0xFF41384B);
+		// Inventory bevel and slots use vanilla container colours and the active resource pack.
+		graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF000000);
+		graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF555555);
+		graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 3, topPos + imageHeight - 3, 0xFFFFFFFF);
+		graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + imageHeight - 3, 0xFFC6C6C6);
+		for (var slot : menu.slots) {
+			PowersMenuChrome.slot(graphics, leftPos + slot.x, topPos + slot.y);
 		}
-		graphics.fill(leftPos + 3, topPos + 3, leftPos + imageWidth - 3, topPos + 19, 0xFF34283E);
-		graphics.fill(leftPos + 7, topPos + 23, leftPos + imageWidth - 7, topPos + 79, 0xFF211927);
-		drawSlot(graphics, leftPos + 43, topPos + 36, 0xFF685A70);
-		drawSlot(graphics, leftPos + 115, topPos + 36, 0xFF685A70);
-		graphics.fill(leftPos + 62, topPos + 44, leftPos + 68, topPos + 46, 0xFF76569B);
-		graphics.fill(leftPos + 108, topPos + 44, leftPos + 114, topPos + 46, 0xFF76569B);
 
 		List<CrucibleChoice> choices = menu.choices();
 		if (!choices.isEmpty()) {
@@ -92,24 +85,17 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 			Component label = choice.operation() == CrucibleOperation.CONVERT
 					? new ItemStack(BuiltInRegistries.ITEM.getValue(choice.targetItem())).getHoverName()
 					: Component.translatable("screen.powers.arcane_crucible.choice." + choice.id());
-			graphics.centeredText(font, label, leftPos + 88, topPos + 24, 0xFFE6D5FF);
+			graphics.text(font, label, leftPos + 88 - font.width(label) / 2, topPos + 24, 0xFF404040, false);
 		} else {
-			graphics.centeredText(font, Component.translatable("screen.powers.arcane_crucible.empty"),
-					leftPos + 88, topPos + 25, 0xFFC9BDD4);
+			Component hint = Component.translatable("screen.powers.arcane_crucible.empty");
+			graphics.text(font, hint, leftPos + 88 - font.width(hint) / 2, topPos + 25, 0xFF404040, false);
 		}
 	}
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics) {
-		graphics.text(font, title, titleLabelX, titleLabelY, 0xFFE6D5FF, false);
+		graphics.text(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
 		graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY,
-				0xFFC9BDD4, false);
-	}
-
-	private static void drawSlot(GuiGraphicsExtractor graphics, int x, int y, int color) {
-		graphics.fill(x - 2, y - 2, x + 20, y, color);
-		graphics.fill(x - 2, y + 18, x + 20, y + 20, color);
-		graphics.fill(x - 2, y, x, y + 18, color);
-		graphics.fill(x + 18, y, x + 20, y + 18, color);
+				0xFF404040, false);
 	}
 }

@@ -641,6 +641,11 @@ public final class PowersClientGameTests implements FabricClientGameTest {
         capture(context, "powers-rank-maze-light", RankMazeScreen::new, RankMazeScreen.class);
         setClientState(context, true, 100, 100, List.of());
         capture(context, "powers-rank-maze-dark", RankMazeScreen::new, RankMazeScreen.class);
+        context.clickScreenButton(">");
+        context.waitTick();
+        context.takeScreenshot("powers-rank-maze-next");
+        context.clickScreenButton("<");
+        context.waitTick();
 
         List<ArtifactActionSnapshot> snapshots = artifactSnapshots();
         List<String> favourites = ArtifactFavouriteRules.defaults(
@@ -812,6 +817,11 @@ public final class PowersClientGameTests implements FabricClientGameTest {
         List<SpellIndexEntry> spells = celestial.spells().stream().map(SpellIndexEntry::from).toList();
         capture(context, "powers-grimoire-index",
 				() -> new GrimoireIndexScreen(0L, celestial.key(), 0, spells), GrimoireIndexScreen.class);
+        context.clickScreenButton("Casting details");
+        context.waitTick();
+        context.takeScreenshot("powers-grimoire-details");
+        context.clickScreenButton("Overview");
+        context.waitTick();
         context.setScreen(() -> new GrimoireIndexScreen(0L, celestial.key(), 0, List.of()));
         context.waitForScreen(GrimoireIndexScreen.class);
         context.clickScreenButton("Done");
@@ -846,6 +856,9 @@ public final class PowersClientGameTests implements FabricClientGameTest {
         List<String> favourites = ArtifactFavouriteRules.defaults(
                 ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS), 10,
                 "innate/lightning_strike");
+        // Let the bulk rank grant settle before measuring the wheel in isolation.
+        context.waitTicks(4);
+        context.runOnClient(client -> client.gui.toastManager().clear());
         capture(context, "powers-shadow-combat-wheel-compact",
 				() -> new ShadowSwordScreen(0L, "darkness", "innate/lightning_strike", 10,
                         SizeMorphRules.normalOption(), 100, favourites, snapshots),

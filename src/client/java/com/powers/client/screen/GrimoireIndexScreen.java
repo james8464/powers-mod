@@ -21,6 +21,8 @@ public final class GrimoireIndexScreen extends Screen {
 	private final List<SpellIndexEntry> entries;
 	private final List<Button> rows = new ArrayList<>();
 	private int preview;
+	private boolean details;
+	private Button pageButton;
 
 	public GrimoireIndexScreen(long revision, String grimoireKey, int selected, List<SpellIndexEntry> entries) {
 		super(Component.translatable("screen.powers.grimoire.title"));
@@ -45,13 +47,23 @@ public final class GrimoireIndexScreen extends Screen {
 			Button button = Button.builder(Component.translatable("spell.powers." + entries.get(index).id()),
 					ignored -> {
 						preview = row;
+						details = false;
+						pageButton.setMessage(pageLabel());
 						refreshRows();
 					}).bounds(left + 8, top + 38 + index * 28, width / 2 - left - 16, 22).build();
 			rows.add(addRenderableWidget(button));
 		}
+		pageButton = addRenderableWidget(Button.builder(pageLabel(), button -> {
+			details = !details;
+			button.setMessage(pageLabel());
+		}).bounds(width / 2 + 8, top + 157, 136, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("screen.powers.grimoire.select"),
 				ignored -> select()).bounds(width / 2 + 8, top + 184, 136, 20).build());
 		refreshRows();
+	}
+
+	private Component pageLabel() {
+		return Component.translatable(details ? "screen.powers.grimoire.overview" : "screen.powers.grimoire.details");
 	}
 
 	private void refreshRows() {
@@ -78,7 +90,9 @@ public final class GrimoireIndexScreen extends Screen {
 		super.extractBackground(graphics);
 		int left = panelX();
 		int top = panelY();
-		graphics.fill(left, top, width - left, top + PANEL_HEIGHT, 0xF0D8C99D);
+		graphics.fill(left, top, width - left, top + PANEL_HEIGHT, 0xFF53392A);
+		graphics.fill(left + 2, top + 2, width - left - 2, top + PANEL_HEIGHT - 2, 0xFFBA9563);
+		graphics.fill(left + 4, top + 4, width - left - 4, top + PANEL_HEIGHT - 5, 0xFFF2E6C2);
 		graphics.outline(left, top, width - 2 * left, PANEL_HEIGHT, 0xFF4B2F27);
 		if (!entries.isEmpty()) graphics.fill(width / 2 - 1, top + 26, width / 2 + 1, top + 210, 0x884B2F27);
 	}
@@ -97,16 +111,20 @@ public final class GrimoireIndexScreen extends Screen {
 		SpellIndexEntry entry = entries.get(preview);
 		int x = width / 2 + 8;
 		int textWidth = width - left - x - 4;
-		int gap = height < 260 ? 2 : 5;
-		graphics.text(font, Component.translatable("spell.powers." + entry.id()), x, top + 38,
-				0xFF311B17, false);
-		int y = drawWrapped(graphics, Component.translatable(entry.purposeKey()), x, top + 56, textWidth, 0xFF4B2F27);
+		int y = drawWrapped(graphics, Component.translatable("spell.powers." + entry.id()),
+				x, top + 38, textWidth, 0xFF311B17);
+		if (!details) {
+			drawWrapped(graphics, Component.translatable(entry.purposeKey()), x, y + 10, textWidth, 0xFF4B2F27);
+			graphics.text(font, Component.translatable("screen.powers.grimoire.energy", entry.energy()),
+					x, top + 135, 0xFF275446, false);
+			return;
+		}
 		y = drawWrapped(graphics, Component.translatable("screen.powers.grimoire.target",
-				Component.translatable(entry.targetKey()), compact(entry.range())), x, y + gap, textWidth, 0xFF5C362B);
+				Component.translatable(entry.targetKey()), compact(entry.range())), x, y + 6, textWidth, 0xFF5C362B);
 		y = drawWrapped(graphics, Component.translatable("screen.powers.grimoire.cost",
-				entry.energy(), ticks(entry.channelTicks()), ticks(entry.cooldownTicks())), x, y + gap, textWidth, 0xFF5C362B);
+				entry.energy(), ticks(entry.channelTicks()), ticks(entry.cooldownTicks())), x, y + 4, textWidth, 0xFF5C362B);
 		drawWrapped(graphics, Component.translatable("screen.powers.grimoire.counter",
-				Component.translatable(entry.counterKey())), x, y + gap, textWidth, 0xFF6A2730);
+				Component.translatable(entry.counterKey())), x, y + 4, textWidth, 0xFF6A2730);
 	}
 
 	private int drawWrapped(GuiGraphicsExtractor graphics, Component text, int x, int y,

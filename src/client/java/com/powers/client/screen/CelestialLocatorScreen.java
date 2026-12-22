@@ -1,6 +1,5 @@
 package com.powers.client.screen;
 
-import com.powers.PowersMod;
 import com.powers.network.PowersPackets;
 import com.powers.spell.CelestialSearchMode;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -13,16 +12,14 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.UUID;
 
 /** Texture-backed celestial target picker with responsive, bounded layout. */
 public final class CelestialLocatorScreen extends Screen {
-	private static final Identifier PANEL = PowersMod.id("textures/gui/locator_panel.png");
+
 	private static final int PANEL_WIDTH = 240;
 	private static final int PANEL_HEIGHT = 224;
 
@@ -116,23 +113,22 @@ public final class CelestialLocatorScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		graphics.blit(GuiPipeline.TEXTURED, PANEL, panelX(), panelY(), 0, 0,
-				PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
+		PowersMenuChrome.frame(graphics, panelX(), panelY(), PANEL_WIDTH, PANEL_HEIGHT);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 14, 200);
+		PowersMenuChrome.title(graphics, font, title, width / 2, panelY() + 14, 200);
 		if (empty) graphics.centeredText(font, Component.translatable("screen.powers.locator.empty"),
-				width / 2, panelY() + 118, 0xFF9C91AF);
+				width / 2, panelY() + 118, 0xFFC6C6C6);
 		if (mode == CelestialSearchMode.WORLD) {
 			int y = drawWrappedCentered(graphics,
 					Component.translatable("screen.powers.locator.world_help_1"),
-					panelY() + 76, 0xFFD8D2E2);
+					panelY() + 76, 0xFFFFFFFF);
 			drawWrappedCentered(graphics,
 					Component.translatable("screen.powers.locator.world_help_2"),
-					y + 4, 0xFF9C91AF);
+					y + 4, 0xFFC6C6C6);
 		}
 	}
 
@@ -183,7 +179,7 @@ public final class CelestialLocatorScreen extends Screen {
 			if (hovered) graphics.fill(center - 94, y + 1, center + 94, y + 23, 0x553E2C61);
 			drawDiamond(graphics, center - 82, y + 12, 3, hovered ? 0xFFD6B7FF : 0xFF7455A8);
 			graphics.text(font, name, center - 72, y + 8,
-					hovered ? 0xFFFFFFFF : 0xFFD8D2E2, false);
+					hovered ? 0xFFFFFFFF : 0xFFFFFFFF, false);
 		}
 
 		@Override

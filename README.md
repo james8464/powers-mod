@@ -1,18 +1,18 @@
 # POWERS
 
-POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
+POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4.1. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
 
 Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
 
-This branch targets Minecraft 26.4. The 26.2 build remains on the finalise-stages branch. Keep separate mod folders for each version and back up your world before upgrading. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
+This branch targets Minecraft 26.4.1. The 26.2 build remains on the finalise-stages branch. Keep separate mod folders for each version and back up your world before upgrading. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
 
 ## Requirements and launch
 
 | Requirement | Version |
 | --- | --- |
-| Minecraft Java Edition | 26.4 |
+| Minecraft Java Edition | 26.4.1 |
 | Fabric Loader | 0.20.1 or newer |
-| Fabric API | 0.169.4+26.4 or newer |
+| Fabric API | 0.170.0+26.4.1 (tested dependency) |
 | Java | 25 |
 | Installation | Server and every connecting client |
 
@@ -26,7 +26,7 @@ python3 -B scripts/compatibility_harness.py fetch --manifest config/compatibilit
 ./gradlew runCompatibilityGameTest -PgameTestFilter=powers-gametest:powers_game_tests_operator_testing_tree_exposes_coverage_and_arena_controls
 ```
 
-The server profile includes Lithium 0.27.0, Simple Voice Chat 2.6.28 beta and ClaimMod 1.1.0. Sodium 0.9.4 runs on the client. Inventory Extended has no pinned 26.4 build. The five-mod release check still requires the complete profile and will remain blocked until a compatible build passes the extra-slot tests. The older NET-011 manifest applies only to 26.2.
+The archived 26.4 server profile includes Lithium 0.27.0, Simple Voice Chat 2.6.28 beta and ClaimMod 1.1.0. Sodium 0.9.4 runs on the client. Inventory Extended has no pinned 26.4 build. The five-mod release check still requires the complete profile and will remain blocked until a compatible build passes the extra-slot tests. The older NET-011 manifest applies only to 26.2.
 
 ### Development commands
 

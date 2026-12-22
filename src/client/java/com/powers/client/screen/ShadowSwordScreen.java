@@ -159,7 +159,7 @@ public final class ShadowSwordScreen extends Screen {
 					glyphX, glyphY, color);
 			graphics.text(font, Integer.toString(slot + 1), glyphX - 14, glyphY - 13,
 					slot == hovered ? 0xFFFFFFFF : 0xFFAAA3B2, true);
-			if (action != null) drawLiveStatus(graphics, action, glyphX, glyphY, layout);
+			if (action != null) drawLiveStatus(graphics, action, glyphX, glyphY, layout, slot == hovered);
 		}
 		int centerColor = hovered == ArtifactWheelRules.CENTER ? 0xE06E547E : 0xD01A1621;
 		graphics.fill(centerX - 31, centerY - 11, centerX + 31, centerY + 11, centerColor);
@@ -169,7 +169,7 @@ public final class ShadowSwordScreen extends Screen {
 	}
 
 	private void drawLiveStatus(GuiGraphicsExtractor graphics, ArtifactActionDefinition action,
-			int glyphX, int glyphY, ArtifactWheelRules.Layout layout) {
+			int glyphX, int glyphY, ArtifactWheelRules.Layout layout, boolean details) {
 		ArtifactWheelRules.SegmentStatus status = ArtifactWheelRules.segmentStatus(
 				state.cost(action), state.energy(),
 				ArtifactWheelRules.remainingCooldown(state.cooldown(action), openTicks),
@@ -179,7 +179,7 @@ public final class ShadowSwordScreen extends Screen {
 		String name = font.width(fullName) <= layout.nameWidth() ? fullName
 				: ArtifactWheelRules.compactLabel(fullName, Math.max(4, layout.nameWidth() / 6));
 		int halfWidth = Math.max(14, (font.width(name) + 1) / 2 + 2);
-		graphics.fill(glyphX - halfWidth, glyphY + 8, glyphX + halfWidth, glyphY + 27, 0xE0171321);
+		graphics.fill(glyphX - halfWidth, glyphY + 8, glyphX + halfWidth, glyphY + (details ? 28 : 19), 0xC0000000);
 		graphics.centeredText(font, name, glyphX, glyphY + 9,
 				status.locked() ? 0xFFADA6B5 : 0xFFE8E2EC);
 		int costY = glyphY + 18;
@@ -195,13 +195,13 @@ public final class ShadowSwordScreen extends Screen {
 					}).getString() : "";
 			default -> "";
 		};
-		graphics.centeredText(font, status.cost() + "E" + variant, glyphX, costY,
+		if (details) graphics.centeredText(font, status.cost() + "E" + variant, glyphX, costY,
 				status.locked() ? 0xFFADA6B5
 						: status.energySufficient() ? 0xFFBDB5C7 : 0xFFFF7777);
 		int barLeft = glyphX - 12;
-		int barY = costY + 9;
-		graphics.fill(barLeft, barY, barLeft + 24, barY + 2, 0xB0201A26);
+		int barY = details ? costY + 9 : costY + 1;
 		if (status.cooldownPips() > 0) {
+			graphics.fill(barLeft, barY, barLeft + 24, barY + 2, 0xB0201A26);
 			graphics.fill(barLeft, barY, barLeft + status.cooldownPips() * 3,
 					barY + 2, 0xFFE08A6A);
 		}

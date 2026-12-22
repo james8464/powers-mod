@@ -1,6 +1,5 @@
 package com.powers.client.screen;
 
-import com.powers.PowersMod;
 import com.powers.client.ClientPowerState;
 import com.powers.network.PowersPackets;
 import com.powers.network.ShadowSwordPackets;
@@ -14,7 +13,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -30,7 +28,6 @@ public final class TeleportInputScreen extends Screen {
 	private record DimEntry(String id, Component label) {
 	}
 
-	private static final Identifier PANEL = PowersMod.id("textures/gui/teleport_panel.png");
 	private static final int PANEL_WIDTH = 256;
 	private static final int PANEL_HEIGHT = 192;
 	private static final List<String> FALLBACK_DIMENSIONS = List.of(
@@ -115,9 +112,9 @@ public final class TeleportInputScreen extends Screen {
 							updateModeWidgets();
 						})).active = artifactAlignment == null;
 
-		xField = coordinateField(xField, left + 20, top + 70, "screen.powers.teleport.x", "X", 68);
-		yField = coordinateField(yField, left + 94, top + 70, "screen.powers.teleport.y", "Y", 68);
-		zField = coordinateField(zField, left + 168, top + 70, "screen.powers.teleport.z", "Z", 68);
+		xField = coordinateField(xField, left + 20, top + 70, "screen.powers.teleport.x", 68);
+		yField = coordinateField(yField, left + 94, top + 70, "screen.powers.teleport.y", 68);
+		zField = coordinateField(zField, left + 168, top + 70, "screen.powers.teleport.z", 68);
 		dimensionButton = addRenderableWidget(CycleButton.<Integer>builder(
 				index -> available.get(index).label(), () -> dimensionIndex)
 				.withValues(dimensionValues).displayOnlyValue()
@@ -141,10 +138,10 @@ public final class TeleportInputScreen extends Screen {
 		updateModeWidgets();
 	}
 
-	private EditBox coordinateField(EditBox previous, int x, int y, String narrationKey, String hint, int width) {
+	private EditBox coordinateField(EditBox previous, int x, int y, String narrationKey, int width) {
 		EditBox field = addRenderableWidget(new EditBox(font, x, y, width, 20, previous,
 				Component.translatable(narrationKey)));
-		field.setHint(Component.literal(hint));
+
 		field.setMaxLength(24);
 		field.setResponder(value -> error = null);
 		return field;
@@ -231,17 +228,16 @@ public final class TeleportInputScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		graphics.blit(GuiPipeline.TEXTURED, PANEL, panelX(), panelY(), 0, 0,
-				PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
+		PowersMenuChrome.frame(graphics, panelX(), panelY(), PANEL_WIDTH, PANEL_HEIGHT);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 14, 200);
+		PowersMenuChrome.title(graphics, font, title, width / 2, panelY() + 14, 200);
 		if (mode == 0) {
 			for (EditBox field : List.of(xField, yField, zField)) {
-				graphics.centeredText(font, field.getMessage(), field.getX() + 34, panelY() + 57, 0xFFEEE5FF);
+				graphics.centeredText(font, field.getMessage(), field.getX() + 34, panelY() + 57, 0xFFFFFFFF);
 			}
 		}
 		if (error != null) graphics.centeredText(font, error, width / 2, panelY() + 128, 0xFFFF7777);

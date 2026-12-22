@@ -2,6 +2,8 @@ package com.powers.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -15,20 +17,24 @@ final class PowersMenuChrome {
 				|| event.key() == InputConstants.KEY_NUMPADENTER);
 	}
 
+	private static final Identifier PANEL = Identifier.withDefaultNamespace("popup/background");
+	private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
+
 	static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x66000000);
-		g.fill(x, y + 2, x + w, y + h - 2, 0xFF090910);
-		g.fill(x + 2, y, x + w - 2, y + h, 0xFF090910);
-		g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF494356);
-		g.fill(x + 2, y + 2, x + w - 3, y + h - 3, 0xFF9489A8);
-		g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF211E2B);
-		g.fill(x + 4, y + 4, x + w - 4, y + 25, 0xFF353040);
-		g.fill(x + 4, y + 25, x + w - 4, y + 26, 0xFF100F16);
+		g.blitSprite(GuiPipeline.TEXTURED, PANEL, x, y, w, h);
+	}
+
+	static void slot(GuiGraphicsExtractor g, int x, int y) {
+		g.blitSprite(GuiPipeline.TEXTURED, SLOT, x - 1, y - 1, 18, 18);
+	}
+
+	static void title(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int width) {
+		g.centeredText(font, font.plainSubstrByWidth(text.getString(), width), x, y, 0xFFFFFFFF);
 	}
 
 	static void heading(GuiGraphicsExtractor g, Font font, Component title, int center, int y, int width) {
-		g.fill(center - width / 2, y - 3, center + width / 2, y + 11, 0xF0171321);
-		g.centeredText(font, font.plainSubstrByWidth(title.getString(), width - 8), center, y, 0xFFFFF2D2);
+		g.fill(center - width / 2, y - 3, center + width / 2, y + 11, 0xB0000000);
+		g.centeredText(font, font.plainSubstrByWidth(title.getString(), width - 8), center, y, 0xFFFFFFFF);
 	}
 
 	static void meter(GuiGraphicsExtractor g, int center, int y, int value, int capacity, int color) {

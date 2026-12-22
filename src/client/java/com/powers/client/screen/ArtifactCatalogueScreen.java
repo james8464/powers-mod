@@ -277,16 +277,13 @@ public final class ArtifactCatalogueScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		graphics.fill(layout.panelX(), layout.panelY(),
-				layout.panelX() + layout.panelWidth(), layout.panelY() + layout.panelHeight(),
-				state.alignment() == ArtifactAlignment.DARKNESS ? 0xF0140E1A : 0xF0191720);
-		graphics.outline(layout.panelX(), layout.panelY(), layout.panelWidth(), layout.panelHeight(), accent());
+		PowersMenuChrome.frame(graphics, layout.panelX(), layout.panelY(), layout.panelWidth(), layout.panelHeight());
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		graphics.centeredText(font, title, width / 2, layout.panelY() + 6, accent());
+		graphics.centeredText(font, title, width / 2, layout.panelY() + 7, 0xFFFFFFFF);
 		header.draw(graphics, font, layout);
 	}
 
@@ -402,6 +399,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private final class ArtifactActionButton extends Button {
 		private ArtifactActionDefinition action;
 		private String label;
+		private String detail;
 
 		private ArtifactActionButton(int x, int y, int width, int slot) {
 			super(x, y, width, 20, Component.empty(), ignored -> selectSlot(slot), DEFAULT_NARRATION);
@@ -413,7 +411,11 @@ public final class ArtifactCatalogueScreen extends Screen {
 			active = next != null;
 			if (next != null) {
 				setMessage(rowLabel(next));
-				label = font.plainSubstrByWidth(getMessage().getString(), getWidth() - 28);
+				detail = state.locked(next) ? Component.translatable("screen.powers.artifact.row.locked", next.requiredRank()).getString()
+						: state.cooldown(next) > 0 ? CooldownPresentation.wholeSeconds(state.cooldown(next)) + "s"
+						: state.active(next) ? Component.translatable("screen.powers.artifact.row.active").getString()
+						: Component.translatable("screen.powers.artifact.row.cost", state.cost(next)).getString();
+				label = font.plainSubstrByWidth(state.actionName(next).getString(), getWidth() - font.width(detail) - 36);
 				setTooltip(Tooltip.create(state.tooltip(next)));
 			} else {
 				setMessage(Component.empty());
@@ -424,15 +426,18 @@ public final class ArtifactCatalogueScreen extends Screen {
 		@Override
 		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (action == null) return;
-			int fill = action.key().equals(model.selectedKey()) ? 0xE04C3B59
-					: (isHovered() || isFocused()) ? 0xD0393045 : 0xC0221B28;
+			boolean selected = action.key().equals(model.selectedKey());
+			boolean hover = isHovered() || isFocused();
+			int fill = selected ? 0xFF393939 : hover ? 0xFF303030 : 0xFF191919;
 			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
-			graphics.outline(getX(), getY(), getWidth(), getHeight(),
-					state.locked(action) ? 0xFF55505C : accent());
+			if (selected || hover) graphics.outline(getX(), getY(), getWidth(), getHeight(),
+					hover ? 0xFFFFFFFF : accent());
+			graphics.text(font, detail, getX() + getWidth() - font.width(detail) - 6, getY() + 6,
+					state.locked(action) ? 0xFFAAAAAA : state.cost(action) > state.energy() ? 0xFFFF8888 : 0xFFAAEEEE, false);
 			AbilityGlyphRenderer.draw(graphics, action.abilityId(), getX() + 12, getY() + 10,
 					state.locked(action) ? 0xFF68636D : accent());
 			graphics.text(font, label, getX() + 23, getY() + 6,
-					state.locked(action) ? 0xFF77727C : 0xFFF1EDF5, false);
+					state.locked(action) ? 0xFFAAAAAA : 0xFFF1EDF5, false);
 		}
 	}
 }
