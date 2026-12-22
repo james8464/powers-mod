@@ -99,7 +99,8 @@ public final class BossCloneGameTests {
 		if (ownerDeath) {
 			helper.runAfterDelay(20, () -> {
 				helper.assertTrue(echoes.stream().allMatch(EchoClone::isAlive), "Echoes disappeared before owner death");
-				// Exercise the cleanup boundary after death, independently of mock-player damage admission.
+				// A paused AI must not retain summons after a death or a fast respawn.
+				echoes.getFirst().setNoAi(true);
 				caster.setHealth(0);
 				caster.die(caster.damageSources().genericKill());
 				helper.assertTrue(!caster.isAlive(), "Owner death fixture did not kill the owner");

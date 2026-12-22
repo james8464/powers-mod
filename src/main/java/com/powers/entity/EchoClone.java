@@ -36,6 +36,10 @@ public final class EchoClone extends AbstractPlayerLikeMob {
 		builder.define(PROFILE, ResolvableProfile.createUnresolved("Echo"));
 	}
 
+	UUID ownerId() {
+		return ownerId;
+	}
+
 	public void configure(ServerPlayer owner, int lifetimeTicks) {
 		ownerId = owner.getUUID();
 		remainingTicks = Math.max(1, lifetimeTicks);

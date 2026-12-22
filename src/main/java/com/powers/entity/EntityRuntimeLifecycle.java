@@ -6,16 +6,42 @@ import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.artifact.ArtifactGuardianSummons;
 import com.powers.realm.ArchivistLifecycle;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /** Central lifecycle boundary for indexed and transient state owned by loaded entities. */
 public final class EntityRuntimeLifecycle {
+	private static final Map<UUID, Set<EchoClone>> ECHOES = new HashMap<>();
+
 	private EntityRuntimeLifecycle() {
 	}
 
+	// Detach the set before discard triggers synchronous unload notifications.
+	private static void retire(ServerPlayer owner) {
+		Set<EchoClone> echoes = ECHOES.remove(owner.getUUID());
+		if (echoes != null) echoes.forEach(EchoClone::discard);
+	}
+
 	public static void initialize() {
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer owner) retire(owner);
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> retire(handler.getPlayer()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ECHOES.clear());
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			ArchivistLifecycle.loaded(entity, level);
 			NamedLivingTargetIndex.track(entity);
+			if (entity instanceof EchoClone echo && echo.ownerId() != null) {
+				ECHOES.computeIfAbsent(echo.ownerId(), ignored -> new HashSet<>()).add(echo);
+			}
 			if (entity instanceof AbstractPlayerLikeMob guardian) {
 				ArtifactGuardianSummons.trackLoaded(guardian);
 			}
@@ -23,6 +49,10 @@ public final class EntityRuntimeLifecycle {
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			ArchivistLifecycle.unloaded(entity, level);
 			NamedLivingTargetIndex.untrack(entity);
+			if (entity instanceof EchoClone echo) {
+				var echoes = ECHOES.get(echo.ownerId());
+				if (echoes != null && echoes.remove(echo) && echoes.isEmpty()) ECHOES.remove(echo.ownerId());
+			}
 			PhysicalMagicPresences.unload(entity);
 			if (entity instanceof PlayerLikeTarget) {
 				TestActorPowerState.clear(entity.getUUID());
