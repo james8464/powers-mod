@@ -2575,6 +2575,11 @@ public final class PowersGameTests {
 		double initialSpeed = caster.getAttributeValue(movementSpeed);
 		helper.assertTrue(ArtifactWeaponManager.select(caster, alignment, "innate/" + action, option),
 				"Artifact refused selection: " + action);
+		if (action.equals("fireball")) {
+			// Opt into suspension. Ordinary standing casts launch on the first press.
+			caster.setShiftKeyDown(true);
+			caster.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+		}
 		helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, alignment)
 				== AbilityActivationService.Result.ACTIVATED && (action.equals("invisibility") || data.energy() < energy),
 				"Artifact did not activate and spend energy: " + action);

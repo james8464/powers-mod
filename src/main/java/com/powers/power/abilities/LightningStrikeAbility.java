@@ -161,7 +161,6 @@ public final class LightningStrikeAbility extends Ability {
 		ACTIVE.put(tribunal.owner, tribunal);
 		LightningStrikeFx.open(level, site.sky(), site.point(), tribunal.baseRadius,
 				tracked != null, tribunal.soulEcho, tribunal.ancientMastery);
-		PowerMessages.send(player, "ability.powers.lightning_strike.cast", 4);
 		return true;
 	}
 
@@ -198,10 +197,7 @@ public final class LightningStrikeAbility extends Ability {
 					LightningStrikeFx.close(level, tribunal.center,
 							tribunal.baseRadius, completed, dampened, frozen);
 				}
-				if (completed && owner != null) {
-					PowerMessages.send(owner,
-							"ability.powers.lightning_strike.complete", 3);
-				} else if (owner != null && sameDimension && owner.isAlive()) {
+				if (!completed && owner != null && sameDimension && owner.isAlive()) {
 					PowerMessages.send(owner,
 							"ability.powers.lightning_strike.interrupted", 3);
 				}
