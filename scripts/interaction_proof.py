@@ -9,7 +9,7 @@ def verify(log):
     health = [float(n) for n in re.findall(r"FireTarget has the following entity data: ([\d.]+)f", chat)]
     print("FireTarget health", health)
     failures = [marker for marker in ("VERIFIED_GROWTH", "VERIFIED_LAMP", "VERIFIED_FRAME",
-                                     "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
+                                     "VERIFIED_STORM_TERRAIN", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
                 if not any(row.endswith("] " + marker) for row in chat.splitlines())]
     if len(health) != 2 or health[0] != 100 or not 0 < health[1] < health[0]:
         failures.append("fireball damage")
@@ -17,6 +17,10 @@ def verify(log):
     print("StormTarget health", storm)
     if len(storm) != 2 or storm[0] != 100 or not 0 < storm[1] < storm[0]:
         failures.append("lightning damage")
+    quick = [float(n) for n in re.findall(r"QuickTarget has the following entity data: ([\d.]+)f", chat)]
+    print("QuickTarget health", quick)
+    if len(quick) != 2 or quick[0] != 100 or not 0 < quick[1] < quick[0]:
+        failures.append("single-cast fireball damage")
     if failures:
         raise RuntimeError(f"Unverified outcomes: {failures}")
 

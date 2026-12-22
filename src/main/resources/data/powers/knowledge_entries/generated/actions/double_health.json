@@ -12,7 +12,7 @@
     "AURA",
     "DEFENCE"
   ],
-  "answer": "Double Health is a innate aura action with defence intent. Aspects: LIFE, PROTECTION. Baseline potency 7, range 8.000, duration 200, energy 18, cooldown 200, residue 100, priority 10, and 2 generic presentation beats. Its standard signature uses the life motif, innate_life sound, and colours #78E06B / #58C7FF.",
+  "answer": "Double Health is a innate aura action with defence intent. Aspects: LIFE, PROTECTION. Baseline potency 7, range 8.000, duration 200, energy 18, cooldown 200, residue 100, priority 10, and 0 generic presentation beats. Its standard signature uses the life motif, innate_life sound, and colours #78E06B / #58C7FF.",
   "sources": [
     "docs/interactions/action-catalogue.md"
   ],

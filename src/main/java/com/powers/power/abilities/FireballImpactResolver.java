@@ -99,7 +99,7 @@ final class FireballImpactResolver {
 		double radius = FireballRules.impactRadius(heart.tier, heart.empoweredImpact);
 		FireballFx.impact(level, point, radius, heart.tier, affected,
 				heart.empoweredImpact, heart.ancientMastery);
-		if (controller != null) {
+		if (controller != null && heart.tier > 1) {
 			BlockPos scarSupport = hit instanceof BlockHitResult blockHit
 					? blockHit.getBlockPos() : BlockPos.containing(point).below();
 			Direction scarFace = hit instanceof BlockHitResult blockHit

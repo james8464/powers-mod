@@ -97,21 +97,19 @@ public final class TemporalProjectileGameTests {
 			MinecraftServer server = helper.getLevel().getServer();
 			FireballAbility.clearAll(server);
 			FireballAbility ability = new FireballAbility();
-			caster.setShiftKeyDown(false);
-			caster.setPose(net.minecraft.world.entity.Pose.STANDING);
+			caster.setShiftKeyDown(true);
+			caster.setPose(net.minecraft.world.entity.Pose.CROUCHING);
 			helper.assertTrue(ability.activate(caster, PlayerPowers.get(caster)), "Cinderheart setup failed");
 			projectile = helper.getLevel().getEntitiesOfClass(LargeFireball.class,
 					caster.getBoundingBox().inflate(8), entity -> entity.isAlive()
 							&& entity.getOwner() == caster).stream().findFirst().orElseThrow();
 			if (scenario % 2 == 1) {
-				caster.setShiftKeyDown(true);
-				caster.setPose(net.minecraft.world.entity.Pose.CROUCHING);
 				helper.assertTrue(ability.activate(caster, PlayerPowers.get(caster)), "Cinderheart launch failed");
 				helper.assertTrue(projectile.getDeltaMovement().lengthSqr() > 1.0,
 						"Launch fixture charged instead of releasing");
-				caster.setShiftKeyDown(false);
-				caster.setPose(net.minecraft.world.entity.Pose.STANDING);
 			}
+			caster.setShiftKeyDown(false);
+			caster.setPose(net.minecraft.world.entity.Pose.STANDING);
 			worldStarted = helper.getLevel().getGameTime();
 			controlStarted = server.getTickCount();
 			position = projectile.position();

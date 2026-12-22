@@ -35,12 +35,14 @@ public final class ClientMagicFx {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || !remember(payload.eventId())
 				|| PENDING.size() >= MAX_PENDING_EVENTS) return;
+		ClientImpactFront.accept(payload, client);
 		PENDING.add(new PendingFx(payload, client.level.dimension(), 0));
 	}
 
 	/** Advances the event-specific readable beats without blocking client threads. */
 	public static void tick() {
 		Minecraft client = Minecraft.getInstance();
+		ClientImpactFront.tick(client);
 		if (client.level == null || client.player == null) {
 			PENDING.clear();
 			return;
@@ -110,6 +112,7 @@ public final class ClientMagicFx {
 
 	public static void reset() {
 		RECENT_EVENTS.clear();
+		ClientImpactFront.reset();
 		PENDING.clear();
 		TRANSFORM_BUFFER.remove();
 	}

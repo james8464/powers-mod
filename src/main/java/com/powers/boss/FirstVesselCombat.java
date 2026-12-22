@@ -8,6 +8,8 @@ import com.powers.animation.CastingHand;
 import com.powers.boss.FirstVesselPowerAction.Kind;
 import com.powers.entity.FirstVessel;
 import com.powers.fx.PowerFx;
+import com.powers.magic.fx.MagicFxEvent;
+import com.powers.network.MagicFxPackets;
 import com.powers.power.AmethystDampening;
 import com.powers.power.abilities.ThunderclapRules;
 import com.powers.power.PowerDamage;
@@ -65,6 +67,12 @@ public final class FirstVesselCombat {
 		return committed;
 	}
 
+	private static void front(ServerLevel level, FirstVessel boss, String motif, int primary, int secondary) {
+		long id = Integer.toUnsignedLong(java.util.Objects.hash(boss.getUUID(), level.getGameTime(), motif));
+		MagicFxPackets.broadcast(level, MagicFxEvent.interaction(id, motif, "celestial_ring",
+				boss.getX(), boss.getY(), boss.getZ(), primary, secondary, (int) id, 5));
+	}
+
 	/** Unique phase technique: pull every bounded opponent into one collapsing seal. */
 	public static void worldSuture(ServerLevel level, FirstVessel boss) {
 		Vec3 center = boss.position();
@@ -83,8 +91,7 @@ public final class FirstVesselCombat {
 					target.getDeltaMovement().scale(0.25).add(pull.normalize().scale(1.15)));
 			harm(level, boss, target, 42.0F);
 		}
-		PowerFx.rune(level, center, 8.0, 0x51205F, 56, level.getGameTime() * 0.11);
-		PowerFx.spiral(level, center, 6.5, 9.0, 0xB26CD0, 48, 0.0);
+		front(level, boss, "world_suture", 0xB26CD0, 0x51205F);
 		PowerFx.sound(level, center, PowersSounds.DARK_WHISPER, 2.2F, 0.42F);
 		CastingPoseService.start(boss, com.powers.animation.CastingPose.RELEASE,
 				com.powers.animation.CastingStyle.FIRST_VESSEL, CastingHand.BOTH, 20);
@@ -99,9 +106,7 @@ public final class FirstVesselCombat {
 			Vec3 away = target.position().subtract(center);
 			if (away.lengthSqr() > 1.0E-6) target.setDeltaMovement(away.normalize().scale(2.2).add(0, 1.1, 0));
 		}
-		PowerFx.burst(level, center, ParticleTypes.EXPLOSION_EMITTER, 4, 2.0, 0.0);
-		PowerFx.rune(level, center, 14.0, 0xECE2FF, 64, 0.0);
-		PowerFx.rune(level, center.add(0, 0.2, 0), 10.0, 0x19031F, 56, Math.PI / 16.0);
+		front(level, boss, "last_firmament", 0xECE2FF, 0x8838AF);
 		PowerFx.sound(level, center, SoundEvents.END_PORTAL_SPAWN, 4.0F, 0.45F);
 		PowerFx.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 4.0F, 0.6F);
 		CastingPoseService.start(boss, com.powers.animation.CastingPose.RELEASE,

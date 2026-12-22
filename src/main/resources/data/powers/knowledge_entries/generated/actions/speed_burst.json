@@ -12,7 +12,7 @@
     "INSTANT",
     "MOVEMENT"
   ],
-  "answer": "Speed Burst is a innate instant action with movement intent. Aspects: FORCE, MOTION. Baseline potency 5, range 16.000, duration 20, energy 18, cooldown 200, residue 30, priority 10, and 2 generic presentation beats. Its standard signature uses the motion motif, innate_motion sound, and colours #D7F8FF / #B9E7FF.",
+  "answer": "Speed Burst is a innate instant action with movement intent. Aspects: FORCE, MOTION. Baseline potency 5, range 16.000, duration 20, energy 18, cooldown 200, residue 30, priority 10, and 0 generic presentation beats. Its standard signature uses the motion motif, innate_motion sound, and colours #D7F8FF / #B9E7FF.",
   "sources": [
     "docs/interactions/action-catalogue.md"
   ],

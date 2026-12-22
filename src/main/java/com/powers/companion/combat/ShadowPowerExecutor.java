@@ -91,7 +91,7 @@ public final class ShadowPowerExecutor {
 
 		boolean success = switch (handler) {
 			case MOBILITY -> mobility(level, shadow, target, action.id());
-			case PROJECTILE -> projectile(level, shadow, target, action.id(), context.allowTerrain());
+			case PROJECTILE -> projectile(level, shadow, target, action.id());
 			case BEAM -> beam(level, shadow, target, action.id(), context.allowTerrain());
 			case AREA -> area(level, shadow, target, action.id(), context.allowTerrain());
 			case CONTROL -> control(level, shadow, target, action.id(), context);
@@ -134,16 +134,14 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean projectile(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id, boolean terrain) {
+			LivingEntity target, String id) {
 		if (id.equals("lightning_strike")) {
 			var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 			if (bolt == null) return false;
-			bolt.setVisualOnly(false);
+			bolt.setVisualOnly(true);
 			bolt.setPos(target.position());
 			level.addFreshEntity(bolt);
-			boolean hit = harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F));
-			if (terrain) CombatTerrainImpact.craterLiving(level, shadow, target.position(), 5);
-			return hit;
+			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F));
 		}
 		Vec3 direction = target.getEyePosition().subtract(shadow.getEyePosition()).normalize();
 		DarknessFireballProjectile fireball = new DarknessFireballProjectile(level, shadow, direction);

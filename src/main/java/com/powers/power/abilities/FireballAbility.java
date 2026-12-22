@@ -83,7 +83,9 @@ public final class FireballAbility extends Ability {
 			return false;
 		}
 
-		LargeFireball projectile = new LargeFireball(level, player, Vec3.ZERO, 0);
+		boolean suspend = player.isCrouching();
+		LargeFireball projectile = new LargeFireball(level, player,
+				suspend ? Vec3.ZERO : look.normalize(), 1);
 		projectile.setPos(spawn);
 		PowerEntityState.markPowerProjectile(projectile);
 		if (!level.addFreshEntity(projectile)) return false;
@@ -101,6 +103,13 @@ public final class FireballAbility extends Ability {
 				variants.contains("ancient_mastery"), spawn);
 		BY_OWNER.put(heart.originalOwner, heart);
 		BY_PROJECTILE.put(heart.projectile, heart);
+		if (!suspend) {
+			// Keep vanilla flight. The impact hook still enforces wards and terrain policy.
+			heart.launched = true;
+			heart.expiresAt = FireballRules.launchExpiry(now);
+			FireballFx.launch(level, spawn, look, heart.tier, heart.ancientMastery);
+			return true;
+		}
 		FireballFx.open(level, spawn, heart.tier, heart.empoweredImpact, heart.ancientMastery);
 		PowerMessages.send(player, "ability.powers.fireball.cast", 4);
 		return true;

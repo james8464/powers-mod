@@ -240,6 +240,7 @@ public class PowersClient implements ClientModInitializer {
 			ClientRankTenSilhouetteRenderer.recreateResources();
 		});
 		ClientVisualScarRenderer.initialize();
+		com.powers.client.fx.ClientImpactFront.initialize();
 		ClientRankTenSilhouetteRenderer.initialize();
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
 				new SimpleSynchronousResourceReloadListener() {

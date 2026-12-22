@@ -25,10 +25,10 @@
 390	COMMAND	data get entity @e[tag=fire_proof,limit=1] Health
 400	COMMAND	powers assign @s fireball 0
 410	LOOK	0 5
+415	KEY	sneak on
 430	ACTIVATE	0
 438	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Pos
 445	SCREENSHOT	hovering
-460	KEY	sneak on
 480	ACTIVATE	0
 481	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Motion
 490	KEY	sneak off
@@ -48,6 +48,7 @@
 760	LOOK	0 -70
 780	SCREENSHOT	chamber
 800	COMMAND	tp @s 0.5 101 -12.5 0 6
+810	COMMAND	clone -4 100 -11 4 101 -3 6 100 -21 replace force
 820	COMMAND	summon minecraft:iron_golem 0.5 101 -6.5 {CustomName:'StormTarget',Tags:["storm_proof"],NoAI:1b,PersistenceRequired:1b}
 830	COMMAND	data get entity @e[tag=storm_proof,limit=1] Health
 840	COMMAND	powers assign @s lightning_strike 0
@@ -55,6 +56,7 @@
 870	ACTIVATE	0
 895	SCREENSHOT	storm
 970	COMMAND	data get entity @e[tag=storm_proof,limit=1] Health
+980	COMMAND	execute if blocks -4 100 -11 4 101 -3 6 100 -21 all run say VERIFIED_STORM_TERRAIN
 990	COMMAND	kill @e[tag=storm_proof]
 1010	COMMAND	tp @s 0.5 101 10.5 0 0
 1020	COMMAND	summon minecraft:cow 0.5 101 13.5 {CustomName:'FlingTarget',Tags:["fling_proof"],PersistenceRequired:1b}
@@ -77,3 +79,12 @@
 1270	ACTIVATE	0
 1310	COMMAND	execute if entity @s[gamemode=survival] run say VERIFIED_BODY
 1330	SCREENSHOT	return
+1350	COMMAND	tp @s -16.5 101 -11.5 0 5
+1360	COMMAND	summon minecraft:iron_golem -16.5 101 -5.5 {CustomName:'QuickTarget',Tags:["quick_proof"],NoAI:1b,PersistenceRequired:1b}
+1370	COMMAND	powers assign @s fireball 0
+1380	COMMAND	data get entity @e[tag=quick_proof,limit=1] Health
+1390	LOOK	0 5
+1400	ACTIVATE	0
+1403	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Motion
+1460	COMMAND	data get entity @e[tag=quick_proof,limit=1] Health
+1480	SCREENSHOT	quick

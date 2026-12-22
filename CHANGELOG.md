@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6 - 2026-12-22
+
+- Fireball fires on one press. Crouch-cast to hold one for charging or reflection.
+- Player and Shadow lightning preserve terrain. Shadow applies damage once.
+- The First Vessel and major magic collisions produce directional shockwaves and
+  delayed audio. Screen effect settings control the moving geometry.
+
 ## 1.0.5 - 2026-12-22
 
 - Fireball now relies on its projectile and a small impact puff. Lightning uses the vanilla
