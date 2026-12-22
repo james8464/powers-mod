@@ -108,6 +108,7 @@ def plan(output, short=False):
             (12880, "COMMAND", "powers testing refill"),
             (12885, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_wild"),
             (12905, "GRIMOIRE", "book_grimoire_wild 2"), (12945, "LOOK", "0 0"), (12955, "USE", "main"),
+            (13005, "COMMAND", "data get entity Ally Health"),
             (13025, "SCREENSHOT", "party-ward"), (13030, "COMMAND", "damage Ally 12 minecraft:magic"),
             (13045, "COMMAND", "data get entity Ally Health"), (13055, "COMMAND", "damage Ally 500 minecraft:magic"),
             (13075, "COMMAND", "data get entity Ally Health"), (13090, "COMMAND", "damage Ally 4 minecraft:magic"),
@@ -179,7 +180,7 @@ def check(home, short=False):
             if not short:
                 health = [float(m) for m in re.findall(r"Ally has the following entity data: ([\d.]+)f",
                                                        "\n".join(chat))]
-                if len(health) < 3 or health[-3:-1] != [20, 20] or health[-1] >= 20:
+                if len(health) < 4 or not (health[-4] == health[-3] == health[-2] > health[-1] > 0):
                     raise RuntimeError(f"Unexpected gift health sequence {health}")
         else:
             for marker in ("Look through my eyes", "Your eyes are yours again", "I remember watch",

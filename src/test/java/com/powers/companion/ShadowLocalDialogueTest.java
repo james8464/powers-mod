@@ -29,6 +29,20 @@ class ShadowLocalDialogueTest {
 	}
 
 	@Test
+	void equipmentSwapUsesCurrentSlotEvenWhenAskingWhatShadowSees() {
+		String scene = "Your ally main hand=stone_axe off hand=shield looking at=oak_log"
+				+ "\nYou (Shadow): looking at=skeleton";
+		var history = List.of(new ShadowConversationMemory.Turn("What am I holding?", "A golden apple."));
+		for (String slot : List.of("offhand", "off hand", "off-hand")) {
+			String cue = ShadowLocalDialogue.focus(scene, "What do you see in my " + slot + " now?", history);
+			assertTrue(cue.contains("shield"));
+			assertFalse(cue.contains("axe") || cue.contains("apple") || cue.contains("skeleton"));
+		}
+		assertTrue(ShadowLocalDialogue.focus(scene, "I swapped it", history).contains("off hand shield"));
+		assertEquals("", ShadowLocalDialogue.focus("Shadow is revealed in public.", "What is in my offhand?", List.of()));
+	}
+
+	@Test
 	void perspectivesAndHeldItemsStaySeparate() {
 		String owner = "Your ally main hand=stone_axe looking at=oak_log";
 		String scene = owner + "\nYou (Shadow): looking at=skeleton";

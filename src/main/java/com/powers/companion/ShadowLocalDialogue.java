@@ -150,16 +150,24 @@ final class ShadowLocalDialogue {
 	// Put the most relevant observation next to the question for smaller local models.
 	static String focus(String scene, String question, List<ShadowConversationMemory.Turn> history) {
 		String cue = question.toLowerCase(Locale.ROOT);
+		if (cue.contains("hand") || cue.contains("weapon") || cue.contains("swap") || cue.contains("holding")) {
+			String main = field(scene, " main hand=");
+			String off = field(scene, " off hand=");
+			if (!off.isBlank() && (cue.contains("off hand") || cue.contains("offhand") || cue.contains("off-hand"))) {
+				return "\n[Latest observation: the player's off hand now holds " + off
+						+ ". This is the current item, even if earlier conversation mentions another.]";
+			}
+			if (!main.isBlank()) {
+				return "\n[Latest equipment: main hand " + main
+						+ (off.isBlank() ? "" : ", off hand " + off) + ".]";
+			}
+		}
 		if (cue.contains("see") || cue.contains("looking at") || cue.contains("watching")) {
 			int start = scene.indexOf("You (Shadow)");
 			String sight = start < 0 ? "" : field(scene.substring(start), " looking at=");
 			if (!sight.isBlank()) {
 				return "\n[Answer with your exact observation. You, Shadow, are looking at " + sight + ".]";
 			}
-		}
-		if (cue.contains("hand") || cue.contains("weapon") || cue.contains("swap") || cue.contains("holding")) {
-			String item = field(scene, " main hand=");
-			if (!item.isBlank()) return "\n[The player currently holds " + item + " in their main hand.]";
 		}
 		if (!history.isEmpty() && (cue.contains("just") || cue.contains("remember") || cue.contains("name"))) {
 			return "\n[Recall the player's previous words: " + clean(history.getLast().owner()) + "]";
