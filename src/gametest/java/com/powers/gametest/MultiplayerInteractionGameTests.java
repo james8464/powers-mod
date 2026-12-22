@@ -209,6 +209,7 @@ public final class MultiplayerInteractionGameTests {
 				target.setHealth(target.getMaxHealth());
 				helper.getLevel().addFreshEntity(target);
 				shadow.setTarget(target);
+				helper.assertTrue(shadow.hasLineOfSight(target), "Blocked test lane before " + action.id());
 				shadow.setEnergy(ShadowCompanionRules.MAX_ENERGY);
 				long before = ShadowPowerRuntime.diagnostics().casts();
 				helper.assertTrue(PrivateCompanionManager.handleChat(owner,
@@ -458,6 +459,13 @@ public final class MultiplayerInteractionGameTests {
 		shadow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE)
 				.setBaseValue(1.0);
 		BlockPos floor = BlockPos.containing(origin).below();
+		// Blight and earlier casts may leave obstructions in the next beam's path.
+		// Restore the firing lane as well as the floor for each independent action.
+		for (int x = 0; x <= 4; x++) {
+			for (int y = 1; y <= 3; y++) {
+				level.setBlock(floor.offset(x, y, 0), Blocks.AIR.defaultBlockState(), 3);
+			}
+		}
 		for (int x = -9; x <= 9; x++) {
 			for (int z = -9; z <= 9; z++) {
 				level.setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);

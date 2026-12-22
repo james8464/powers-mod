@@ -118,6 +118,14 @@ public final class FirstVesselTelegraphGameTests {
 	@SuppressWarnings("removal")
 	public void shadowDropsDistantCombatTarget(GameTestHelper helper) {
 		var owner = helper.makeMockServerPlayerInLevel();
+		var observer = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(6, 2, 2));
+		owner.setKnownMovement(new net.minecraft.world.phys.Vec3(0.25, 0, 0));
+		owner.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		helper.assertTrue(com.powers.boss.FirstVesselEncounterSnapshot.capture(
+				observer, helper.getLevel(), owner, 1, "none").targetMoving(),
+				"Client strafe was lost when the server had no knockback velocity");
+		observer.discard();
+		owner.setKnownMovement(net.minecraft.world.phys.Vec3.ZERO);
 		var shadow = helper.spawn(PowersEntities.SHADOW_COMPANION, new BlockPos(1, 2, 2));
 		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 2, 2));
 		shadow.configure(owner, com.powers.companion.ShadowCompanionData.defaults());

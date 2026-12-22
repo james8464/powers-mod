@@ -44,7 +44,7 @@ public final class FirstVesselEncounterSnapshot {
 				|| AmethystDampening.isDampenedAt(level, target.blockPosition());
 		return new FirstVesselEncounterFacts(target.isAlive(), vessel.distanceTo(target),
 				Math.abs(target.getY() - vessel.getY()), lineOfSight, cluster, incoming,
-				healthRatio, target.getDeltaMovement().horizontalDistanceSqr() > 0.04,
+				healthRatio, target.getKnownMovement().horizontalDistanceSqr() > 0.04,
 				warded, !lineOfSight, previousAction,
 				vessel.getUUID().getLeastSignificantBits() ^ vessel.tickCount / 10L);
 	}

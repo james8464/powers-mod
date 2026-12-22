@@ -87,7 +87,7 @@ public final class ShadowCombatController {
 					&& action.intent() == ShadowPowerAction.Intent.OFFENSE)) legal.add(action);
 		}
 		boolean chilled = com.powers.entity.CombatCombinations.chilled(target);
-		boolean closing = facts.distance() >= 6 && target.getDeltaMovement().dot(
+		boolean closing = facts.distance() >= 6 && target.getKnownMovement().dot(
 				owner.position().subtract(target.position()).normalize()) > 0.12;
 		boolean clear = (chilled || closing) && !unsafeFiringLane && shadow.hasLineOfSight(target);
 		ShadowTacticalPlanner.Decision decision = ShadowTacticalPlanner.choose(legal, facts,

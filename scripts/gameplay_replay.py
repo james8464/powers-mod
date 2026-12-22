@@ -47,6 +47,10 @@ def live_menus(script, home, role):
         raw, action, arg = step.split("\t", 2)
         tick = int(raw) + shift
         action = action.upper()
+        if action == "ARTIFACT" and not has_revision:
+            # Allow the initial dimension, equipment and rank updates to reach slow clients.
+            shift += 50
+            tick += 50
         if action in ("GRIMOIRE", "CRYSTAL") or (action == "ARTIFACT" and not has_revision):
             output += [f"{tick}\tKEY\tsneak on", f"{tick+8}\tUSE\tmain",
                        f"{tick+22}\tSCREENSHOT\tmenu-{tick}"]
@@ -60,9 +64,9 @@ def live_menus(script, home, role):
             output.append(f"{tick}\tBIND\t{arg}")
             # Binding opens a new server-authored wheel. Allow its round trip
             # before capturing the selection and submitting the original action.
-            output.append(f"{tick+26}\tSCREENSHOT\tbinding-{tick}")
-            shift += 30
-            tick += 30
+            output.append(f"{tick+46}\tSCREENSHOT\tbinding-{tick}")
+            shift += 50
+            tick += 50
         output.append(f"{tick}\t{action}\t{arg}")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")
