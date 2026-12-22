@@ -69,7 +69,8 @@ public final class RankMazeScreen extends Screen {
 			if (node == null) continue;
 			RankNodeButton button = new RankNodeButton(left + box.x(), top + box.y(),
 					box.width(), box.height(), node);
-			button.setTooltip(Tooltip.create(Component.literal(node.title() + " — " + perkSummary(node))));
+			button.setTooltip(Tooltip.create(Component.literal(node.title() + " — " + perkSummary(node)
+					+ RankPresentation.requirements(node, graph, completed, ClientPowerState.rankDepth(), darkness))));
 			buttons.put(node.id(), addRenderableWidget(button));
 		}
 

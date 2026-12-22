@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.7 - 2026-12-22
+
+- Lightning preserves copper oxidation and leaves redstone alone. A nearby rod grounds outgoing chains.
+- The First Vessel commits to its warned target. Both Heralds give one second to dodge a beam or take cover.
+- Shadow breaks off distant pursuits and prioritises threats to its owner.
+- Heavenfall keeps combat visible and respects flash settings. World Suture closes inward and Last Firmament sends out rising waves.
+- First Awakening shows the starting powers and bound keys. Locked titles explain both progression routes.
+- Rank calculations reuse up to 128 immutable profiles across casts.
+
 ## 1.0.6 - 2026-12-22
 
 - Both artifact wheels now have a distinct icon for each default power.

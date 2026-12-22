@@ -1,13 +1,92 @@
 package com.powers.gametest;
 
 import com.powers.PowersEntities;
+import com.powers.boss.FirstVesselCombat;
+import com.powers.boss.FirstVesselPhase;
+import com.powers.boss.FirstVesselPowerCatalogue;
+import com.powers.companion.combat.ShadowCombatController;
+import com.powers.companion.combat.ShadowRequestRange;
+import net.minecraft.world.level.block.Blocks;
 import com.powers.animation.CastingPoseService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/** Exercises the actual vanilla melee entrypoint, not just catalogue metadata. */
+/** Live target, counterplay and damage checks for bosses and Shadow. */
 public final class FirstVesselTelegraphGameTests {
+	@GameTest
+	public void bothHeraldsLockBeamBeforeDamage(GameTestHelper helper) throws Exception {
+		var tick = com.powers.entity.RealmHerald.class.getDeclaredMethod("tickBeam",
+				net.minecraft.server.level.ServerLevel.class, com.powers.realm.RealmHeraldCourtRules.Profile.class);
+		tick.setAccessible(true);
+		var profile = com.powers.realm.RealmHeraldCourtRules.profile(
+				com.powers.realm.RealmHeraldCourtRules.Phase.VERDICT, 1);
+		for (var type : java.util.List.of(PowersEntities.DARK_HERALD, PowersEntities.LIGHT_HERALD)) {
+			var herald = helper.spawn(type, new BlockPos(1, 2, 2));
+			var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 2, 2));
+			if (type == PowersEntities.LIGHT_HERALD) target.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+			else target.removeTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+			herald.setTarget(target);
+			float initial = target.getHealth();
+			herald.tickCount = 80;
+			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(target.getHealth() == initial, "Beam fired before its warning");
+			target.setPos(target.position().add(0, 0, 3));
+			herald.tickCount = 100;
+			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(target.getHealth() == initial, "Herald tracked a sidestep after lock");
+			herald.tickCount = 160;
+			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(target.getHealth() == initial, "Second warning dealt damage");
+			herald.tickCount = 180;
+			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(target.getHealth() < initial, "Standing in the beam failed to deal damage");
+			CastingPoseService.clear(herald);
+			herald.discard();
+			target.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void vesselFireballRespectsCoverAtRelease(GameTestHelper helper) {
+		var vessel = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(1, 2, 2));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 2, 2));
+		var fireball = FirstVesselPowerCatalogue.actions().stream()
+				.filter(action -> action.powerId().equals("fireball")).findFirst().orElseThrow();
+		float initial = target.getHealth();
+		for (int y = 2; y <= 5; y++) helper.setBlock(new BlockPos(3, y, 2), Blocks.STONE);
+		helper.assertTrue(!FirstVesselCombat.cast(helper.getLevel(), vessel, target, fireball,
+				FirstVesselPhase.AWAKENING) && target.getHealth() == initial,
+				"Taking cover did not cancel the warned shot");
+		for (int y = 2; y <= 5; y++) helper.setBlock(new BlockPos(3, y, 2), Blocks.AIR);
+		helper.assertTrue(FirstVesselCombat.cast(helper.getLevel(), vessel, target, fireball,
+				FirstVesselPhase.AWAKENING) && target.getHealth() < initial,
+				"Exposed target did not take fireball damage");
+		CastingPoseService.clear(vessel);
+		helper.succeed();
+	}
+
+	@GameTest
+	@SuppressWarnings("removal")
+	public void shadowDropsDistantCombatTarget(GameTestHelper helper) {
+		var owner = helper.makeMockServerPlayerInLevel();
+		var shadow = helper.spawn(PowersEntities.SHADOW_COMPANION, new BlockPos(1, 2, 2));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 2, 2));
+		owner.setPos(shadow.position());
+		target.setPos(owner.position().add(0, 36, 0));
+		shadow.setTarget(target);
+		helper.assertTrue(shadow.getTarget() == target, "Shadow fixture failed to engage");
+		try {
+			ShadowCombatController.tick(helper.getLevel(), shadow, owner, 10, 0L,
+					ShadowRequestRange.AUTO, "");
+			helper.assertTrue(shadow.getTarget() != target, "Shadow pursued an enemy outside owner range");
+		} finally {
+			ShadowCombatController.clearBody(shadow.getUUID());
+		}
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 100)
 	public void liveMeleeGoalHonorsWarningAndReleases(GameTestHelper helper) {
 		var vessel = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(2, 2, 2));

@@ -1,5 +1,6 @@
 package com.powers.entity;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowersSounds;
 import com.powers.animation.CastingHand;
 import com.powers.animation.CastingPose;
@@ -15,9 +16,7 @@ import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -170,12 +169,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 			PowerFx.cancelled(level, target.position().add(0.0, 1.0, 0.0), 0x7C68FF);
 			return;
 		}
-		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(target.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, target.position());
 		target.hurtServer(level, PowerDamage.source(this), 28.0F);
 		PowerFx.beam(level, getEyePosition(), target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 16);
 		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.5, 0x7C68FF, 20, 0.0);

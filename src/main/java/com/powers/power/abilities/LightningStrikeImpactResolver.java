@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
 import com.powers.fx.LightningStrikeFx;
@@ -7,7 +8,6 @@ import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.state.EntityFreezeController;
-import com.powers.power.state.PowerEntityState;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.LoadedChunks;
@@ -17,9 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -106,7 +103,7 @@ final class LightningStrikeImpactResolver {
 			affected += conduct(level, caster, tribunal,
 					direct.chainOrigin(), direct.struck());
 		}
-		spawnVisualLightning(level, site.point());
+		VisualLightning.spawn(level, site.point());
 		LightningStrikeFx.impact(level, site.sky(), site.point(), radius,
 				beat, medium, affected, tribunal.empoweredImpact);
 		return new ImpactResult(site.point(), affected, medium);
@@ -229,10 +226,16 @@ final class LightningStrikeImpactResolver {
 			}
 			if (tribunal.trueSight) reveal(level, target);
 			if (beat == LightningStrikeRules.Beat.PRIMARY && chainOrigin == null
-					&& LightningConductanceRuntime.classify(level, target)
-							!= LightningStrikeRules.Conductance.NONE
 					&& target.isAlive()) {
-				chainOrigin = target;
+				var medium = LightningConductanceRuntime.classify(level, target);
+				if (medium == LightningStrikeRules.Conductance.LIGHTNING_ROD) {
+					if (counterCues++ < MAX_COUNTER_CUES) {
+						LightningStrikeFx.terminal(level, bodyCenter(target),
+								LightningStrikeRules.Counterplay.GROUNDING_ROD);
+					}
+				} else if (medium != LightningStrikeRules.Conductance.NONE) {
+					chainOrigin = target;
+				}
 			}
 		}
 		return new DamageResult(affected, chainOrigin, struck);
@@ -368,11 +371,11 @@ final class LightningStrikeImpactResolver {
 				LightningStrikeRules.chainCandidateLimit(),
 				candidate -> candidate.isAlive() && candidate != caster
 						&& !candidate.isSpectator()
-						&& LightningConductanceRuntime.classify(level, candidate)
-								!= LightningStrikeRules.Conductance.NONE
 						&& !struck.contains(candidate.getUUID())
 						&& candidate.distanceToSqr(origin) <= range * range
-						&& LoadedChunks.contains(level, candidate.blockPosition()),
+						&& LoadedChunks.contains(level, candidate.blockPosition())
+						&& LightningConductanceRuntime.classify(level, candidate)
+								!= LightningStrikeRules.Conductance.NONE,
 				Comparator.comparingDouble((LivingEntity candidate) ->
 						candidate.distanceToSqr(origin)).thenComparing(
 						candidate -> candidate.getUUID().toString()));
@@ -406,17 +409,6 @@ final class LightningStrikeImpactResolver {
 		HitResult hit = level.clip(new ClipContext(start, bodyCenter(target),
 				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
 		return hit.getType() == HitResult.Type.MISS;
-	}
-
-	/** Spawns only visual lightning and marks it as disposable power state. */
-	private static void spawnVisualLightning(ServerLevel level, Vec3 point) {
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(
-				level, EntitySpawnReason.TRIGGERED);
-		if (bolt == null) return;
-		bolt.setPos(point.x, point.y, point.z);
-		bolt.setVisualOnly(true);
-		PowerEntityState.markEphemeral(bolt);
-		level.addFreshEntity(bolt);
 	}
 
 	private static Vec3 bodyCenter(LivingEntity entity) {

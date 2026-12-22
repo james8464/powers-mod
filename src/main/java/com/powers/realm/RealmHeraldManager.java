@@ -1,5 +1,6 @@
 package com.powers.realm;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
 import com.powers.entity.RealmHerald;
@@ -11,7 +12,6 @@ import com.powers.time.TemporalSubsystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 
 /** Spawns at most one persistent Herald in each completed, loaded realm court. */
 public final class RealmHeraldManager {
@@ -63,12 +63,7 @@ public final class RealmHeraldManager {
 				EntitySpawnReason.EVENT, null);
 		herald.beginCourtEncounter();
 		if (!level.addFreshEntity(herald)) return TickResult.SPAWN_FAILED;
-		var lightning = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (lightning != null) {
-			lightning.setVisualOnly(true);
-			lightning.setPos(herald.position());
-			level.addFreshEntity(lightning);
-		}
+		VisualLightning.spawn(level, herald.position());
 		int color = kind == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
 		PowerFx.eventRune(level, herald.position(), 7.0, color, 64, 0.0);
 		PowerFx.eventSpiral(level, herald.position(), 2.0, 9.0, color, 54, 0.0);

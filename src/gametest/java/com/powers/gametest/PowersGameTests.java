@@ -703,7 +703,11 @@ public final class PowersGameTests {
 		RealmHerald herald = helper.spawn(PowersEntities.LIGHT_HERALD, new BlockPos(2, 2, 2));
 		herald.beginCourtEncounter();
 		ServerPlayer opposed = helper.makeMockServerPlayerInLevel();
-		opposed.setGameMode(GameType.CREATIVE);
+		opposed.setGameMode(GameType.SURVIVAL);
+		ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+		observer.setGameMode(GameType.CREATIVE);
+		observer.addTag(SkillSystem.DARKNESS_TAG);
+		observer.snapTo(helper.absoluteVec(new Vec3(4.0, 2.0, 3.0)), 0.0F, 0.0F);
 		opposed.addTag(SkillSystem.DARKNESS_TAG);
 		opposed.snapTo(helper.absoluteVec(new Vec3(4.0, 2.0, 2.0)), 0.0F, 0.0F);
 		herald.setHealth(herald.getMaxHealth() * 0.5F);
@@ -719,6 +723,14 @@ public final class PowersGameTests {
 			helper.assertTrue(opposed.hasEffect(MobEffects.SLOWNESS)
 					&& opposed.hasEffect(MobEffects.GLOWING),
 					"Light Court did not apply its finite, non-terrain hazard");
+			int duration = com.powers.realm.RealmHeraldCourtRules.profile(herald.courtPhase(), 1)
+					.hazardDurationTicks();
+			helper.assertTrue(opposed.getEffect(MobEffects.SLOWNESS).getDuration() == duration
+					&& opposed.getEffect(MobEffects.GLOWING).getDuration() == duration,
+					"Light Court hazard did not use the phase duration");
+			helper.assertTrue(!observer.hasEffect(MobEffects.SLOWNESS)
+					&& !observer.hasEffect(MobEffects.GLOWING),
+					"Creative observer received a Light Court hazard");
 			var summons = com.powers.util.BoundedEntityCandidates.ofClass(helper.getLevel(),
 					RadiantSentinel.class,
 					new net.minecraft.world.phys.AABB(herald.blockPosition()).inflate(24.0),
@@ -2252,6 +2264,78 @@ public final class PowersGameTests {
 				== LightningStrikeRules.Conductance.BLOCK,
 				"Tagged copper did not remain a conductive relay");
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 30)
+	public void lightningRelaysFromOxidizedCopperWithoutCleaningIt(GameTestHelper helper) {
+		verifyCopperRelay(helper, false);
+	}
+
+	@GameTest(maxTicks = 30)
+	public void lightningRodStopsAnOutgoingCopperChain(GameTestHelper helper) {
+		verifyCopperRelay(helper, true);
+	}
+
+	@SuppressWarnings("removal")
+	private static void verifyCopperRelay(GameTestHelper helper, boolean grounded) {
+		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+		int y = grounded ? 50 : 58;
+		BlockPos source = new BlockPos(2, y, 6);
+		BlockPos relay = source.offset(5, 0, 3);
+		BlockPos rod = source.west();
+		var copper = Blocks.COPPER_BLOCK.weathering().oxidized();
+		helper.setBlock(source.below(), copper);
+		helper.setBlock(relay.below(), copper);
+		if (grounded) {
+			helper.setBlock(rod.below(), Blocks.STONE);
+			helper.setBlock(rod, Blocks.LIGHTNING_ROD.weathering().unaffected());
+		}
+		var origin = helper.absolutePos(source.north(4));
+		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		caster.setNoGravity(true);
+		caster.setYRot(0.0F);
+		caster.setXRot(0.0F);
+		caster.addTag(SkillSystem.DARKNESS_TAG);
+		PlayerPowers.get(caster).setDarknessLevel(caster, 10);
+		caster.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		var primary = helper.spawn(PowersEntities.POWER_TEST_ACTOR, source);
+		var secondary = helper.spawn(PowersEntities.POWER_TEST_ACTOR, relay);
+		for (var target : java.util.List.of(primary, secondary)) {
+			target.setNoGravity(true);
+			target.setNoAi(true);
+		}
+		float firstHealth = primary.getHealth();
+		float relayHealth = secondary.getHealth();
+		helper.assertTrue(ArtifactWeaponManager.select(caster, ArtifactAlignment.DARKNESS,
+				"innate/lightning_strike", -1), "Could not select Lightning");
+		helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, ArtifactAlignment.DARKNESS)
+				== AbilityActivationService.Result.ACTIVATED, "Could not start Lightning");
+		// Check the primary beat after the vanilla bolt would have ticked, before Dominion.
+		helper.runAfterDelay(11, () -> {
+			try {
+				helper.assertTrue(primary.getHealth() < firstHealth, "Direct hit failed");
+				helper.assertTrue(grounded ? secondary.getHealth() == relayHealth
+						: secondary.getHealth() < relayHealth,
+						grounded ? "Rod relayed a strike" : "Copper did not relay a strike");
+				helper.assertTrue(helper.getBlockState(source.below()).is(copper)
+						&& helper.getBlockState(relay.below()).is(copper),
+						"Lightning changed copper oxidation");
+				helper.assertTrue(helper.getBlockState(source).isAir() && !primary.isOnFire(),
+						"Lightning ignited its target or surroundings");
+			} finally {
+				com.powers.power.abilities.LightningStrikeAbility.clear(helper.getLevel().getServer(), caster.getUUID());
+				primary.discard();
+				secondary.discard();
+				caster.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+				helper.setBlock(source.below(), Blocks.AIR);
+				helper.setBlock(relay.below(), Blocks.AIR);
+				if (grounded) {
+					helper.setBlock(rod, Blocks.AIR);
+					helper.setBlock(rod.below(), Blocks.AIR);
+				}
+			}
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 40)

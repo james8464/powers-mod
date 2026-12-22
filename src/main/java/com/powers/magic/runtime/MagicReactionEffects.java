@@ -1,5 +1,6 @@
 package com.powers.magic.runtime;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersEffects;
 import com.powers.PowersSounds;
@@ -21,8 +22,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
@@ -87,12 +86,7 @@ final class MagicReactionEffects {
 
 	private static void lightningOmen(ServerLevel level, ServerPlayer caster) {
 		if (caster == null || caster.level() != level || caster.isRemoved()) return;
-		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(caster.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, caster.position());
 	}
 
 	private static void steam(ServerLevel level, Vec3 midpoint, double radius) {

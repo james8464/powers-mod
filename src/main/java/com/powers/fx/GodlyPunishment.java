@@ -11,8 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -85,12 +83,7 @@ public final class GodlyPunishment {
 		PowerFx.spiral(level, center, 1.5, 5.5, 0x6D32A8, 48, 0.0);
 		PowerFx.coloredBurst(level, center, 0xFFF2B0, 42, 1.4);
 		PowerFx.sound(level, center, PowersSounds.BOSS_IMPACT_RING, 1.75F, 0.72F);
-		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(player.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, player.position());
 		com.powers.util.PowerMessages.overlay(player,
 				net.minecraft.network.chat.Component.translatable("ability.powers.vessel_wrath"));
 	}

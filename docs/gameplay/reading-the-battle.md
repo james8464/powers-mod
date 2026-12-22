@@ -33,6 +33,13 @@ A wave shows the direction of the force. The hit can happen as it starts.
 Use the boss warning to move early. Lowering screen effects suppresses the
 moving rings without changing the hit.
 
+## The Heralds
+
+When the Aureate Witness or the Veiled Regent raises both hands, look at your
+feet. The gold or violet ring stays where the beam locked on. Move more than
+two blocks from its centre within one second, or put a wall between you and
+the Herald. Amethyst and Sanctuary can also stop the beam.
+
 ## The First Vessel
 
 *From a page kept by the Archivists of the Between*
@@ -66,12 +73,14 @@ The ritual consumes all eight anchors.
 
 ### Surviving the fight
 
-- **Awakening.** Read the attack name above the boss bar. Keep space to dodge.
+- **Awakening.** Read the attack name above the boss bar. Break line of sight before an attack lands.
 - **Unbound, at 70% health.** World Suture pulls opponents in and consumes
-  projectiles. Move away during the warning and hold your shot.
+  exposed projectiles except tridents. During the two-second warning, get
+  behind a wall or move beyond 24 blocks.
 - **Reconstitution, below half health.** The widening seal gives you five seconds.
   Deal 8% of the Vessel's maximum health during that window to interrupt it.
+  Amethyst at its feet or a Light artifact field can also break the seal.
   Otherwise it recovers up to a quarter of its maximum health. It tries this once.
 - **Last Covenant, at 35% health.** Keep solid ground behind you. Below 15%,
   Last Firmament can throw you up and away. The pale wave spreads from the
-  Vessel. A ledge is the worst place to face it.
+  Vessel. Get behind a wall or move beyond 32 blocks before it strikes.

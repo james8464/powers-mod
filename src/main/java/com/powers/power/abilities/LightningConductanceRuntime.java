@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -37,8 +38,10 @@ public final class LightningConductanceRuntime {
 		boolean groundingRod = false;
 		boolean conductiveBlock = false;
 		for (BlockPos contact : contacts) {
-			groundingRod |= level.getBlockState(contact).is(GROUNDING_RODS);
-			conductiveBlock |= level.getBlockState(contact).is(CONDUCTIVE_BLOCKS);
+			if (!LoadedChunks.contains(level, contact)) continue;
+			var state = level.getBlockState(contact);
+			groundingRod |= state.is(GROUNDING_RODS);
+			conductiveBlock |= state.is(CONDUCTIVE_BLOCKS);
 		}
 		boolean conductiveArmour = false;
 		for (EquipmentSlot slot : ARMOUR_SLOTS) {

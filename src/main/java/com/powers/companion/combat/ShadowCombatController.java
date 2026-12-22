@@ -62,7 +62,18 @@ public final class ShadowCombatController {
 				new RuntimeState(encodedLearning));
 		String updated = completeCredit(level, owner, shadow, state, serverTick);
 		LivingEntity target = chooseTarget(level, owner, shadow);
-		if (target == null) return new TickResult(false, updated, null);
+		if (target == null) {
+			if (shadow.getTarget() != null) {
+				shadow.setTarget(null);
+				shadow.getNavigation().stop();
+				shadow.getNavigation().moveTo(owner, 1.2);
+				state.lastRole = ShadowEncounterRole.DISENGAGE;
+				return new TickResult(false, updated, new ShadowTacticalPlanner.Decision(
+						state.lastRole, ShadowEngagementMode.RECOVER, null,
+						ShadowTacticalPlanner.Movement.RECOVER, 0.0, 0, 0));
+			}
+			return new TickResult(false, updated, null);
+		}
 		shadow.setTarget(target);
 
 		boolean unsafeFiringLane = allyInLane(level, owner, shadow, target);
@@ -161,7 +172,7 @@ public final class ShadowCombatController {
 	private static LivingEntity chooseTarget(ServerLevel level, ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
 		LivingEntity[] preferredTargets = {
-				shadow.getTarget(), owner.getLastAttacker(), owner.getLastHurtMob()};
+				owner.getLastAttacker(), shadow.getTarget(), owner.getLastHurtMob()};
 		for (LivingEntity preferred : preferredTargets) {
 			if (valid(owner, shadow, preferred)) return preferred;
 		}
@@ -178,6 +189,9 @@ public final class ShadowCombatController {
 	private static boolean valid(ServerPlayer owner, ShadowCompanionEntity shadow,
 			LivingEntity target) {
 		return target != null && target.isAlive() && target != owner && target != shadow
+				&& target.level() == shadow.level() && target.level() == owner.level()
+				&& owner.distanceToSqr(target) <= 32.0 * 32.0
+				&& !target.isSpectator() && !(target instanceof ServerPlayer player && player.isCreative())
 				&& !target.entityTags().contains(SkillSystem.DARKNESS_TAG)
 				&& !owner.isAlliedTo(target) && !shadow.isAlliedTo(target);
 	}

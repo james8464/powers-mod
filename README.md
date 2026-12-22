@@ -137,6 +137,8 @@ Soulstones and the Soul Matrix are auxiliary reservoirs of 200/400/800/1,600 ene
 
 ## Rank Maze and progression
 
+Hover over a locked title to see missing connections and both ways to reach your next rank. The totals are cumulative.
+
 Light and Darkness each have 28-node persistent mazes spanning Might, Motion, Insight, Wardcraft, Veil, Communion, Dominion, and Darkness-only Abyss. `B` opens dedicated carved Light or blackstone Dark artwork; only the current alignment tree is visible. Players focus, unlock, or respec nodes without being forced into one mutually exclusive class. Respec costs 30 XP levels by default and retains earned numeric depth.
 
 Each path has levels 0–10, canonical titles, alternate branch titles, visible chat prefixes, owned attribute perks, ceremonies, and power-specific transformations. Darkness players can hide their prefix with `/powers darkprefix`; alignment swaps retain the earned numeric floor while changing the visible maze and legal innate roster.
@@ -167,7 +169,7 @@ Crouch-use turns the selected page; normal use casts. A channel locks its item, 
 | Celestial — Soul Compass | 14 / 10s / instant | Remote view through one uniquely named loaded player or mob; player consent applies and the caster's body remains vulnerable. |
 | Celestial — Augury of the Living Sky | 16 / 30s / 1s | Reports weather, moon, nearby force pressure, and time to the next realm event. |
 | Celestial — Cartographer's Star | 24 / 60s / instant | Authenticated `biome <id>`, `structure <id>`, or `landmark <name>` search; bounded to 64 structure chunks or 4,096 biome blocks and never forces search chunks. |
-| Celestial — Heavenfall: Celestial Ruin | 100 / 60m / 10s | Locks a point, then persists a one-minute catastrophe across logout/restart: a full-height, 100-block omen visible to distant observers and sustained through progressive 19×19 chunk preparation; 50,000 peak quadratic entity damage to 6,000 blocks; extreme knockback; a 120-block crater; distance-scaled loaded-chunk structural scars; a displaced cloud cap and 30-second bounded ash fallout; a three-second white flash; 20-second whiteout; and tinnitus. |
+| Celestial — Heavenfall: Celestial Ruin | 100 / 60m / 10s | Locks a point, then persists a one-minute catastrophe across logout/restart: a full-height, 100-block omen visible to distant observers and sustained through progressive 19×19 chunk preparation; 50,000 peak quadratic entity damage to 6,000 blocks; extreme knockback; a 120-block crater; distance-scaled loaded-chunk structural scars; a displaced cloud cap and 30-second bounded ash fallout; a translucent afterglow that fades by 20 seconds and respects Hide Lightning Flashes, plus tinnitus. |
 | Deep — Dimensional Anchor | 22 / 60s / 2s | Anchors a consent-valid player-compatible target against teleport and dimension movement. Heralds and First Vessel are ineligible; a failed cast reports failure and refunds its energy/cooldown reservation. Renewals preserve the shared group circle, tether and authoritative remaining-duration feedback. This is the Deep Grimoire's only active spell. |
 | Blight — Blood Reading | 12 / 10s / 1s | Reports health, armour, alignment, active effects, a bounded 30-second damage/healing trend, and categorical force/amethyst vulnerability; player consent applies. |
 | Blight — Grave Recall | 10 / 10s / instant | Reports the dimension and block coordinates of the caster's last retained death; in the same dimension it also gives a private compass bearing. Death memories expire after seven in-game days; legacy untimed records remain readable. |
@@ -481,7 +483,7 @@ Back up a world before enabling or testing Celestial Ruin terrain/block-entity d
 - Active living-force chunks use capped rotating queues around players/entities rather than whole-force scans.
 - Wards, spell fields, magic presences, body proxies, guardians, and named entities are dimension/chunk indexed with bounded fallback scans.
 - Fields pulse on staggered schedules with hard per-tick entity/projectile budgets.
-- Rings, runes, spirals, beams, and whiteouts expand client-side from compact semantic packets.
+- Rings, runes, spirals, beams, and afterglows expand client-side from compact semantic packets.
 - Body proxies share the smallest safe temporary ticket footprint; all travel tickets have deadlines and cleanup.
 - Celestial Ruin persists coordinates and cursors but progressively loads only its 19×19 detonation area shortly before impact.
 - Realm landmarks persist completion per site and build incrementally.

@@ -1,5 +1,6 @@
 package com.powers.boss;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersSounds;
 import com.powers.animation.CastingPoseMapping;
@@ -34,7 +35,10 @@ public final class FirstVesselCombat {
 
 	public static boolean cast(ServerLevel level, FirstVessel boss, LivingEntity target,
 			FirstVesselPowerAction action, FirstVesselPhase phase) {
-		if (!target.isAlive()) return false;
+		if (!target.isAlive() || target.level() != level || target.isSpectator()
+				|| target instanceof net.minecraft.world.entity.player.Player player && player.isCreative()) return false;
+		if (action.kind() != Kind.RECOVERY && action.kind() != Kind.DEFENSE
+				&& !boss.hasLineOfSight(target)) return false;
 		boolean committed = switch (action.powerId()) {
 			case "size_shift" -> ward(level, boss, 1.35F, 100);
 			case "time_shift", "astral_projection" -> step(level, boss, target, 5.0);
@@ -79,13 +83,16 @@ public final class FirstVesselCombat {
 		for (Projectile projectile : BoundedEntityCandidates.ofClass(level, Projectile.class,
 				AABB.ofSize(center, 48.0, 48.0, 48.0), FirstVesselRules.MAX_CANDIDATES,
 				projectile -> projectile.isAlive() && projectile.getOwner() != boss
+						&& projectile.getType() != net.minecraft.world.entity.EntityTypes.TRIDENT
+						&& projectile.distanceToSqr(center) <= 24.0 * 24.0
 						&& !PowerProtection.isSafeZone(level, projectile.position()))) {
+			if (!boss.hasLineOfSight(projectile)) continue;
 			projectile.discard();
 			PowerFx.burst(level, projectile.position(), com.powers.PowersParticles.ECLIPSE,
 					3, 0.2, 0.03);
 		}
 		for (LivingEntity target : candidates(level, boss, center, 24.0)) {
-			if (!mayControl(level, target)) continue;
+			if (!boss.hasLineOfSight(target) || !mayControl(level, target)) continue;
 			Vec3 pull = center.subtract(target.position());
 			if (pull.lengthSqr() > 1.0E-6) target.setDeltaMovement(
 					target.getDeltaMovement().scale(0.25).add(pull.normalize().scale(1.15)));
@@ -101,6 +108,7 @@ public final class FirstVesselCombat {
 	public static void lastFirmament(ServerLevel level, FirstVessel boss) {
 		Vec3 center = boss.position();
 		for (LivingEntity target : candidates(level, boss, center, 32.0)) {
+			if (!boss.hasLineOfSight(target)) continue;
 			if (!harm(level, boss, target, Math.min(180.0F, target.getMaxHealth() * 0.32F))) continue;
 			if (!mayControl(level, target)) continue;
 			Vec3 away = target.position().subtract(center);
@@ -115,13 +123,7 @@ public final class FirstVesselCombat {
 
 	private static boolean lightning(ServerLevel level, FirstVessel boss, LivingEntity target) {
 		if (!harm(level, boss, target, 70.0F)) return false;
-		var bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level,
-				net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(target.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, target.position());
 		PowerFx.beam(level, target.position().add(0, 18, 0), target.getEyePosition(),
 				ParticleTypes.ELECTRIC_SPARK, 22);
 		return true;
@@ -218,9 +220,9 @@ public final class FirstVesselCombat {
 	}
 
 	private static boolean recover(ServerLevel level, FirstVessel boss, float amount) {
-		float before = boss.getHealth();
+		float before = boss.effectiveHealth();
 		boss.heal(amount);
-		if (boss.getHealth() <= before) return false;
+		if (boss.effectiveHealth() <= before) return false;
 		PowerFx.spiral(level, boss.position(), 2.0, 5.5, 0x8B4E9F, 30, 0.0);
 		PowerFx.sound(level, boss.position(), SoundEvents.BEACON_POWER_SELECT, 1.0F, 0.55F);
 		return true;
@@ -290,7 +292,9 @@ public final class FirstVesselCombat {
 		return BoundedEntityCandidates.living(level, AABB.ofSize(center,
 				radius * 2.0, radius * 2.0, radius * 2.0), FirstVesselRules.MAX_CANDIDATES,
 				candidate -> candidate != boss && !(candidate instanceof FirstVessel)
-						&& candidate.isAlive() && candidate.distanceToSqr(center) <= radius * radius,
+						&& candidate.isAlive() && !candidate.isSpectator()
+						&& !(candidate instanceof net.minecraft.world.entity.player.Player player && player.isCreative())
+						&& candidate.distanceToSqr(center) <= radius * radius,
 				Comparator.comparingDouble(candidate -> candidate.distanceToSqr(center)));
 	}
 }

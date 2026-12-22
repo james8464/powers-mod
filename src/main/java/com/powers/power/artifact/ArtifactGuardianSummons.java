@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowersEntities;
 import com.powers.entity.AbstractPlayerLikeMob;
 import com.powers.entity.LongLivedSummonRecord;
@@ -11,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.HashMap;
@@ -67,12 +67,7 @@ public final class ArtifactGuardianSummons {
 			if (forcedTarget != null) guardian.setTarget(forcedTarget);
 			if (!level.addFreshEntity(guardian) || guardian.isRemoved()) continue;
 			if (ownerId != null) existing.add(guardian.getUUID());
-			var lightning = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-			if (lightning != null) {
-				lightning.setVisualOnly(true);
-				lightning.setPos(guardian.position());
-				level.addFreshEntity(lightning);
-			}
+			VisualLightning.spawn(level, guardian.position());
 			arrival(level, guardian, alignment, elite);
 			spawned++;
 		}

@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
 import com.powers.fx.StarfallFx;
@@ -8,7 +9,6 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.MagicShieldManager;
-import com.powers.power.state.PowerEntityState;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.LoadedChunks;
@@ -18,9 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,7 +85,7 @@ final class StarfallImpactResolver {
 		float damage = (float) (storm.baseDamage * damageScale);
 		int affected = damageTargets(level, caster, storm, site, radius, damage, crown);
 		CombatTerrainImpact.crater(level, caster, site.point(), storm.terrainTier);
-		spawnVisualLightning(level, site.point());
+		VisualLightning.spawn(level, site.point());
 
 		if (echo) {
 			// The connecting constellation is emitted by the caller once both endpoints are known.
@@ -290,15 +287,6 @@ final class StarfallImpactResolver {
 		HitResult hit = level.clip(new ClipContext(start, end,
 				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target));
 		return hit.getType() == HitResult.Type.MISS;
-	}
-
-	private static void spawnVisualLightning(ServerLevel level, Vec3 point) {
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt == null) return;
-		bolt.setPos(point.x, point.y, point.z);
-		bolt.setVisualOnly(true);
-		PowerEntityState.markEphemeral(bolt);
-		level.addFreshEntity(bolt);
 	}
 
 	private static boolean terminal(StarfallRules.Counterplay counterplay) {

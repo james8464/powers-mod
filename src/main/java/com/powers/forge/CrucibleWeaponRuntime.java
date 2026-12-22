@@ -1,5 +1,6 @@
 package com.powers.forge;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowersDataComponents;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -22,8 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -78,12 +77,7 @@ public final class CrucibleWeaponRuntime {
 			PowersPackets.syncTo(player);
 			return false;
 		}
-		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(target.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, target.position());
 		int color = weapon.alignment() == ArtifactAlignment.DARKNESS ? 0x6C2383 : 0xFFF2B2;
 		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.6, color, 20, 0.0);
 		PowerFx.burst(level, target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 6, 0.25, 0.03);

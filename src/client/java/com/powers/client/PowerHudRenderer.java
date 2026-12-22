@@ -27,7 +27,7 @@ public final class PowerHudRenderer {
 
 	public static void render(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.player == null) return;
+		if (client.player == null || client.player.isSpectator()) return;
 		// The horizontal rail would cover wheel choices and the edge of the crucible.
 		var screen = client.gui.screen();
 		if (screen instanceof ShadowSwordScreen || screen instanceof RainbowConvergenceScreen
@@ -36,11 +36,13 @@ public final class PowerHudRenderer {
 			return;
 		}
 		HudLayout layout = HudLayout.forScreen(client.getWindow().getGuiScaledWidth(),
-				client.getWindow().getGuiScaledHeight());
+				client.getWindow().getGuiScaledHeight(), 0, 0, ClientHudPreferences.get());
+		int animationTick = com.powers.client.fx.FxAccessibility.reducedMotion(client)
+				? 0 : client.player.tickCount;
 		for (int slot = 0; slot < 3; slot++) {
 			HudLayout.Rect bounds = layout.powerSlots().get(slot);
 			drawSlot(graphics, client.font, slot, bounds.x() + SIZE / 2,
-					bounds.y() + SIZE / 2, client.player.tickCount, layout.compactPowers());
+					bounds.y() + SIZE / 2, animationTick, layout.compactPowers());
 		}
 		drawHealthRowPulse(graphics, client);
 	}
@@ -63,7 +65,7 @@ public final class PowerHudRenderer {
 		int color = power == null ? 0xFF626874 : 0xFF000000 | power.color();
 		boolean activeToggle = power != null && power.ability() != null && power.ability().isToggle()
 				&& ClientPowerState.isToggleActive(power.id().toString());
-		Identifier texture = activeToggle && (tick / 5) % 2 == 0 ? ACTIVE_SLOT : SLOT;
+		Identifier texture = activeToggle ? ACTIVE_SLOT : SLOT;
 		graphics.blit(GuiPipeline.TEXTURED, texture, centerX - SIZE / 2, centerY - SIZE / 2,
 				0, 0, SIZE, SIZE, SIZE, SIZE);
 		AbilityGlyphRenderer.draw(graphics, power == null ? null : power.id().getPath(), centerX, centerY,

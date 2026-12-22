@@ -1,5 +1,6 @@
 package com.powers;
 
+import com.powers.fx.VisualLightning;
 import com.powers.fx.PowerFx;
 import com.powers.util.ScheduledTaskQueue;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,9 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -187,13 +185,7 @@ final class ServerMagicScheduler {
 		}
 
 		private void emitBolt(ServerLevel level) {
-			LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-			if (bolt == null) return;
-			bolt.setVisualOnly(true);
-			bolt.setSilent(!firstBolt);
-			Vec3 boltPosition = position.add(stormBoltOffset(totalTicks - remaining));
-			bolt.setPos(boltPosition.x, boltPosition.y, boltPosition.z);
-			level.addFreshEntity(bolt);
+			VisualLightning.spawn(level, position.add(stormBoltOffset(totalTicks - remaining)), !firstBolt);
 			firstBolt = false;
 		}
 

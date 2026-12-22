@@ -1,5 +1,6 @@
 package com.powers.companion.combat;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.animation.CastingPoseMapping;
 import com.powers.animation.CastingPoseService;
@@ -24,8 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
@@ -136,11 +135,7 @@ public final class ShadowPowerExecutor {
 	private static boolean projectile(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id) {
 		if (id.equals("lightning_strike")) {
-			var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-			if (bolt == null) return false;
-			bolt.setVisualOnly(true);
-			bolt.setPos(target.position());
-			level.addFreshEntity(bolt);
+			VisualLightning.spawn(level, target.position());
 			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F));
 		}
 		Vec3 direction = target.getEyePosition().subtract(shadow.getEyePosition()).normalize();

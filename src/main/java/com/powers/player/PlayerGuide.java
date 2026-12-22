@@ -51,17 +51,17 @@ public final class PlayerGuide {
 	static List<Filterable<Component>> pages() {
 		return List.of(
 				page("FIRST AWAKENING\n\nYour three innate powers are bound to V, X, C. "
-						+ "They consume the ten-symbol energy well above hunger. Sleep or wait to recover."),
-				page("THE LABYRINTH\n\nPress B to open your title maze. Earn rank through the visible rites, "
-						+ "then awaken connected titles. Rank changes only innate powers—not crystals, spells, or artifacts."),
+						+ "Watch the blue gems above hunger. Sleep or wait to recover energy."),
+				page("THE LABYRINTH\n\nPress B. Hover over a locked title to see both routes to your next rank, "
+						+ "then awaken connected titles. Rank strengthens innate powers."),
 				page("BOOKS & CRYSTALS\n\nSneak-use a grimoire to turn its page; use normally to cast. "
 						+ "Sneak-use multi-form crystals to change mode. Amethyst suppresses and poisons magic."),
 				page("MIND & REALMS\n\nRealm travel, projection, possession, and distant marking leave a vulnerable "
 						+ "physical body. Harm to that body returns to you. Realm exit requirements cannot be bypassed."),
 				page("THE TWO RELICS\n\nThe Shadow Sword answers Darkness; the Heavenly Partisan answers Light. "
 						+ "Sneak-use either to open its combat wheel. The Shadow can be addressed with messages beginning “shadow, …”."),
-				page("COUNTER-MAGIC\n\nForcefields absorb the complete hit that breaks them. Amethyst wards, "
-						+ "Hearth forcefields, powered wards, anchors, living Light, and living Darkness all collide differently."));
+				page("COUNTER-MAGIC\n\nCopper carries lightning between nearby targets. A rod can break the chain. "
+						+ "A forcefield absorbs even the hit that breaks it."));
 	}
 
 	private static List<Filterable<Component>> pages(ServerPlayer player) {
@@ -77,7 +77,16 @@ public final class PlayerGuide {
 				ArtifactSelectionState.favourites(player, ArtifactAlignment.DARKNESS));
 		artifactFavourites.addAll(ArtifactSelectionState.favourites(player, ArtifactAlignment.LIGHT));
 		java.util.ArrayList<Filterable<Component>> result = new java.util.ArrayList<>(pages());
-		result.add(1, page(bindingDiagram(data.getSlotIds(), spells, crystals, artifactFavourites)));
+		var first = Component.literal("FIRST AWAKENING\n\n").withStyle(ChatFormatting.DARK_PURPLE);
+		List<String> slots = data.getSlotIds();
+		for (int i = 0; i < Math.min(3, slots.size()); i++) {
+			first.append(Component.keybind("key.powers.slot" + (i + 1))).append(" → ")
+					.append(com.powers.power.PowerRegistry.get(slots.get(i)).name()).append("\n");
+		}
+		first.append("\nEnergy sits above hunger. Wait or sleep to refill it.");
+		if (slots.size() == 3) result.set(0, Filterable.passThrough(first));
+		String equipment = bindingDiagram(List.of(), spells, crystals, artifactFavourites);
+		if (!equipment.equals("CURRENT BINDINGS\n\n")) result.add(1, page(equipment));
 		return List.copyOf(result);
 	}
 

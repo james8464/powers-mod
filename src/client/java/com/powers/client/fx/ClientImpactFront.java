@@ -84,19 +84,23 @@ public final class ClientImpactFront {
 				int alpha = (int) (175 * scale * wave.shape.opacity(age));
 				if (alpha <= 0) continue;
 				Vec3 center = wave.center.subtract(camera).add(0, 0.65, 0);
-				double radius = wave.shape.radius(age);
-				if (radius < 0.1) continue;
+				double distanceSquared = center.lengthSqr();
+				if (distanceSquared > 96 * 96) continue;
+				int stride = ImpactBand.stride(distanceSquared);
 				for (int plane = 0; plane < 3; plane++) {
+					ImpactBand band = ImpactBand.at(wave.shape, plane, age);
+					double radius = band.radius();
+					if (radius < 0.1) continue;
 					int color = plane == 0 ? wave.primary : wave.secondary;
 					int argb = alpha << 24 | color & 0xffffff;
 					double outer = radius + Math.min(0.36, 0.065 + radius * 0.013);
-					for (int i = 0; i < SIDES; i++) {
+					for (int i = 0; i < SIDES; i += stride) {
 						for (int corner = 0; corner < 4; corner++) {
-							int j = i + (corner >= 2 ? 1 : 0);
+							int j = i + (corner >= 2 ? stride : 0);
 							double r = corner == 1 || corner == 2 ? outer : radius;
 							double x = X[j] * r, z = Z[j] * r;
-							double y = plane == 0 ? 0 : x * (plane == 1 ? 0.8 : -0.8);
-							consumer.addVertex((float) (center.x + (plane == 0 ? x : x * 0.6)),
+							double y = band.lift() + x * band.tilt();
+							consumer.addVertex((float) (center.x + x * band.widthScale()),
 									(float) (center.y + y), (float) (center.z + z)).setColor(argb);
 						}
 					}

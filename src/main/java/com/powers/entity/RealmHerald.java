@@ -43,6 +43,11 @@ import java.util.Locale;
 
 /** Player-shaped realm boss that embodies one opposed primordial force. */
 public final class RealmHerald extends AbstractPlayerLikeMob implements BossReactionTarget {
+	private static final int BEAM_WARNING_TICKS = 20;
+	private static final double BEAM_RADIUS = 2.0;
+	private record BeamWarning(java.util.UUID target, net.minecraft.world.phys.Vec3 center,
+			int releaseAt, float damage) {}
+	private BeamWarning beamWarning;
 	private final ServerBossEvent bossBar;
 	private boolean recordedDefeat;
 	private long lastBossReactionAt = Long.MIN_VALUE;
@@ -134,18 +139,40 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
-		RealmHeraldCourtRules.Profile profile = updateCourtState(level);
+		tickBeam(level, updateCourtState(level));
+	}
+
+	private void tickBeam(ServerLevel level, RealmHeraldCourtRules.Profile profile) {
 		LivingEntity target = getTarget();
-		if (target == null || !target.isAlive() || tickCount % profile.beamCadenceTicks() != 0
-				|| distanceToSqr(target) > 48.0 * 48.0
-				|| PowerProtection.isSafeZone(level, target.position())) return;
+		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
+		if (beamWarning == null) {
+			if (tickCount % profile.beamCadenceTicks() != 0 || !canBeam(level, target)) return;
+			beamWarning = new BeamWarning(target.getUUID(), target.position(),
+					tickCount + BEAM_WARNING_TICKS, profile.beamDamage());
+			CastingPoseService.start(this, CastingPose.CHANNEL, CastingPoseMapping.style(this),
+					CastingHand.BOTH, BEAM_WARNING_TICKS);
+			PowerFx.sound(level, target.position(), realmKind() == RealmKind.LIGHT
+					? PowersSounds.LIGHT_CHORUS : PowersSounds.DARK_WHISPER, 1.0F, 1.4F);
+		}
+		BeamWarning warning = beamWarning;
+		if (tickCount < warning.releaseAt()) {
+			if ((warning.releaseAt() - tickCount) % 5 == 0) {
+				PowerFx.ring(level, warning.center().add(0, 0.1, 0), BEAM_RADIUS, color, 16, tickCount * 0.1);
+			}
+			return;
+		}
+		beamWarning = null;
+		if (!canBeam(level, target) || !target.getUUID().equals(warning.target())
+				|| target.distanceToSqr(warning.center()) > BEAM_RADIUS * BEAM_RADIUS) {
+			PowerFx.cancelled(level, warning.center(), color);
+			return;
+		}
 		if (AmethystDampening.isDampened(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
 			PowerFx.cancelled(level, target.getEyePosition(), 0x9B78FF);
 			return;
 		}
-		target.hurtServer(level, PowerDamage.source(this), profile.beamDamage());
-		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
+		target.hurtServer(level, PowerDamage.source(this), warning.damage());
 		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
 				realmKind() == RealmKind.LIGHT
 						? com.powers.PowersParticles.GLYPH
@@ -155,8 +182,14 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		PowerFx.sound(level, target.position(), realmKind() == RealmKind.LIGHT
 				? PowersSounds.LIGHT_CHORUS : PowersSounds.DARK_WHISPER, 2.0F,
 				realmKind() == RealmKind.LIGHT ? 0.85F : 0.48F);
-		CastingPoseService.start(this, CastingPose.CHANNEL, CastingPoseMapping.style(this),
-				CastingHand.BOTH, 20);
+		CastingPoseService.start(this, CastingPose.RELEASE, CastingPoseMapping.style(this),
+				CastingHand.BOTH, 10);
+	}
+
+	private boolean canBeam(ServerLevel level, LivingEntity target) {
+		return target != null && target.isAlive() && target.level() == level && canAttack(target)
+				&& distanceToSqr(target) <= 48.0 * 48.0 && hasLineOfSight(target)
+				&& !PowerProtection.isSafeZone(level, target.position());
 	}
 
 	private RealmHeraldCourtRules.Profile updateCourtState(ServerLevel level) {
@@ -181,7 +214,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		int participants = 0;
 		for (ServerPlayer player : level.players()) {
 			if (participants >= RealmHeraldCourtRules.MAX_PARTICIPANTS) break;
-			if (player.isAlive() && !player.isSpectator() && distanceToSqr(player) <= 96.0 * 96.0
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative() && distanceToSqr(player) <= 96.0 * 96.0
 					&& RealmHeraldRules.mayTarget(realmKind(),
 					player.entityTags().contains(SkillSystem.DARKNESS_TAG))) participants++;
 		}
@@ -194,7 +227,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		double radiusSquared = profile.hazardRadius() * profile.hazardRadius();
 		for (ServerPlayer player : level.players()) {
 			if (affected >= RealmHeraldCourtRules.MAX_PARTICIPANTS) break;
-			if (!player.isAlive() || player.isSpectator() || distanceToSqr(player) > radiusSquared
+			if (!player.isAlive() || player.isSpectator() || player.isCreative() || distanceToSqr(player) > radiusSquared
 					|| !RealmHeraldRules.mayTarget(realmKind(),
 					player.entityTags().contains(SkillSystem.DARKNESS_TAG))
 					|| PowerProtection.isSafeZone(level, player.position())

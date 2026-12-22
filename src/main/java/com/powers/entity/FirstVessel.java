@@ -73,6 +73,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	private long lastBossReactionAt = Long.MIN_VALUE;
 
 	private FirstVesselPowerAction pendingAction;
+	private java.util.UUID pendingTarget;
 	private final FirstVesselMelee melee = new FirstVesselMelee();
 	private String pendingTechnique;
 	private int pendingCastAt;
@@ -142,6 +143,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (melee.blocksPlanning(this, bossEvent, phase.name())) return;
 		if (pendingAction != null || pendingTechnique != null) {
 			if (tickCount < pendingCastAt) return;
+			bossEvent.setName(Component.translatable("boss.powers.first_vessel.phase."
+					+ phase.name().toLowerCase(java.util.Locale.ROOT)));
 			if (pendingTechnique != null) {
 				String technique = pendingTechnique;
 				pendingTechnique = null;
@@ -153,7 +156,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			LivingEntity target = getTarget();
 			FirstVesselPowerAction action = pendingAction;
 			pendingAction = null;
-			if (target != null && FirstVesselCombat.cast(level, this, target, action, phase)) {
+			boolean warned = target != null && target.getUUID().equals(pendingTarget);
+			pendingTarget = null;
+			if (warned && FirstVesselCombat.cast(level, this, target, action, phase)) {
 				lastActionAt.put(action.powerId(), tickCount);
 				previousAction = action.powerId();
 				lastCastAt = tickCount;
@@ -218,7 +223,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		int players = 0;
 		for (ServerPlayer player : level.players()) {
 			if (players >= FirstVesselRules.MAX_CANDIDATES) break;
-			if (player.isAlive() && !player.isSpectator()
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative()
 					&& player.distanceToSqr(this) <= 96.0 * 96.0) players++;
 		}
 		if (players == 0) return;
@@ -242,10 +247,14 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	}
 	private void beginTelegraph(ServerLevel level, FirstVesselPowerAction action) {
 		pendingAction = action;
+		pendingTarget = getTarget() == null ? null : getTarget().getUUID();
 		pendingCastAt = tickCount + FirstVesselTelegraphRules.warningTicks(action);
 		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " — "
 				+ action.powerId().replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
-		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.windup");
+		if (action.kind() != FirstVesselPowerAction.Kind.DEFENSE
+				&& action.kind() != FirstVesselPowerAction.Kind.RECOVERY) {
+			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.windup");
+		}
 		CastingPoseService.start(this, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL,
 				CastingHand.BOTH, FirstVesselTelegraphRules.warningTicks(action));
 	}

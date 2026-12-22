@@ -1,5 +1,6 @@
 package com.powers.force;
 
+import com.powers.fx.VisualLightning;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
 import com.powers.entity.AbstractPlayerLikeMob;
@@ -16,7 +17,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -117,12 +117,7 @@ public final class FactionInvasionManager {
 		if (!level.addFreshEntity(guardian)) return;
 		ACTIVE.put(guardian.getUUID(), level.dimension());
 		manifestScar(level, spawn.below(), force);
-		var bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.setVisualOnly(true);
-			bolt.setPos(guardian.position());
-			level.addFreshEntity(bolt);
-		}
+		VisualLightning.spawn(level, guardian.position());
 		int color = force == LivingForceKind.DARKNESS ? 0x351047 : 0xFFF1B8;
 		PowerFx.rune(level, guardian.position(), 2.2, color, 28, 0.0);
 		PowerFx.spiral(level, guardian.position(), 1.0, 4.0, color, 30, 0.0);

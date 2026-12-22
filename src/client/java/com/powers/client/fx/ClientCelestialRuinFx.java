@@ -103,7 +103,8 @@ public final class ClientCelestialRuinFx {
 	}
 
 	private static void spawnAftermath(Minecraft client, Aftermath aftermath) {
-		var density = CelestialRuinPresentation.aftermathDensity(aftermath.lod);
+		var density = CelestialRuinPresentation.aftermathDensity(
+				CelestialComfort.detail(aftermath.lod, FxAccessibility.particleScale(client)));
 		float strength = CelestialRuinPresentation.ashStrength(aftermath.remainingTicks);
 		int ashCount = Math.max(0, Math.round(density.ashParticles() * strength));
 		for (int index = 0; index < ashCount; index++) {
@@ -116,7 +117,7 @@ public final class ClientCelestialRuinFx {
 					0.03 * Math.cos(angle), -0.04, 0.03 * Math.sin(angle));
 		}
 		int elapsed = CelestialRuinPresentation.AFTERMATH_TICKS - aftermath.remainingTicks;
-		if (elapsed > 100 || elapsed % 2 != 0) return;
+		if (elapsed > 100 || elapsed % 2 != 0 || FxAccessibility.reducedMotion(client)) return;
 		double cloudY = Math.clamp(client.level.getMaxY() - 18.0,
 				client.level.getMinY() + 16.0, client.level.getMaxY() - 2.0);
 		for (int index = 0; index < density.cloudParticles(); index++) {
@@ -159,17 +160,20 @@ public final class ClientCelestialRuinFx {
 		DustParticleOptions white = new DustParticleOptions(0xFFFFFF, 4.0F);
 		int minY = client.level.getMinY() + 1;
 		int maxY = client.level.getMaxY() - 2;
-		var density = CelestialRuinPresentation.columnDensity(column.lod);
+		var density = CelestialRuinPresentation.columnDensity(
+				CelestialComfort.detail(column.lod, FxAccessibility.particleScale(client)));
 		if (density.particleCount() == 0) return;
-		double pulse = 48.0 + Math.sin((clientTick + column.age) * 0.08) * 2.0;
+		boolean reduced = FxAccessibility.reducedMotion(client);
+		int phase = reduced ? 0 : clientTick;
+		double pulse = reduced ? 48.0 : 48.0 + Math.sin((phase + column.age) * 0.08) * 2.0;
 		double verticalSpan = 264.0;
 		for (int slice = 0; slice < density.verticalSlices(); slice++) {
 			double progress = slice / (double) Math.max(1, density.verticalSlices() - 1);
 			double y = Math.clamp(client.player.getY() - 36.0 + progress * verticalSpan, minY, maxY);
 			for (int index = 0; index < density.particlesPerSlice(); index++) {
-				double fraction = ((index * 37L + slice * 53L + clientTick * 3L) & 127) / 127.0;
+				double fraction = ((index * 37L + slice * 53L + phase * 3L) & 127) / 127.0;
 				double radius = pulse * Math.sqrt(fraction);
-				double angle = index * 2.399963 + clientTick * 0.025 + slice * 0.37;
+				double angle = index * 2.399963 + phase * 0.025 + slice * 0.37;
 				double x = column.center.x + Math.cos(angle) * radius;
 				double z = column.center.z + Math.sin(angle) * radius;
 				client.level.addAlwaysVisibleParticle(index % 4 == 0 ? white : warm, true,
@@ -181,7 +185,7 @@ public final class ClientCelestialRuinFx {
 		double boundaryY = Math.clamp(client.player.getY() + 0.5, minY, maxY);
 		for (int index = 0; index < density.boundaryParticles(); index++) {
 			double angle = Math.PI * 2.0 * index
-					/ density.boundaryParticles() + clientTick * 0.018;
+					/ density.boundaryParticles() + phase * 0.018;
 			client.level.addAlwaysVisibleParticle(white, true,
 					column.center.x + Math.cos(angle) * pulse,
 					boundaryY, column.center.z + Math.sin(angle) * pulse, 0.0, 0.025, 0.0);
@@ -189,7 +193,11 @@ public final class ClientCelestialRuinFx {
 	}
 
 	public static void renderFlash(GuiGraphicsExtractor graphics) {
-		int alpha = CelestialRuinPresentation.flashAlpha(flashTicks);
+		if (flashTicks <= 0) return;
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || !client.level.dimension().equals(flashDimension)) return;
+		int alpha = CelestialComfort.afterglow(flashTicks, FxAccessibility.effectScale(client),
+				client.options.hideLightningFlash().get());
 		if (alpha <= 0) return;
 		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | 0xFFFFFF);
 	}
