@@ -147,10 +147,9 @@ public class ForcefieldAbility extends Ability {
 			UUID sourceOwner = MagicShieldManager.global().snapshot(owner, tick)
 					.map(MagicShieldManager.ShieldSnapshot::sourceOwner).orElse(owner);
 			int ownerColor = 0x4080FF | ((sourceOwner.hashCode() & 0x3F) << 8);
-			double phase = tick * 0.04;
 			int color = fracture == 0 ? 0x40C4FF : fracture == 1 ? 0x8ADCF7 : 0xD6F5FF;
 			PowerFx.ward(level, target.position().add(0, 1, 0),
-					fracture == 0 ? ownerColor : color, fracture, phase);
+					fracture == 0 ? ownerColor : color, fracture, target.getId());
 		}
 	}
 

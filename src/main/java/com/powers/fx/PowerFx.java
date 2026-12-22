@@ -80,8 +80,8 @@ public final class PowerFx {
 	}
 
 	/** Tilt three interlocking orbits. Fewer arcs survive as integrity is spent. */
-	public static void ward(ServerLevel level, Vec3 center, int color, int fracture, double phase) {
-		sendShape(level, center, 1.32, fracture, color, 48 - fracture * 10, phase, ShapeFxKind.WARD);
+	public static void ward(ServerLevel level, Vec3 center, int color, int fracture, int entityId) {
+		sendShape(level, center, 1.32, fracture, color, 48 - fracture * 10, entityId, ShapeFxKind.WARD);
 	}
 
 	/** Pack the normal as azimuth and elevation so the seal faces the incoming blow. */

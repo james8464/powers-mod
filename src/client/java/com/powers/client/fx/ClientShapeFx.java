@@ -1,6 +1,7 @@
 package com.powers.client.fx;
 
 import com.powers.PowersParticles;
+import com.powers.client.fx.particle.ArcaneParticle;
 import com.powers.fx.ShapeFxKind;
 import com.powers.network.MagicFxPackets;
 import net.minecraft.client.Minecraft;
@@ -101,14 +102,17 @@ public final class ClientShapeFx {
 		boolean idle = p.kind() == ShapeFxKind.WARD;
 		boolean broken = p.kind() == ShapeFxKind.WARD_BREAK;
 		int fracture = idle ? Math.clamp((int) p.height(), 0, 2) : 0;
-		var thread = new DustParticleOptions(p.color(), idle ? 0.76f : 0.82f);
-		var light = new DustParticleOptions(0xC7FAFF, 0.72f);
-		double yaw = idle && reduced ? 0 : p.phase();
+		// Preserve the caster tint without losing the outline in darkness.
+		int tint = p.color() | 0x7090C0;
+		if (idle) ClientWardRenderer.accept(client, p);
+		if (broken) ClientWardRenderer.shatter(client, p);
+		double yaw = idle ? (reduced ? 0 : client.level.getGameTime() * 0.04) : p.phase();
 		double cy = Math.cos(yaw), sy = Math.sin(yaw);
 		double cp = Math.cos(p.height()), sp = Math.sin(p.height());
 		for (int i = 0; i < count; i++) {
 			double x, y, z, vx = 0, vy = 0, vz = 0;
-			ParticleOptions particle = thread;
+			ParticleOptions particle = PowersParticles.MOTE;
+			int rgb = tint;
 			if (idle) {
 				int strands = 3 - fracture;
 				int strand = i % strands;
@@ -122,7 +126,7 @@ public final class ClientShapeFx {
 				z = Math.sin(longitude) * u + Math.cos(longitude) * v;
 				if (fracture > 0 && Math.cos(3 * t) > 0.92) continue;
 				if (i / strands == 2 || i / strands == samples / 2 + 2) particle = PowersParticles.GLYPH;
-				else if (strand == 0) particle = light;
+				else if (strand == 0) rgb = 0xF0FFFF;
 			} else {
 				// A bright central star and an expanding rim, or pieces peeling off the globe.
 				double t = i * 2.399963229728653;
@@ -132,7 +136,7 @@ public final class ClientShapeFx {
 				x = cy * (depth * cp - v * sp) - sy * u;
 				y = depth * sp + v * cp;
 				z = sy * (depth * cp - v * sp) + cy * u;
-				if (i % 3 == 0) particle = light;
+				if (i % 3 == 0) rgb = 0xF0FFFF;
 				if (!reduced && (broken || i % 3 == 1)) {
 					particle = broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
 					double speed = broken ? 0.065 + 0.012 * (i % 5) : 0.09;
@@ -141,13 +145,12 @@ public final class ClientShapeFx {
 					vz = speed * (broken ? z : z - depth * sy * cp);
 				}
 			}
-			// Vanilla dust can die in four ticks. Hold the dots until the next orbit arrives.
+			// Full-bright motes keep the outline visible at night and between updates.
 			double px = p.x() + p.radius() * x, py = p.y() + p.radius() * y, pz = p.z() + p.radius() * z;
-			if (particle instanceof DustParticleOptions && count >= 3) {
+			if (particle == PowersParticles.MOTE || particle == PowersParticles.GLYPH) {
 				var dot = client.particleEngine.createParticle(particle, px, py, pz, 0, 0, 0);
-				if (dot != null) {
-					dot.setLifetime(idle ? 13 : 9);
-					dot.setParticleSpeed(0, 0, 0);
+				if (dot instanceof ArcaneParticle sample) {
+					sample.wardSample(p.x(), p.z(), rgb, idle, particle == PowersParticles.GLYPH);
 				}
 			} else {
 				client.level.addParticle(particle, px, py, pz, vx, vy, vz);

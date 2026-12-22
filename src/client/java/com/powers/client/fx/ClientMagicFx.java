@@ -43,6 +43,7 @@ public final class ClientMagicFx {
 	public static void tick() {
 		Minecraft client = Minecraft.getInstance();
 		ClientImpactFront.tick(client);
+		ClientWardRenderer.tick(client);
 		if (client.level == null || client.player == null) {
 			PENDING.clear();
 			return;
@@ -113,6 +114,7 @@ public final class ClientMagicFx {
 	public static void reset() {
 		RECENT_EVENTS.clear();
 		ClientImpactFront.reset();
+		ClientWardRenderer.reset();
 		PENDING.clear();
 		TRANSFORM_BUFFER.remove();
 	}

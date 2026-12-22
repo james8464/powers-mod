@@ -169,8 +169,22 @@ public final class MultiplayerInteractionGameTests {
 	@SuppressWarnings("removal")
 	public void shadowChatExecutesAndStopsItsCompleteTwentySixPowerArsenal(
 			GameTestHelper helper) {
+		// Padding separates tests but does not guarantee ticking outside the structure.
+		// Keep every radial guardian landing site in one loaded and ticking chunk.
+		var pos = helper.absolutePos(new BlockPos(12, 3, 12));
+		int x = pos.getX() >> 4, z = pos.getZ() >> 4;
+		var center = new BlockPos(x * 16 + 8, pos.getY(), z * 16 + 8);
+		if (helper.getLevel().setChunkForced(x, z, true)) {
+			helper.runBeforeTestEnd(() -> helper.getLevel().setChunkForced(x, z, false));
+		}
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+				helper.getLevel().isPositionEntityTicking(center), "Shadow arena is not ticking"))
+				.thenExecute(() -> exerciseShadowArsenal(helper, Vec3.atBottomCenterOf(center)));
+	}
+
+	@SuppressWarnings("removal")
+	private static void exerciseShadowArsenal(GameTestHelper helper, Vec3 origin) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(12, 3, 12)));
 		owner.snapTo(origin, 0.0F, 0.0F);
 		owner.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());

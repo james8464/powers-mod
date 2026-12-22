@@ -241,6 +241,7 @@ public class PowersClient implements ClientModInitializer {
 		});
 		ClientVisualScarRenderer.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
+		com.powers.client.fx.ClientWardRenderer.initialize();
 		ClientRankTenSilhouetteRenderer.initialize();
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
 				new SimpleSynchronousResourceReloadListener() {
