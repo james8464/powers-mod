@@ -1,10 +1,12 @@
 # POWERS
 
-POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.2. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
+POWERS is a Fabric mod for Minecraft Java 26.2. On your first join, you get three powers and a guidebook. Cast with **V**, **X** and **C**, then open the Rank Maze with **B** to choose your next upgrade.
 
-Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
+The server checks casts and keeps track of energy and cooldowns. Install the mod on the server and on each player's client.
 
-This README documents released behavior only. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
+[Controls](#first-awakening-and-controls) · [All 23 powers](#innate-powers) · [Spells](#grimoires-and-practical-spells) · [Commands](#commands) · [Planned changes](docs/planning/IMPROVEMENT_BACKLOG.md)
+
+This independent fan project draws on FavreMySabre's *The Rainbow Quest*, ritual magic and supernatural horror. It has no affiliation with the original creators or franchises.
 
 ## Requirements and launch
 
@@ -490,11 +492,14 @@ The exact generated appendices are:
 - [Interaction matrix](docs/interactions/interaction-matrix.csv): all 2,080 unordered action pairs.
 - [Lifecycle matrix](docs/interactions/lifecycle-matrix.csv): all 672 form/source/termination outcomes.
 - [System catalogue](docs/interactions/system-catalogue.md): collision and runtime systems.
-- [Requirement matrix](docs/verification/final-requirement-matrix.md): prompt-to-evidence coverage without claiming hashes prove semantic review.
+- [Requirement matrix](docs/verification/final-requirement-matrix.md) lists the checks for each feature.
 
 ## Verification status
 
-Current evidence is recorded in [the 2026-08-11 verification report](docs/verification/2026-08-11-release.md), [bounded P2 ledger](docs/verification/2026-08-11-bounded-p2-acceptance.md), [Queue 1 ledger](docs/verification/2026-08-11-queue-1-acceptance.md), [connected-player profile bundle](docs/verification/evidence/2026-08-14-perf-001/README.md), [quest telemetry bundle](docs/verification/evidence/2026-08-14-prg-001-751b3bc/README.md), [semantic-FX coalescing bundle](docs/verification/evidence/2026-08-14-perf-005-b2bff00/README.md), and [FX allocation bundle](docs/verification/evidence/2026-08-14-perf-006-9d2d31a/README.md), not inferred from documentation hashes. The 24-hour restart soak remains an explicit elapsed-time gate and is not represented as complete.
+<details>
+<summary>Release reports, visual tests and outstanding checks</summary>
+
+See [the 2026-08-11 verification report](docs/verification/2026-08-11-release.md), [bounded P2 ledger](docs/verification/2026-08-11-bounded-p2-acceptance.md), [Queue 1 ledger](docs/verification/2026-08-11-queue-1-acceptance.md), [connected-player profile bundle](docs/verification/evidence/2026-08-14-perf-001/README.md), [quest telemetry bundle](docs/verification/evidence/2026-08-14-prg-001-751b3bc/README.md), [semantic-FX coalescing bundle](docs/verification/evidence/2026-08-14-perf-005-b2bff00/README.md), and [FX allocation bundle](docs/verification/evidence/2026-08-14-perf-006-9d2d31a/README.md), not inferred from documentation hashes. The 24-hour restart soak remains an explicit elapsed-time gate and is not represented as complete.
 
 The accepted [VFX-011 exact visual-audit successor](docs/verification/evidence/2026-08-24-vfx-011/README.md) binds the exact implementation/JAR to the 970-asset audit, all 90 inspected pixel pages, a fresh 971-frame gallery with every raw PNG and original emitted metadata retained, 2,080 explicit digest-bound decisions, and passing literal aggregates. Contact sheets and non-opened raw captures remain explicitly limited rather than inferred PASS. The historical provisional bundle is preserved independently.
 
@@ -510,7 +515,9 @@ The [QA-001 release-envelope infrastructure](docs/verification/task-qa-001-repor
 
 Final operators run the catalogue through `scripts/release_gate.py`, build the envelope with `scripts/release_envelope.py --mode final`, and dispatch `release-envelope.yml` with the full release SHA plus `config/release/qa-001-evidence.json`. After downloading the bundle, run all four generated `gh attestation verify <subject> --repo james8464/powers-mod` commands. A tag is permitted only after every subject verifies; infrastructure presence or workflow-artifact upload is not acceptance.
 
-Source quality is executable rather than hash-inferred. The audit parses comments separately from literals and uses the JDK syntax tree for annotated public-type declarations, callable integration APIs, and externally visible behavioural owners. It rejects unfinished markers, mechanical narration, unsupported certainty, undocumented contracts, wildcard/debug shortcuts, oversized files, and near-limit source units with multiple real public owners. Package-private/private helpers remain internal, interface member types retain Java's implicit-public semantics, and only exact `Override`/`java.lang.Override` annotations inherit a callable contract. The exact [Java source manifest](docs/quality/code-audit.md) identifies the reviewed bytes and public type contract; focused behavior tests remain the proof of semantics.
+The audit parses comments separately from literals and uses the JDK syntax tree for annotated public-type declarations, callable integration APIs, and externally visible behavioural owners. It rejects unfinished markers, mechanical narration, unsupported certainty, undocumented contracts, wildcard/debug shortcuts, oversized files, and near-limit source units with multiple real public owners. Package-private/private helpers remain internal, interface member types retain Java's implicit-public semantics, and only exact `Override`/`java.lang.Override` annotations inherit a callable contract. The exact [Java source manifest](docs/quality/code-audit.md) identifies the reviewed bytes and public type contract; focused behavior tests remain the proof of semantics.
+
+</details>
 
 Useful checks:
 
