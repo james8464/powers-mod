@@ -54,7 +54,8 @@ public final class ArtifactGuardianSummons {
 		int spawned = 0;
 		for (int attempt = 0; attempt < allowed * 4 && spawned < allowed; attempt++) {
 			BlockPos spawnPos = radialSpawn(level, caster, attempt, allowed);
-			if (spawnPos == null) continue;
+			if (spawnPos == null || PowerProtection.isSafeZone(level, net.minecraft.world.phys.Vec3.atBottomCenterOf(spawnPos))
+					|| !PowerProtection.mayRitual(actor, level, spawnPos)) continue;
 			AbstractPlayerLikeMob guardian = alignment == ArtifactAlignment.DARKNESS
 					? PowersEntities.DARKNESS_CREATURE.create(level, EntitySpawnReason.MOB_SUMMONED)
 					: PowersEntities.RADIANT_SENTINEL.create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -66,7 +67,12 @@ public final class ArtifactGuardianSummons {
 					elite ? ELITE_LIFETIME : NORMAL_LIFETIME, elite);
 			if (forcedTarget != null) guardian.setTarget(forcedTarget);
 			if (!level.addFreshEntity(guardian) || guardian.isRemoved()) continue;
-			if (ownerId != null) existing.add(guardian.getUUID());
+			// A chunk can accept pending entity data before tracking starts. Only
+			// the lifecycle callback may reserve global and per-owner capacity.
+			if (!isIndexed(guardian.getUUID())) {
+				guardian.discard();
+				continue;
+			}
 			VisualLightning.spawn(level, guardian.position());
 			arrival(level, guardian, alignment, elite);
 			spawned++;
@@ -90,6 +96,7 @@ public final class ArtifactGuardianSummons {
 		int x = caster.getBlockX() + (int) Math.round(Math.cos(angle) * (3.0 + attempt % 3));
 		int z = caster.getBlockZ() + (int) Math.round(Math.sin(angle) * (3.0 + attempt % 3));
 		BlockPos around = new BlockPos(x, caster.getBlockY(), z);
+		if (!level.isPositionEntityTicking(around)) return null;
 		for (int offset = 3; offset >= -5; offset--) {
 			BlockPos feet = around.offset(0, offset, 0);
 			BlockPos floor = feet.below();

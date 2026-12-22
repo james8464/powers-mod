@@ -62,6 +62,7 @@ final class TestingCommand {
 				.then(Commands.literal("refill").executes(TestingCommand::refill))
 				.then(Commands.literal("coverage").executes(TestingCommand::coverage))
 				.then(Commands.literal("soak")
+						.then(Commands.literal("ready").executes(TestingCommand::soakArenaReady))
 						.then(soakPhase("verify", SoakPhase.VERIFY))
 						.then(soakPhase("seed", SoakPhase.SEED))
 						.then(soakPhase("status", SoakPhase.STATUS))
@@ -141,6 +142,21 @@ final class TestingCommand {
 		}
 		context.getSource().sendFailure(Component.literal(result.marker()));
 		return 0;
+	}
+
+	/** The player arrival packet can precede entity tracking in neighbouring chunks. */
+	private static int soakArenaReady(CommandContext<CommandSourceStack> context) {
+		var server = context.getSource().getServer();
+		var client = server.getPlayerList().getPlayerByName(RestartSoakScenario.CLIENT_NAME);
+		if (client == null || client.level() != server.overworld()
+				|| client.distanceToSqr(0.5, 100, 0.5) > 1.0) return 0;
+		for (int x : new int[]{-15, 15}) {
+			for (int z : new int[]{-15, 15}) {
+				if (!server.overworld().isPositionEntityTicking(new net.minecraft.core.BlockPos(x, 100, z))) return 0;
+			}
+		}
+		com.powers.PowersMod.LOGGER.info("POWERS_SOAK_ARENA_READY");
+		return 1;
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> soakPhase(String literal,

@@ -3,6 +3,7 @@
 ## 1.0.7 - 2026-12-22
 
 - Lightning preserves copper oxidation and leaves redstone alone. A nearby rod grounds outgoing chains.
+- Guardians require an active, permitted spawn position and a successful server tracking event. Restart tests wait for the full arena to tick.
 - The First Vessel commits to its warned target. Both Heralds give one second to dodge a beam or take cover.
 - Shadow breaks off distant pursuits and prioritises threats to its owner.
 - Heavenfall keeps combat visible and respects flash settings. World Suture closes inward and Last Firmament sends out rising waves.

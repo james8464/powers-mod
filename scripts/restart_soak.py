@@ -361,6 +361,7 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
     client: subprocess.Popen[bytes] | None = None
     client_log_handle = None
     setup_sent = False
+    next_probe = 0.0
     pre_shutdown_sent = False
     pre_shutdown_at: float | None = None
     shutdown_sent = False
@@ -416,8 +417,16 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
             if ready_at is not None and connected_at is None and now - ready_at > boot_timeout:
                 raise TimeoutError("SoakClient did not connect")
             if connected_at is not None and not setup_sent:
-                for command in arena_setup_commands():
-                    send(process, command)
+                if now - connected_at > boot_timeout:
+                    raise TimeoutError("Restart arena chunks never started ticking")
+                if not any("POWERS_SOAK_ARENA_READY" in line for line in lines):
+                    if now >= next_probe:
+                        for command in arena_setup_commands():
+                            send(process, command)
+                        send(process, "powers testing soak ready")
+                        next_probe = now + 0.5
+                    time.sleep(0.05)
+                    continue
                 send(process, "execute as SoakClient run powers testing on")
                 send(process, f"powers testing soak verify {index}")
                 send(process, f"powers testing soak seed {index}")

@@ -104,6 +104,9 @@ public final class SummonPersistenceGameTests {
 		int spawned = ArtifactGuardianSummons.summon(caster, ArtifactAlignment.DARKNESS,
 				1, false, caster, false);
 		helper.assertTrue(spawned == 1, "Unowned guardian fixture did not summon");
+		helper.assertTrue(ArtifactGuardianSummons.indexedGuardianCount() == spawned
+				&& ArtifactGuardianSummons.lifecycleIndexRebuildCount() == spawned,
+				"A reported guardian must have exactly one lifecycle insertion");
 		helper.assertTrue(ArtifactGuardianSummons.ownedGuardianCount(caster.getUUID(), false) == 0,
 				"An unowned hostile guardian consumed the caster's owned cap");
 		helper.succeed();
