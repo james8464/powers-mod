@@ -73,10 +73,11 @@ public final class FirstVesselTelegraphGameTests {
 		var owner = helper.makeMockServerPlayerInLevel();
 		var shadow = helper.spawn(PowersEntities.SHADOW_COMPANION, new BlockPos(1, 2, 2));
 		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 2, 2));
+		shadow.configure(owner, com.powers.companion.ShadowCompanionData.defaults());
 		owner.setPos(shadow.position());
-		target.setPos(owner.position().add(0, 36, 0));
 		shadow.setTarget(target);
 		helper.assertTrue(shadow.getTarget() == target, "Shadow fixture failed to engage");
+		target.setPos(owner.position().add(0, 36, 0));
 		try {
 			ShadowCombatController.tick(helper.getLevel(), shadow, owner, 10, 0L,
 					ShadowRequestRange.AUTO, "");

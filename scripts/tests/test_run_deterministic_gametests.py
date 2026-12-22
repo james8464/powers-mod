@@ -135,7 +135,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         shards = [RUNNER.shard(tests, i, 12) for i in range(12)]
         self.assertEqual(tests, sorted(case for group in shards for case in group))
         self.assertEqual([35] * 7 + [36] * 5, sorted(map(len, shards)))
-        for index, count in ((-1, 12), (12, 12), (0, 0), (0, 421)):
+        for index, count in ((-1, 12), (12, 12), (0, 0), (0, len(tests) + 1)):
             with self.assertRaises(ValueError):
                 RUNNER.shard(tests, index, count)
 

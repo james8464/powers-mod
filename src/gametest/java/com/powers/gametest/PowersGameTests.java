@@ -702,17 +702,22 @@ public final class PowersGameTests {
 			GameTestHelper helper) {
 		RealmHerald herald = helper.spawn(PowersEntities.LIGHT_HERALD, new BlockPos(2, 2, 2));
 		herald.beginCourtEncounter();
-		ServerPlayer opposed = helper.makeMockServerPlayerInLevel();
-		opposed.setGameMode(GameType.SURVIVAL);
-		ServerPlayer observer = helper.makeMockServerPlayerInLevel();
-		observer.setGameMode(GameType.CREATIVE);
-		observer.addTag(SkillSystem.DARKNESS_TAG);
-		observer.snapTo(helper.absoluteVec(new Vec3(4.0, 2.0, 3.0)), 0.0F, 0.0F);
-		opposed.addTag(SkillSystem.DARKNESS_TAG);
-		opposed.snapTo(helper.absoluteVec(new Vec3(4.0, 2.0, 2.0)), 0.0F, 0.0F);
-		herald.setHealth(herald.getMaxHealth() * 0.5F);
-		herald.tickCount = 0;
+		// GameTestHelper's in-level mock always reports Creative, even after setGameMode.
+		var source = helper.getLevel();
+		var server = source.getServer();
+		var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "court-opponent");
+		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+		var opposed = new ServerPlayer(server, source, profile, cookie.clientInformation());
+		var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+		var channel = new io.netty.channel.embedded.EmbeddedChannel(connection);
+		server.getPlayerList().placeNewPlayer(connection, opposed, cookie);
+		opposed.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
 		try {
+			opposed.setGameMode(GameType.CREATIVE);
+			opposed.addTag(SkillSystem.DARKNESS_TAG);
+			opposed.snapTo(helper.absoluteVec(new Vec3(4.0, 2.0, 2.0)), 0.0F, 0.0F);
+			herald.setHealth(herald.getMaxHealth() * 0.5F);
+			herald.tickCount = 0;
 			var ai = RealmHerald.class.getDeclaredMethod("customServerAiStep",
 					net.minecraft.server.level.ServerLevel.class);
 			ai.setAccessible(true);
@@ -720,6 +725,13 @@ public final class PowersGameTests {
 			helper.assertTrue(herald.courtPhase()
 					== com.powers.realm.RealmHeraldCourtRules.Phase.ASCENDANT,
 					"Herald health did not advance the persistent three-phase court");
+			helper.assertTrue(!opposed.hasEffect(MobEffects.SLOWNESS)
+					&& !opposed.hasEffect(MobEffects.GLOWING),
+					"Creative observer received a Light Court hazard");
+			opposed.setGameMode(GameType.SURVIVAL);
+			helper.assertTrue(!opposed.isCreative() && !opposed.isSpectator() && opposed.isAlive(),
+					"Opposed participant did not enter Survival");
+			ai.invoke(herald, helper.getLevel());
 			helper.assertTrue(opposed.hasEffect(MobEffects.SLOWNESS)
 					&& opposed.hasEffect(MobEffects.GLOWING),
 					"Light Court did not apply its finite, non-terrain hazard");
@@ -728,9 +740,6 @@ public final class PowersGameTests {
 			helper.assertTrue(opposed.getEffect(MobEffects.SLOWNESS).getDuration() == duration
 					&& opposed.getEffect(MobEffects.GLOWING).getDuration() == duration,
 					"Light Court hazard did not use the phase duration");
-			helper.assertTrue(!observer.hasEffect(MobEffects.SLOWNESS)
-					&& !observer.hasEffect(MobEffects.GLOWING),
-					"Creative observer received a Light Court hazard");
 			var summons = com.powers.util.BoundedEntityCandidates.ofClass(helper.getLevel(),
 					RadiantSentinel.class,
 					new net.minecraft.world.phys.AABB(herald.blockPosition()).inflate(24.0),
@@ -744,6 +753,9 @@ public final class PowersGameTests {
 			helper.succeed();
 		} catch (ReflectiveOperationException failure) {
 			helper.fail("Herald Court production seam missing: " + failure.getMessage());
+		} finally {
+			server.getPlayerList().remove(opposed);
+			channel.finishAndReleaseAll();
 		}
 	}
 
