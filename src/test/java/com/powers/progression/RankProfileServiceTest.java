@@ -11,9 +11,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 class RankProfileServiceTest {
 	private static final RankProfileService SERVICE = new RankProfileService();
+
+	@Test
+	void reusesEqualSnapshotsButSeparatesGraphFocusUnlockAndEviction() {
+		var service = new RankProfileService();
+		var light = RankGraphRegistry.light();
+		var progress = RankProgress.migrateLegacy(light, 5);
+		var original = service.profile(light, progress);
+		assertSame(original, service.profile(light, RankProgress.migrateLegacy(light, 5)));
+		assertNotSame(original, service.profile(new RankGraph(light.nodes()), progress));
+		assertNotSame(original, service.profile(light, new RankProgress(progress.completed(), "")));
+		assertNotSame(original, service.profile(light, RankProgress.migrateLegacy(light, 6)));
+		for (int i = 0; i < 128; i++) {
+			service.profile(light, new RankProgress(Set.of("stale_" + i), ""));
+		}
+		var rebuilt = service.profile(light, progress);
+		assertNotSame(original, rebuilt);
+		assertEquals(original, rebuilt);
+	}
 
 	@BeforeAll
 	static void loadGraphs() {
