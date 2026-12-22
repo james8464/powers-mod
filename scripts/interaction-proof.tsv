@@ -88,3 +88,31 @@
 1403	COMMAND	data get entity @e[type=minecraft:fireball,limit=1] Motion
 1460	COMMAND	data get entity @e[tag=quick_proof,limit=1] Health
 1480	SCREENSHOT	quick
+1500	COMMAND	tp @s 0.5 101 -12.5 0 6
+1510	COMMAND	setblock 0 100 -7 minecraft:oxidized_copper
+1520	COMMAND	setblock 5 100 -4 minecraft:oxidized_copper
+1530	COMMAND	summon minecraft:iron_golem 0.5 101 -6.5 {CustomName:'CopperSource',Tags:["chain_source"],NoAI:1b,PersistenceRequired:1b}
+1540	COMMAND	summon minecraft:iron_golem 5.5 101 -3.5 {CustomName:'CopperRelay',Tags:["chain_relay"],NoAI:1b,PersistenceRequired:1b}
+1550	COMMAND	data get entity @e[tag=chain_source,limit=1] Health
+1560	COMMAND	data get entity @e[tag=chain_relay,limit=1] Health
+1570	COMMAND	powers assign @s lightning_strike 0
+1580	LOOK	0 6
+1600	ACTIVATE	0
+1610	SCREENSHOT	copper
+1640	COMMAND	data get entity @e[tag=chain_source,limit=1] Health
+1650	COMMAND	data get entity @e[tag=chain_relay,limit=1] Health
+1660	COMMAND	execute if block 0 100 -7 minecraft:oxidized_copper if block 5 100 -4 minecraft:oxidized_copper if block 0 101 -7 minecraft:air if block 5 101 -4 minecraft:air run say VERIFIED_COPPER
+1670	COMMAND	kill @e[tag=chain_source]
+1680	COMMAND	kill @e[tag=chain_relay]
+1700	COMMAND	setblock -1 101 -7 minecraft:lightning_rod[facing=up]
+1710	COMMAND	summon minecraft:iron_golem 0.5 101 -6.5 {CustomName:'GroundSource',Tags:["rod_source"],NoAI:1b,PersistenceRequired:1b}
+1720	COMMAND	summon minecraft:iron_golem 5.5 101 -3.5 {CustomName:'GroundRelay',Tags:["rod_relay"],NoAI:1b,PersistenceRequired:1b}
+1730	COMMAND	data get entity @e[tag=rod_source,limit=1] Health
+1740	COMMAND	data get entity @e[tag=rod_relay,limit=1] Health
+1750	LOOK	0 6
+1860	ACTIVATE	0
+1870	SCREENSHOT	grounded
+1900	COMMAND	data get entity @e[tag=rod_source,limit=1] Health
+1910	COMMAND	data get entity @e[tag=rod_relay,limit=1] Health
+1920	COMMAND	execute if block -1 101 -7 minecraft:lightning_rod[powered=false] if block 0 100 -7 minecraft:oxidized_copper if block 5 100 -4 minecraft:oxidized_copper run say VERIFIED_ROD
+1940	SCREENSHOT	after

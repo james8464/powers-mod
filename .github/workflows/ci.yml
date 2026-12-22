@@ -32,6 +32,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/powers-verification"
           "$RUNNER_TEMP/powers-verification/bin/python3" -m pip install -r scripts/requirements-verification.txt
           echo "$RUNNER_TEMP/powers-verification/bin" >> "$GITHUB_PATH"
+      - run: python3 scripts/release_coverage.py --check
       - run: ./gradlew clean check -x runDeterministicGameTests --no-daemon
       - run: ./gradlew verifyItemDocs verifyMagicDocs verifyRankDocs verifyKnowledgeDocs --no-daemon
       - run: python3 scripts/generate_item_docs.py

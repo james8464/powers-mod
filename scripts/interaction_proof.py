@@ -9,7 +9,7 @@ def verify(log):
     health = [float(n) for n in re.findall(r"FireTarget has the following entity data: ([\d.]+)f", chat)]
     print("FireTarget health", health)
     failures = [marker for marker in ("VERIFIED_GROWTH", "VERIFIED_LAMP", "VERIFIED_FRAME",
-                                     "VERIFIED_STORM_TERRAIN", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
+                                     "VERIFIED_COPPER", "VERIFIED_ROD", "VERIFIED_STORM_TERRAIN", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
                 if not any(row.endswith("] " + marker) for row in chat.splitlines())]
     if len(health) != 2 or health[0] != 100 or not 0 < health[1] < health[0]:
         failures.append("fireball damage")
@@ -21,6 +21,18 @@ def verify(log):
     print("QuickTarget health", quick)
     if len(quick) != 2 or quick[0] != 100 or not 0 < quick[1] < quick[0]:
         failures.append("single-cast fireball damage")
+    # Same 5-by-3 offset in both trials, beyond the ordinary blast but within six blocks.
+    for target in ("CopperSource", "CopperRelay", "GroundSource", "GroundRelay"):
+        samples = [float(n) for n in re.findall(
+            rf"{target} has the following entity data: ([\d.]+)f", chat)]
+        print(target, "health", samples)
+        if len(samples) != 2 or samples[0] != 100:
+            failures.append(f"{target} baseline or final health")
+        elif target == "GroundRelay":
+            if samples[1] != samples[0]:
+                failures.append("rod failed to stop conduction")
+        elif not 0 < samples[1] < samples[0]:
+            failures.append(f"{target} did not take lightning damage")
     if failures:
         raise RuntimeError(f"Unverified outcomes: {failures}")
 
