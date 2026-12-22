@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 - 2026-12-22
+
+- Updated the build to Minecraft Java 26.4.1 and Fabric API 0.170.0.
+- The rank tree now shows four levels at a time. Use the arrows to browse adjacent ranks.
+- Grimoires show the purpose and energy cost first. Open Casting details for range, timing and counters.
+- The quick wheel shows costs on hover. The catalogue keeps costs and cooldowns aligned beside each power.
+- Added vanilla menu panels, resource pack slots and simpler coordinate fields.
+- Spells now draw inward, burst outward or spiral according to the cast phase and motif. Beam endpoints
+  stay fixed. The client reuses the existing particle budget and respects reduced motion.
+
+### Earlier work in this release
 
 - Ported POWERS to Minecraft Java 26.4, Fabric Loader 0.20.1 and Fabric API 0.169.4. Use Java 25.
 - Destination and locator screens retain text on resize. Press Enter to submit while editing.

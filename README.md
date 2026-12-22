@@ -12,7 +12,7 @@ This branch targets Minecraft 26.4.1. The 26.2 build remains on the finalise-sta
 | --- | --- |
 | Minecraft Java Edition | 26.4.1 |
 | Fabric Loader | 0.20.1 or newer |
-| Fabric API | 0.170.0+26.4.1 (tested dependency) |
+| Fabric API | 0.170.0+26.4.1 or newer |
 | Java | 25 |
 | Installation | Server and every connecting client |
 
