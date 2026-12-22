@@ -108,6 +108,7 @@ public final class ServerMagicCasts {
 
 	private static void emitCast(ServerLevel level, MagicCastContext cast, MagicPresenceId presenceId,
 			ServerPlayer player, CastSource source) {
+		if (!cast.definition().genericCeremony()) return;
 		boolean ranked = cast.definition().origin() == MagicOrigin.INNATE
 				&& source.appliesPlayerRank(true);
 		var scaled = ranked
@@ -137,6 +138,16 @@ public final class ServerMagicCasts {
 		Vec3 midpoint = from.add(to).scale(0.5);
 		var cue = event.resolution().cue();
 
+		// Recasting into your own residual magic is common. Keep the mechanics,
+		// but reserve the large clash for different powers and opposing casters.
+		if (event.cast().owner().equals(event.existing().owner())
+				&& event.cast().definition().id().equals(event.existing().action())
+				&& !event.cast().definition().genericCeremony()
+				&& (event.resolution().outcome() == InteractionOutcome.RESONATE
+						|| event.resolution().outcome() == InteractionOutcome.AMPLIFY)) {
+			MagicReactionEffects.apply(level, event, midpoint);
+			return;
+		}
 		PowerFx.clash(level, from, to, cue.primaryColor(), cue.secondaryColor());
 		PowerFx.rune(level, midpoint, 0.7 + cue.intensity() * 0.22, cue.primaryColor(),
 				8 + cue.intensity() * 4, Math.floorMod(cue.glyphSeed(), 360) * Math.PI / 180.0);

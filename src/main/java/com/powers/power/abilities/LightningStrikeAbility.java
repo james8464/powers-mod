@@ -225,9 +225,6 @@ public final class LightningStrikeAbility extends Ability {
 					}
 					Vec3 point = preview.point();
 					Vec3 sky = preview.sky();
-					LightningStrikeFx.omen(level, sky, point,
-							tribunal.baseRadius, age, tribunal.afterimage,
-							tribunal.ancientMastery);
 					if ((age & 1) == 0) groundProjectiles(level, tribunal, point, sky);
 					telegraph(level, tribunal, preview, age,
 							LightningStrikeRules.Beat.PRIMARY);
@@ -323,7 +320,6 @@ public final class LightningStrikeAbility extends Ability {
 		tribunal.center = LightningStrikeRules.trackedCenter(previous,
 				target.position(), tribunal.origin, true,
 				TRACKING_LEASH, TRACKING_STEP);
-		LightningStrikeFx.tracking(level, previous, tribunal.center, age);
 	}
 
 	/** Telegraphs an unresolved primary or crown only during its final three ticks. */

@@ -34,7 +34,11 @@ class MagicCastPresentationTest {
 		assertEquals(0, profile(catalogue, "darkness_block").genericBeatCount());
 		assertEquals(0, profile(catalogue, "lightning_strike").genericBeatCount());
 		assertEquals(0, profile(catalogue, "fireball").genericBeatCount());
-		assertEquals(2, profile(catalogue, "telekinesis").genericBeatCount());
+		for (String id : java.util.List.of("telekinesis", "flight", "size_morph", "time_shift",
+				"speed_burst", "super_speed", "energy_beam", "double_health", "invisibility",
+				"forcefield", "plant_healing_acceleration", "breezy_bash")) {
+			assertEquals(0, profile(catalogue, id).genericBeatCount(), id);
+		}
 		assertEquals(4, profile(catalogue, "dimensional_anchor").genericBeatCount());
 		assertEquals(6, profile(catalogue, "time_freeze").genericBeatCount());
 		assertEquals(6, profile(catalogue, "celestial_ruin").genericBeatCount());

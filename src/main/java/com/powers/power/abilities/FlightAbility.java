@@ -77,20 +77,11 @@ public class FlightAbility extends ToggleAbility {
 				|| player.isPassenger() || player.isInvisible() ? 0
 				: FlightRules.cruisePose(flightStep.motion().x(), flightStep.motion().z(), player.getYRot()));
 		if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
-			if (player.isInvisible()) return;
-			// rainbow trail while actually airborne
+			if (player.isInvisible() || flightStep == null
+					|| flightStep.motion().horizontalSpeed() <= 1.0E-8 || player.tickCount % 8 != 0) return;
 			int rgb = com.powers.fx.PowerFx.rainbow(level.getServer().getTickCount(), 4);
 			net.minecraft.world.phys.Vec3 trail = player.position().add(0, 0.3, 0);
-			if (flightStep != null && flightStep.motion().horizontalSpeed() > 1.0E-8) {
-				double bank = flightStep.tiltDegrees() / FlightRules.MAX_TILT_DEGREES * 0.35;
-				trail = trail.add(-flightStep.motion().z() / flightStep.motion().horizontalSpeed() * bank,
-						0.0, flightStep.motion().x() / flightStep.motion().horizontalSpeed() * bank);
-			}
-			com.powers.fx.PowerFx.coloredBurst(level, trail, rgb, 2, 0.12);
-			if (scaling(player).unlockedVariants().contains("second_step") && level.getServer().getTickCount() % 10 == 0) {
-				com.powers.fx.PowerFx.ring(level, player.position().add(0, 0.1, 0), 0.8, rgb, 12,
-						level.getServer().getTickCount() * 0.1);
-			}
+			com.powers.fx.PowerFx.coloredBurst(level, trail, rgb, 1, 0.08);
 		}
 	}
 

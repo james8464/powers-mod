@@ -47,8 +47,6 @@ public final class FireballAbility extends Ability {
 	private static final Identifier POWER_ID = PowersMod.id("fireball");
 	private static final int BASE_HOVER_TICKS = 240;
 	private static final int MAX_ACTIVE_HEARTS = 64;
-	private static final int HOVER_PULSE_INTERVAL = 10;
-	private static final double MAX_TRAIL_DISTANCE = 12.0;
 	private static final Map<UUID, Cinderheart> BY_OWNER = new LinkedHashMap<>();
 	private static final Map<UUID, Cinderheart> BY_PROJECTILE = new HashMap<>();
 
@@ -167,21 +165,14 @@ public final class FireballAbility extends Ability {
 				continue;
 			}
 
-			int age = (int) Math.max(0L, now - heart.startedAt);
 			if (!heart.launched) {
 				projectile.setDeltaMovement(Vec3.ZERO);
 				projectile.syncVelocity = true;
-				if (age % HOVER_PULSE_INTERVAL == 0) {
-					FireballFx.hover(level, projectile.position(), heart.tier, age,
-							heart.afterimage, heart.trueSight, heart.ancientMastery);
-				}
 			} else if (interceptFlight(level, projectile, heart)) {
 				BY_PROJECTILE.remove(heart.projectile);
 				projectile.discard();
 				iterator.remove();
 				continue;
-			} else {
-				emitWake(level, projectile, heart, age);
 			}
 			heart.lastPosition = projectile.position();
 		}
@@ -337,16 +328,6 @@ public final class FireballAbility extends Ability {
 		if (!water && !frost) return false;
 		FireballImpactResolver.resolveSteam(level, projectile, heart, current, frost);
 		return true;
-	}
-
-	/** Emits only finite wake samples and ignores teleport-sized discontinuities. */
-	private static void emitWake(ServerLevel level, LargeFireball projectile,
-			Cinderheart heart, int age) {
-		double distanceSquared = heart.lastPosition.distanceToSqr(projectile.position());
-		if (!FireballRules.trailAllowed(distanceSquared, MAX_TRAIL_DISTANCE)) return;
-		int segments = FireballRules.trailSegments(Math.sqrt(distanceSquared));
-		FireballFx.wake(level, heart.lastPosition, projectile.position(), segments,
-				heart.tier, age, heart.afterimage, heart.trueSight);
 	}
 
 	/** Observes ownership changes made by other server powers and enforces this heart's cap. */

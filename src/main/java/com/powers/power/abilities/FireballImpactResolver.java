@@ -212,7 +212,6 @@ final class FireballImpactResolver {
 		target.setDeltaMovement(velocity);
 		target.syncVelocity = true;
 		target.fallDistance = 0.0F;
-		FireballFx.pressureTarget(level, center, bodyCenter(target), steam, index);
 	}
 
 	/** Places only bounded ordinary fire when server terrain policy explicitly permits it. */
@@ -228,7 +227,7 @@ final class FireballImpactResolver {
 					BlockPos pos = origin.offset(dx, dy, dz);
 					if (!ThermalWorldService.apply(controller, level, pos,
 							ThermalInfluence.FIREBALL)) continue;
-					FireballFx.terrainScorch(level, Vec3.atCenterOf(pos), placed++);
+					placed++;
 				}
 			}
 		}

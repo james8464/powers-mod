@@ -20,7 +20,10 @@ import java.util.Set;
 public final class MagicActionCatalogue {
 	private static final Map<String, MagicSignificance> SIGNIFICANCE = significanceAssignments();
 	private static final Set<String> BESPOKE_PRESENTATION = Set.of(
-			"fireball", "lightning_strike", "starbound_dark_lightning", "starbound_light_lightning");
+			"fireball", "lightning_strike", "starbound_dark_lightning", "starbound_light_lightning",
+			"size_morph", "size_shift", "time_shift", "flight", "speed_burst", "super_speed",
+			"telekinesis", "invisibility", "double_health", "energy_beam", "forcefield",
+			"plant_healing_acceleration", "breezy_bash");
 	private static final Map<MagicAspect, Integer> COLORS = Map.ofEntries(
 			Map.entry(MagicAspect.FLAME, 0xFF5A24),
 			Map.entry(MagicAspect.FROST, 0x82E9FF),

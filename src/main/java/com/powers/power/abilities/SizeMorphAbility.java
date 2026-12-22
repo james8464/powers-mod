@@ -190,9 +190,7 @@ public final class SizeMorphAbility extends ToggleAbility {
 
 	private static void showChange(ServerPlayer player, double scale) {
 		if (!(player.level() instanceof ServerLevel level)) return;
-		int color = scale < 1.0 ? 0x00E5FF : scale > 1.0 ? 0xFFD600 : 0xFFFFFF;
-		PowerFx.burst(level, player.position().add(0, 1, 0), ParticleTypes.POOF, 14, 0.6, 0.08);
-		PowerFx.rune(level, player.position(), Math.max(0.8, scale), color, 20, 0.0);
+		PowerFx.burst(level, player.position().add(0, 0.6, 0), ParticleTypes.POOF, 3, 0.25, 0.03);
 		PowerFx.sound(level, player.position(), SoundEvents.PLAYER_HURT_FREEZE, 0.8f,
 				(float) Math.max(0.55, Math.min(1.6, 1.25 / scale)));
 	}

@@ -56,11 +56,9 @@ public class TelekinesisAbility extends Ability {
 			// flag the velocity change so the client replays it and the throw looks instant
 			target.syncVelocity = true;
 			moved++;
-			Vec3 targetCenter = target.position().add(0, target.getBbHeight() * 0.5, 0);
-			PowerFx.beam(level, center.add(0, 1.2, 0), targetCenter,
-					PowerFx.dust(0xC27CFF, 0.9F), 8);
-			PowerFx.rune(level, targetCenter, 0.42, 0x9C27B0, 10, moved * 0.7);
-			PowerFx.burst(level, targetCenter, PowerFx.dust(0xC27CFF, 0.85F), 5, 0.32, 0.0);
+			if (moved <= 3) {
+				PowerFx.burst(level, target.position(), ParticleTypes.CLOUD, 2, 0.16, 0.02);
+			}
 		}
 		int intercepted = 0;
 		for (Projectile projectile : BoundedEntityCandidates.collect(level,
@@ -72,23 +70,15 @@ public class TelekinesisAbility extends Ability {
 			projectile.setOwner(player);
 			projectile.setDeltaMovement(player.getLookAngle().normalize().scale(1.8 * force));
 			projectile.syncVelocity = true;
-			PowerFx.beam(level, center.add(0, 1.2, 0), projectile.position(),
-					ParticleTypes.ELECTRIC_SPARK, 6);
-			PowerFx.rune(level, projectile.position(), 0.45, 0xC27CFF, 10, intercepted);
-			PowerFx.burst(level, projectile.position(), PowerFx.dust(0x8FE9FF, 0.75F), 4, 0.2, 0.0);
+			if (intercepted <= 3) {
+				PowerFx.beam(level, center.add(0, 1.2, 0), projectile.position(),
+						ParticleTypes.ELECTRIC_SPARK, 6);
+			}
 		}
 		if (!TelekinesisRules.resolved(moved, intercepted)) {
-			PowerFx.cancelled(level, center.add(0, 1.0, 0), 0xC27CFF);
-			PowerFx.rune(level, center.add(0, 0.08, 0), 0.55, 0x6E3A8A, 10, Math.PI);
 			PowerMessages.send(player, "ability.powers.telekinesis.empty", 3);
 			return false;
 		}
-		int impactParticles = Math.min(32, 14 + moved * 2 + intercepted);
-		PowerFx.coloredBurst(level, center.add(0, 1.2, 0), 0x9C27B0, impactParticles, 0.8);
-		PowerFx.burst(level, center.add(0, 1.0, 0), com.powers.PowersParticles.ECLIPSE, 10, 0.65, 0.05);
-		PowerFx.rune(level, center, range * 0.45, 0xC27CFF, 24, player.tickCount * 0.08);
-		PowerFx.ring(level, center.add(0, 0.12, 0), range * 0.30, 0x8FE9FF, 20,
-				-player.tickCount * 0.11);
 		float pitch = 0.84F + Math.min(0.22F, (moved + intercepted) * 0.015F);
 		PowerFx.sound(level, center, net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL, 1.0F, pitch);
 		return true;

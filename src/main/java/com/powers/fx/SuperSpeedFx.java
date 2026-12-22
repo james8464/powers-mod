@@ -22,44 +22,16 @@ public final class SuperSpeedFx {
 	public static void open(ServerLevel level, Vec3 center, int durationTicks,
 			boolean secondStep, boolean empoweredImpact, boolean afterimage,
 			boolean ancientMastery) {
-		double outer = ancientMastery ? 1.75 : 1.45;
-		PowerFx.rune(level, center.add(0.0, 0.05, 0.0), outer, CHRONAL,
-				ancientMastery ? 32 : 24, level.getGameTime() * 0.18);
-		PowerFx.ring(level, center.add(0.0, 0.14, 0.0), outer * 0.68,
-				empoweredImpact ? GOLD : PALE, empoweredImpact ? 26 : 20,
-				-level.getGameTime() * 0.24);
-		PowerFx.spiral(level, center.add(0.0, 0.08, 0.0), 0.58,
-				afterimage ? 2.8 : 2.1, CHRONAL, afterimage ? 24 : 18, Math.PI / 8.0);
-		PowerFx.burst(level, center.add(0.0, 0.9, 0.0), ParticleTypes.ELECTRIC_SPARK,
-				ancientMastery ? 26 : 18, 0.62, 0.20);
-		PowerFx.burst(level, center.add(0.0, 0.7, 0.0), PowersParticles.GLYPH,
-				secondStep ? 14 : 9, 0.46, 0.08);
-		PowerFx.sound(level, center, PowersSounds.TIME_SUSPEND, 0.95F,
-				ancientMastery ? 1.55F : 1.38F);
-		PowerFx.sound(level, center, SoundEvents.FIREWORK_ROCKET_SHOOT.value(), 0.9F,
-				1.55F + Math.min(0.25F, durationTicks / 1600.0F));
+		PowerFx.burst(level, center, ParticleTypes.CLOUD, 4, 0.2, 0.04);
+		PowerFx.sound(level, center, SoundEvents.BREEZE_SHOOT, 0.52F, 1.4F);
 	}
 
-	/** Draws one measured server wake, switching to a grounded hydroplane language in water. */
+	/** Occasional footsteps use spray in water and dust on land. */
 	public static void wake(ServerLevel level, Vec3 from, Vec3 to, int segments,
 			boolean inWater, int age, boolean afterimage, boolean ancientMastery) {
-		if (segments <= 0) return;
-		Vec3 start = from.add(0.0, inWater ? 0.22 : 0.48, 0.0);
-		Vec3 end = to.add(0.0, inWater ? 0.22 : 0.48, 0.0);
-		PowerFx.beam(level, start, end,
-				inWater ? ParticleTypes.BUBBLE : PowersParticles.RIBBON, segments);
-		PowerFx.beam(level, start.add(0.0, 0.18, 0.0), end.add(0.0, 0.18, 0.0),
-				PowersParticles.SPARK, Math.max(2, segments / 2));
-		PowerFx.burst(level, end, inWater ? ParticleTypes.SPLASH : com.powers.PowersParticles.RIBBON,
-				inWater ? 7 : 3, inWater ? 0.38 : 0.18, inWater ? 0.14 : 0.045);
-		if (afterimage && age % 4 == 0) {
-			PowerFx.ring(level, from.add(0.0, 0.24, 0.0), 0.62, PALE,
-					12, age * 0.42);
-		}
-		if (ancientMastery && age % 6 == 0) {
-			PowerFx.burst(level, end.add(0.0, 0.45, 0.0), PowersParticles.GLYPH,
-					3, 0.22, 0.025);
-		}
+		if (segments <= 0 || age % 6 != 0) return;
+		PowerFx.burst(level, to.add(0.0, 0.2, 0.0),
+				inWater ? ParticleTypes.SPLASH : ParticleTypes.CLOUD, 1, 0.08, 0.01);
 	}
 
 	/** Announces water grounding or release so the speed change never feels like a hidden debuff. */
@@ -167,6 +139,10 @@ public final class SuperSpeedFx {
 	/** Closes a completed or interrupted clock with counter-specific color and sound. */
 	public static void finish(ServerLevel level, Vec3 point, boolean interrupted,
 			boolean amethyst, boolean frozen, boolean ancientMastery) {
+		if (!interrupted && !amethyst && !frozen) {
+			PowerFx.sound(level, point, SoundEvents.BREEZE_SHOOT, 0.35F, 0.8F);
+			return;
+		}
 		int color = amethyst ? 0xB36BFF : frozen ? 0xE8FFFF : interrupted ? 0x8A8F96 : CHRONAL;
 		PowerFx.rune(level, point.add(0.0, 0.08, 0.0), ancientMastery ? 1.45 : 1.15,
 				color, ancientMastery ? 28 : 22, Math.PI);

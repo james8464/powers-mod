@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 - 2026-12-22
+
+- Fireball now relies on its projectile and a small impact puff. Lightning uses the vanilla
+  bolt with a short target warning. Charged impacts and power interactions keep distinct cues.
+- Removed duplicate cast effects from common abilities. Flight, speed, size changes and
+  Telekinesis now emit fewer particles.
+
 ## 1.0.4 - 2026-12-22
 
 - Keep all three explicitly assigned shared powers across skill refreshes and reloads.
