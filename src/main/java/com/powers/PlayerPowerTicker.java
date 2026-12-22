@@ -58,7 +58,7 @@ final class PlayerPowerTicker {
 		// Stagger aura refreshes across players to avoid a once-per-second packet spike.
 		if (Math.floorMod(tick, 20) == Math.floorMod(player.getId(), 20)
 				&& SkillSystem.hasDarknessTag(player)) {
-			com.powers.fx.PowerFx.darknessAura((ServerLevel) player.level(), player);
+			com.powers.fx.PowerFx.darknessAura(player.level(), player);
 		}
 		if (wasSleeping && !sleeping) {
 			data.restoreEnergy();

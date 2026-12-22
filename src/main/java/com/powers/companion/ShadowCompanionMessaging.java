@@ -35,6 +35,11 @@ final class ShadowCompanionMessaging {
 					.orElse("I saw no spell fail. Try it again while I’m watching."));
 			return;
 		}
+		String definition = KnowledgeService.actionDefinition(owner, question);
+		if (!definition.isEmpty()) {
+			replyAndRemember(owner, question, definition);
+			return;
+		}
 		String personal = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(owner).memory());
 		if (ShadowLocalDialogue.enabled()) {
 			KnowledgeAnswer knowledge = KnowledgeService.answer(owner, question);

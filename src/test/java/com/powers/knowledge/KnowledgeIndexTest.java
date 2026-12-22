@@ -8,6 +8,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KnowledgeIndexTest {
+	@Test
+	void namedRitesResolveWithoutHijackingOpenConversationOrBypassingRank() {
+		var index = new KnowledgeIndex(List.of(
+				entry("powers:generated/actions/hearth_sanctuary", "Hearth Sanctuary", List.of(), "Wild Grimoire", 0),
+				entry("powers:generated/actions/forcefield", "Forcefield", List.of(), "Toggle the ward", 2)));
+		assertEquals("Wild Grimoire", index.definition("What is hearth sanctuary?", 0));
+		assertEquals("Wild Grimoire", index.definition("How do I cast Hearth Sanctuary?", 9));
+		assertEquals("", index.definition("What is a forcefield?", 1));
+		assertEquals("Toggle the ward", index.definition("How does a forcefield work?", 2));
+		assertEquals("", index.definition("Should we give him a forcefield?", 2));
+	}
+
+	@Test
+	void equalScoresKeepTheLexicallyFirstVisibleEntry() {
+		var index = new KnowledgeIndex(List.of(
+				entry("z", "Shield", List.of("guard"), "last", 0),
+				entry("a", "Shield", List.of("guard"), "first", 0)));
+		assertEquals("first", index.answer("guard", 0).answer());
+	}
+
 	private static KnowledgeEntry entry(String id, String title, List<String> keywords,
 			String answer, int revealRank) {
 		return new KnowledgeEntry(id, title, keywords, answer,

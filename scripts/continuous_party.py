@@ -120,6 +120,7 @@ def plan(output, short=False):
         first.extend((t - offset, op, arg) for t, op, arg in finale)
         # A second pass targets an actual consenting player, independent of mob positioning.
         duel = [
+            (13290, "COMMAND", "execute as Ally run powers consent teleport allow"),
             (13300, "COMMAND", "execute as Ally run powers consent possession allow"),
             (13310, "COMMAND", "execute as Ally run powers consent dreamwalk allow"),
             (13320, "COMMAND", "execute as Ally run powers testing refill"),

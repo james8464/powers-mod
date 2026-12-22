@@ -38,7 +38,7 @@ public final class ArcaneParticle extends SimpleAnimatedParticle {
 	@Override
 	public float getQuadSize(float partialTick) {
 		float size = super.getQuadSize(partialTick);
-		if (mist) size *= Math.sin(Math.PI * Math.clamp((age + partialTick) / lifetime, 0f, 1f));
+		if (mist) size *= (float) Math.sin(Math.PI * Math.clamp((age + partialTick) / lifetime, 0f, 1f));
 		else if (animate) size *= SpellMotion.size((age + partialTick) / lifetime);
 		var camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		return SpellMotion.cameraSize(size, camera.distanceToSqr(

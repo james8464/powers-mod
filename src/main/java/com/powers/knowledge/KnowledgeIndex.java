@@ -1,6 +1,8 @@
 package com.powers.knowledge;
 
-import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -8,13 +10,41 @@ import java.util.Set;
 
 /** Deterministic token/phrase index for curated offline knowledge entries. */
 public final class KnowledgeIndex implements KnowledgeProvider {
-	private record Match(KnowledgeEntry entry, int score) {
+	private static final Pattern DEFINITION = Pattern.compile(
+			"^(?:what (?:is|does)|how (?:does|do i (?:use|cast))|tell me about|explain) (?:the |a |an )?(.+?)(?: work| do)?$");
+
+	private record Indexed(KnowledgeEntry entry, String title, List<String> keywords, Set<String> tokens) {
+		static Indexed of(KnowledgeEntry entry) {
+			String title = normalize(entry.title());
+			List<String> keywords = entry.keywords().stream().map(KnowledgeIndex::normalize).toList();
+			Set<String> terms = KnowledgeIndex.tokens(title);
+			for (String keyword : keywords) terms.addAll(KnowledgeIndex.tokens(keyword));
+			return new Indexed(entry, title, keywords, Set.copyOf(terms));
+		}
 	}
+
+	private final List<Indexed> indexed;
+	private final Map<String, KnowledgeEntry> actions;
 
 	private final List<KnowledgeEntry> entries;
 
 	public KnowledgeIndex(List<KnowledgeEntry> entries) {
 		this.entries = entries == null ? List.of() : List.copyOf(entries);
+		indexed = this.entries.stream().map(Indexed::of).toList();
+		Map<String, KnowledgeEntry> names = new HashMap<>();
+		for (Indexed term : indexed) {
+			if (!term.entry.id().contains("generated/actions/")) continue;
+			names.put(term.title, term.entry);
+			names.put(term.title.replace(' ', '_'), term.entry);
+		}
+		actions = Map.copyOf(names);
+	}
+
+	String definition(String question, int rank) {
+		String key = normalize(question);
+		var match = DEFINITION.matcher(key);
+		KnowledgeEntry entry = actions.get(match.matches() ? match.group(1) : key);
+		return entry == null || entry.revealRank() > rank ? "" : entry.answer();
 	}
 
 	public KnowledgeAnswer answer(String question, int revealRank) {
@@ -25,14 +55,22 @@ public final class KnowledgeIndex implements KnowledgeProvider {
 	public KnowledgeAnswer answer(KnowledgeQuery query) {
 		String normalized = normalize(query.question());
 		Set<String> tokens = tokens(normalized);
-		List<Match> matches = entries.stream().map(entry -> new Match(entry,
-				score(entry, normalized, tokens))).filter(match -> match.score() > 0)
-				.sorted(Comparator.comparingInt(Match::score).reversed()
-						.thenComparing(match -> match.entry().id())).toList();
-		Match visible = matches.stream()
-				.filter(match -> query.revealRank() >= match.entry().revealRank()).findFirst().orElse(null);
+		KnowledgeEntry visible = null;
+		int best = 0;
+		boolean withheld = false;
+		for (Indexed candidate : indexed) {
+			int value = score(candidate, normalized, tokens);
+			if (value <= 0) continue;
+			if (query.revealRank() < candidate.entry.revealRank()) {
+				withheld |= value >= 3;
+				continue;
+			}
+			if (value > best || value == best && candidate.entry.id().compareTo(visible.id()) < 0) {
+				visible = candidate.entry;
+				best = value;
+			}
+		}
 		if (visible == null) {
-			boolean withheld = matches.stream().anyMatch(match -> match.score() >= 3);
 			String answer = withheld
 					? "I recognise that truth, but your rank cannot yet bear it."
 					: "I cannot verify that from loaded registries, recipes, or authored lore."
@@ -40,25 +78,21 @@ public final class KnowledgeIndex implements KnowledgeProvider {
 			return new KnowledgeAnswer("", answer, 0.0, List.of("offline knowledge index"),
 					query.contextRegistryIds());
 		}
-		double confidence = Math.min(1.0, visible.score() / 8.0);
-		return new KnowledgeAnswer(visible.entry().id(), visible.entry().answer(), confidence,
-				visible.entry().sources(), query.contextRegistryIds());
+		double confidence = Math.min(1.0, best / 8.0);
+		return new KnowledgeAnswer(visible.id(), visible.answer(), confidence,
+				visible.sources(), query.contextRegistryIds());
 	}
 
 	public List<KnowledgeEntry> entries() {
 		return entries;
 	}
 
-	private static int score(KnowledgeEntry entry, String question, Set<String> queryTokens) {
-		String title = normalize(entry.title());
-		int score = question.contains(title) ? 6 : 0;
-		Set<String> authoredTokens = new LinkedHashSet<>(tokens(title));
-		for (String keyword : entry.keywords()) {
-			String normalizedKeyword = normalize(keyword);
-			if (!normalizedKeyword.isBlank() && question.contains(normalizedKeyword)) score += 4;
-			authoredTokens.addAll(tokens(normalizedKeyword));
+	private static int score(Indexed term, String question, Set<String> queryTokens) {
+		int score = question.contains(term.title) ? 6 : 0;
+		for (String keyword : term.keywords) {
+			if (!keyword.isBlank() && question.contains(keyword)) score += 4;
 		}
-		for (String token : queryTokens) if (authoredTokens.contains(token)) score++;
+		for (String token : queryTokens) if (term.tokens.contains(token)) score++;
 		return score;
 	}
 

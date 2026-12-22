@@ -15,7 +15,7 @@
 380	SCREENSHOT	eyes
 405	CHAT	shadow, return my sight
 440	CHAT	shadow, follow
-500	COMMAND	summon minecraft:husk 40 101 50 {NoAI:1b,PersistenceRequired:1b,CustomName:'Quarry'}
+500	COMMAND	summon minecraft:cow 40 101 50 {NoAI:1b,PersistenceRequired:1b,CustomName:'Quarry'}
 530	CHAT	shadow, attack Quarry
 620	SCREENSHOT	quarry
 650	CHAT	shadow, stop

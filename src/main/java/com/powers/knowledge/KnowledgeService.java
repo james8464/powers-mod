@@ -29,6 +29,12 @@ public final class KnowledgeService {
 		INDEX = new KnowledgeIndex(entries);
 	}
 
+	/** Resolve an explicit request for an action's rules before optional generated dialogue. */
+	public static String actionDefinition(ServerPlayer player, String question) {
+		var powers = PlayerPowers.get(player);
+		return INDEX.definition(question, Math.max(powers.skillLevel(), powers.darknessLevel()));
+	}
+
 	public static KnowledgeAnswer answer(ServerPlayer player, String question) {
 		KnowledgeQuery query = query(player, question);
 		return answerOffline(player, query);
