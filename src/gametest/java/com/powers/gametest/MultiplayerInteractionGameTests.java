@@ -232,6 +232,9 @@ public final class MultiplayerInteractionGameTests {
 			}
 			helper.assertFalse(helper.getLevel().getServer().tickRateManager().isFrozen(),
 					"Shadow Time Freeze left the live server clock frozen");
+			net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.invoker().onLeave(owner);
+			helper.assertTrue(shadow.isRemoved() && PrivateCompanionManager.body(owner.getUUID()).isEmpty(),
+					"Revealed Shadow remained in the world after the server-side leave event");
 			helper.succeed();
 		} finally {
 			PrivateCompanionManager.forget(owner);

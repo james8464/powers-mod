@@ -2,6 +2,7 @@
 
 ## 1.0.7 - 2026-12-22
 
+- Player departure now cleans up Shadow and body proxies on the server thread before saving, avoiding concurrent removal during entity tracking.
 - Forcefield loses orbits as it weakens. Blows ripple across the struck face. Reflective Ward now prevents vanilla arrows bouncing back into their defender.
 - A successful storm crossing leaves a figure unravelling behind you and reforms it at the destination.
 - Close-up glyphs shrink and fade clear of the camera. Reduced motion slows their flight. The guide follows your controls and owned equipment.

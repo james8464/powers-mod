@@ -68,8 +68,10 @@ final class PowersServerLifecycle {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
 				onJoin(handler.getPlayer()));
 		ServerPlayerEvents.AFTER_RESPAWN.register(PowersServerLifecycle::afterRespawn);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-				onDisconnect(server, handler.getPlayer()));
+		// DISCONNECT can fire inside Netty channelInactive while ChunkMap iterates
+		// tracked entities. LEAVE runs at PlayerList.remove before the save, so the
+		// physical body and Shadow are retired on the owning server thread.
+		ServerPlayerEvents.LEAVE.register(player -> onDisconnect(player.level().getServer(), player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(BodyProxyManager::returnAll);
 		ServerLifecycleEvents.SERVER_STOPPING.register(com.powers.util.ServerCallbackGate::clear);
 		ServerLifecycleEvents.SERVER_STOPPING.register(GlobalTimeStopManager::onServerStopping);
