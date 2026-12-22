@@ -21,7 +21,7 @@ public final class ClientWardRenderer {
 
 	private ClientWardRenderer() {}
 
-	/** Register once during client startup. */
+	/** Precomputes the shared 48-segment circle and installs the depth-tested ward pass. */
 	public static void initialize() {
 		for (int i = 0; i <= SIDES; i++) {
 			COS[i] = Math.cos(i * Math.PI * 2 / SIDES);
