@@ -391,6 +391,8 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                     sys.stdout.flush()
                 if READY_MARKER in line and ready_at is None:
                     ready_at = now
+                    # The route can end in deep water or over a cliff. A death screen blocks the next login.
+                    send(process, "gamerule immediate_respawn true")
                     # Keep the four arena chunks ticking through the initial login handshake.
                     send(process, "execute in minecraft:overworld run forceload add -16 -16 15 15")
                     java, launch, argument_file = launch_inputs
@@ -434,6 +436,8 @@ def one_cycle(runtime: Path, cycle_seconds: int, boot_timeout: int, index: int,
                         next_probe = now + 0.5
                     time.sleep(0.05)
                     continue
+                # Keep this movement and persistence fixture alive across random terrain.
+                send(process, "effect give SoakClient minecraft:resistance 360 4 true")
                 send(process, "execute as SoakClient run powers testing on")
                 send(process, f"powers testing soak verify {index}")
                 send(process, f"powers testing soak seed {index}")

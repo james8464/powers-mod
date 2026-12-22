@@ -89,12 +89,17 @@ public final class ShadowCombatController {
 		boolean chilled = com.powers.entity.CombatCombinations.chilled(target);
 		boolean closing = facts.distance() >= 6 && target.getKnownMovement().dot(
 				owner.position().subtract(target.position()).normalize()) > 0.12;
-		boolean clear = (chilled || closing) && !unsafeFiringLane && shadow.hasLineOfSight(target);
+		// A stationary mark still needs a damaging opener. Reuse the ice-to-beam sequence.
+		boolean ordered = shadow.followingAttackOrder();
+		boolean openWithIce = ordered || closing;
+		boolean clear = (chilled || openWithIce) && !unsafeFiringLane && shadow.hasLineOfSight(target);
 		ShadowTacticalPlanner.Decision decision = ShadowTacticalPlanner.choose(legal, facts,
-				state.learning, clear && chilled, clear && closing);
+				state.learning, clear && chilled, clear && openWithIce);
 		if (!clear) decision = maybeExplore(decision, legal, facts, shadow);
 		state.lastRole = decision.role();
-		move(shadow, owner, target, decision.movement());
+		boolean reposition = ordered && !clear && decision.role() != ShadowEncounterRole.DISENGAGE
+				&& decision.role() != ShadowEncounterRole.RESCUE;
+		move(shadow, owner, target, reposition ? ShadowTacticalPlanner.Movement.ORBIT : decision.movement());
 		if (decision.action() == null || serverTick - state.lastCastAt < CAST_INTERVAL) {
 			return new TickResult(false, updated, decision);
 		}

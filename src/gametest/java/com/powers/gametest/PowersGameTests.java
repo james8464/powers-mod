@@ -1135,6 +1135,18 @@ public final class PowersGameTests {
 		helper.assertTrue(shadow.energy() < energy && ally.getHealth() < allyBefore
 				&& shadow.getTarget() == hostile, "One-shot Darkness order lost its target or changed the hunt");
 
+		shadow.setPos(origin.getX() + 2.5, origin.getY() + 12, origin.getZ() + 3.5);
+		var markTwo = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(8, 1, 8));
+		markTwo.setPos(shadow.position().add(0, 0, 8));
+		markTwo.addTag(SkillSystem.DARKNESS_TAG);
+		float beforeHunt = markTwo.getHealth();
+		shadow.orderAttack(markTwo);
+		int tick = helper.getLevel().getServer().getTickCount() + 100;
+		var hunt = com.powers.companion.combat.ShadowCombatController.tick(helper.getLevel(), shadow,
+				owner, tick, tick, com.powers.companion.combat.ShadowRequestRange.AUTO, "");
+		helper.assertTrue(hunt.acted() && markTwo.getHealth() < beforeHunt,
+				"Shadow accepted a stationary Darkness mark but did no damage: " + hunt.decision());
+
 		var facts = new com.powers.companion.combat.ShadowCombatFacts(
 				4, .8, .8, false, false, .9, .9, .8,
 				false, false, true, com.powers.companion.combat.ShadowRequestRange.AUTO);
