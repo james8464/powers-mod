@@ -18,9 +18,12 @@ public final class ClientBeamFx {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
 		Vec3 from = new Vec3(payload.fromX(), payload.fromY(), payload.fromZ());
-		Vec3 delta = new Vec3(payload.toX(), payload.toY(), payload.toZ()).subtract(from);
+		Vec3 to = new Vec3(payload.toX(), payload.toY(), payload.toZ());
+		Vec3 delta = to.subtract(from);
 		ParticleOptions particle = particle(payload.style(), payload.color());
 		int count = Math.max(1, (int) Math.round(payload.count() * FxAccessibility.effectScale(client)));
+		// Replace most of the core samples, retaining the exact impact and a sparse wake.
+		if (ClientBeamRenderer.accept(client, payload, from, to)) count = Math.max(1, count / 4);
 		double length = delta.length();
 		boolean reduced = FxAccessibility.reducedMotion(client) || length < 0.25;
 		Vec3 axis = delta.normalize();

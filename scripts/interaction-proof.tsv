@@ -116,3 +116,19 @@
 1910	COMMAND	data get entity @e[tag=rod_relay,limit=1] Health
 1920	COMMAND	execute if block -1 101 -7 minecraft:lightning_rod[powered=false] if block 0 100 -7 minecraft:oxidized_copper if block 5 100 -4 minecraft:oxidized_copper run say VERIFIED_ROD
 1940	SCREENSHOT	after
+1960	COMMAND	tp @s 12.5 101 -12.5 0 10
+1970	COMMAND	effect clear @s
+1980	COMMAND	effect give @s minecraft:instant_health 1 5 true
+1990	COMMAND	powers assign @s forcefield 0
+2010	ACTIVATE	0
+2030	COMMAND	summon minecraft:arrow 12.5 102 -7.5 {Tags:["ward_probe"],Motion:[0.0d,0.0d,-1.5d]}
+2060	COMMAND	execute positioned 12.5 101 -11.18 if entity @e[type=minecraft:arrow,tag=ward_probe,distance=..0.2] run say VERIFIED_DROP
+2070	COMMAND	summon minecraft:fireball 18.5 102 -12.5 {Tags:["ward_blast"],Motion:[-0.65d,0.0d,0.0d],acceleration_power:0.0d,ExplosionPower:1b}
+2100	COMMAND	execute unless entity @e[tag=ward_blast] if block 13 100 -13 minecraft:stone if block 13 101 -13 minecraft:air run say VERIFIED_SHELL_BLAST
+2110	COMMAND	damage @s 7 minecraft:lightning_bolt at 12 110 -12
+2113	SCREENSHOT	shell_ground
+2130	COMMAND	damage @s 55 minecraft:magic at 12 102 -8
+2150	COMMAND	execute if entity @s[gamemode=survival,nbt={Health:20.0f}] run say VERIFIED_WARD
+2170	COMMAND	damage @s 4 minecraft:magic
+2175	COMMAND	execute unless entity @s[nbt={Health:20.0f}] run say VERIFIED_BROKEN
+2190	SCREENSHOT	shell_after

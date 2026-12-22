@@ -197,7 +197,7 @@ final class LightningStrikeImpactResolver {
 					* LightningStrikeRules.falloff(distance, radius));
 			if (counter != LightningStrikeRules.Counterplay.STRIKE) {
 				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD && damage > 0.0F) {
-					target.hurtServer(level, PowerDamage.source(caster), damage);
+					target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
 				}
 				if (counterCues++ < MAX_COUNTER_CUES) {
 					LightningStrikeFx.terminal(level, bodyCenter(target), counter);
@@ -205,7 +205,7 @@ final class LightningStrikeImpactResolver {
 				continue;
 			}
 			boolean hurt = damage > 0.0F
-					&& target.hurtServer(level, PowerDamage.source(caster), damage);
+					&& target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
 			if (!hurt) {
 				if (counterCues++ < MAX_COUNTER_CUES) {
 					LightningStrikeFx.terminal(level, bodyCenter(target),
@@ -275,7 +275,7 @@ final class LightningStrikeImpactResolver {
 				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
 					float attempted = (float) (tribunal.baseDamage
 							* LightningStrikeRules.chainDamageMultiplier(link, medium));
-					next.hurtServer(level, PowerDamage.source(caster), attempted);
+					next.hurtServer(level, new PowerDamage.Lightning(caster), attempted);
 				}
 				break;
 			}
@@ -283,7 +283,7 @@ final class LightningStrikeImpactResolver {
 			float damage = (float) (tribunal.baseDamage
 					* LightningStrikeRules.chainDamageMultiplier(link, medium));
 			if (damage <= 0.0F
-					|| !next.hurtServer(level, PowerDamage.source(caster), damage)) {
+					|| !next.hurtServer(level, new PowerDamage.Lightning(caster), damage)) {
 				LightningStrikeFx.terminal(level, bodyCenter(next),
 						LightningStrikeRules.Counterplay.RESISTED);
 				break;
@@ -333,7 +333,7 @@ final class LightningStrikeImpactResolver {
 				struck.contains(target.getUUID()), origin.distanceTo(target), range, counter)) {
 			LightningStrikeFx.terminal(level, bodyCenter(target), counter);
 			if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
-				target.hurtServer(level, PowerDamage.source(caster),
+				target.hurtServer(level, new PowerDamage.Lightning(caster),
 						(float) (tribunal.baseDamage
 								* LightningStrikeRules.forkDamageMultiplier()
 								* LightningStrikeRules.conductanceDamageScale(medium)));
@@ -344,7 +344,7 @@ final class LightningStrikeImpactResolver {
 				* LightningStrikeRules.forkDamageMultiplier()
 				* LightningStrikeRules.conductanceDamageScale(medium));
 		if (damage <= 0.0F
-				|| !target.hurtServer(level, PowerDamage.source(caster), damage)) {
+				|| !target.hurtServer(level, new PowerDamage.Lightning(caster), damage)) {
 			LightningStrikeFx.terminal(level, bodyCenter(target),
 					LightningStrikeRules.Counterplay.RESISTED);
 			return 0;

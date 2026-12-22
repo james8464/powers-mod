@@ -71,6 +71,11 @@ public final class MagicShieldManager {
 				decision.blockedDamage(), decision.integritySpent());
 	}
 
+	/** Cheap negative check before a projectile performs any spatial query. */
+	public boolean isEmpty() {
+		return shields.isEmpty();
+	}
+
 	/** Returns whether a non-expired shield remains. */
 	public boolean active(UUID owner, long currentTick) {
 		return live(owner, currentTick) != null;

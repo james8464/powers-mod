@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8 - 2026-12-22
+
+- Forcefield unfolds around the caster in 42 interlocking cells. Hits compress the surface, send a wave through the glass and leave amber fractures before it breaks apart.
+- Arrows drop or reflect at the surface, fireballs burst without splash damage and blocked lightning arcs to nearby ground.
+- Energy, Void and Shadow beams have continuous cores. Electric links branch between endpoints. Runes draw counter-rotating petals and spirals trail paired ribbons.
+- Shadow and the First Vessel recognise frozen targets, including enemies chilled by a player. A successful beam shatters frost and can knock the target back. A ward still costs the attacker a cast.
+- The Vessel can chain launches into beams and gap closers into Thunderclap. Court Heralds use marks for pushes and pulls. A stagger can interrupt their wind-up.
+
 ## 1.0.7 - 2026-12-22
 
 - Player departure now cleans up Shadow and body proxies on the server thread before saving, avoiding concurrent removal during entity tracking.

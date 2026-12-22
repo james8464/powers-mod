@@ -249,6 +249,17 @@ public final class FireballAbility extends Ability {
 		return true;
 	}
 
+	static float wardDamage(LargeFireball projectile) {
+		Cinderheart heart = BY_PROJECTILE.get(projectile.getUUID());
+		return heart == null ? 6.0f : heart.launched ? FireballImpactResolver.impactDamage(heart) : 0;
+	}
+
+	static void intercepted(LargeFireball projectile) {
+		Cinderheart heart = BY_PROJECTILE.get(projectile.getUUID());
+		if (heart != null) removeState(heart, projectile, true);
+		else projectile.discard();
+	}
+
 	/** Replaces vanilla owned-fireball explosions with the controlled impact contract. */
 	public static void resolveImpact(LargeFireball projectile, HitResult hit) {
 		if (!(projectile.level() instanceof ServerLevel level)) return;

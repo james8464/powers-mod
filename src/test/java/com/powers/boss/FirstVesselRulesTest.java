@@ -29,6 +29,17 @@ class FirstVesselRulesTest {
 	}
 
 	@Test
+	void onlyMatchingFollowUpsCanStartTheirWarningEarly() {
+		var phase = FirstVesselPhase.AWAKENING;
+		assertTrue(FirstVesselRules.ready(phase, 10, "ice_manipulation", "energy_beam", true));
+		assertFalse(FirstVesselRules.ready(phase, 10, "ice_manipulation", "energy_beam", false));
+		assertFalse(FirstVesselRules.ready(phase, 9, "time_shift", "thunderclap", false));
+		assertTrue(FirstVesselRules.ready(phase, 10, "time_shift", "thunderclap", false));
+		assertFalse(FirstVesselRules.ready(phase, 10, "none", "energy_beam", true));
+		assertTrue(FirstVesselRules.ready(phase, 40, "none", "energy_beam", false));
+	}
+
+	@Test
 	void tacticalWorkRunsOnOneBoundedCadence() {
 		assertTrue(FirstVesselRules.planningTick(100));
 		assertFalse(FirstVesselRules.planningTick(101));

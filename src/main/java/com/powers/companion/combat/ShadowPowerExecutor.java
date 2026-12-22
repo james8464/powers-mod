@@ -1,6 +1,7 @@
 package com.powers.companion.combat;
 
 import com.powers.fx.VisualLightning;
+import com.powers.entity.CombatCombinations;
 import com.powers.PowerStatusEffects;
 import com.powers.animation.CastingPoseMapping;
 import com.powers.animation.CastingPoseService;
@@ -96,10 +97,11 @@ public final class ShadowPowerExecutor {
 			return failed("server_work_budget", handler);
 		}
 
+		float beforeWard = CombatCombinations.wardIntegrity(level, target);
 		boolean success = switch (handler) {
 			case MOBILITY -> mobility(level, shadow, target, action.id());
 			case PROJECTILE -> projectile(level, shadow, target, action.id());
-			case BEAM -> beam(level, shadow, target, action.id(), context.allowTerrain());
+			case BEAM -> beam(level, shadow, target, action.id(), context);
 			case AREA -> area(level, shadow, target, action.id(), context);
 			case CONTROL -> control(level, shadow, target, action.id(), context);
 			case DEFENSE -> defense(level, shadow, action.id());
@@ -111,6 +113,9 @@ public final class ShadowPowerExecutor {
 			case APOTHEOSIS -> apotheosis(level, shadow, context);
 			case UNSUPPORTED -> false;
 		};
+		if (!success && beforeWard > 0) {
+			success = CombatCombinations.wardIntegrity(level, target) < beforeWard;
+		}
 		if (!success) return failed("countered_or_blocked", handler);
 		if (action.toggle()) ShadowPowerRuntime.activate(context.owner().getUUID(), shadow.getUUID(),
 				action.id(), action.id().equals("time_freeze") ? Long.MAX_VALUE : context.serverTick() + 1_200L);
@@ -144,7 +149,7 @@ public final class ShadowPowerExecutor {
 			LivingEntity target, String id) {
 		if (id.equals("lightning_strike")) {
 			VisualLightning.spawn(level, target.position());
-			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F));
+			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F), new PowerDamage.Lightning(shadow));
 		}
 		Vec3 direction = target.getEyePosition().subtract(shadow.getEyePosition()).normalize();
 		DarknessFireballProjectile fireball = new DarknessFireballProjectile(level, shadow, direction);
@@ -154,16 +159,24 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean beam(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id, boolean terrain) {
+			LivingEntity target, String id, ExecutionContext context) {
+		if (!shadow.hasLineOfSight(target) || !PowerProtection.mayHarm(context.owner(), target)) return false;
 		int color = id.equals("void_beam") ? 0x48105F
 				: id.equals("ice_manipulation") ? 0x8BE9FF : 0xA1222C;
 		float base = id.equals("void_beam") ? 92.0F : id.equals("energy_beam") ? 82.0F : 66.0F;
 		boolean hit = harm(level, shadow, target, bossDamage(target, base, 0.2F));
-		if (hit && id.equals("ice_manipulation")) target.addEffect(PowerStatusEffects.hidden(
-				MobEffects.SLOWNESS, 160, 5, false, true));
+		if (hit && mayControl(level, shadow, target)) {
+			if (id.equals("ice_manipulation")) {
+				CombatCombinations.chill(target);
+				target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 160, 5, false, true));
+			} else if (id.equals("energy_beam") && CombatCombinations.chilled(target)
+					&& PowerProtection.mayForceMove(context.owner(), target)) {
+				CombatCombinations.shatter(level, shadow, target);
+			}
+		}
 		PowerFx.beam(level, shadow.getEyePosition(), target.getEyePosition(),
 				id.equals("ice_manipulation") ? ParticleTypes.SNOWFLAKE : PowerFx.dust(color, 1.4F), 36);
-		if (terrain) CombatTerrainImpact.rayScarLiving(level, shadow, shadow.getEyePosition(),
+		if (hit && context.allowTerrain()) CombatTerrainImpact.rayScarLiving(level, shadow, shadow.getEyePosition(),
 				target.position(), 10, color);
 		return hit;
 	}
@@ -280,12 +293,17 @@ public final class ShadowPowerExecutor {
 
 	private static boolean harm(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, float damage) {
+		return harm(level, shadow, target, damage, PowerDamage.source(shadow));
+	}
+
+	private static boolean harm(ServerLevel level, ShadowCompanionEntity shadow, LivingEntity target,
+			float damage, net.minecraft.world.damagesource.DamageSource source) {
 		if (target == null || PowerProtection.isSafeZone(level, target.position())
 				|| target.entityTags().contains(SkillSystem.DARKNESS_TAG)
 				|| shadow.isAlliedTo(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) return false;
 		float adjusted = AmethystDampening.isDampened(target) ? damage * 0.35F : damage;
-		return target.hurtServer(level, PowerDamage.source(shadow), adjusted);
+		return target.hurtServer(level, source, adjusted);
 	}
 
 	private static boolean mayControl(ServerLevel level, ShadowCompanionEntity shadow,

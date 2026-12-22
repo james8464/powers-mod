@@ -40,6 +40,24 @@ public final class FirstVesselRules {
 		};
 	}
 
+	/** Skip world queries while recovering from a move without a follow-up. */
+	public static boolean canPlan(FirstVesselPhase phase, int elapsed, String setup) {
+		return elapsed >= castInterval(phase) || ready(phase, elapsed, setup, "energy_beam", true)
+				|| ready(phase, elapsed, setup, "thunderclap", false);
+	}
+
+	/** Shorten recovery after a setup only when the next attack is its intended payoff. */
+	public static boolean ready(FirstVesselPhase phase, int elapsed, String setup, String next, boolean chilled) {
+		if (elapsed >= castInterval(phase)) return true;
+		if (elapsed < 10) return false;
+		return switch (setup) {
+			case "ice_manipulation" -> chilled && next.equals("energy_beam");
+			case "telekinesis", "breezy_bash" -> next.equals("energy_beam");
+			case "time_shift", "astral_projection", "flight" -> next.equals("thunderclap");
+			default -> false;
+		};
+	}
+
 	/** Boss control remains powerful but never crosses a protected counter-field. */
 	public static boolean mayControl(boolean safeZone, boolean sanctuary, boolean amethyst) {
 		return !safeZone && !sanctuary && !amethyst;

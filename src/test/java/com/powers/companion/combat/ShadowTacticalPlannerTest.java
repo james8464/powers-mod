@@ -57,6 +57,15 @@ class ShadowTacticalPlannerTest {
 		var safe = ShadowTacticalPlanner.choose(actions, allyInLane, new ShadowLearningState());
 		assertEquals("control", safe.action().id());
 		assertEquals(2, safe.rejectedUnsafeCount());
+		var deck = ShadowPowerCatalogue.actions();
+		var learning = new ShadowLearningState();
+		var open = facts(.8, .3, false, false, .9, .9, .8, false, false, false, ShadowRequestRange.AUTO);
+		assertEquals("ice_manipulation", ShadowTacticalPlanner.choose(deck, open, learning,
+				false, true).action().id());
+		assertEquals("energy_beam", ShadowTacticalPlanner.choose(deck, open, learning,
+				true, true).action().id());
+		assertTrue(ShadowTacticalPlanner.choose(deck, allyInLane, learning, true, true)
+				.action().destructionTier() == 0);
 
 		ShadowCombatFacts suppressed = facts(.8, .3, false, false, .9, .9, .8,
 				true, false, false, ShadowRequestRange.AUTO);

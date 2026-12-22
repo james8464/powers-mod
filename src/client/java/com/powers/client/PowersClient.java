@@ -227,6 +227,7 @@ public class PowersClient implements ClientModInitializer {
 			ClientSuperSpeedComfort.clear();
 			ClientActionRegistry.reset();
 			ClientMagicFx.reset();
+			com.powers.client.fx.ClientBeamRenderer.reset();
 			ClientBodySnapshots.clear();
 			PrivateCompanionClient.clear();
 			VesselControlClient.setActive(false);
@@ -242,6 +243,8 @@ public class PowersClient implements ClientModInitializer {
 		ClientVisualScarRenderer.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();
+		com.powers.client.fx.ClientSigilRenderer.initialize();
+		com.powers.client.fx.ClientBeamRenderer.initialize();
 		ClientRankTenSilhouetteRenderer.initialize();
 		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
 				new SimpleSynchronousResourceReloadListener() {

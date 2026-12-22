@@ -248,7 +248,7 @@ final class FireballImpactResolver {
 				target.getUUID(), level.getServer().getTickCount());
 	}
 
-	private static float impactDamage(Cinderheart heart) {
+	static float impactDamage(Cinderheart heart) {
 		return (float) (BASE_DAMAGE * heart.potencyMultiplier
 				* FireballRules.damageMultiplier(heart.tier, heart.empoweredImpact));
 	}

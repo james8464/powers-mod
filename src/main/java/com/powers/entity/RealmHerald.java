@@ -109,6 +109,10 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 	@Override
 	public void markBossReaction(long tick) {
 		lastBossReactionAt = tick;
+		if (beamWarning != null) {
+			beamWarning = null;
+			CastingPoseService.clear(this);
+		}
 	}
 
 	@Override
@@ -172,7 +176,12 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			PowerFx.cancelled(level, target.getEyePosition(), 0x9B78FF);
 			return;
 		}
-		target.hurtServer(level, PowerDamage.source(this), warning.damage());
+		boolean landed = target.hurtServer(level, PowerDamage.source(this), warning.damage());
+		// Cleansing the Court's mark before release prevents the second effect.
+		if (landed && courtEncounter && target.hasEffect(realmKind() == RealmKind.LIGHT
+				? MobEffects.GLOWING : MobEffects.DARKNESS)) {
+			CombatCombinations.impulse(level, this, target, realmKind() == RealmKind.LIGHT ? 1.2 : -0.85);
+		}
 		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
 				realmKind() == RealmKind.LIGHT
 						? com.powers.PowersParticles.GLYPH

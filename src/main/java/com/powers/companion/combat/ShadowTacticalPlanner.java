@@ -14,6 +14,11 @@ public final class ShadowTacticalPlanner {
 
 	public static Decision choose(List<ShadowPowerAction> legal, ShadowCombatFacts facts,
 			ShadowLearningState learning) {
+		return choose(legal, facts, learning, false, false);
+	}
+
+	static Decision choose(List<ShadowPowerAction> legal, ShadowCombatFacts facts,
+			ShadowLearningState learning, boolean chilled, boolean closing) {
 		ShadowEncounterRole role = role(facts);
 		ShadowEngagementMode mode = mode(facts);
 		int boundedCount = Math.min(26, legal.size());
@@ -40,6 +45,11 @@ public final class ShadowTacticalPlanner {
 			if (!facts.suppressed() && facts.ownerHealthRatio() >= .5
 					&& facts.shadowHealthRatio() >= .5 && !facts.boss()) {
 				score += learning.confidenceBonus(context, type, action.id());
+			}
+			if (role != ShadowEncounterRole.DISENGAGE && role != ShadowEncounterRole.RESCUE
+					&& role != ShadowEncounterRole.PEEL) {
+				if (chilled && action.id().equals("energy_beam")) score += 20;
+				else if (closing && !chilled && action.id().equals("ice_manipulation")) score += 16;
 			}
 			if (score > bestScore) {
 				bestScore = score;

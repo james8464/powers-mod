@@ -183,6 +183,16 @@ tasks.register("verifyMagicDocs", JavaExec) {
 	args projectDir.absolutePath, "--check"
 }
 
+tasks.register("orderedInteractions", JavaExec) {
+	group = "verification"
+	description = "Exercises both orders across all attainable rank differences and environments."
+	dependsOn("jar")
+	classpath = files(tasks.named("jar").flatMap { it.archiveFile }) + configurations.runtimeClasspath
+	mainClass = "scripts/OrderedInteractions.java"
+	maxHeapSize = "160m"
+	args layout.buildDirectory.file("ordered-interactions.csv").get().asFile.absolutePath
+}
+
 tasks.register("verifyItemDocs", Exec) {
 	group = "verification"
 	description = "Rejects stale generated item and acquisition documentation."

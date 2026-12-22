@@ -27,6 +27,14 @@ public final class PowerDamage {
 	public static final TagKey<DamageType> POWER_DAMAGE = TagKey.create(
 			Registries.DAMAGE_TYPE, PowersMod.id("power_damage"));
 
+	/** Retains power attribution while identifying a strike for grounding at the shield. */
+	public static final class Lightning extends DamageSource {
+		public Lightning(LivingEntity caster) {
+			super(caster.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+					.getOrThrow(POWER_MAGIC), caster, caster);
+		}
+	}
+
 	private PowerDamage() {
 	}
 

@@ -15,27 +15,13 @@ import net.minecraft.util.RandomSource;
 /** Lightweight full-bright particle shared by the eight authored shape sprites. */
 public final class ArcaneParticle extends SimpleAnimatedParticle {
 	private final boolean animate;
-	private Orbit orbit;
 
-	private record Orbit(double cx, double y, double cz, double xOffset, double zOffset) {}
-
-	/** Bind a luminous sample to a stationary shell for one server update interval. */
-	public void wardSample(double cx, double cz, int rgb, boolean idle, boolean glyph) {
+	/** Keep the bright core of a ward strike in place as the sparks peel off. */
+	public void wardSample(int rgb) {
 		setColor(rgb);
-		quadSize = glyph ? 0.097f : idle ? 0.043f : 0.066f;
+		quadSize = 0.066f;
 		gravity = 0;
-		lifetime = idle ? 15 : 12;
-		if (idle && animate) orbit = new Orbit(cx, y, cz, x - cx, z - cz);
-	}
-
-	@Override
-	public void tick() {
-		super.tick();
-		if (orbit == null || !isAlive()) return;
-		double angle = age * 0.04;
-		double c = Math.cos(angle), s = Math.sin(angle);
-		setPos(orbit.cx + orbit.xOffset * c - orbit.zOffset * s, orbit.y,
-				orbit.cz + orbit.xOffset * s + orbit.zOffset * c);
+		lifetime = 12;
 	}
 
 	@Override

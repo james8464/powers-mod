@@ -17,7 +17,9 @@
 		"ProjectileDeflectionMixin",
 		"RealmPortalMixin",
 		"ServerTickRateManagerMixin",
-		"ServerPlayerRankDisplayMixin"
+		"ServerPlayerRankDisplayMixin",
+		"WardArrowMixin",
+		"WardFireballMixin"
 	],
 	"client": [
 		"ArtifactScrollMixin",

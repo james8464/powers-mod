@@ -10,6 +10,12 @@ public final class FirstVesselTacticalPlanner {
 
 	public Decision choose(List<FirstVesselPowerAction> candidates,
 			FirstVesselEncounterFacts facts, int currentTick, Map<String, Integer> lastActionAt) {
+		return choose(candidates, facts, currentTick, lastActionAt, false);
+	}
+
+	public Decision choose(List<FirstVesselPowerAction> candidates,
+			FirstVesselEncounterFacts facts, int currentTick, Map<String, Integer> lastActionAt,
+			boolean chilled) {
 		if (candidates == null || facts == null || !facts.validTarget() || currentTick < 0) return null;
 		Map<String, Integer> cooldowns = lastActionAt == null ? Map.of() : lastActionAt;
 		FirstVesselPowerAction best = null;
@@ -20,13 +26,25 @@ public final class FirstVesselTacticalPlanner {
 			evaluated++;
 			int usedAt = cooldowns.getOrDefault(action.powerId(), -1_000_000);
 			if (currentTick - usedAt < action.cooldownTicks()) continue;
-			int score = score(action, facts);
+			int score = score(action, facts) + followUp(action.powerId(), facts, chilled);
 			if (score > bestScore) {
 				best = action;
 				bestScore = score;
 			}
 		}
 		return best == null ? null : new Decision(best, bestScore, evaluated);
+	}
+
+	private static int followUp(String id, FirstVesselEncounterFacts facts, boolean chilled) {
+		if (!facts.lineOfSight() || facts.warded() || facts.bossHealthRatio() < 0.45
+				|| facts.incomingProjectiles() >= 4) return 0;
+		if (chilled) return id.equals("energy_beam") ? 145 : 0;
+		return switch (facts.previousAction()) {
+			case "telekinesis", "breezy_bash" -> facts.distance() >= 8 && id.equals("energy_beam") ? 80 : 0;
+			case "time_shift", "astral_projection", "flight" ->
+					facts.distance() <= 10 && id.equals("thunderclap") ? 90 : 0;
+			default -> facts.targetMoving() && facts.distance() >= 8 && id.equals("ice_manipulation") ? 55 : 0;
+		};
 	}
 
 	private static int score(FirstVesselPowerAction action, FirstVesselEncounterFacts facts) {

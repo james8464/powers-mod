@@ -37,6 +37,9 @@ public final class FirstVesselPowerCatalogue {
 			a("plant_healing_acceleration", RECOVERY, 220, 3, 0),
 			a("double_health", DEFENSE, 300, 2, 2));
 
+	private static final List<List<FirstVesselPowerAction>> DECKS =
+			java.util.Arrays.stream(FirstVesselPhase.values()).map(FirstVesselPowerCatalogue::buildDeck).toList();
+
 	private FirstVesselPowerCatalogue() {
 	}
 
@@ -46,6 +49,10 @@ public final class FirstVesselPowerCatalogue {
 
 	/** Phase decks are deliberately capped even though the complete manifest is larger. */
 	public static List<FirstVesselPowerAction> deck(FirstVesselPhase phase) {
+		return DECKS.get(phase.ordinal());
+	}
+
+	private static List<FirstVesselPowerAction> buildDeck(FirstVesselPhase phase) {
 		int phaseIndex = phase.ordinal();
 		List<FirstVesselPowerAction> eligible = ACTIONS.stream()
 				.filter(action -> action.minimumPhase() <= phaseIndex).toList();

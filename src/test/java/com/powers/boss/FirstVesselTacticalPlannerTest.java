@@ -47,6 +47,11 @@ class FirstVesselTacticalPlannerTest {
 		var next = planner.choose(deck, facts(28, true, 1, 0, 0.8, true, false),
 				1_000, cooldown);
 		assertNotEquals(baseline.action().powerId(), next.action().powerId());
+		var moving = facts(20, true, 1, 0, 0.8, true, false);
+		assertEquals("ice_manipulation", planner.choose(deck, moving, 1_000, Map.of()).action().powerId());
+		assertEquals("energy_beam", planner.choose(deck, moving, 1_000, Map.of(), true).action().powerId());
+		assertNotEquals("energy_beam", planner.choose(deck, moving, 1_000,
+				Map.of("energy_beam", 999), true).action().powerId());
 
 		var warded = planner.choose(deck, facts(28, true, 1, 0, 0.8, true, true),
 				1_000, Map.of());

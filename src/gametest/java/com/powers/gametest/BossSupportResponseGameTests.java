@@ -27,6 +27,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
@@ -515,6 +520,7 @@ public final class BossSupportResponseGameTests {
 			var attack = caster.damageSources().mobAttack(boss);
 			helper.assertFalse(caster.isInvulnerableTo(level, attack), "Survival fixture is invulnerable: " + route);
 			float health = caster.getHealth();
+			verifyIncomingShots(helper, caster, boss, tick);
 			helper.assertFalse(caster.hurtServer(level, attack, 1_000.0F),
 					"Forcefield did not block the breaking boss hit: " + route);
 			helper.assertTrue(caster.getHealth() == health && !shields.active(caster.getUUID(), tick)
@@ -522,10 +528,99 @@ public final class BossSupportResponseGameTests {
 					"Breaking hit did not consume the ward cleanly: " + route);
 			helper.assertTrue(caster.hurtServer(level, attack, 4.0F) && caster.getHealth() < health,
 					"Breaking the ward left the caster protected: " + route);
+			verifyReflectiveShot(helper, caster, boss, tick);
+			if (alignment == null) verifyCinderheartIntercept(helper, caster, boss, tick);
 			level.getServer().getPlayerList().remove(caster);
 			channel.finishAndReleaseAll();
 		}
 		helper.succeed();
+	}
+
+	/** Run real projectile ticks synchronously while the connected Survival fixture is still present. */
+	private static void verifyIncomingShots(GameTestHelper helper, ServerPlayer caster, Mob boss, long tick) {
+		var level = helper.getLevel();
+		var shields = MagicShieldManager.global();
+		var id = caster.getUUID();
+		var start = caster.position().add(0, 1, 2.5);
+		var initial = shields.snapshot(id, tick).orElseThrow();
+		float health = caster.getHealth();
+		Arrow outgoing = new Arrow(EntityTypes.ARROW, level);
+		outgoing.setOwner(caster);
+		outgoing.setPos(caster.position().add(0, 1, 0.5));
+		outgoing.setDeltaMovement(0, 0, 2);
+		outgoing.tick();
+		helper.assertTrue(outgoing.getZ() > caster.getZ() + 1.32
+				&& shields.snapshot(id, tick).orElseThrow().equals(initial),
+				"A ward intercepted its own outgoing shot");
+
+		Arrow shaft = new Arrow(EntityTypes.ARROW, level);
+		shaft.setOwner(boss);
+		shaft.setBaseDamage(2);
+		shaft.setPos(start);
+		shaft.setDeltaMovement(0, 0, -3);
+		shaft.tick();
+		helper.assertTrue(Math.abs(shaft.getZ() - caster.getZ() - 1.32) < 0.001
+				&& !shaft.isRemoved() && shaft.getDeltaMovement().z == 0
+				&& shaft.getDeltaMovement().y < 0, "Incoming arrow did not stop on the ward face");
+		shaft.tick();
+		helper.assertTrue(shaft.getY() < start.y && !shaft.isRemoved()
+				&& shields.snapshot(id, tick).orElseThrow().integrity() == initial.integrity() - 6,
+				"A falling shaft consumed integrity more than once");
+
+		LargeFireball fireball = new LargeFireball(level, boss, new Vec3(0, 0, -1), 1);
+		fireball.setPos(start);
+		fireball.setDeltaMovement(0, 0, -3);
+		fireball.tick();
+		helper.assertTrue(fireball.isRemoved() && caster.getHealth() == health && !caster.isOnFire()
+				&& shields.snapshot(id, tick).orElseThrow().integrity() == initial.integrity() - 12,
+				"Fireball bypassed the ward or spent integrity twice");
+	}
+
+	private static void verifyCinderheartIntercept(GameTestHelper helper, ServerPlayer caster, Mob boss, long tick) {
+		var level = helper.getLevel();
+		var shields = MagicShieldManager.global();
+		float health = boss.getHealth();
+		var ability = new com.powers.power.abilities.FireballAbility();
+		shields.raise(boss.getUUID(), 1, tick + 20, true);
+		try {
+			helper.assertTrue(ability.activate(caster, PlayerPowers.get(caster)), "Cinderheart launch failed");
+			var shot = level.getEntitiesOfClass(LargeFireball.class, caster.getBoundingBox().inflate(8),
+					ball -> ball.getOwner() == caster).getFirst();
+			shot.setPos(boss.position().add(0, 1, 2.5));
+			shot.setDeltaMovement(0, 0, -3);
+			shot.tick();
+			helper.assertTrue(shot.isRemoved() && !shields.active(boss.getUUID(), tick)
+					&& boss.getHealth() == health && !boss.isOnFire(),
+					"Breaking the shell allowed Cinderheart to detonate through it");
+			helper.assertTrue(ability.activate(caster, PlayerPowers.get(caster)),
+					"Intercepted Cinderheart retained its launch slot");
+		} finally {
+			com.powers.power.abilities.FireballAbility.clear(level.getServer(), caster.getUUID());
+			shields.remove(boss.getUUID());
+		}
+	}
+
+	private static void verifyReflectiveShot(GameTestHelper helper, ServerPlayer caster, Mob boss, long tick) {
+		var level = helper.getLevel();
+		var shields = MagicShieldManager.global();
+		var id = caster.getUUID();
+		var start = caster.position().add(0, 1, 2.5);
+		shields.raise(id, 40, tick + 20, true);
+		Arrow returned = new Arrow(EntityTypes.ARROW, level);
+		returned.setOwner(boss);
+		returned.setPos(start);
+		returned.setDeltaMovement(0, 0, -3);
+		returned.tick();
+		helper.assertTrue(returned.getOwner() == caster && returned.getDeltaMovement().z > 3
+				&& Math.abs(returned.getZ() - caster.getZ() - 1.32) < 0.001,
+				"Reflective ward did not return the incoming arrow at the shell");
+		returned.setOwner(boss);
+		returned.setPos(start);
+		returned.setDeltaMovement(0, 0, -3);
+		returned.tick();
+		helper.assertTrue(returned.getDeltaMovement().z == 0 && returned.getDeltaMovement().y < 0
+				&& returned.getOwner() == boss, "A second ward reflected the same arrow again");
+		shields.remove(id);
 	}
 
 	@GameTest

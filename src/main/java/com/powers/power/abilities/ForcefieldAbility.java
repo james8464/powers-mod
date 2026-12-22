@@ -26,6 +26,7 @@ import java.util.UUID;
 
 /** Shares integrity-owned wards that fully absorb even the impact that breaks them. */
 public class ForcefieldAbility extends Ability {
+	static final double RADIUS = 1.32;
 	private static final float BASE_INTEGRITY = 40.0f;
 
 	public ForcefieldAbility() {
@@ -69,8 +70,7 @@ public class ForcefieldAbility extends Ability {
 			float integrity, boolean reflective) {
 		MagicShieldManager.global().raise(target.getUUID(), sourceOwner, integrity,
 				ForcefieldRules.expiryTick(), reflective);
-		com.powers.fx.PowerFx.rune(level, target.position().add(0.0, 1.0, 0.0),
-				1.45, 0x40C4FF, 22, level.getGameTime() * 0.1);
+		showWard(level, target, target.getUUID(), level.getServer().getTickCount());
 	}
 
 	/** Raises a fixed-integrity, non-reflective ward for an unranked spell target. */
@@ -85,30 +85,21 @@ public class ForcefieldAbility extends Ability {
 	/** Lets a detached physical body consume the shield owned by its remote mind. */
 	public static boolean absorbDamage(LivingEntity shieldOwner, LivingEntity visualTarget,
 			DamageSource source, float amount) {
-		if (!ForcefieldRules.interceptable(source.is(DamageTypes.GENERIC_KILL),
+		if (MagicShieldManager.global().isEmpty() || !ForcefieldRules.interceptable(source.is(DamageTypes.GENERIC_KILL),
 				source.is(DamageTypes.FELL_OUT_OF_WORLD), amount)) return false;
-		long tick = visualTarget.level().getServer().getTickCount();
-		MagicShieldManager.Impact impact = MagicShieldManager.global().absorb(
-				shieldOwner.getUUID(), amount, tick);
-		if (!impact.blocked()) return false;
-		LayeredDamageLedger.global().recordWard(new LayeredDamageResolver.WardDecision(
-				true, amount, impact.blockedDamage(), impact.integritySpent(),
-				impact.integrity(), impact.shattered()));
-		ServerLevel level = (ServerLevel) visualTarget.level();
-		Vec3 center = visualTarget.position().add(0, 1, 0);
-		int color = impact.shattered() ? 0xE8F8FF : impact.fractureStage() == 0 ? 0x40C4FF : 0x8ADCF7;
+		boolean lightning = source.is(DamageTypes.LIGHTNING_BOLT)
+				|| source instanceof com.powers.power.PowerDamage.Lightning;
 		Entity direct = source.getDirectEntity();
-		Vec3 normal = direct instanceof Projectile shot ? shot.getDeltaMovement().reverse()
+		Vec3 center = visualTarget.position().add(0, 1, 0);
+		Vec3 normal = lightning ? new Vec3(0, 1, 0)
+				: direct instanceof Projectile shot ? shot.getDeltaMovement().reverse()
 				: source.getSourcePosition() == null ? Vec3.ZERO : source.getSourcePosition().subtract(center);
 		normal = normal.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : normal.normalize();
-		Vec3 contact = center.add(normal.scale(1.32));
-		PowerFx.wardImpact(level, center, normal, color, impact.shattered());
-		PowerFx.burst(level, contact, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
-				impact.shattered() ? 16 : 5, 0.16, 0.08);
-		PowerFx.sound(level, contact, impact.shattered()
-				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value()
-				: net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
-				0.95f, impact.shattered() ? 0.65f : 1.5f - 0.28f * impact.fractureStage());
+		MagicShieldManager.Impact impact = intercept(shieldOwner, visualTarget, amount, normal);
+		if (!impact.blocked()) return false;
+		ServerLevel level = (ServerLevel) visualTarget.level();
+		if (lightning) com.powers.fx.WardGrounding.discharge(level, center);
+		Vec3 contact = center.add(normal.scale(RADIUS));
 		if (impact.reflective()) {
 			if (direct instanceof Projectile projectile && PowerEntityState.tryReflect(projectile, 1)) {
 				if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
@@ -133,6 +124,42 @@ public class ForcefieldAbility extends Ability {
 		return true;
 	}
 
+	static MagicShieldManager.Impact intercept(LivingEntity shieldOwner, LivingEntity visualTarget,
+			float amount, Vec3 normal) {
+		ServerLevel level = (ServerLevel) visualTarget.level();
+		long tick = level.getServer().getTickCount();
+		var shields = MagicShieldManager.global();
+		int previous = shields.fractureStage(shieldOwner.getUUID(), tick);
+		var impact = shields.absorb(shieldOwner.getUUID(), amount, tick);
+		if (!impact.blocked()) return impact;
+		LayeredDamageLedger.global().recordWard(new LayeredDamageResolver.WardDecision(
+				true, amount, impact.blockedDamage(), impact.integritySpent(),
+				impact.integrity(), impact.shattered()));
+		if (!impact.shattered() && previous != impact.fractureStage()) {
+			showWard(level, visualTarget, shieldOwner.getUUID(), tick);
+		}
+		Vec3 center = visualTarget.position().add(0, 1, 0);
+		int color = impact.shattered() ? 0xE8F8FF : impact.fractureStage() == 0 ? 0x40C4FF : 0x8ADCF7;
+		Vec3 contact = center.add(normal.scale(RADIUS));
+		PowerFx.wardImpact(level, center, normal, color, impact.shattered());
+		PowerFx.burst(level, contact, net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+				impact.shattered() ? 16 : 5, 0.16, 0.08);
+		PowerFx.sound(level, contact, impact.shattered()
+				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value()
+				: net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
+				0.95f, impact.shattered() ? 0.65f : 1.5f - 0.28f * impact.fractureStage());
+		return impact;
+	}
+
+	private static void showWard(ServerLevel level, LivingEntity target, UUID owner, long tick) {
+		MagicShieldManager.global().snapshot(owner, tick).ifPresent(ward -> {
+			int fracture = ward.fractureStage();
+			int ownerColor = 0x4080FF | ((ward.sourceOwner().hashCode() & 0x3F) << 8);
+			int color = fracture == 0 ? ownerColor : fracture == 1 ? 0x8ADCF7 : 0xD6F5FF;
+			PowerFx.ward(level, target.position().add(0, 1, 0), color, fracture, target.getId());
+		});
+	}
+
 	public static void tickAll(MinecraftServer server) {
 		long tick = server.getTickCount();
 		if (tick % 10 != 0) {
@@ -143,13 +170,7 @@ public class ForcefieldAbility extends Ability {
 			LivingEntity target = findLiving(server, owner);
 			if (target == null || !target.isAlive()) continue;
 			ServerLevel level = (ServerLevel) target.level();
-			int fracture = MagicShieldManager.global().fractureStage(owner, tick);
-			UUID sourceOwner = MagicShieldManager.global().snapshot(owner, tick)
-					.map(MagicShieldManager.ShieldSnapshot::sourceOwner).orElse(owner);
-			int ownerColor = 0x4080FF | ((sourceOwner.hashCode() & 0x3F) << 8);
-			int color = fracture == 0 ? 0x40C4FF : fracture == 1 ? 0x8ADCF7 : 0xD6F5FF;
-			PowerFx.ward(level, target.position().add(0, 1, 0),
-					fracture == 0 ? ownerColor : color, fracture, target.getId());
+			showWard(level, target, owner, tick);
 		}
 	}
 

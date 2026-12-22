@@ -74,6 +74,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 
 	private FirstVesselPowerAction pendingAction;
 	private java.util.UUID pendingTarget;
+	private java.util.UUID previousTarget;
 	private final FirstVesselMelee melee = new FirstVesselMelee();
 	private String pendingTechnique;
 	private int pendingCastAt;
@@ -150,6 +151,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				pendingTechnique = null;
 				if ("world_suture".equals(technique)) FirstVesselCombat.worldSuture(level, this);
 				else FirstVesselCombat.lastFirmament(level, this);
+				previousTarget = null;
 				lastCastAt = tickCount;
 				return;
 			}
@@ -161,6 +163,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			if (warned && FirstVesselCombat.cast(level, this, target, action, phase)) {
 				lastActionAt.put(action.powerId(), tickCount);
 				previousAction = action.powerId();
+				previousTarget = target.getUUID();
 				lastCastAt = tickCount;
 			}
 			return;
@@ -176,7 +179,6 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		}
 		LivingEntity target = getTarget();
 		if (target == null || !target.isAlive()) return;
-
 		if (phase != FirstVesselPhase.AWAKENING && tickCount % 240 == 0) {
 			beginTechniqueTelegraph(level, "world_suture");
 			return;
@@ -190,7 +192,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (tickCount % 260 == 0 && target instanceof ServerPlayer player
 				&& castStolenPower(level, player)) return;
 		if (!FirstVesselRules.planningTick(tickCount)
-				|| tickCount - lastCastAt < FirstVesselRules.castInterval(phase)) return;
+				|| !FirstVesselRules.canPlan(phase, tickCount - lastCastAt, previousAction)) return;
 		// Vanilla MeleeAttackGoal cannot start before world tick 20. Give it
 		// one selector update before a close-range opening cast can lock it out.
 		if (level.getGameTime() < 23 && isWithinMeleeAttackRange(target) && hasLineOfSight(target)) return;
@@ -220,14 +222,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	}
 
 	private void updatePlayerScaling(ServerLevel level) {
-		int players = 0;
-		for (ServerPlayer player : level.players()) {
-			if (players >= FirstVesselRules.MAX_CANDIDATES) break;
-			if (player.isAlive() && !player.isSpectator() && !player.isCreative()
-					&& player.distanceToSqr(this) <= 96.0 * 96.0) players++;
-		}
-		if (players == 0) return;
 		if (scaledPlayers != 0) return;
+		int players = FirstVesselEncounterSnapshot.participants(this, level);
+		if (players == 0) return;
 		float ratio = effectiveHealthRatio();
 		effectiveMaximumHealth = (float) (FirstVesselRules.BASE_HEALTH
 				* FirstVesselRules.playerScale(players));
@@ -237,12 +234,15 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 
 	private boolean castFromDeck(ServerLevel level, LivingEntity target) {
 		var deck = FirstVesselPowerCatalogue.deck(phase);
-		FirstVesselTacticalPlanner.Decision decision = planner.choose(deck,
+		boolean sameExchange = target.getUUID().equals(previousTarget) && tickCount - lastCastAt <= 80;
+		var decision = planner.choose(deck,
 				FirstVesselEncounterSnapshot.capture(this, level, target,
-						effectiveHealthRatio(), previousAction), tickCount, lastActionAt);
+						effectiveHealthRatio(), sameExchange ? previousAction : "none"), tickCount,
+				lastActionAt, CombatCombinations.chilled(target));
 		if (decision == null) return false;
-		FirstVesselPowerAction action = decision.action();
-		beginTelegraph(level, action);
+		if (!FirstVesselRules.ready(phase, tickCount - lastCastAt, sameExchange ? previousAction : "none",
+				decision.action().powerId(), CombatCombinations.chilled(target))) return false;
+		beginTelegraph(level, decision.action());
 		return true;
 	}
 	private void beginTelegraph(ServerLevel level, FirstVesselPowerAction action) {

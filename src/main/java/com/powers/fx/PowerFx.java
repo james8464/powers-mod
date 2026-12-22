@@ -79,9 +79,9 @@ public final class PowerFx {
 		ServerFxTransport.eventBeam(level, from, to, particle, steps);
 	}
 
-	/** Tilt three interlocking orbits. Fewer arcs survive as integrity is spent. */
+	/** Refresh the client shell by entity ID without streaming its mesh. */
 	public static void ward(ServerLevel level, Vec3 center, int color, int fracture, int entityId) {
-		sendShape(level, center, 1.32, fracture, color, 48 - fracture * 10, entityId, ShapeFxKind.WARD);
+		sendShape(level, center, 1.32, fracture, color, 6, entityId, ShapeFxKind.WARD);
 	}
 
 	/** Pack the normal as azimuth and elevation so the seal faces the incoming blow. */

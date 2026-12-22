@@ -16,6 +16,7 @@ public final class ClientShapeFx {
 	public static void handle(MagicFxPackets.ShapeFxPayload payload) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null) return;
+		ClientSigilRenderer.accept(client, payload);
 		DustParticleOptions dust = new DustParticleOptions(payload.color(), 1.0F);
 		int count = Math.max(1, (int) Math.round(payload.count() * FxAccessibility.effectScale(client)));
 		boolean reduced = FxAccessibility.reducedMotion(client);
@@ -101,56 +102,40 @@ public final class ClientShapeFx {
 	private static void ward(Minecraft client, MagicFxPackets.ShapeFxPayload p, int count, boolean reduced) {
 		boolean idle = p.kind() == ShapeFxKind.WARD;
 		boolean broken = p.kind() == ShapeFxKind.WARD_BREAK;
-		int fracture = idle ? Math.clamp((int) p.height(), 0, 2) : 0;
-		// Preserve the caster tint without losing the outline in darkness.
+		if (idle) {
+			ClientWardRenderer.accept(client, p);
+			return;
+		}
+		ClientWardRenderer.strike(client, p, broken);
 		int tint = p.color() | 0x7090C0;
-		if (idle) ClientWardRenderer.accept(client, p);
-		if (broken) ClientWardRenderer.shatter(client, p);
-		double yaw = idle ? (reduced ? 0 : client.level.getGameTime() * 0.04) : p.phase();
+		double yaw = p.phase();
 		double cy = Math.cos(yaw), sy = Math.sin(yaw);
 		double cp = Math.cos(p.height()), sp = Math.sin(p.height());
 		for (int i = 0; i < count; i++) {
 			double x, y, z, vx = 0, vy = 0, vz = 0;
 			ParticleOptions particle = PowersParticles.MOTE;
 			int rgb = tint;
-			if (idle) {
-				int strands = 3 - fracture;
-				int strand = i % strands;
-				int samples = (count + strands - 1 - strand) / strands;
-				double t = (i / strands) * 2 * Math.PI / samples;
-				double longitude = yaw + strand * Math.PI * 2 / 3;
-				double tilt = strand == 0 ? 0.22 : 0.89;
-				double u = Math.cos(t), v = Math.sin(t) * Math.cos(tilt);
-				x = Math.cos(longitude) * u - Math.sin(longitude) * v;
-				y = Math.sin(t) * Math.sin(tilt);
-				z = Math.sin(longitude) * u + Math.cos(longitude) * v;
-				if (fracture > 0 && Math.cos(3 * t) > 0.92) continue;
-				if (i / strands == 2 || i / strands == samples / 2 + 2) particle = PowersParticles.GLYPH;
-				else if (strand == 0) rgb = 0xF0FFFF;
-			} else {
-				// A bright central star and an expanding rim, or pieces peeling off the globe.
-				double t = i * 2.399963229728653;
-				double depth = broken ? 1 - (2.0 * i + 1) / count : i % 3 == 0 ? 0.974 : 0.885;
-				double span = Math.sqrt(1 - depth * depth);
-				double u = Math.cos(t) * span, v = Math.sin(t) * span;
-				x = cy * (depth * cp - v * sp) - sy * u;
-				y = depth * sp + v * cp;
-				z = sy * (depth * cp - v * sp) + cy * u;
-				if (i % 3 == 0) rgb = 0xF0FFFF;
-				if (!reduced && (broken || i % 3 == 1)) {
-					particle = broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
-					double speed = broken ? 0.065 + 0.012 * (i % 5) : 0.09;
-					vx = speed * (broken ? x : x - depth * cy * cp);
-					vy = speed * (broken ? y : y - depth * sp);
-					vz = speed * (broken ? z : z - depth * sy * cp);
-				}
+			// A bright central star and an expanding rim, or pieces peeling off the globe.
+			double t = i * 2.399963229728653;
+			double depth = broken ? 1 - (2.0 * i + 1) / count : i % 3 == 0 ? 0.974 : 0.885;
+			double span = Math.sqrt(1 - depth * depth);
+			double u = Math.cos(t) * span, v = Math.sin(t) * span;
+			x = cy * (depth * cp - v * sp) - sy * u;
+			y = depth * sp + v * cp;
+			z = sy * (depth * cp - v * sp) + cy * u;
+			if (i % 3 == 0) rgb = 0xF0FFFF;
+			if (!reduced && (broken || i % 3 == 1)) {
+				particle = broken ? PowersParticles.RIBBON : PowersParticles.SPARK;
+				double speed = broken ? 0.065 + 0.012 * (i % 5) : 0.09;
+				vx = speed * (broken ? x : x - depth * cy * cp);
+				vy = speed * (broken ? y : y - depth * sp);
+				vz = speed * (broken ? z : z - depth * sy * cp);
 			}
-			// Full-bright motes keep the outline visible at night and between updates.
 			double px = p.x() + p.radius() * x, py = p.y() + p.radius() * y, pz = p.z() + p.radius() * z;
-			if (particle == PowersParticles.MOTE || particle == PowersParticles.GLYPH) {
+			if (particle == PowersParticles.MOTE) {
 				var dot = client.particleEngine.createParticle(particle, px, py, pz, 0, 0, 0);
 				if (dot instanceof ArcaneParticle sample) {
-					sample.wardSample(p.x(), p.z(), rgb, idle, particle == PowersParticles.GLYPH);
+					sample.wardSample(rgb);
 				}
 			} else {
 				client.level.addParticle(particle, px, py, pz, vx, vy, vz);

@@ -2,10 +2,14 @@
 
 ## Catching an arrow
 
-Raise Forcefield beside a friend. Each of you gets a separate ward. Three blue
-orbits mean your shield is strong. When you hear a lower note, check the rings.
-One broken orbit means it is time to find cover. Even the blow that shatters
-the ward is absorbed in full. The next one can hurt you.
+Raise Forcefield beside a friend. Each of you gets a separate ward. Blue cells lock
+together around you. A blow dents the glass where it lands, then a wave
+crosses the shell. Amber gaps and a lower note mean you should find cover.
+Even the blow that shatters the ward is absorbed in full. The next one can hurt you.
+
+An ordinary arrow falls at your feet. A fireball bursts on the shell without
+a second blast inside. Lightning runs down both sides and traces two small
+marks on the ground. High in the air the sparks fade before reaching land.
 
 Watch the ripple to see where a shot came from. With Reflective Ward unlocked,
 a higher chime marks the return flight. An arrow can only be returned once.
@@ -95,3 +99,14 @@ The ritual consumes all eight anchors.
 - **Last Covenant, at 35% health.** Keep solid ground behind you. Below 15%,
   Last Firmament can throw you up and away. The pale wave spreads from the
   Vessel. Get behind a wall or move beyond 32 blocks before it strikes.
+
+## Setting up a second hit
+
+Freeze an enemy in Shadow’s line of sight. When its owner is safe, Shadow
+can follow your ice with an Energy Beam that shatters the frost and knocks
+the target back. Resistance and protected ground can prevent the shove.
+
+The First Vessel can line up a beam after throwing you or follow a sudden
+approach with Thunderclap. Break sight during the warning. In the Courts,
+cleanse Glowing to avoid the Light Herald’s push or Darkness to escape the
+Dark Herald’s pull. Staggering a Herald during its wind-up interrupts the beam.

@@ -1,6 +1,7 @@
 package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.powers.network.MagicFxPackets.ShapeFxPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
@@ -11,50 +12,72 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
-/** Depth-tested moving wards. Keep only recent handles and snapshot poses before submission. */
+/** Renders a tessellated force membrane with local compression, travelling waves and a short break animation. */
 public final class ClientWardRenderer {
-	private static final int SIDES = 48;
-	private static final double[] COS = new double[SIDES + 1], SIN = new double[SIDES + 1];
 	private static final LinkedHashMap<Integer, Seal> ACTIVE = new LinkedHashMap<>();
-	private record Seal(int damage, int tint, long start) {}
-	private record Frame(Vec3 center, Seal seal, double age) {}
+	private static long clock;
+	private static final class Seal {
+		int damage, tint;
+		long born = clock, refreshed = clock, struck = -100, broken = -100;
+		Vec3 normal = Vec3.ZERO;
+		Vec3 shards;
+	}
+	private record Frame(Vec3 center, int damage, int tint, Vec3 normal, double hitAge, double breakAge,
+			double life, double opacity, boolean inside, boolean reduced, double cos, double sin) {}
 
 	private ClientWardRenderer() {}
 
-	/** Precomputes the shared 48-segment circle and installs the depth-tested ward pass. */
+	/** Shares one world submission across all visible seals, even with many nearby players. */
 	public static void initialize() {
-		for (int i = 0; i <= SIDES; i++) {
-			COS[i] = Math.cos(i * Math.PI * 2 / SIDES);
-			SIN[i] = Math.sin(i * Math.PI * 2 / SIDES);
-		}
 		LevelRenderEvents.COLLECT_SUBMITS.register(ClientWardRenderer::render);
 	}
 
 	static void accept(Minecraft client, ShapeFxPayload p) {
-		// WARD uses the phase field for its server entity handle. Never retain the entity.
 		int id = (int) p.phase();
 		if (client.level.getEntity(id) == null) return;
-		ACTIVE.remove(id);
-		if (ACTIVE.size() >= 16) ACTIVE.pollFirstEntry();
-		ACTIVE.put(id, new Seal(Math.clamp((int) p.height(), 0, 2), p.color(), client.level.getGameTime()));
+		Seal seal = ACTIVE.get(id);
+		if (seal == null || seal.shards != null) {
+			if (ACTIVE.size() >= 24) ACTIVE.pollFirstEntry();
+			seal = new Seal();
+			ACTIVE.put(id, seal);
+		}
+		seal.damage = Math.clamp((int) p.height(), 0, 2);
+		seal.tint = p.color();
+		seal.refreshed = clock;
 	}
 
-	static void shatter(Minecraft client, ShapeFxPayload p) {
-		ACTIVE.keySet().removeIf(id -> {
-			var body = client.level.getEntity(id);
-			return body == null || body.distanceToSqr(p.x(), p.y() - 1, p.z()) < 0.36;
-		});
+	static void strike(Minecraft client, ShapeFxPayload p, boolean broken) {
+		Seal best = null;
+		double nearest = 2.25;
+		for (var entry : ACTIVE.entrySet()) {
+			var body = client.level.getEntity(entry.getKey());
+			if (body == null || entry.getValue().shards != null) continue;
+			double distance = body.distanceToSqr(p.x(), p.y() - 1, p.z());
+			if (distance < nearest) {
+				nearest = distance;
+				best = entry.getValue();
+			}
+		}
+		if (best == null) return;
+		double radial = Math.cos(p.height());
+		best.normal = new Vec3(Math.cos(p.phase()) * radial, Math.sin(p.height()), Math.sin(p.phase()) * radial);
+		best.struck = clock;
+		if (broken) {
+			best.shards = new Vec3(p.x(), p.y(), p.z());
+			best.broken = clock;
+		}
 	}
 
 	static void reset() {
 		ACTIVE.clear();
+		clock = 0;
 	}
 
 	static void tick(Minecraft client) {
 		if (client.level == null) reset();
-		else {
-			long now = client.level.getGameTime();
-			ACTIVE.values().removeIf(seal -> now < seal.start || now - seal.start >= 14);
+		else if (!client.isPaused()) {
+			clock++;
+			ACTIVE.values().removeIf(seal -> seal.shards == null ? clock - seal.refreshed >= 26 : clock - seal.broken >= 10);
 		}
 	}
 
@@ -67,44 +90,93 @@ public final class ClientWardRenderer {
 		boolean reduced = FxAccessibility.reducedMotion(client);
 		var camera = context.levelState().cameraRenderState.pos;
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		double time = client.level.getGameTime() + (double) partial;
+		double time = clock + (double) partial;
 		var frames = new ArrayList<Frame>(8);
 		for (var entry : ACTIVE.entrySet()) {
 			var body = client.level.getEntity(entry.getKey());
+			Seal seal = entry.getValue();
 			if (body == null || !body.isAlive() || body.isInvisibleTo(client.player)) continue;
-			Vec3 point = body.getPosition(partial).add(0, 1, 0).subtract(camera);
-			if (point.lengthSqr() < 3.24 || point.lengthSqr() > 32 * 32) continue;
-			frames.add(new Frame(point, entry.getValue(), time - entry.getValue().start));
+			Vec3 point = (seal.shards == null ? body.getPosition(partial).add(0, 1, 0) : seal.shards).subtract(camera);
+			boolean inside = point.lengthSqr() < 2.56;
+			if (point.lengthSqr() > 32 * 32 || (inside && time - seal.struck >= 8)) continue;
+			double angle = reduced ? 0 : 0.011 * time + entry.getKey() * 0.13;
+			double fade = seal.shards == null ? (26 - (time - seal.refreshed)) / 6 : 1 - (time - seal.broken) / 10;
+			frames.add(new Frame(point, seal.damage, seal.tint, seal.normal, time - seal.struck,
+					seal.shards == null ? -1 : time - seal.broken, time - seal.born,
+					Math.clamp(fade, 0, 1) * scale, inside, reduced, Math.cos(angle), Math.sin(angle)));
 			if (frames.size() == 8) break;
 		}
 		if (frames.isEmpty()) return;
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
 				(ignored, vertices) -> {
-			for (var frame : frames) {
-				Vec3 center = frame.center;
-				int fracture = frame.seal.damage;
-				double fade = Math.clamp((14 - frame.age) / 4, 0, 1) * scale;
-				for (int band = 0; band < 3 - fracture; band++) {
-					double yaw = (reduced ? 0 : time * 0.04) + band * Math.PI * 2 / 3;
-					double cs = Math.cos(yaw), sn = Math.sin(yaw);
-					double tilt = band == 0 ? 0.22 : 0.89;
-					double ct = Math.cos(tilt), st = Math.sin(tilt);
-					int tint = band == 0 ? 0xBFFFFF : frame.seal.tint | 0x60A0E0;
-					for (int i = 0; i < SIDES; i++) {
-						int segment = i % 16;
-						if (segment < 1 + 2 * fracture) continue;
-						boolean tip = segment == 15;
-						int color = (int) (fade * (tip ? 235 : 65 + 7 * segment)) << 24 | (tint & 0xffffff);
-						for (int k = 0; k < 4; k++) {
-							int j = i + (k >= 2 ? 1 : 0);
-							double radius = 1.32 + (k == 1 || k == 2 ? 1 : -1) * (tip ? 0.043 : 0.014);
-							double u = COS[j] * radius, v = SIN[j] * radius;
-							vertices.addVertex((float) (center.x + u * cs - v * ct * sn),
-									(float) (center.y + v * st), (float) (center.z + u * sn + v * ct * cs)).setColor(color);
-						}
+			for (Frame f : frames) draw(vertices, f);
+		});
+	}
+
+	private static void draw(VertexConsumer out, Frame f) {
+		double distance = f.center.length();
+		boolean detail = distance < 14 && !f.inside;
+		double open = f.reduced ? 1 : Math.clamp(f.life / 7, 0, 1);
+		double expansion = !f.reduced && f.breakAge >= 0 ? f.breakAge * 0.09 : 0;
+		int index = 0;
+		for (var cell : WardLattice.CELLS) {
+			int seed = index++ * 73 % 41;
+			Vec3 n = cell.normal();
+			double nx = n.x * f.cos - n.z * f.sin, nz = n.z * f.cos + n.x * f.sin;
+			double facing = -(nx * f.center.x + n.y * f.center.y + nz * f.center.z) / Math.max(0.01, distance);
+			double alignment = nx * f.normal.x + n.y * f.normal.y + nz * f.normal.z;
+			double pulse = f.reduced ? 0 : WardLattice.pulse(alignment, f.hitAge);
+			double hit = f.hitAge < 8 ? Math.max(0, (alignment - 0.56) * 2.27) * (1 - f.hitAge / 8) : 0;
+			if (f.inside && hit + pulse < 0.08) continue;
+			double rim = 1 - Math.min(1, Math.abs(facing - 1.32 / Math.max(distance, 1)));
+			double glint = f.reduced ? 0 : Math.pow(Math.max(0, Math.cos(f.life * 0.09 - n.y * 4 + nx)), 6);
+			boolean key = cell.corners().size() == 5;
+			boolean cracked = seed < f.damage * 10;
+			double alpha = f.opacity * (f.inside ? 0.37 : facing < -0.15 ? 0.34 : 1);
+			double radius = 1.32 * (1 - 0.45 * Math.pow(1 - open, 3)) + expansion * (1 + seed / 50.0)
+					+ 0.055 * pulse - (f.reduced ? 0 : 0.11 * hit);
+			double aperture = (cracked ? 0.84 : 0.955) * (1 - expansion * 0.65);
+			double fall = expansion * expansion * (seed / 32.0);
+			int hue = cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
+			double shine = Math.min(1, pulse + hit + (f.breakAge >= 0 ? 0.8 : 0));
+			int edge = color(alpha * (81 + 101 * rim * rim + 70 * glint + 160 * shine),
+					shine > 0.4 ? 0xF1FFFF : hue | 0x406040);
+			int glass = color(alpha * (4 + 18 * rim * rim + 9 * glint + 72 * shine), hue);
+			int halo = color(alpha * (38 + 48 * rim * rim + 45 * glint + 84 * shine), hue);
+			int gold = color(alpha * (175 + 80 * glint), 0xFFF2BE);
+			var corners = cell.corners();
+			for (int i = 0; i < corners.size(); i++) {
+				Vec3 a = corners.get(i), b = corners.get((i + 1) % corners.size());
+				if (cracked && (i + seed) % 4 == 0) continue;
+				if (!f.inside && (detail || facing >= 0)) {
+					strip(out, f, n, a, b, radius, fall, 0, aperture, glass, glass);
+					if (detail) strip(out, f, n, a, b, radius, fall, aperture * 0.62, aperture, hue & 0xffffff, halo);
+				}
+				strip(out, f, n, a, b, radius, fall, aperture - (detail ? 0.036 + shine * 0.055 : 0.05), aperture, edge, edge);
+				if (detail && (key || shine > 0.18)) {
+					strip(out, f, n, a, b, radius, fall, aperture * 0.77, aperture * 0.81, edge, edge);
+					if (key) {
+						strip(out, f, n, a, b, radius, fall, 0.10, 0.17, gold, gold);
+						strip(out, f, n, a, cell.spokes().get(i), radius, fall, 0.22, 0.58, gold, edge);
+						strip(out, f, n, a, cell.spokes().get(i), radius, fall, 0.68, 0.89, gold, gold);
 					}
 				}
 			}
-		});
+		}
+	}
+
+	private static int color(double alpha, int rgb) {
+		return Math.clamp((int) alpha, 0, 255) << 24 | (rgb & 0xffffff);
+	}
+
+	private static void strip(VertexConsumer out, Frame f, Vec3 n, Vec3 a, Vec3 b,
+			double radius, double fall, double inner, double outer, int innerColor, int outerColor) {
+		for (int i = 0; i < 4; i++) {
+			Vec3 v = i < 2 ? a : b;
+			double t = i == 1 || i == 2 ? outer : inner;
+			double x = n.x + (v.x - n.x) * t, y = n.y + (v.y - n.y) * t, z = n.z + (v.z - n.z) * t;
+			out.addVertex((float) (f.center.x + radius * (x * f.cos - z * f.sin)),
+					(float) (f.center.y + radius * y - fall), (float) (f.center.z + radius * (x * f.sin + z * f.cos))).setColor(i == 1 || i == 2 ? outerColor : innerColor);
+		}
 	}
 }

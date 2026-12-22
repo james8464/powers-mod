@@ -8,6 +8,7 @@ import com.powers.animation.CastingPoseService;
 import com.powers.animation.CastingHand;
 import com.powers.boss.FirstVesselPowerAction.Kind;
 import com.powers.entity.FirstVessel;
+import com.powers.entity.CombatCombinations;
 import com.powers.fx.PowerFx;
 import com.powers.magic.fx.MagicFxEvent;
 import com.powers.network.MagicFxPackets;
@@ -39,6 +40,7 @@ public final class FirstVesselCombat {
 				|| target instanceof net.minecraft.world.entity.player.Player player && player.isCreative()) return false;
 		if (action.kind() != Kind.RECOVERY && action.kind() != Kind.DEFENSE
 				&& !boss.hasLineOfSight(target)) return false;
+		float beforeWard = CombatCombinations.wardIntegrity(level, target);
 		boolean committed = switch (action.powerId()) {
 			case "size_shift" -> ward(level, boss, 1.35F, 100);
 			case "time_shift", "astral_projection" -> step(level, boss, target, 5.0);
@@ -49,7 +51,11 @@ public final class FirstVesselCombat {
 			case "lightning_strike" -> lightning(level, boss, target);
 			case "thunderclap" -> thunderclap(level, boss);
 			case "telekinesis", "breezy_bash" -> throwTarget(level, boss, target);
-			case "energy_beam" -> beam(level, boss, target, 76.0F, 0xFF6A20);
+			case "energy_beam" -> {
+				boolean hit = beam(level, boss, target, 76.0F, 0xFF6A20);
+				if (hit) CombatCombinations.shatter(level, boss, target);
+				yield hit;
+			}
 			case "plant_healing_acceleration" -> recover(level, boss, 260.0F);
 			case "invisibility" -> veil(level, boss);
 			case "time_freeze" -> freeze(level, boss, target);
@@ -59,6 +65,9 @@ public final class FirstVesselCombat {
 			case "ice_manipulation" -> iceLance(level, boss, target);
 			default -> fallback(level, boss, target, action.kind());
 		};
+		if (!committed && beforeWard > 0) {
+			committed = CombatCombinations.wardIntegrity(level, target) < beforeWard;
+		}
 		if (committed && phase == FirstVesselPhase.LAST_COVENANT) {
 			PowerFx.ring(level, boss.position().add(0.0, 0.08, 0.0), 2.2,
 					0x9A4FB4, 18, level.getGameTime() * 0.13);
@@ -122,7 +131,7 @@ public final class FirstVesselCombat {
 	}
 
 	private static boolean lightning(ServerLevel level, FirstVessel boss, LivingEntity target) {
-		if (!harm(level, boss, target, 70.0F)) return false;
+		if (!harm(level, boss, target, 70.0F, new PowerDamage.Lightning(boss))) return false;
 		VisualLightning.spawn(level, target.position());
 		PowerFx.beam(level, target.position().add(0, 18, 0), target.getEyePosition(),
 				ParticleTypes.ELECTRIC_SPARK, 22);
@@ -176,6 +185,7 @@ public final class FirstVesselCombat {
 		if (!mayControl(level, target) || !harm(level, boss, target, 46.0F)) return false;
 		Vec3 away = target.position().subtract(boss.position()).normalize();
 		target.setDeltaMovement(away.scale(2.0).add(0.0, 1.4, 0.0));
+		target.syncVelocity = true;
 		PowerFx.spiral(level, target.position(), 1.2, 4.0, 0xB481D1, 24, 0.0);
 		return true;
 	}
@@ -212,6 +222,7 @@ public final class FirstVesselCombat {
 	private static boolean iceLance(ServerLevel level, FirstVessel boss, LivingEntity target) {
 		if (!harm(level, boss, target, 60.0F)) return false;
 		if (mayControl(level, target)) {
+			CombatCombinations.chill(target);
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 120, 3, false, true));
 		}
 		PowerFx.beam(level, boss.getEyePosition(), target.getEyePosition(),
@@ -271,6 +282,11 @@ public final class FirstVesselCombat {
 	}
 
 	private static boolean harm(ServerLevel level, FirstVessel boss, LivingEntity target, float damage) {
+		return harm(level, boss, target, damage, PowerDamage.source(boss));
+	}
+
+	private static boolean harm(ServerLevel level, FirstVessel boss, LivingEntity target, float damage,
+			net.minecraft.world.damagesource.DamageSource source) {
 		if (PowerProtection.isSafeZone(level, target.position())
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
 			PowerFx.cancelled(level, target.getEyePosition(), 0xE7D7FF);
@@ -278,7 +294,7 @@ public final class FirstVesselCombat {
 		}
 		float adjusted = AmethystDampening.isDampened(target) ? damage * 0.35F : damage;
 		float capped = Math.min(adjusted, Math.max(24.0F, target.getMaxHealth() * 0.32F));
-		return target.hurtServer(level, PowerDamage.source(boss), capped);
+		return target.hurtServer(level, source, capped);
 	}
 
 	private static boolean mayControl(ServerLevel level, LivingEntity target) {

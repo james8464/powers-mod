@@ -15,6 +15,17 @@ import net.minecraft.world.phys.AABB;
 public final class FirstVesselEncounterSnapshot {
 	private FirstVesselEncounterSnapshot() { }
 
+	/** Counts participants only until encounter health has been scaled. */
+	public static int participants(FirstVessel vessel, ServerLevel level) {
+		int players = 0;
+		for (ServerPlayer player : level.players()) {
+			if (players >= FirstVesselRules.MAX_CANDIDATES) break;
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative()
+					&& player.distanceToSqr(vessel) <= 96.0 * 96.0) players++;
+		}
+		return players;
+	}
+
 	/** Captures current targets, incoming projectiles and protection without retaining entities. */
 	public static FirstVesselEncounterFacts capture(FirstVessel vessel, ServerLevel level,
 			LivingEntity target, float healthRatio, String previousAction) {

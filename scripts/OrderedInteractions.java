@@ -4,11 +4,14 @@ import java.util.TreeSet;
 
 /**
  * Exercise both caller orders in the packaged resolver. Run on Java 25 with
- * java -cp "powers-1.0.7.jar:$MINECRAFT_RUNTIME_CLASSPATH" scripts/OrderedInteractions.java > ordered.csv
+ * java -cp "powers-1.0.8.jar:$MINECRAFT_RUNTIME_CLASSPATH" scripts/OrderedInteractions.java > ordered.csv
  * This checks arithmetic and ordering. World effects need separate observations.
  */
 class OrderedInteractions {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
+        if (args.length == 1) {
+            System.setOut(new java.io.PrintStream(args[0], java.nio.charset.StandardCharsets.UTF_8));
+        }
         var catalogue = MagicActionCatalogue.defaults();
         var resolver = MagicInteractionResolver.defaults(catalogue);
         var actions = catalogue.definitions().stream()
@@ -23,7 +26,11 @@ class OrderedInteractions {
                 boolean wet = (flags & 1) != 0;
                 boolean grounded = (flags & 2) != 0;
                 boolean protectedArea = (flags & 4) != 0;
-                for (int left : new int[]{0, 1, 10, 100}) for (int right : new int[]{0, 1, 10, 100}) {
+                // The resolver compares the difference of the two rank bonuses.
+                // Check every attainable difference, including both sides of each eclipse threshold.
+                for (int delta = -100; delta <= 100; delta++) {
+                    int left = Math.max(delta, 0);
+                    int right = Math.max(-delta, 0);
                     var context = new InteractionContext(wet, grounded, protectedArea, left, right);
                     var forward = resolver.resolve(a, b, context);
                     var reverse = resolver.resolve(b, a, new InteractionContext(wet, grounded, protectedArea, right, left));
@@ -37,6 +44,10 @@ class OrderedInteractions {
                             || forward.firstRangeMultiplier() != reverse.secondRangeMultiplier()
                             || forward.firstDurationMultiplier() != reverse.secondDurationMultiplier()) {
                         throw new AssertionError(a.id() + " / " + b.id() + " at " + context);
+                    }
+                    if (Math.abs(delta) <= 98 && !forward.equals(resolver.resolve(a, b,
+                            new InteractionContext(wet, grounded, protectedArea, left + 2, right + 2)))) {
+                        throw new AssertionError("Equal rank increases changed " + a.id() + " / " + b.id());
                     }
                     outcomes.add(forward.outcome().name());
                     checks++;

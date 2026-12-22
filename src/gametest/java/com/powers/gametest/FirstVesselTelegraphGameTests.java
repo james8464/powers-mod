@@ -29,6 +29,9 @@ public final class FirstVesselTelegraphGameTests {
 			var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 2, 2));
 			if (type == PowersEntities.LIGHT_HERALD) target.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
 			else target.removeTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+			herald.beginCourtEncounter();
+			target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(250);
+			target.setHealth(250);
 			herald.setTarget(target);
 			float initial = target.getHealth();
 			herald.tickCount = 80;
@@ -41,9 +44,21 @@ public final class FirstVesselTelegraphGameTests {
 			herald.tickCount = 160;
 			tick.invoke(herald, helper.getLevel(), profile);
 			helper.assertTrue(target.getHealth() == initial, "Second warning dealt damage");
+			boolean light = type == PowersEntities.LIGHT_HERALD;
+			helper.assertTrue(com.powers.boss.BossReactionManager.onConcordImpact(
+					helper.getLevel(), herald, light), "Opposed Concord did not stagger the Herald");
 			herald.tickCount = 180;
 			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(target.getHealth() == initial, "Stagger failed to cancel a charging Herald beam");
+			target.addEffect(com.powers.PowerStatusEffects.hidden(
+					light ? MobEffects.GLOWING : MobEffects.DARKNESS, 60, 0, false, true));
+			herald.tickCount = 240;
+			tick.invoke(herald, helper.getLevel(), profile);
+			herald.tickCount = 260;
+			tick.invoke(herald, helper.getLevel(), profile);
 			helper.assertTrue(target.getHealth() < initial, "Standing in the beam failed to deal damage");
+			double outward = target.getDeltaMovement().dot(target.position().subtract(herald.position()));
+			helper.assertTrue(light ? outward > 0 : outward < 0, "Court beam moved marked target the wrong way");
 			CastingPoseService.clear(herald);
 			herald.discard();
 			target.discard();
@@ -73,8 +88,30 @@ public final class FirstVesselTelegraphGameTests {
 		helper.assertTrue(FirstVesselCombat.cast(helper.getLevel(), vessel, target, fireball,
 				FirstVesselPhase.AWAKENING) && target.getHealth() < initial,
 				"Exposed target did not take fireball damage");
-		CastingPoseService.clear(vessel);
-		helper.succeed();
+		var durable = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 2, 2));
+		durable.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+		durable.setHealth(500);
+		durable.setNoGravity(true);
+		durable.setNoAi(true);
+		vessel.setNoGravity(true);
+		vessel.setNoAi(true);
+		var ice = FirstVesselPowerCatalogue.actions().stream()
+				.filter(action -> action.powerId().equals("ice_manipulation")).findFirst().orElseThrow();
+		var beam = FirstVesselPowerCatalogue.actions().stream()
+				.filter(action -> action.powerId().equals("energy_beam")).findFirst().orElseThrow();
+		helper.assertTrue(FirstVesselCombat.cast(helper.getLevel(), vessel, durable, ice,
+				FirstVesselPhase.UNBOUND) && durable.getTicksFrozen() > 0, "Ice failed to chill target");
+		durable.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		helper.runAfterDelay(20, () -> {
+			float beforeBeam = durable.getHealth();
+			helper.assertTrue(durable.getTicksFrozen() > 0
+					&& FirstVesselCombat.cast(helper.getLevel(), vessel, durable, beam, FirstVesselPhase.UNBOUND)
+					&& durable.getHealth() < beforeBeam && durable.getTicksFrozen() == 0
+					&& durable.getDeltaMovement().horizontalDistanceSqr() > 1,
+					"Beam did not shatter frost and throw the target");
+			CastingPoseService.clear(vessel);
+			helper.succeed();
+		});
 	}
 
 	@GameTest
@@ -102,6 +139,22 @@ public final class FirstVesselTelegraphGameTests {
 		}
 		helper.assertTrue(ShadowCombatController.canPursue(owner, shadow, target),
 				"Former teammate remained ineligible");
+		var wards = com.powers.power.state.MagicShieldManager.global();
+		long now = helper.getLevel().getServer().getTickCount();
+		wards.raise(target.getUUID(), 500.0F, now + 60);
+		try {
+			int energy = shadow.energy();
+			float health = target.getHealth();
+			var lightning = ShadowPowerCatalogue.find("lightning_strike");
+			var strike = ShadowPowerExecutor.execute(helper.getLevel(), shadow, target, lightning,
+					new ShadowPowerExecutor.ExecutionContext(owner, false, now));
+			helper.assertTrue(strike.success() && shadow.energy() == energy - lightning.cost()
+					&& target.getHealth() == health && wards.snapshot(target.getUUID(), now).orElseThrow().integrity() < 500,
+					"Grounded Shadow lightning must spend energy and ward integrity, not health");
+		} finally {
+			wards.remove(target.getUUID());
+			CastingPoseService.clear(shadow);
+		}
 		shadow.orderAttack(target);
 		helper.assertTrue(shadow.getTarget() == target && shadow.followingAttackOrder(),
 				"Shadow fixture failed to engage");
