@@ -198,7 +198,7 @@
 	"screen.powers.locator.world_field": "Biome or structure",
 	"screen.powers.locator.world_hint": "biome plains",
 	"screen.powers.locator.seek": "Seek",
-	"screen.powers.locator.world_help_1": "Try biome plains, structure village_plains or landmark Home.",
+	"screen.powers.locator.world_help_1": "biome <id>, structure <id> or landmark <name>",
 	"screen.powers.locator.world_help_2": "Only a match costs energy.",
 	"screen.powers.locator.cancel": "Cancel",
 	"screen.powers.locator.empty": "No other soul answers the stars.",
