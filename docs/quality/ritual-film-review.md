@@ -31,3 +31,7 @@ The larger rites now combine a local shape with a sky figure. Verdant Tending br
 One major sky remains visible at a time. Local shapes stay visible during overlapping casts. Reduced motion keeps a stationary composition. Darkness keeps its monochrome palette. The changes use existing network events and do not add entities or world edits.
 
 The realm horizon, repeated road geometry, boss contrast and inventory coverage above remain separate art and capture issues. This pass focuses on major rites and server cost.
+
+## Follow-up camera check
+
+An overhead comparison of the emitted vertices showed Dispel and Ward Breaking sharing a jagged outline. Dispel now pulls a chain apart, leaving Ward Breaking with the torn opening. First-person footage also showed the sky figures extending beyond the view when standing directly underneath. The figures now scale with viewing distance until they reach their full span. The horizon, moving ground effects and Heavenfall retain their original scale.

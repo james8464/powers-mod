@@ -21,7 +21,7 @@ final class RitualSkyMesh {
 	private final int rim, core, haze, stride;
 	private final boolean reduced;
 	// Two orthogonal axes on the plane tangent to the visible face of the sun.
-	private final double ux, uy, uz, vy, vz;
+	private final double ux, uy, uz, vy, vz, crownScale;
 	private static final double HEIGHT = 0.61;
 
 	RitualSkyMesh(VertexConsumer out, RitualSky sky, double scale, boolean reduced) {
@@ -43,6 +43,9 @@ final class RitualSkyMesh {
 		y = Math.max(-radius * 0.42, p.y * projection);
 		double altitude = y + radius * HEIGHT;
 		double length = Math.sqrt(x * x + z * z + altitude * altitude);
+		// Keep the crown within the caster’s vertical field of view. The horizon,
+		// release wave and Heavenfall eclipse still occupy the full world span.
+		crownScale = sky.sign() == AstralSign.COMET ? 1 : Math.clamp(.72 * length / radius, .38, 1);
 		double inv = 1 / (length * (length + altitude));
 		ux = 1 - x * x * inv;
 		uy = -x / length;
@@ -82,6 +85,9 @@ final class RitualSkyMesh {
 
 	/** Tangent coordinates at the crown. The third axis gives relief to the silhouettes. */
 	void relief(double a, double b, double depth, int color) {
+		a *= crownScale;
+		b *= crownScale;
+		depth *= crownScale;
 		point(a * ux + b * uz - uy * depth,
 				HEIGHT + a * uy + b * vy + (ux + vz - 1) * depth,
 				a * uz + b * vz - vy * depth, color);
@@ -259,7 +265,7 @@ final class RitualSkyMesh {
 
 	private void eyePoint(int i, double width, double height, int tint) {
 		double a = COS[i] * width, b = SIN[i] * Math.abs(SIN[i]) * height;
-		point(a * ux + b * uz, HEIGHT + a * uy + b * vy, a * uz + b * vz, tint);
+		relief(a, b, 0, tint);
 	}
 
 	private void lens() {
@@ -303,7 +309,7 @@ final class RitualSkyMesh {
 
 	private void onDisc(int i, double r, int color) {
 		double a = COS[i] * r, b = SIN[i] * r;
-		point(a * ux + b * uz, HEIGHT + a * uy + b * vy, a * uz + b * vz, color);
+		relief(a, b, 0, color);
 	}
 
 	/** Folded sheets connect the outer sky to the central lens, visible even looking level. */

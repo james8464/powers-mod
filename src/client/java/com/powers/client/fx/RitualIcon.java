@@ -39,7 +39,8 @@ final class RitualIcon {
 			case SUN, DAWN -> sunrise();
 			case STAR -> chart();
 			case HOST, PHOENIX, HERALD -> flight();
-			case BREACH, UNBIND -> rend();
+			case BREACH -> rend();
+			case UNBIND -> unbind();
 			case SPROUT -> tree();
 			case HEARTH, DOME, SEAL -> shrine();
 			case HOURGLASS -> passage();
@@ -197,9 +198,40 @@ final class RitualIcon {
 		}
 	}
 
+	// A binding snaps under tension. The two open links recoil before the loose ends.
+	private void unbind() {
+		double snap = RitualSky.smooth((time - 8) / 16);
+		double drift = RitualSky.smooth((time - 21) / 45);
+		double gap = .012 + .115 * snap + .12 * drift;
+		for (int s = -1; s <= 1; s += 2) {
+			double tilt = .27 + .19 * snap + .4 * drift * s;
+			double c = s * Math.cos(tilt), d = s * Math.sin(tilt);
+			for (int link = 0; link < 3; link++) {
+				double x = gap + .148 + link * .214;
+				double w = link == 1 ? .053 : .112;
+				int count = 16 / stride;
+				double arc = link == 0 ? .96 * snap : 0;
+				double u = x - .15 * Math.cos(arc), v = w * Math.sin(arc);
+				for (int i = 1; i <= count; i++) {
+					double angle = arc + (Math.TAU - 2 * arc) * i / count;
+					double a = x - .15 * Math.cos(angle), b = w * Math.sin(angle);
+					stroke(u*c-v*d, u*d+v*c, a*c-b*d, a*d+b*c, .018, -.004, -.03);
+					u = a;
+					v = b;
+				}
+			}
+			for (int i = 0; i < 5; i++) {
+				double x = s * (.08 + .034 * i) * snap;
+				double y = s * (.19 + .088 * i) * snap;
+				stroke(x, y, x * .64, y + .13 * s * snap, .017, .009, .02);
+				if (stride == 1) jewel(x, y, .03 * snap);
+			}
+		}
+		ember(0, 0, .013 + .076 * (1 - snap), 1);
+	}
+
 	private void rend() {
-		boolean undo = sky.sign() == AstralSign.UNBIND;
-		double expand = undo ? 1 - RitualSky.smooth((time - 7) / 50) : RitualSky.smooth(time / 36);
+		double expand = RitualSky.smooth(time / 36);
 		for (int i = 2; i < CUT.length; i += 2) {
 			double x = CUT[i - 2], y = CUT[i - 1], u = CUT[i], v = CUT[i + 1];
 			double r = .017 + .22 * expand * Math.cos(y * 2);
@@ -215,7 +247,6 @@ final class RitualIcon {
 				double tip = x + s * (r + length);
 				stroke(x + s * r, y, tip, y + slope, .023, .044, -.06);
 				stroke(tip, y + slope, tip + .09 * s, y + slope * 2, .012, 0, .03);
-				if (undo) jewel(tip, y + slope, .048 * expand);
 			}
 		}
 	}
