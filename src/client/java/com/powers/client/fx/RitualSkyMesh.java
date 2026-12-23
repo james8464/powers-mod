@@ -66,8 +66,15 @@ final class RitualSkyMesh {
 		if (reduced) return;
 		boolean ritual = sky.stage() == RitualSky.Stage.GATHER || sky.stage() == RitualSky.Stage.RELEASE;
 		if (ritual) canopy();
-		aurora(ritual ? 2 * stride : stride);
-		shower();
+		if (sky.stage() == RitualSky.Stage.RELEASE && sky.sign() != AstralSign.COMET && sky.sign() != AstralSign.HOST) {
+			// Keep the high canopy but exchange the particle rain for the rite's resolving stroke.
+			aurora(4 * stride);
+			new RitualRelease(this, time, stride, color(core, 0.97), color(rim, 0.78), color(haze, 0.27), rim)
+					.draw(sky.sign(), sky.dark());
+		} else {
+			aurora(ritual ? 2 * stride : stride);
+			shower();
+		}
 	}
 
 	/**
@@ -366,7 +373,7 @@ final class RitualSkyMesh {
 		return rgb | (int) (255 * Math.clamp(strength * alpha, 0, 1)) << 24;
 	}
 
-	private void point(double dx, double dy, double dz, int argb) {
+	void point(double dx, double dy, double dz, int argb) {
 		out.addVertex((float) (x + radius * dx), (float) (y + radius * dy), (float) (z + radius * dz)).setColor(argb);
 	}
 }

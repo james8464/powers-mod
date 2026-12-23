@@ -5,7 +5,11 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /** Selects evidence for the current turn. An owner can correct a name, but a generated line cannot. */
-record ShadowGrounding(String evidence, String anchor, String fallback, String lead) {
+record ShadowGrounding(String evidence, String anchor, String fallback, String lead, boolean planAdvice) {
+	ShadowGrounding(String evidence, String anchor, String fallback, String lead) {
+		this(evidence, anchor, fallback, lead, false);
+	}
+
 	private ShadowGrounding(String evidence, String anchor, String fallback) {
 		this(evidence, anchor, fallback, "");
 	}
@@ -22,16 +26,23 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 
 	static ShadowGrounding forTurn(String scene, String previousOff, String question,
 			List<ShadowConversationMemory.Turn> history) {
+		return forTurn(scene, previousOff, question, history, ShadowIntentHistory.read(history, question));
+	}
+
+	static ShadowGrounding forTurn(String scene, String previousOff, String question,
+			List<ShadowConversationMemory.Turn> history, ShadowIntentHistory intentions) {
 		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
 		String declared = declaration(question);
 		String name = declared.isBlank() ? swordName(history) : declared;
-		boolean tactics = q.contains("plan") || q.contains("fight") || q.contains("combo") || q.contains("what should")
+		boolean tactics = intentions.relevant(q) || q.contains("plan") || q.contains("fight") || q.contains("combo") || q.contains("what should")
 				|| q.contains("tactic") || q.contains("what now") || q.contains("how do we") || q.contains("deal with");
 		if (tactics) {
 			if (scene.contains(" low air")) return strategy("Surface now. Even I cannot drown for you.");
 			if (scene.contains(" burning")) return strategy("Extinguish yourself first. Save the flames for someone else.");
 			if (scene.contains(" critically hurt")) return strategy("Break their line of sight. Heal before you give them another shot.");
 		}
+		var recall = intentions.recall(q);
+		if (recall != null) return recall;
 		String main = field(scene, " main hand=");
 		String off = field(scene, " off hand=");
 		String weather = field(scene, " weather=");
@@ -124,6 +135,8 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 		}
 		if (tactics) {
 			if (scene.contains(" magic suppressed")) return strategy("Amethyst binds me. Get us clear before you ask me to cast.");
+			var advice = intentions.advice(q, scene);
+			if (advice != null) return advice;
 			String enemy = field(scene, " combat target=");
 			if (enemy.isEmpty() && (q.matches(".*\\b(it|that)\\b.*"))) enemy = field(scene, " looking at=");
 			if (off.equals("shield") && (enemy.equals("skeleton") || enemy.equals("stray") || enemy.equals("pillager"))) {
@@ -203,6 +216,8 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 	boolean supports(String line) {
 		String lower = line.toLowerCase(Locale.ROOT);
 		if (lower.isBlank()) return false;
+		if (planAdvice && lower.matches(
+				".*\\b(?:fire|burning|lightning|lava|flames?|explode[ds])\\b.*")) return false;
 		if (!anchor.isEmpty() && !Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(anchor.toLowerCase(Locale.ROOT))
 				+ "(?![\\p{L}\\p{N}])").matcher(lower).find()) return false;
 		if (anchor.endsWith("golden apple") && (lower.contains("attack") || lower.contains("distract")

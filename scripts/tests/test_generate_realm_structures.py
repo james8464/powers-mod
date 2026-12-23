@@ -38,6 +38,23 @@ class GenerateRealmStructuresTest(unittest.TestCase):
                                   data, str(path))
         self.assertEqual(expected, set(GENERATOR.STRUCTURES.rglob("*.nbt")))
 
+    def test_landmarks_have_distinct_skylines_and_clear_discovery_shafts(self):
+        neighbours = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        for site in GENERATOR.SITES:
+            shapes = []
+            for alignment in ("light", "dark"):
+                layout = GENERATOR.authored(alignment, site)
+                cells = {(b.x, b.y, b.z) for b in layout}
+                shapes.append({(x, y, z) for x, y, z in cells if y >= 10})
+                with self.subTest(site=site, alignment=alignment):
+                    self.assertGreaterEqual(max(b.y for b in layout), 16)
+                    self.assertFalse(any(x == z == 0 and y > 1 for x, y, z in cells))
+                    self.assertTrue(all(max(abs(x), abs(z)) <= 12 for x, y, z in cells))
+                    isolated = [(x, y, z) for x, y, z in cells if not any(
+                        (x+dx, y+dy, z+dz) in cells for dx, dy, dz in neighbours)]
+                    self.assertEqual([], isolated)
+            self.assertNotEqual(*shapes, site)
+
     def test_usable_chests_clear_spawns_and_walkable_labyrinths(self):
         for alignment in ("light", "dark"):
             for site in GENERATOR.SITES:
@@ -48,8 +65,6 @@ class GenerateRealmStructuresTest(unittest.TestCase):
                 self.assertEqual("minecraft:chest", cells[2, 1, 2].name)
                 self.assertNotIn((2, 2, 2), cells, site)
                 self.assertIn((-2, 0, 2), cells, site)
-                if site == "herald_court":
-                    self.assertFalse(any(x == z == 0 and y > 1 for x, y, z in cells))
                 if site != "labyrinth":
                     continue
                 # Flood from the entrance, treating levers and clue buttons as passable.

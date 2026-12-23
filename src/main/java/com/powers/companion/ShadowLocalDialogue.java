@@ -140,8 +140,9 @@ final class ShadowLocalDialogue {
 		boolean visible = request.visible();
 		// Observe equipment at the time of asking, but resolve pronouns after the preceding reply.
 		List<ShadowConversationMemory.Turn> history = visible ? List.of() : ShadowCompanionStore.get(owner).memory().turns();
-		var grounding = ShadowGrounding.forTurn(request.scene(), request.previousOff(), question, history);
-		String body = body(model, history, request.scene(), request.fact(), question, grounding);
+		var intentions = ShadowIntentHistory.read(history, question);
+		var grounding = ShadowGrounding.forTurn(request.scene(), request.previousOff(), question, history, intentions);
+		String body = body(model, history, request.scene(), request.fact(), question, grounding, intentions);
 		long epoch = ServerCallbackGate.capture(owner.level().getServer());
 
 		var connection = owner.connection;
@@ -190,11 +191,12 @@ final class ShadowLocalDialogue {
 
 	static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
 			String fact, String question) {
-		return body(name, history, scene, fact, question, ShadowGrounding.forTurn(scene, "", question, history));
+		var intentions = ShadowIntentHistory.read(history, question);
+		return body(name, history, scene, fact, question, ShadowGrounding.forTurn(scene, "", question, history, intentions), intentions);
 	}
 
 	private static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
-			String fact, String question, ShadowGrounding grounding) {
+			String fact, String question, ShadowGrounding grounding, ShadowIntentHistory intentions) {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", VOICE + "\nCurrent game state\n" + scene));
 		for (int i = Math.max(0, history.size() - 4); i < history.size(); i++) {
@@ -204,6 +206,8 @@ final class ShadowLocalDialogue {
 			messages.add(Map.of("role", "assistant", "content", clean(turn.shadow())));
 		}
 		String context = fact.isBlank() ? "" : "Verified game detail\n" + clean(fact) + "\n";
+		String plans = intentions.context(question.toLowerCase(Locale.ROOT).replace('’', '\''));
+		if (!plans.isEmpty()) context += clean(plans) + "\n";
 		messages.add(Map.of("role", "user", "content", context + clean(question) + focus(grounding)));
 		return JSON.toJson(Map.of("model", name, "messages", messages, "temperature", 0.32,
 				"max_tokens", 96, "reasoning_effort", "none", "stream", false));

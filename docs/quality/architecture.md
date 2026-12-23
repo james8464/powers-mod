@@ -23,6 +23,6 @@ Middleworld has three dedicated libraries. Look for stacked shelves at the archi
 
 ## Regression checks
 
-Run `python3 -B -m unittest scripts.tests.test_generate_realm_structures` after regenerating assets with `python3 -B scripts/generate_realm_structures.py`. The tests compare the 80 packaged NBT pieces to the generator, check lid clearance and flood the labyrinth from its entrance to every lever. Each piece has at most 128 blocks. The global Middleworld edit budget remains 64 per pulse.
+Run `python3 -B -m unittest scripts.tests.test_generate_realm_structures` after regenerating assets with `python3 -B scripts/generate_realm_structures.py`. The tests compare the 116 packaged NBT pieces to the generator, check lid clearance and flood the labyrinth from its entrance to every lever. Each piece has at most 128 blocks. The global Middleworld edit budget remains 64 per pulse.
 
 Java coverage includes `CreationChamberBlueprintTest`, `CreationBlueprintGameTests`, `BossCreationGameTests`, `RealmLandmarkBlueprintTest`, `RealmTemplateGameTests` and `MiddleworldLibraryTest`.

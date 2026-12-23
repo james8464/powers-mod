@@ -115,7 +115,23 @@ class RitualSkyTest {
 			assertEquals(draw(first, true).fingerprint, draw(next, true).fingerprint);
 			silhouettes.add(frame.fingerprint);
 		}
-		assertTrue(silhouettes.size() >= 10);
+		assertEquals(java.util.Arrays.stream(AstralSign.values()).filter(AstralSign::skyVisible).count(), silhouettes.size());
+	}
+
+	@Test
+	void releaseStagesRespectVertexBudgetAtEachDetailLevel() {
+		for (var sign : AstralSign.values()) {
+			if (!sign.skyVisible()) continue;
+			for (double distance : new double[]{8, 87, 127}) {
+				for (double t : new double[]{.25, 14.75, 49.5, 83.25}) {
+					var site = new Vec3(0, -1.62, distance);
+					var sky = new RitualSky(sign, site, true, 0xFF40AB, t, 1, RitualSky.Stage.RELEASE);
+					var frame = draw(sky, false);
+					assertTrue(frame.vertices > 0 && frame.vertices <= 5400, sign.name());
+					assertFalse(frame.chromatic);
+				}
+			}
+		}
 	}
 
 	@Test

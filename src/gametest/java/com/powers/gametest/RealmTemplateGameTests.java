@@ -33,7 +33,7 @@ public final class RealmTemplateGameTests {
 				helper.assertTrue(chests == 1, "Missing or duplicate chest in " + alignment + index);
 			}
 		}
-		helper.assertTrue(count == 80, "Expected all 80 landmark pieces");
+		helper.assertTrue(count == 116, "Expected all 116 landmark pieces");
 		helper.succeed();
 	}
 }

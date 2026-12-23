@@ -113,6 +113,22 @@ public final class ClientAstralRenderer {
 		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (34 - age) / 11));
 		double t = reduced ? 0 : age;
 		double spin = t * (dark ? -1 : 1) * (channel ? 0.065 : 0.113);
+		double beat = 0;
+		if (!reduced) {
+			// A double heartbeat, a compass settling north and a falling dimensional lock.
+			switch (bloom.sign) {
+				case PULSE -> {
+					double phase = t % 17;
+					beat = Math.max(0, 1 - Math.abs(phase - 4) / 3) + .59 * Math.max(0, 1 - Math.abs(phase - 10) / 3);
+				}
+				case COMPASS -> {
+					if (!channel) spin = -Math.PI / 2 + (dark ? -1 : 1) * 2.8 * Math.exp(-t * .15) * Math.cos(t * .39);
+				}
+				case ANCHOR -> {
+					if (!channel) spin *= 1 - RitualSky.smooth(t / 12);
+				}
+			}
+		}
 		double growth = reduced ? 1 : 1 - Math.pow(Math.max(0, 1 - age / 11), 3);
 		double size = bloom.shape.radius() * (0.36 + 0.64 * growth);
 		double horizontal = Math.hypot(origin.x, origin.z);
@@ -133,7 +149,13 @@ public final class ClientAstralRenderer {
 		for (int wing = 0; wing < (detailed ? 3 : 2); wing++) {
 			double a = wing * Math.TAU / 3 + spin;
 			double tilt = (0.28 + 0.1 * wing) * Math.min(2, size);
-			double radius = size * (1 - 0.12 * wing);
+			double offset = 0;
+			if (!reduced && !channel && bloom.sign == AstralSign.ANCHOR) {
+				double drop = RitualSky.smooth((t - 3 * wing) / 8);
+				offset = (1 - drop) * 1.8 - drop * (1.29 - .22 * wing);
+				tilt *= 1 - drop;
+			}
+			double radius = size * (1 - 0.12 * wing + .17 * beat);
 			int steps = detailed ? 28 : 16;
 			double x = 0, y = 0, z = 0, width = 0;
 			for (int i = 0; i <= steps; i++) {
@@ -142,8 +164,8 @@ public final class ClientAstralRenderer {
 				double depth = radius * (0.73 + 0.27 * f);
 				double nx = origin.x + depth * Math.cos(angle);
 				double nz = origin.z + depth * Math.sin(angle);
-				double ny = base + tilt * Math.sin(angle - wing * 2.1 + spin * 0.4);
-				double w = Math.sin(Math.PI * f) * (0.10 + 0.085 * f);
+				double ny = base + offset + tilt * Math.sin(angle - wing * 2.1 + spin * 0.4);
+				double w = Math.sin(Math.PI * f) * (0.10 + 0.085 * f + .11 * beat);
 				if (dark) w *= 1 + 0.39 * Math.sin(29 * f - 0.41 * t);
 				if (i > 0) {
 					point(out, x, y, z, rim);

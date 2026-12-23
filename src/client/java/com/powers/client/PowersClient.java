@@ -247,6 +247,7 @@ public class PowersClient implements ClientModInitializer {
 		com.powers.client.fx.InvocationRenderer.initialize();
 		PrivateCompanionClient.initializeMantles();
 		com.powers.client.fx.ClientSigilRenderer.initialize();
+		com.powers.client.fx.RealmAtmosphere.initialize();
 		com.powers.client.fx.ClientAstralRenderer.initialize();
 		com.powers.client.fx.ClientBeamRenderer.initialize();
 		ClientRankTenSilhouetteRenderer.initialize();

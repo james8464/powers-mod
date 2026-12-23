@@ -68,6 +68,33 @@ class AstralRendererTest {
 	}
 
 	@Test
+	void localSpellOrbitsLandPulseAndSettleWithoutMotionWhenReduced() {
+		var anchor = AstralSign.ANCHOR;
+		assertTrue(firstVertex(anchor, 4, false).y > firstVertex(anchor, 12, false).y + 1);
+		assertEquals(firstVertex(anchor, 17, false), firstVertex(anchor, 23, false));
+		var pulse = AstralSign.PULSE;
+		assertTrue(firstVertex(pulse, 21, false).horizontalDistance() > firstVertex(pulse, 17, false).horizontalDistance());
+		assertTrue(Math.abs(firstVertex(AstralSign.COMPASS, 31, false).x) < .06);
+		for (var sign : new AstralSign[]{anchor, pulse, AstralSign.COMPASS}) {
+			assertEquals(firstVertex(sign, 4, true), firstVertex(sign, 23, true));
+		}
+	}
+
+	private Vec3 firstVertex(AstralSign sign, double age, boolean reduced) {
+		var bloom = new ClientAstralRenderer.Bloom(sign, cue(sign.phase(false), false), Level.OVERWORLD, Vec3.ZERO, 0, 34, 0);
+		Vec3[] first = new Vec3[1];
+		var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
+				new Class<?>[]{VertexConsumer.class}, (proxy, method, args) -> {
+					if (first[0] == null && method.getName().equals("addVertex")) {
+						first[0] = new Vec3((float) args[0], (float) args[1], (float) args[2]);
+					}
+					return proxy;
+				});
+		ClientAstralRenderer.draw(out, bloom, Vec3.ZERO, age, 1, reduced);
+		return first[0];
+	}
+
+	@Test
 	void everyChartSubmitsFiniteBoundedQuadsAtFractionalTicks() {
 		int[] vertices = {0};
 		var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
