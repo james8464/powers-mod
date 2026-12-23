@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.fx.AstralSign;
 import com.powers.fx.StarfallFx;
 import com.powers.magic.runtime.CastScalingContext;
 import com.powers.magic.runtime.ServerCastLifecycle;
@@ -130,6 +131,7 @@ public final class StarfallAbility extends Ability {
 				empoweredImpact, secondStep, trueSight, reflectiveWard, soulEcho,
 				afterimage, ancientMastery);
 		ACTIVE.put(storm.owner, storm);
+		AstralSign.COMET.release(player, storm.center);
 		StarfallFx.open(level, storm.center, storm.stormRadius, storm.strikeCount,
 				tracked != null, storm.ancientMastery);
 		PowerMessages.send(player, "ability.powers.starfall.cast", 4);

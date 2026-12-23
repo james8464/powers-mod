@@ -5,8 +5,10 @@ import com.powers.audit.OperatorAudit;
 import com.powers.audit.OperatorAuditAction;
 import com.powers.audit.OperatorAuditResult;
 import com.powers.config.ResolvedPowerPolicy;
+import com.powers.fx.CastPalette;
 import com.powers.fx.CelestialRuinFx;
 import com.powers.mind.PersistentDimensionDiagnostics;
+import com.powers.player.SkillSystem;
 import com.powers.protection.PowerProtection;
 import com.powers.power.PowerDamage;
 import com.powers.time.TemporalClocks;
@@ -80,6 +82,7 @@ public final class CelestialRuinManager {
 		if (!CelestialRuinStagingRules.mayCancel(nearest.countdownRemaining, nearest.detonated)) {
 			return CelestialRuinCancellation.LOCKED;
 		}
+		nearest.cancelWarning();
 		nearest.removeTicket();
 		rituals.remove(nearest);
 		if (rituals.isEmpty()) ACTIVE.remove(level.getServer());
@@ -108,11 +111,13 @@ public final class CelestialRuinManager {
 			return false;
 		}
 		Ritual ritual = new Ritual(level, center.immutable(), caster.getUUID(),
+				SkillSystem.hasDarknessTag(caster),
 				CelestialRuinRules.COUNTDOWN_TICKS, false, null, 0,
 				"", null, 0);
 		ACTIVE.computeIfAbsent(level.getServer(), ignored -> new ArrayList<>()).add(ritual);
 		persist(level.getServer());
-		CelestialRuinFx.begins(level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS);
+		CastPalette.run(ritual.dark, () -> CelestialRuinFx.begins(
+				level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS));
 		PowerMessages.sendImportant(caster, "spell.powers.celestial_ruin_begins", 3);
 		OperatorAudit.record(OperatorAuditAction.CATASTROPHIC_RITUAL,
 				OperatorAuditResult.SUCCESS, caster.getScoreboardName(), "world", "begin");
@@ -191,7 +196,7 @@ public final class CelestialRuinManager {
 			BlockPos center = new BlockPos(snapshot.x(), snapshot.y(), snapshot.z());
 			BoundedSphereCursor cursor = snapshot.detonated()
 					? new BoundedSphereCursor(snapshot.cursor()) : null;
-			restored.add(new Ritual(level, center, caster,
+			restored.add(new Ritual(level, center, caster, snapshot.dark(),
 					Math.clamp(snapshot.countdownRemaining(), 0, CelestialRuinRules.COUNTDOWN_TICKS),
 					snapshot.detonated(), cursor, Math.clamp(snapshot.aftershockStep(), 0,
 							CelestialRuinRules.aftershockTotalSteps()), snapshot.pendingPhase(),
@@ -224,6 +229,7 @@ public final class CelestialRuinManager {
 		private final ServerLevel level;
 		private final BlockPos center;
 		private final UUID caster;
+		private final boolean dark;
 		private int countdownRemaining;
 		private boolean detonated;
 		private BoundedSphereCursor destruction;
@@ -233,13 +239,14 @@ public final class CelestialRuinManager {
 		private int pendingAftershockEnd;
 		private int ticketRadius = -1;
 
-		private Ritual(ServerLevel level, BlockPos center, UUID caster, int countdownRemaining,
+		private Ritual(ServerLevel level, BlockPos center, UUID caster, boolean dark, int countdownRemaining,
 				boolean detonated, BoundedSphereCursor destruction, int aftershockStep,
 				String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
 				int pendingAftershockEnd) {
 			this.level = level;
 			this.center = center;
 			this.caster = caster;
+			this.dark = dark;
 			this.countdownRemaining = countdownRemaining;
 			this.detonated = detonated;
 			this.destruction = destruction;
@@ -249,26 +256,31 @@ public final class CelestialRuinManager {
 			this.pendingAftershockEnd = Math.max(aftershockStep, pendingAftershockEnd);
 		}
 
+		private void cancelWarning() {
+			CelestialRuinFx.cancel(level, Vec3.atCenterOf(center), dark);
+		}
+
 		private boolean tick() {
 			ensureTicket();
 			var borderDecision = com.powers.power.travel.WorldBoundaryRules.eventDecision(
 					detonated, level.getWorldBorder().isWithinBounds(center));
 			if (borderDecision == com.powers.power.travel.WorldBoundaryRules.EventDecision.CANCEL) {
+				cancelWarning();
 				removeTicket();
 				return true;
 			}
 			if (countdownRemaining > 0) {
 				int elapsed = CelestialRuinRules.COUNTDOWN_TICKS - countdownRemaining;
 				if (elapsed % 10 == 0) {
-					CelestialRuinFx.beam(level, Vec3.atCenterOf(center),
-							CelestialRuinRules.BEAM_RADIUS, elapsed);
+					CastPalette.run(dark, () -> CelestialRuinFx.beam(level, Vec3.atCenterOf(center),
+							CelestialRuinRules.BEAM_RADIUS, elapsed));
 				}
 				CelestialRuinWarningRuntime.warnCaster(level, caster, elapsed);
 				countdownRemaining--;
 				if (countdownRemaining > 0) return false;
 			}
 			if (CelestialRuinWarningRuntime.awaitingChunks(
-					level, center, countdownRemaining, detonated, chunksReady())) return false;
+					level, center, countdownRemaining, detonated, TICKET_RADIUS, dark)) return false;
 			if (!detonated) {
 				pendingPhase = "detonation";
 				checkpoint(level.getServer());
@@ -283,7 +295,8 @@ public final class CelestialRuinManager {
 			destroyAftershockBatch();
 			if (!destruction.finished()
 					|| aftershockStep < CelestialRuinRules.aftershockTotalSteps()) return false;
-			CelestialRuinFx.finished(level, Vec3.atCenterOf(center), CelestialRuinRules.BLAST_RADIUS);
+			CastPalette.run(dark, () -> CelestialRuinFx.finished(
+					level, Vec3.atCenterOf(center), CelestialRuinRules.BLAST_RADIUS));
 			removeTicket();
 			return true;
 		}
@@ -307,16 +320,6 @@ public final class CelestialRuinManager {
 			ticketRadius = -1;
 		}
 
-		private boolean chunksReady() {
-			ChunkPos origin = ChunkPos.containing(center);
-			for (int x = origin.x() - TICKET_RADIUS; x <= origin.x() + TICKET_RADIUS; x++) {
-				for (int z = origin.z() - TICKET_RADIUS; z <= origin.z() + TICKET_RADIUS; z++) {
-					if (!level.getChunkSource().hasChunk(x, z)) return false;
-				}
-			}
-			return true;
-		}
-
 		private CelestialRuinSavedData.Snapshot snapshot() {
 			BoundedSphereCursor.Snapshot cursor = destruction == null
 					? new BoundedSphereCursor(CelestialRuinRules.BLAST_RADIUS).snapshot()
@@ -324,12 +327,13 @@ public final class CelestialRuinManager {
 			return new CelestialRuinSavedData.Snapshot(level.dimension().identifier().toString(),
 					center.getX(), center.getY(), center.getZ(), caster.toString(), countdownRemaining,
 					detonated, cursor, aftershockStep, pendingPhase,
-					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd);
+					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd, dark);
 		}
 
 		private void detonate() {
 			Vec3 epicenter = Vec3.atCenterOf(center);
-			CelestialRuinFx.detonates(level, epicenter, CelestialRuinRules.BLAST_RADIUS);
+			CastPalette.run(dark, () -> CelestialRuinFx.detonates(
+					level, epicenter, CelestialRuinRules.BLAST_RADIUS));
 			AABB bounds = CelestialRuinRules.damageBounds(
 					epicenter, level.getMinY(), level.getMaxY());
 			List<LivingEntity> entities = BoundedEntityCandidates.living(level, bounds,

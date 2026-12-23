@@ -1,0 +1,31 @@
+name: Standalone Shadow host
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and verify local inference
+        run: |
+          bash scripts/resolve_build_plugins.sh
+          ./gradlew jar --no-daemon
+          python3 scripts/package_shadow.py build/libs/powers-*.jar
+          python3 scripts/verify_shadow_host.py build/libs/powers-*-shadow.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-host-${{ github.sha }}
+          path: build/libs/powers-*-shadow.jar
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error

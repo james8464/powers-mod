@@ -1,0 +1,167 @@
+package com.powers.companion;
+
+import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+/** One isolated, lazy inference process per host. Native failures cannot crash the game JVM. */
+final class ShadowInference implements AutoCloseable {
+	private static final String PREFIX = "SHADOW_REPLY ";
+	private static final System.Logger LOG = System.getLogger("powers.shadow");
+	private final Path resources;
+	private final Path cache;
+	private final ScheduledThreadPoolExecutor timer = new ScheduledThreadPoolExecutor(1,
+			Thread.ofPlatform().daemon().name("Shadow timeout").factory());
+	private final java.util.concurrent.ExecutorService queue = Executors.newSingleThreadExecutor(
+			Thread.ofPlatform().daemon().name("Shadow inference").factory());
+	private volatile Process process;
+	private volatile boolean closed;
+	private BufferedWriter input;
+	private BufferedReader output;
+	private long retryAt;
+	private java.util.concurrent.ScheduledFuture<?> idle;
+	private List<Path> installed;
+
+	static ShadowInference bundled() {
+		var loader = FabricLoader.getInstance();
+		return loader.getModContainer("powers").flatMap(mod -> mod.findPath("shadow/digests"))
+				.map(index -> new ShadowInference(index.getParent(), loader.getGameDir()
+						.resolve(".powers/shadow").toAbsolutePath())).orElse(null);
+	}
+
+	ShadowInference(Path resources, Path cache) {
+		this.resources = resources;
+		this.cache = cache;
+		timer.setRemoveOnCancelPolicy(true);
+	}
+
+	static String prompt(String body) {
+		var messages = JsonParser.parseString(body).getAsJsonObject().getAsJsonArray("messages");
+		var text = new StringBuilder();
+		for (var entry : messages) {
+			var message = entry.getAsJsonObject();
+			text.append("<|im_start|>").append(message.get("role").getAsString()).append('\n')
+					.append(message.get("content").getAsString().replace("<|", "< |"))
+					.append("<|im_end|>\n");
+		}
+		return text.append("<|im_start|>assistant\n").toString();
+	}
+
+	CompletableFuture<String> generate(String body) {
+		return CompletableFuture.supplyAsync(() -> {
+			if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";
+			try {
+				if (idle != null) idle.cancel(false);
+				Process active = process;
+				if (active == null || !active.isAlive()) active = launch();
+				var timeout = timer.schedule(active::destroyForcibly, 60, TimeUnit.SECONDS);
+				try {
+					input.write(Base64.getEncoder().encodeToString(prompt(body).getBytes(UTF_8)));
+					input.newLine();
+					input.flush();
+					for (String line; (line = output.readLine()) != null;) {
+						if (line.startsWith(PREFIX)) {
+							var bytes = Base64.getDecoder().decode(line.substring(PREFIX.length()));
+							return ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
+						}
+					}
+					throw new IOException("Inference process terminated");
+				} finally {
+					timeout.cancel(false);
+					idle = timer.schedule(active::destroyForcibly, 5, TimeUnit.MINUTES);
+				}
+			} catch (IOException | RuntimeException failure) {
+				if (process != null) process.destroyForcibly();
+				retryAt = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
+				if (!closed) LOG.log(System.Logger.Level.WARNING,
+						"Shadow inference unavailable. Falling back for one minute. " + failure.getClass().getSimpleName());
+				return "";
+			}
+		}, queue);
+	}
+
+	private Process launch() throws IOException {
+		if (installed == null) {
+			List<String> hashes = Files.readAllLines(resources.resolve("digests"), UTF_8);
+			installed = List.of(install("worker.jar", hashes.get(0)), install("llama.jar", hashes.get(1)),
+					install("shadow.gguf", hashes.get(2)));
+		}
+		if (closed) throw new IOException("Server stopped");
+		String java = Path.of(System.getProperty("java.home"), "bin",
+				File.separatorChar == '\\' ? "java.exe" : "java").toString();
+		var builder = new ProcessBuilder(java, "-Xmx128m", "-Djava.io.tmpdir=" + cache, "-XX:ActiveProcessorCount=3",
+				"--enable-native-access=ALL-UNNAMED", "-cp", installed.get(0) + File.pathSeparator + installed.get(1),
+				"com.powers.shadow.ShadowWorker", installed.get(2).toString());
+		builder.directory(cache.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
+		// Do not inherit launcher agents or debugging ports from Minecraft.
+		builder.environment().keySet().removeAll(List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"));
+		Process active = builder.start();
+		process = active;
+		if (closed) active.destroyForcibly();
+		input = active.outputWriter(UTF_8);
+		output = active.inputReader(UTF_8);
+		return active;
+	}
+
+	// Verify existing files once per server lifetime and never run a partially unpacked helper.
+	Path install(String name, String hash) throws IOException {
+		if (!hash.matches("[0-9a-f]{64}")) throw new IOException("Invalid Shadow manifest");
+		Files.createDirectories(cache);
+		Path target = cache.resolve(hash + "-" + name);
+		if (Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) && matches(target, hash)) return target;
+		Path temporary = Files.createTempFile(cache, "loading-", ".tmp");
+		try {
+			var digest = MessageDigest.getInstance("SHA-256");
+			try (var in = new DigestInputStream(Files.newInputStream(resources.resolve(name)), digest)) {
+				Files.copy(in, temporary, StandardCopyOption.REPLACE_EXISTING);
+			}
+			if (!hash.equals(HexFormat.of().formatHex(digest.digest()))) throw new IOException("Incorrect Shadow checksum");
+			return Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+		} catch (NoSuchAlgorithmException unavailable) {
+			throw new IOException(unavailable);
+		} finally {
+			Files.deleteIfExists(temporary);
+		}
+	}
+
+	private static boolean matches(Path target, String hash) throws IOException {
+		try {
+			var digest = MessageDigest.getInstance("SHA-256");
+			try (var in = new DigestInputStream(Files.newInputStream(target), digest)) {
+				in.transferTo(java.io.OutputStream.nullOutputStream());
+			}
+			return hash.equals(HexFormat.of().formatHex(digest.digest()));
+		} catch (NoSuchAlgorithmException unavailable) {
+			throw new IOException(unavailable);
+		}
+	}
+
+	@Override
+	public void close() {
+		closed = true;
+		queue.shutdownNow();
+		timer.shutdownNow();
+		Process active = process;
+		if (active != null) active.destroyForcibly();
+	}
+}

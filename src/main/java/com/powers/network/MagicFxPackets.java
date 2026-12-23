@@ -348,13 +348,18 @@ public final class MagicFxPackets {
 		}
 	}
 
+	// A channel refresh must never swallow another caster's simultaneous release in this chunk.
+	static String shapePhase(ShapeFxPayload payload) {
+		return payload.kind() == ShapeFxKind.ASTRAL ? Long.toString(payload.eventId()) : "sustain";
+	}
+
 	/** Sends an already budgeted semantic shape only to its intended observer. */
 	public static void sendShape(ServerPlayer observer, ShapeFxPayload payload) {
 		if (!ServerPlayNetworking.canSend(observer, ShapeFxPayload.TYPE)) return;
 		long tick = observer.level().getServer().getTickCount();
 		if (COALESCER.allow(tick, observer.getUUID(), observer.level().dimension().identifier().toString(),
 				((int) Math.floor(payload.x())) >> 4, ((int) Math.floor(payload.z())) >> 4,
-				"shape:" + payload.kind().name(), "sustain", encodedBodyBytes(payload))) {
+				"shape:" + payload.kind().name(), shapePhase(payload), encodedBodyBytes(payload))) {
 			deliver(observer, BatchEntry.shape(payload), encodedBodyBytes(payload));
 		}
 	}

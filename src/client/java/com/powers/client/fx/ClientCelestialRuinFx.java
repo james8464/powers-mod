@@ -10,17 +10,25 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Renders enormous Heavenfall columns and the local flash without server particle floods. */
 public final class ClientCelestialRuinFx {
-	private static final Map<Long, Column> COLUMNS = new HashMap<>();
+	private static final Map<Long, Column> COLUMNS = new LinkedHashMap<>();
 	private static final int MAX_RINGING_EVENTS = 4;
 	private static final Map<Long, Ringing> RINGING_EVENTS = new LinkedHashMap<>();
 	private static final Map<Long, Aftermath> AFTERMATH_EVENTS = new LinkedHashMap<>();
+	private static final int MAX_COLUMNS = 4;
+	private static final DustParticleOptions GOLD = new DustParticleOptions(0xFFF3C4, 3.5F);
+	private static final DustParticleOptions PEARL = new DustParticleOptions(0xFFFFFF, 4.0F);
+	private static final DustParticleOptions INK = new DustParticleOptions(0x030303, 4.0F);
+	private static final DustParticleOptions ASH = new DustParticleOptions(0x353535, 3.5F);
+	private static boolean darkFlash;
 	private static int flashTicks;
 	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> flashDimension;
 	private static int clientTick;
@@ -39,6 +47,8 @@ public final class ClientCelestialRuinFx {
 			return;
 		}
 		if (payload.phase() == CelestialRuinPackets.Phase.DETONATE) {
+			COLUMNS.remove(key);
+			darkFlash = payload.dark();
 			flashTicks = CelestialRuinPresentation.FLASH_TICKS;
 			flashDimension = dimension;
 			while (RINGING_EVENTS.size() >= MAX_RINGING_EVENTS) {
@@ -50,13 +60,50 @@ public final class ClientCelestialRuinFx {
 				AFTERMATH_EVENTS.remove(AFTERMATH_EVENTS.keySet().iterator().next());
 			}
 			AFTERMATH_EVENTS.put(key, new Aftermath(origin,
-					CelestialRuinPresentation.AFTERMATH_TICKS, payload.lod(), dimension));
+					CelestialRuinPresentation.AFTERMATH_TICKS, payload.lod(), dimension, payload.dark()));
 			if (client.player != null) ClientLayeredAudioMixer.playLocalCelestial(origin,
 					CelestialRuinPresentation.audioGain(payload.lod()), 1.0F);
 			return;
 		}
+		var previous = COLUMNS.remove(key);
+		if (COLUMNS.size() >= MAX_COLUMNS) COLUMNS.remove(COLUMNS.keySet().iterator().next());
+		// Packet age is the server countdown. Preserve local sub-tick motion across renewals.
+		long now = client.level.getGameTime();
+		long start = previous != null && payload.phase() == CelestialRuinPackets.Phase.SUSTAIN
+				? previous.start : now - payload.age();
 		COLUMNS.put(key, new Column(origin,
-				CelestialRuinPresentation.BEAM_LEASE_TICKS, payload.age(), dimension, payload.lod()));
+				CelestialRuinPresentation.BEAM_LEASE_TICKS, start, dimension, payload.lod(), payload.dark()));
+	}
+
+	static boolean hasSky() {
+		return !COLUMNS.isEmpty() || !AFTERMATH_EVENTS.isEmpty();
+	}
+
+	/** Extract an immutable frame before leaving the client thread. */
+	static RitualSky sky(ResourceKey<Level> world, Vec3 camera, double time) {
+		Column chosen = null;
+		double best = (double) CelestialRuinPresentation.BEAM_VIEW_RADIUS * CelestialRuinPresentation.BEAM_VIEW_RADIUS;
+		for (Column column : COLUMNS.values()) {
+			double distance = camera.distanceToSqr(column.center);
+			if (column.dimension.equals(world) && distance <= best) {
+				chosen = column;
+				best = distance;
+			}
+		}
+		Aftermath wave = null;
+		for (Aftermath event : AFTERMATH_EVENTS.values()) {
+			double distance = camera.distanceToSqr(event.center);
+			if (event.dimension.equals(world) && distance <= best) {
+				wave = event;
+				best = distance;
+			}
+		}
+		if (wave != null) {
+			double age = CelestialRuinPresentation.AFTERMATH_TICKS - wave.remainingTicks + time - Math.floor(time);
+			return RitualSky.impact(wave.center.subtract(camera), wave.dark, age);
+		}
+		return chosen == null ? null : RitualSky.warning(chosen.center.subtract(camera),
+				chosen.dark, time - chosen.start, chosen.lease);
 	}
 
 	public static void tick() {
@@ -123,7 +170,7 @@ public final class ClientCelestialRuinFx {
 		for (int index = 0; index < density.cloudParticles(); index++) {
 			double angle = Math.PI * 2.0 * index / Math.max(1, density.cloudParticles());
 			double radius = 52.0 + elapsed * 1.5;
-			client.level.addAlwaysVisibleParticle(PowersParticles.FRACTURE, true,
+			client.level.addAlwaysVisibleParticle(aftermath.dark ? PowersParticles.ECLIPSE : PowersParticles.FRACTURE, true,
 					aftermath.center.x + Math.cos(angle) * radius, cloudY,
 					aftermath.center.z + Math.sin(angle) * radius,
 					Math.cos(angle) * 0.8, 0.05, Math.sin(angle) * 0.8);
@@ -156,16 +203,16 @@ public final class ClientCelestialRuinFx {
 	}
 
 	private static void spawnColumn(Minecraft client, Column column) {
-		DustParticleOptions warm = new DustParticleOptions(0xFFF3C4, 3.5F);
-		DustParticleOptions white = new DustParticleOptions(0xFFFFFF, 4.0F);
+		DustParticleOptions warm = column.dark ? ASH : GOLD;
+		DustParticleOptions white = column.dark ? INK : PEARL;
 		int minY = client.level.getMinY() + 1;
 		int maxY = client.level.getMaxY() - 2;
 		var density = CelestialRuinPresentation.columnDensity(
 				CelestialComfort.detail(column.lod, FxAccessibility.particleScale(client)));
 		if (density.particleCount() == 0) return;
 		boolean reduced = FxAccessibility.reducedMotion(client);
-		int phase = reduced ? 0 : clientTick;
-		double pulse = reduced ? 48.0 : 48.0 + Math.sin((phase + column.age) * 0.08) * 2.0;
+		int phase = reduced ? 0 : (int) (client.level.getGameTime() - column.start);
+		double pulse = reduced ? 48.0 : 48.0 + Math.sin(phase * 0.08) * 2.0;
 		double verticalSpan = 264.0;
 		for (int slice = 0; slice < density.verticalSlices(); slice++) {
 			double progress = slice / (double) Math.max(1, density.verticalSlices() - 1);
@@ -179,7 +226,7 @@ public final class ClientCelestialRuinFx {
 				client.level.addAlwaysVisibleParticle(index % 4 == 0 ? white : warm, true,
 						x, y, z, 0.0, 0.02, 0.0);
 				if (slice == 1 && index % 2 == 0) client.level.addAlwaysVisibleParticle(
-						PowersParticles.MOTE, true, x, y, z, 0.0, 0.01, 0.0);
+						column.dark ? PowersParticles.ECLIPSE : PowersParticles.MOTE, true, x, y, z, 0.0, 0.01, 0.0);
 			}
 		}
 		double boundaryY = Math.clamp(client.player.getY() + 0.5, minY, maxY);
@@ -199,7 +246,7 @@ public final class ClientCelestialRuinFx {
 		int alpha = CelestialComfort.afterglow(flashTicks, FxAccessibility.effectScale(client),
 				client.options.hideLightningFlash().get());
 		if (alpha <= 0) return;
-		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | 0xFFFFFF);
+		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | (darkFlash ? 0x030303 : 0xFFFFFF));
 	}
 
 	public static void reset() {
@@ -226,17 +273,19 @@ public final class ClientCelestialRuinFx {
 
 	private static final class Column {
 		private final Vec3 center;
-		private final int age;
+		private final long start;
+		private final boolean dark;
 		private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
 		private final com.powers.fx.FxLodTier lod;
 		private int lease;
 
-		private Column(Vec3 center, int lease, int age,
+		private Column(Vec3 center, int lease, long start,
 				net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
-				com.powers.fx.FxLodTier lod) {
+				com.powers.fx.FxLodTier lod, boolean dark) {
 			this.center = center;
 			this.lease = lease;
-			this.age = age;
+			this.start = start;
+			this.dark = dark;
 			this.dimension = dimension;
 			this.lod = lod;
 		}
@@ -260,11 +309,13 @@ public final class ClientCelestialRuinFx {
 	private static final class Aftermath {
 		private final Vec3 center;
 		private int remainingTicks;
+		private final boolean dark;
 		private final com.powers.fx.FxLodTier lod;
 		private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
 
 		private Aftermath(Vec3 center, int remainingTicks, com.powers.fx.FxLodTier lod,
-				net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+				net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, boolean dark) {
+			this.dark = dark;
 			this.center = center;
 			this.remainingTicks = remainingTicks;
 			this.lod = lod;

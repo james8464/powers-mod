@@ -21,11 +21,15 @@ import net.minecraft.world.phys.Vec3;
 public final class CelestialRuinPackets {
 	public enum Phase { BEGIN, SUSTAIN, DETONATE, END }
 
-	public record Payload(Phase phase, double x, double y, double z, int age, FxLodTier lod)
+	public record Payload(Phase phase, double x, double y, double z, int age, FxLodTier lod, boolean dark)
 			implements CustomPacketPayload {
 		public static final Type<Payload> TYPE = new Type<>(PowersMod.id("celestial_ruin_fx"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Payload> STREAM_CODEC =
 				StreamCodec.of(Payload::encode, Payload::decode);
+
+		public Payload(Phase phase, double x, double y, double z, int age, FxLodTier lod) {
+			this(phase, x, y, z, age, lod, false);
+		}
 
 		public Payload {
 			java.util.Objects.requireNonNull(phase, "phase");
@@ -44,15 +48,20 @@ public final class CelestialRuinPackets {
 			buffer.writeDouble(payload.x);
 			buffer.writeDouble(payload.y);
 			buffer.writeDouble(payload.z);
-			buffer.writeVarInt(Math.max(0, payload.age));
+			// A complemented age encodes darkness even at tick zero. Existing
+			// light cues retain their exact layout and old readers clamp negatives to zero.
+			buffer.writeVarInt(payload.dark ? ~payload.age : payload.age);
 			buffer.writeByte(payload.lod.networkId());
 		}
 
 		private static Payload decode(RegistryFriendlyByteBuf buffer) {
 			int phase = Math.clamp(buffer.readUnsignedByte(), 0, Phase.values().length - 1);
-			return new Payload(Phase.values()[phase], buffer.readDouble(), buffer.readDouble(),
-					buffer.readDouble(), buffer.readVarInt(),
-					FxLodTier.fromNetworkId(buffer.readUnsignedByte()));
+			double x = buffer.readDouble();
+			double y = buffer.readDouble();
+			double z = buffer.readDouble();
+			int age = buffer.readVarInt();
+			return new Payload(Phase.values()[phase], x, y, z, age < 0 ? ~age : age,
+					FxLodTier.fromNetworkId(buffer.readUnsignedByte()), age < 0);
 		}
 
 		@Override
@@ -68,17 +77,22 @@ public final class CelestialRuinPackets {
 		PayloadTypeRegistry.clientboundPlay().register(Payload.TYPE, Payload.STREAM_CODEC);
 	}
 
-	public static void broadcast(ServerLevel level, Vec3 center, Phase phase, int age) {
+	public static void broadcast(ServerLevel level, Vec3 center, Phase phase, int age, boolean dark) {
 		double range = phase == Phase.DETONATE
 				? CelestialRuinRules.DAMAGE_RADIUS : CelestialRuinPresentation.BEAM_VIEW_RADIUS;
+		// A catastrophe can reach every connected player. Share immutable cues by tier.
+		Payload[] cues = new Payload[FxLodTier.values().length];
 		for (ServerPlayer player : level.players()) {
 			double distanceSquared = player.position().distanceToSqr(center);
 			if (distanceSquared > range * range || !ServerPlayNetworking.canSend(player, Payload.TYPE)) continue;
 			var lod = FxLodPolicy.decide(Math.sqrt(distanceSquared), 640,
 					FxLodScope.CATASTROPHIC, FxShapeFamily.COLUMN);
 			if (!lod.visible()) continue;
-			PowersPlayNetworking.send(player,
-					new Payload(phase, center.x, center.y, center.z, age, lod.tier()));
+			int index = lod.tier().ordinal();
+			if (cues[index] == null) {
+				cues[index] = new Payload(phase, center.x, center.y, center.z, age, lod.tier(), dark);
+			}
+			PowersPlayNetworking.send(player, cues[index]);
 			ServerRuntimeMetrics.recordPacket(level.getServer(), level.getServer().getTickCount());
 		}
 	}

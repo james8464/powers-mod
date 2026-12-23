@@ -24,7 +24,15 @@ public final class CelestialRuinSavedData extends SavedData {
 	public record Snapshot(String dimension, int x, int y, int z, String caster,
 			int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor,
 			int aftershockStep, String pendingPhase,
-			BoundedSphereCursor.Snapshot pendingCursor, int pendingAftershockEnd) {
+			BoundedSphereCursor.Snapshot pendingCursor, int pendingAftershockEnd, boolean dark) {
+		public Snapshot(String dimension, int x, int y, int z, String caster,
+				int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor,
+				int aftershockStep, String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
+				int pendingAftershockEnd) {
+			this(dimension, x, y, z, caster, countdownRemaining, detonated, cursor,
+					aftershockStep, pendingPhase, pendingCursor, pendingAftershockEnd, false);
+		}
+
 		public Snapshot(String dimension, int x, int y, int z, String caster,
 				int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor) {
 			this(dimension, x, y, z, caster, countdownRemaining, detonated, cursor, 0,
@@ -55,7 +63,8 @@ public final class CelestialRuinSavedData extends SavedData {
 								new BoundedSphereCursor.Snapshot(0, 0, 0, 0, true))
 								.forGetter(Snapshot::pendingCursor),
 						Codec.INT.optionalFieldOf("pending_aftershock_end", 0)
-								.forGetter(Snapshot::pendingAftershockEnd)
+								.forGetter(Snapshot::pendingAftershockEnd),
+						Codec.BOOL.optionalFieldOf("dark", false).forGetter(Snapshot::dark)
 				).apply(instance, Snapshot::new));
 
 	public static final Codec<CelestialRuinSavedData> CODEC = SNAPSHOT_CODEC.listOf()

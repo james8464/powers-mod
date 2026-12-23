@@ -49,7 +49,7 @@ final class SpellEffects {
 				LivingEntity aimed = PowerTargeting.findLivingTarget(caster, range);
 				yield aimed instanceof ServerPlayer ? SpellTarget.entity(aimed) : SpellTarget.none();
 			}
-			case CELESTIAL_RUIN -> SpellTarget.block(celestialTarget(caster, range));
+			case CELESTIAL_RUIN -> celestialTarget(caster, range);
 			case DIMENSIONAL_ANCHOR, BLOOD_READING ->
 					SpellTarget.entity(PowerTargeting.findLivingTarget(caster, range));
 			case WARD_BREAKING_RITUAL -> SpellTarget.block(wardTarget(caster, range));
@@ -80,7 +80,7 @@ final class SpellEffects {
 			case BLOOD_READING -> bloodReading(caster, target);
 			case GRAVE_RECALL -> graveRecall(caster);
 			case VERDANT_TENDING -> verdantTending(caster, values);
-			case CELESTIAL_RUIN -> celestialRuin(caster, lockedTarget.blockPos(), values.targetRange());
+			case CELESTIAL_RUIN -> celestialRuin(caster, lockedTarget, values.targetRange());
 			case DIMENSIONAL_ANCHOR -> com.powers.entity.PlayerLikeTarget.isCompatible(target)
 					&& PowerProtection.mayForceMove(caster, target)
 					&& DimensionalAnchorAbility.apply(caster, target);
@@ -112,8 +112,9 @@ final class SpellEffects {
 		return valid ? living : null;
 	}
 
-	private static boolean celestialRuin(ServerPlayer caster, BlockPos target, double range) {
-		return blockTargetValid(caster, target, range) && CelestialRuinManager.begin(caster, target);
+	private static boolean celestialRuin(ServerPlayer caster, SpellTarget target, double range) {
+		return blockTargetValid(caster, target.blockPos(), target.hitPoint(), range)
+				&& CelestialRuinManager.begin(caster, target.blockPos());
 	}
 
 	private static boolean augury(ServerPlayer caster) {
@@ -314,13 +315,13 @@ final class SpellEffects {
 		return !level.getBlockState(pos).equals(state);
 	}
 
-	private static BlockPos celestialTarget(ServerPlayer caster, double range) {
+	private static SpellTarget celestialTarget(ServerPlayer caster, double range) {
 		HitResult hit = caster.pick(range, 0.0F, false);
 		if (!(hit instanceof BlockHitResult blockHit)) {
-			return null;
+			return SpellTarget.missing();
 		}
 		BlockPos target = blockHit.getBlockPos();
-		return CelestialRuinManager.canBegin(caster.level(), target) ? target : null;
+		return CelestialRuinManager.canBegin(caster.level(), target) ? SpellTarget.surface(blockHit) : SpellTarget.missing();
 	}
 
 	private static boolean purification(ServerPlayer caster, double radius, int potencyTier) {
@@ -335,7 +336,7 @@ final class SpellEffects {
 	}
 
 	private static boolean breakWard(ServerPlayer caster, SpellCastValues values, BlockPos ward) {
-		if (!blockTargetValid(caster, ward, values.targetRange())
+		if (!blockTargetValid(caster, ward, null, values.targetRange())
 				|| !caster.level().getBlockState(ward).is(com.powers.PowersBlocks.AMETHYST_WARD)
 				|| !AmethystWardBlock.isPowered(caster.level().getBlockState(ward))) return false;
 		ServerLevel level = (ServerLevel) caster.level();
@@ -352,10 +353,10 @@ final class SpellEffects {
 				&& AmethystWardBlock.isPowered(caster.level().getBlockState(pos)) ? pos : null;
 	}
 
-	private static boolean blockTargetValid(ServerPlayer caster, BlockPos target, double range) {
+	private static boolean blockTargetValid(ServerPlayer caster, BlockPos target, Vec3 hit, double range) {
 		if (target == null) return false;
 		Vec3 start = caster.getEyePosition();
-		Vec3 end = Vec3.atCenterOf(target);
+		Vec3 end = hit == null ? Vec3.atCenterOf(target) : hit;
 		HitResult obstruction = caster.level().clip(new ClipContext(start, end,
 				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
 		boolean visible = obstruction.getType() == HitResult.Type.MISS

@@ -25,6 +25,21 @@ class CelestialRuinSavedDataTest {
 	}
 
 	@Test
+	void originalDarkPaletteSurvivesRestartAndLegacyDataDefaultsToLight() {
+		var cursor = new com.powers.util.BoundedSphereCursor(120).snapshot();
+		var snapshot = new CelestialRuinSavedData.Snapshot("minecraft:overworld", 2, 80, 9,
+				"123e4567-e89b-12d3-a456-426614174000", 900, false, cursor, 0,
+				"", cursor, 0, true);
+		var encoded = CelestialRuinSavedData.CODEC.encodeStart(JsonOps.INSTANCE,
+				new CelestialRuinSavedData(List.of(snapshot))).getOrThrow();
+		var restored = CelestialRuinSavedData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+		assertEquals(snapshot, restored.snapshots().getFirst());
+		encoded.getAsJsonObject().getAsJsonArray("rituals").get(0).getAsJsonObject().remove("dark");
+		var legacy = CelestialRuinSavedData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+		assertFalse(legacy.snapshots().getFirst().dark());
+	}
+
+	@Test
 	void codecPreservesWriteAheadDestructiveCommit() {
 		var start = new com.powers.util.BoundedSphereCursor.Snapshot(120, -20, 3, 4, false);
 		var end = new com.powers.util.BoundedSphereCursor.Snapshot(120, -19, 4, 5, false);

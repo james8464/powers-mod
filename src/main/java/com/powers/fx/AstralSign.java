@@ -2,7 +2,6 @@ package com.powers.fx;
 
 import com.powers.player.SkillSystem;
 import com.powers.spell.SpellEffect;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,6 +58,18 @@ public enum AstralSign {
 		return null;
 	}
 
+	/** Only the larger rituals paint the sky beyond the local chart. */
+	public boolean skyVisible() {
+		return switch (this) {
+			case COMET, BREACH, SUN, HOURGLASS, STAR, HEARTH, UNBIND, SPROUT -> true;
+			case COMPASS, EYE, ANCHOR, PULSE -> false;
+		};
+	}
+
+	public double viewRange() {
+		return skyVisible() ? 128.0 : 48.0;
+	}
+
 	public int tint(ServerPlayer caster) {
 		return SkillSystem.hasDarknessTag(caster) ? CastPalette.DARK : color;
 	}
@@ -74,8 +85,7 @@ public enum AstralSign {
 	private void emit(ServerPlayer caster, Vec3 point, boolean channel) {
 		boolean dark = SkillSystem.hasDarknessTag(caster);
 		// Signed vertical span distinguishes renewable channels from one-shot blooms.
-		ServerFxTransport.shape((ServerLevel) caster.level(), point, channel ? 1.7 : radius,
-				channel ? -2.6 : 3.4, dark ? CastPalette.DARK : color, channel ? 14 : 18,
-				phase(dark), ShapeFxKind.ASTRAL);
+		ServerFxTransport.astral(caster.level(), point, this, channel, dark,
+				channel ? 1.7 : radius, dark ? CastPalette.DARK : color);
 	}
 }

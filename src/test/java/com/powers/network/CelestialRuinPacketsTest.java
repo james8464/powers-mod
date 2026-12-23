@@ -27,6 +27,24 @@ class CelestialRuinPacketsTest {
 	}
 
 	@Test
+	void darkPaletteSurvivesEveryPhaseIncludingAgeZero() {
+		ByteBuf bytes = Unpooled.buffer();
+		try {
+			RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(bytes, RegistryAccess.EMPTY);
+			for (var phase : CelestialRuinPackets.Phase.values()) {
+				for (int age : new int[]{0, 1, 1_200, 1_390}) {
+					var cue = new CelestialRuinPackets.Payload(phase, 0, 100, 0, age, FxLodTier.NEAR, true);
+					CelestialRuinPackets.Payload.STREAM_CODEC.encode(buffer, cue);
+					assertEquals(cue, CelestialRuinPackets.Payload.STREAM_CODEC.decode(buffer));
+					assertEquals(0, buffer.readableBytes());
+				}
+			}
+		} finally {
+			bytes.release();
+		}
+	}
+
+	@Test
 	void nonFiniteAndHiddenCuesFailClosed() {
 		assertThrows(IllegalArgumentException.class, () -> new CelestialRuinPackets.Payload(
 				CelestialRuinPackets.Phase.BEGIN, Double.NaN, 0.0, 0.0, 0, FxLodTier.NEAR));

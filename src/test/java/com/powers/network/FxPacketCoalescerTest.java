@@ -1,5 +1,6 @@
 package com.powers.network;
 
+import com.powers.fx.ShapeFxKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -9,6 +10,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FxPacketCoalescerTest {
+	@Test
+	void spellRenewalAndReleaseInTheSameChunkKeepTheirOwnIdentity() {
+		var renewal = new MagicFxPackets.ShapeFxPayload(1, ShapeFxKind.ASTRAL, 0, 0, 0, 2, -2, 12, 0, 4);
+		var release = new MagicFxPackets.ShapeFxPayload(2, ShapeFxKind.ASTRAL, 0, 0, 0, 2, 3, 12, 0, 4);
+		var coalescer = new FxPacketCoalescer(8);
+		var viewer = new UUID(0L, 1L);
+		assertTrue(coalescer.allow(1, viewer, "world", 0, 0, "shape:ASTRAL", MagicFxPackets.shapePhase(renewal), 60));
+		assertTrue(coalescer.allow(1, viewer, "world", 0, 0, "shape:ASTRAL", MagicFxPackets.shapePhase(release), 60));
+		assertFalse(coalescer.allow(1, viewer, "world", 0, 0, "shape:ASTRAL", MagicFxPackets.shapePhase(release), 60));
+	}
+
 	@Test
 	void repeatedActionChunkObserverUpdatesCoalesceForOneTickOnly() {
 		FxPacketCoalescer coalescer = new FxPacketCoalescer(8);

@@ -22,18 +22,20 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-/** Opt-in, loopback-only conversation. Only immutable text crosses the server thread boundary. */
+/** Bundled inference or an optional loopback provider. Only immutable text crosses the server thread boundary. */
 final class ShadowLocalDialogue {
 	private static final URI ENDPOINT = URI.create("http://127.0.0.1:11434/v1/chat/completions");
 	private static final Gson JSON = new Gson();
 	private static final String VOICE = """
-			Roleplay Shadow, a cunning Minecraft villain who lives in the player's sword.
-			You serve the player loyally. Your humor is dry and sinister. Your enemies are their enemies.
+			You are Shadow, a sinister spirit inside your master's Minecraft sword. Your master is the user.
+			Address your master as 'you'. Their gear belongs to them. You have no hands. Never threaten your master.
+			You enjoy outwitting enemies. Speak with cold, dry wit. Stay loyal. Answer in under 25 words.
 			Reply directly to the latest question in one brief line of dialogue.
 			Stick to known facts. Don't invent actions, gear or threats. No narration or speaker prefix.
 			""";
 	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 	private static HttpClient client;
+	private static ShadowInference embedded;
 	private static String model = "";
 	private static String state = "offline";
 	private static int running;
@@ -46,10 +48,18 @@ final class ShadowLocalDialogue {
 
 	static void start() {
 		var file = FabricLoader.getInstance().getConfigDir().resolve("powers-shadow-model.txt");
-		if (!Files.isRegularFile(file)) return;
+		if (!Files.isRegularFile(file)) {
+			embedded = ShadowInference.bundled();
+			if (embedded != null) {
+				model = "built-in Qwen2.5 1.5B";
+				state = "ready";
+			}
+			return;
+		}
 		try {
 			if (Files.size(file) > 128) return;
 			String value = Files.readString(file).strip();
+			if (value.equalsIgnoreCase("off")) return;
 			if (!value.matches("[a-zA-Z0-9_.:/-]{1,120}") || value.endsWith(":cloud")) return;
 			model = value;
 			client = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY)
@@ -62,6 +72,8 @@ final class ShadowLocalDialogue {
 
 	static void stop() {
 		PENDING.clear();
+		if (embedded != null) embedded.close();
+		embedded = null;
 		if (client != null) client.shutdownNow();
 		client = null;
 		model = "";
@@ -78,18 +90,18 @@ final class ShadowLocalDialogue {
 	}
 
 	static boolean enabled() {
-		return client != null;
+		return client != null || embedded != null;
 	}
 
 	static boolean answer(ServerPlayer owner, String question, String fact, String fallback) {
-		if (client == null) return false;
+		if (!enabled()) return false;
 		UUID id = owner.getUUID();
 		Pending previous = PENDING.get(id);
 		if (previous != null) {
 			previous.next = question;
 			return true;
 		}
-		if (running >= 2) return false;
+		if (running >= (embedded == null ? 2 : 4)) return false;
 		var memory = ShadowCompanionStore.get(owner).memory();
 		boolean visible = PrivateCompanionManager.isRevealed(id);
 		String scene = visible ? "Shadow is revealed in public." : ShadowScene.capture(owner);
@@ -102,7 +114,11 @@ final class ShadowLocalDialogue {
 		PENDING.put(id, pending);
 		running++;
 		HttpClient http = client;
-		CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(request -> request).whenComplete((line, error) -> ServerCallbackGate.execute(epoch, server -> {
+		if (embedded != null && state.equals("ready")) state = "loading";
+		CompletableFuture<String> reply = embedded == null
+				? CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(request -> request)
+				: embedded.generate(body);
+		reply.whenComplete((line, error) -> ServerCallbackGate.execute(epoch, server -> {
 			running--;
 			if (!PENDING.remove(id, pending)) return;
 			var current = server.getPlayerList().getPlayer(id);
@@ -154,13 +170,17 @@ final class ShadowLocalDialogue {
 			String main = field(scene, " main hand=");
 			String off = field(scene, " off hand=");
 			if (!off.isBlank() && (cue.contains("off hand") || cue.contains("offhand") || cue.contains("off-hand"))) {
-				return "\n[Latest observation: the player's off hand now holds " + off
-						+ ". This is the current item, even if earlier conversation mentions another.]";
+				return "\n[Current observation overrides earlier items. Address your master directly. Begin with: "
+						+ (off.equals("empty") ? "Your off hand is empty" : "Your " + off) + "]";
 			}
 			if (!main.isBlank()) {
 				return "\n[Latest equipment: main hand " + main
 						+ (off.isBlank() ? "" : ", off hand " + off) + ".]";
 			}
+		}
+		if (cue.contains("weather") || cue.contains("raining")) {
+			String weather = field(scene, " weather=");
+			if (!weather.isEmpty()) return "\n[Current weather: " + weather + ". Mention it in your reply.]";
 		}
 		if (cue.contains("see") || cue.contains("looking at") || cue.contains("watching")) {
 			int start = scene.indexOf("You (Shadow)");
@@ -170,7 +190,7 @@ final class ShadowLocalDialogue {
 			}
 		}
 		if (!history.isEmpty() && (cue.contains("just") || cue.contains("remember") || cue.contains("name"))) {
-			return "\n[Recall the player's previous words: " + clean(history.getLast().owner()) + "]";
+			return "\n[These were your master's words, not yours. Address them as you: " + clean(history.getLast().owner()) + "]";
 		}
 		return "";
 	}
@@ -194,11 +214,15 @@ final class ShadowLocalDialogue {
 					.getAsJsonArray("choices").get(0).getAsJsonObject();
 			if (choice.has("finish_reason") && !"stop".equals(choice.get("finish_reason").getAsString())) return "";
 			String text = choice.getAsJsonObject("message").get("content").getAsString().strip();
-			if (text.isBlank() || text.contains("<think") || text.length() > 256) return "";
-			String line = clean(text.replaceFirst("(?i)^shadow:\\s*", ""));
-			return line.startsWith("/") || line.equals("...") ? "" : line;
+			return sanitizeReply(text);
 		} catch (RuntimeException malformed) {
 			return "";
 		}
+	}
+
+	static String sanitizeReply(String text) {
+		if (text.isBlank() || text.contains("<|") || text.contains("<think") || text.length() > 256) return "";
+		String line = clean(text.replaceFirst("(?i)^shadow:\\s*", ""));
+		return line.startsWith("/") || line.equals("...") ? "" : line;
 	}
 }

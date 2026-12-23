@@ -48,8 +48,10 @@ public final class ClientAstralRenderer {
 
 	static void accept(Minecraft client, ShapeFxPayload p) {
 		if (client.level == null || FxAccessibility.effectScale(client) <= 0) return;
+		var sign = AstralSign.decode(p.phase());
+		if (sign == null) return;
 		Vec3 center = new Vec3(p.x(), p.y(), p.z());
-		if (center.distanceToSqr(client.gameRenderer.mainCamera().position()) > 48 * 48) return;
+		if (!(center.distanceToSqr(client.gameRenderer.mainCamera().position()) <= sign.viewRange() * sign.viewRange())) return;
 		double heading = client.player == null ? 0 : Math.toRadians(client.player.getYRot());
 		add(ACTIVE, p, center, client.level.dimension(), client.level.getGameTime(), heading);
 	}
@@ -72,11 +74,11 @@ public final class ClientAstralRenderer {
 			break;
 		}
 		if (active.size() == LIMIT) active.removeFirst();
-		active.add(new Bloom(sign, p, dimension, center, start, now + (channel ? 11 : 34), heading));
+		active.add(new Bloom(sign, p, dimension, center, start, now + (channel ? 11 : sign.skyVisible() ? 90 : 34), heading));
 	}
 
 	private static void render(LevelSubmitContext context) {
-		if (ACTIVE.isEmpty()) return;
+		if (ACTIVE.isEmpty() && !ClientCelestialRuinFx.hasSky()) return;
 		var client = Minecraft.getInstance();
 		if (client.level == null) return;
 		var camera = context.levelState().cameraRenderState.pos;
@@ -86,11 +88,15 @@ public final class ClientAstralRenderer {
 		if (scale <= 0) return;
 		boolean reduced = FxAccessibility.reducedMotion(client);
 		var snapshot = List.copyOf(ACTIVE);
+		// Only one sky can dominate a frame. Keep every nearby caster's local tell.
+		var ruin = ClientCelestialRuinFx.sky(world, camera, time);
+		var sky = ruin != null ? ruin : RitualSky.nearest(snapshot, world, camera, time);
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (ignored, out) -> {
+			if (sky != null) sky.draw(out, scale, reduced);
 			for (Bloom bloom : snapshot) {
 				if (!world.equals(bloom.dimension) || bloom.expired((long) time)) continue;
 				Vec3 origin = bloom.center.subtract(camera);
-				if (origin.lengthSqr() > 48 * 48) continue;
+				if (origin.lengthSqr() > 48 * 48 || time - bloom.start >= 34 && !bloom.channel()) continue;
 				draw(out, bloom, origin, time, scale, reduced);
 			}
 		});
@@ -100,7 +106,7 @@ public final class ClientAstralRenderer {
 		double age = time - bloom.start;
 		boolean dark = bloom.shape.phase() < 0;
 		boolean channel = bloom.channel();
-		double fade = scale * Math.min(1, Math.min(age / 3, (bloom.until - time) / (channel ? 5 : 11)));
+		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (34 - age) / 11));
 		double t = reduced ? 0 : age;
 		double spin = t * (dark ? -1 : 1) * (channel ? 0.065 : 0.113);
 		double growth = reduced ? 1 : 1 - Math.pow(Math.max(0, 1 - age / 11), 3);

@@ -1,0 +1,6 @@
+POWERS Shadow host distribution
+Qwen2.5-1.5B-Instruct, Q4_K_M GGUF, unmodified. Qwen team, Apache-2.0.
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9
+java-llama.cpp 4.2.0, MIT. https://github.com/kherud/java-llama.cpp/tree/v4.2.0
+Includes llama.cpp b4916 and nlohmann/json 3.11.3, MIT.
+See the adjacent license files for terms. Model and runtime are separate from the mod's MIT source.

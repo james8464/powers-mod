@@ -1,11 +1,13 @@
 package com.powers.spell;
 
+import com.powers.fx.CastPalette;
 import com.powers.fx.CelestialRuinFx;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
@@ -17,12 +19,23 @@ final class CelestialRuinWarningRuntime {
 
 	/** Returns whether detonation must wait after refreshing any due warning beam. */
 	static boolean awaitingChunks(ServerLevel level, BlockPos center, int countdownRemaining,
-			boolean detonated, boolean chunksReady) {
-		if (chunksReady) return false;
+			boolean detonated, int radius, boolean dark) {
+		if (chunksReady(level, center, radius)) return false;
 		if (CelestialRuinStagingRules.shouldSustainWarning(
 				countdownRemaining, detonated, false) && level.getGameTime() % 10 == 0) {
 			int holdAge = CelestialRuinRules.COUNTDOWN_TICKS + (int) (level.getGameTime() % 200L);
-			CelestialRuinFx.beam(level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS, holdAge);
+			CastPalette.run(dark, () -> CelestialRuinFx.beam(
+					level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS, holdAge));
+		}
+		return true;
+	}
+
+	private static boolean chunksReady(ServerLevel level, BlockPos center, int radius) {
+		ChunkPos origin = ChunkPos.containing(center);
+		for (int x = origin.x() - radius; x <= origin.x() + radius; x++) {
+			for (int z = origin.z() - radius; z <= origin.z() + radius; z++) {
+				if (!level.getChunkSource().hasChunk(x, z)) return false;
+			}
 		}
 		return true;
 	}

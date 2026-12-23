@@ -21,6 +21,7 @@ final class ServerFxTransport {
 	private static final double BURST_RANGE = 128.0;
 	private static final double MAX_SEMANTIC_RANGE = FxLodScope.EVENT_SCALE.maximumRange();
 	private static final Map<MinecraftServer, ViewerParticleBudget> BUDGETS = new WeakHashMap<>();
+	private static final Map<MinecraftServer, AstralBudget> ASTRAL_BUDGETS = new WeakHashMap<>();
 	private static final Map<ServerLevel, CachedViewers> VIEWERS = new WeakHashMap<>();
 	private static final Map<MinecraftServer, AdaptiveState> ADAPTIVE = new WeakHashMap<>();
 	private static final Map<MinecraftServer, LodCounters> LOD_METRICS = new WeakHashMap<>();
@@ -123,6 +124,38 @@ final class ServerFxTransport {
 		}
 	}
 
+	// Charts are client geometry. Budget individual cues instead of spending the
+	// particle pool, which can already be exhausted by a ritual's impact effects.
+	static final class AstralBudget {
+		private final ViewerParticleBudget renewals = new ViewerParticleBudget(256, 2, 128.0);
+		private final ViewerParticleBudget releases = new ViewerParticleBudget(512, 4, 128.0);
+
+		boolean claim(long tick, java.util.UUID viewer, int sessionId, AstralSign sign,
+				boolean channel, double distanceSquared) {
+			if (distanceSquared > sign.viewRange() * sign.viewRange()) return false;
+			return (channel ? renewals : releases).claim(tick, viewer, sessionId, 1, distanceSquared) == 1;
+		}
+	}
+
+	static void astral(ServerLevel level, Vec3 center, AstralSign sign, boolean channel,
+			boolean dark, double radius, int color) {
+		if (!finite(center)) return;
+		MinecraftServer server = level.getServer();
+		long tick = server.getTickCount();
+		AstralBudget budget = ASTRAL_BUDGETS.computeIfAbsent(server, ignored -> new AstralBudget());
+		double phase = sign.phase(dark);
+		long id = Integer.toUnsignedLong(Objects.hash(tick, center, phase, channel));
+		FxPayloadBatch.Shape payloads = FxPayloadBatch.shape(id, ShapeFxKind.ASTRAL,
+				center.x, center.y, center.z, radius, channel ? -2.6 : 3.4, color, phase);
+		int detail = AdaptiveFxBudget.scaleCount(channel ? 14 : 18, adaptiveScale(level), 6);
+		for (ServerPlayer viewer : nearby(level, center, sign.viewRange())) {
+			double distanceSquared = viewer.getEyePosition().distanceToSqr(center);
+			if (!budget.claim(tick, viewer.getUUID(), viewer.getId(), sign, channel, distanceSquared)) continue;
+			boolean distant = distanceSquared > 48.0 * 48.0;
+			MagicFxPackets.sendShape(viewer, payloads.forCount(distant ? 6 : detail, distant));
+		}
+	}
+
 	static void shape(ServerLevel level, Vec3 center, double radius, double height,
 			int rgb, int points, double phase, ShapeFxKind kind) {
 		shape(level, center, radius, height, rgb, points, phase, kind, FxLodScope.LOCAL);
@@ -171,6 +204,7 @@ final class ServerFxTransport {
 
 	static void clear() {
 		BUDGETS.clear();
+		ASTRAL_BUDGETS.clear();
 		VIEWERS.clear();
 		ADAPTIVE.clear();
 		LOD_METRICS.clear();
@@ -181,6 +215,7 @@ final class ServerFxTransport {
 		// Fabric's parallel GameTests reuse one mock-player UUID. Clear only that
 		// server's ephemeral allowance so another test cannot consume this proof's budget.
 		BUDGETS.remove(server);
+		ASTRAL_BUDGETS.remove(server);
 	}
 
 	static PowerFx.LodSnapshot lodSnapshot(MinecraftServer server) {

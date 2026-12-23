@@ -1,0 +1,69 @@
+package com.powers.shadow;
+
+import de.kherud.llama.InferenceParameters;
+import de.kherud.llama.LlamaModel;
+import de.kherud.llama.ModelParameters;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+/** Host-side inference process. The caller supplies a complete, independent ChatML prompt per line. */
+public final class ShadowWorker {
+	private static final int CONTEXT = 2048;
+	private static final int REPLY_TOKENS = 72;
+
+	private ShadowWorker() {}
+
+	public static void main(String[] args) {
+		try {
+			serve(args);
+		} catch (IOException | RuntimeException | LinkageError failure) {
+			System.err.println("Shadow worker unavailable (" + failure.getClass().getSimpleName() + ")");
+			System.exit(1);
+		}
+		// The native binding leaves a non-daemon thread attached even after LlamaModel.close().
+		System.exit(0);
+	}
+
+	private static void serve(String[] args) throws IOException {
+		if (args.length != 1 || !Files.isRegularFile(Path.of(args[0]))) {
+			throw new IllegalArgumentException("Expected a local GGUF model file");
+		}
+		var output = System.out;
+		System.setOut(System.err); // Keep the native loader's diagnostics off the protocol pipe.
+		var parameters = new ModelParameters().setModel(args[0])
+				.setCtxSize(CONTEXT).setParallel(1).setGpuLayers(0)
+				.setThreads(3).setThreadsBatch(3).disableLog();
+		try (var input = new BufferedReader(new InputStreamReader(System.in, UTF_8));
+				var model = new LlamaModel(parameters)) {
+			for (String request; (request = input.readLine()) != null;) {
+				String reply;
+				try {
+					reply = answer(model, request);
+				} catch (RuntimeException invalidRequest) {
+					// Never echo private prompts in diagnostics. Preserve one response per input.
+					reply = "";
+				}
+				output.println("SHADOW_REPLY " + Base64.getEncoder().encodeToString(reply.getBytes(UTF_8)));
+				if (output.checkError()) break; // Flush and exit if the server closed its pipe.
+			}
+		}
+	}
+
+	private static String answer(LlamaModel model, String request) {
+		if (request.isEmpty() || request.length() > 32_768) return "";
+		String prompt = new String(Base64.getDecoder().decode(request), UTF_8);
+		if (prompt.isBlank() || model.encode(prompt).length + REPLY_TOKENS >= CONTEXT) return "";
+		var inference = new InferenceParameters(prompt)
+				.setUseChatTemplate(false).setCachePrompt(false)
+				.setNPredict(REPLY_TOKENS).setTemperature(0.35f).setTopP(0.9f)
+				.setStopStrings("<|im_end|>", "<|im_start|>", "<|endoftext|>", "\n");
+		return model.complete(inference).strip();
+	}
+}
