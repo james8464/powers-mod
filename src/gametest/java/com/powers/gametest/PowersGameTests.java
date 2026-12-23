@@ -1601,8 +1601,10 @@ public final class PowersGameTests {
 		helper.assertTrue(Math.hypot(last.x(), last.z())
 				<= com.powers.spell.CelestialRuinRules.DAMAGE_RADIUS + 1.0,
 				"A distant scar escaped the authored event radius");
-		helper.assertTrue(com.powers.spell.CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK == 2_048,
-				"Server scar work no longer has the authored hard tick budget");
+		int samples = com.powers.spell.CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK;
+		helper.assertTrue(samples == 600 && samples * com.powers.spell.CelestialRuinRules.SURFACE_TICKS
+				== com.powers.spell.CelestialRuinRules.aftershockTotalSteps(),
+				"The 240-tick wave must cover all 144,000 samples at 600 per tick before throttling");
 		helper.succeed();
 	}
 
