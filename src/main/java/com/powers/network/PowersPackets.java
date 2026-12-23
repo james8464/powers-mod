@@ -334,7 +334,7 @@ public final class PowersPackets {
 				data.getSizeMorphOption(),
 				rankProgress.completed().stream().sorted().toList(),
 				rankProgress.focus(),
-				darkness ? data.darknessLevel() : data.skillLevel(),
+				SkillSystem.effectiveLevel(player),
 				energyHistory.consumed(),
 				energyHistory.restored(),
 				energyHistory.breakdown().stream()

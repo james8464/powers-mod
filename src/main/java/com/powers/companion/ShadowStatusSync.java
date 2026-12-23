@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.network.CompanionPackets;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -11,7 +12,8 @@ final class ShadowStatusSync {
 	}
 
 	static boolean mayProceed(ServerPlayer owner, ShadowCompanionData data) {
-		if (ShadowManifestationRules.mayRecall(data, owner.level().getGameTime())) return true;
+		if (TestingOverrides.cooldownsDisabled(owner.getUUID())
+				|| ShadowManifestationRules.mayRecall(data, owner.level().getGameTime())) return true;
 		long remaining = Math.max(0L, data.recallReadyAt() - owner.level().getGameTime());
 		publish(owner, new ShadowStatusSyncRules.Snapshot(false, data.energy(),
 				data.stance().serializedName(), data.revealed(), false,

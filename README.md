@@ -438,7 +438,9 @@ Administrator travel resolves the registered dimension, loads only its fixed ent
 
 Optional Fabric Permissions API providers may grant the independent nodes `powers.command.diagnose`, `powers.command.testing`, `powers.command.travel`, `powers.command.assign`, `powers.command.recover`, and `powers.command.boss`; without a provider, the configured vanilla operator tier remains authoritative.
 
-Testing commands are operator-only, executor-local, session-only, and never bypass protection, amethyst, targeting, realm gates, damage, permissions, or Time Stop:
+Use /powers testing on for temporary rank 10 on both paths. All Rank Maze nodes are available, either allegiance can equip either artifact and any innate power, and Shadow can answer without the sword or Darkness tag. Personal energy costs, recovery timers, amethyst suppression and realm rank requirements are waived. Activate the items normally. Use /give for supplies. The individual energy and cooldown switches alone do not unlock ranks.
+
+Use /powers testing off or /powers testing reset to restore earned ranks and reconcile incompatible powers. Disconnecting also clears the session. Real casts, inventory changes, discoveries and damage to the world remain. Operator permissions, other players’ consent, valid targets, shared world protections, safe landing checks, cast channels and exclusive control sessions still apply.
 
 ```text
 /powers testing [status]

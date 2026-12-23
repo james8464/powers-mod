@@ -80,8 +80,7 @@ public final class ImportedArtifactItem extends Item {
 			}
 			ImportedArtifactRules.HeartSpecialization specialization =
 					ImportedArtifactRules.heartSpecialization(texture);
-			if (!ImportedArtifactRules.mayEatHeart(specialization,
-					PlayerPowers.get(player).isDarknessUser())) {
+			if (!mayEatHeart(player, specialization)) {
 				explain(player, "item.powers.relic.heart_alignment");
 				return InteractionResult.FAIL;
 			}
@@ -121,10 +120,9 @@ public final class ImportedArtifactItem extends Item {
 		if (!level.isClientSide() && user instanceof ServerPlayer player) {
 			ImportedArtifactRules.HeartSpecialization specialization =
 					ImportedArtifactRules.heartSpecialization(texture);
-			if (!ImportedArtifactRules.mayEatHeart(specialization,
-					PlayerPowers.get(player).isDarknessUser())) return stack;
+			if (!mayEatHeart(player, specialization)) return stack;
 			if (specialization == ImportedArtifactRules.HeartSpecialization.LIVING) {
-				if (PlayerPowers.get(player).isDarknessUser()) {
+				if (TestingOverrides.unrestricted(player.getUUID()) || PlayerPowers.get(player).isDarknessUser()) {
 					// Use vanilla nutrition and effects, leaving consumption to the heart itself.
 					player.getFoodData().eat(net.minecraft.world.food.Foods.GOLDEN_APPLE);
 					for (var effect : net.minecraft.world.item.component.Consumables.GOLDEN_APPLE.onConsumeEffects()) {
@@ -225,6 +223,12 @@ public final class ImportedArtifactItem extends Item {
 		com.powers.network.PowersPackets.syncTo(player);
 		PowerFx.rune((ServerLevel) player.level(), player.position(), 1.8, 0x9D1735, 26, 0.0);
 		return true;
+	}
+
+	private static boolean mayEatHeart(ServerPlayer player, ImportedArtifactRules.HeartSpecialization specialization) {
+		return specialization != ImportedArtifactRules.HeartSpecialization.NONE
+				&& (TestingOverrides.unrestricted(player.getUUID())
+				|| ImportedArtifactRules.mayEatHeart(specialization, PlayerPowers.get(player).isDarknessUser()));
 	}
 
 	private boolean awakenHeart(ServerPlayer player) {

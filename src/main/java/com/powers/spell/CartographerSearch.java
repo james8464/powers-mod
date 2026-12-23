@@ -1,5 +1,6 @@
 package com.powers.spell;
 
+import com.powers.testing.TestingOverrides;
 import com.mojang.datafixers.util.Pair;
 import com.powers.PowersMod;
 import com.powers.player.PlayerPowers;
@@ -54,6 +55,7 @@ public final class CartographerSearch {
 
 	/** Prevents carried or otherwise under-qualified players from revealing locked realm sites. */
 	public static boolean mayReveal(ServerPlayer player, CartographerQuery query) {
+		if (TestingOverrides.unrestricted(player.getUUID())) return true;
 		var powers = PlayerPowers.get(player);
 		return CartographerVisibilityRules.mayReveal(query.kind() == CartographerQuery.Kind.LANDMARK,
 				realmKind((ServerLevel) player.level()), SkillSystem.hasDarknessTag(player),

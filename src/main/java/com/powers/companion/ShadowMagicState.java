@@ -18,7 +18,7 @@ public final class ShadowMagicState {
 	public static ShadowEnergyRules.TickResult tick(ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
 		ServerLevel level = (ServerLevel) shadow.level();
-		boolean amethyst = AmethystDampening.update(shadow);
+		boolean amethyst = !TestingOverrides.unrestricted(owner.getUUID()) && AmethystDampening.update(shadow);
 		boolean channeling = ShadowConjurationManager.active(owner.getUUID());
 		boolean linked = !channeling && owner.level() == level
 				&& owner.distanceToSqr(shadow) <= 24.0 * 24.0;
@@ -41,6 +41,6 @@ public final class ShadowMagicState {
 	}
 
 	public static boolean actionsSuppressed(ShadowCompanionEntity shadow) {
-		return shadow.hasEffect(PowersEffects.AMETHYST_POISONING);
+		return !TestingOverrides.unrestricted(shadow.ownerId()) && shadow.hasEffect(PowersEffects.AMETHYST_POISONING);
 	}
 }

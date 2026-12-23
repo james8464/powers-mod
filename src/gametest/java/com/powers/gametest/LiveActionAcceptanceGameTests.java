@@ -1,6 +1,11 @@
 package com.powers.gametest;
 
 import com.powers.PowersEntities;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.testing.TestingOverrides;
+import com.powers.player.SkillSystem;
+import com.powers.player.PlayerPowerAffinity;
 import com.powers.entity.PowerTestActor;
 import com.powers.player.PlayerPowers;
 import com.powers.magic.runtime.MagicRuntime;
@@ -25,6 +30,49 @@ public final class LiveActionAcceptanceGameTests {
 			"size_shift", "starfall", "thunderclap", "speed_burst", "telekinesis",
 			"super_speed", "breezy_bash", "invisibility", "gravity_displacement",
 			"ice_manipulation", "double_health");
+
+	@GameTest(maxTicks = 120)
+	@SuppressWarnings("removal")
+	public void testingCommandGrantsTemporaryAccessOnlyToExecutor(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		var other = helper.makeMockServerPlayerInLevel();
+		var data = PlayerPowers.get(player);
+		var source = helper.getLevel().getServer().createCommandSourceStack().withEntity(player);
+		var before = data.rankProgress(false);
+		try {
+			FixtureCommands.execute("powers testing on", source);
+			helper.assertTrue(TestingOverrides.unrestricted(player.getUUID()), "Testing command did not unlock access");
+			helper.assertFalse(TestingOverrides.unrestricted(other.getUUID()), "Leaked to another player");
+			helper.assertTrue(SkillSystem.effectiveLevel(player) == 10 && SkillSystem.canEnterDarkRealm(player), "Rank or realm blocked");
+			for (var alignment : ArtifactAlignment.values()) {
+				helper.assertTrue(ArtifactWeaponManager.rank(player, alignment) == 10
+						&& ArtifactWeaponManager.authorized(player, alignment), "Artifact blocked " + alignment);
+			}
+			for (var power : PowerRegistry.getAll()) {
+				helper.assertTrue(PlayerPowerAffinity.permits(player, power), "Forbidden " + power.id());
+				ActivationCooldowns.start(player, power.ability(), 600);
+				helper.assertTrue(ActivationCooldowns.isReady(player, power.ability()), "Cooldown " + power.id());
+			}
+			helper.assertTrue(data.setRankFocus(false, "might_1"), "Rank focus locked");
+			int energy = data.energy();
+			helper.assertTrue(data.consumeEnergy(energy + 100) && data.energy() == energy, "Energy not free");
+			data.setSlots(player, List.of("powers:void_beam", "powers:starfall", "powers:flight"));
+			FixtureCommands.execute("powers testing off", source);
+			helper.assertFalse(TestingOverrides.unrestricted(player.getUUID()), "Still unlocked");
+			helper.assertTrue(SkillSystem.effectiveLevel(player) == 0 && data.darknessLevel() == 0, "Rank persisted");
+			helper.assertTrue(before.equals(data.rankProgress(false)), "Testing changed saved rank path");
+			helper.assertFalse(SkillSystem.canEnterDarkRealm(player), "Realm gate did not return");
+			helper.assertFalse(data.getSlotIds().contains("powers:void_beam"), "Illegal slot persisted");
+			FixtureCommands.execute("powers testing on", source);
+			FixtureCommands.execute("powers testing reset", source);
+			helper.assertTrue(TestingOverrides.state(player.getUUID()).equals(TestingOverrides.State.DEFAULT), "Reset failed");
+		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
+			throw new AssertionError(error);
+		} finally {
+			TestingOverrides.clear(player.getUUID());
+		}
+		helper.succeed();
+	}
 
 	@GameTest(maxTicks = 200)
 	@SuppressWarnings("removal")

@@ -1,5 +1,6 @@
 package com.powers.power.travel;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.companion.ShadowCompanionEntity;
@@ -53,7 +54,8 @@ public final class SafeDestinationResolver {
 
 		BlockPos feet = BlockPos.containing(requested);
 		if (!LoadedChunks.contains(target, feet)) return new Result(DestinationFailure.UNLOADED_CHUNK, requested);
-		if (!recovery(kind) && !(subject instanceof ShadowCompanionEntity)) {
+		if (!recovery(kind) && !(subject instanceof ShadowCompanionEntity)
+				&& !(subject instanceof ServerPlayer tester && TestingOverrides.unrestricted(tester.getUUID()))) {
 			EnumSet<CrossSystemPrecedence.Guard> guards = EnumSet.noneOf(CrossSystemPrecedence.Guard.class);
 			if (PowerProtection.isSafeZone(target, requested)) guards.add(CrossSystemPrecedence.Guard.SAFE_ZONE);
 			if (AmethystDampening.findPoweredWard(target, feet).isPresent()) {
@@ -109,7 +111,7 @@ public final class SafeDestinationResolver {
 				border.getMinZ(), border.getMaxZ());
 		if (bounds != DestinationFailure.NONE) return new Result(bounds, requested);
 
-		if (subject instanceof ServerPlayer player) {
+		if (subject instanceof ServerPlayer player && !TestingOverrides.unrestricted(player.getUUID())) {
 			PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 			DestinationFailure realm = realmFailure(
 					player.level().dimension().identifier().toString(), target.dimension().identifier().toString(), kind,

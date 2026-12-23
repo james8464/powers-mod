@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.PowersItems;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
@@ -70,7 +71,7 @@ public final class RealmWaystep {
 		}
 
 		Integer last = LAST_STEP.get(owner);
-		if (last != null && now - last < WaystepRules.COOLDOWN) {
+		if (last != null && now - last < WaystepRules.COOLDOWN && !TestingOverrides.cooldownsDisabled(owner)) {
 			message(player, "cooldown", (WaystepRules.COOLDOWN - (now - last) + 19) / 20);
 			return true;
 		}
@@ -204,7 +205,7 @@ public final class RealmWaystep {
 			message(player, "blocked");
 			return;
 		}
-		LAST_STEP.put(owner, server.getTickCount());
+		if (!TestingOverrides.cooldownsDisabled(owner)) LAST_STEP.put(owner, server.getTickCount());
 		player.resetFallDistance();
 		int rgb = color(channel.realm());
 		PowerFx.spiral(level, channel.from(), 1.1, 2.7, rgb, 22, 0);

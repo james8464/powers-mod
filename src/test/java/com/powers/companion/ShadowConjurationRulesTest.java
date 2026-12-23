@@ -43,6 +43,16 @@ class ShadowConjurationRulesTest {
 		assertEquals(1200, ready.channelTicks());
 	}
 
+	@Test
+	void energyOverridePreservesTheRiteWithoutChargingThePool() {
+		var free = ShadowConjurationRules.evaluate(facts(1, true, true)
+				.withCrystal(true, true).withEnergy(0));
+		assertTrue(free.allowed());
+		assertTrue(free.rite());
+		assertEquals(0, free.cost());
+		assertEquals(1200, free.channelTicks());
+	}
+
 	private static ShadowConjurationFacts facts(int count, boolean ownNamespace, boolean testing) {
 		return new ShadowConjurationFacts(count, 64, ShadowConjurationTier.COMMON, ownNamespace,
 				false, false, false, false, false, false, testing, 1850);

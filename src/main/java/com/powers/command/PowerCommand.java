@@ -1,5 +1,6 @@
 package com.powers.command;
 
+import com.powers.testing.TestingOverrides;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
@@ -15,7 +16,7 @@ import com.powers.mind.BodyProxyManager;
 import com.powers.power.Ability;
 import com.powers.power.Power;
 import com.powers.power.PowerRegistry;
-import com.powers.power.PowerAffinity;
+import com.powers.player.PlayerPowerAffinity;
 import com.powers.progression.RankGraph;
 import com.powers.progression.RankGraphRegistry;
 import com.powers.progression.RankNode;
@@ -235,7 +236,7 @@ public final class PowerCommand {
 
 	private static int pathRespec(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		int cost = PowersConfigLoader.get().rankRespecExperienceLevels();
+		int cost = TestingOverrides.unrestricted(player.getUUID()) ? 0 : PowersConfigLoader.get().rankRespecExperienceLevels();
 		if (player.experienceLevel < cost) {
 			context.getSource().sendFailure(Component.literal("The respec ritual requires " + cost + " levels."));
 			return 0;
@@ -346,9 +347,7 @@ public final class PowerCommand {
 			return 0;
 		}
 		String canonicalPowerId = power.id().toString();
-		PowerAffinity allegiance = SkillSystem.hasDarknessTag(player)
-				? PowerAffinity.DARKNESS : PowerAffinity.RADIANT;
-		if (!power.affinity().permits(allegiance)) {
+		if (!PlayerPowerAffinity.permits(player, power)) {
 			context.getSource().sendFailure(Component.literal("That innate power belongs to the other allegiance."));
 			return 0;
 		}
@@ -358,14 +357,18 @@ public final class PowerCommand {
 		if (ids.size() != PlayerPowers.SLOT_COUNT) {
 			ids = new java.util.ArrayList<>();
 			for (Power p : PowerRegistry.randomDistinct(PlayerPowers.SLOT_COUNT,
-					new java.util.Random(), allegiance)) {
+					new java.util.Random(), PlayerPowerAffinity.allegiance(player))) {
 				ids.add(p.id().toString());
 			}
 		}
-		// Reject duplicate slots so one assignment cannot reduce loadout variety.
-		if (ids.contains(canonicalPowerId) && !ids.get(slot).equals(canonicalPowerId)) {
-			context.getSource().sendFailure(Component.literal("That power is already assigned to another slot."));
-			return 0;
+		// A test script may always request the same key. Move the displaced power to the old key.
+		int existing = ids.indexOf(canonicalPowerId);
+		if (existing >= 0 && existing != slot) {
+			if (!TestingOverrides.unrestricted(player.getUUID())) {
+				context.getSource().sendFailure(Component.literal("That power is already assigned to another slot."));
+				return 0;
+			}
+			ids.set(existing, ids.get(slot));
 		}
 		ids.set(slot, canonicalPowerId);
 		PlayerPowers.get(player).setSlots(player, ids);

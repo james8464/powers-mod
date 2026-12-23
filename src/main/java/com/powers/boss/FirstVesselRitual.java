@@ -38,7 +38,8 @@ public final class FirstVesselRitual {
 	public static boolean invoke(ServerPlayer player, BlockPos altar) {
 		if (!(player.level() instanceof ServerLevel level)
 				|| level.getBlockState(altar).getBlock() != PowersBlocks.ARCANE_CRUCIBLE) return false;
-		if (!SkillSystem.hasDarknessTag(player) || PlayerPowers.get(player).darknessLevel() < 10) {
+		if (!com.powers.testing.TestingOverrides.unrestricted(player.getUUID())
+				&& (!SkillSystem.hasDarknessTag(player) || PlayerPowers.get(player).darknessLevel() < 10)) {
 			PowerMessages.overlay(player, Component.translatable("boss.powers.first_vessel.ritual_locked"));
 			return false;
 		}

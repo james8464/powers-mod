@@ -1,5 +1,6 @@
 package com.powers.power;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersEffects;
 import com.powers.AmethystWardBlock;
@@ -76,9 +77,10 @@ public final class AmethystDampening {
 	/** Player-like entities share location/ward suppression; only real players carry inventories. */
 	public static boolean update(LivingEntity entity) {
 		if (!(entity.level() instanceof ServerLevel level)) return false;
-		boolean dampened = entity instanceof ServerPlayer player && hasAmethystItem(player)
+		boolean testing = entity instanceof ServerPlayer tester && TestingOverrides.unrestricted(tester.getUUID());
+		boolean dampened = !testing && (entity instanceof ServerPlayer player && hasAmethystItem(player)
 				|| naturalAmethystNearby(level, entity.blockPosition())
-				|| findPoweredWard(level, entity.blockPosition()).isPresent();
+				|| findPoweredWard(level, entity.blockPosition()).isPresent());
 		if (dampened) {
 			// 30 ticks is plenty because this effect gets refreshed on every update
 			entity.addEffect(PowerStatusEffects.hidden(
@@ -162,7 +164,8 @@ public final class AmethystDampening {
 
 	/** whether the entity is currently under the amethyst poisoning effect */
 	public static boolean isDampened(LivingEntity entity) {
-		return entity != null && entity.hasEffect(PowersEffects.AMETHYST_POISONING);
+		return entity != null && entity.hasEffect(PowersEffects.AMETHYST_POISONING)
+				&& !(entity instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID()));
 	}
 
 	/** Location-only suppression used by non-player tactical entities and rituals. */

@@ -335,7 +335,7 @@ final class TestingCommand {
 	private static int reset(CommandContext<CommandSourceStack> context)
 			throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		TestingOverrides.clear(player.getUUID());
+		TestingAccess.setAccess(player, false);
 		com.powers.testing.network.PacketFaultController.configure(
 				context.getSource().getServer(),
 				com.powers.testing.network.PacketFaultProfile.disabled());
@@ -380,10 +380,9 @@ final class TestingCommand {
 	private static int setAll(CommandContext<CommandSourceStack> context, boolean enabled)
 			throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		TestingOverrides.setAll(player.getUUID(), enabled);
+		TestingAccess.setAccess(player, enabled);
 		audit(context, player, enabled ? "all_disabled" : "all_normal");
-		if (enabled) refillPlayer(player);
-		else PlayerPowers.get(player).clearCooldowns();
+
 		return status(context);
 	}
 
@@ -411,19 +410,12 @@ final class TestingCommand {
 	private static int refill(CommandContext<CommandSourceStack> context)
 			throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		refillPlayer(player);
+		TestingAccess.refillPlayer(player);
 		audit(context, player, "refill");
 		context.getSource().sendSuccess(() -> Component.literal(
 				"Energy refilled and saved power cooldowns cleared.")
 				.withStyle(ChatFormatting.AQUA), false);
 		return 1;
-	}
-
-	private static void refillPlayer(ServerPlayer player) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		data.forceRestoreEnergy();
-		data.clearCooldowns();
-		PowersPackets.syncTo(player);
 	}
 
 	private static void audit(CommandContext<CommandSourceStack> context,
@@ -436,7 +428,7 @@ final class TestingCommand {
 			throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		TestingOverrides.State state = TestingOverrides.state(player.getUUID());
-		context.getSource().sendSuccess(() -> Component.literal("Testing limits — energy: ")
+		context.getSource().sendSuccess(() -> Component.literal("Testing access " + (state.unrestricted() ? "ON (rank 10, both paths, all realms)" : "OFF") + " · energy: ")
 				.append(toggle(state.energyDisabled())).append(Component.literal(", cooldowns: "))
 				.append(toggle(state.cooldownsDisabled())), false);
 		return 1;

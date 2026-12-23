@@ -1,5 +1,6 @@
 package com.powers.realm;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.fx.CastPalette;
 
 import com.powers.PowersMod;
@@ -27,6 +28,7 @@ public final class RealmConfinementManager {
 
 	/** Returns an under-qualified dead player to the realm that still owns them. */
 	public static boolean restoreAfterDeath(ServerPlayer oldPlayer, ServerPlayer respawned) {
+		if (TestingOverrides.unrestricted(respawned.getUUID())) return false;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(respawned);
 		String required = RealmConfinementRules.requiredRespawnRealm(
 				oldPlayer.level().dimension().identifier().toString(),

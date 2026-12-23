@@ -1,5 +1,6 @@
 package com.powers.network;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
@@ -256,6 +257,7 @@ final class LocatorSpellPackets {
 	}
 
 	private static boolean hasOrdinaryRealmAccess(ServerPlayer player, LivingEntity target) {
+		if (TestingOverrides.unrestricted(player.getUUID())) return true;
 		ResourceKey<Level> targetDimension = target.level().dimension();
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		if (isLightRealm(targetDimension)) {

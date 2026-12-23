@@ -1,5 +1,7 @@
 package com.powers.player;
 
+import com.powers.testing.TestingOverrides;
+import net.minecraft.server.level.ServerPlayer;
 import com.powers.progression.RankGraph;
 import com.powers.progression.RankGraphRegistry;
 import com.powers.progression.RankProgress;
@@ -25,6 +27,9 @@ final class PlayerRankState {
 		AttachmentType<String> focusType = darkness ? DARK_RANK_FOCUS : RANK_FOCUS;
 		List<String> completed = target.getAttachedOrElse(nodesType, List.of());
 		RankGraph graph = darkness ? RankGraphRegistry.darkness() : RankGraphRegistry.light();
+		if (target instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID())) {
+			return TestingOverrides.maze(player.getUUID(), darkness, graph);
+		}
 		if (!completed.isEmpty()) {
 			return new RankProgress(new LinkedHashSet<>(completed), target.getAttachedOrElse(focusType, ""));
 		}
@@ -36,6 +41,9 @@ final class PlayerRankState {
 
 	static boolean unlock(AttachmentTarget target, boolean darkness, int earnedDepth, String nodeId) {
 		RankGraph graph = darkness ? RankGraphRegistry.darkness() : RankGraphRegistry.light();
+		if (target instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID())) {
+			return TestingOverrides.focus(player.getUUID(), darkness, graph, nodeId);
+		}
 		RankProgress progress = progress(target, darkness, earnedDepth);
 		if (!graph.unlockable(progress.completed(), earnedDepth).contains(nodeId)) return false;
 		LinkedHashSet<String> updated = new LinkedHashSet<>(progress.completed());
@@ -45,6 +53,9 @@ final class PlayerRankState {
 	}
 
 	static boolean focus(AttachmentTarget target, boolean darkness, int legacyLevel, String nodeId) {
+		if (target instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID())) {
+			return TestingOverrides.focus(player.getUUID(), darkness, darkness ? RankGraphRegistry.darkness() : RankGraphRegistry.light(), nodeId);
+		}
 		RankProgress progress = progress(target, darkness, legacyLevel);
 		if (!progress.completed().contains(nodeId)) return false;
 		target.setAttached(darkness ? DARK_RANK_FOCUS : RANK_FOCUS, nodeId);
@@ -53,6 +64,10 @@ final class PlayerRankState {
 
 	static void resetToLegacyPath(AttachmentTarget target, boolean darkness, int legacyLevel) {
 		RankGraph graph = darkness ? RankGraphRegistry.darkness() : RankGraphRegistry.light();
+		if (target instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID())) {
+			TestingOverrides.resetMaze(player.getUUID(), darkness);
+			return;
+		}
 		store(target, darkness, RankProgress.migrateLegacy(graph, legacyLevel));
 	}
 

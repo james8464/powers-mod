@@ -32,7 +32,7 @@ public final class KnowledgeService {
 	/** Resolve an explicit request for an action's rules before optional generated dialogue. */
 	public static String actionDefinition(ServerPlayer player, String question) {
 		var powers = PlayerPowers.get(player);
-		return INDEX.definition(question, Math.max(powers.skillLevel(), powers.darknessLevel()));
+		return INDEX.definition(question, com.powers.testing.TestingOverrides.unrestricted(player.getUUID()) ? 10 : Math.max(powers.skillLevel(), powers.darknessLevel()));
 	}
 
 	public static KnowledgeAnswer answer(ServerPlayer player, String question) {
@@ -69,7 +69,7 @@ public final class KnowledgeService {
 	private static KnowledgeQuery query(ServerPlayer player, String question) {
 		List<String> context = context(player);
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		int revealRank = Math.max(data.skillLevel(), data.darknessLevel());
+		int revealRank = com.powers.testing.TestingOverrides.unrestricted(player.getUUID()) ? 10 : Math.max(data.skillLevel(), data.darknessLevel());
 		String diagnostic = MagicAttemptJournal.global().latestFailure(player.getUUID(), question,
 				player.level().getGameTime()).map(MagicDiagnosticAnswer::text).orElse("");
 		return new KnowledgeQuery(question, revealRank, context, diagnostic);

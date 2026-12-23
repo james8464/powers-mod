@@ -39,11 +39,11 @@ public final class CombatTerrainImpact {
 		if (source != CastSource.ARTIFACT) return 0;
 		if (ArtifactWeaponManager.holds(player, ArtifactAlignment.DARKNESS)
 				&& ArtifactWeaponManager.authorized(player, ArtifactAlignment.DARKNESS)) {
-			return PlayerPowers.get(player).darknessLevel();
+			return ArtifactWeaponManager.rank(player, ArtifactAlignment.DARKNESS);
 		}
 		if (ArtifactWeaponManager.holds(player, ArtifactAlignment.LIGHT)
 				&& ArtifactWeaponManager.authorized(player, ArtifactAlignment.LIGHT)) {
-			return PlayerPowers.get(player).skillLevel();
+			return ArtifactWeaponManager.rank(player, ArtifactAlignment.LIGHT);
 		}
 		return 0;
 	}

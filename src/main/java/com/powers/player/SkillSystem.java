@@ -166,6 +166,7 @@ public final class SkillSystem {
 	}
 
 	public static int effectiveLevel(ServerPlayer player) {
+		if (com.powers.testing.TestingOverrides.unrestricted(player.getUUID())) return MAX_LEVEL;
 		return hasDarknessTag(player)
 			? PlayerPowers.get(player).darknessLevel()
 			: PlayerPowers.get(player).skillLevel();
@@ -177,7 +178,7 @@ public final class SkillSystem {
 
 	// worthy of the dark realm: tagged players at darkness rank 5 or higher
 	public static boolean canEnterDarkRealm(ServerPlayer player) {
-		return hasDarknessTag(player) && PlayerPowers.get(player).darknessLevel() >= DARKNESS_GATE_LEVEL;
+		return com.powers.testing.TestingOverrides.unrestricted(player.getUUID()) || hasDarknessTag(player) && PlayerPowers.get(player).darknessLevel() >= DARKNESS_GATE_LEVEL;
 	}
 
 	/**

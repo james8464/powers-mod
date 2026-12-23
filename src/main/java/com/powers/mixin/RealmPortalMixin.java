@@ -1,5 +1,6 @@
 package com.powers.mixin;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.realm.RealmPortalRules;
@@ -22,7 +23,7 @@ public abstract class RealmPortalMixin {
 	@Inject(method = "getPortalDestination", at = @At("HEAD"), cancellable = true)
 	private void powers$enforceRealmDeparture(ServerLevel level, Entity entity, BlockPos pos,
 			CallbackInfoReturnable<TeleportTransition> cir) {
-		if (!(entity instanceof ServerPlayer player)) return;
+		if (!(entity instanceof ServerPlayer player) || TestingOverrides.unrestricted(player.getUUID())) return;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		if (!RealmPortalRules.mayDepart(level.dimension().identifier().toString(),
 				SkillSystem.hasDarknessTag(player), data.skillLevel(), data.darknessLevel())) {

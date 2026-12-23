@@ -321,7 +321,8 @@ public class VesselPossessionAbility extends Ability {
 
 	private static boolean rankAllowsControl(ServerPlayer owner, LivingEntity target,
 			PossessionRules.SessionKind kind) {
-		return !PossessionRules.requiresRankCheck(kind) || !(target instanceof ServerPlayer playerTarget)
+		return com.powers.testing.TestingOverrides.unrestricted(owner.getUUID())
+				|| !PossessionRules.requiresRankCheck(kind) || !(target instanceof ServerPlayer playerTarget)
 				|| PossessionRules.rankAllows(
 						SkillSystem.effectiveLevel(owner), SkillSystem.effectiveLevel(playerTarget));
 	}

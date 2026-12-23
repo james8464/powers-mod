@@ -20,11 +20,11 @@ public final class ShadowConjurationRules {
 		}
 		if (facts.crystal()) {
 			if (!facts.darkCrystal()) return denied(facts, 1, "crystal_forbidden");
-			if (facts.energy() < ShadowCompanionRules.MAX_ENERGY) {
+			if (!facts.testingBypass() && facts.energy() < ShadowCompanionRules.MAX_ENERGY) {
 				return denied(facts, 1, "full_energy_required");
 			}
 			return new Decision(true, ShadowConjurationTier.MYTHIC, 1,
-					ShadowCompanionRules.MAX_ENERGY, DARK_CRYSTAL_CHANNEL_TICKS,
+					facts.testingBypass() ? 0 : ShadowCompanionRules.MAX_ENERGY, DARK_CRYSTAL_CHANNEL_TICKS,
 					true, "allowed_dark_crystal_rite");
 		}
 		int cost = facts.testingBypass() ? 0 : facts.tier().energyCost();

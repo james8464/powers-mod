@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
@@ -168,8 +169,7 @@ public final class PrivateCompanionManager {
 
 	static void summon(ServerPlayer owner) {
 		ShadowCompanionData data = ShadowCompanionStore.get(owner);
-		long now = owner.level().getGameTime();
-		if (!ShadowManifestationRules.mayRecall(data, now)) {
+		if (!ShadowStatusSync.mayProceed(owner, data)) {
 			ShadowCompanionMessaging.replyPrivate(owner,
 					"The blade is still rebuilding what was broken.");
 			return;
@@ -322,6 +322,7 @@ public final class PrivateCompanionManager {
 	}
 
 	static boolean eligible(ServerPlayer player) {
+		if (TestingOverrides.unrestricted(player.getUUID())) return player.isAlive() && !player.isRemoved();
 		return PrivateCompanionRules.eligible(
 				SkillSystem.hasDarknessTag(player),
 				ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS),

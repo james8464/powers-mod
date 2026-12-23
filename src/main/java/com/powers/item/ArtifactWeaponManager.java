@@ -1,5 +1,6 @@
 package com.powers.item;
 
+import com.powers.testing.TestingOverrides;
 import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.fx.ShadowSwordFx;
@@ -153,6 +154,7 @@ public final class ArtifactWeaponManager {
 		}
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		List<Action> menuActions = actions(alignment);
+		boolean free = TestingOverrides.energyDisabled(player.getUUID());
 		List<ArtifactActionSnapshot> snapshots = menuActions.stream().map(action -> {
 			int authoredCost = CastScalingContext.withSource(CastSource.ARTIFACT,
 					() -> PowerEnergy.costBeforeArtifact(player, action.ability()));
@@ -171,7 +173,7 @@ public final class ArtifactWeaponManager {
 					com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(
 							player.getUUID()));
 			return new ArtifactActionSnapshot(action.definition().key(), action.definition().category(),
-					dismissing ? 0 : quote.cost(), dismissing ? 0 : quote.saved(), remaining, maximum, active, locked, variant);
+					free || dismissing ? 0 : quote.cost(), free || dismissing ? 0 : quote.saved(), remaining, maximum, active, locked, variant);
 		}).toList();
 		ShadowSwordPackets.openMenu(player, alignment, ArtifactSelectionState.selected(player, alignment),
 				rank(player, alignment), data.getSizeMorphOption(), data.energy(),
@@ -180,7 +182,8 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static boolean authorized(ServerPlayer player, ArtifactAlignment alignment) {
-		return ArtifactAuthorizationRules.mayUse(alignment, SkillSystem.hasDarknessTag(player));
+		return TestingOverrides.unrestricted(player.getUUID())
+				|| ArtifactAuthorizationRules.mayUse(alignment, SkillSystem.hasDarknessTag(player));
 	}
 
 	public static boolean holds(ServerPlayer player, ArtifactAlignment alignment) {
@@ -205,6 +208,9 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static int rank(ServerPlayer player, ArtifactAlignment alignment) {
+		if (TestingOverrides.unrestricted(player.getUUID())) {
+			return alignment == ArtifactAlignment.DARKNESS ? SkillSystem.DARKNESS_MAX_LEVEL : SkillSystem.MAX_LEVEL;
+		}
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		return alignment == ArtifactAlignment.DARKNESS ? data.darknessLevel() : data.skillLevel();
 	}
@@ -215,6 +221,7 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static int cooldown(ServerPlayer player, ArtifactAlignment alignment, Action action) {
+		if (TestingOverrides.cooldownsDisabled(player.getUUID())) return 0;
 		return CastScalingContext.withSource(CastSource.ARTIFACT,
 				() -> ArtifactCooldownRules.cooldownTicks(alignment, rank(player, alignment),
 						action.ability().cooldownTicksFor(player, PlayerPowers.get(player))));

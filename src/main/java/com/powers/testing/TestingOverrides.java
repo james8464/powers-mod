@@ -1,5 +1,9 @@
 package com.powers.testing;
 
+import com.powers.progression.RankGraph;
+import com.powers.progression.RankNode;
+import com.powers.progression.RankProgress;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -8,8 +12,30 @@ import java.util.UUID;
 public final class TestingOverrides {
 	private static final Map<UUID, State> STATES = new HashMap<>();
 
-	public record State(boolean energyDisabled, boolean cooldownsDisabled) {
-		public static final State DEFAULT = new State(false, false);
+	// Never attach a test maze to a player save. Keep the two paths independent.
+	private static final Map<UUID, Map<Boolean, RankProgress>> MAZES = new HashMap<>();
+
+	public static RankProgress maze(UUID id, boolean dark, RankGraph graph) {
+		if (!unrestricted(id)) throw new IllegalStateException("Testing is off");
+		return MAZES.computeIfAbsent(id, key -> new HashMap<>()).computeIfAbsent(dark, key ->
+				new RankProgress(graph.nodes().stream().map(RankNode::id).collect(java.util.stream.Collectors.toSet()),
+						RankProgress.migrateLegacy(graph, 10).focus()));
+	}
+
+	public static boolean focus(UUID id, boolean dark, RankGraph graph, String node) {
+		if (!unrestricted(id) || graph.node(node) == null) return false;
+		var progress = maze(id, dark, graph);
+		MAZES.get(id).put(dark, new RankProgress(progress.completed(), node));
+		return true;
+	}
+
+	public static void resetMaze(UUID id, boolean dark) {
+		var paths = MAZES.get(id);
+		if (paths != null) paths.remove(dark);
+	}
+
+	public record State(boolean energyDisabled, boolean cooldownsDisabled, boolean unrestricted) {
+		public static final State DEFAULT = new State(false, false, false);
 	}
 
 	private TestingOverrides() {
@@ -27,26 +53,37 @@ public final class TestingOverrides {
 		return state(playerId).cooldownsDisabled();
 	}
 
+	public static boolean unrestricted(UUID playerId) {
+		return state(playerId).unrestricted();
+	}
+
+	/** Only the permission-checked master command enables access beyond cost overrides. */
+	public static void setUnrestricted(UUID playerId, boolean enabled) {
+		setState(playerId, enabled ? new State(true, true, true) : State.DEFAULT);
+	}
+
 	public static void setAll(UUID playerId, boolean disabled) {
-		setState(playerId, new State(disabled, disabled));
+		setState(playerId, new State(disabled, disabled, false));
 	}
 
 	public static void setEnergyDisabled(UUID playerId, boolean disabled) {
 		State current = state(playerId);
-		setState(playerId, new State(disabled, current.cooldownsDisabled()));
+		setState(playerId, new State(disabled, current.cooldownsDisabled(), current.unrestricted()));
 	}
 
 	public static void setCooldownsDisabled(UUID playerId, boolean disabled) {
 		State current = state(playerId);
-		setState(playerId, new State(current.energyDisabled(), disabled));
+		setState(playerId, new State(current.energyDisabled(), disabled, current.unrestricted()));
 	}
 
 	public static void clear(UUID playerId) {
 		STATES.remove(playerId);
+		MAZES.remove(playerId);
 	}
 
 	public static void clearAll() {
 		STATES.clear();
+		MAZES.clear();
 	}
 
 	/** Returns the post-payment pool without mutating persisted player data. */
@@ -60,6 +97,7 @@ public final class TestingOverrides {
 	}
 
 	private static void setState(UUID playerId, State state) {
+		if (!state.unrestricted()) MAZES.remove(playerId);
 		if (State.DEFAULT.equals(state)) STATES.remove(playerId);
 		else STATES.put(playerId, state);
 	}

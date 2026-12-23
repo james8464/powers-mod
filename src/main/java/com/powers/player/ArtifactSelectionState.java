@@ -25,8 +25,7 @@ public final class ArtifactSelectionState {
 
 	public static String selected(ServerPlayer player, ArtifactAlignment alignment) {
 		String stored = peekSelected(player, alignment);
-		int rank = alignment == ArtifactAlignment.DARKNESS
-				? PlayerPowers.get(player).darknessLevel() : PlayerPowers.get(player).skillLevel();
+		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
 		String migrated = ArtifactSelectionMigration.migrate(alignment, stored, rank);
 		if (!migrated.equals(stored)) select(player, alignment, migrated);
 		return migrated;
@@ -34,8 +33,7 @@ public final class ArtifactSelectionState {
 
 	public static boolean select(ServerPlayer player, ArtifactAlignment alignment, String key) {
 		if (key == null || key.length() > 96) return false;
-		int rank = alignment == ArtifactAlignment.DARKNESS
-				? PlayerPowers.get(player).darknessLevel() : PlayerPowers.get(player).skillLevel();
+		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
 		String canonical = ArtifactSelectionMigration.migrate(alignment, key, rank);
 		if (ArtifactActionCatalogue.find(alignment, canonical) == null) return false;
 		if (alignment == ArtifactAlignment.DARKNESS) {
@@ -51,8 +49,7 @@ public final class ArtifactSelectionState {
 		List<String> stored = alignment == ArtifactAlignment.DARKNESS
 				? player.getAttachedOrElse(PlayerPowerAttachments.SHADOW_SWORD_FAVOURITES, List.of())
 				: player.getAttachedOrElse(PlayerPowerAttachments.HEAVENLY_PARTISAN_FAVOURITES, List.of());
-		int rank = alignment == ArtifactAlignment.DARKNESS
-				? PlayerPowers.get(player).darknessLevel() : PlayerPowers.get(player).skillLevel();
+		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
 		List<String> reconciled = ArtifactFavouriteRules.reconcile(stored,
 				ArtifactActionCatalogue.forAlignment(alignment), alignment, rank, selected(player, alignment));
 		if (!reconciled.equals(stored)) setFavourites(player, alignment, reconciled);
@@ -62,8 +59,7 @@ public final class ArtifactSelectionState {
 	/** Server-validates and persists one direct library-to-wheel binding. */
 	public static boolean bindFavourite(ServerPlayer player, ArtifactAlignment alignment,
 			int slot, String key) {
-		int rank = alignment == ArtifactAlignment.DARKNESS
-				? PlayerPowers.get(player).darknessLevel() : PlayerPowers.get(player).skillLevel();
+		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
 		String canonical = ArtifactSelectionMigration.migrate(alignment, key, rank);
 		var definition = ArtifactActionCatalogue.find(alignment, canonical);
 		if (slot < 0 || slot >= ArtifactFavouriteRules.SLOT_COUNT || definition == null

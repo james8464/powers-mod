@@ -86,8 +86,8 @@ public final class ShadowConjurationManager {
 			ShadowConjurationRules.Decision decision) {
 		UUID ownerId = owner.getUUID();
 		if (RITES.containsKey(ownerId)) return new Outcome(false, true, "rite_already_active", 0, 0);
-		if (!shadow.revealed()) return new Outcome(false, false, "rite_requires_reveal", 0, 0);
-		if (hasDarkCrystal(owner)) {
+		if (!TestingOverrides.unrestricted(ownerId) && !shadow.revealed()) return new Outcome(false, false, "rite_requires_reveal", 0, 0);
+		if (!TestingOverrides.unrestricted(owner.getUUID()) && hasDarkCrystal(owner)) {
 			return new Outcome(false, false, "dark_crystal_already_carried", 0, 0);
 		}
 		Reservation reservation = new Reservation(decision.cost());
@@ -104,8 +104,12 @@ public final class ShadowConjurationManager {
 		boolean dimensionMismatch = owner.level() != shadow.level();
 		boolean movedOrHurt = shadow.position().distanceToSqr(rite.origin()) > 2.25
 				|| shadow.getHealth() < rite.startingHealth() || shadow.hurtTime > 0;
+		// An energy-free test rite does not reserve the well. Its normal testing refill
+		// must not look like an interrupted reservation, or survive leaving test mode.
+		boolean energyChanged = !TestingOverrides.energyDisabled(owner.getUUID())
+				&& (rite.reservation().energy == 0 || shadow.energy() > 0);
 		if (interrupts(bodyLost, !owner.isAlive(), dimensionMismatch,
-				shadow.energy() > 0 || ShadowMagicState.actionsSuppressed(shadow) || movedOrHurt)) {
+				energyChanged || ShadowMagicState.actionsSuppressed(shadow) || movedOrHurt)) {
 			return interrupt(owner, shadow, "rite_interrupted");
 		}
 		ServerLevel level = (ServerLevel) shadow.level();
@@ -121,7 +125,7 @@ public final class ShadowConjurationManager {
 		if (!riteComplete(rite.startedAt(), level.getGameTime())) {
 			return new Outcome(true, true, "channeling", 0, 0);
 		}
-		if (hasDarkCrystal(owner)) {
+		if (!TestingOverrides.unrestricted(owner.getUUID()) && hasDarkCrystal(owner)) {
 			return interrupt(owner, shadow, "duplicate_prevented");
 		}
 		RITES.remove(owner.getUUID());
