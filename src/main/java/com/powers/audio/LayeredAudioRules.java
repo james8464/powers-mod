@@ -23,6 +23,20 @@ public final class LayeredAudioRules {
 				reducedTinnitus && cue.tinnitusSensitive()));
 	}
 
+	/** Every listener hears the same slight detuning of a hit. Timed and harmonic cues keep their score. */
+	public static float playbackPitch(LayeredAudioCue cue, long eventId, float pitch) {
+		float width = switch (cue) {
+			case WARD_IMPACT, INTERACTION_CLASH, AMETHYST_FRACTURE, BEAM_RING -> .047F;
+			case DARK_WHISPER, BOSS_IMPACT_RING, RIFT_OPEN, RIFT_CLOSE -> .028F;
+			default -> 0F;
+		};
+		if (width == 0F) return pitch;
+		// Both tick and sequence matter, including when successive casts share the same tick.
+		long phase = (eventId ^ (eventId >>> 16)) * 0x9e3779b97f4a7c15L;
+		float signed = (phase >>> 40) / 8388608F - 1F;
+		return Math.clamp(pitch * (1F + width * signed), .25F, 4F);
+	}
+
 	public static float headroom(int concurrent, float cap) {
 		if (!Float.isFinite(cap) || cap <= 0.0F) return 0.0F;
 		int count = Math.clamp(concurrent, 1, 8);

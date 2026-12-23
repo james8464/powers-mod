@@ -12,7 +12,7 @@
     "INSTANT",
     "WORLD_INTERACTION"
   ],
-  "answer": "Choose a blueprint with the Orange Crystal. Leave enough open ground for the entire shape.",
+  "answer": "The Orange Crystal builds the Amber Atelier facing you. Leave seven blocks square and five high. Crouch and use it looking straight up to change plans.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

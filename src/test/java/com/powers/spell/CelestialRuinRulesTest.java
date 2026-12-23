@@ -10,6 +10,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CelestialRuinRulesTest {
 	@Test
+	void capsPlayerLaunchWithoutBoostingDistantTargetsOrChangingMobImpulse() {
+		assertEquals(4.5, CelestialRuinRules.impactImpulse(1, true));
+		assertEquals(18, CelestialRuinRules.impactImpulse(0, false));
+		assertEquals(CelestialRuinRules.knockback(5999), CelestialRuinRules.impactImpulse(5999, true));
+		assertEquals(0, CelestialRuinRules.impactImpulse(6000, true));
+	}
+
+	@Test
 	void ritualCountsDownForExactlyOneMinute() {
 		assertEquals(1_200, CelestialRuinRules.COUNTDOWN_TICKS);
 		assertEquals(50, CelestialRuinRules.BEAM_RADIUS);

@@ -12,7 +12,7 @@
     "CHANNEL",
     "CONTROL"
   ],
-  "answer": "Keep your target in sight through the cast. The anchor holds them in this dimension and blocks teleportation.",
+  "answer": "Keep your target in sight through the cast. The anchor blocks teleportation. Hold an ender pearl off hand and aim at a floor for Falling Orbit. It pulls monsters together for four seconds.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

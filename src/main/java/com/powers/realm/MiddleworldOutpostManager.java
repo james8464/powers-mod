@@ -31,45 +31,52 @@ public final class MiddleworldOutpostManager {
 		ServerLevel level = server.getLevel(MIDDLEWORLD);
 		if (level == null || level.players().isEmpty()) return;
 		int remaining = MiddleworldOutpostRules.maxBlocksPerPulse();
+		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
+		String dimension = level.dimension().identifier().toString();
 		for (MiddleworldOutpostRules.Outpost outpost : MiddleworldOutpostRules.outposts()) {
 			BlockPos center = new BlockPos(outpost.x(), RealmTerrain.provisionalArrivalY(level), outpost.z());
 			if (!LoadedChunks.contains(level, center)) continue;
-			remaining -= buildLibrary(level, outpost, remaining);
-			remaining -= buildRoad(level, outpost, remaining);
+			if (!progress.missing(dimension, java.util.List.of(outpost.id())).isEmpty()
+					&& routeLoaded(level, outpost)) {
+				remaining -= buildLibrary(level, outpost, remaining);
+				remaining -= buildRoad(level, outpost, remaining);
+				if (remaining > 0) progress.complete(dimension, outpost.id());
+			}
 			ensureArchivist(level, outpost);
 			if (remaining <= 0) break;
 		}
 		if (server.getTickCount() % 40 == 0) dreamWeather(level);
 	}
 
-	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
-		int edits = 0;
-		int y = RealmTerrain.floorY(level, outpost.x(), outpost.z());
-		for (int x = -2; x <= 2 && edits < remaining; x++) {
-			for (int z = -2; z <= 2 && edits < remaining; z++) {
-				BlockPos position = new BlockPos(outpost.x() + x, y, outpost.z() + z);
-				if (level.getBlockState(position).is(PowersBlocks.PURE_LIGHT)) {
-					level.setBlock(position, Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
-					edits++;
-				}
+	private static boolean routeLoaded(ServerLevel level, MiddleworldOutpostRules.Outpost outpost) {
+		int entryX = (int) RealmLayout.ENTRY_X, entryZ = (int) RealmLayout.ENTRY_Z;
+		for (int x = (Math.min(entryX, outpost.x()) - 4) >> 4; x <= (Math.max(entryX, outpost.x()) + 4) >> 4; x++) {
+			for (int z = (Math.min(entryZ, outpost.z()) - 4) >> 4; z <= (Math.max(entryZ, outpost.z()) + 4) >> 4; z++) {
+				if (!level.hasChunk(x, z)) return false;
 			}
 		}
-		for (int x : new int[] {-2, 2}) {
-			for (int z : new int[] {-2, 2}) {
-				if (edits >= remaining) return edits;
-				BlockPos shelf = new BlockPos(outpost.x() + x, y + 1, outpost.z() + z);
-				if (level.getBlockState(shelf).isAir()) {
-					level.setBlock(shelf, Blocks.CHISELED_BOOKSHELF.defaultBlockState(), 3);
-					edits++;
-				}
-			}
+		return true;
+	}
+
+	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
+		int edits = 0;
+		// The Middleworld has one flat layer. Player builds must never move this anchor upward.
+		BlockPos origin = new BlockPos(outpost.x(), level.getMinY(), outpost.z());
+		for (var tile : MiddleworldLibrary.plan(outpost.id())) {
+			if (edits >= remaining) break;
+			BlockPos pos = origin.offset(tile.offset());
+			var existing = level.getBlockState(pos);
+			if (tile.offset().getY() == 0 ? !existing.is(PowersBlocks.PURE_LIGHT) : !existing.isAir()) continue;
+			var state = tile.material().defaultBlockState();
+			if (!level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty())) continue;
+			if (level.setBlock(pos, state, 3)) edits++;
 		}
 		return edits;
 	}
 
 	private static int buildRoad(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
 		int edits = 0;
-		int y = RealmTerrain.floorY(level, outpost.x(), outpost.z());
+		int y = level.getMinY();
 		int x = (int) RealmLayout.ENTRY_X;
 		int z = (int) RealmLayout.ENTRY_Z;
 		while (x != outpost.x() && edits < remaining) {

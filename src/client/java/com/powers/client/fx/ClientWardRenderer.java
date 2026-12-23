@@ -152,12 +152,13 @@ public final class ClientWardRenderer {
 					: cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
 			double shine = Math.min(1, pulse + hit + (f.breakAge >= 0 ? 0.8 : 0));
 			int edge = color(alpha * (81 + 101 * rim * rim + 70 * glint + 160 * shine),
-					dark ? (shine > 0.4 ? 0xB0B0B0 : rim > .87 && !cracked ? 0x646464 : hue)
+					dark ? (shine > 0.4 ? 0xB0B0B0 : rim > .74 && !cracked ? 0x979797 : hue)
 							: shine > 0.4 ? 0xF1FFFF : light ? hue : hue | 0x406040);
 			int glass = color(alpha * ((dark ? 32 : 4) + 18 * rim * rim + 9 * glint + 72 * shine),
 					dark ? CastPalette.INK : hue);
-			int halo = color(alpha * (38 + 48 * rim * rim + 45 * glint + 84 * shine), hue);
-			int gold = color(alpha * (175 + 80 * glint), dark ? CastPalette.THORN : 0xFFF2BE);
+			int halo = color(alpha * (38 + 48 * rim * rim + 45 * glint + 84 * shine),
+					dark && rim > .74 ? 0x525252 : hue);
+			int gold = color(alpha * (175 + 80 * glint), dark ? 0x818181 : 0xFFF2BE);
 			// Corruption grows upward across the facets, racing ahead where a blow lands.
 			double growth = !dark || f.reduced ? 1 : Math.clamp(
 					(f.life - 3 * (n.y + 1) - seed * 0.06) / 6 + shine, 0, 1);
@@ -169,7 +170,7 @@ public final class ClientWardRenderer {
 					strip(out, f, n, a, b, radius, fall, 0, aperture, glass, glass);
 					if (detail) strip(out, f, n, a, b, radius, fall, aperture * 0.62, aperture, hue & 0xffffff, halo);
 				}
-				strip(out, f, n, a, b, radius, fall, aperture - (detail ? 0.036 + shine * 0.055 : 0.05), aperture, edge, edge);
+				strip(out, f, n, a, b, radius, fall, aperture - (dark && rim > .74 ? .075 : detail ? 0.036 + shine * 0.055 : 0.05), aperture, edge, edge);
 				if (detail && dark && growth > 0 && (i + seed) % 3 == 0) {
 					// Taper from the keystone to the rim, then fork along the neighbouring facet.
 					Vec3 fork = cell.spokes().get(i);

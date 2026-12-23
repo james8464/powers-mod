@@ -24,6 +24,7 @@ final class AstralChart {
 	private static final AstralChart GATE = new AstralChart(-8,-9, -5,-9, -5,4, 0,10, 5,4, 5,-9, 8,-9);
 	private static final AstralChart DOME = new AstralChart(0,10, -8,5, -6,-3, 0,-10, 6,-3, 8,5, 0,10, 0,-10);
 	private static final AstralChart PHOENIX = new AstralChart(0,-9, -4,2, -10,9, -7,1, 0,-4, 7,1, 10,9, 4,2, 0,-9);
+	private static final AstralChart ORBIT = new AstralChart(10,0, 3,6, -5,4, -7,-3, 0,-7, 6,-2, 2,3, -2,1, 0,0);
 	private static final AstralChart HOST = new AstralChart(-9,6, -4,0, 0,10, 4,0, 9,6, 6,-5, -6,-5, -9,6);
 
 	private final int[] xy;
@@ -58,6 +59,7 @@ final class AstralChart {
 			case DOME -> DOME;
 			case PHOENIX -> PHOENIX;
 			case HOST -> HOST;
+			case ORBIT -> ORBIT;
 		};
 	}
 }

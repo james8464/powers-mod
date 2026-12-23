@@ -1,6 +1,14 @@
 package com.powers.power.crystals;
 
+import com.powers.fx.CastPalette;
 import com.powers.protection.PowerProtection;
+import com.powers.util.BoundedEntityCandidates;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
 import com.powers.PowersMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,10 +48,46 @@ public final class CreationBlueprintService {
 					rejected.blockId, definition.template());
 			return false;
 		}
+		if ("powers:orange_chamber".equals(definition.id()) && !definition.isVanillaTemplate()) {
+			Rotation rotation = switch (Direction.fromYRot(player.getYRot())) {
+				case NORTH -> Rotation.CLOCKWISE_180;
+				case EAST -> Rotation.COUNTERCLOCKWISE_90;
+				case WEST -> Rotation.CLOCKWISE_90;
+				default -> Rotation.NONE;
+			};
+			targets = targets.stream().map(target -> new Target(
+					origin.offset(target.pos().subtract(origin).rotate(rotation)),
+					finish(target.state()).rotate(rotation))).toList();
+		}
+		if (occupied(level, targets)) return false;
 		return CreationBlueprintPreflight.placeAtomically(targets,
 				target -> mayPlace(player, level, target.pos()),
 				target -> level.setBlockAndUpdate(target.pos(), target.state()))
 				== CreationBlueprintPreflight.Result.PLACED;
+	}
+
+	private static BlockState finish(BlockState state) {
+		if (!CastPalette.corrupted()) return state;
+		if (state.is(Blocks.STAINED_GLASS.pick(DyeColor.ORANGE))) return Blocks.STAINED_GLASS.pick(DyeColor.BLACK).defaultBlockState();
+		if (state.is(Blocks.SMOOTH_SANDSTONE)) return Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+		if (state.is(Blocks.SMOOTH_SANDSTONE_SLAB)) return Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState();
+		return state;
+	}
+
+	// A single bounded query protects bodies without rejecting a player in the clear central aisle.
+	private static boolean occupied(ServerLevel level, List<Target> targets) {
+		if (targets.isEmpty()) return false;
+		AABB bounds = new AABB(targets.getFirst().pos());
+		for (var target : targets) bounds = bounds.minmax(new AABB(target.pos()));
+		var batch = BoundedEntityCandidates.collectBatch(level, EntityTypeTest.forClass(LivingEntity.class),
+				bounds, 64, entity -> entity.isAlive() && !entity.isSpectator());
+		if (batch.inspected() >= 64) return true;
+		for (var body : batch.candidates()) {
+			for (var target : targets) {
+				if (body.getBoundingBox().intersects(new AABB(target.pos()))) return true;
+			}
+		}
+		return false;
 	}
 
 	static List<Target> resolve(ServerLevel level, BlockPos origin, CreationBlueprintDefinition definition) {

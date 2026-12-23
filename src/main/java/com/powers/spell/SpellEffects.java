@@ -51,7 +51,8 @@ final class SpellEffects {
 				yield aimed instanceof ServerPlayer ? SpellTarget.entity(aimed) : SpellTarget.none();
 			}
 			case CELESTIAL_RUIN -> celestialTarget(caster, range);
-			case DIMENSIONAL_ANCHOR, BLOOD_READING ->
+			case DIMENSIONAL_ANCHOR -> FallingOrbit.acquire(caster, range);
+			case BLOOD_READING ->
 					SpellTarget.entity(PowerTargeting.findLivingTarget(caster, range));
 			case WARD_BREAKING_RITUAL -> SpellTarget.block(wardTarget(caster, range));
 			case DISPEL -> {
@@ -82,7 +83,9 @@ final class SpellEffects {
 			case GRAVE_RECALL -> graveRecall(caster);
 			case VERDANT_TENDING -> verdantTending(caster, values);
 			case CELESTIAL_RUIN -> celestialRuin(caster, lockedTarget, values.targetRange());
-			case DIMENSIONAL_ANCHOR -> com.powers.entity.PlayerLikeTarget.isCompatible(target)
+			case DIMENSIONAL_ANCHOR -> FallingOrbit.selected(spell, lockedTarget)
+					? blockTargetValid(caster, focus, lockedTarget.hitPoint(), values.targetRange()) && FallingOrbit.start(caster, focus)
+					: com.powers.entity.PlayerLikeTarget.isCompatible(target)
 					&& PowerProtection.mayForceMove(caster, target)
 					&& DimensionalAnchorAbility.apply(caster, target);
 			case PURIFICATION_CIRCLE -> purification(caster, values.purificationRadius(), values.potencyTier());
@@ -92,7 +95,7 @@ final class SpellEffects {
 		};
 		if (success) {
 			Vec3 origin = caster.position().add(0, 1, 0);
-			AstralSign sign = AstralSign.of(spell.effect());
+			AstralSign sign = FallingOrbit.selected(spell, lockedTarget) ? AstralSign.ORBIT : AstralSign.of(spell.effect());
 			Vec3 locus = lockedTarget != null && lockedTarget.blockPos() != null
 					? Vec3.atCenterOf(focus).add(0, 0.5, 0)
 					: target != null && spell.effect() != SpellEffect.DISPEL ? target.position() : caster.position();

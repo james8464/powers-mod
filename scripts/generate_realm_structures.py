@@ -50,81 +50,188 @@ def authored(alignment: str, site: str) -> list[Block]:
         blocks[(x, y, z)] = Block(x, y, z, name,
                                    tuple(sorted((properties or {}).items())), nbt)
 
-    def platform(radius: int) -> None:
+    dark = alignment == "dark"
+    trim = "minecraft:polished_blackstone" if dark else "minecraft:quartz_pillar"
+    tile = "minecraft:deepslate_tiles" if dark else "minecraft:smooth_quartz"
+    glass = "minecraft:black_stained_glass" if dark else "minecraft:yellow_stained_glass"
+    beacon = "minecraft:pearlescent_froglight" if dark else "minecraft:sea_lantern"
+    vein = "minecraft:chiseled_polished_blackstone" if dark else "minecraft:chiseled_quartz_block"
+    # Keep the existing memory cores. Use neutral black ridges and silver light around the dark core.
+    inlay = "minecraft:polished_basalt" if dark else "minecraft:cut_sandstone"
+    slab = "minecraft:polished_blackstone_slab" if dark else "minecraft:smooth_quartz_slab"
+
+    def platform(radius: int, square: bool = False) -> None:
         for x in range(-radius, radius + 1):
             for z in range(-radius, radius + 1):
-                if x * x + z * z <= radius * radius:
-                    put(x, 0, z, p["floor"])
+                d = max(abs(x), abs(z)) if square else round((x*x + z*z) ** .5)
+                if d > radius:
+                    continue
+                material = p["wall"] if d == radius else inlay if d == radius - 1 else tile
+                if x == 0 or z == 0:
+                    material = p["floor"]
+                if abs(x) == abs(z):
+                    material = beacon if d % 4 == 0 else trim
+                put(x, 0, z, material)
+
+    def spire(x: int, z: int, height: int) -> None:
+        for y in range(1, height + 1):
+            put(x, y, z, vein if y in (1, height - 1) else beacon if y == height else trim)
+        put(x, height + 1, z, glass if dark else slab)
+        if dark:
+            put(x, height + 2, z, "minecraft:polished_blackstone_wall")
+
+    def arch(x: int, z: int, dx: int, dz: int, height: int) -> None:
+        for side in (-1, 1):
+            spire(x + dx * side * 2, z + dz * side * 2, height)
+            put(x + dx * side, height - 1, z + dz * side, inlay)
+            put(x + dx * side, height, z + dz * side, trim)
+        put(x, height, z, beacon)
+        put(x, height + 1, z, vein)
 
     if site == "archive":
         platform(9)
-        for x in range(-7, 8):
-            for z in range(-5, 6):
-                put(x, 1, z, p["floor"])
-                edge = abs(x) == 7 or abs(z) == 5
-                for y in range(2, 6):
-                    if edge and not (z == -5 and abs(x) <= 1 and y <= 3): put(x, y, z, p["wall"])
-                if abs(x) <= 6 and z in (-4, 4) and x % 2 == 0: put(x, 2, z, p["shelves"])
-                if (x + z) % 3 == 0: put(x, 6, z, p["wall"])
-        for x in (-6, 6):
-            for z in (-4, 4): put(x, 5, z, p["lamp"])
-        put(0, 2, 3, "minecraft:lectern", {"facing": "north", "has_book": "false"})
+        # A vaulted reading hall with paired aisles, a skylight and two entrances.
+        for z in range(-6, 7):
+            for x in range(-8, 9):
+                if abs(z) <= 5 and abs(x) <= 7:
+                    put(x, 0, z, inlay if abs(x) == 3 else tile)
+                gable = 6 + (7 - abs(x)) // 3
+                if abs(x) == 7 and abs(z) <= 5:
+                    for y in range(1, 6):
+                        put(x, y, z, trim if z % 3 == 0 else glass if y >= 3 else p["wall"])
+                if abs(z) == 5 and abs(x) <= 7:
+                    for y in range(1, gable):
+                        if abs(x) > 1 or y > 3:
+                            put(x, y, z, glass if abs(x) < 2 and y >= 5 else p["wall"])
+                put(x, gable, z, trim if z % 3 == 0 else glass if abs(x) <= 4 else tile)
+        for sign in (-1, 1):
+            for x in (-6, -4, 4, 6):
+                for z in (1, 2, 3, 4):
+                    for y in (1, 2, 3):
+                        put(x, y, sign*z, p["shelves"], {"facing": "east" if x < 0 else "west"}
+                            if not dark else None)
+            for z in (-4, 0, 4):
+                spire(sign*3, z, 5)
+                put(sign*2, 5, z, slab)
+            arch(0, sign*6, 1, 0, 5)
+        put(0, 1, 3, "minecraft:lectern", {"facing": "north", "has_book": "false"})
     elif site == "labyrinth":
-        for x in range(-10, 11):
-            for z in range(-10, 11):
-                put(x, 0, z, p["floor"])
-                boundary = abs(x) == 10 or abs(z) == 10
-                inner = ((x % 2 == 0 and z % 2 == 0)
-                         or (x % 4 == 0 and (z + x * 3) % 7 != 0)
-                         or (z % 4 == 0 and (x - z * 5) % 7 != 0))
-                if (boundary or inner) and not (z == -10 and abs(x) <= 1) and not (abs(x) <= 1 and abs(z) <= 1):
-                    put(x, 1, z, p["wall"]); put(x, 2, z, p["wall"])
-        for x in (-8, 0, 8):
-            put(x, 1, 8 if x else -7, "minecraft:lever", {"face": "floor", "facing": "north", "powered": "false"})
+        platform(10, True)
+        # Gates alternate sides, leaving two-block lanes and a continuous route to every lever.
+        for radius, gate in ((10, "north"), (7, "east"), (4, "south")):
+            for x in range(-radius, radius + 1):
+                for z in range(-radius, radius + 1):
+                    if max(abs(x), abs(z)) != radius:
+                        continue
+                    if (gate == "north" and z < 0 and abs(x) <= 1
+                            or gate == "east" and x > 0 and abs(z) <= 1
+                            or gate == "south" and z > 0 and abs(x) <= 1):
+                        continue
+                    corner = abs(x) == abs(z)
+                    for y in (1, 2, 3):
+                        put(x, y, z, beacon if corner and y == 2 else inlay if y == 3 else p["wall"])
+                    if corner:
+                        spire(x, z, 5 if radius == 10 else 4)
+            if gate == "east":
+                arch(radius, 0, 0, 1, 4)
+            else:
+                arch(0, -radius if gate == "north" else radius, 1, 0, 4)
+        for x, z in ((-8, 8), (5, -5), (0, 2)):
+            put(x, 0, z, beacon)
+            put(x, 1, z, "minecraft:lever", {"face": "floor", "facing": "north", "powered": "false"})
     elif site == "shrine":
         platform(8)
-        for radius, y in ((6, 1), (4, 2), (2, 3)):
-            for x in range(-radius, radius + 1):
-                for z in range(-radius, radius + 1): put(x, y, z, p["accent"] if y == 3 else p["wall"])
-        for x in (-6, 6):
-            for z in (-6, 6):
-                for y in range(1, 7): put(x, y, z, p["wall"])
-                put(x, 7, z, p["lamp"])
+        # Four processional aisles converge on a suspended halo above the altar.
+        for x in range(-6, 7):
+            for z in range(-6, 7):
+                d = max(abs(x), abs(z))
+                if abs(x)+abs(z) > 9:
+                    continue
+                if d in (6, 5) and (x == 0 or z == 0):
+                    put(x, 0, z, beacon)
+                if 3 <= d <= 5 and min(abs(x), abs(z)) >= 2:
+                    for y in range(1, 7-d):
+                        put(x, y, z, inlay if y == 6-d else p["wall"])
+                if abs(x) + abs(z) == 4:
+                    put(x, 8, z, beacon if x == 0 or z == 0 else glass)
+                    put(x, 9, z, slab)
+                if abs(x) + abs(z) == 5:
+                    put(x, 7, z, trim)
+        for x in (-5, 5):
+            for z in (-5, 5):
+                spire(x, z, 9)
+                for k in (1, 2, 3):
+                    put(x - (k if x > 0 else -k), 7, z, trim)
+                    put(x, 7, z - (k if z > 0 else -k), trim)
         for x, z in ((0, -5), (5, 0), (0, 5), (-5, 0)):
             put(x, 1, z, "minecraft:chiseled_copper")
     elif site == "settlement":
         platform(10)
-        for ox, oz in ((-6, -4), (6, -4), (0, 6)):
+        for ox, oz in ((-6, -4), (6, -4), (0, 7)):
+            front = 1 if oz < 0 else -1
             for x in range(-3, 4):
                 for z in range(-3, 4):
-                    put(ox + x, 1, oz + z, p["floor"])
-                    for y in range(2, 5):
-                        if (abs(x) == 3 or abs(z) == 3) and not (z == 3 and x == 0 and y <= 3):
-                            put(ox + x, y, oz + z, p["wall"])
-                    put(ox + x, 5 + max(abs(x), abs(z)) // 3, oz + z, p["accent"])
-            put(ox, 3, oz, p["lamp"])
-        put(0, 1, 0, "minecraft:bell", {"attachment": "floor", "facing": "north", "powered": "false"})
+                    put(ox+x, 0, oz+z, tile)
+                    if abs(x) == 3 or abs(z) == 3:
+                        for y in range(1, 5):
+                            if z == front*3 and x == 0 and y <= 2:
+                                continue
+                            post = abs(x) == abs(z) or abs(x) == 1 and z == front*3
+                            window = y in (2, 3) and ((abs(x) == 3 and abs(z) <= 1) or (z == -front*3 and abs(x) <= 1))
+                            put(ox+x, y, oz+z, trim if post else glass if window else p["wall"])
+                    height = 8 - abs(x)
+                    put(ox+x, height, oz+z, inlay if x else vein)
+                    if abs(z) == 3:
+                        for y in range(5, height):
+                            put(ox+x, y, oz+z, beacon if x == 0 and y == 6 else tile)
+            for x in (-2, 2):
+                put(ox+x, 1, oz-2*front, p["shelves"])
+                put(ox+x, 2, oz-2*front, beacon)
+                put(ox+x, 1, oz+front, slab)
+            put(ox, 1, oz-2*front, "minecraft:crafting_table")
+            put(ox, 3, oz+3*front, beacon)
+        put(0, 1, -2, "minecraft:bell", {"attachment": "floor", "facing": "north", "powered": "false"})
     elif site == "font":
         platform(10)
-        for x in range(-7, 8):
-            for z in range(-7, 8):
-                distance = x * x + z * z
-                if distance <= 45: put(x, 1, z, p["wall"] if distance >= 32 else p["hazard"])
-                if distance == 49: put(x, 2, z, p["accent"])
-        for y in range(2, 8): put(0, y, 0, p["accent"])
-        put(0, 8, 0, p["lamp"])
-        for x, z in ((3, 0), (-3, 0), (0, 3), (0, -3)): put(x, 2, z, "minecraft:amethyst_block")
+        for x in range(-8, 9):
+            for z in range(-8, 9):
+                d = round((x*x + z*z) ** .5)
+                if d <= 6 and min(abs(x), abs(z)) >= 2:
+                    put(x, 0, z, p["hazard"] if abs(x) != abs(z) else beacon)
+                if d == 7 and min(abs(x), abs(z)) >= 2:
+                    put(x, 1, z, vein)
+                    put(x, 2, z, slab)
+                if d == 4:
+                    put(x, 7, z, beacon if min(abs(x), abs(z)) == 0 else glass)
+                if d == 5:
+                    put(x, 8, z, trim)
+                if d == 2:
+                    put(x, 5, z, glass)
+        for x, z in ((3, 0), (-3, 0), (0, 3), (0, -3)):
+            put(x, 1, z, "minecraft:amethyst_block")
+            put(x, 2, z, beacon)
+            for y in (3, 4, 5, 6):
+                put(x, y, z, glass)
+        for x in (-6, 6):
+            for z in (-6, 6):
+                spire(x, z, 7)
     else:
         platform(12)
         for x in range(-12, 13):
             for z in range(-12, 13):
-                distance = x * x + z * z
-                if 121 <= distance <= 144:
-                    put(x, 1, z, p["wall"])
-                    if (x + z) % 3 == 0: put(x, 2, z, p["wall"])
-        for x, z in ((-8, -8), (-8, 8), (8, -8), (8, 8)):
-            for y in range(1, 9): put(x, y, z, p["accent"])
-            put(x, 9, z, p["lamp"])
+                d = round((x*x + z*z) ** .5)
+                if d in (4, 8):
+                    put(x, 0, z, beacon if abs(x) == abs(z) else inlay)
+                if 10 <= d <= 12 and min(abs(x), abs(z)) > 1:
+                    for y in range(1, d-8):
+                        put(x, y, z, p["wall"] if y < d-9 else slab)
+                if d == 11:
+                    put(x, 9, z, beacon if (x+z) % 5 == 0 else trim)
+        for sign in (-1, 1):
+            arch(sign*11, 0, 0, 1, 8)
+            arch(0, sign*11, 1, 0, 8)
+            for z in (-8, 8):
+                spire(sign*8, z, 11)
         put(0, 1, -6, "minecraft:heavy_core")
 
     put(0, 1, 0, p["core"])

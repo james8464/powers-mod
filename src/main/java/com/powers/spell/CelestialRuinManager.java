@@ -342,11 +342,13 @@ public final class CelestialRuinManager {
 						Comparator.comparingDouble((LivingEntity entity) -> entity.distanceToSqr(epicenter))
 								.thenComparing(entity -> entity.getStringUUID()));
 			for (LivingEntity entity : entities) {
-				if (!PowerProtection.mayPowerDamage(null, entity)) continue;
+				if (entity.isSpectator() || !PowerProtection.mayPowerDamage(null, entity)) continue;
 				double distance = entity.position().distanceTo(epicenter);
 				float damage = CelestialRuinRules.damage(distance);
-				if (damage > 0.0f) entity.hurtServer(level, PowerDamage.celestialRuin(level), damage);
-				double force = CelestialRuinRules.knockback(distance);
+				// A ward may shatter on this hit. Checking for the ward afterwards would launch its owner.
+				if (damage <= 0 || !entity.hurtServer(level, PowerDamage.celestialRuin(level), damage)) continue;
+				if (!entity.isAlive() || SpellFieldManager.blocksForcedMovement(level, entity, caster)) continue;
+				double force = CelestialRuinRules.impactImpulse(distance, entity instanceof ServerPlayer);
 				if (force > 0.0) {
 					Vec3 direction = entity.position().subtract(epicenter);
 					double horizontal = Math.hypot(direction.x, direction.z);

@@ -9,6 +9,7 @@
 		"fabric-gametest": [
 			"com.powers.gametest.PowersGameTests",
 			"com.powers.spell.GiftWardGameTests",
+			"com.powers.spell.FallingOrbitGameTests",
 			"com.powers.gametest.RealmTemplateGameTests",
 			"com.powers.gametest.ItemInteractionGameTests",
 			"com.powers.gametest.LivingForceGameTests",

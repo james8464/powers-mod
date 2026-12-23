@@ -121,6 +121,10 @@ public final class ClientAstralRenderer {
 		int rim = alpha(dark ? CastPalette.THORN : bloom.shape.color(), fade * 0.86);
 		int core = alpha(dark ? 0x969696 : 0xFFFCEC, fade);
 		int veil = alpha(dark ? CastPalette.INK : bloom.shape.color(), fade * (dark ? 0.83 : 0.42));
+		if (bloom.sign == AstralSign.ORBIT) {
+			orbit(out, origin, t, size, dark, channel, detailed, rim, core, veil);
+			return;
+		}
 		double rise = channel ? 0.10 * Math.sin(t * 0.15) : 0.68 * growth;
 		double base = origin.y + 0.86 + rise;
 		for (int wing = 0; wing < (detailed ? 3 : 2); wing++) {
@@ -199,6 +203,38 @@ public final class ClientAstralRenderer {
 			point(out, x - dx * w, y, z - dz * w, halo);
 			point(out, x, y - h, z, core);
 		}
+	}
+
+	// Counter-tilted bands collapse to the gravity centre. The release unwinds them into a shock front.
+	private static void orbit(VertexConsumer out, Vec3 o, double t, double size, boolean dark,
+			boolean channel, boolean detailed, int rim, int core, int veil) {
+		int steps = detailed ? 32 : 16;
+		int bands = detailed ? 4 : 3;
+		double spin = t * (dark ? -.14 : .14);
+		for (int arm = 0; arm < bands; arm++) {
+			double x = 0, y = 0, z = 0;
+			double tilt = (arm % 2 == 0 ? 1 : -1) * (channel ? .36 : .17);
+			for (int i = 0; i <= steps; i++) {
+				double u = (double) i / steps;
+				double a = Math.TAU * (u * 1.22 + (double) arm / bands) + spin;
+				double r = channel ? size * (1.55 - 1.46 * u) : size * (.18 + u * .94 + t * .045);
+				double px = o.x + r * Math.cos(a), pz = o.z + r * Math.sin(a);
+				double py = o.y + r * tilt * Math.sin(a + arm * 1.5 + spin * .45);
+				double width = .025 + .105 * Math.sin(Math.PI * u);
+				if (i > 0) {
+					point(out, x, y, z, rim);
+					point(out, px, py, pz, i % 5 == 0 ? core : rim);
+					point(out, px, py - width, pz, veil);
+					point(out, x, y - width, z, veil);
+					if (i % 8 == 4) star(out, px, py, pz, Math.sin(a), -Math.cos(a), .072, core, rim);
+				}
+				x = px;
+				y = py;
+				z = pz;
+			}
+		}
+		star(out, o.x, o.y, o.z, Math.cos(spin), Math.sin(spin), .23, core, rim);
+		star(out, o.x, o.y, o.z, -Math.sin(spin), Math.cos(spin), .19, core, veil);
 	}
 
 	private static int alpha(int color, double opacity) {

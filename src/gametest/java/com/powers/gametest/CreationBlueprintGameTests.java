@@ -35,12 +35,22 @@ public final class CreationBlueprintGameTests {
 				"Atomic preflight allowed a partial write");
 
 		helper.getLevel().setBlock(blocked, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		player.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(blocked), 90, 0);
+		helper.assertFalse(CreationBlueprintService.place(player, helper.getLevel(), origin, blueprint),
+				"Creation tried to build a post inside the caster");
+		helper.assertTrue(helper.getLevel().getBlockState(untouched).isAir(), "Blocked body caused a partial write");
+		player.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(origin), 90, 0);
 		helper.assertTrue(CreationBlueprintService.place(player, helper.getLevel(), origin, blueprint),
 				"A clear validated blueprint was not placed");
 		helper.assertTrue(helper.getLevel().getBlockState(blocked).is(Blocks.CONCRETE.pick(DyeColor.ORANGE)),
 				"Validated frame material was not placed");
 		helper.assertTrue(helper.getLevel().getBlockState(origin.above(2)).is(Blocks.GLOWSTONE),
 				"Validated light material was not placed");
+
+		helper.assertTrue(helper.getLevel().getBlockState(origin.west(2)).is(Blocks.CRAFTING_TABLE)
+				&& helper.getLevel().getBlockState(origin.east(2)).isAir()
+				&& helper.getLevel().getBlockState(origin.above()).isAir(),
+				"Workshop did not face caster or obstructed its aisle");
 
 		// The shelters extend beyond the structure's loaded footprint. Preload
 		// every chunk intersecting each 16x16 inspection area before counting.

@@ -14,11 +14,18 @@ class CreationChamberBlueprintTest {
 				java.nio.file.Path.of("src/main/resources/data/powers/creation_blueprints/orange_chamber.json")))
 				.getAsJsonObject();
 		var placements = CreationBlueprintParser.parse("powers:orange_chamber", json).blocks();
-		assertEquals(26, placements.size());
+		assertTrue(placements.size() <= CreationBlueprintParser.MAX_BLOCKS);
 		assertEquals(placements.size(), new HashSet<>(placements.stream()
 				.map(CreationBlueprintDefinition.BlockEntry::offset).toList()).size());
 		assertTrue(placements.stream().allMatch(placement ->
-				java.util.Set.of("minecraft:orange_concrete", "minecraft:orange_stained_glass",
-						"minecraft:glowstone").contains(placement.block().toString())));
+				CreationBlueprintParser.approvedMaterial(placement.block())));
+		var layout = placements.stream().collect(java.util.stream.Collectors.toMap(
+				CreationBlueprintDefinition.BlockEntry::offset, entry -> entry.block().toString()));
+		assertEquals("minecraft:crafting_table", layout.get(new CreationBlueprintDefinition.Offset(0, 0, 2)));
+		assertEquals("minecraft:glowstone", layout.get(new CreationBlueprintDefinition.Offset(0, 2, 0)));
+		// Stand in the centre, walk to the workbench or leave through a three-wide doorway.
+		for (int x = -1; x <= 1; x++) for (int z = -2; z <= 1; z++) for (int y = 0; y < 2; y++) {
+			org.junit.jupiter.api.Assertions.assertFalse(layout.containsKey(new CreationBlueprintDefinition.Offset(x, y, z)));
+		}
 	}
 }

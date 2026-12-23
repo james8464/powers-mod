@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import math
 from pathlib import Path
 import struct
 
@@ -22,8 +21,8 @@ CUES = (
 )
 LAYERS = {
     "near": (15_000.0, 0.88, 2.0),
-    "mid": (7_000.0, 0.50, 8.0),
-    "far": (2_800.0, 0.24, 18.0),
+    "mid": (5_400.0, 0.61, 6.0),
+    "far": (1_850.0, 0.38, 14.0),
 }
 RATE = 44_100
 MAX_PEAK = 0.707
@@ -52,23 +51,22 @@ def ordinary_layer(master: np.ndarray, name: str) -> np.ndarray:
     cutoff, gain, attack_ms = LAYERS[name]
     source = master
     if name == "far":
-        slowed = signal.resample_poly(master, 100, 72)
-        source = np.pad(slowed[:len(master)], (0, max(0, len(master) - len(slowed))))
+        # Preserve the full decay. Cutting a slowed sound at its old length clicked
+        # at release and removed the last tick from the time magic cues.
+        source = signal.resample_poly(master, 100, 73)
+    if name != "near":
+        # More reflected energy reaches distant listeners than the direct attack.
+        delay = int(RATE * (.057 if name == "far" else .031))
+        reflected = np.pad(lowpass(source, 1200), (delay, 0))
+        dry = np.pad(source, (0, delay))
+        wet = .14 if name == "far" else .09
+        source = (1 - wet) * dry + wet * reflected
     return limit(soften_transient(lowpass(source, cutoff), attack_ms) * gain)
 
 
 def reduced_celestial_master(master: np.ndarray) -> np.ndarray:
-    absolute = np.abs(master)
-    window = max(1, round(RATE * 0.025))
-    envelope = np.convolve(absolute, np.ones(window) / window, mode="same")
-    maximum = float(np.max(envelope))
-    if maximum > 0.0:
-        envelope /= maximum
-    time = np.arange(len(master), dtype=np.float64) / RATE
-    warning = 0.30 * np.sin(2.0 * math.pi * 220.0 * time)
-    warning += 0.14 * np.sin(2.0 * math.pi * 880.0 * time)
-    warning += 0.06 * np.sin(2.0 * math.pi * 1_320.0 * time)
-    return warning * envelope
+    # Keep the timing, room and choir of the real warning, remove its bright edge.
+    return .87 * lowpass(lowpass(master, 1300), 1300)
 
 
 def ogg_crc_table() -> tuple[int, ...]:

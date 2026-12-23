@@ -9,7 +9,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/darkness.json` | blockstates | `9a3e8bb90dd6` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `35f8247af972` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `739f1094b482` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -24,77 +24,77 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `particles/root.json` | particles | `e09411967ede` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/shard.json` | particles | `aabb8e3d848a` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/spark.json` | particles | `ab031656cf84` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `sounds.json` | sounds.json | `972a4a41e418` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `sounds/magic/amethyst_fracture.ogg` | sounds | `cf4b766784c8` | integrity | Ogg/Vorbis, 1 channel(s), 10547 bytes; stream decoded. |
-| `sounds/magic/beam_ring.ogg` | sounds | `153bbff46127` | integrity | Ogg/Vorbis, 1 channel(s), 10618 bytes; stream decoded. |
-| `sounds/magic/boss_impact_ring.ogg` | sounds | `38431cc37124` | integrity | Ogg/Vorbis, 1 channel(s), 14859 bytes; stream decoded. |
-| `sounds/magic/celestial_ring.ogg` | sounds | `7d17c163117c` | integrity | Ogg/Vorbis, 1 channel(s), 29935 bytes; stream decoded. |
-| `sounds/magic/crystal_resonate.ogg` | sounds | `c60c2c2d529f` | integrity | Ogg/Vorbis, 1 channel(s), 11263 bytes; stream decoded. |
-| `sounds/magic/dark_whisper.ogg` | sounds | `928def201581` | integrity | Ogg/Vorbis, 1 channel(s), 14442 bytes; stream decoded. |
+| `sounds.json` | sounds.json | `12c479e964d5` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `sounds/magic/amethyst_fracture.ogg` | sounds | `e552395d52fe` | integrity | Ogg/Vorbis, 1 channel(s), 12362 bytes; stream decoded. |
+| `sounds/magic/beam_ring.ogg` | sounds | `516345f5e1b3` | integrity | Ogg/Vorbis, 1 channel(s), 12206 bytes; stream decoded. |
+| `sounds/magic/boss_impact_ring.ogg` | sounds | `96641279a2b4` | integrity | Ogg/Vorbis, 1 channel(s), 14693 bytes; stream decoded. |
+| `sounds/magic/celestial_ring.ogg` | sounds | `56359bbc7de6` | integrity | Ogg/Vorbis, 1 channel(s), 34301 bytes; stream decoded. |
+| `sounds/magic/crystal_resonate.ogg` | sounds | `092078709864` | integrity | Ogg/Vorbis, 1 channel(s), 15544 bytes; stream decoded. |
+| `sounds/magic/dark_whisper.ogg` | sounds | `0da6db6d2e77` | integrity | Ogg/Vorbis, 1 channel(s), 13921 bytes; stream decoded. |
 | `sounds/magic/heavenfall_descent.ogg` | sounds | `e24bc9ab4243` | integrity | Ogg/Vorbis, 1 channel(s), 55521 bytes; stream decoded. |
 | `sounds/magic/heavenfall_impact.ogg` | sounds | `0a0487dd9352` | integrity | Ogg/Vorbis, 1 channel(s), 97577 bytes; stream decoded. |
 | `sounds/magic/heavenfall_omen.ogg` | sounds | `dd648ddcbabf` | integrity | Ogg/Vorbis, 1 channel(s), 45118 bytes; stream decoded. |
-| `sounds/magic/interaction_clash.ogg` | sounds | `7705651a85ef` | integrity | Ogg/Vorbis, 1 channel(s), 11348 bytes; stream decoded. |
-| `sounds/magic/layered/amethyst_fracture_far.ogg` | sounds | `30c8500f8eee` | integrity | Ogg/Vorbis, 1 channel(s), 7771 bytes; stream decoded. |
-| `sounds/magic/layered/amethyst_fracture_mid.ogg` | sounds | `c57448cd1f23` | integrity | Ogg/Vorbis, 1 channel(s), 9298 bytes; stream decoded. |
-| `sounds/magic/layered/amethyst_fracture_near.ogg` | sounds | `b2d18b324919` | integrity | Ogg/Vorbis, 1 channel(s), 10293 bytes; stream decoded. |
-| `sounds/magic/layered/beam_ring_far.ogg` | sounds | `7f0f3685fedb` | integrity | Ogg/Vorbis, 1 channel(s), 8008 bytes; stream decoded. |
-| `sounds/magic/layered/beam_ring_mid.ogg` | sounds | `9fdd140dc225` | integrity | Ogg/Vorbis, 1 channel(s), 8859 bytes; stream decoded. |
-| `sounds/magic/layered/beam_ring_near.ogg` | sounds | `c885661408f7` | integrity | Ogg/Vorbis, 1 channel(s), 10077 bytes; stream decoded. |
-| `sounds/magic/layered/boss_impact_ring_far.ogg` | sounds | `bd918b2049c6` | integrity | Ogg/Vorbis, 1 channel(s), 10337 bytes; stream decoded. |
-| `sounds/magic/layered/boss_impact_ring_mid.ogg` | sounds | `ac9297af212e` | integrity | Ogg/Vorbis, 1 channel(s), 10782 bytes; stream decoded. |
-| `sounds/magic/layered/boss_impact_ring_near.ogg` | sounds | `ef7185f38210` | integrity | Ogg/Vorbis, 1 channel(s), 14840 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_far.ogg` | sounds | `88b7b7e422f5` | integrity | Ogg/Vorbis, 1 channel(s), 22762 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_mid.ogg` | sounds | `d6efb4779cde` | integrity | Ogg/Vorbis, 1 channel(s), 25139 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_near.ogg` | sounds | `bbf1d771a7f1` | integrity | Ogg/Vorbis, 1 channel(s), 28811 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_reduced_far.ogg` | sounds | `a021f62b82ba` | integrity | Ogg/Vorbis, 1 channel(s), 16010 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_reduced_mid.ogg` | sounds | `7858df0c79cf` | integrity | Ogg/Vorbis, 1 channel(s), 17717 bytes; stream decoded. |
-| `sounds/magic/layered/celestial_ring_reduced_near.ogg` | sounds | `a6f87aa78a2f` | integrity | Ogg/Vorbis, 1 channel(s), 20863 bytes; stream decoded. |
-| `sounds/magic/layered/crystal_resonate_far.ogg` | sounds | `f53754e797cb` | integrity | Ogg/Vorbis, 1 channel(s), 7875 bytes; stream decoded. |
-| `sounds/magic/layered/crystal_resonate_mid.ogg` | sounds | `73054bf503e8` | integrity | Ogg/Vorbis, 1 channel(s), 9381 bytes; stream decoded. |
-| `sounds/magic/layered/crystal_resonate_near.ogg` | sounds | `76d45ded07b2` | integrity | Ogg/Vorbis, 1 channel(s), 11177 bytes; stream decoded. |
-| `sounds/magic/layered/dark_whisper_far.ogg` | sounds | `fd5ff13d64b0` | integrity | Ogg/Vorbis, 1 channel(s), 9952 bytes; stream decoded. |
-| `sounds/magic/layered/dark_whisper_mid.ogg` | sounds | `a0de57cbd5a6` | integrity | Ogg/Vorbis, 1 channel(s), 11900 bytes; stream decoded. |
-| `sounds/magic/layered/dark_whisper_near.ogg` | sounds | `8fdd5679a4b3` | integrity | Ogg/Vorbis, 1 channel(s), 14140 bytes; stream decoded. |
-| `sounds/magic/layered/interaction_clash_far.ogg` | sounds | `7626f6525802` | integrity | Ogg/Vorbis, 1 channel(s), 8331 bytes; stream decoded. |
-| `sounds/magic/layered/interaction_clash_mid.ogg` | sounds | `15919b2cf941` | integrity | Ogg/Vorbis, 1 channel(s), 9850 bytes; stream decoded. |
-| `sounds/magic/layered/interaction_clash_near.ogg` | sounds | `436d62949937` | integrity | Ogg/Vorbis, 1 channel(s), 11092 bytes; stream decoded. |
-| `sounds/magic/layered/light_chorus_far.ogg` | sounds | `648c1306811d` | integrity | Ogg/Vorbis, 1 channel(s), 8435 bytes; stream decoded. |
-| `sounds/magic/layered/light_chorus_mid.ogg` | sounds | `bfa25e0215fa` | integrity | Ogg/Vorbis, 1 channel(s), 9709 bytes; stream decoded. |
-| `sounds/magic/layered/light_chorus_near.ogg` | sounds | `15e23044734f` | integrity | Ogg/Vorbis, 1 channel(s), 11373 bytes; stream decoded. |
-| `sounds/magic/layered/rank_awaken_far.ogg` | sounds | `2776d04f23f9` | integrity | Ogg/Vorbis, 1 channel(s), 9380 bytes; stream decoded. |
-| `sounds/magic/layered/rank_awaken_mid.ogg` | sounds | `483c84d9fd04` | integrity | Ogg/Vorbis, 1 channel(s), 10570 bytes; stream decoded. |
-| `sounds/magic/layered/rank_awaken_near.ogg` | sounds | `dc3c2a25ccf6` | integrity | Ogg/Vorbis, 1 channel(s), 12616 bytes; stream decoded. |
-| `sounds/magic/layered/rift_close_far.ogg` | sounds | `36717c38c4c1` | integrity | Ogg/Vorbis, 1 channel(s), 8103 bytes; stream decoded. |
-| `sounds/magic/layered/rift_close_mid.ogg` | sounds | `35aa561e44fc` | integrity | Ogg/Vorbis, 1 channel(s), 9686 bytes; stream decoded. |
-| `sounds/magic/layered/rift_close_near.ogg` | sounds | `99058b687655` | integrity | Ogg/Vorbis, 1 channel(s), 11027 bytes; stream decoded. |
-| `sounds/magic/layered/rift_open_far.ogg` | sounds | `5ab9a439e3c6` | integrity | Ogg/Vorbis, 1 channel(s), 9554 bytes; stream decoded. |
-| `sounds/magic/layered/rift_open_mid.ogg` | sounds | `25d1181431c2` | integrity | Ogg/Vorbis, 1 channel(s), 11388 bytes; stream decoded. |
-| `sounds/magic/layered/rift_open_near.ogg` | sounds | `ccb53f4639ae` | integrity | Ogg/Vorbis, 1 channel(s), 13483 bytes; stream decoded. |
-| `sounds/magic/layered/rune_hum_far.ogg` | sounds | `366fdd315057` | integrity | Ogg/Vorbis, 1 channel(s), 7946 bytes; stream decoded. |
-| `sounds/magic/layered/rune_hum_mid.ogg` | sounds | `32283d83cab2` | integrity | Ogg/Vorbis, 1 channel(s), 9602 bytes; stream decoded. |
-| `sounds/magic/layered/rune_hum_near.ogg` | sounds | `0dc2f7fb9475` | integrity | Ogg/Vorbis, 1 channel(s), 10954 bytes; stream decoded. |
-| `sounds/magic/layered/soul_tether_far.ogg` | sounds | `8ed5292c09e5` | integrity | Ogg/Vorbis, 1 channel(s), 8978 bytes; stream decoded. |
-| `sounds/magic/layered/soul_tether_mid.ogg` | sounds | `d1550c04b30d` | integrity | Ogg/Vorbis, 1 channel(s), 10418 bytes; stream decoded. |
-| `sounds/magic/layered/soul_tether_near.ogg` | sounds | `dfea94060504` | integrity | Ogg/Vorbis, 1 channel(s), 12515 bytes; stream decoded. |
-| `sounds/magic/layered/time_release_far.ogg` | sounds | `b254751e60be` | integrity | Ogg/Vorbis, 1 channel(s), 7633 bytes; stream decoded. |
-| `sounds/magic/layered/time_release_mid.ogg` | sounds | `63ef6ec4e42a` | integrity | Ogg/Vorbis, 1 channel(s), 9297 bytes; stream decoded. |
-| `sounds/magic/layered/time_release_near.ogg` | sounds | `92566e28b547` | integrity | Ogg/Vorbis, 1 channel(s), 10573 bytes; stream decoded. |
-| `sounds/magic/layered/time_suspend_far.ogg` | sounds | `817f0b69c750` | integrity | Ogg/Vorbis, 1 channel(s), 9274 bytes; stream decoded. |
-| `sounds/magic/layered/time_suspend_mid.ogg` | sounds | `22b22cee05a4` | integrity | Ogg/Vorbis, 1 channel(s), 11051 bytes; stream decoded. |
-| `sounds/magic/layered/time_suspend_near.ogg` | sounds | `1c35605fdddd` | integrity | Ogg/Vorbis, 1 channel(s), 13185 bytes; stream decoded. |
-| `sounds/magic/layered/ward_impact_far.ogg` | sounds | `4997fccc245d` | integrity | Ogg/Vorbis, 1 channel(s), 7405 bytes; stream decoded. |
-| `sounds/magic/layered/ward_impact_mid.ogg` | sounds | `99e555563cc4` | integrity | Ogg/Vorbis, 1 channel(s), 8805 bytes; stream decoded. |
-| `sounds/magic/layered/ward_impact_near.ogg` | sounds | `1ae7ba8782a1` | integrity | Ogg/Vorbis, 1 channel(s), 9582 bytes; stream decoded. |
-| `sounds/magic/light_chorus.ogg` | sounds | `1a3d2a9cc636` | integrity | Ogg/Vorbis, 1 channel(s), 11555 bytes; stream decoded. |
-| `sounds/magic/rank_awaken.ogg` | sounds | `2ecb05ec2ac3` | integrity | Ogg/Vorbis, 1 channel(s), 12854 bytes; stream decoded. |
-| `sounds/magic/rift_close.ogg` | sounds | `bd9d9a613fbe` | integrity | Ogg/Vorbis, 1 channel(s), 11390 bytes; stream decoded. |
-| `sounds/magic/rift_open.ogg` | sounds | `8df0b971bbce` | integrity | Ogg/Vorbis, 1 channel(s), 13849 bytes; stream decoded. |
-| `sounds/magic/rune_hum.ogg` | sounds | `118dc8302b2f` | integrity | Ogg/Vorbis, 1 channel(s), 11289 bytes; stream decoded. |
-| `sounds/magic/soul_tether.ogg` | sounds | `bf4aa1de0fee` | integrity | Ogg/Vorbis, 1 channel(s), 12692 bytes; stream decoded. |
-| `sounds/magic/time_release.ogg` | sounds | `2d60851b092a` | integrity | Ogg/Vorbis, 1 channel(s), 10848 bytes; stream decoded. |
-| `sounds/magic/time_suspend.ogg` | sounds | `6c90a77a5ed5` | integrity | Ogg/Vorbis, 1 channel(s), 13316 bytes; stream decoded. |
-| `sounds/magic/ward_impact.ogg` | sounds | `b25b0ca05e77` | integrity | Ogg/Vorbis, 1 channel(s), 9816 bytes; stream decoded. |
+| `sounds/magic/interaction_clash.ogg` | sounds | `ce8623fcdf0c` | integrity | Ogg/Vorbis, 1 channel(s), 10673 bytes; stream decoded. |
+| `sounds/magic/layered/amethyst_fracture_far.ogg` | sounds | `afb3d9d9cfdf` | integrity | Ogg/Vorbis, 1 channel(s), 10241 bytes; stream decoded. |
+| `sounds/magic/layered/amethyst_fracture_mid.ogg` | sounds | `6b2b5ea261a2` | integrity | Ogg/Vorbis, 1 channel(s), 10880 bytes; stream decoded. |
+| `sounds/magic/layered/amethyst_fracture_near.ogg` | sounds | `5acc370a6c4b` | integrity | Ogg/Vorbis, 1 channel(s), 12296 bytes; stream decoded. |
+| `sounds/magic/layered/beam_ring_far.ogg` | sounds | `209e327f7109` | integrity | Ogg/Vorbis, 1 channel(s), 10283 bytes; stream decoded. |
+| `sounds/magic/layered/beam_ring_mid.ogg` | sounds | `07dd348d752a` | integrity | Ogg/Vorbis, 1 channel(s), 10690 bytes; stream decoded. |
+| `sounds/magic/layered/beam_ring_near.ogg` | sounds | `b2af4aeadd37` | integrity | Ogg/Vorbis, 1 channel(s), 12169 bytes; stream decoded. |
+| `sounds/magic/layered/boss_impact_ring_far.ogg` | sounds | `918835e65c33` | integrity | Ogg/Vorbis, 1 channel(s), 12616 bytes; stream decoded. |
+| `sounds/magic/layered/boss_impact_ring_mid.ogg` | sounds | `5459f340e3e7` | integrity | Ogg/Vorbis, 1 channel(s), 12775 bytes; stream decoded. |
+| `sounds/magic/layered/boss_impact_ring_near.ogg` | sounds | `4b0a1305ce1f` | integrity | Ogg/Vorbis, 1 channel(s), 14697 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_far.ogg` | sounds | `0a6f950d3d05` | integrity | Ogg/Vorbis, 1 channel(s), 27474 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_mid.ogg` | sounds | `c0de02b18567` | integrity | Ogg/Vorbis, 1 channel(s), 29403 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_near.ogg` | sounds | `7bc7e5a65096` | integrity | Ogg/Vorbis, 1 channel(s), 34432 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_reduced_far.ogg` | sounds | `4dd2dbfe54a3` | integrity | Ogg/Vorbis, 1 channel(s), 19281 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_reduced_mid.ogg` | sounds | `4ae243df80ab` | integrity | Ogg/Vorbis, 1 channel(s), 17581 bytes; stream decoded. |
+| `sounds/magic/layered/celestial_ring_reduced_near.ogg` | sounds | `d41db0fc9e2c` | integrity | Ogg/Vorbis, 1 channel(s), 17723 bytes; stream decoded. |
+| `sounds/magic/layered/crystal_resonate_far.ogg` | sounds | `6642ee448ef5` | integrity | Ogg/Vorbis, 1 channel(s), 12926 bytes; stream decoded. |
+| `sounds/magic/layered/crystal_resonate_mid.ogg` | sounds | `26edf300ee70` | integrity | Ogg/Vorbis, 1 channel(s), 13781 bytes; stream decoded. |
+| `sounds/magic/layered/crystal_resonate_near.ogg` | sounds | `a12099537a6b` | integrity | Ogg/Vorbis, 1 channel(s), 15411 bytes; stream decoded. |
+| `sounds/magic/layered/dark_whisper_far.ogg` | sounds | `c8dac6b9f3b2` | integrity | Ogg/Vorbis, 1 channel(s), 11677 bytes; stream decoded. |
+| `sounds/magic/layered/dark_whisper_mid.ogg` | sounds | `4602308a5282` | integrity | Ogg/Vorbis, 1 channel(s), 11757 bytes; stream decoded. |
+| `sounds/magic/layered/dark_whisper_near.ogg` | sounds | `bc507651563d` | integrity | Ogg/Vorbis, 1 channel(s), 13886 bytes; stream decoded. |
+| `sounds/magic/layered/interaction_clash_far.ogg` | sounds | `97cb7f5de821` | integrity | Ogg/Vorbis, 1 channel(s), 9173 bytes; stream decoded. |
+| `sounds/magic/layered/interaction_clash_mid.ogg` | sounds | `746418064abe` | integrity | Ogg/Vorbis, 1 channel(s), 9500 bytes; stream decoded. |
+| `sounds/magic/layered/interaction_clash_near.ogg` | sounds | `8ca91f23221b` | integrity | Ogg/Vorbis, 1 channel(s), 10649 bytes; stream decoded. |
+| `sounds/magic/layered/light_chorus_far.ogg` | sounds | `c6ca8ef5befd` | integrity | Ogg/Vorbis, 1 channel(s), 13449 bytes; stream decoded. |
+| `sounds/magic/layered/light_chorus_mid.ogg` | sounds | `863069a72935` | integrity | Ogg/Vorbis, 1 channel(s), 14594 bytes; stream decoded. |
+| `sounds/magic/layered/light_chorus_near.ogg` | sounds | `2554dc94ddab` | integrity | Ogg/Vorbis, 1 channel(s), 17216 bytes; stream decoded. |
+| `sounds/magic/layered/rank_awaken_far.ogg` | sounds | `7231f5c47968` | integrity | Ogg/Vorbis, 1 channel(s), 17176 bytes; stream decoded. |
+| `sounds/magic/layered/rank_awaken_mid.ogg` | sounds | `60caaba5dfdf` | integrity | Ogg/Vorbis, 1 channel(s), 18674 bytes; stream decoded. |
+| `sounds/magic/layered/rank_awaken_near.ogg` | sounds | `9c09ecd0fc9a` | integrity | Ogg/Vorbis, 1 channel(s), 21773 bytes; stream decoded. |
+| `sounds/magic/layered/rift_close_far.ogg` | sounds | `86d3e4f048c0` | integrity | Ogg/Vorbis, 1 channel(s), 9022 bytes; stream decoded. |
+| `sounds/magic/layered/rift_close_mid.ogg` | sounds | `c490b0e36811` | integrity | Ogg/Vorbis, 1 channel(s), 9224 bytes; stream decoded. |
+| `sounds/magic/layered/rift_close_near.ogg` | sounds | `70b3030321ad` | integrity | Ogg/Vorbis, 1 channel(s), 10498 bytes; stream decoded. |
+| `sounds/magic/layered/rift_open_far.ogg` | sounds | `9ec42eb2d18d` | integrity | Ogg/Vorbis, 1 channel(s), 11311 bytes; stream decoded. |
+| `sounds/magic/layered/rift_open_mid.ogg` | sounds | `d55086456773` | integrity | Ogg/Vorbis, 1 channel(s), 11762 bytes; stream decoded. |
+| `sounds/magic/layered/rift_open_near.ogg` | sounds | `4778dd0afa7b` | integrity | Ogg/Vorbis, 1 channel(s), 13960 bytes; stream decoded. |
+| `sounds/magic/layered/rune_hum_far.ogg` | sounds | `8d5630a4f007` | integrity | Ogg/Vorbis, 1 channel(s), 8138 bytes; stream decoded. |
+| `sounds/magic/layered/rune_hum_mid.ogg` | sounds | `e0e7e2617b60` | integrity | Ogg/Vorbis, 1 channel(s), 8575 bytes; stream decoded. |
+| `sounds/magic/layered/rune_hum_near.ogg` | sounds | `6fcc6a92217a` | integrity | Ogg/Vorbis, 1 channel(s), 9364 bytes; stream decoded. |
+| `sounds/magic/layered/soul_tether_far.ogg` | sounds | `9ed522e0d1c2` | integrity | Ogg/Vorbis, 1 channel(s), 11498 bytes; stream decoded. |
+| `sounds/magic/layered/soul_tether_mid.ogg` | sounds | `816733d8a55c` | integrity | Ogg/Vorbis, 1 channel(s), 12571 bytes; stream decoded. |
+| `sounds/magic/layered/soul_tether_near.ogg` | sounds | `aa3a488ec872` | integrity | Ogg/Vorbis, 1 channel(s), 14499 bytes; stream decoded. |
+| `sounds/magic/layered/time_release_far.ogg` | sounds | `fdee21d95478` | integrity | Ogg/Vorbis, 1 channel(s), 9393 bytes; stream decoded. |
+| `sounds/magic/layered/time_release_mid.ogg` | sounds | `ece796b8b184` | integrity | Ogg/Vorbis, 1 channel(s), 9967 bytes; stream decoded. |
+| `sounds/magic/layered/time_release_near.ogg` | sounds | `45a4a4116b77` | integrity | Ogg/Vorbis, 1 channel(s), 10916 bytes; stream decoded. |
+| `sounds/magic/layered/time_suspend_far.ogg` | sounds | `3d512c7c5eff` | integrity | Ogg/Vorbis, 1 channel(s), 11706 bytes; stream decoded. |
+| `sounds/magic/layered/time_suspend_mid.ogg` | sounds | `970d4b500906` | integrity | Ogg/Vorbis, 1 channel(s), 12056 bytes; stream decoded. |
+| `sounds/magic/layered/time_suspend_near.ogg` | sounds | `039fbb302b6e` | integrity | Ogg/Vorbis, 1 channel(s), 13855 bytes; stream decoded. |
+| `sounds/magic/layered/ward_impact_far.ogg` | sounds | `d46540424b76` | integrity | Ogg/Vorbis, 1 channel(s), 9682 bytes; stream decoded. |
+| `sounds/magic/layered/ward_impact_mid.ogg` | sounds | `dbe53edd6d83` | integrity | Ogg/Vorbis, 1 channel(s), 9832 bytes; stream decoded. |
+| `sounds/magic/layered/ward_impact_near.ogg` | sounds | `d01840b22217` | integrity | Ogg/Vorbis, 1 channel(s), 10667 bytes; stream decoded. |
+| `sounds/magic/light_chorus.ogg` | sounds | `81670541e886` | integrity | Ogg/Vorbis, 1 channel(s), 17155 bytes; stream decoded. |
+| `sounds/magic/rank_awaken.ogg` | sounds | `1245de60069d` | integrity | Ogg/Vorbis, 1 channel(s), 21745 bytes; stream decoded. |
+| `sounds/magic/rift_close.ogg` | sounds | `c51fe90edbf1` | integrity | Ogg/Vorbis, 1 channel(s), 10497 bytes; stream decoded. |
+| `sounds/magic/rift_open.ogg` | sounds | `cd7c3d7df8c2` | integrity | Ogg/Vorbis, 1 channel(s), 14008 bytes; stream decoded. |
+| `sounds/magic/rune_hum.ogg` | sounds | `b8114a7a109b` | integrity | Ogg/Vorbis, 1 channel(s), 9427 bytes; stream decoded. |
+| `sounds/magic/soul_tether.ogg` | sounds | `6b4b8c202d09` | integrity | Ogg/Vorbis, 1 channel(s), 14467 bytes; stream decoded. |
+| `sounds/magic/time_release.ogg` | sounds | `0d9ec1348f3f` | integrity | Ogg/Vorbis, 1 channel(s), 10936 bytes; stream decoded. |
+| `sounds/magic/time_suspend.ogg` | sounds | `70175e078172` | integrity | Ogg/Vorbis, 1 channel(s), 13947 bytes; stream decoded. |
+| `sounds/magic/ward_impact.ogg` | sounds | `b9bb3a2f2f76` | integrity | Ogg/Vorbis, 1 channel(s), 10726 bytes; stream decoded. |
 | `textures/block/amethyst_ward_side_off.png` | textures | `27b6fca2856e` | integrity | PNG 16×16, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/amethyst_ward_side_on.png` | textures | `c0628c5b5ada` | integrity | PNG 16×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/amethyst_ward_side_on.png.mcmeta` | textures | `4d3bcabd8318` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -115,6 +115,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `textures/entity/first_vessel.png` | textures | `83245b548a10` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/light_herald.png` | textures | `d35fbe1f2294` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/radiant_sentinel.png` | textures | `2b3a8fdd3e0a` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/realm_metals.png` | textures | `ae485a76448c` | integrity | PNG 256×128, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/test_actor.png` | textures | `a36cd91fd2f8` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/radiant_path.png` | textures | `7d027877c130` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/shadow_path.png` | textures | `bdc8a02990ac` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |

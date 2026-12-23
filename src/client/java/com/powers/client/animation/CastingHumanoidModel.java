@@ -5,7 +5,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 /** Vanilla humanoid animation followed by bounded VFX-006 joint deltas. */
-public final class CastingHumanoidModel extends HumanoidModel<CastingHumanoidRenderState> {
+public class CastingHumanoidModel extends HumanoidModel<CastingHumanoidRenderState> {
 	public CastingHumanoidModel(ModelPart root) {
 		super(root);
 	}

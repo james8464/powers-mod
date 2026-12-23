@@ -14,11 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * creativity manifestation - the orange crystal's power of creation: conjure
- * a glowing orange creation chamber out of thin air at the block you're
- * looking at, wherever you want it
- */
+/** Builds the selected design, with the default workshop opening toward its caster. */
 public class CreativityManifestationAbility extends Ability {
 	private static final double BASE_REACH = 16.0;
 	private static final int COOLDOWN_TICKS = 200;
@@ -45,15 +41,26 @@ public class CreativityManifestationAbility extends Ability {
 			return true;
 		}
 		ServerLevel level = (ServerLevel) player.level();
-		HitResult hit = player.pick(scaledRange(player, BASE_REACH), 0.0f, false);
+		HitResult hit = player.pick(scaledRange(player, BASE_REACH), 1.0f, false);
 		if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return false;
 		BlockPos center = blockHit.getBlockPos().relative(blockHit.getDirection());
 		String selectedId = CreationBlueprintSelectionStore.selected(player, registry.ids());
 		CreationBlueprintDefinition selected = registry.findOrFirst(selectedId);
-		if (selected == null || !CreationBlueprintService.place(player, level, center, selected)) return false;
+		if (selected == null) return false;
+		if (!CreationBlueprintService.place(player, level, center, selected)) {
+			PowerMessages.overlay(player, Component.translatable("crystal.powers.blueprint_blocked", selected.name()));
+			return false;
+		}
 		Vec3 centerVec = Vec3.atCenterOf(center);
 		PowerFx.ring(level, centerVec, 3.2, 0xFF9800, 28, 0);
-		PowerFx.spiral(level, centerVec, 2.2, 2.5, 0xFF9800, 28, 0);
+		if ("powers:orange_chamber".equals(selectedId)) {
+			for (int x : new int[]{-2, 2}) for (int z : new int[]{-2, 2}) {
+				PowerFx.spiral(level, centerVec.add(x, 0, z), 0.8, 4.4, 0xFF9800, 14, 0);
+			}
+			PowerFx.rune(level, centerVec.add(0, 4.6, 0), 2.2, 0xFFD180, 24, Math.PI / 4);
+		} else {
+			PowerFx.spiral(level, centerVec, 2.2, 2.5, 0xFF9800, 28, 0);
+		}
 		PowerFx.rune(level, centerVec, 2.7, 0xFFD180, 32, Math.PI / 8);
 		PowerFx.sound(level, centerVec,
 				net.minecraft.sounds.SoundEvents.EVOKER_CAST_SPELL, 1.0f, 1.2f);

@@ -25,6 +25,7 @@
 	"client": [
 		"ArtifactScrollMixin",
 		"AvatarRendererMixin",
+		"CastingFireOverlayMixin",
 		"FlightModelMixin",
 		"LightRealmSkyMixin",
 		"OptionalItemModelFallbackMixin",

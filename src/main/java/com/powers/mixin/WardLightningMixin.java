@@ -31,6 +31,9 @@ abstract class WardLightningMixin {
 	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/Entity;thunderHit(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LightningBolt;)V"))
 	private boolean powers$groundOnce(Entity hit, ServerLevel level, LightningBolt bolt) {
+		// A grounded flash must not relight arrows that just fell off the shell.
+		if (powers$groundedFire && hit instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow
+				&& hit.distanceToSqr(bolt) < 4) return false;
 		if (!(hit instanceof LivingEntity target)) return true;
 		if (powers$grounded != null && powers$grounded.contains(hit.getUUID())) return false;
 		if (MagicShieldManager.global().isEmpty()) return true;

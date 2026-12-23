@@ -26,7 +26,8 @@ public enum AstralSign {
 	GATE(17, 0x96EDFF, 1.6),
 	DOME(18, 0x69DEFF, 4.4),
 	PHOENIX(19, 0xFFAC54, 2.5),
-	HOST(20, 0xFFE184, 4.9);
+	HOST(20, 0xFFE184, 4.9),
+	ORBIT(21, 0x63F4EE, 2.4);
 
 	private static final AstralSign[] SIGNS = values();
 	private final int id;
@@ -71,7 +72,7 @@ public enum AstralSign {
 		return switch (this) {
 			case COMET, BREACH, SUN, HOURGLASS, STAR, HEARTH, UNBIND, SPROUT, EYE,
 					HERALD, SEAL, DAWN, DOME, PHOENIX, HOST -> true;
-			case COMPASS, ANCHOR, PULSE, BOND, GATE -> false;
+			case COMPASS, ANCHOR, PULSE, BOND, GATE, ORBIT -> false;
 		};
 	}
 
@@ -89,6 +90,10 @@ public enum AstralSign {
 
 	public void release(ServerPlayer caster, Vec3 point) {
 		emit(caster, point, false);
+	}
+
+	public void sustain(net.minecraft.server.level.ServerLevel level, Vec3 center, boolean dark, boolean ongoing) {
+		ServerFxTransport.astral(level, center, this, ongoing, dark, radius, dark ? CastPalette.DARK : color);
 	}
 
 	private void emit(ServerPlayer caster, Vec3 point, boolean channel) {

@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.Identifier;
 
-/** Uses vanilla's full player proportions with a mod-owned 64x64 skin. */
+/** Routes realm creatures to their articulated meshes while preserving the player mannequin. */
 public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeMob,
 		CastingHumanoidRenderState, CastingHumanoidModel> {
 	private final Identifier texture;
@@ -28,10 +28,14 @@ public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeM
 
 	/** Allows private apparitions to omit the solid-world mob shadow. */
 	public PlayerLikeMobRenderer(EntityRendererProvider.Context context, String texture, float shadowRadius) {
-		super(context, new CastingHumanoidModel(context.bakeLayer(ModelLayers.PLAYER)), shadowRadius);
+		super(context, model(context, MantleRenderer.role(texture)), shadowRadius);
 		mantle = MantleRenderer.role(texture);
-		this.texture = PowersMod.id("textures/entity/" + texture + ".png");
+		this.texture = PowersMod.id("textures/entity/" + (mantle == null ? texture : "realm_metals") + ".png");
 		addLayer(new ItemInHandLayer<>(this));
+	}
+
+	private static CastingHumanoidModel model(EntityRendererProvider.Context context, MantleRenderer.Role role) {
+		return role == null ? new CastingHumanoidModel(context.bakeLayer(ModelLayers.PLAYER)) : new RealmFigure(role);
 	}
 
 	@Override
@@ -49,10 +53,12 @@ public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeM
 			CastingHumanoidRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, itemModelResolver);
+		state.reducedMotion = FxAccessibility.reducedMotion(Minecraft.getInstance());
+		state.figurePhase = (entity.getId() & 31) * .19F;
 		state.castingAngles = ClientCastingPoseManager.resolve(entity)
 				.map(resolved -> CastingPoseAngles.resolve(resolved.event().pose(),
 						resolved.event().style(), resolved.event().hand(), resolved.progress(),
-						FxAccessibility.reducedMotion(Minecraft.getInstance())).scale(
+						state.reducedMotion).scale(
 								CastingPoseLocomotion.scale(state.isFallFlying,
 										state.isVisuallySwimming, state.swimAmount,
 										state.walkAnimationSpeed, state.isPassenger)))

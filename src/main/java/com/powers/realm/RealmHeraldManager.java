@@ -46,7 +46,7 @@ public final class RealmHeraldManager {
 		if (!landmarks.missing(dimension, java.util.List.of(court.id())).isEmpty()) {
 			return TickResult.LANDMARK_INCOMPLETE;
 		}
-		BlockPos center = new BlockPos(court.x(), level.getMinY() + 2, court.z());
+		BlockPos center = new BlockPos(court.x(), RealmTerrain.arrivalY(level, court.x(), court.z()), court.z());
 		if (!LoadedChunks.contains(level, center)) return TickResult.CHUNK_UNLOADED;
 		var nearby = BoundedEntityCandidates.ofClass(level, RealmHerald.class,
 				new net.minecraft.world.phys.AABB(center).inflate(96.0), 1, RealmHerald::isAlive);
@@ -64,7 +64,7 @@ public final class RealmHeraldManager {
 		herald.beginCourtEncounter();
 		if (!level.addFreshEntity(herald)) return TickResult.SPAWN_FAILED;
 		VisualLightning.spawn(level, herald.position());
-		int color = kind == RealmKind.LIGHT ? 0xFFF2A8 : 0x54206E;
+		int color = kind == RealmKind.LIGHT ? 0xFFF2A8 : com.powers.fx.CastPalette.THORN;
 		PowerFx.eventRune(level, herald.position(), 7.0, color, 64, 0.0);
 		PowerFx.eventSpiral(level, herald.position(), 2.0, 9.0, color, 54, 0.0);
 		PowerFx.sound(level, herald.position(), kind == RealmKind.LIGHT

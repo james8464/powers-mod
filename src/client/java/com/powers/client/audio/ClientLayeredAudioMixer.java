@@ -14,6 +14,9 @@ import net.minecraft.world.phys.Vec3;
 /** Client-thread boundary for validating, classifying, and playing one semantic sound layer. */
 public final class ClientLayeredAudioMixer {
 	private static final ClientLayeredAudioState STATE = new ClientLayeredAudioState();
+	private static final boolean TRACE = System.getProperty("powers.vfx007.implementationSha") != null
+			|| System.getProperty("powers.qa.implementationSha") != null
+			|| System.getProperty("powers.video.output") != null || Boolean.getBoolean("powers.audio.trace");
 	private static Identifier lastDimension;
 
 	private ClientLayeredAudioMixer() {
@@ -62,7 +65,8 @@ public final class ClientLayeredAudioMixer {
 			record(payload, rawLayer, distance, obstructed, 0.0F, false, "dropped");
 			return;
 		}
-		float playedGain = play(minecraft, payload.cue(), resolved, payload.pitch(), origin);
+		float pitch = LayeredAudioRules.playbackPitch(payload.cue(), payload.eventId(), payload.pitch());
+		float playedGain = play(minecraft, payload.cue(), resolved, pitch, origin);
 		record(payload, resolved.layer(), distance, obstructed, playedGain,
 				resolved.reducedTinnitus(), playedGain > 0.0F ? "admitted" : "dropped");
 	}
@@ -75,7 +79,7 @@ public final class ClientLayeredAudioMixer {
 		var row = new ClientLayeredAudioAudit.Row(payload.cue(), layer, distance, obstructed,
 				effectiveGain, result, reducedTinnitus, payload.dimension(), payload.eventId(), sha);
 		ClientLayeredAudioAudit.record(row);
-		PowersMod.LOGGER.info("powers_layered_audio_audit {}", row.json());
+		if (TRACE) PowersMod.LOGGER.info("powers_layered_audio_audit {}", row.json());
 	}
 
 	/** Plays the existing client-authoritative Celestial cadence at its server-authored origin. */

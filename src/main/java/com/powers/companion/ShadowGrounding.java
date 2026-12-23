@@ -86,9 +86,11 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 						case "thunder" -> "alive with thunder.";
 						default -> "clear.";
 					};
-			return new ShadowGrounding("Current weather " + weather + ". Mention it." + blade,
+			String intent = q.contains("threat") || q.contains("taunt")
+					? " Address an enemy directly. Use the weather as cover. The blade cannot change the weather." : "";
+			return new ShadowGrounding("Current weather " + weather + ". Mention it." + blade + intent,
 					weather, includeBlade ? sky + " Let them hear " + name + " coming." : sky,
-					includeBlade ? sky + " " + name : "");
+					includeBlade ? sky + (intent.isEmpty() ? " " + name : " You will hear " + name + " before") : "");
 		}
 		if (!name.isEmpty() && BLADE.matcher(q).find() && !HAND.matcher(q).find() && !q.contains("which weapon")) {
 			return new ShadowGrounding("The player calls their blade " + name + ". Use its name.", name,

@@ -20,7 +20,7 @@ public final class CreationBlueprintParser {
 			"minecraft:sandstone", "minecraft:smooth_sandstone", "minecraft:sandstone_stairs",
 			"minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:orange_concrete",
 			"minecraft:glass", "minecraft:orange_stained_glass", "minecraft:glowstone",
-			"minecraft:torch", "minecraft:lantern");
+			"minecraft:torch", "minecraft:lantern", "minecraft:smooth_sandstone_slab", "minecraft:crafting_table");
 	private static final Set<String> APPROVED_TEMPLATES = Set.of(
 			"minecraft:village/plains/houses/plains_small_house_1",
 			"minecraft:village/desert/houses/desert_small_house_1");
@@ -56,8 +56,8 @@ public final class CreationBlueprintParser {
 			if (pos == null || pos.size() != 3) throw new IllegalArgumentException("Invalid pos in " + id);
 			var offset = new CreationBlueprintDefinition.Offset(
 					pos.get(0).getAsInt(), pos.get(1).getAsInt(), pos.get(2).getAsInt());
-			if (Math.abs(offset.x()) >= MAX_SPAN || Math.abs(offset.y()) >= MAX_SPAN
-					|| Math.abs(offset.z()) >= MAX_SPAN) {
+			if (Math.abs((long) offset.x()) >= MAX_SPAN || Math.abs((long) offset.y()) >= MAX_SPAN
+					|| Math.abs((long) offset.z()) >= MAX_SPAN) {
 				throw new IllegalArgumentException("Blueprint offset exceeds origin budget in " + id);
 			}
 			if (!occupied.add(offset)) throw new IllegalArgumentException("Duplicate pos in " + id);

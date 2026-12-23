@@ -33,7 +33,7 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | soul_compass | Give the compass one unique name. Your eyes travel to the target while your body stays behind. Find shelter first. |
 | cartographers_star | Choose a biome, structure or landmark and enter its name. The search has a limit. Try again from new ground if the star finds nothing. |
 | celestial_ruin | Choose the ground carefully. After ten seconds of casting, the sky gives everyone a minute to flee. Leaving the world will not stop it. |
-| dimensional_anchor | Keep your target in sight through the cast. The anchor holds them in this dimension and blocks teleportation. |
+| dimensional_anchor | Keep your target in sight through the cast. The anchor blocks teleportation. Hold an ender pearl off hand and aim at a floor for Falling Orbit. It pulls monsters together for four seconds. |
 | blood_reading | Look at your target as you cast. Their wounds, armour, effects and recent recovery tell you whether to press the attack. |
 | grave_recall | The Blight Grimoire remembers the place and dimension of your last death. Ask it before you set out. |
 | purification_circle | Bring your allies within eight blocks. The catalyst in your other hand changes what the circle cleanses. |
@@ -42,7 +42,7 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | dispel | Read the name of the field before you commit. If it vanishes during the cast, the spell cannot jump to another field. |
 | inferno | The Red Crystal holds a firestorm around you for eight seconds. Keep your quarry within twelve blocks. |
 | clone_swarm | The Orange Crystal calls three unarmed copies of you. They have one minute to draw the enemy away. |
-| creativity_manifestation | Choose a blueprint with the Orange Crystal. Leave enough open ground for the entire shape. |
+| creativity_manifestation | The Orange Crystal builds the Amber Atelier facing you. Leave seven blocks square and five high. Crouch and use it looking straight up to change plans. |
 | life_bloom | Gather your allies within twenty blocks. The Green Crystal heals them and cleanses their wounds. |
 | chrono_stop | The Blue Crystal stops the world for up to a minute. Use it again to let time move sooner. |
 | soul_link | The Violet Crystal binds up to eight nearby souls for ten seconds. Watch the threads. Wounds can travel between them. |

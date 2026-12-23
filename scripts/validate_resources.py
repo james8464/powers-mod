@@ -43,6 +43,17 @@ REQUIRED_MAGIC_SOUNDS = {
 LAYERED_AUDIO_LAYERS = ("near", "mid", "far")
 
 
+def layered_sound_entry(cue, resource):
+    # Default attenuation cuts every positional sound off at 16 blocks.
+    # Leave a quiet, still audible margin at each server delivery radius.
+    radius = 128
+    if cue in {"crystal_resonate", "rune_hum"}:
+        radius = 72
+    if cue in {"celestial_ring", "boss_impact_ring", "light_chorus", "dark_whisper", "rank_awaken"}:
+        radius = 256
+    return {"name": resource, "attenuation_distance": radius * 5 // 4}
+
+
 def unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -345,7 +356,7 @@ def validate(root: Path) -> list[str]:
         for layer in LAYERED_AUDIO_LAYERS:
             event = f"{sound_id}.{layer}"
             resource = f"powers:magic/layered/{sound_id}_{layer}"
-            expected = {"subtitle": subtitle, "sounds": [resource]}
+            expected = {"subtitle": subtitle, "sounds": [layered_sound_entry(sound_id, resource)]}
             if sounds.get(event) != expected:
                 errors.append(f"{sounds_path}: {event} must resolve exactly to {expected}")
             layered_ogg = assets / "sounds" / "magic" / "layered" / f"{sound_id}_{layer}.ogg"
@@ -363,7 +374,7 @@ def validate(root: Path) -> list[str]:
     for layer in LAYERED_AUDIO_LAYERS:
         event = f"celestial_ring.reduced.{layer}"
         resource = f"powers:magic/layered/celestial_ring_reduced_{layer}"
-        expected = {"subtitle": celestial_subtitle, "sounds": [resource]}
+        expected = {"subtitle": celestial_subtitle, "sounds": [layered_sound_entry("celestial_ring", resource)]}
         if sounds.get(event) != expected:
             errors.append(f"{sounds_path}: {event} must resolve exactly to {expected}")
         reduced_ogg = assets / "sounds" / "magic" / "layered" / f"celestial_ring_reduced_{layer}.ogg"

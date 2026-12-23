@@ -38,6 +38,38 @@ class GenerateRealmStructuresTest(unittest.TestCase):
                                   data, str(path))
         self.assertEqual(expected, set(GENERATOR.STRUCTURES.rglob("*.nbt")))
 
+    def test_usable_chests_clear_spawns_and_walkable_labyrinths(self):
+        for alignment in ("light", "dark"):
+            for site in GENERATOR.SITES:
+                layout = GENERATOR.authored(alignment, site)
+                self.assertLessEqual(len(layout), GENERATOR.MAX_SITE_BLOCKS)
+                cells = {(b.x, b.y, b.z): b for b in layout}
+                self.assertEqual(len(layout), len(cells))
+                self.assertEqual("minecraft:chest", cells[2, 1, 2].name)
+                self.assertNotIn((2, 2, 2), cells, site)
+                self.assertIn((-2, 0, 2), cells, site)
+                if site == "herald_court":
+                    self.assertFalse(any(x == z == 0 and y > 1 for x, y, z in cells))
+                if site != "labyrinth":
+                    continue
+                # Flood from the entrance, treating levers and clue buttons as passable.
+                reached = {(0, -10)}
+                queue = list(reached)
+                while queue:
+                    x, z = queue.pop()
+                    for a, b in ((x+1, z), (x-1, z), (x, z+1), (x, z-1)):
+                        if (a, b) in reached or (a, 0, b) not in cells:
+                            continue
+                        floor = cells.get((a, 1, b))
+                        if (a, 2, b) in cells or floor and floor.name not in ("minecraft:lever", "minecraft:stone_button"):
+                            continue
+                        reached.add((a, b))
+                        queue.append((a, b))
+                levers = {(b.x, b.z) for b in layout if b.name == "minecraft:lever"}
+                self.assertEqual(3, len(levers))
+                self.assertTrue(levers.issubset(reached))
+                self.assertIn((1, 2), reached)
+
     def test_landmark_cores_use_vanilla_alignment_blocks(self):
         self.assertEqual("minecraft:sea_lantern", GENERATOR.palette("light")["core"])
         self.assertEqual("minecraft:crying_obsidian", GENERATOR.palette("dark")["core"])

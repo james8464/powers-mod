@@ -47,6 +47,13 @@ public final class CelestialRuinRules {
 		return 18.0 * Math.pow(remaining, 0.65);
 	}
 
+	// The old 18-block player impulse triggered server position corrections on the very next tick.
+	// Leave room for vertical lift and existing momentum without weakening the blast against mobs.
+	static double impactImpulse(double distance, boolean player) {
+		double force = knockback(distance);
+		return player ? Math.min(4.5, force) : force;
+	}
+
 	/** Bounds the shockwave horizontally while covering the complete build height. */
 	public static AABB damageBounds(Vec3 epicenter, int minimumY, int maximumY) {
 		return new AABB(epicenter.x - DAMAGE_RADIUS, minimumY,

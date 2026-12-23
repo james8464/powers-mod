@@ -10,6 +10,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+if __package__:
+    from .validate_resources import layered_sound_entry
+else:
+    from validate_resources import layered_sound_entry
+
 
 CUES = (
     "rune_hum", "crystal_resonate", "amethyst_fracture", "time_suspend",
@@ -95,7 +100,8 @@ def validate(root: Path) -> dict:
     lang = json.loads((assets / "lang" / "en_us.json").read_text(encoding="utf-8"))
     for event, (resource, subtitle) in expected_entries().items():
         definition = sounds.get(event)
-        if definition != {"subtitle": subtitle, "sounds": [resource]}:
+        cue = event.split(".", 1)[0]
+        if definition != {"subtitle": subtitle, "sounds": [layered_sound_entry(cue, resource)]}:
             errors.append(f"sounds.json event {event!r} does not resolve exactly to {resource!r}/{subtitle!r}")
     for cue in CUES:
         key = f"subtitles.powers.{cue}"

@@ -114,7 +114,7 @@ public final class SpellCastingManager {
 		ServerLevel level = (ServerLevel) player.level();
 		AstralSign.of(spell.effect()).channel(player);
 		PowerFx.sound(level, player.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 0.9f, 0.7f);
-		PowerMessages.overlay(player, Component.translatable("spell.powers.channeling", spellName(spell)));
+		PowerMessages.overlay(player, Component.translatable("spell.powers.channeling", castName(spell, target)));
 	}
 
 	public static boolean commitSoulCompass(ServerPlayer player) {
@@ -192,6 +192,7 @@ public final class SpellCastingManager {
 	public static void tick(MinecraftServer server) {
 		if (!com.powers.time.TemporalClocks.worldAdvances(server,
 				com.powers.time.TemporalSubsystem.CHANNELS)) return;
+		FallingOrbit.tick(server);
 		Iterator<Map.Entry<UUID, Session>> iterator = CHANNELS.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Map.Entry<UUID, Session> entry = iterator.next();
@@ -233,7 +234,7 @@ public final class SpellCastingManager {
 			return;
 		}
 		PowersPackets.syncTo(player);
-		PowerMessages.overlay(player, Component.translatable("spell.powers.cast", spellName(spell)));
+		PowerMessages.overlay(player, Component.translatable("spell.powers.cast", castName(spell, target)));
 	}
 
 	public static void markDamaged(LivingEntity entity) {
@@ -276,6 +277,10 @@ public final class SpellCastingManager {
 		return "spell:" + spell.id();
 	}
 
+	private static Component castName(SpellDefinition spell, SpellTarget target) {
+		return FallingOrbit.selected(spell, target) ? Component.translatable("spell.powers.falling_orbit") : spellName(spell);
+	}
+
 	private static Component spellName(SpellDefinition spell) {
 		return Component.translatable("spell.powers." + spell.id());
 	}
@@ -290,6 +295,7 @@ public final class SpellCastingManager {
 	}
 
 	public static void clear(ServerPlayer player) {
+		FallingOrbit.remove(player.getUUID());
 		Session session = CHANNELS.remove(player.getUUID());
 		if (session != null) session.transaction().rollbackFull();
 	}
@@ -297,5 +303,6 @@ public final class SpellCastingManager {
 	public static void clearAll() {
 		CHANNELS.values().forEach(session -> session.transaction().rollbackFull());
 		CHANNELS.clear();
+		FallingOrbit.clear();
 	}
 }

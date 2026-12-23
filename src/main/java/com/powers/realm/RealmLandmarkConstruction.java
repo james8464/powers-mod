@@ -71,7 +71,12 @@ public final class RealmLandmarkConstruction {
 				task.floorY() + piece.offsetY(), task.site().z() + piece.offsetZ());
 		BlockPos far = origin.offset(template.getSize().getX() - 1,
 				template.getSize().getY() - 1, template.getSize().getZ() - 1);
-		if (!LoadedChunks.contains(level, origin) || !LoadedChunks.contains(level, far)) return false;
+		// A broad arch can span a 3×3 chunk area even when both diagonal corners are loaded.
+		for (int x = origin.getX() >> 4; x <= (far.getX() >> 4); x++) {
+			for (int z = origin.getZ() >> 4; z <= (far.getZ() >> 4); z++) {
+				if (!level.hasChunk(x, z)) return false;
+			}
+		}
 		StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(true);
 		var registry = level.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
 		ResourceKey<StructureProcessorList> processorKey = ResourceKey.create(Registries.PROCESSOR_LIST,

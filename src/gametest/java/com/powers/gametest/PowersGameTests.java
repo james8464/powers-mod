@@ -1689,6 +1689,11 @@ public final class PowersGameTests {
 		MagicShieldManager.global().remove(defender.getUUID());
 		MagicShieldManager.global().raise(defender.getUUID(), 10F, Long.MAX_VALUE);
 		defender.setRemainingFireTicks(-1);
+		var fallen = new net.minecraft.world.entity.projectile.arrow.Arrow(
+				net.minecraft.world.entity.EntityTypes.ARROW, helper.getLevel());
+		fallen.setPos(defender.position().add(1.25, 0, 0));
+		fallen.setRemainingFireTicks(-1);
+		helper.getLevel().addFreshEntity(fallen);
 		for (int strike = 0; strike < 2; strike++) {
 			var bolt = new net.minecraft.world.entity.LightningBolt(
 					net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, helper.getLevel());
@@ -1696,7 +1701,7 @@ public final class PowersGameTests {
 			bolt.tick();
 			bolt.tick();
 			helper.assertTrue(defender.getHealth() == defender.getMaxHealth()
-					&& defender.getRemainingFireTicks() == -1
+					&& defender.getRemainingFireTicks() == -1 && fallen.getRemainingFireTicks() == -1
 					&& !helper.getLevel().getBlockState(defender.blockPosition()).is(net.minecraft.world.level.block.Blocks.FIRE),
 					"Grounded vanilla lightning damaged or ignited a warded body");
 			float remaining = MagicShieldManager.global().snapshot(defender.getUUID(), tick)

@@ -15,6 +15,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LayeredAudioRulesTest {
 	@Test
+	void repeatedHitsVaryWithoutChangingCadenceOrListenerAgreement() {
+		var ward = LayeredAudioCue.WARD_IMPACT;
+		float attack = LayeredAudioRules.playbackPitch(ward, 65536L, 1F);
+		assertEquals(attack, LayeredAudioRules.playbackPitch(ward, 65536L, 1F));
+		assertTrue(attack != LayeredAudioRules.playbackPitch(ward, 65537L, 1F));
+		assertTrue(attack != LayeredAudioRules.playbackPitch(ward, 131072L, 1F));
+		for (long id = 0; id < 128; id++) {
+			assertEquals(.85F, LayeredAudioRules.playbackPitch(CELESTIAL_RING, id, .85F));
+			assertEquals(1F, LayeredAudioRules.playbackPitch(RUNE_HUM, id, 1F));
+			assertTrue(Math.abs(LayeredAudioRules.playbackPitch(ward, id, 1F) - 1F) <= .048F);
+			assertTrue(LayeredAudioRules.playbackPitch(ward, id, 4F) <= 4F);
+			assertTrue(LayeredAudioRules.playbackPitch(ward, id, .25F) >= .25F);
+		}
+	}
+
+	@Test
 	void eachProfileUsesInclusiveInnerThresholdsAndRejectsBeyondItsFarRadius() {
 		assertProfile(LayeredAudioProfile.INTIMATE, 8.0, 28.0, 72.0);
 		assertProfile(LayeredAudioProfile.STANDARD, 12.0, 48.0, 128.0);
