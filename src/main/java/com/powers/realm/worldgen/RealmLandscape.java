@@ -1,7 +1,6 @@
 package com.powers.realm.worldgen;
 
 import com.powers.PowersBlocks;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,11 +23,10 @@ public final class RealmLandscape {
 	private final Block libraryFloor;
 	private final boolean[] reserved = new boolean[256];
 
-	public static void generate(RealmAtlas realm, ChunkAccess chunk) {
-		var cursor = new BlockPos.MutableBlockPos();
+	static void generate(RealmAtlas realm, ChunkAccess chunk, Painter painter) {
 		var pos = chunk.getPos();
 		new RealmLandscape(realm, pos.getMinBlockX(), pos.getMinBlockZ(),
-				(x, y, z, state) -> chunk.setBlockState(cursor.set(x, y, z), state, 0), PowersBlocks.PURE_LIGHT).paint();
+				painter, PowersBlocks.PURE_LIGHT).paint();
 	}
 
 	RealmLandscape(RealmAtlas realm, int x, int z, Painter painter, Block libraryFloor) {

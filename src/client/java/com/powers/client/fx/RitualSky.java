@@ -56,14 +56,16 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 		return switch (stage) {
 			case WARNING -> reduced ? 142 : 142 + 58 * smooth((age - CelestialRuinRules.COUNTDOWN_TICKS + 200) / 200);
 			case IMPACT -> reduced ? 200 : 200 + 260 * smooth(age / 94);
-			case GATHER -> 34;
+			case GATHER -> sign == AstralSign.COMET ? 34 : 42;
 			case RELEASE -> {
 				double extent = switch (sign) {
-					case COMET, HOST -> 112;
-					case STAR, SUN, BREACH -> 84;
-					default -> 62;
+					case COMET -> 112;
+					case HOST, DAWN, PHOENIX -> 124;
+					case STAR, SUN, BREACH, HERALD, SEAL -> 104;
+					default -> 76;
 				};
-				yield reduced ? extent : 34 + (extent - 34) * smooth(age / 26);
+				double first = sign == AstralSign.COMET ? 34 : 42;
+				yield reduced ? extent : first + (extent - first) * smooth(age / 26);
 			}
 		};
 	}

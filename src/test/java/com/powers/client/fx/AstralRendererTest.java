@@ -95,6 +95,23 @@ class AstralRendererTest {
 	}
 
 	@Test
+	void largeRitualsRemainDistinctFromTheGroundWithoutTheSkyLayer() {
+		var contours = new HashSet<Integer>();
+		for (var sign : AstralSign.values()) {
+			if (!sign.skyVisible()) continue;
+			int[] shape = {1};
+			var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
+					new Class<?>[]{VertexConsumer.class}, (proxy, method, args) -> {
+						if (method.getName().equals("addVertex")) shape[0] = shape[0] * 31 + java.util.Arrays.hashCode(args);
+						return proxy;
+					});
+			new RitualForeground(out, Vec3.ZERO, 1, 2, 3, 3, 17, false, false, true, false).draw(sign);
+			assertTrue(contours.add(shape[0]), sign.name());
+		}
+		assertEquals(15, contours.size());
+	}
+
+	@Test
 	void everyChartSubmitsFiniteBoundedQuadsAtFractionalTicks() {
 		int[] vertices = {0};
 		var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),

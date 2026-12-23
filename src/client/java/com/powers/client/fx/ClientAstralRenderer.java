@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Rolling crescents and a spell-specific chart that writes itself above the ritual. */
+/** Grounded rituals and a spell-specific chart that writes itself above the ritual. */
 public final class ClientAstralRenderer {
 	private static final int LIMIT = 12;
 	private static final List<Bloom> ACTIVE = new ArrayList<>(LIMIT);
@@ -100,17 +100,21 @@ public final class ClientAstralRenderer {
 			for (Bloom bloom : snapshot) {
 				if (!world.equals(bloom.dimension) || bloom.expired((long) time)) continue;
 				Vec3 origin = bloom.center.subtract(camera);
-				if (origin.lengthSqr() > 48 * 48 || time - bloom.start >= 34 && !bloom.channel()) continue;
+				if (origin.lengthSqr() > 48 * 48 || !bloom.channel() && time - bloom.start >= localLifetime(bloom)) continue;
 				draw(out, bloom, origin, time, scale, reduced);
 			}
 		});
+	}
+
+	private static int localLifetime(Bloom bloom) {
+		return bloom.sign.skyVisible() ? 52 : 34;
 	}
 
 	static void draw(VertexConsumer out, Bloom bloom, Vec3 origin, double time, double scale, boolean reduced) {
 		double age = time - bloom.start;
 		boolean dark = bloom.shape.phase() < 0;
 		boolean channel = bloom.channel();
-		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (34 - age) / 11));
+		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (localLifetime(bloom) - age) / 13));
 		double t = reduced ? 0 : age;
 		double spin = t * (dark ? -1 : 1) * (channel ? 0.065 : 0.113);
 		double beat = 0;
@@ -146,7 +150,9 @@ public final class ClientAstralRenderer {
 		}
 		double rise = channel ? 0.10 * Math.sin(t * 0.15) : 0.68 * growth;
 		double base = origin.y + 0.86 + rise;
-		for (int wing = 0; wing < (detailed ? 3 : 2); wing++) {
+		if (bloom.sign.skyVisible()) {
+			new RitualForeground(out, origin, rim, core, veil, size, t, channel, dark, detailed, reduced).draw(bloom.sign);
+		} else for (int wing = 0; wing < (detailed ? 3 : 2); wing++) {
 			double a = wing * Math.TAU / 3 + spin;
 			double tilt = (0.28 + 0.1 * wing) * Math.min(2, size);
 			double offset = 0;

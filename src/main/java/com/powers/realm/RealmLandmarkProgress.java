@@ -28,6 +28,10 @@ public final class RealmLandmarkProgress {
 		return completed.computeIfAbsent(dimension, ignored -> new HashSet<>()).add(site);
 	}
 
+	boolean isComplete(String dimension, String site) {
+		return completed.getOrDefault(dimension, Set.of()).contains(site);
+	}
+
 	public List<String> missing(String dimension, List<String> sites) {
 		Set<String> known = completed.getOrDefault(dimension, Set.of());
 		return sites.stream().filter(site -> !known.contains(site)).toList();

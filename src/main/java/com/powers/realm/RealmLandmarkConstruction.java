@@ -33,7 +33,7 @@ public final class RealmLandmarkConstruction {
 		List<MemorySite> sites = RealmLayout.sites(kind);
 		for (MemorySite site : sites) {
 			String key = key(dimension, site.id());
-			if (data.missing(dimension, List.of(site.id())).isEmpty()) {
+			if (data.isComplete(dimension, site.id())) {
 				TASKS.remove(key);
 				continue;
 			}

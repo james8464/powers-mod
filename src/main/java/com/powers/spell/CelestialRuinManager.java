@@ -287,11 +287,12 @@ public final class CelestialRuinManager {
 				pendingCursor = destruction.snapshot();
 				checkpoint(level.getServer());
 			}
-			if (!ResolvedPowerPolicy.resolve(level).allowTerrainDamage()) {
+			var policy = ResolvedPowerPolicy.resolve(level);
+			if (!policy.allowTerrainDamage()) {
 				removeTicket();
 				return true;
 			}
-			destroyBatch();
+			destroyBatch(policy);
 			if (!destruction.finished()
 					|| aftershockStep < CelestialRuinRules.aftershockTotalSteps()) return false;
 			CastPalette.run(dark, () -> CelestialRuinFx.finished(
@@ -360,7 +361,7 @@ public final class CelestialRuinManager {
 			}
 		}
 
-		private void destroyBatch() {
+		private void destroyBatch(ResolvedPowerPolicy policy) {
 			// One write-ahead checkpoint covers both excavation streams. No preview volume allocation.
 			boolean prepareCore = !destruction.finished() && (!"crater".equals(pendingPhase)
 					|| pendingCursor == null || pendingCursor.equals(destruction.snapshot()));
@@ -375,7 +376,7 @@ public final class CelestialRuinManager {
 						aftershockStep + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK * JOURNAL_WINDOW_TICKS);
 			}
 			if (prepareCore || prepareWave) checkpoint(level.getServer());
-			var terrain = new CelestialRuinTerrain(level, center, expanded);
+			var terrain = new CelestialRuinTerrain(level, center, expanded, policy);
 			if (aftershockStep < pendingAftershockEnd) {
 				aftershockStep = terrain.shock(aftershockStep, pendingAftershockEnd);
 			}

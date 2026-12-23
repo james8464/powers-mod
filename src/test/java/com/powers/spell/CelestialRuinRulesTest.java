@@ -34,6 +34,20 @@ class CelestialRuinRulesTest {
 	}
 
 	@Test
+	void outermostRingHasTimeToLoadBeforeImpact() {
+		int[] intervals = new int[10];
+		int previous = 0;
+		for (int remaining = 100; remaining > 0; remaining--) {
+			int radius = CelestialRuinTicketRules.radiusForCountdown(remaining, false, 9);
+			assertTrue(radius == previous || radius == previous + 1);
+			intervals[radius]++;
+			previous = radius;
+		}
+		for (int radius = 1; radius <= 9; radius++) assertTrue(intervals[radius] >= 11);
+		assertEquals(0, CelestialRuinTicketRules.radiusForCountdown(1, false, 0));
+	}
+
+	@Test
 	void detonationIsAtLeastTwentyTimesTheLivingForcePeakDamage() {
 		assertTrue(CelestialRuinRules.PEAK_DAMAGE >= 20_000.0f);
 		assertEquals(6_000, CelestialRuinRules.DAMAGE_RADIUS);

@@ -15,6 +15,9 @@ class RealmLandmarkProgressTest {
 		assertEquals(List.of("one", "two"), progress.missing("light", List.of("one", "two")));
 		assertTrue(progress.complete("light", "one"));
 		assertFalse(progress.complete("light", "one"));
+		assertTrue(progress.isComplete("light", "one"));
+		assertFalse(progress.isComplete("light", "two"));
+		assertFalse(progress.isComplete("dark", "one"));
 		assertEquals(List.of("two"), progress.missing("light", List.of("one", "two")));
 		assertEquals(List.of("one", "two"), progress.missing("dark", List.of("one", "two")));
 		progress.clear();

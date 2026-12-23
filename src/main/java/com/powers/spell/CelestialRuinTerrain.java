@@ -4,12 +4,12 @@ import com.powers.PowersBlocks;
 import com.powers.config.ResolvedPowerPolicy;
 import com.powers.protection.PowerProtection;
 import com.powers.util.BoundedSphereCursor;
-import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Tick-local, protection-aware excavation. No peripheral column may request a chunk load. */
@@ -25,14 +25,17 @@ final class CelestialRuinTerrain {
 	private final ResolvedPowerPolicy policy;
 	private final BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
 	private final boolean expanded;
+	// One X slice revisits the same 16 Z chunks up to 241 times. Keep handles only
+	// for this batch. Read live states and still route every mutation through the world.
+	private final LevelChunk[] chunks = new LevelChunk[64];
 	private int writes;
 	private int inspected;
 
-	CelestialRuinTerrain(ServerLevel level, BlockPos center, boolean expanded) {
+	CelestialRuinTerrain(ServerLevel level, BlockPos center, boolean expanded, ResolvedPowerPolicy policy) {
 		this.level = level;
 		this.center = center;
 		this.expanded = expanded;
-		this.policy = ResolvedPowerPolicy.resolve(level);
+		this.policy = policy;
 	}
 
 	/** The full core is ticketed. Yield on real edits as well as inspected cube positions. */
@@ -45,7 +48,10 @@ final class CelestialRuinTerrain {
 			target.set(center.getX() + x, center.getY() + y, center.getZ() + z);
 			if (target.getY() >= level.getMinY() && target.getY() < level.getMaxY()
 					&& level.getWorldBorder().isWithinBounds(target)) {
-				replace(Blocks.AIR.defaultBlockState());
+				LevelChunk chunk = chunk(target.getX(), target.getZ(), true);
+				if (!chunk.getSection(chunk.getSectionIndex(target.getY())).hasOnlyAir()) {
+					replace(chunk, Blocks.AIR.defaultBlockState());
+				}
 			}
 			return writes < CORE_WRITES && ((++inspected & 255) != 0 || System.nanoTime() - start < SLICE_NANOS);
 		});
@@ -82,27 +88,41 @@ final class CelestialRuinTerrain {
 		int x = center.getX() + dx;
 		int z = center.getZ() + dz;
 		target.set(x, center.getY(), z);
-		if (!level.getWorldBorder().isWithinBounds(target) || !LoadedChunks.contains(level, target)) return;
+		if (!level.getWorldBorder().isWithinBounds(target)) return;
+		var chunk = chunk(x, z, false);
+		if (chunk == null) return;
 		int depth = rayDepth == 0 ? CelestialRuinFront.depth(dx, dz) : rayDepth;
 		if (depth <= 0) return;
-		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+		int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
 		if (top < level.getMinY() || top >= level.getMaxY()) return;
 		int bottom = Math.max(level.getMinY(), top - depth + 1);
 		for (int y = top; y >= bottom; y--) {
 			target.setY(y);
 			// A blocked column keeps its foundations. Never mine through a protected chest.
-			if (!replace(Blocks.AIR.defaultBlockState())) return;
+			if (!replace(chunk, Blocks.AIR.defaultBlockState())) return;
 		}
 		// Inert fused rock leaves a permanent scar without spreading fire into protected land.
 		if (expanded && depth >= 4 && bottom > level.getMinY() && policy.celestialRuinTerrainDamage()) {
 			target.setY(bottom - 1);
-			replace(((dx * 31 ^ dz) & 7) == 0 ? Blocks.OBSIDIAN.defaultBlockState()
+			replace(chunk, ((dx * 31 ^ dz) & 7) == 0 ? Blocks.OBSIDIAN.defaultBlockState()
 					: Blocks.BLACKSTONE.defaultBlockState());
 		}
 	}
 
-	private boolean replace(BlockState replacement) {
-		BlockState state = level.getBlockState(target);
+	private LevelChunk chunk(int x, int z, boolean ticketed) {
+		int cx = x >> 4, cz = z >> 4;
+		int slot = (cx * 17 + cz) & (chunks.length - 1);
+		var hit = chunks[slot];
+		if (hit != null && hit.getPos().x() == cx && hit.getPos().z() == cz) return hit;
+		// Only the core has passed the complete ticket readiness check. Outer rays
+		// must never wait for a chunk or generate one beyond the loaded perimeter.
+		var chunk = ticketed ? level.getChunk(cx, cz) : level.getChunkSource().getChunkNow(cx, cz);
+		if (chunk != null) chunks[slot] = chunk;
+		return chunk;
+	}
+
+	private boolean replace(LevelChunk chunk, BlockState replacement) {
+		BlockState state = chunk.getBlockState(target);
 		if (state.isAir()) return true;
 		boolean livingForce = state.is(PowersBlocks.DARKNESS) || state.is(PowersBlocks.PURE_LIGHT);
 		if (state.is(Blocks.BEDROCK) || !CelestialRuinRules.shouldDestroy(livingForce,

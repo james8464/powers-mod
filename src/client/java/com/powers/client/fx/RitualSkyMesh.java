@@ -61,20 +61,30 @@ final class RitualSkyMesh {
 	}
 
 	void draw() {
-		if (sky.sign() == AstralSign.EYE) eye();
-		else lens();
+		AstralSign sign = sky.sign();
+		if (sign == AstralSign.EYE) eye();
+		else if (reduced || sign == AstralSign.COMET) lens();
 		if (reduced) return;
-		boolean ritual = sky.stage() == RitualSky.Stage.GATHER || sky.stage() == RitualSky.Stage.RELEASE;
+		boolean release = sky.stage() == RitualSky.Stage.RELEASE;
+		boolean ritual = sky.stage() == RitualSky.Stage.GATHER || release;
 		if (ritual) canopy();
-		if (sky.stage() == RitualSky.Stage.RELEASE && sky.sign() != AstralSign.COMET && sky.sign() != AstralSign.HOST) {
-			// Keep the high canopy but exchange the particle rain for the rite's resolving stroke.
-			aurora(4 * stride);
-			new RitualRelease(this, time, stride, color(core, 0.97), color(rim, 0.78), color(haze, 0.27), rim)
-					.draw(sky.sign(), sky.dark());
-		} else {
+		if (sign == AstralSign.COMET) {
 			aurora(ritual ? 2 * stride : stride);
 			shower();
+			return;
 		}
+		new RitualIcon(this, sky, time, stride, core, rim, haze).draw();
+		if (release && sign != AstralSign.HOST) {
+			new RitualRelease(this, time, stride, color(core, 0.97), color(rim, 0.78), color(haze, 0.27), rim)
+					.draw(sign, sky.dark());
+		}
+	}
+
+	/** Tangent coordinates at the crown. The third axis gives relief to the silhouettes. */
+	void relief(double a, double b, double depth, int color) {
+		point(a * ux + b * uz - uy * depth,
+				HEIGHT + a * uy + b * vy + (ux + vz - 1) * depth,
+				a * uz + b * vz - vy * depth, color);
 	}
 
 	/**
@@ -87,9 +97,9 @@ final class RitualSkyMesh {
 		boolean inward = sky.stage() == RitualSky.Stage.GATHER || sign == AstralSign.UNBIND;
 		boolean broken = sign == AstralSign.BREACH || sign == AstralSign.COMET;
 		int ribs = switch (sign) {
-			case STAR, EYE, HOURGLASS -> 8;
-			case SPROUT, HEARTH -> 10;
-			default -> 12;
+			case STAR, EYE, HOURGLASS -> 5;
+			case COMET -> 12;
+			default -> 7;
 		};
 		double open = RitualSky.smooth(time / (inward ? 14 : 20));
 		double orbit = (sky.dark() ? -1 : 1) * (time * 0.004 + 0.18 * open);
@@ -112,7 +122,12 @@ final class RitualSkyMesh {
 			double bearing = orbit + Math.TAU * i / ribs;
 			double side = i % 2 == 0 ? 1 : -1;
 			double arc = side * spin;
+			if (sign != AstralSign.COMET) {
+				bearing += .21 * Math.sin(i * 7.91);
+				arc *= .88 + .41 * Math.cos(i * 4.81);
+			}
 			double start = base * (1 + 0.08 * side);
+			if (sign != AstralSign.COMET) start *= 1.18 + .33 * Math.sin(i * 2.11);
 			double px = 0, py = 0, pz = 0, wx = 0, wz = 0;
 			int last = footing;
 			for (int j = 0; j <= steps; j++) {
@@ -178,7 +193,7 @@ final class RitualSkyMesh {
 	/** The Host descends along a central beam, with flanking lances reaching the ground in sequence. */
 	private void shafts(double open) {
 		for (int i = 0; i <= 8; i++) {
-			double a = Math.TAU * i / 8;
+			double a = Math.TAU * (i - 1) / 8;
 			double reach = RitualSky.smooth((open - i * 0.046) / 0.62);
 			double r = i == 0 ? 0 : 0.12 + 0.018 * Math.cos(time * 0.06 + i);
 			double dx = r * Math.cos(a), dz = r * Math.sin(a);
@@ -369,7 +384,7 @@ final class RitualSkyMesh {
 		}
 	}
 
-	private int color(int rgb, double strength) {
+	int color(int rgb, double strength) {
 		return rgb | (int) (255 * Math.clamp(strength * alpha, 0, 1)) << 24;
 	}
 

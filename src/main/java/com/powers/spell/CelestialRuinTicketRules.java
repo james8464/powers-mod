@@ -14,6 +14,8 @@ public final class CelestialRuinTicketRules {
 		if (detonated || countdownRemaining <= 0) return maximum;
 		if (countdownRemaining > PRELOAD_TICKS) return -1;
 		int elapsed = PRELOAD_TICKS - Math.max(0, countdownRemaining);
-		return Math.min(maximum, 1 + elapsed * Math.max(0, maximum - 1) / PRELOAD_TICKS);
+		// Give every ring its own load interval, including the largest one. Otherwise the
+		// outer 72 chunks are first requested *after* the countdown has expired.
+		return Math.min(maximum, 1 + (int) ((long) elapsed * maximum / PRELOAD_TICKS));
 	}
 }

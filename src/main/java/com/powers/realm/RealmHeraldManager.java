@@ -43,7 +43,7 @@ public final class RealmHeraldManager {
 		RealmLandmarkSavedData landmarks = level.getServer().overworld().getDataStorage()
 				.computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		String dimension = level.dimension().identifier().toString();
-		if (!landmarks.missing(dimension, java.util.List.of(court.id())).isEmpty()) {
+		if (!landmarks.isComplete(dimension, court.id())) {
 			return TickResult.LANDMARK_INCOMPLETE;
 		}
 		BlockPos center = new BlockPos(court.x(), RealmTerrain.arrivalY(level, court.x(), court.z()), court.z());

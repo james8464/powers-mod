@@ -41,8 +41,10 @@ public final class RealmGenerator extends FlatLevelSource {
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random,
 			StructureManager structures, WorldGenRegion region, Set<Holder<Biome>> biomes) {
 		return super.buildTerrain(chunk, blender, random, structures, region, biomes).thenApply(result -> {
-			RealmLandscape.generate(realm, result);
-			MonumentArchive.place(realm, result);
+			try (var writer = new RealmChunkWriter(result)) {
+				RealmLandscape.generate(realm, result, writer);
+				MonumentArchive.place(realm, result, writer);
+			}
 			ResonantGate.generate(realm, result);
 			return result;
 		});

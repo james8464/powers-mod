@@ -36,9 +36,9 @@ public final class MiddleworldOutpostManager {
 		for (MiddleworldOutpostRules.Outpost outpost : MiddleworldOutpostRules.outposts()) {
 			BlockPos center = new BlockPos(outpost.x(), RealmTerrain.provisionalArrivalY(level), outpost.z());
 			if (!LoadedChunks.contains(level, center)) continue;
-			if (!progress.missing(dimension, java.util.List.of(outpost.id())).isEmpty()
+			if (!progress.isComplete(dimension, outpost.id())
 					&& routeLoaded(level, outpost)) {
-				remaining -= buildLibrary(level, outpost, remaining);
+				remaining -= buildLibrary(level, outpost, remaining, progress);
 				remaining -= buildRoad(level, outpost, remaining);
 				if (remaining > 0) progress.complete(dimension, outpost.id());
 			}
@@ -63,19 +63,29 @@ public final class MiddleworldOutpostManager {
 				? 64 : level.getMinY();
 	}
 
-	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
+	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining,
+			RealmLandmarkSavedData progress) {
 		int edits = 0;
 		// The atlas and legacy flat world have different road levels. Player builds must never move this anchor upward.
 		BlockPos origin = new BlockPos(outpost.x(), floor(level), outpost.z());
-		for (var tile : MiddleworldLibrary.plan(outpost.id())) {
-			if (edits >= remaining) break;
+		var plan = MiddleworldLibrary.plan(outpost.id());
+		int next = progress.libraryOffset(outpost.id());
+		int firstBlocked = plan.size();
+		while (next < plan.size() && edits < remaining) {
+			var tile = plan.get(next++);
 			BlockPos pos = origin.offset(tile.offset());
 			var existing = level.getBlockState(pos);
 			if (tile.offset().getY() == 0 ? !existing.is(PowersBlocks.PURE_LIGHT) : !existing.isAir()) continue;
 			var state = tile.material().defaultBlockState();
-			if (!level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty())) continue;
-			if (level.setBlock(pos, state, 3)) edits++;
+			if (level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty())
+					&& level.setBlock(pos, state, 3)) {
+				edits++;
+			} else {
+				// Give moving occupants a chance to clear their tile on the next pulse.
+				firstBlocked = Math.min(firstBlocked, next - 1);
+			}
 		}
+		progress.libraryOffset(outpost.id(), Math.min(next, firstBlocked));
 		return edits;
 	}
 

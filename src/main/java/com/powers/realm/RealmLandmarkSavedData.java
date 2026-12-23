@@ -29,6 +29,8 @@ public final class RealmLandmarkSavedData extends SavedData {
 			PowersMod.id("realm_landmarks"), RealmLandmarkSavedData::new, CODEC,
 			DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
+	// Resume loaded libraries in memory only. After a restart, inspect the actual blocks again.
+	private final Map<String, Integer> libraryOffsets = new HashMap<>();
 	private final RealmLandmarkProgress progress;
 	private final Map<String, Build> builds;
 
@@ -39,6 +41,18 @@ public final class RealmLandmarkSavedData extends SavedData {
 	private RealmLandmarkSavedData(List<String> snapshot, Map<String, Build> partial) {
 		builds = new HashMap<>(partial);
 		progress = new RealmLandmarkProgress(snapshot);
+	}
+
+	int libraryOffset(String site) {
+		return libraryOffsets.getOrDefault(site, 0);
+	}
+
+	void libraryOffset(String site, int next) {
+		libraryOffsets.put(site, next);
+	}
+
+	boolean isComplete(String dimension, String site) {
+		return progress.isComplete(dimension, site);
 	}
 
 	public List<String> missing(String dimension, List<String> sites) {
@@ -55,6 +69,7 @@ public final class RealmLandmarkSavedData extends SavedData {
 	}
 
 	public void complete(String dimension, String site) {
+		libraryOffsets.remove(site);
 		builds.remove(dimension + "/" + site);
 		if (progress.complete(dimension, site)) setDirty();
 	}

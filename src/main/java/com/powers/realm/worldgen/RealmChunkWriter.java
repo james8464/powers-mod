@@ -1,0 +1,57 @@
+package com.powers.realm.worldgen;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** One palette lock per touched section during the private, pre-lighting terrain stage. */
+final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
+	private final ChunkAccess chunk;
+	private final LevelChunkSection[] locked;
+	private final Heightmap[] maps;
+	private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+	RealmChunkWriter(ChunkAccess chunk) {
+		this.chunk = chunk;
+		// FlatLevelSource has already laid bedrock and primed the required heightmaps.
+		// Retrogen, wrappers and custom chunks retain their own lighting and write hooks.
+		var status = chunk.getPersistedStatus();
+		if (chunk.getClass() == ProtoChunk.class && status == ChunkStatus.BIOMES
+				&& status.heightmapsAfter().stream().allMatch(chunk::hasPrimedHeightmap)) {
+			locked = new LevelChunkSection[chunk.getSections().length];
+			maps = status.heightmapsAfter().stream().map(chunk::getHeightmap).toArray(Heightmap[]::new);
+		} else {
+			locked = null;
+			maps = null;
+		}
+	}
+
+	@Override
+	public void set(int x, int y, int z, BlockState state) {
+		if (locked == null) {
+			chunk.setBlockState(cursor.set(x, y, z), state, 0);
+			return;
+		}
+		if (chunk.isOutsideBuildHeight(y)) return;
+		int index = chunk.getSectionIndex(y);
+		LevelChunkSection section = locked[index];
+		if (section == null) {
+			section = chunk.getSection(index);
+			section.acquire();
+			locked[index] = section;
+		}
+		// The normal section setter maintains fluid, block and random tick counts.
+		section.setBlockState(x & 15, y & 15, z & 15, state, false);
+		for (var map : maps) map.update(x & 15, y, z & 15, state);
+	}
+
+	@Override
+	public void close() {
+		if (locked == null) return;
+		for (var section : locked) if (section != null) section.release();
+	}
+}

@@ -1,6 +1,5 @@
 package com.powers.realm.worldgen;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -77,14 +76,13 @@ final class MonumentArchive {
 				() -> new IllegalArgumentException("Invalid block property " + property + "=" + value)));
 	}
 
-	static void place(RealmAtlas realm, ChunkAccess chunk) {
+	static void place(RealmAtlas realm, ChunkAccess chunk, RealmLandscape.Painter painter) {
 		int x = chunk.getPos().getMinBlockX(), z = chunk.getPos().getMinBlockZ();
 		for (var d : realm.districts()) {
 			int dx = x - d.x(), dz = z - d.z();
 			if (dx > d.radiusX() || dx + 15 < -d.radiusX() || dz > d.radiusZ() || dz + 15 < -d.radiusZ()) continue;
-			var pos = new BlockPos.MutableBlockPos();
 			get(d).visit(dx >> 4, dz >> 4, (lx, y, lz, state) ->
-					chunk.setBlockState(pos.set(x + lx, y + 64, z + lz), state, 0));
+					painter.set(x + lx, y + 64, z + lz, state));
 		}
 	}
 
@@ -95,16 +93,24 @@ final class MonumentArchive {
 	int visit(int cx, int cz, Sink sink) {
 		byte[] compressed = tiles.get(key(cx, cz));
 		if (compressed == null) return 0;
-		try (var in = new DataInputStream(new BufferedInputStream(
-				new GZIPInputStream(new ByteArrayInputStream(compressed))))) {
+		// Decode complete five-byte records in batches. A worker never buffers an entire district.
+		try (var in = new GZIPInputStream(new ByteArrayInputStream(compressed), 4096)) {
+			byte[] records = new byte[5 * 1024];
 			int count = 0;
-			for (int xz; (xz = in.read()) >= 0;) {
-				int y = in.readShort();
-				int index = in.readUnsignedShort();
-				if (y < -127 || y > 255 || index >= palette.length || ++count > 384 * 256) {
+			for (int n; (n = in.readNBytes(records, 0, records.length)) > 0;) {
+				if (n % 5 != 0 || count + n / 5 > 384 * 256) {
 					throw new IOException("Bad district tile at " + cx + ", " + cz);
 				}
-				sink.block(xz >> 4, y, xz & 15, palette[index]);
+				count += n / 5;
+				for (int offset = 0; offset < n; offset += 5) {
+					int xz = records[offset] & 255;
+					int y = records[offset + 1] << 8 | records[offset + 2] & 255;
+					int index = (records[offset + 3] & 255) << 8 | records[offset + 4] & 255;
+					if (y < -127 || y > 255 || index >= palette.length) {
+						throw new IOException("Bad district record at " + cx + ", " + cz);
+					}
+					sink.block(xz >> 4, y, xz & 15, palette[index]);
+				}
 			}
 			return count;
 		} catch (IOException error) {
