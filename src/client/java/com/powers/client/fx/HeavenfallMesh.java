@@ -67,9 +67,11 @@ final class HeavenfallMesh {
 		} else {
 			// The vertical lure gives ground-level witnesses a direct line from
 			// the ground to the occulted sun. It narrows just before the strike.
-			double height = 0.61 * (142 + 58 * pressure);
-			pillar(height, 4 + 8 * pressure, 0.62 + pressure * 0.36);
+			double height = 87 + 32 * pressure;
+			double dive = reduced ? 0 : RitualSky.smooth((time - CelestialRuinRules.COUNTDOWN_TICKS + 100) / 90);
+			pillar(height, (4 + 8 * pressure) * (1 - 0.76 * dive), 0.62 + pressure * 0.36);
 			if (reduced) return;
+			pinions(height, dive);
 			if (pressure > 0) fissures(height, pressure);
 			descent(height, pressure);
 		}
@@ -129,6 +131,67 @@ final class HeavenfallMesh {
 			point(X[j] * floor, -4, Z[j] * floor, side);
 			point(X[j] * waist * 0.76, peak, Z[j] * waist * 0.76, smoke);
 			point(X[i] * waist * 0.76, peak, Z[i] * waist * 0.76, plasma);
+		}
+	}
+
+	// Drawn in profile, shoulder first. The leading primaries split at the
+	// wrist, then the shorter trailing feathers turn back towards the throat.
+	private record Flight(double root, double rise, double tip, double lift, double width) { }
+	private static final Flight[] WING = {
+			new Flight(30, 25, 128, 89, 6), new Flight(33, 24, 140, 71, 8),
+			new Flight(39, 21, 125, 49, 9), new Flight(36, 17, 129, 34, 8),
+			new Flight(32, 14, 115, 19, 8), new Flight(30, 11, 102, 7, 7),
+			new Flight(26, 8, 98, -9, 7), new Flight(23, 6, 81, -13, 6),
+			new Flight(18, 3, 71, -24, 7), new Flight(15, 0, 63, -35, 7),
+			new Flight(12, -2, 47, -39, 6), new Flight(8, -5, 32, -49, 5),
+			new Flight(4, -7, 24, -38, 4), new Flight(4, 0, 54, 38, 9),
+			new Flight(2, -2, 46, 18, 9), new Flight(2, -5, 39, 4, 8)
+	};
+
+	/** Uneven wings unfold with the warning chimes. The last note pulls them into the strike. */
+	private void pinions(double height, double dive) {
+		double gathering = RitualSky.smooth((time - 80) / 360);
+		if (gathering <= 0) return;
+		double bearing = 0.42 + 0.45 * Math.sin(time * 0.006);
+		for (int side = 0; side < 4; side++) {
+			boolean lower = side >= 2;
+			double awaken = lower ? RitualSky.smooth((time - 600) / 215) : gathering;
+			if (awaken <= 0) continue;
+			double angle = bearing + (lower ? 1.47 : 0) + (side % 2) * Math.PI;
+			double dx = Math.cos(angle), dz = Math.sin(angle);
+			double span = (lower ? 0.67 : 1) * (0.21 + 0.79 * awaken) * (1 - 0.93 * dive);
+			double anchor = height * (lower ? 0.72 : 1) * (1 - 0.66 * dive);
+			for (int i = 0; i < WING.length; i += stride) {
+				Flight f = WING[i];
+				double scar = noise(493 + side * 31 + i);
+				double wave = Math.sin(time * 0.031 - i * 0.27 + side * 0.81);
+				double spread = span * (0.88 + scar * 0.21);
+				double root = f.root * span;
+				double base = anchor + f.rise * span;
+				double end = f.tip * spread;
+				double high = anchor + (f.lift + wave * 9 - (lower ? 39 : 0)) * spread;
+				double shoulder = root + (end - root) * 0.42;
+				double mid = base + (high - base) * 0.42 + (9 + wave * 4) * span;
+				double curl = (scar * 32 - 11 + wave * 9) * span;
+				double w = f.width * span;
+				double alpha = awaken * (0.71 + scar * 0.27) * (1 - dive);
+				int shaft = color(core, alpha);
+				int trim = color(edge, alpha * (0.61 + 0.35 * wave));
+				int shade = color(dark ? smoke : plasma, alpha * 0.86);
+				// Splayed vanes leave a slit of sky between the tip and its bright barb.
+				point(dx * root, base, dz * root, shaft);
+				point(dx * shoulder, mid + w, dz * shoulder, trim);
+				point(dx * end - dz * curl, high, dz * end + dx * curl, shaft);
+				point(dx * shoulder, mid, dz * shoulder, shaft);
+				point(dx * root, base, dz * root, shade);
+				point(dx * shoulder, mid, dz * shoulder, shaft);
+				point(dx * end - dz * curl, high - w * 0.42, dz * end + dx * curl, smoke);
+				point(dx * shoulder, mid - w, dz * shoulder, shade);
+				point(dx * shoulder, mid + w, dz * shoulder, trim);
+				point(dx * shoulder, mid + 1.28 * w, dz * shoulder, plasma);
+				point(dx * end - dz * curl, high + w * 0.8, dz * end + dx * curl, trim);
+				point(dx * end - dz * curl, high + w * 0.5, dz * end + dx * curl, trim);
+			}
 		}
 	}
 
@@ -217,9 +280,10 @@ final class HeavenfallMesh {
 		int ash = color(smoke, 0.62 * hold);
 		for (int i = 0; i < SIDES; i += stride) {
 			int j = i + stride;
-			double u = rim * (0.94 + 0.09 * Math.sin(i * Math.PI / 6 + time * 0.07) + 0.12 * ROUGH[i]);
-			double v = rim * (0.94 + 0.09 * Math.sin(j * Math.PI / 6 + time * 0.07) + 0.12 * ROUGH[j]);
-			double a = h + 0.2 * u, b = h + 0.2 * v;
+			double u = rim * billow(i);
+			double v = rim * billow(j);
+			double a = h + 0.23 * u + roll * (17 * X[i] - 9 * Z[i]);
+			double b = h + 0.23 * v + roll * (17 * X[j] - 9 * Z[j]);
 			ringPoint(i, rim * 0.21, 0.65 * h, plasma);
 			ringPoint(j, rim * 0.21, 0.65 * h, plasma);
 			ringPoint(j, v * 0.75, b, body);
@@ -239,6 +303,13 @@ final class HeavenfallMesh {
 		}
 	}
 
+	/** Broad lobes roll through the hot cap while the ragged outer edges drift more slowly. */
+	private double billow(int i) {
+		double theta = Math.TAU * i / SIDES;
+		return 0.86 + 0.21 * Math.sin(3 * theta + time * 0.024)
+				+ 0.14 * Math.cos(7 * theta - time * 0.037) + 0.22 * ROUGH[i];
+	}
+
 	/** Ballistic jets rise, break into tumbling shards, then fall back into the crater. */
 	private void ejecta() {
 		double eruption = 1 - RitualSky.smooth((time - 115) / 240);
@@ -253,7 +324,8 @@ final class HeavenfallMesh {
 			double lift = eruption * (cycle == 0 ? 1 : 0.62);
 			double top = (54 + 168 * seed) * lift;
 			double range = (114 + 165 * noise(i + 361)) * lift;
-			double angle = i * Math.TAU / SIDES + cycle * 0.47;
+			double vent = (i / 9) * Math.TAU / 8 + cycle * 0.47;
+			double angle = vent + 0.29 * Math.sin(vent * 3) + 0.45 * (noise(i + 931) - 0.5);
 			double dx = Math.cos(angle), dz = Math.sin(angle);
 			double spread = (1.8 + seed * 6) * lift;
 			double r = range * progress, h = height(progress, top);

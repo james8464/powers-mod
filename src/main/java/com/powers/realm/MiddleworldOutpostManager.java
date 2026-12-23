@@ -65,7 +65,7 @@ public final class MiddleworldOutpostManager {
 
 	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
 		int edits = 0;
-		// The Middleworld has one flat layer. Player builds must never move this anchor upward.
+		// The atlas and legacy flat world have different road levels. Player builds must never move this anchor upward.
 		BlockPos origin = new BlockPos(outpost.x(), floor(level), outpost.z());
 		for (var tile : MiddleworldLibrary.plan(outpost.id())) {
 			if (edits >= remaining) break;
@@ -97,7 +97,8 @@ public final class MiddleworldOutpostManager {
 
 	private static int placeRoadBlock(ServerLevel level, BlockPos position) {
 		if (!LoadedChunks.contains(level, position) || !level.getBlockState(position).is(PowersBlocks.PURE_LIGHT)) return 0;
-		level.setBlock(position, Blocks.AMETHYST_BLOCK.defaultBlockState(), 3);
+		// The old amethyst path disabled travel magic at the shared arrival point.
+		level.setBlock(position, Blocks.DARK_PRISMARINE.defaultBlockState(), 3);
 		return 1;
 	}
 

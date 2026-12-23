@@ -503,6 +503,8 @@ Private prompts include the question, up to four recent turns, equipment changes
 
 The inert-by-default SHD-016 evaluator can be explicitly run with `python3 scripts/shd016_ollama_benchmark.py --run --model qwen3.5:9b --output /tmp/shd016.json`. It accepts localhost only, sends curated fictional prompts rather than player/world state, and records latency, Ollama process CPU/RAM, moderation/redaction checks, memory-isolation behavior, and an unreachable-endpoint fallback probe.
 
+During Heavenfall's minute-long warning, fragments of nearby roofs, soil and rock spiral into the sky. The client draws copies of solid surfaces from loaded chunks. It skips inventories and fluids. The real terrain stays intact during charging, including when an operator cancels. Terrain destruction at impact still follows the server settings. Reduced motion suppresses the airborne blocks.
+
 Back up a world before enabling or testing Celestial Ruin terrain/block-entity destruction or placing opposed living forces.
 
 ## Performance model

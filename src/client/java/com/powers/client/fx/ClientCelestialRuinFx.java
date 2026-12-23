@@ -13,6 +13,8 @@ import com.powers.spell.CelestialRuinRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.resources.ResourceKey;
@@ -170,8 +172,37 @@ public final class ClientCelestialRuinFx {
 			if (client.player.position().distanceToSqr(column.center)
 					> (double) CelestialRuinPresentation.BEAM_VIEW_RADIUS
 					* CelestialRuinPresentation.BEAM_VIEW_RADIUS) continue;
+			creakingGround(client, column);
 			spawnColumn(client, column);
 		}
+	}
+
+	/** Short runs of cracks, with increasingly short gaps and silence before impact. */
+	private static void creakingGround(Minecraft client, Column column) {
+		long age = client.level.getGameTime() - column.start;
+		if (age < 60 || age > CelestialRuinRules.COUNTDOWN_TICKS - 25 || client.isPaused()) return;
+		double progress = (double) age / CelestialRuinRules.COUNTDOWN_TICKS;
+		long beat = age % (progress > .8 ? 23 : progress > .45 ? 47 : 83);
+		if (beat != 0 && beat != 5 && !(beat == 12 && progress > .6)) return;
+		var ear = client.player.getEyePosition();
+		if (ear.distanceToSqr(column.center) > 150 * 150) return;
+		double phase = age * 2.39996 + column.center.x;
+		double radius = 13 + 44 * progress;
+		int x = (int) Math.floor(column.center.x + Math.cos(phase) * radius);
+		int z = (int) Math.floor(column.center.z + Math.sin(phase) * radius);
+		if (!client.level.hasChunk(x >> 4, z >> 4)) return;
+		int y = client.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+		if (y < client.level.getMinY()) return;
+		var source = new BlockPos(x, y, z);
+		var sound = client.level.getBlockState(source).getSounds(client.level).breakSound();
+		if (sound.isEmpty()) return;
+		var delta = Vec3.atCenterOf(source).subtract(ear);
+		// Bring distant fractures into stereo range while preserving direction and falloff.
+		float gain = (float) ((.32 + progress * .46) / (1 + delta.length() / 60));
+		Vec3 at = ear.add(delta.normalize().scale(Math.min(delta.length(), 5)));
+		float pitch = (float) (.56 + progress * .25 + .09 * Math.sin(phase));
+		client.getSoundManager().play(new SimpleSoundInstance(sound.get(), SoundSource.BLOCKS,
+				gain, pitch, SoundInstance.createUnseededRandom(), BlockPos.containing(at)));
 	}
 
 	private static void tickAftermath(Minecraft client) {

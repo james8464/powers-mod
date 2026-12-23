@@ -244,6 +244,7 @@ public class PowersClient implements ClientModInitializer {
 		ClientVisualScarRenderer.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();
+		com.powers.client.fx.HeavenfallInfall.initialize();
 		com.powers.client.fx.InvocationRenderer.initialize();
 		PrivateCompanionClient.initializeMantles();
 		com.powers.client.fx.ClientSigilRenderer.initialize();

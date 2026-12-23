@@ -26,6 +26,7 @@ final class CelestialRuinTerrain {
 	private final BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
 	private final boolean expanded;
 	private int writes;
+	private int inspected;
 
 	CelestialRuinTerrain(ServerLevel level, BlockPos center, boolean expanded) {
 		this.level = level;
@@ -38,6 +39,7 @@ final class CelestialRuinTerrain {
 	void crater(BoundedSphereCursor cursor, BoundedSphereCursor.Snapshot boundary) {
 		long start = System.nanoTime();
 		writes = 0;
+		inspected = 0;
 		if (!policy.allowTerrainDamage()) return;
 		cursor.visit(CelestialRuinRules.BLOCKS_PER_TICK, boundary, (x, y, z) -> {
 			target.set(center.getX() + x, center.getY() + y, center.getZ() + z);
@@ -45,7 +47,7 @@ final class CelestialRuinTerrain {
 					&& level.getWorldBorder().isWithinBounds(target)) {
 				replace(Blocks.AIR.defaultBlockState());
 			}
-			return writes < CORE_WRITES && ((writes & 255) != 255 || System.nanoTime() - start < SLICE_NANOS);
+			return writes < CORE_WRITES && ((++inspected & 255) != 0 || System.nanoTime() - start < SLICE_NANOS);
 		});
 	}
 

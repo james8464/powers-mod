@@ -124,6 +124,8 @@ public final class ResonantGate {
 						|| !SafeDestinationResolver.validateExact(player, level, target, TravelKind.CRYSTAL).allowed()
 						|| !level.noCollision(player, player.getBoundingBox().move(target.subtract(player.position())))
 						|| !level.getFluidState(dest.above()).isEmpty() || !level.getFluidState(dest.above(2)).isEmpty()) break;
+				target = openLanding(player, target);
+				if (target == null) break;
 				if (!player.teleportTo(level, target.x, target.y, target.z, Set.of(), player.getYRot(), player.getXRot(), false)) break;
 				player.setDeltaMovement(Vec3.ZERO);
 				player.resetFallDistance();
@@ -134,6 +136,28 @@ public final class ResonantGate {
 				break;
 			}
 		}
+	}
+
+	/** The central destination must pass its travel checks before searching the same nine-stone pad. */
+	public static Vec3 openLanding(ServerPlayer player, Vec3 center) {
+		var level = player.level();
+		for (int i = 0; i < 9; i++) {
+			Vec3 point = padPosition(center, i);
+			if (level.players().stream().anyMatch(other -> other != player && !other.isSpectator()
+					&& other.distanceToSqr(point) < .9)) continue;
+			var feet = BlockPos.containing(point);
+			if (!level.hasChunk(feet.getX() >> 4, feet.getZ() >> 4)
+					|| !level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()
+					|| !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+					|| !SafeDestinationResolver.validateExact(player, level, point, TravelKind.CRYSTAL).allowed()) continue;
+			return point;
+		}
+		return null;
+	}
+
+	static Vec3 padPosition(Vec3 center, int index) {
+		int tile = (4 + index * 2) % 9;
+		return center.add(tile % 3 - 1, 0, tile / 3 - 1);
 	}
 
 	private static int tint(RealmAtlas realm) {

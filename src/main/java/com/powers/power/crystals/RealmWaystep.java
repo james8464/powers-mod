@@ -106,7 +106,7 @@ public final class RealmWaystep {
 	}
 
 	private static boolean valid(ServerPlayer player, Channel channel) {
-		return MagicUseGate.ongoingAllowed(player) && player.getId() == channel.entityId()
+		return player != null && MagicUseGate.ongoingAllowed(player) && player.getId() == channel.entityId()
 				&& !player.isSpectator() && !player.isPassenger() && !player.isVehicle()
 				&& player.hurtTime == 0 && player.distanceToSqr(channel.from()) <= 1
 				&& RealmAtlas.of(player.level()) == channel.realm()
@@ -169,7 +169,9 @@ public final class RealmWaystep {
 		ServerLevel level = player.level();
 		Vec3 road = road(stop);
 		var result = SafeDestinationResolver.validate(player, level, road, TravelKind.CRYSTAL);
-		if (result.allowed()) return clearHeadroom(level, road) ? road : null;
+		if (result.allowed()) return clearHeadroom(level, road)
+				? com.powers.realm.worldgen.ResonantGate.openLanding(player, road) : null;
+		if (level.getChunkSource().getGenerator() instanceof com.powers.realm.worldgen.RealmGenerator) return null;
 		// Legacy realms can have a different surface. Never search around a travel guard.
 		if (result.failure() != DestinationFailure.HAZARD && result.failure() != DestinationFailure.COLLISION
 				|| !LoadedChunks.contains(level, BlockPos.containing(road))) return null;
