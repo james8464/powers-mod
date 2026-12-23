@@ -1,6 +1,14 @@
 name: Standalone Shadow host
 on:
   workflow_dispatch:
+  push:
+    branches: [minecraft-26.4]
+    paths:
+      - '.github/workflows/shadow-host.yml'
+      - 'scripts/package_shadow.py'
+      - 'scripts/verify_shadow_host.py'
+      - 'src/shadowWorker/**'
+      - 'src/main/java/com/powers/companion/ShadowInference.java'
 permissions:
   contents: read
 jobs:
@@ -23,6 +31,7 @@ jobs:
           python3 scripts/package_shadow.py build/libs/powers-*.jar
           python3 scripts/verify_shadow_host.py build/libs/powers-*-shadow.jar
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: shadow-host-${{ github.sha }}
           path: build/libs/powers-*-shadow.jar
