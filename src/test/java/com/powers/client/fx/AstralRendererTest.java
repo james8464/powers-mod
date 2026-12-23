@@ -80,9 +80,9 @@ class AstralRendererTest {
 				});
 		for (var sign : AstralSign.values()) {
 			for (boolean dark : new boolean[]{true, false}) {
-				var bloom = new ClientAstralRenderer.Bloom(sign, cue(sign.phase(dark), false),
+				var bloom = new ClientAstralRenderer.Bloom(sign, cue(sign.phase(dark), sign == AstralSign.ORBIT),
 						Level.OVERWORLD, Vec3.ZERO, 0, 34, 0.7);
-				for (Vec3 offset : new Vec3[]{Vec3.ZERO, new Vec3(4, -1, 3)}) {
+				for (Vec3 offset : new Vec3[]{Vec3.ZERO, new Vec3(4, -1, 3), new Vec3(0, -5, 0)}) {
 					for (boolean reduced : new boolean[]{true, false}) {
 						vertices[0] = 0;
 						ClientAstralRenderer.draw(out, bloom, offset, 16.5, 1, reduced);

@@ -122,7 +122,10 @@ public final class ClientAstralRenderer {
 		int core = alpha(dark ? 0x969696 : 0xFFFCEC, fade);
 		int veil = alpha(dark ? CastPalette.INK : bloom.shape.color(), fade * (dark ? 0.83 : 0.42));
 		if (bloom.sign == AstralSign.ORBIT) {
-			orbit(out, origin, t, size, dark, channel, detailed, rim, core, veil);
+			int lip = dark ? alpha(0x929797, fade * .83) : rim;
+			int spark = dark ? alpha(0xE3E4E3, fade) : core;
+			orbit(out, origin, t, size, dark, channel, detailed, lip, spark, veil);
+			if (channel) horizon(out, origin, size, fade, dark, detailed, spark);
 			return;
 		}
 		double rise = channel ? 0.10 * Math.sin(t * 0.15) : 0.68 * growth;
@@ -131,7 +134,7 @@ public final class ClientAstralRenderer {
 			double a = wing * Math.TAU / 3 + spin;
 			double tilt = (0.28 + 0.1 * wing) * Math.min(2, size);
 			double radius = size * (1 - 0.12 * wing);
-			int steps = detailed ? 32 : 16;
+			int steps = detailed ? 28 : 16;
 			double x = 0, y = 0, z = 0, width = 0;
 			for (int i = 0; i <= steps; i++) {
 				double f = i / (double) steps;
@@ -208,7 +211,7 @@ public final class ClientAstralRenderer {
 	// Counter-tilted bands collapse to the gravity centre. The release unwinds them into a shock front.
 	private static void orbit(VertexConsumer out, Vec3 o, double t, double size, boolean dark,
 			boolean channel, boolean detailed, int rim, int core, int veil) {
-		int steps = detailed ? 32 : 16;
+		int steps = detailed ? 28 : 16;
 		int bands = detailed ? 4 : 3;
 		double spin = t * (dark ? -.14 : .14);
 		for (int arm = 0; arm < bands; arm++) {
@@ -235,6 +238,44 @@ public final class ClientAstralRenderer {
 		}
 		star(out, o.x, o.y, o.z, Math.cos(spin), Math.sin(spin), .23, core, rim);
 		star(out, o.x, o.y, o.z, -Math.sin(spin), Math.cos(spin), .19, core, veil);
+	}
+
+	// A camera-facing accretion rim remains legible at midnight and from directly above the well.
+	private static void horizon(VertexConsumer out, Vec3 o, double size, double fade,
+			boolean dark, boolean detailed, int spark) {
+		double distance = o.length();
+		if (distance < 1) return;
+		double h = Math.hypot(o.x, o.z);
+		double x = h < 1e-6 ? 1 : o.z / h;
+		double z = h < 1e-6 ? 0 : -o.x / h;
+		double u = z * o.y / distance, v = -h / distance, w = -x * o.y / distance;
+		double radius = size * .22;
+		int ink = alpha(dark ? 0x010104 : 0x042632, fade);
+		int edge = alpha(dark ? 0x202123 : 0x10C6DA, fade);
+		int glow = dark ? 0xAAAAAA : 0x65FFFF;
+		int steps = detailed ? 16 : 10;
+		double a = x * radius, b = 0, c = z * radius;
+		for (int i = 1; i <= steps; i++) {
+			double theta = Math.TAU * i / steps;
+			double cos = radius * Math.cos(theta), sin = radius * Math.sin(theta);
+			double ax = x * cos + u * sin, ay = v * sin, az = z * cos + w * sin;
+			point(out, o.x, o.y, o.z, ink);
+			point(out, o.x + a, o.y + b, o.z + c, edge);
+			point(out, o.x + ax, o.y + ay, o.z + az, edge);
+			point(out, o.x, o.y, o.z, ink);
+			for (int ring = 0; ring < 2; ring++) {
+				double inner = ring == 0 ? .96 : 1.08;
+				double outer = ring == 0 ? 1.08 : 1.76;
+				int tip = ring == 0 ? spark : glow;
+				point(out, o.x + a * inner, o.y + b * inner, o.z + c * inner, spark);
+				point(out, o.x + ax * inner, o.y + ay * inner, o.z + az * inner, spark);
+				point(out, o.x + ax * outer, o.y + ay * outer, o.z + az * outer, tip);
+				point(out, o.x + a * outer, o.y + b * outer, o.z + c * outer, tip);
+			}
+			a = ax;
+			b = ay;
+			c = az;
+		}
 	}
 
 	private static int alpha(int color, double opacity) {

@@ -34,7 +34,7 @@ import java.util.Set;
 /** Exact-identity structural inventory for every namespaced POWERS visual asset. */
 public final class VfxAssetAudit {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-	private static final String PAGE_DIRECTORY = "docs/quality/vfx-011-asset-pages";
+	private static final String PAGE_DIRECTORY = "docs/quality/vfx-current-pages";
 	private static final int PAGE_WIDTH = 1280;
 	private static final int PAGE_HEIGHT = 1056;
 	private static final int TILE_WIDTH = 80;
