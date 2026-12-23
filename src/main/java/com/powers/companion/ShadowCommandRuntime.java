@@ -221,7 +221,8 @@ final class ShadowCommandRuntime {
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.TASK)
 				.withMemory(rememberReferent(state.memory(), request)));
 		// Power orders resolve in this call. Give one truthful answer after the attempt.
-		if (request.kind() != ShadowRequest.Kind.USE_POWER && request.kind() != ShadowRequest.Kind.STOP_POWER) {
+		if (request.kind() != ShadowRequest.Kind.USE_POWER && request.kind() != ShadowRequest.Kind.STOP_POWER
+				&& request.kind() != ShadowRequest.Kind.ATTACK && request.kind() != ShadowRequest.Kind.DEFEND) {
 			ShadowCompanionMessaging.replyAndRemember(owner, request.original(), DIALOGUE.accepted(request));
 		}
 		// Validation and execution are separate authored stages. The executor below
@@ -260,9 +261,14 @@ final class ShadowCommandRuntime {
 		LivingEntity target = choice.target();
 		session.body.orderAttack(target);
 		String targetName = target.getName().getString();
-		ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
-				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)));
-		finishTask(owner, session, true, "combat_order_accepted");
+		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW).withMemory(state.memory()
+				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)
+				.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "attack")));
+		session.tasks.complete("combat_order_accepted");
+		String line = request.kind() == ShadowRequest.Kind.DEFEND
+				? targetName + " made a mistake. I’ll draw their fire."
+				: "I see " + targetName + ". Leave this one to me.";
+		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), line);
 	}
 
 	private static void executePower(ServerPlayer owner, PrivateCompanionSession session,
@@ -287,9 +293,14 @@ final class ShadowCommandRuntime {
 		var result = ShadowPowerExecutor.execute((ServerLevel) session.body.level(), session.body,
 				choice.target(), action, new ShadowPowerExecutor.ExecutionContext(owner, true,
 						owner.level().getServer().getTickCount(), true));
-		if (result.success() && !request.targetName().isBlank()) {
+		if (result.success()) {
+			session.battle.cast(action, owner.level().getServer().getTickCount());
+			String target = !request.targetName().isBlank() ? request.targetName()
+					: choice.target() == null ? "" : choice.target().getName().getString();
 			ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
-					.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, request.targetName())));
+					.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, target)
+					.rememberReferent(ShadowConversationMemory.ReferentType.POWER, request.subject())
+					.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "use_power")));
 		}
 		finishTask(owner, session, result.success(), result.reason(), request);
 	}
@@ -364,9 +375,12 @@ final class ShadowCommandRuntime {
 
 	private static ShadowConversationMemory rememberReferent(
 			ShadowConversationMemory memory, ShadowRequest request) {
+		// Unresolved names or failed casts must not displace the last confirmed target or power.
+		if (request.kind() == ShadowRequest.Kind.ATTACK || request.kind() == ShadowRequest.Kind.DEFEND
+				|| request.kind() == ShadowRequest.Kind.USE_POWER || request.kind() == ShadowRequest.Kind.STOP_POWER) {
+			return memory.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "pending");
+		}
 		ShadowConversationMemory.ReferentType type = switch (request.kind()) {
-			case ATTACK, DEFEND -> ShadowConversationMemory.ReferentType.ENTITY;
-			case USE_POWER, STOP_POWER -> ShadowConversationMemory.ReferentType.POWER;
 			case GET_ITEM, CONJURE_ITEM -> ShadowConversationMemory.ReferentType.ITEM;
 			default -> ShadowConversationMemory.ReferentType.TASK;
 		};

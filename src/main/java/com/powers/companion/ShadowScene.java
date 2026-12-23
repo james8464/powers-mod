@@ -49,6 +49,7 @@ final class ShadowScene {
 				.append(" energy=").append(body.energy()).append('/').append(ShadowCompanionRules.MAX_ENERGY)
 				.append(" looking at=").append(sight(owner, body, body))
 				.append(" task=").append(task(session.tasks));
+		session.battle.describe(scene, level.getServer().getTickCount());
 		if (ShadowMagicState.actionsSuppressed(body)) scene.append(" magic suppressed");
 		if (ShadowSenses.scouting(body)) scene.append(" scouting");
 		if (ShadowConjurationManager.active(owner.getUUID())) scene.append(" conjuring");

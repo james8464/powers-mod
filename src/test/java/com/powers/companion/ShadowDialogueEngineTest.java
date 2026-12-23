@@ -87,4 +87,33 @@ class ShadowDialogueEngineTest {
 		assertTrue(accepted.toLowerCase().contains("guard"));
 		assertTrue(accepted.toLowerCase().contains("dark"));
 	}
+
+	@Test
+	void vulnerabilityAndTrustHaveDistinctFollowUpsWithoutLeakingAcrossOwners() {
+		var fresh = ShadowConversationMemory.empty();
+		var fear = fresh.remember("What do you fear?", "Amethyst.");
+		var trust = fresh.remember("Can I trust you?", "Yes.");
+		assertTrue(ShadowDialogueEngine.conversation("why?", fear).contains("amethyst"));
+		assertTrue(ShadowDialogueEngine.conversation("How so?", trust).contains("my name"));
+		assertEquals("", ShadowDialogueEngine.conversation("Why?", fresh));
+		String first = ShadowDialogueEngine.conversation("Are we friends?", fresh);
+		assertFalse(first.isBlank());
+		assertNotEquals(first, ShadowDialogueEngine.conversation("Are we friends?",
+				fresh.remember("Are we friends?", first)));
+	}
+
+	@Test
+	void modelReceivesImmediateDangerBeforeWitAndPublicRepliesHaveNoPrivateSnapshot() {
+		String question = "I’m scared";
+		String danger = ShadowLocalDialogue.body("test", List.of(), "HP=1/20 critically hurt", "", question);
+		assertTrue(danger.contains("Immediate danger"));
+		assertFalse(danger.contains("Speak quietly"));
+		String calm = ShadowLocalDialogue.body("test", List.of(), "HP=20/20", "", question);
+		assertTrue(calm.contains("Speak quietly"));
+		String publicBody = ShadowLocalDialogue.body("test", List.of(), "Shadow is revealed in public.", "", question);
+		assertTrue(publicBody.contains("Reveal no private details"));
+		assertFalse(publicBody.contains("Speak quietly"));
+		assertTrue(ShadowLocalDialogue.echoes(List.of(new ShadowConversationMemory.Turn("hello", "Go on.")),
+				"are you there?", "Go on."));
+	}
 }

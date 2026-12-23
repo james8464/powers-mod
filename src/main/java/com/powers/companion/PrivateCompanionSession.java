@@ -16,6 +16,7 @@ final class PrivateCompanionSession {
 	ShadowCompanionEntity viewing;
 	boolean resendView;
 	final Set<UUID> apparitionViewers = new HashSet<>();
+	final ShadowBattleMemory battle = new ShadowBattleMemory();
 	final ShadowTaskController tasks = new ShadowTaskController();
 	int dimensionTransferFailures;
 	ShadowSenses.Scout scout;

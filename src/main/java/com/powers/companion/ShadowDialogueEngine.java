@@ -13,17 +13,39 @@ public final class ShadowDialogueEngine {
 		};
 	}
 
+	static String offline(net.minecraft.server.level.ServerPlayer owner, String question, ShadowConversationMemory memory) {
+		if (PrivateCompanionManager.isRevealed(owner.getUUID())) {
+			return conversation(question, ShadowConversationMemory.empty());
+		}
+		var evidence = ShadowGrounding.forTurn(ShadowScene.capture(owner), "", question, memory.turns());
+		return evidence.fallback().isBlank() ? conversation(question, memory) : evidence.fallback();
+	}
+
 	/** Exact phrases only. Small talk never issues an order or consumes a more specific question. */
 	static String conversation(String question, ShadowConversationMemory memory) {
 		String cue = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'')
 				.replaceAll("[.!?]+$", "").replaceAll("\\s+", " ");
+		if (!memory.turns().isEmpty() && cue.matches("why|go on|tell me more|what do you mean|how so")) {
+			var last = memory.turns().getLast().owner().toLowerCase(Locale.ROOT).replace('’', '\'');
+			if (last.contains("trust") || last.contains("betray") || last.contains("loyal")) {
+				return "Everyone else sees what the infection did to you. You looked back and asked my name. That matters.";
+			}
+			if (last.contains("fear") || last.contains("afraid of")) {
+				return "When amethyst cuts the link, I can still see your mouth moving. I can’t hear a word. One day you might stop calling.";
+			}
+			if (last.contains("friends") || last.contains("care about me")) {
+				return "I could call it self-preservation. That would be easier than admitting I’d miss you.";
+			}
+		}
 		return switch (cue) {
 			case "hi", "hey", "hello", "hello shadow", "are you there", "are you here" ->
 					vary(memory, "Right behind you. Who are we hunting?",
 							"I was enjoying the silence. You have my ear.",
 							"You called. Tell me who’s been giving you trouble.");
 			case "who are you", "what are you", "what's your name", "what is your name" ->
-					"I’m Shadow. You carry the sword. I’m the reason it feels warm when someone draws a blade against you.";
+					vary(memory, "Shadow. The part of your reflection that kept moving when you stood still.",
+							"The infection remembered your face. I decided to keep it.",
+							"Shadow. You can ask me what I am again tomorrow. I’m still finding out.");
 			case "are you evil", "are you good", "are you a villain" ->
 					"Ask the last man who called me a monster. He was right, incidentally.";
 			case "can i trust you", "are you loyal", "are you loyal to me", "will you betray me",
@@ -41,8 +63,21 @@ public final class ShadowDialogueEngine {
 			case "thank you", "thanks", "thank you shadow" -> vary(memory,
 					"Keep your gratitude. Give me first strike.", "I enjoyed it more than you did.",
 					"Save that charm for the witnesses.");
-			case "you failed", "you are useless", "you're useless" ->
-					"That stung. Give me another chance and stand well back.";
+			case "you failed", "you are useless", "you're useless", "you let me down", "you did nothing" ->
+					vary(memory, "I owe you better. Where did I lose you? Give me the order again.",
+							"That stings. Say “guard” and I’ll keep between you and trouble.",
+							"Tell me who got through. Give me a name and an attack order.");
+			case "do you care about me", "are we friends", "do you like me", "would you miss me" ->
+					vary(memory, "I’ve grown rather fond of you. If you repeat that in public I’ll deny every word.",
+							"I notice when you go quiet. I used to enjoy the silence.",
+							"Look at us. Two faces the same and somehow you’re the one I worry about.");
+			case "i'm scared", "i am scared", "i'm afraid", "i feel alone", "i'm lonely", "i'm worried" ->
+					vary(memory, "I’m here. What’s weighing on you?",
+							"Then we take this slowly. You can tell me the part you left out.",
+							"Stay with me a moment. We have time to think.");
+			case "i trust you", "i need you", "i missed you", "i miss you" ->
+					vary(memory, "Careful. I might get used to hearing that.", "Then let me earn it. What do you need?",
+							"You know, I had a very clever answer ready. I’ve forgotten it.");
 			case "what can you do", "help", "how do i command you" ->
 					"Say “shadow, guard” to keep me close, “shadow, attack” and a name to turn me loose. I can fetch, conjure and scout, too.";
 			case "how do i see through your eyes", "how do i see what you see", "can i see what you see" ->

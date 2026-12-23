@@ -67,6 +67,22 @@ final class ShadowInference implements AutoCloseable {
 		return text.append("<|im_start|>assistant\n").toString();
 	}
 
+	/** Load on first manifestation, off the tick thread. The worker waits for a real question. */
+	void prepare() {
+		if (closed || process != null && process.isAlive()) return;
+		queue.execute(() -> {
+			if (closed || process != null && process.isAlive()
+					|| retryAt != 0 && System.nanoTime() - retryAt < 0) return;
+			try {
+				Process active = launch();
+				idle = timer.schedule(active::destroyForcibly, 5, TimeUnit.MINUTES);
+			} catch (IOException | RuntimeException failure) {
+				if (process != null) process.destroyForcibly();
+				if (!closed) LOG.log(System.Logger.Level.WARNING, "Shadow will retry loading on demand.");
+			}
+		});
+	}
+
 	CompletableFuture<String> generate(String body, String lead) {
 		return CompletableFuture.supplyAsync(() -> {
 			if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";

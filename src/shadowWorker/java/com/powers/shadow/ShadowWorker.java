@@ -64,7 +64,7 @@ public final class ShadowWorker {
 		if (usable(prompt, reply)) return reply;
 		// A small model can echo a previous user turn or output stage directions.
 		// Give it one fresh continuation, then let the host use its grounded fallback.
-		String cue = "Speak to your master directly in one short sentence. Answer only the last question. "
+		String cue = "Speak to your ally directly in one short sentence. Answer only the last question. "
 				+ "No brackets, questions, quotes or narration.\n";
 		String retry = prompt.replace("<|im_start|>system\n", "<|im_start|>system\n" + cue);
 		if (retry.equals(prompt) || model.encode(retry).length + REPLY_TOKENS >= CONTEXT) return "";
@@ -86,7 +86,7 @@ public final class ShadowWorker {
 	private static String complete(LlamaModel model, String prompt) {
 		var inference = new InferenceParameters(prompt)
 				.setUseChatTemplate(false).setCachePrompt(false)
-				.setNPredict(REPLY_TOKENS).setTemperature(0.35f).setTopP(0.9f)
+				.setNPredict(REPLY_TOKENS).setTemperature(0.55f).setTopP(0.9f)
 				.setStopStrings("<|im_end|>", "<|im_start|>", "<|endoftext|>", "\n");
 		return model.complete(inference).strip();
 	}

@@ -40,7 +40,8 @@ public final class ShadowRequestParser {
 		if (original.length() > ShadowRequest.MAX_MESSAGE_LENGTH) {
 			return request(ShadowRequest.Kind.TOO_LONG, "", 1, "");
 		}
-		String command = normalize(original);
+		String command = ShadowOrderLanguage.direct(normalize(original), memory);
+		if (command.isEmpty()) return request(ShadowRequest.Kind.CONVERSE, "", 1, original);
 		if (command.equals("what do you see") || command.equals("what are you looking at")
 				|| command.equals("what can you see") || command.equals("report what you see")) {
 			return request(ShadowRequest.Kind.SENSE, "sight", 1, original);
@@ -87,7 +88,11 @@ public final class ShadowRequestParser {
 		if (command.equals("stay") || command.equals("stay here") || command.equals("wait here")) return request(ShadowRequest.Kind.STAY, "here", 1, original);
 		if (command.equals("guard") || command.equals("guard me")) return request(ShadowRequest.Kind.GUARD, "owner", 1, original);
 		if (command.startsWith("guard ")) return request(ShadowRequest.Kind.GUARD, after(command, "guard "), 1, original);
-		if (command.startsWith("defend ") || command.equals("protect me")) return request(ShadowRequest.Kind.DEFEND, command.endsWith("me") ? "owner" : after(command, "defend "), 1, original);
+		if (command.startsWith("defend ")) {
+			String who = after(command, "defend ");
+			return request(ShadowRequest.Kind.DEFEND, who.equals("me") ? "owner" : resolvePronoun(who, memory,
+					ShadowConversationMemory.ReferentType.ENTITY), 1, original);
+		}
 		if (isDiagnose(command)) return request(ShadowRequest.Kind.DIAGNOSE, memory.recentFailure(), 1, original);
 		ShadowRequest range = rangePreference(command, original);
 		if (range != null) return range;
@@ -145,6 +150,7 @@ public final class ShadowRequestParser {
 	}
 
 	private static ShadowRequest rangePreference(String command, String original) {
+		if (!command.matches("^(?:fight|stay|keep|use|prefer|maintain|combat|range|distance|engage|move|switch|attack|focus|stick|try|play|i prefer) .+")) return null;
 		if (!(command.contains("fight") || command.contains("range") || command.contains("distance"))) return null;
 		ShadowRequest.Range range = command.matches(".*\\b(?:far|farther|away|distance|ranged)\\b.*")
 				? ShadowRequest.Range.FAR

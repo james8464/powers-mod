@@ -13,8 +13,18 @@ import net.minecraft.world.entity.LivingEntity;
 /** Resolves explicit commands against loaded identities. A failed name never falls back to a bystander. */
 record ShadowOrderTarget(LivingEntity target, String failure) {
 	static ShadowOrderTarget attack(ServerPlayer owner, ShadowCompanionEntity shadow, ShadowRequest request) {
-		if (request.kind() == ShadowRequest.Kind.DEFEND && request.subject().equals("owner")) {
-			return checked(owner, shadow, owner.getLastAttacker());
+		if (request.kind() == ShadowRequest.Kind.DEFEND) {
+			if (request.subject().equals("owner")) return checked(owner, shadow, owner.getLastAttacker());
+			var resolved = NamedLivingTargetIndex.resolve(owner.level().getServer(), request.subject());
+			if (resolved.status() == NamedTargetRules.Status.AMBIGUOUS) {
+				return new ShadowOrderTarget(null, "ambiguous_target");
+			}
+			LivingEntity ally = resolved.target();
+			if (ally == null || !ally.isAlive() || ally.level() != owner.level()
+					|| ally.distanceToSqr(owner) > ShadowCombatController.PURSUIT_RANGE * ShadowCombatController.PURSUIT_RANGE) return new ShadowOrderTarget(null, "no_target");
+			// Defending someone must never select that person as the attack target.
+			var attacker = ally.getLastAttacker();
+			return checked(owner, shadow, attacker == ally ? null : attacker);
 		}
 		if (!request.subject().isBlank()) return named(owner, shadow, request.subject());
 		return checked(owner, shadow, aimed(owner, shadow));

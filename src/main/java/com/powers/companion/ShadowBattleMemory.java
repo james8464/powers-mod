@@ -1,0 +1,132 @@
+package com.powers.companion;
+
+import com.powers.companion.combat.ShadowPowerAction;
+import com.powers.player.PlayerPowers;
+import com.powers.power.ActivationCooldowns;
+import com.powers.power.PowerEnergy;
+import com.powers.power.state.MagicShieldManager;
+import com.powers.testing.TestingOverrides;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Locale;
+
+/** Last two distinct successful combat actions, scoped to this manifestation. No entity retention. */
+final class ShadowBattleMemory {
+	private ShadowPowerAction previous;
+	private ShadowPowerAction last;
+	private long lastTick;
+	private int count;
+
+	void cast(ShadowPowerAction action, long now) {
+		if (!recent(now) || now - lastTick > 200) {
+			previous = last = null;
+			count = 0;
+		}
+		if (last != null && !action.id().equals(last.id())) previous = last;
+		last = action;
+		lastTick = now;
+		count++;
+	}
+
+	private boolean recent(long now) {
+		return last != null && now >= lastTick && now - lastTick <= 1200;
+	}
+
+	void describe(StringBuilder scene, long now) {
+		if (recent(now)) scene.append(" recent successful casts=").append(count)
+				.append(" latest=").append(last.id()).append(" seconds ago=").append((now - lastTick) / 20);
+	}
+
+	private static String name(ShadowPowerAction action) {
+		return action.id().replace("powers:", "").replace('_', ' ');
+	}
+
+	String recall(long now) {
+		if (!recent(now)) return "I haven’t cast anything in combat lately. If you want a demonstration, pick a fight.";
+		String line = previous == null ? "I used " + name(last) : "I followed " + name(previous) + " with " + name(last);
+		if (previous == null) {
+			String specific = switch (last.id()) {
+				case "lightning_strike" -> "I called down lightning. I like it when the whole valley hears the warning.";
+				case "forcefield" -> "I raised a ward. Even I can’t win a fight if we’re both dead.";
+				case "fireball" -> "I threw a fireball. Subtlety seemed wasted on them.";
+				default -> "";
+			};
+			if (!specific.isEmpty()) return specific;
+		}
+		return line + switch (last.intent()) {
+			case DEFENSE -> " to buy us a little breathing room.";
+			case MOBILITY -> " to get a better angle.";
+			case CONTROL -> " to keep them where I wanted them.";
+			case RECOVERY -> " to keep the fight going.";
+			case SUMMON -> ". I thought we could use some less valuable bodies.";
+			case TERRAIN -> " to change the ground under them.";
+			case OFFENSE -> " to hurt them. You’ll have to judge the damage.";
+		};
+	}
+
+	static String topic(String question) {
+		String q = question.strip().toLowerCase(Locale.ROOT).replace('’', (char) 39).replaceAll("[?.!]+$", "");
+		return switch (q) {
+			case "what did you do", "what did you just do", "what did you use", "what did you cast",
+					"how did we do", "what happened in that fight", "what happened back there",
+					"what happened", "how did you do that", "what was that move" -> "recall";
+			case "what should i use", "what should i cast", "what's the play",
+					"how do we win", "how should we fight", "what's our next move", "what's my best move",
+					"what do you recommend", "what would you do", "any tactical advice" -> "plan";
+			case "who are you fighting", "where's your target", "who are you after" -> "target";
+			default -> "";
+		};
+	}
+
+	String answer(ServerPlayer owner, ShadowCompanionEntity body, String question) {
+		String topic = topic(question);
+		if (topic.isEmpty()) return "";
+		long now = owner.level().getServer().getTickCount();
+		if ("recall".equals(topic)) return recent(now) || question.toLowerCase(Locale.ROOT).contains("cast") ? recall(now) : "";
+		if (body == null || !body.isAlive() || body.level() != owner.level()) return "";
+		var enemy = body.getTarget();
+		boolean seen = enemy != null && enemy.isAlive() && enemy.level() == body.level()
+				&& body.hasLineOfSight(enemy) && ShadowSenses.observable(owner, enemy);
+		String mark = seen ? ShadowScene.label(BuiltInRegistries.ENTITY_TYPE.getKey(enemy.getType())).replace('_', ' ') : "";
+		if ("target".equals(topic)) return seen ? "I’m after the " + mark + ". " + ShadowSenses.bearing(body, enemy.position())
+				: "I haven’t got a clear look at anyone I could put a blade through.";
+		if (owner.getAirSupply() < 60) return "Surface. Whatever’s down there can wait until you have air.";
+		if (owner.isOnFire()) return "Put yourself out first. I have plans for you and they require skin.";
+		var ward = MagicShieldManager.global().snapshot(owner.getUUID(), now);
+		if (ward.isPresent() && ward.get().integrity() < ward.get().maximum() * .25)
+			return "Your ward has less than a quarter left. Get behind something solid before the next hit.";
+		boolean hurt = owner.getHealth() <= owner.getMaxHealth() * .4;
+		var data = PlayerPowers.get(owner);
+		String best = "";
+		int score = 0;
+		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
+			var power = data.getPower(slot);
+			if (power == null || data.isToggleActive(power.id().toString())
+					|| !ActivationCooldowns.isReady(owner, power.ability())) continue;
+			if (!TestingOverrides.energyDisabled(owner.getUUID()) && data.energy() < PowerEnergy.cost(owner, power.ability())) continue;
+			String id = power.id().getPath();
+			int value = switch (id) {
+				case "forcefield" -> ward.isPresent() ? 0 : hurt ? 12 : 4;
+				case "plant_healing_acceleration", "double_health" -> hurt ? 10 : 0;
+				case "thunderclap", "telekinesis", "breezy_bash" -> seen && owner.distanceToSqr(enemy) < 36 ? 8 : 0;
+				case "lightning_strike", "energy_beam", "void_beam", "fireball", "ice_manipulation" -> seen ? 6 : 0;
+				default -> 0;
+			};
+			if (value > score) {
+				score = value;
+				best = switch (id) {
+					case "forcefield" -> "Raise your forcefield before you give them a clean shot.";
+					case "plant_healing_acceleration" -> "Crouch and use your healing pulse. No glory in bleeding out.";
+					case "double_health" -> "Use Double Health and find cover. Give yourself time to heal.";
+					default -> "Use " + id.replace('_', ' ') + " on the " + mark + (value == 8
+							? " before it pins you down." : ". Take the shot from cover.");
+				};
+			}
+		}
+		if (!best.isEmpty()) return best;
+		if (hurt) return "Break their line of sight and heal. You’re worth more to me alive.";
+		if (seen) return "The " + mark + " is " + ShadowSenses.bearing(body, enemy.position()) + " Make it turn its back on one of us.";
+		return "";
+	}
+}

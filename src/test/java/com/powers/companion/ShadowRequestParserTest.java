@@ -127,6 +127,38 @@ class ShadowRequestParserTest {
 		assertTrue(request.reason().contains("powers:void_beam"));
 	}
 
+	@Test
+	void naturalRequestsPreserveNamedTargetsAndFollowUpContext() {
+		var memory = ShadowConversationMemory.empty()
+				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, "Rival_2")
+				.rememberReferent(ShadowConversationMemory.ReferentType.POWER, "powers:void_beam")
+				.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "use_power");
+		for (String question : java.util.List.of("could you please hit him with your void beam?",
+				"throw a void beam at him", "do that again", "again")) {
+			var order = parse(question, memory);
+			assertEquals(ShadowRequest.Kind.USE_POWER, order.kind(), question);
+			assertEquals("powers:void_beam", order.subject());
+			assertEquals("Rival_2", order.targetName());
+			assertEquals(question, order.original());
+		}
+		assertEquals(ShadowRequest.Kind.STOP, parse("stand down", memory).kind());
+		assertEquals(ShadowRequest.Kind.FOLLOW, parse("come with me", memory).kind());
+		assertEquals(ShadowRequest.Kind.GUARD, parse("watch my back", memory).kind());
+		assertEquals(ShadowRequest.Kind.DEFEND, parse("protect Alex", memory).kind());
+		assertEquals("alex", parse("protect Alex", memory).subject());
+		assertEquals("Rival_2", parse("go after him", memory).subject());
+		assertEquals("minecraft:torch", parse("can you bring me 2 torches?", memory).subject());
+	}
+
+	@Test
+	void questionsAndHypotheticalsDoNotBecomeOrders() {
+		for (String question : java.util.List.of("what should I use?", "what did you do?", "what's the plan?",
+				"should we fight from a distance?", "can you use lightning to help me?",
+				"could you explain how to cast lightning?", "attack Alex if he moves", "again", "do that again")) {
+			assertEquals(ShadowRequest.Kind.CONVERSE, parse(question, ShadowConversationMemory.empty()).kind(), question);
+		}
+	}
+
 	private static ShadowRequest parse(String message, ShadowConversationMemory memory) {
 		return ShadowRequestParser.parse("shadow, " + message, memory, NAMES);
 	}

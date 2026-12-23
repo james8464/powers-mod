@@ -15,6 +15,26 @@ class ShadowTacticalPlannerTest {
 	@BeforeAll static void initialize() { PowerRegistry.initialize(); }
 
 	@Test
+	void defenceNeedsAnActiveThreatAndWaitsForItsOwnRecovery() {
+		assertTrue(ShadowCombatController.needsWard(.45, true, 600, 600));
+		assertTrue(!ShadowCombatController.needsWard(.45, true, 599, 600));
+		assertTrue(!ShadowCombatController.needsWard(.1, false, 600, 600));
+		assertTrue(!ShadowCombatController.needsWard(.46, true, 600, 600));
+	}
+
+	@Test
+	void protectTheOwnerByStoppingThenShatteringAnAttacker() {
+		var deck = ShadowPowerCatalogue.actions();
+		var learner = new ShadowLearningState();
+		var danger = facts(.7, .4, false, false, .4, .9, .8, false, false, true, ShadowRequestRange.AUTO);
+		var first = ShadowTacticalPlanner.choose(deck, danger, learner, false, true);
+		assertEquals("ice_manipulation", first.action().id());
+		assertEquals(ShadowTacticalPlanner.Movement.INTERPOSE, first.movement());
+		var critical = facts(.7, .4, false, false, .1, .9, .8, false, false, true, ShadowRequestRange.AUTO);
+		assertEquals("energy_beam", ShadowTacticalPlanner.choose(deck, critical, learner, true, true).action().id());
+	}
+
+	@Test
 	void hardSafetyFactsChooseCloseFarRescueAndRecover() {
 		var learner = new ShadowLearningState();
 		assertEquals(ShadowEngagementMode.CLOSE, decide(facts(8, false, true, 1, 1, false), learner).mode());

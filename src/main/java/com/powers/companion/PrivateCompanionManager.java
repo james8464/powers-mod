@@ -79,6 +79,7 @@ public final class PrivateCompanionManager {
 			var combat = ShadowCombatController.tick((ServerLevel) body.level(), body, player,
 					serverTick, session.id, combatData.preferredCombatRange(),
 					combatData.learnedCombat());
+			if (combat.acted()) session.battle.cast(combat.decision().action(), serverTick);
 			if (!combat.learnedState().isEmpty()) {
 				ShadowCompanionStore.update(player, state -> state.withLearnedCombat(
 						combat.learnedState()));
@@ -129,7 +130,7 @@ public final class PrivateCompanionManager {
 	}
 
 	static void request(ServerPlayer owner) {
-		REQUESTED.add(owner.getUUID());
+		if (REQUESTED.add(owner.getUUID())) ShadowLocalDialogue.prepare();
 	}
 
 	static boolean requested(UUID owner) {
@@ -148,7 +149,7 @@ public final class PrivateCompanionManager {
 
 	static void setVisibility(ServerPlayer owner, boolean revealed) {
 		ShadowLocalDialogue.forget(owner.getUUID());
-		REQUESTED.add(owner.getUUID());
+		request(owner);
 		if (revealed) REVEALED.add(owner.getUUID());
 		else REVEALED.remove(owner.getUUID());
 		setRevealed(owner, revealed);
@@ -174,7 +175,7 @@ public final class PrivateCompanionManager {
 					"The blade is still rebuilding what was broken.");
 			return;
 		}
-		REQUESTED.add(owner.getUUID());
+		request(owner);
 		if (data.revealed()) REVEALED.add(owner.getUUID());
 		ShadowCompanionMessaging.reply(owner, "I am beside you.");
 	}

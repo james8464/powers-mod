@@ -46,10 +46,10 @@ public final class ShadowTacticalPlanner {
 					&& facts.shadowHealthRatio() >= .5 && !facts.boss()) {
 				score += learning.confidenceBonus(context, type, action.id());
 			}
-			if (role != ShadowEncounterRole.DISENGAGE && role != ShadowEncounterRole.RESCUE
-					&& role != ShadowEncounterRole.PEEL) {
-				if (chilled && action.id().equals("energy_beam")) score += 20;
-				else if (closing && !chilled && action.id().equals("ice_manipulation")) score += 16;
+			if (role != ShadowEncounterRole.DISENGAGE) {
+				// Break the freeze even when a fresh hit changed our role mid-combination.
+				if (chilled && action.id().equals("energy_beam")) score += 24;
+				else if (closing && !chilled && action.id().equals("ice_manipulation")) score += 18;
 			}
 			if (score > bestScore) {
 				bestScore = score;

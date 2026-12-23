@@ -14,6 +14,7 @@ import com.powers.magic.participant.MagicParticipants;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.abilities.CombatTerrainImpact;
+import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.artifact.ArtifactGuardianSummons;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.power.state.MagicShieldManager;
@@ -222,6 +223,24 @@ public final class ShadowPowerExecutor {
 					: delta.normalize().scale(2.1).add(0.0, 1.0, 0.0));
 		}
 		return harm(level, shadow, target, bossDamage(target, 54.0F, 0.12F));
+	}
+
+	/** An independent gift to the owner, paid for by Shadow rather than a self-toggle. */
+	static boolean protectOwner(ServerLevel level, ShadowCompanionEntity shadow, ServerPlayer owner, long tick) {
+		if (owner.level() != level || !owner.isAlive() || owner.isSpectator()
+				|| shadow.distanceToSqr(owner) > 16 * 16 || MagicShieldManager.global().active(owner.getUUID(), tick)
+				|| ShadowMagicState.actionsSuppressed(shadow) || AmethystDampening.isDampened(owner)
+				|| !shadow.hasLineOfSight(owner)) return false;
+		ShadowPowerAction ward = ShadowPowerCatalogue.find("forcefield");
+		if (ward == null || shadow.energy() < ward.cost() || !ShadowPowerRuntime.tryReserve(ward.workClass(), tick)
+				|| !ForcefieldAbility.grantWard(owner, owner, 60.0F, true)) return false;
+		shadow.setEnergy(shadow.energy() - ward.cost());
+		ShadowPowerRuntime.recordCast();
+		PowerFx.beam(level, shadow.getEyePosition(), owner.getEyePosition(), PowerFx.dust(0x101114, 1.3F), 16);
+		CastingPoseService.start(shadow, CastingPoseMapping.forShadow(Handler.DEFENSE),
+				CastingPoseMapping.style(shadow), CastingPoseMapping.hand(ward.id()),
+				CastingPoseMapping.duration(Handler.DEFENSE));
+		return true;
 	}
 
 	private static boolean defense(ServerLevel level, ShadowCompanionEntity shadow, String id) {

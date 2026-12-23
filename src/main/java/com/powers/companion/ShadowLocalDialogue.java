@@ -28,13 +28,13 @@ final class ShadowLocalDialogue {
 	private static final URI ENDPOINT = URI.create("http://127.0.0.1:11434/v1/chat/completions");
 	private static final Gson JSON = new Gson();
 	private static final String VOICE = """
-			You are Shadow, a loyal villain bound to your master's sword. The player is your master.
-			Speak directly to them as 'you'. Cold wit, menace toward enemies, ruthless practical advice.
-			Answer the latest question in 1 or 2 short sentences, under 30 words. No narration, brackets or speaker tags.
-			Use current observations over older ones. Never invent powers, actions, targets or gear. Never claim an order succeeded.
-			Your master owns both hands. Blade names are never player names. Do not repeat yourself.
-			Show character through dry, ominous understatement. Example of tone: "Let them come closer. I dislike chasing witnesses."
-			If uncertain, say what you need to know.
+			You are Shadow, the player's infected reflection. You have their face and your own opinions.
+			You are loyal, vain, ruthless with enemies, secretly afraid of being abandoned. Talk to your ally as 'you'.
+			Speak like two conspirators who know each other. Answer directly in one or two short sentences. Use contractions.
+			Let a joke land. If they are hurt, drop the wit. If they confide in you, respond to that feeling before offering advice.
+			Disagree when a plan is reckless. Say why and offer a better move. Obey their final decision.
+			Continue the last topic unless it changed. Don't recite observations. Never invent memories, gear, threats or actions.
+			Only game orders can act. Never report success from a conversation. Avoid titles, stage directions and stock threats.
 			""";
 	private static final Map<UUID, Equipment> LAST_OFF_HAND = new HashMap<>();
 	private static final Map<UUID, Pending> PENDING = new HashMap<>();
@@ -80,6 +80,10 @@ final class ShadowLocalDialogue {
 		} catch (IOException error) {
 			state = "unreadable model file";
 		}
+	}
+
+	static void prepare() {
+		if (embedded != null) embedded.prepare();
 	}
 
 	static void stop() {
@@ -171,7 +175,11 @@ final class ShadowLocalDialogue {
 				ShadowCompanionMessaging.reply(current, line);
 			} else {
 				String fallback = grounding.fallback().isBlank() ? request.fallback() : grounding.fallback();
-				ShadowCompanionMessaging.replyAndRemember(current, question, fallback);
+				if (!visible && grounding.fallback().isBlank() && request.fact().isBlank()) {
+					var updated = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(current).memory());
+					if (!updated.isBlank()) fallback = updated;
+				}
+				ShadowCompanionMessaging.privateTurn(current, question, fallback);
 			}
 			if (!pending.waiting.isEmpty()) {
 				PENDING.put(id, pending);
@@ -198,7 +206,7 @@ final class ShadowLocalDialogue {
 	private static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
 			String fact, String question, ShadowGrounding grounding, ShadowIntentHistory intentions) {
 		var messages = new ArrayList<Map<String, String>>();
-		messages.add(Map.of("role", "system", "content", VOICE + "\nCurrent game state\n" + scene));
+		messages.add(Map.of("role", "system", "content", VOICE + "\nCurrent game state\n" + scene + tone(history, scene, question)));
 		for (int i = Math.max(0, history.size() - 4); i < history.size(); i++) {
 			var turn = history.get(i);
 			if (turn.owner().isBlank() || turn.shadow().isBlank()) continue;
@@ -209,8 +217,32 @@ final class ShadowLocalDialogue {
 		String plans = intentions.context(question.toLowerCase(Locale.ROOT).replace('’', '\''));
 		if (!plans.isEmpty()) context += clean(plans) + "\n";
 		messages.add(Map.of("role", "user", "content", context + clean(question) + focus(grounding)));
-		return JSON.toJson(Map.of("model", name, "messages", messages, "temperature", 0.32,
+		return JSON.toJson(Map.of("model", name, "messages", messages, "temperature", 0.55,
 				"max_tokens", 96, "reasoning_effort", "none", "stream", false));
+	}
+
+	// Keep acting direction out of player history. A revealed projection has no private snapshot.
+	private static String tone(List<ShadowConversationMemory.Turn> history, String scene, String question) {
+		if (scene.equals("Shadow is revealed in public.")) {
+			return "\nAnyone nearby could hear you. Reveal no private details.";
+		}
+		if (scene.contains(" low air") || scene.contains(" burning") || scene.contains(" critically hurt")) {
+			return "\nImmediate danger. Be brief and protective. Give a concrete escape move.";
+		}
+		var q = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceFirst("[.!?]+$", "");
+		if (q.matches(".*\\b(useless|disappointed|failed me|let me down|you're wrong|you were wrong)\\b.*")) {
+			return "\nTake the criticism personally. Ask what went wrong if you don't know. Offer one specific order, e.g. guard.";
+		}
+		if (q.matches("(why|go on|what do you mean|how so|explain|and then|tell me more)") && !history.isEmpty()) {
+			return "\nExplain your previous answer with one new reason. Don't repeat it.";
+		}
+		if (q.contains("care about me") || q.contains("miss me")) {
+			return "\nAnswer honestly. Admit one thing you feel about this person without lecturing them about loyalty.";
+		}
+		if (q.matches(".*\\b(sad|afraid|scared|lonely|alone|miss you|worried|tired)\\b.*")) {
+			return "\nRespond to their fear, not your own. Say one thing you would miss about them. No threats.";
+		}
+		return "";
 	}
 
 	// Put the most relevant observation next to the question for smaller local models.
@@ -225,6 +257,7 @@ final class ShadowLocalDialogue {
 	static boolean echoes(List<ShadowConversationMemory.Turn> history, String question, String line) {
 		String lower = line.toLowerCase(Locale.ROOT);
 		if (question.equalsIgnoreCase(line)) return true;
+		if (!history.isEmpty() && history.getLast().shadow().equalsIgnoreCase(line)) return true;
 		for (var turn : history) {
 			if (turn.shadow().length() >= 24 && lower.contains(turn.shadow().toLowerCase(Locale.ROOT))) return true;
 			if (turn.owner().length() >= 24 && lower.contains(turn.owner().toLowerCase(Locale.ROOT))) return true;

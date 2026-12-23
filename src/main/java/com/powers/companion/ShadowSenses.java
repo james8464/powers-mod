@@ -188,7 +188,7 @@ public final class ShadowSenses {
 		return text.substring(0, Math.min(48, text.length()));
 	}
 
-	private static String bearing(ShadowCompanionEntity shadow, Vec3 point) {
+	static String bearing(ShadowCompanionEntity shadow, Vec3 point) {
 		Vec3 delta = point.subtract(shadow.position());
 		int index = Math.floorMod((int) Math.round(Math.atan2(-delta.x, delta.z) * 4 / Math.PI), 8);
 		String direction = delta.horizontalDistanceSqr() < 1 ? "" : " " + BEARINGS[index];

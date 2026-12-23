@@ -271,6 +271,12 @@ The Light Herald always drops the Partisan and Sacred Arcane Energy Dust.
 
 ## Shadow companion
 
+Shadow starts loading the bundled model in the background when summoned. His first reply can take longer on a cold start. Direct orders and urgent advice run independently of generation.
+
+Try `shadow, watch my back`, then `shadow, could you hit Finch with lightning?` with a uniquely named target in range. Follow with `shadow, do that again` or `shadow, stand down`. Defending a named ally targets their attacker. If nobody has attacked them, use guard for a standing order.
+
+Ask `shadow, what should I use?` for a recommendation based on your current slots, immediate danger and visible target. Ask `shadow, what did you just do?` about his recent combat casts. He remembers the last two distinct moves in the current fight for up to a minute. His emergency ward requires a visible owner within 16 blocks, a threat, no existing ward and at most 45% health. It has 60 integrity and a 30-second recovery.
+
 A Darkness player carrying the Shadow Sword can press `G`, say `shadow, come`, or address any message beginning `shadow,`. Holding the sword alone never creates the old unwanted entity behind the player. Shadow continuously reads a bounded 60-second, 64-line, speaker-labelled view of public chat, even when several conversations overlap. Addressing it opens a 45-second owner-local dialogue focus: the owner's ordinary unprefixed follow-ups remain visible as normal public chat but can receive natural Shadow replies. Unprefixed chat can never authorize powers, combat, items, travel, or other actions; those still require an explicit `shadow,` command. A ten-tick reply cadence and 12-line answer snapshot bound work, while UUID-labelled speakers and owner-local persistent turns prevent equal names or simultaneous conversations from crossing.
 
 Shadow's ulterior Darkness agenda advances through three owner-local saved phases—Whisper, Invitation, and Covenant—as conversations accumulate. The phase changes only a short persuasive suffix: verified mechanics, recorded failures, and safety limits remain unchanged at the front of every answer. Shadow’s name appears in bold black. His ambitions shape the conversation while you give the orders.

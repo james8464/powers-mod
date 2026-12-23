@@ -5,9 +5,11 @@ import com.powers.ai.PerceptionSnapshotRules;
 import com.powers.ai.PerceptionSnapshotService;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.player.SkillSystem;
+import com.powers.power.state.MagicShieldManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.phys.AABB;
@@ -38,6 +40,7 @@ public final class ShadowCombatController {
 		private final ShadowLearningState learning;
 		private final BoundedCombatLearner learner;
 		private long lastCastAt = Long.MIN_VALUE / 2L;
+		private long rescueReadyAt;
 		private ShadowEncounterRole lastRole;
 		private UUID creditTarget;
 		private long creditReadyAt;
@@ -77,10 +80,27 @@ public final class ShadowCombatController {
 		}
 		shadow.setTarget(target);
 
+		// Spend this cast protecting the owner. Never refresh or overwrite another ward.
+		if (needsWard(ratio(owner), threatens(owner, target), serverTick, state.rescueReadyAt)
+				&& serverTick - state.lastCastAt >= CAST_INTERVAL
+				&& ShadowPowerExecutor.protectOwner(level, shadow, owner, serverTick)) {
+			state.rescueReadyAt = serverTick + 600L;
+			state.lastCastAt = serverTick;
+			state.lastRole = ShadowEncounterRole.RESCUE;
+			move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
+			return new TickResult(true, updated, new ShadowTacticalPlanner.Decision(state.lastRole,
+					ShadowEngagementMode.RESCUE, ShadowPowerCatalogue.find("forcefield"),
+					ShadowTacticalPlanner.Movement.INTERPOSE, 1, 1, 0));
+		}
+
 		boolean unsafeFiringLane = allyInLane(level, owner, shadow, target);
 		ShadowCombatFacts facts = facts(owner, shadow, target, preference, unsafeFiringLane);
 		List<ShadowPowerAction> legal = new ArrayList<>(26);
+		boolean ownerWarded = MagicShieldManager.global().active(owner.getUUID(), serverTick);
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {
+			if (action.toggle() && ShadowPowerRuntime.active(owner.getUUID(), action.id())) continue;
+			if (ownerWarded && facts.ownerHealthRatio() < .3
+					&& action.intent() == ShadowPowerAction.Intent.DEFENSE) continue;
 			if (action.cost() <= shadow.energy()
 					&& ShadowPowerRuntime.canReserve(action.workClass(), serverTick)
 					&& !(unsafeFiringLane && action.range() == ShadowPowerAction.RangeMode.FAR
@@ -91,7 +111,7 @@ public final class ShadowCombatController {
 				owner.position().subtract(target.position()).normalize()) > 0.12;
 		// A stationary mark still needs a damaging opener. Reuse the ice-to-beam sequence.
 		boolean ordered = shadow.followingAttackOrder();
-		boolean openWithIce = ordered || closing;
+		boolean openWithIce = ordered || closing || facts.ownerThreatened() || facts.targetRanged();
 		boolean clear = (chilled || openWithIce) && !unsafeFiringLane && shadow.hasLineOfSight(target);
 		ShadowTacticalPlanner.Decision decision = ShadowTacticalPlanner.choose(legal, facts,
 				state.learning, clear && chilled, clear && openWithIce);
@@ -179,6 +199,14 @@ public final class ShadowCombatController {
 		return state.learning.encode();
 	}
 
+	static boolean needsWard(double health, boolean threatened, long tick, long readyAt) {
+		return health > 0 && health <= .45 && threatened && tick >= readyAt;
+	}
+
+	private static boolean threatens(ServerPlayer owner, LivingEntity target) {
+		return target == owner.getLastAttacker() || target instanceof Mob mob && mob.getTarget() == owner;
+	}
+
 	private static LivingEntity chooseTarget(ServerLevel level, ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
 		if (shadow.followingAttackOrder()) {
@@ -191,14 +219,17 @@ public final class ShadowCombatController {
 		for (LivingEntity preferred : preferredTargets) {
 			if (canPursue(owner, shadow, preferred)) return preferred;
 		}
+		LivingEntity fallback = null;
 		for (var observation : PerceptionSnapshotService.observe(level, owner.position(),
 				24.0, 12.0, MAX_TARGET_CANDIDATES,
 				candidate -> candidate.monster() && !candidate.darknessAligned(),
 				PerceptionQueryProfile.SHADOW_TARGET)) {
 			LivingEntity candidate = PerceptionSnapshotService.resolve(level, observation);
-			if (canPursue(owner, shadow, candidate)) return candidate;
+			if (!canPursue(owner, shadow, candidate)) continue;
+			if (threatens(owner, candidate)) return candidate;
+			if (fallback == null) fallback = candidate;
 		}
-		return null;
+		return fallback;
 	}
 
 	public static boolean canPursue(ServerPlayer owner, ShadowCompanionEntity shadow,
@@ -229,7 +260,7 @@ public final class ShadowCombatController {
 				Math.clamp(attack / 24.0, 0.0, 1.0), target instanceof RangedAttackMob,
 				target.getMaxHealth() >= 200.0F, ratio(owner), ratio(shadow),
 				shadow.energy() / 1850.0, com.powers.companion.ShadowMagicState.actionsSuppressed(shadow),
-				allyInLane, target == owner.getLastAttacker(), preference);
+				allyInLane, threatens(owner, target), preference);
 	}
 
 	private static boolean allyInLane(ServerLevel level, ServerPlayer owner,

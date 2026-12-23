@@ -22,6 +22,7 @@ public final class ShadowCalloutRuntime {
 		private long lastChatterAt = Long.MIN_VALUE / 4L;
 		private boolean combatActive;
 		private int observerCursor;
+		private ShadowCalloutPolicy.Kind ongoing;
 	}
 
 	private ShadowCalloutRuntime() { }
@@ -48,7 +49,12 @@ public final class ShadowCalloutRuntime {
 		ShadowCalloutMode mode = ShadowCompanionStore.get(owner).preferredCalloutMode();
 		ShadowCalloutPolicy.Kind critical = critical(owner, shadow);
 		boolean transition = combatActive != state.combatActive;
-		if (critical != null && emit(owner, state, mode, critical, tick)) return;
+		if (state.ongoing != critical && critical != null && emit(owner, state, mode, critical, tick)) {
+			state.ongoing = critical;
+			state.combatActive = combatActive;
+			return;
+		}
+		if (critical == null) state.ongoing = null;
 		if (critical == null && watched(owner, state)) {
 			emit(owner, state, mode, ShadowCalloutPolicy.Kind.WATCHED, tick);
 		}
@@ -86,7 +92,8 @@ public final class ShadowCalloutRuntime {
 			return ShadowCalloutPolicy.Kind.OWNER_DANGER;
 		}
 		LivingEntity attacker = owner.getLastAttacker();
-		if (attacker != null && attacker.isAlive() && attacker.distanceToSqr(owner) <= 8.0 * 8.0) {
+		if (attacker != null && attacker.isAlive() && attacker.level() == owner.level()
+				&& owner.tickCount - owner.getLastHurtByMobTimestamp() < 100 && attacker.distanceToSqr(owner) <= 8.0 * 8.0) {
 			return ShadowCalloutPolicy.Kind.INTRUSION;
 		}
 		if (ShadowMagicState.actionsSuppressed(shadow)) return ShadowCalloutPolicy.Kind.SUPPRESSED;
@@ -114,7 +121,22 @@ public final class ShadowCalloutRuntime {
 		}
 		if (PrivateCompanionManager.isRevealed(owner.getUUID())) globalCallouts++;
 		else privateCallouts++;
-		ShadowCompanionMessaging.callout(owner, ShadowCalloutPolicy.spoken(kind),
+		String voice = ShadowCalloutPolicy.spoken(kind);
+		if (!PrivateCompanionManager.isRevealed(owner.getUUID())) {
+			var shadow = PrivateCompanionManager.body(owner.getUUID()).orElse(null);
+			var target = shadow == null ? null : shadow.getTarget();
+			if (kind == ShadowCalloutPolicy.Kind.OWNER_DANGER) {
+				if (owner.isOnFire()) voice = "You’re burning. Get to water, now.";
+				else if (owner.getAirSupply() < 60) voice = "Up. You’re running out of air.";
+				else if (com.powers.power.state.MagicShieldManager.global().active(owner.getUUID(), tick))
+					voice = "You’ve got a ward. Use the time to heal.";
+			} else if (kind == ShadowCalloutPolicy.Kind.ENGAGE && target != null && shadow.hasLineOfSight(target)
+					&& ShadowSenses.observable(owner, target)) {
+				voice = "I’ve got the " + ShadowScene.label(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+						.getKey(target.getType())).replace('_', ' ') + ". " + ShadowSenses.bearing(shadow, target.position());
+			}
+		}
+		ShadowCompanionMessaging.callout(owner, voice,
 				ShadowCalloutPolicy.visual(kind), kind.critical());
 		return true;
 	}

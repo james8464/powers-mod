@@ -23,6 +23,11 @@ final class ShadowCompanionMessaging {
 		}
 		var session = PrivateCompanionManager.session(ownerId);
 		if (session != null) {
+			String advice = session.battle.answer(owner, session.body, question);
+			if (!advice.isEmpty()) {
+				privateTurn(owner, question, advice);
+				return;
+			}
 			String reason = session.takeExplanation(question, owner.level().getServer().getTickCount());
 			if (reason != null) {
 				replyAndRemember(owner, question, reason);
@@ -54,24 +59,25 @@ final class ShadowCompanionMessaging {
 			replyAndRemember(owner, question, definition);
 			return;
 		}
-		String personal = ShadowDialogueEngine.conversation(question, memory);
+		String personal = ShadowLocalDialogue.enabled() ? ShadowDialogueEngine.conversation(question, memory)
+				: ShadowDialogueEngine.offline(owner, question, memory);
 		if (ShadowLocalDialogue.enabled()) {
 			KnowledgeAnswer knowledge = KnowledgeService.answer(owner, question);
 			String offline = personal.isEmpty() ? spokenAnswer(knowledge) : personal;
 			if ("recipe".equals(knowledge.entryId()) || "recent_magic_diagnostic".equals(knowledge.entryId())
 					|| !com.powers.knowledge.KnowledgeRemoteRules.mayFallback(question, 0.0)) {
-				replyAndRemember(owner, question, offline);
+				privateTurn(owner, question, offline);
 				return;
 			}
 			String fact = knowledge.confidence() >= 0.5 && !"registry".equals(knowledge.entryId())
 					&& !"context".equals(knowledge.entryId()) ? spokenAnswer(knowledge) : "";
 			if (!ShadowLocalDialogue.answer(owner, question, fact, offline)) {
-				replyAndRemember(owner, question, offline);
+				privateTurn(owner, question, offline);
 			}
 			return;
 		}
 		if (!personal.isEmpty()) {
-			replyAndRemember(owner, question, personal);
+			privateTurn(owner, question, personal);
 			return;
 		}
 		long callbackEpoch = com.powers.util.ServerCallbackGate.capture(owner.level().getServer());
@@ -82,6 +88,12 @@ final class ShadowCompanionMessaging {
 							|| !PrivateCompanionManager.requested(ownerId)) return;
 					replyAndRemember(current, question, spokenAnswer(answer));
 				}));
+	}
+
+	static void privateTurn(ServerPlayer owner, String request, String line) {
+		ShadowCompanionStore.update(owner, state -> state.withMemory(
+				state.memory().remember(request, line).advanceAgenda(request)));
+		replyPrivate(owner, line);
 	}
 
 	static void rememberFailure(ServerPlayer owner, String reason) {
