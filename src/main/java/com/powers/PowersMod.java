@@ -37,6 +37,7 @@ public final class PowersMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PowersBootstrap.initialize();
+		com.powers.realm.BellwakeCampaign.register();
 		com.powers.realm.worldgen.RealmGenerator.register();
 		RankTenSilhouettePackets.initialize();
 		CastingPosePackets.initialize();

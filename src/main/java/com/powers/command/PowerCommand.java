@@ -49,9 +49,21 @@ public final class PowerCommand {
 				register(dispatcher));
 	}
 
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> decision(com.powers.realm.BellwakeStory story) {
+		return Commands.literal(story.name().toLowerCase(java.util.Locale.ROOT))
+				.then(Commands.argument("choice", IntegerArgument.integer(1, 2))
+						.executes(ctx -> com.powers.realm.BellwakeCampaign.choose(ctx.getSource().getPlayerOrException(),
+								story, IntegerArgument.getInteger(ctx, "choice"))));
+	}
+
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("powers")
 				.then(Commands.literal("bellwake")
+						.then(Commands.literal("journey").executes(ctx -> com.powers.realm.BellwakeCampaign.journal(ctx.getSource().getPlayerOrException())))
+						.then(Commands.literal("talk").executes(ctx -> com.powers.realm.BellwakeCampaign.talk(ctx.getSource().getPlayerOrException())))
+						.then(decision(com.powers.realm.BellwakeStory.NIA))
+						.then(decision(com.powers.realm.BellwakeStory.KES))
+						.then(decision(com.powers.realm.BellwakeStory.MARA))
 						.executes(ctx -> com.powers.realm.Bellwake.read(ctx.getSource().getPlayerOrException(), 0))
 						.then(Commands.argument("page", IntegerArgument.integer(1, 10))
 								.executes(ctx -> com.powers.realm.Bellwake.read(ctx.getSource().getPlayerOrException(),

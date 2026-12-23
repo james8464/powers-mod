@@ -18,6 +18,7 @@ final class FirstVesselDialogue {
 			if (player.distanceToSqr(vessel) <= 128.0 * 128.0) {
 				PowerMessages.overlay(player, Component.translatable(key));
 				if (key.equals("boss.powers.first_vessel.phase_last_covenant")) {
+					com.powers.realm.BellwakeCampaign.covenant(player);
 					String power = com.powers.realm.Bellwake.answer(com.powers.player.PlayerPowers.get(player).realmMemories());
 					if (!power.isEmpty()) player.sendSystemMessage(Component.translatable("bellwake.recognised",
 							Component.translatable("power.powers." + power)).withStyle(net.minecraft.ChatFormatting.GOLD));

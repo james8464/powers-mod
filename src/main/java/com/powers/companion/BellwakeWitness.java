@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 /** Shadow's account of the two bells. Only the owner's discovered memories open the last page. */
 final class BellwakeWitness {
 	private static final Pattern SUBJECT = Pattern.compile(
-			"\\b(bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
+			"\\b(nia|kes|last ferry|bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
 	private static final Pattern FOLLOW = Pattern.compile(
 			"(?:and )?(?:then|go on|what next|what happened next|tell me more|what about (?:him|her|you)|"
 					+ "why|why me|where is he|who was missing|what do i do|how do i answer|what do you want|were you there)[?!. ]*");
@@ -26,6 +26,11 @@ final class BellwakeWitness {
 		if (q.contains("my sword") || q.contains("my blade") || q.contains("my weapon")) return "";
 		List<String> memories = discovered.get();
 		String power = Bellwake.answer(memories);
+		if (q.contains("where") && q.contains("mara") || q.contains("choice") || q.contains("decis") || q.contains("nia") || q.contains("kes") || q.contains("ferry")
+				|| q.contains("harbour") || q.contains("outcome") || q.contains("journey")) {
+			String reaction = com.powers.realm.BellwakeStory.testimony(memories, q);
+			return reaction.isEmpty() ? "Find Nia in Light and Kes in Darkness. Walk east to X 280, then north to Z -264. Both remember Bellwake. Neither remembers it correctly." : reaction;
+		}
 		boolean complete = Bellwake.complete(memories);
 		if (opinion(q) || q.contains("were you there")) {
 			return power.isEmpty()
@@ -39,6 +44,7 @@ final class BellwakeWitness {
 		if (q.contains("mara") || q.contains("who was missing") || q.contains("blank")
 				|| q.contains("iven") || q.contains("keeper") || q.contains("where is he")
 				|| follow && last.contains("Mara")) {
+			if (!power.isEmpty()) return "Iven heard you. " + next(memories, power, true);
 			if (complete) return "Iven was the twenty-third. Press your ear to the silence between blows. He’s still ringing that cracked bell inside the First Vessel.";
 			if (last.contains("Mara wrote") && follow) return next(memories, power, false);
 			return q.contains("mara") || q.contains("blank") || q.contains("missing") || follow && last.contains("Mara")

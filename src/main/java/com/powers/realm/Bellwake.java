@@ -50,6 +50,7 @@ public final class Bellwake {
 	public static void remember(ServerPlayer player, Ability ability) {
 		var power = PowerRegistry.get(ability.id());
 		if (power == null || power.ability() != ability) return;
+		BellwakeCampaign.cast(player);
 		var data = PlayerPowers.get(player);
 		String id = power.id().getPath();
 		if (data.discoverRealmMemory(STAR + id)) {
@@ -72,8 +73,14 @@ public final class Bellwake {
 	public static void homecoming(ServerPlayer player) {
 		var data = PlayerPowers.get(player);
 		if (!answer(data.realmMemories()).isEmpty() && data.discoverRealmMemory("bellwake_ferry")) {
-			player.sendSystemMessage(Component.translatable("bellwake.ferry").withStyle(ChatFormatting.AQUA));
+			player.sendSystemMessage(ferry(data.realmMemories()).copy().withStyle(ChatFormatting.AQUA));
 		}
+	}
+
+	private static Component ferry(List<String> memories) {
+		return BellwakeStory.MARA.decision(memories) == 2
+				? Component.literal("A girl sits on the old keel above the harbour door. She whistles three notes. The man climbing the ladder whistles the fourth. Mara closes her ledger.")
+				: Component.translatable("bellwake.ferry");
 	}
 
 	private static Component star(String id) {
@@ -101,12 +108,13 @@ public final class Bellwake {
 		player.sendSystemMessage(Component.translatable("bellwake.title", count(memories, LIGHT), count(memories, DARK))
 				.withStyle(ChatFormatting.GOLD));
 		if (page == 0) {
+			BellwakeCampaign.note(player, "Follow Nia, Kes and Mara  ◆  /powers bellwake journey");
 			player.sendSystemMessage(Component.translatable("bellwake.open"));
 			player.sendSystemMessage(Component.translatable("bellwake.read"));
 			String answer = answer(memories);
 			if (!answer.isEmpty()) {
 				ending(player, answer);
-				if (memories.contains("bellwake_ferry")) player.sendSystemMessage(Component.translatable("bellwake.ferry"));
+				if (memories.contains("bellwake_ferry")) player.sendSystemMessage(ferry(memories));
 			}
 			else if (complete(memories)) player.sendSystemMessage(Component.translatable("bellwake.invitation"));
 		} else if (page <= LIGHT.size()) {

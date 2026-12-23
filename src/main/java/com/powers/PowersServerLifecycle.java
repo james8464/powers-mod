@@ -237,6 +237,7 @@ final class PowersServerLifecycle {
 		SpellFieldManager.tick(server);
 		CelestialRuinManager.tick(server);
 		RealmMindscapeManager.tick(server);
+		com.powers.realm.BellwakeCampaign.tick(server);
 		com.powers.realm.worldgen.ResonantGate.tick(server);
 		com.powers.realm.MiddleworldOutpostManager.tick(server);
 		LivingForceManager.tick(server);

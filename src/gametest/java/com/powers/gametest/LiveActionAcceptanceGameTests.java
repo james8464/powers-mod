@@ -146,4 +146,47 @@ public final class LiveActionAcceptanceGameTests {
 		helper.assertTrue(player.getOffhandItem().is(net.minecraft.world.item.Items.BELL), "Bell was consumed");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 200)
+	@SuppressWarnings("removal")
+	public void bellwakeWitnessesKeepTwoSeparatePasts(GameTestHelper helper) {
+		var first = helper.makeMockServerPlayerInLevel();
+		var second = helper.makeMockServerPlayerInLevel();
+		var middle = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.DIMENSION, com.powers.PowersMod.id("middleworld")));
+		helper.assertTrue(middle != null, "Missing Middleworld");
+		for (var player : List.of(first, second)) {
+			player.teleportTo(middle, 280.5, 65, -263.5, java.util.Set.of(), 0, 0, false);
+			var data = PlayerPowers.get(player);
+			var mara = com.powers.realm.BellwakeStory.MARA;
+			int choice = player == first ? 1 : 2;
+			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,choice)==0, "Skipped testimony");
+			for (var kind : com.powers.realm.RealmKind.values()) {
+				for (var site : com.powers.realm.RealmLayout.sites(kind)) data.discoverRealmMemory(site.id());
+			}
+			data.discoverRealmMemory("bellwake_light_realm_"+choice);
+			data.discoverRealmMemory("bellwake_dark_realm_"+choice);
+			data.discoverRealmMemory("bellwake_answer_flight");
+			com.powers.realm.BellwakeCampaign.talk(player);
+			for (int i=0; i<3; i++) data.discoverRealmMemory("bellwake_middleworld_site"+i);
+			player.teleportTo(middle, 280.5, 165, -263.5, java.util.Set.of(), 0, 0, false);
+			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player, mara, choice) == 0, "Choice accepted from the sky");
+			player.teleportTo(middle, 280.5, 65, -263.5, java.util.Set.of(), 0, 0, false);
+			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,choice)==1, "Choice rejected");
+			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,3-choice)==0, "Choice replayed");
+			data.discoverRealmMemory("bellwake_light_realm_promise");
+			data.discoverRealmMemory("bellwake_dark_realm_promise");
+			com.powers.realm.BellwakeCampaign.covenant(player);
+			helper.assertTrue(player.hasEffect(choice==1 ? net.minecraft.world.effect.MobEffects.SLOW_FALLING
+					: net.minecraft.world.effect.MobEffects.RESISTANCE), "Wrong intervention from Nia");
+			helper.assertTrue(player.hasEffect(choice==1 ? net.minecraft.world.effect.MobEffects.NIGHT_VISION
+					: net.minecraft.world.effect.MobEffects.SPEED), "Wrong intervention from Kes");
+			com.powers.realm.Bellwake.homecoming(player);
+			com.powers.realm.BellwakeCampaign.talk(player);
+			helper.assertTrue(data.realmMemories().contains("bellwake_reunion"), "Missing final scene");
+		}
+		helper.assertFalse(com.powers.realm.BellwakeStory.outcome(PlayerPowers.get(first).realmMemories()).equals(
+				com.powers.realm.BellwakeStory.outcome(PlayerPowers.get(second).realmMemories())), "Shared personal ending");
+		helper.succeed();
+	}
 }

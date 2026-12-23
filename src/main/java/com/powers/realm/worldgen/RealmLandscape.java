@@ -48,6 +48,7 @@ public final class RealmLandscape {
 			}
 		}
 		if (wild) RealmWilds.plant(this);
+		if (BellwakeRoad.intersects(minX, minZ)) new RuinCanvas(this, painter).paint(realm);
 	}
 
 	private int index(int x, int z) {
@@ -86,6 +87,11 @@ public final class RealmLandscape {
 			int y = basin(district);
 			foundation(x, z, y, y - 10);
 			put(x, y, z, district.island() ? lake(x, z, seed) : p.cliff());
+			return false;
+		}
+		if (cross > 4 && BellwakeRoad.distance(x,z) <= 0) {
+			foundation(x, z, FLOOR, FLOOR - 10);
+			BellwakeRoad.paving(this, x, z, seed);
 			return false;
 		}
 		int top = height(x, z, district, edge, cross, along);
@@ -159,9 +165,11 @@ public final class RealmLandscape {
 	}
 
 	private int height(int x, int z, RealmAtlas.District site, int edge, int cross, int along) {
-		if (along <= 48) return FLOOR;
+		int distance = BellwakeRoad.distance(x,z);
+		if (along <= 48 || distance <= 0) return FLOOR;
 		double rise = Math.clamp(Math.min(cross - 10, along - 48) / 30.0, 0.0, 1.0);
 		double terraces = noise(x, z, 63) * 17 + noise(x, z, 22) * 6 + noise(x, z, 7) * 1.9;
+		rise *= Math.min(1, distance / 21.0);
 		int y = Math.max(57, FLOOR + (int) Math.round(terraces * rise));
 		if (site.island()) {
 			if (edge < 44) {
@@ -184,7 +192,7 @@ public final class RealmLandscape {
 	int clearance(int x, int z) {
 		int dx = Math.abs(x - 8);
 		int dz = Math.abs(z - 8);
-		return Math.min(Math.min(dx, dz) - 10, Math.min(Math.max(dx, dz) - 48, edge(nearest(x, z), x, z) - 20));
+		return Math.min(Math.min(Math.min(dx, dz) - 10, BellwakeRoad.distance(x,z)), Math.min(Math.max(dx, dz) - 48, edge(nearest(x, z), x, z) - 20));
 	}
 
 	private static int edge(RealmAtlas.District d, int x, int z) {
@@ -213,7 +221,7 @@ public final class RealmLandscape {
 		return (h ^ (h >>> 16)) & Integer.MAX_VALUE;
 	}
 
-	private static double noise(int x, int z, int period) {
+	static double noise(int x, int z, int period) {
 		int i = Math.floorDiv(x, period);
 		int j = Math.floorDiv(z, period);
 		double a = (x - i * period) / (double) period;
