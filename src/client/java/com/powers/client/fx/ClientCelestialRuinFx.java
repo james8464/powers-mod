@@ -95,7 +95,7 @@ public final class ClientCelestialRuinFx {
 		COLUMNS.put(key, next);
 	}
 
-	// Apply distance once here. A world sound at the epicentre would be inaudible beyond a few chunks.
+	// Vanilla attenuation would silence listeners beyond a few chunks. The local cue already scales with distance.
 	private static SoundInstance play(SoundEvent event, Vec3 origin, float gain, float pitch) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null) return null;
