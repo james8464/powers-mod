@@ -1,6 +1,7 @@
 """Build a self-contained host JAR from the normal Fabric build, using Java 25 and Python 3.11+."""
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,6 +53,11 @@ def package(base, cache):
                         "-d", classes, *sorted((SOURCE / "java").rglob("*.java"))], check=True)
         subprocess.run(["jar", "--create", "--file", worker, "--date=2026-01-01T00:00:00Z",
                         "-C", classes, "."], check=True)
+        tests = temp / "test-classes"
+        cp = os.pathsep.join(map(str, (worker, runtime)))
+        subprocess.run(["javac", "--release", "25", "-proc:none", "-cp", cp, "-d", tests,
+                        *sorted((SOURCE / "test").rglob("*.java"))], check=True)
+        subprocess.run(["java", "-cp", str(tests) + os.pathsep + cp, "com.powers.shadow.ReplyCheck"], check=True)
         staged = temp / output.name
         shutil.copyfile(base, staged)
         with zipfile.ZipFile(staged, "a") as jar:

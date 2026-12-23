@@ -60,6 +60,30 @@ public final class ShadowWorker {
 		if (request.isEmpty() || request.length() > 32_768) return "";
 		String prompt = new String(Base64.getDecoder().decode(request), UTF_8);
 		if (prompt.isBlank() || model.encode(prompt).length + REPLY_TOKENS >= CONTEXT) return "";
+		String reply = complete(model, prompt);
+		if (usable(prompt, reply)) return reply;
+		// A small model can echo a previous user turn or output stage directions.
+		// Give it one fresh continuation, then let the host use its grounded fallback.
+		String cue = "Speak to your master directly in one short sentence. Answer only the last question. "
+				+ "No brackets, questions, quotes or narration.\n";
+		String retry = prompt.replace("<|im_start|>system\n", "<|im_start|>system\n" + cue);
+		if (retry.equals(prompt) || model.encode(retry).length + REPLY_TOKENS >= CONTEXT) return "";
+		reply = complete(model, retry);
+		return usable(retry, reply) ? reply : "";
+	}
+
+	static boolean usable(String prompt, String reply) {
+		if (reply.isBlank() || reply.length() > 256 || reply.startsWith("[") || reply.startsWith("*")
+				|| reply.startsWith("/") || reply.contains("<|")) return false;
+		String lower = reply.toLowerCase(java.util.Locale.ROOT);
+		if (lower.startsWith("observation:") || lower.startsWith("system:") || lower.startsWith("user:")) return false;
+		String history = prompt.toLowerCase(java.util.Locale.ROOT);
+		return !history.contains("<|im_start|>user\n" + lower + "<|im_end|>")
+				&& !history.contains("<|im_start|>assistant\n" + lower + "<|im_end|>")
+				&& !(reply.length() >= 12 && history.contains(lower) && reply.endsWith("?"));
+	}
+
+	private static String complete(LlamaModel model, String prompt) {
 		var inference = new InferenceParameters(prompt)
 				.setUseChatTemplate(false).setCachePrompt(false)
 				.setNPredict(REPLY_TOKENS).setTemperature(0.35f).setTopP(0.9f)
