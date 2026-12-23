@@ -67,7 +67,6 @@ final class ShadowInference implements AutoCloseable {
 		return text.append("<|im_start|>assistant\n").toString();
 	}
 
-	/** Load on first manifestation, off the tick thread. The worker waits for a real question. */
 	void prepare() {
 		if (closed || process != null && process.isAlive()) return;
 		queue.execute(() -> {

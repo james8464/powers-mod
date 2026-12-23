@@ -169,6 +169,13 @@ final class ShadowLocalDialogue {
 			boolean ok = generated && grounding.supports(line) && !echoes(history, question, line);
 			state = ok ? "responding" : generated ? "responding, corrected against observations"
 					: "unavailable, using offline dialogue";
+			if (!visible && !history.equals(ShadowCompanionStore.get(current).memory().turns())) {
+				String quote = question.codePoints().limit(48).collect(StringBuilder::new,
+						StringBuilder::appendCodePoint, StringBuilder::append).toString();
+				current.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+						"↳ " + quote + (quote.length() < question.length() ? "…" : ""))
+						.withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+			}
 			if (ok) {
 				ShadowCompanionStore.update(current, data -> data.withMemory(
 						data.memory().remember(question, line).advanceAgenda(question)));
@@ -240,7 +247,7 @@ final class ShadowLocalDialogue {
 			return "\nAnswer honestly. Admit one thing you feel about this person without lecturing them about loyalty.";
 		}
 		if (q.matches(".*\\b(sad|afraid|scared|lonely|alone|miss you|worried|tired)\\b.*")) {
-			return "\nRespond to their fear, not your own. Say one thing you would miss about them. No threats.";
+			return "\nSpeak quietly. Address their fear directly. Stay in character as their shadow. No invented experiences, physical traits or threats.";
 		}
 		return "";
 	}
