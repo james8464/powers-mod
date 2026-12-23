@@ -2,6 +2,7 @@ package com.powers.companion;
 
 import com.powers.knowledge.KnowledgeAnswer;
 import com.powers.knowledge.KnowledgeService;
+import com.powers.player.PlayerPowers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,19 @@ final class ShadowCompanionMessaging {
 				return;
 			}
 		}
+		var memory = ShadowCompanionStore.get(owner).memory();
+		String testimony = BellwakeWitness.answer(question, memory.turns(), () -> PlayerPowers.get(owner).realmMemories());
+		if (!testimony.isEmpty()) {
+			// Only personal motives invite improvisation, once the player knows the entire account.
+			if (BellwakeWitness.opinion(question) && !PrivateCompanionManager.isRevealed(ownerId)
+					&& com.powers.realm.Bellwake.complete(PlayerPowers.get(owner).realmMemories())
+					&& ShadowLocalDialogue.answer(owner, question, "Your own motive at Bellwake. " + testimony, testimony)) return;
+			// Keep progress and the identity of the missing witness private, even for a revealed Shadow.
+			ShadowCompanionStore.update(owner, state -> state.withMemory(
+					state.memory().remember(question, testimony).advanceAgenda(question)));
+			replyPrivate(owner, testimony);
+			return;
+		}
 		if (ShadowDialogueEngine.failureQuestion(question)) {
 			var recent = com.powers.knowledge.MagicAttemptJournal.global().latestFailure(
 					ownerId, question, owner.level().getGameTime());
@@ -40,7 +54,7 @@ final class ShadowCompanionMessaging {
 			replyAndRemember(owner, question, definition);
 			return;
 		}
-		String personal = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(owner).memory());
+		String personal = ShadowDialogueEngine.conversation(question, memory);
 		if (ShadowLocalDialogue.enabled()) {
 			KnowledgeAnswer knowledge = KnowledgeService.answer(owner, question);
 			String offline = personal.isEmpty() ? spokenAnswer(knowledge) : personal;

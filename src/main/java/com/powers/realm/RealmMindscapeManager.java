@@ -90,6 +90,7 @@ public final class RealmMindscapeManager {
 					Component.translatable("realm.powers.landmark."
 							+ site.landmarkType().name().toLowerCase(java.util.Locale.ROOT))));
 			player.sendSystemMessage(Component.translatable(site.memoryKey()));
+			Bellwake.discovery(player, site, data.realmMemories());
 			player.sendSystemMessage(Component.translatable("realm.powers.path_offer",
 					Component.translatable(site.pathKey()), site.offeredPath()));
 			data.refundEnergy(site.rewardEnergy());

@@ -70,6 +70,8 @@ public final class LiveActionAcceptanceGameTests {
 				helper.assertTrue(MagicRuntime.global().activePresenceCount() > presencesBefore,
 						"Successful cast did not commit magic presence for " + id);
 				assertImmediateEffect(helper, id, caster, target, data);
+				helper.assertTrue(data.realmMemories().contains("bellwake_star_" + id),
+						"Committed power did not leave its Bellwake memory " + id);
 				if (power.ability().isToggle()) {
 					helper.assertTrue(data.isToggleActive(power.id().toString()),
 							"Toggle ownership was not committed for " + id);
@@ -110,5 +112,38 @@ public final class LiveActionAcceptanceGameTests {
 			default -> helper.assertTrue(data.energy() >= 0,
 					"Ability left an invalid energy state: " + id);
 		}
+	}
+
+	@GameTest(maxTicks = 120)
+	@SuppressWarnings("removal")
+	public void bellwakeAnswerIsPersonalAndPermanent(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		var other = helper.makeMockServerPlayerInLevel();
+		var data = PlayerPowers.get(player);
+		for (var realm : com.powers.realm.RealmKind.values()) {
+			for (var site : com.powers.realm.RealmLayout.sites(realm)) data.discoverRealmMemory(site.id());
+		}
+		var middle = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.DIMENSION, com.powers.PowersMod.id("middleworld")));
+		helper.assertTrue(middle != null, "Missing Middleworld");
+		player.teleportTo(middle, 8.5, 170, 8.5, java.util.Set.of(), 0, 0, false);
+		player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.Items.BELL.getDefaultInstance());
+		data.setSlots(player, List.of("powers:double_health", "powers:flight", "powers:forcefield"));
+		data.forceRestoreEnergy();
+		for (String id : List.of("double_health", "flight")) {
+			var ability = PowerRegistry.get(id).ability();
+			helper.assertTrue(AbilityActivationService.activate(player, ability, "powers:" + id)
+					== AbilityActivationService.Result.ACTIVATED, "Could not activate " + id);
+			helper.assertTrue(com.powers.realm.Bellwake.answer(data.realmMemories()).equals("double_health"),
+					"The first answer was lost or overwritten");
+		}
+		com.powers.realm.Bellwake.homecoming(player);
+		com.powers.realm.Bellwake.homecoming(player);
+		com.powers.realm.Bellwake.homecoming(other);
+		helper.assertTrue(data.realmMemories().stream().filter("bellwake_ferry"::equals).count() == 1,
+				"Duplicate or missing finale");
+		helper.assertTrue(PlayerPowers.get(other).realmMemories().isEmpty(), "Another player inherited the ending");
+		helper.assertTrue(player.getOffhandItem().is(net.minecraft.world.item.Items.BELL), "Bell was consumed");
+		helper.succeed();
 	}
 }

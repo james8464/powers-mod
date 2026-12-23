@@ -6,6 +6,17 @@ Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual
 
 This branch targets Minecraft 26.4.1. The 26.2 build remains on the finalise-stages branch. Keep separate mod folders for each version and back up your world before upgrading. Exact per-item, per-level, per-action, and per-interaction appendices are linked throughout; proposed work is kept separately in [the improvement backlog](docs/planning/IMPROVEMENT_BACKLOG.md).
 
+## Bellwake and the missing name
+
+The sky over Bellwake fell low enough to scrape the weathervane. By morning the town had gone and twenty-three stars had appeared. Mara recorded twenty-two names.
+
+Use an innate power to see its constellation in first person. The first successful use adds a memory to your private journal. A kite, a ladder and a ferryman’s lantern each have a witness. Fireballs and lightning keep their familiar attacks.
+
+- Open `/powers bellwake` for your progress. Pages 1–6 compare matching landmarks in the Light and Dark realms. For example, `/powers bellwake 4` shows the settlement. Missing entries give coordinates.
+- Pages 7–10 collect the twenty-three stories. You can finish the mystery with any one innate power. Your existing realm discoveries count.
+- Ask your companion “Shadow, tell me about Bellwake” and follow up with “go on” or “where is Iven?” His testimony is private. The story works without a model.
+- Once all twelve memories are yours, read the journal before choosing how to answer. The first successful innate cast with a bell in your off hand in Middleworld records a permanent answer. You keep the bell. Listen during the First Vessel’s last phase and stay nearby until the fight ends.
+
 ## Requirements and launch
 
 | Requirement | Version |

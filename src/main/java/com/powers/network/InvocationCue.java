@@ -35,7 +35,8 @@ public record InvocationCue(int rgb, int seed, int pattern) implements CustomPac
 		if (!ServerPlayNetworking.canSend(player, TYPE)) return;
 		var signature = action.signature();
 		int pattern = switch (action.id().value()) {
-			case "fireball", "lightning_strike", "starbound_light_lightning", "starbound_dark_lightning" -> -1;
+			case "fireball", "lightning_strike" -> 0;
+			case "starbound_light_lightning", "starbound_dark_lightning" -> -1;
 			case "chrono_stop", "time_freeze" -> 1;
 			case "flight", "breezy_bash", "speed_burst", "super_speed", "time_shift" -> 2;
 			case "ice_manipulation", "starfall", "size_morph", "size_shift" -> 3;

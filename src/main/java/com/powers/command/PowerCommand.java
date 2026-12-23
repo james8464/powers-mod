@@ -51,6 +51,11 @@ public final class PowerCommand {
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("powers")
+				.then(Commands.literal("bellwake")
+						.executes(ctx -> com.powers.realm.Bellwake.read(ctx.getSource().getPlayerOrException(), 0))
+						.then(Commands.argument("page", IntegerArgument.integer(1, 10))
+								.executes(ctx -> com.powers.realm.Bellwake.read(ctx.getSource().getPlayerOrException(),
+										IntegerArgument.getInteger(ctx, "page")))))
 				.then(Commands.literal("list")
 						.executes(PowerCommand::list))
 				.then(Commands.literal("slots")

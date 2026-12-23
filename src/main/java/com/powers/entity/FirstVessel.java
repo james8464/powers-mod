@@ -402,6 +402,9 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	public void die(DamageSource source) {
 		if (level() instanceof ServerLevel level) {
 			announceLore(level, "defeated");
+			for (var player : level.players()) {
+				if (player.distanceToSqr(this) <= 128.0 * 128.0) com.powers.realm.Bellwake.homecoming(player);
+			}
 			PowerFx.rune(level, position(), 16.0, CastPalette.THORN, 64, 0.0);
 			PowerFx.spiral(level, position(), 8.0, 20.0, CastPalette.INK, 64, 0.0);
 			PowerFx.burst(level, position().add(0, 1, 0), com.powers.PowersParticles.ECLIPSE,

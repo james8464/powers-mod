@@ -60,6 +60,11 @@ public final class InvocationRenderer {
 
 	record Stroke(Quaternionf rotation, float lens, InvocationCue cue, double t, double scale, boolean reduced) {
 		void draw(VertexConsumer out) {
+			BellwakeSky chart = BellwakeSky.forSeed(cue.seed());
+			if (chart != null) {
+				chart.draw(this, out);
+				return;
+			}
 			double phase = reduced ? .44 : 1 - Math.pow(1 - t, 3);
 			double seed = (cue.seed() & 255) * .0245;
 			double alpha = scale * Math.min(1, (1 - t) * 1.65);
@@ -120,7 +125,7 @@ public final class InvocationRenderer {
 			}
 		}
 
-		private void line(VertexConsumer out, Vector3f p, double x, double y, double a, double b, double w, int color) {
+		void line(VertexConsumer out, Vector3f p, double x, double y, double a, double b, double w, int color) {
 			double length = Math.max(.0001, Math.hypot(a - x, b - y));
 			double u = (y - b) * w / length, v = (a - x) * w / length;
 			double m = (a + x) / 2, n = (b + y) / 2;

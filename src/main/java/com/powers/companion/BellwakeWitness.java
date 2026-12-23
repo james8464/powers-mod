@@ -1,0 +1,74 @@
+package com.powers.companion;
+
+import com.powers.realm.Bellwake;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
+
+/** Shadow's account of the two bells. Only the owner's discovered memories open the last page. */
+final class BellwakeWitness {
+	private static final Pattern SUBJECT = Pattern.compile(
+			"\\b(bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
+	private static final Pattern FOLLOW = Pattern.compile(
+			"(?:and )?(?:then|go on|what next|what happened next|tell me more|what about (?:him|her|you)|"
+					+ "why|why me|where is he|who was missing|what do i do|how do i answer|what do you want|were you there)[?!. ]*");
+	private static final Pattern TESTIMONY = Pattern.compile("\\b(Bellwake|Mara|Iven)\\b");
+
+	private BellwakeWitness() {}
+
+	static String answer(String question, List<ShadowConversationMemory.Turn> turns, Supplier<List<String>> discovered) {
+		String q = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'');
+		String last = turns.isEmpty() ? "" : turns.getLast().shadow();
+		boolean follow = FOLLOW.matcher(q).matches() && TESTIMONY.matcher(last).find();
+		if (!follow && !SUBJECT.matcher(q).find()) return "";
+		if (q.contains("my sword") || q.contains("my blade") || q.contains("my weapon")) return "";
+		List<String> memories = discovered.get();
+		String power = Bellwake.answer(memories);
+		boolean complete = Bellwake.complete(memories);
+		if (opinion(q) || q.contains("were you there")) {
+			return power.isEmpty()
+					? "I was under the stairs at Bellwake. I heard the sky break. I want to hear a mortal give it an order for once. Answer the third bell."
+					: "You answered Bellwake. For one breath the sky waited for your permission to move. Imagine making it wait a little longer.";
+		}
+		if (follow && last.contains("inside the First Vessel") || q.contains("third bell") || q.contains("answer") || q.contains("what do i do")
+				|| q.contains("what next") || q.contains("journal") || q.contains("progress")) {
+			return next(memories, power, complete);
+		}
+		if (q.contains("mara") || q.contains("who was missing") || q.contains("blank")
+				|| q.contains("iven") || q.contains("keeper") || q.contains("where is he")
+				|| follow && last.contains("Mara")) {
+			if (complete) return "Iven was the twenty-third. Press your ear to the silence between blows. He’s still ringing that cracked bell inside the First Vessel.";
+			if (last.contains("Mara wrote") && follow) return next(memories, power, false);
+			return q.contains("mara") || q.contains("blank") || q.contains("missing") || follow && last.contains("Mara")
+					? "Mara wrote twenty-two names and left one line blank. I watched her sharpen the quill three times before she gave up."
+					: "Iven rang the cracked bell twice. Once to warn them. Once to guide them home. Yet Mara left a blank in her ledger.";
+		}
+		if (q.contains("star") || q.contains("power") || follow && last.contains("held both")) {
+			return "Twenty-three ordinary acts rose as stars over Bellwake. An old woman’s umbrella became a forcefield. Mara counted only twenty-two names.";
+		}
+		if (q.contains("concord") || q.contains("court") || q.contains("vessel") || follow) {
+			return "The Concord froze Bellwake’s last perfect moment. The Court cut every name loose. The First Vessel held both to save a town. Look up.";
+		}
+		return "At Bellwake the sky fell so low the weathervane scratched it. I heard the bell twice. Then the First Vessel opened both hands.";
+	}
+
+	static boolean opinion(String question) {
+		String q = question.toLowerCase(Locale.ROOT);
+		return q.contains("why me") || q.contains("what do you want") || q.contains("what about you");
+	}
+
+	private static String next(List<String> memories, String power, boolean complete) {
+		if (!power.isEmpty()) return "You answered Bellwake with " + power.replace('_', ' ')
+				+ ". I heard the echo turn back. Something on the other side knows your voice now.";
+		if (complete) return "Take a bell to Middleworld. Hold it in your off hand and cast an innate power. Choose carefully. Bellwake will remember your answer.";
+		int light = 0, dark = 0;
+		for (int i = 1; i <= 6; i++) {
+			if (memories.contains("light_memory_" + i)) light++;
+			if (memories.contains("dark_memory_" + i)) dark++;
+		}
+		return "Six memories in Light. Six in Darkness. You have " + light + " in Light and " + dark
+				+ " in Darkness. Check /powers bellwake. Bring me both accounts.";
+	}
+}

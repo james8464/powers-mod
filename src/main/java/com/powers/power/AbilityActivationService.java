@@ -201,6 +201,7 @@ public final class AbilityActivationService {
 			}
 		} else {
 			SkillQuestTracker.recordPowerUse(player, ability);
+			com.powers.realm.Bellwake.remember(player, ability);
 			if (source == CastSource.INNATE) {
 				ConcordCastManager.record(player, ability);
 				RankTenSilhouetteService.afterSuccessfulInnateCast(player, ability.id().getPath());
@@ -269,6 +270,7 @@ public final class AbilityActivationService {
 				data.setToggleActive(player, previousOwner, false);
 			}
 			SkillQuestTracker.recordPowerUse(player, ability);
+			com.powers.realm.Bellwake.remember(player, ability);
 			if (source == CastSource.INNATE) {
 				ConcordCastManager.record(player, ability);
 				RankTenSilhouetteService.afterSuccessfulInnateCast(player, ability.id().getPath());
