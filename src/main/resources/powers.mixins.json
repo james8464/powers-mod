@@ -30,6 +30,7 @@
 		"LightRealmSkyMixin",
 		"OptionalItemModelFallbackMixin",
 		"RainbowCrystalVisualMixin",
+		"ShadowTintMixin",
 		"SuperSpeedCameraMixin",
 		"VesselControlUseMixin"
 	],

@@ -131,6 +131,7 @@ public final class LiveActionAcceptanceGameTests {
 		data.setSlots(player, List.of("powers:double_health", "powers:flight", "powers:forcefield"));
 		data.forceRestoreEnergy();
 		for (String id : List.of("double_health", "flight")) {
+			if (id.equals("flight")) player.addTag("darkness");
 			var ability = PowerRegistry.get(id).ability();
 			helper.assertTrue(AbilityActivationService.activate(player, ability, "powers:" + id)
 					== AbilityActivationService.Result.ACTIVATED, "Could not activate " + id);
@@ -140,6 +141,9 @@ public final class LiveActionAcceptanceGameTests {
 		com.powers.realm.Bellwake.homecoming(player);
 		com.powers.realm.Bellwake.homecoming(player);
 		com.powers.realm.Bellwake.homecoming(other);
+		player.removeTag("darkness");
+		helper.assertTrue(!data.realmMemories().contains("bellwake_echo_double_health"), "Clean cast copied");
+		helper.assertTrue(data.realmMemories().contains("bellwake_echo_flight"), "Infection echo missing after cleansing");
 		helper.assertTrue(data.realmMemories().stream().filter("bellwake_ferry"::equals).count() == 1,
 				"Duplicate or missing finale");
 		helper.assertTrue(PlayerPowers.get(other).realmMemories().isEmpty(), "Another player inherited the ending");
@@ -147,9 +151,25 @@ public final class LiveActionAcceptanceGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 120)
+	public void bellwakeRetiresOnlyLegacyProjections(GameTestHelper helper) {
+		var level = helper.getLevel();
+		for (String suffix : List.of("light_realm_", "dark_realm_", "middleworld_", "light_realm_quay", "dark_realm_quay", "other")) {
+			var actor = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			helper.assertTrue(actor != null, "Could not create migration fixture");
+			actor.addTag("powers_middleworld_archivist_bellwake_" + suffix);
+			var origin = helper.absolutePos(new BlockPos(2, 2, 2));
+			actor.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+			level.addFreshEntity(actor);
+			helper.assertTrue(actor.isRemoved() != suffix.equals("other"), "Unexpected migration for " + suffix);
+			if (!actor.isRemoved()) actor.discard();
+		}
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 200)
 	@SuppressWarnings("removal")
-	public void bellwakeWitnessesKeepTwoSeparatePasts(GameTestHelper helper) {
+	public void bellwakeRuinsKeepTwoSeparatePasts(GameTestHelper helper) {
 		var first = helper.makeMockServerPlayerInLevel();
 		var second = helper.makeMockServerPlayerInLevel();
 		var middle = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(
@@ -158,7 +178,7 @@ public final class LiveActionAcceptanceGameTests {
 		for (var player : List.of(first, second)) {
 			player.teleportTo(middle, 280.5, 65, -263.5, java.util.Set.of(), 0, 0, false);
 			var data = PlayerPowers.get(player);
-			var mara = com.powers.realm.BellwakeStory.MARA;
+			var mara = com.powers.realm.BellwakeStory.FERRY;
 			int choice = player == first ? 1 : 2;
 			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,choice)==0, "Skipped testimony");
 			for (var kind : com.powers.realm.RealmKind.values()) {
@@ -167,22 +187,20 @@ public final class LiveActionAcceptanceGameTests {
 			data.discoverRealmMemory("bellwake_light_realm_"+choice);
 			data.discoverRealmMemory("bellwake_dark_realm_"+choice);
 			data.discoverRealmMemory("bellwake_answer_flight");
-			com.powers.realm.BellwakeCampaign.talk(player);
+			com.powers.realm.BellwakeCampaign.read(player);
 			for (int i=0; i<3; i++) data.discoverRealmMemory("bellwake_middleworld_site"+i);
 			player.teleportTo(middle, 280.5, 165, -263.5, java.util.Set.of(), 0, 0, false);
 			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player, mara, choice) == 0, "Choice accepted from the sky");
 			player.teleportTo(middle, 280.5, 65, -263.5, java.util.Set.of(), 0, 0, false);
 			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,choice)==1, "Choice rejected");
 			helper.assertTrue(com.powers.realm.BellwakeCampaign.choose(player,mara,3-choice)==0, "Choice replayed");
-			data.discoverRealmMemory("bellwake_light_realm_promise");
-			data.discoverRealmMemory("bellwake_dark_realm_promise");
 			com.powers.realm.BellwakeCampaign.covenant(player);
 			helper.assertTrue(player.hasEffect(choice==1 ? net.minecraft.world.effect.MobEffects.SLOW_FALLING
-					: net.minecraft.world.effect.MobEffects.RESISTANCE), "Wrong intervention from Nia");
+					: net.minecraft.world.effect.MobEffects.RESISTANCE), "Wrong intervention from clock");
 			helper.assertTrue(player.hasEffect(choice==1 ? net.minecraft.world.effect.MobEffects.NIGHT_VISION
-					: net.minecraft.world.effect.MobEffects.SPEED), "Wrong intervention from Kes");
+					: net.minecraft.world.effect.MobEffects.SPEED), "Wrong intervention from ledger");
 			com.powers.realm.Bellwake.homecoming(player);
-			com.powers.realm.BellwakeCampaign.talk(player);
+			com.powers.realm.BellwakeCampaign.read(player);
 			helper.assertTrue(data.realmMemories().contains("bellwake_reunion"), "Missing final scene");
 		}
 		helper.assertFalse(com.powers.realm.BellwakeStory.outcome(PlayerPowers.get(first).realmMemories()).equals(

@@ -25,6 +25,15 @@ public final class ArchivistLifecycle {
 	public static void loaded(Entity entity, ServerLevel level) {
 		if (!(entity instanceof Villager)) return;
 		for (String tag : entity.entityTags()) {
+			// Only retire the five projections from the original Bellwake playtest.
+			if (tag.startsWith(TAG_PREFIX + "bellwake_") && switch (tag.substring(TAG_PREFIX.length())) {
+				case "bellwake_light_realm_", "bellwake_dark_realm_", "bellwake_middleworld_",
+						"bellwake_light_realm_quay", "bellwake_dark_realm_quay" -> true;
+				default -> false;
+			}) {
+				entity.discard();
+				return;
+			}
 			if (tag.startsWith(TAG_PREFIX)) data(level).claim(tag.substring(TAG_PREFIX.length()), entity.getUUID());
 		}
 	}

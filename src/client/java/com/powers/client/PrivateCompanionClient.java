@@ -33,6 +33,7 @@ public final class PrivateCompanionClient {
 	}
 
 	static void initializeMantles() {
+		ShadowInfectionLayer.initialize();
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			if (APPARITIONS.isEmpty()) return;
 			var client = Minecraft.getInstance();

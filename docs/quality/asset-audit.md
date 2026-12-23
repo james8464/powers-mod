@@ -9,7 +9,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/darkness.json` | blockstates | `9a3e8bb90dd6` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `bed86a2e3291` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `cc8776bd3aa0` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -116,6 +116,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `textures/entity/light_herald.png` | textures | `d35fbe1f2294` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/radiant_sentinel.png` | textures | `2b3a8fdd3e0a` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/realm_metals.png` | textures | `ae485a76448c` | integrity | PNG 256×128, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/shadow_infection.png` | textures | `8eefdd893756` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/test_actor.png` | textures | `a36cd91fd2f8` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/radiant_path.png` | textures | `7d027877c130` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/shadow_path.png` | textures | `bdc8a02990ac` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |

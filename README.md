@@ -17,15 +17,19 @@ Use an innate power to see its constellation in first person. The first successf
 - Ask your companion “Shadow, tell me about Bellwake” and follow up with “go on” or “where is Iven?” His testimony is private. The story works without a model.
 - Once all twelve memories are yours, read the journal before choosing how to answer. The first successful innate cast with a bell in your off hand in Middleworld records a permanent answer. You keep the bell. Listen during the First Vessel’s last phase and stay nearby until the fight ends.
 
-### The three witnesses
+### Read the ruins
 
-Start with `/powers bellwake journey`. In each realm, follow the avenue north from X 280, Z 8 to the crossroads at X 280, Y 65, Z -264. Right-click the witness or use `/powers bellwake talk` nearby. Bring paper, a torch and a bell. The districts generate in new chunks only. Use a fresh world if you have already explored those coordinates.
+The Unseen erased whole towns. At the Sunken Orrery the first bearer split daylight through seven crystals and cut their own shadow free. It remembered enough of a lost town to bring it back. Then the shadow started copying the living into one another.
 
-1. Visit Nia at the Sunken Orrery in Light and Kes at the House of Unwritten Names in Darkness in either order. Each has three places to show you. Return to the crossroads to make your choice.
-2. Gather all twelve landmark memories and meet Mara at the Last Ferry in Middleworld. Nia’s choice changes which way you walk the docks. Kes’s choice determines what Mara knows about the passengers. An earlier bell answer still counts.
-3. Speak to Nia and Kes again after deciding the ferry’s fate. Their promises can help during the First Vessel’s Last Covenant. Stay within 128 blocks of the fallen Vessel and return to Mara, then revisit the others for their letters.
+Start with `/powers bellwake journey`. In each realm follow the avenue north from X 280, Z 8 to the compass rose at X 280, Y 65, Z -264. Walk onto it to begin. Use `/powers bellwake read` there to reopen the inscription. Bring paper, a torch and a bell. Use a fresh save if those chunks have already generated.
 
-Each decision is permanent for your character. The immediate gift lasts two minutes. Friends can share the same streets and still get different dialogue, aid and endings.
+1. Examine the Sunken Orrery in Light and the House of Unwritten Names in Darkness in either order. Follow three clues in each district and return to the compass rose to choose. Each choice is permanent for your player. Each immediate gift lasts two minutes.
+2. Collect the twelve landmark memories and travel to the Last Ferry in Middleworld. The clock changes the order of the clues. Decide whether the last ship should sail.
+3. The clock and registry respond during the First Vessel’s Last Covenant. Stay within 128 blocks at victory and return to the Last Ferry to read the ending.
+
+The campaign uses inscriptions throughout. Existing decisions carry over. Old campaign projections disappear when loaded. You can share the same streets with players who chose differently.
+
+Read `/powers bellwake` with a crystal in either hand to inspect its history. Use an innate ability while infected to uncover a second account of its origin. The entry stays on pages 7–10 after cleansing. Ask Shadow “Who created the Darkness?” and follow with “Go on” twice.
 
 ## Requirements and launch
 
@@ -271,7 +275,7 @@ A Darkness player carrying the Shadow Sword can press `G`, say `shadow, come`, o
 
 Shadow's ulterior Darkness agenda advances through three owner-local saved phases—Whisper, Invitation, and Covenant—as conversations accumulate. The phase changes only a short persuasive suffix: verified mechanics, recorded failures, and safety limits remain unchanged at the front of every answer. Shadow’s name appears in bold black. His ambitions shape the conversation while you give the orders.
 
-Shadow is one server-authoritative, owner-skinned player-model body with no copied armour, held items, or inventory rendering. Hidden mode is owner-only, collisionless, invulnerable, and ticket-free. `shadow, reveal yourself` exposes that same mortal body and its replies globally; `shadow, hide yourself` restores privacy. Killing a revealed Shadow clears combat, tasks, energy state, and manifestation but preserves owner-keyed memory and bounded learning; the sword may recall it after 100 ticks with 25% energy.
+Shadow is one server-authoritative, owner-skinned player-model body with no copied armour, held items, or inventory rendering. Both forms darken the owner’s skin and outer clothing with branching black veins and silver glints. Hidden mode is owner-only, collisionless, invulnerable, and ticket-free. `shadow, reveal yourself` exposes that same mortal body and its replies globally; `shadow, hide yourself` restores privacy. Killing a revealed Shadow clears combat, tasks, energy state, and manifestation but preserves owner-keyed memory and bounded learning; the sword may recall it after 100 ticks with 25% energy.
 
 | Say in chat | What happens |
 | --- | --- |

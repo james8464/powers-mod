@@ -5,10 +5,7 @@ import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.realm.worldgen.RealmAtlas;
-import com.powers.util.LoadedChunks;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -16,18 +13,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 import java.util.List;
 
-import static com.powers.realm.BellwakeStory.KES;
-import static com.powers.realm.BellwakeStory.MARA;
-import static com.powers.realm.BellwakeStory.NIA;
+import static com.powers.realm.BellwakeStory.REGISTRY;
+import static com.powers.realm.BellwakeStory.FERRY;
+import static com.powers.realm.BellwakeStory.ORRERY;
 import static com.powers.realm.BellwakeStory.of;
 import static com.powers.realm.BellwakeStory.outcome;
 import static com.powers.realm.BellwakeStory.values;
@@ -38,27 +31,8 @@ import static com.powers.realm.worldgen.BellwakeRoad.Z;
 public final class BellwakeCampaign {
 	private BellwakeCampaign() {}
 
-	public static void register() {
-		UseEntityCallback.EVENT.register((user, world, hand, entity, hit) -> {
-			if (!(user instanceof ServerPlayer player) || hand != InteractionHand.MAIN_HAND
-					|| !ArchivistLifecycle.isArchivist(entity)) return InteractionResult.PASS;
-			var realm = RealmAtlas.of(world);
-			if (realm == null) return InteractionResult.PASS;
-			if (realm == RealmAtlas.BETWEEN && (entity.entityTags().contains(tag(NIA) + "quay")
-					|| entity.entityTags().contains(tag(KES) + "quay"))) {
-				if (player.distanceToSqr(entity) < 36 && canListen(player)) {
-					companion(player, entity.entityTags().contains(tag(NIA) + "quay") ? NIA : KES);
-				}
-				return InteractionResult.SUCCESS_SERVER;
-			}
-			if (!entity.entityTags().contains(tag(of(realm)))) return InteractionResult.PASS;
-			if (player.distanceToSqr(entity) < 36) talk(player);
-			return InteractionResult.SUCCESS_SERVER;
-		});
-	}
-
-	private static String tag(BellwakeStory story) {
-		return ArchivistLifecycle.TAG_PREFIX + story.key;
+	static int harbour(List<String> log) {
+		return FERRY.decision(log);
 	}
 
 	private static boolean near(ServerPlayer player, int dx, int dz, int radius) {
@@ -83,45 +57,16 @@ public final class BellwakeCampaign {
 			var realm = RealmAtlas.of(player.level());
 			if (realm == null || !canListen(player)) continue;
 			var story = of(realm);
-			if (near(player, 0, 0, 20)) {
-				var level = (ServerLevel) player.level();
-				ensureWitness(level, story, false);
-				if (story == MARA) {
-					ensureWitness(level, NIA, true);
-					ensureWitness(level, KES, true);
-				}
-				if (near(player, 0, 0, 7) && PlayerPowers.get(player).discoverRealmMemory(story.key + "arrival")) {
-					say(player, story, "Over here. Speak to me at the crossing.  [/powers bellwake talk]");
-				}
+			if (near(player, 0, 0, 7)) {
+				var data = PlayerPowers.get(player);
+				var log = data.realmMemories();
+				if (story.available(log) && (!log.contains(story.key + "met")
+						|| story.mayChoose(log) && !log.contains(story.key + "prompt")
+						|| story == FERRY && story.decision(log) != 0 && log.contains("bellwake_ferry")
+						&& !log.contains("bellwake_reunion"))) read(player);
 			}
 			advance(player, story, false);
 		}
-	}
-
-	private static void ensureWitness(ServerLevel level, BellwakeStory story, boolean quay) {
-		String id = quay ? story.key + "quay" : story.key;
-		BlockPos stand = quay ? new BlockPos(X - 2, 65, Z + (story == NIA ? -2 : 2)) : new BlockPos(X + 2, 65, Z);
-		if (!LoadedChunks.contains(level, stand) || ArchivistLifecycle.data(level).occupied(id)) return;
-		if (!level.isEmptyBlock(stand) || !level.isEmptyBlock(stand.above()) || level.isEmptyBlock(stand.below())) {
-			stand = stand.atY(RealmTerrain.arrivalY(level, stand.getX(), stand.getZ()));
-		}
-		var actor = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
-		if (actor == null) return;
-		actor.setPos(stand.getX() + .5, stand.getY(), stand.getZ() + .5);
-		actor.setCustomName(Component.literal(story.name).withColor(story.color));
-		actor.setCustomNameVisible(true);
-		actor.setNoAi(true);
-		actor.setPermanentlyInvulnerable(true);
-		actor.setPersistenceRequired();
-		actor.addTag(ArchivistLifecycle.TAG_PREFIX + id);
-		actor.setVillagerData(actor.getVillagerData().withProfession(level.registryAccess(), switch (story) {
-			case NIA -> VillagerProfession.CARTOGRAPHER;
-			case KES -> VillagerProfession.ARMORER;
-			case MARA -> VillagerProfession.LIBRARIAN;
-		}));
-		actor.setYRot(quay ? -90 : 90);
-		actor.setYHeadRot(actor.getYRot());
-		if (level.addFreshEntity(actor)) ArchivistLifecycle.loaded(actor, level);
 	}
 
 	public static void cast(ServerPlayer player) {
@@ -176,12 +121,12 @@ public final class BellwakeCampaign {
 
 	private static void guide(ServerPlayer player, BellwakeStory story, List<String> log) {
 		if (!story.available(log)) {
-			note(player, "Mara needs Nia’s and Kes’s decisions and all twelve memories. /powers bellwake");
+			note(player, "Resolve the Orrery and Registry and recover all twelve memories. /powers bellwake");
 			return;
 		}
 		var scene = story.next(log);
 		if (scene == null) {
-			note(player, "Meet " + story.name + " at X 280, Z -264 in " + story.place + ".  [/powers bellwake talk]");
+			note(player, "Read the inscription at X 280, Z -264 in " + story.place + ".  [/powers bellwake read]");
 		} else {
 			note(player, scene.name() + "  ·  X " + (X + scene.dx()) + ", Z " + (Z + scene.dz()) + "  ·  " + scene.instruction());
 		}
@@ -189,82 +134,47 @@ public final class BellwakeCampaign {
 
 	public static int journal(ServerPlayer player) {
 		var log = PlayerPowers.get(player).realmMemories();
-		note(player, "Bellwake  ◆  Follow the east avenue to X 280, then north to Z -264. Speak at the compass rose.");
+		note(player, "Bellwake  ◆  Follow the east avenue to X 280, then north to Z -264. Read the compass rose.");
 		for (var story : values()) {
 			int decision = story.decision(log);
-			String place = switch (story) { case NIA -> "Light"; case KES -> "Darkness"; case MARA -> "Middleworld"; };
+			String place = switch (story) { case ORRERY -> "Light"; case REGISTRY -> "Darkness"; case FERRY -> "Middleworld"; };
 			say(player, story, place + " / " + story.place + (decision == 0 ? "" : " — " + (decision == 1 ? story.first : story.second)));
 			if (decision == 0) guide(player, story, log);
-			else if (log.contains("bellwake_reunion")) say(player, story, story.afterword(log));
+			else if (log.contains("bellwake_reunion")) say(player, story, story.memory(log));
 		}
-		if (MARA.decision(log) != 0) conclusion(player, log);
+		if (FERRY.decision(log) != 0) conclusion(player, log);
 		return 1;
 	}
 
-	private static void companion(ServerPlayer player, BellwakeStory friend) {
-		var data = PlayerPowers.get(player);
-		var log = data.realmMemories();
-		if (friend.decision(log) == 0) {
-			say(player, friend, "I’m only a reflection here. Meet me in " + friend.place + ".");
-			return;
-		}
-		if (log.contains("bellwake_reunion")) {
-			say(player, friend, friend.afterword(log));
-			return;
-		}
-		if (MARA.decision(log) != 0 && !log.contains("bellwake_ferry") && data.discoverRealmMemory(friend.key + "promise")) {
-			say(player, friend, friend == NIA
-					? "Take this thread. When the Vessel breaks its last seal, pull. I’ll know."
-					: "Two quick knocks inside your armour. When you hear them in the fight, it’s me.");
-			note(player, "An ally will help during the Last Covenant.");
-			return;
-		}
-		say(player, friend, friend.memory(log));
-	}
-
-	/** Brief aid on the final phase only. The boss keeps its normal objectives and damage rules. */
 	public static void covenant(ServerPlayer player) {
 		var log = PlayerPowers.get(player).realmMemories();
-		if (MARA.decision(log) == 0 || !canListen(player) || log.contains("bellwake_ferry")) return;
-		if (log.contains(NIA.key + "promise")) {
-			boolean free = NIA.decision(log) == 1;
-			say(player, NIA, free ? "I have the string. Jump!" : "Stay close. I saved you a second.");
+		if (FERRY.decision(log) == 0 || !canListen(player) || log.contains("bellwake_ferry")) return;
+		if (ORRERY.decision(log) != 0) {
+			boolean free = ORRERY.decision(log) == 1;
+			say(player, ORRERY, free ? "The kite lifts you." : "The saved minute hardens around you.");
 			player.addEffect(PowerStatusEffects.hidden(free ? MobEffects.SLOW_FALLING : MobEffects.RESISTANCE, 300, 0, true, true));
 		}
-		if (log.contains(KES.key + "promise")) {
-			boolean named = KES.decision(log) == 1;
-			say(player, KES, named ? "I can see you. Follow the white marks." : "The Court lost your trail. Run.");
+		if (REGISTRY.decision(log) != 0) {
+			boolean named = REGISTRY.decision(log) == 1;
+			say(player, REGISTRY, named ? "The names burn through the dark." : "The Court loses your trail. Run.");
 			player.addEffect(PowerStatusEffects.hidden(named ? MobEffects.NIGHT_VISION : MobEffects.SPEED, 400, 0, true, true));
 		}
 	}
 
 	private static void conclusion(ServerPlayer player, List<String> log) {
-		note(player, outcome(log));
-		if (log.contains("bellwake_ferry")) {
-			say(player, MARA, "Iven’s daughter brought me your page. She wanted the last word. Here it is.");
-			note(player, log.contains("bellwake_reunion")
-					? "“You can put the pen down now, Aunt Mara.”  ◆  The End"
-					: "Return to Mara at the Last Ferry to finish the ledger.");
-		} else {
-			note(player, "Speak to Nia and Kes beside Mara before the Last Covenant. Stay within 128 blocks when the First Vessel falls, then return to Mara.");
-			note(player, "Nia  ·  " + (log.contains(NIA.key + "promise") ? "Thread tied" : "Awaiting you") +
-					"    Kes  ·  " + (log.contains(KES.key + "promise") ? "Watch sworn" : "Awaiting you"));
-			note(player, "A rank-ten Darkness bearer can crouch-use the Shadow Sword on an Arcane Crucible. Place Darkness three blocks along each axis and Pure Light two along both diagonals at altar height. All eight anchors are spent.");
-		}
+		if (log.contains("bellwake_reunion")) note(player, outcome(log));
+		else if (log.contains("bellwake_ferry")) note(player, "Read the compass rose at the Last Ferry for the final inscription.");
+		else note(player, "Confront the First Vessel. Your decisions will resonate during the Last Covenant. Stay within 128 blocks at victory.");
 	}
 
-	public static int talk(ServerPlayer player) {
+	public static int read(ServerPlayer player) {
 		var story = local(player);
 		if (story == null) return journal(player);
 		var data = PlayerPowers.get(player);
 		var log = data.realmMemories();
 		if (story.decision(log) != 0) {
-			if (story != MARA && MARA.decision(log) != 0) {
-				companion(player, story);
-				return 1;
-			}
-			say(player, story, log.contains("bellwake_reunion") ? story.afterword(log) : story.memory(log));
-			if (story == MARA) {
+			say(player, story, story.memory(log));
+			if (story == FERRY) {
 				if (log.contains("bellwake_ferry") && data.discoverRealmMemory("bellwake_reunion")) {
 					PowerFx.sound((ServerLevel) player.level(), player.position(), SoundEvents.BELL_RESONATE, .8f, 1.45f);
 				}
@@ -273,22 +183,18 @@ public final class BellwakeCampaign {
 			return 1;
 		}
 		if (!story.available(log)) {
-			say(player, story, "I won’t fill a blank with a guess. Bring both sides of the story.");
 			guide(player, story, log);
 			return 0;
 		}
 		if (data.discoverRealmMemory(story.key + "met")) {
 			say(player, story, story.intro);
-			if (story == MARA) {
-				say(player, MARA, NIA.decision(log) == 1 ? "Nia’s clock runs again. Start at the mooring." : "With the minute held, we need the lens first.");
-				say(player, MARA, KES.decision(log) == 1 ? "Kes sent a list. I recognised my brother’s handwriting." : "Kes sent a blank page. I know what that means. No passenger list.");
-			}
 			log = data.realmMemories();
 		}
 		if (!story.mayChoose(log)) {
 			guide(player, story, log);
 			return 1;
 		}
+		data.discoverRealmMemory(story.key + "prompt");
 		say(player, story, story.dilemma);
 		note(player, "Choose once for this character. Your gift lasts two minutes.");
 		for (int choice = 1; choice <= 2; choice++) {
@@ -307,14 +213,14 @@ public final class BellwakeCampaign {
 			return 0;
 		}
 		var blessing = switch (story) {
-			case NIA -> choice == 1 ? MobEffects.SLOW_FALLING : MobEffects.RESISTANCE;
-			case KES -> choice == 1 ? MobEffects.NIGHT_VISION : MobEffects.SPEED;
-			case MARA -> choice == 1 ? MobEffects.WATER_BREATHING : MobEffects.REGENERATION;
+			case ORRERY -> choice == 1 ? MobEffects.SLOW_FALLING : MobEffects.RESISTANCE;
+			case REGISTRY -> choice == 1 ? MobEffects.NIGHT_VISION : MobEffects.SPEED;
+			case FERRY -> choice == 1 ? MobEffects.WATER_BREATHING : MobEffects.REGENERATION;
 		};
 		player.addEffect(PowerStatusEffects.hidden(blessing, 2400, 0, true, true));
 		PowerFx.sound((ServerLevel) player.level(), player.position(), SoundEvents.BELL_BLOCK, .75f, choice == 1 ? 1.2f : .77f);
 		say(player, story, story.memory(data.realmMemories()));
-		if (story == MARA) conclusion(player, data.realmMemories());
+		if (story == FERRY) conclusion(player, data.realmMemories());
 		else note(player, "Your decision is inked.  [/powers bellwake journey]");
 		return 1;
 	}

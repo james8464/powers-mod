@@ -97,7 +97,8 @@ class VfxAssetAuditTest {
 		VfxAssetAudit.AuditManifest manifest = VfxAssetAudit.scan(Path.of("."));
 		List<VfxAssetAudit.AssetEntry> pngs = manifest.assets().stream()
 				.filter(asset -> asset.path().endsWith(".png")).toList();
-		assertEquals(363, pngs.size(), "the exact production PNG inventory must be reconciled");
+		assertEquals(364, pngs.size(), "the exact production PNG inventory must be reconciled");
+		assertTrue(pngs.stream().anyMatch(png -> png.path().endsWith("textures/entity/shadow_infection.png")));
 		assertTrue(pngs.stream().anyMatch(png -> png.path().endsWith("textures/entity/realm_metals.png")));
 		assertFalse(manifest.pageDigests().isEmpty(), "generated contact sheets must be owned by digest");
 		long expectedTiles = pngs.stream().mapToLong(asset -> asset.mipResults().size()).sum() * 3L;

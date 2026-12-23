@@ -2,10 +2,13 @@ package com.powers.realm;
 
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
+import com.powers.item.CrystalItem;
 import com.powers.player.PlayerPowers;
+import com.powers.player.SkillSystem;
 import com.powers.power.Ability;
 import com.powers.power.PowerRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +20,7 @@ import java.util.List;
 /** Personal chronicle. The two halves can be found in either order, including on old saves. */
 public final class Bellwake {
 	private static final String STAR = "bellwake_star_";
+	private static final String ECHO = "bellwake_echo_";
 	private static final String ANSWER = "bellwake_answer_";
 	private static final List<MemorySite> LIGHT = RealmLayout.sites(RealmKind.LIGHT);
 	private static final List<MemorySite> DARK = RealmLayout.sites(RealmKind.DARK);
@@ -57,6 +61,9 @@ public final class Bellwake {
 			player.sendSystemMessage(Component.translatable("bellwake.first", power.name(), star(id))
 					.withStyle(ChatFormatting.AQUA));
 		}
+		if (SkillSystem.hasDarknessTag(player) && data.discoverRealmMemory(ECHO + id)) {
+			player.sendSystemMessage(echo(id));
+		}
 		boolean bell = player.getOffhandItem().is(Items.BELL);
 		if (!bell) return;
 		var level = (ServerLevel) player.level();
@@ -78,13 +85,18 @@ public final class Bellwake {
 	}
 
 	private static Component ferry(List<String> memories) {
-		return BellwakeStory.MARA.decision(memories) == 2
-				? Component.literal("A girl sits on the old keel above the harbour door. She whistles three notes. The man climbing the ladder whistles the fourth. Mara closes her ledger.")
+		return BellwakeCampaign.harbour(memories) == 2
+				? Component.literal("A girl sits on the old keel above the harbour door. She whistles three notes. The man climbing the ladder whistles the fourth. The ledger closes by itself.")
 				: Component.translatable("bellwake.ferry");
 	}
 
 	private static Component star(String id) {
 		return Component.translatable("bellwake.star." + id);
+	}
+
+	private static Component echo(String id) {
+		return Component.translatable("bellwake.echo", Component.translatable("bellwake.echo." + id))
+				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
 	}
 
 	private static void ending(ServerPlayer player, String id) {
@@ -108,8 +120,19 @@ public final class Bellwake {
 		player.sendSystemMessage(Component.translatable("bellwake.title", count(memories, LIGHT), count(memories, DARK))
 				.withStyle(ChatFormatting.GOLD));
 		if (page == 0) {
-			BellwakeCampaign.note(player, "Follow Nia, Kes and Mara  ◆  /powers bellwake journey");
+			BellwakeCampaign.note(player, "Read the ruins  ◆  /powers bellwake journey");
 			player.sendSystemMessage(Component.translatable("bellwake.open"));
+			var crystal = player.getMainHandItem();
+			if (!(crystal.getItem() instanceof CrystalItem)) crystal = player.getOffhandItem();
+			if (crystal.getItem() instanceof CrystalItem) {
+				var id = BuiltInRegistries.ITEM.getKey(crystal.getItem());
+				if (id != null && id.equals(PowersMod.id(id.getPath()))) {
+					player.sendSystemMessage(Component.translatable("bellwake.line", crystal.getHoverName(),
+							Component.translatable("bellwake.facet." + id.getPath())).withStyle(ChatFormatting.AQUA));
+				}
+			} else {
+				player.sendSystemMessage(Component.translatable("bellwake.facets").withStyle(ChatFormatting.GRAY));
+			}
 			player.sendSystemMessage(Component.translatable("bellwake.read"));
 			String answer = answer(memories);
 			if (!answer.isEmpty()) {
@@ -137,6 +160,7 @@ public final class Bellwake {
 				String id = power.id().getPath();
 				player.sendSystemMessage(Component.translatable("bellwake.line", power.name(),
 						memories.contains(STAR + id) ? star(id) : Component.translatable("bellwake.sleep")));
+				if (memories.contains(ECHO + id)) player.sendSystemMessage(echo(id));
 			}
 		}
 		return 1;

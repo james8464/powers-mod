@@ -61,7 +61,8 @@ final class RuinCanvas {
 			case DARK -> UnwrittenCourt.paint(this);
 			case BETWEEN -> LastFerry.paint(this);
 		}
-		// The procession crosses all three witnesses. Preserve an accessible aisle even under fallen masonry.
+		PrismRelics.paint(this, realm);
+		// Preserve an accessible aisle even under fallen masonry.
 		for (int x = west; x <= east; x++) for (int z = north; z <= south; z++) {
 			int cross = Math.min(Math.abs(x), Math.abs(z)), along = Math.max(Math.abs(x), Math.abs(z));
 			if (cross > 3 || along > 73 && z < 74) continue;

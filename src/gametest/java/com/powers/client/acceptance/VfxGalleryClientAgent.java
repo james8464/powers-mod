@@ -3,6 +3,7 @@ package com.powers.client.acceptance;
 import com.google.gson.Gson;
 import com.powers.PowersMod;
 import com.powers.PowersWeapons;
+import com.powers.client.ShadowInfectionLayer;
 import com.powers.client.fx.FxAccessibility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -137,6 +138,10 @@ public final class VfxGalleryClientAgent {
 			EntityRenderState state = renderer.createRenderState(entity, 1.0F);
 			if (!(state instanceof AvatarRenderState avatar)) {
 				throw new IllegalStateException("Shadow/Echo did not use AvatarRenderState: " + state.getClass());
+			}
+			boolean shadow = index == 6 || index == 7;
+			if (ShadowInfectionLayer.infected(avatar) != shadow) {
+				throw new IllegalStateException("Infection mask on wrong gallery avatar " + index);
 			}
 			result.add(avatar.skin.model());
 		}

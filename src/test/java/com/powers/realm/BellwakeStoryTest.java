@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import static com.powers.realm.BellwakeStory.KES;
-import static com.powers.realm.BellwakeStory.MARA;
-import static com.powers.realm.BellwakeStory.NIA;
+import static com.powers.realm.BellwakeStory.REGISTRY;
+import static com.powers.realm.BellwakeStory.FERRY;
+import static com.powers.realm.BellwakeStory.ORRERY;
 import static com.powers.realm.BellwakeStory.outcome;
 import static com.powers.realm.BellwakeStory.shadow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,7 +26,7 @@ class BellwakeStoryTest {
 		for (int i=0; i<3; i++) {
 			var next = story.next(log);
 			assertNotNull(next);
-			if (story == MARA && i == 0) assertEquals(NIA.decision(log) == 1 ? -68 : 68, next.dx());
+			if (story == FERRY && i == 0) assertEquals(ORRERY.decision(log) == 1 ? -68 : 68, next.dx());
 			assertTrue(seen.add(next));
 			log.add(story.key+"site"+story.scenes.indexOf(next));
 		}
@@ -44,16 +44,16 @@ class BellwakeStoryTest {
 			for (int i=1;i<=2;i++) for (int k=1;k<=2;k++) for (int m=1;m<=2;m++) {
 				var log = new ArrayList<String>();
 				if (reverse) log.addAll(List.of("bellwake_answer_forcefield","bellwake_ferry"));
-				chapter(reverse?KES:NIA,log,reverse?k:i);
-				assertFalse(MARA.available(log));
-				chapter(reverse?NIA:KES,log,reverse?i:k);
+				chapter(reverse?REGISTRY:ORRERY,log,reverse?k:i);
+				assertFalse(FERRY.available(log));
+				chapter(reverse?ORRERY:REGISTRY,log,reverse?i:k);
 				for (var kind : RealmKind.values()) for (var site : RealmLayout.sites(kind)) {
-					assertFalse(MARA.available(log));
+					assertFalse(FERRY.available(log));
 					log.add(site.id());
 				}
-				String early = KES.memory(log);
-				chapter(MARA,log,m);
-				assertNotEquals(early,KES.memory(log));
+				String early = REGISTRY.memory(log);
+				chapter(FERRY,log,m);
+				assertEquals(early,REGISTRY.memory(log));
 				assertTrue(endings.add(outcome(List.copyOf(log))));
 				assertTrue(shadow(log).contains(outcome(log)));
 			}

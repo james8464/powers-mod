@@ -30,6 +30,7 @@ public final class ShadowCompanionRenderer extends MobRenderer<ShadowCompanionEn
 		super(context, new CastingPlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.45F);
 		wideModel = model;
 		slimModel = new CastingPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+		addLayer(new ShadowInfectionLayer<>(this));
 	}
 
 	@Override

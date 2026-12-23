@@ -26,9 +26,10 @@ class BellwakeTest {
 		var lines = new HashSet<String>();
 		for (var power : PowerRegistry.getAll()) {
 			assertEquals(power.id(), power.ability().id());
+			assertTrue(lines.add(lang.get("bellwake.echo." + power.id().getPath()).getAsString()));
 			assertTrue(lines.add(lang.get("bellwake.star." + power.id().getPath()).getAsString()));
 		}
-		assertEquals(23, lines.size());
+		assertEquals(46, lines.size());
 	}
 
 	@Test

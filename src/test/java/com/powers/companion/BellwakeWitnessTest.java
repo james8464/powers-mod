@@ -55,4 +55,16 @@ class BellwakeWitnessTest {
 		assertEquals("", BellwakeWitness.answer("Go on.", memory.turns(), () -> fail("unrelated question")));
 		assertEquals("", BellwakeWitness.answer("I named my blade Mara", memory.turns(), () -> fail("blade")));
 	}
+
+	@Test
+	void originsFollowTheInfectionWithoutInterceptingOrders() {
+		var memory = ShadowConversationMemory.empty();
+		for (String clue : List.of("Unseen", "crystals", "infection")) {
+			String q = memory.turns().isEmpty() ? "Who created the Darkness?" : "Go on.";
+			String line = BellwakeWitness.answer(q, memory.turns(), List::of);
+			assertTrue(line.contains(clue), line);
+			memory = memory.remember(q, line);
+		}
+		assertEquals("", BellwakeWitness.answer("Use darkness on Alex", memory.turns(), List::of));
+	}
 }

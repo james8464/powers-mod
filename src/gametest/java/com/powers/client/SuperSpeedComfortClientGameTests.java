@@ -42,6 +42,14 @@ public final class SuperSpeedComfortClientGameTests implements FabricClientGameT
 					player.setOnGround(false);
 					var renderer = client.getEntityRenderDispatcher().getRenderer(player);
 					var state = (AvatarRenderState) renderer.createRenderState(player, 1.0F);
+					var apparition = new ShadowRemotePlayer(client.level, player.getUUID());
+					var privateRenderer = client.getEntityRenderDispatcher().getRenderer(apparition);
+					var shadow = (AvatarRenderState) privateRenderer.createRenderState(apparition, 1.0F);
+					if (!ShadowInfectionLayer.infected(shadow) || ShadowInfectionLayer.infected(state)
+							|| !shadow.skin.body().equals(state.skin.body()) || shadow.skin.model() != state.skin.model()
+							|| !shadow.showHat || !shadow.showJacket || shadow.showCape) {
+						throw new AssertionError("Only the private copy should wear the infection over the owner's skin");
+					}
 					if (!state.isFallFlying || state.getDataOrDefault(FlightPose.EXTENSION, 0.0F) < 0.99F
 							|| player.isFallFlying()) throw new AssertionError("Cruise pose must be cosmetic");
 					client.options.screenEffectScale().set(0.0);

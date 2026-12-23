@@ -10,11 +10,11 @@ import java.util.regex.Pattern;
 /** Shadow's account of the two bells. Only the owner's discovered memories open the last page. */
 final class BellwakeWitness {
 	private static final Pattern SUBJECT = Pattern.compile(
-			"\\b(nia|kes|last ferry|bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
+			"\\b(last ferry|sunken orrery|unwritten names|bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
 	private static final Pattern FOLLOW = Pattern.compile(
 			"(?:and )?(?:then|go on|what next|what happened next|tell me more|what about (?:him|her|you)|"
 					+ "why|why me|where is he|who was missing|what do i do|how do i answer|what do you want|were you there)[?!. ]*");
-	private static final Pattern TESTIMONY = Pattern.compile("\\b(Bellwake|Mara|Iven)\\b");
+	private static final Pattern TESTIMONY = Pattern.compile("\\b(Bellwake|Mara|Iven|whole world one face)\\b");
 
 	private BellwakeWitness() {}
 
@@ -22,14 +22,24 @@ final class BellwakeWitness {
 		String q = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'');
 		String last = turns.isEmpty() ? "" : turns.getLast().shadow();
 		boolean follow = FOLLOW.matcher(q).matches() && TESTIMONY.matcher(last).find();
+		if (q.matches(".*\\b(who (made|created|forged) (the )?darkness|where did (the )?darkness come from|origin of (the )?darkness|why (is darkness an infection|do you look like me)|who (are|were) the unseen)\\b.*")) {
+			return "The Unseen erased a street in Bellwake. The first bearer taught his shadow to remember it. That was how Darkness began.";
+		}
+		if (follow && last.contains("how Darkness began") || q.contains("why did the crystals reject")) {
+			return "Every mirror in Bellwake showed his face. The crystals fled before he could give the whole world one face.";
+		}
+		if (follow && last.contains("whole world one face")) {
+			return "The infection kept practising. Look at my hands. Look at yours. Tell me which of us you think it drew first.";
+		}
 		if (!follow && !SUBJECT.matcher(q).find()) return "";
 		if (q.contains("my sword") || q.contains("my blade") || q.contains("my weapon")) return "";
 		List<String> memories = discovered.get();
 		String power = Bellwake.answer(memories);
-		if (q.contains("where") && q.contains("mara") || q.contains("choice") || q.contains("decis") || q.contains("nia") || q.contains("kes") || q.contains("ferry")
+		if (q.contains("where") && q.contains("mara") || q.contains("choice") || q.contains("decis")
+				|| q.contains("ferry") || q.contains("orrery") || q.contains("unwritten names")
 				|| q.contains("harbour") || q.contains("outcome") || q.contains("journey")) {
-			String reaction = com.powers.realm.BellwakeStory.testimony(memories, q);
-			return reaction.isEmpty() ? "Find Nia in Light and Kes in Darkness. Walk east to X 280, then north to Z -264. Both remember Bellwake. Neither remembers it correctly." : reaction;
+			String reaction = com.powers.realm.BellwakeStory.shadow(memories);
+			return reaction.isEmpty() ? "Walk east to X 280, then north to Z -264. Read the stone in Light and Darkness. At the Last Ferry you’ll see which account survived." : reaction;
 		}
 		boolean complete = Bellwake.complete(memories);
 		if (opinion(q) || q.contains("were you there")) {
