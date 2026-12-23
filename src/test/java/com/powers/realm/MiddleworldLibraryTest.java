@@ -20,13 +20,13 @@ class MiddleworldLibraryTest {
 		var heights = new HashSet<Integer>();
 		for (var outpost : MiddleworldOutpostRules.outposts()) {
 			var plan = MiddleworldLibrary.plan(outpost.id());
-			assertTrue(plan.size() <= 3 * MiddleworldOutpostRules.maxBlocksPerPulse());
+			assertTrue(plan.size() > 500 && plan.size() <= 20 * MiddleworldOutpostRules.maxBlocksPerPulse());
 			assertTrue(plan.stream().anyMatch(tile -> tile.material() == Blocks.SEA_LANTERN));
 			var seen = new HashSet<BlockPos>();
 			for (var tile : plan) {
 				var p = tile.offset();
 				assertTrue(seen.add(p));
-				assertTrue(Math.abs(p.getX()) <= 4 && Math.abs(p.getZ()) <= 4);
+				assertTrue(Math.abs(p.getX()) <= 8 && Math.abs(p.getZ()) <= 8);
 				if (p.getY() > 0 && p.getY() <= 2) assertTrue(p.getX() != 0 && p.getZ() != 0);
 				if (p.getX() == 0 && p.getZ() == 0) assertEquals(0, p.getY());
 			}

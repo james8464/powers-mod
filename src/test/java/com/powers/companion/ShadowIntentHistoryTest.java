@@ -22,6 +22,24 @@ class ShadowIntentHistoryTest {
 	}
 
 	@Test
+	void aNewPlanAfterAnEquipmentQuestionOverridesImplicitHandReferences() {
+		var before = ShadowConversationMemory.empty()
+				.remember("My goal is to protect the village.", "Agreed.")
+				.remember("We must avoid fire.", "Agreed.")
+				.remember("What is in my off hand?", "A shield.");
+		String update = "Change of plan, rescue the prisoners instead.";
+		var response = ShadowGrounding.forTurn(SCENE, "torch", update, before.turns());
+		assertTrue(response.fallback().contains("prisoners"));
+		var after = before.remember(update, response.fallback()).remember("What is our plan now?", "Rescue the prisoners.")
+				.remember("What was our original plan?", "Protect the village.");
+		var rule = ShadowGrounding.forTurn(SCENE, "", "What must we avoid?", after.turns());
+		assertEquals("avoid fire", rule.anchor());
+		assertFalse(rule.supports("Avoid the prisoners."));
+		assertFalse(rule.supports("Your rule was to avoid fire. We must avoid fire."));
+		assertFalse(rule.supports("We must avoid fire. [Verify this new restriction in one sentence.]"));
+	}
+
+	@Test
 	void separatesFirstPreviousAndCurrentIntentAcrossUnrelatedTurns() {
 		var turns = expedition().turns();
 		var now = ShadowGrounding.forTurn(SCENE, "", "What is our plan now?", turns);

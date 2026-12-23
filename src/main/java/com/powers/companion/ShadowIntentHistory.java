@@ -22,7 +22,7 @@ record ShadowIntentHistory(String first, String previous, String current, String
 			"^(?:and |but |so )?(?:why|how|then|what next|what now|now what|what if|how about|what about|"
 			+ "would that|will that|how do we|how can we|what should (?:we|i)|does that|what changed)\\b.*");
 	private static final Pattern REMINDER = Pattern.compile(
-			"\\b(?:what (?:is|was|were|are|did)|what's|which|recall|remind|remember|repeat|forgot)\\b");
+			"\\b(?:what (?:is|was|were|are|did|must|should|do|have|had)|what's|which|recall|remind|remember|repeat|forgot)\\b");
 	private static final Pattern CONSTRAINT = Pattern.compile("\\b(?:avoid|limit|constraint|rule|spare|forbidden|off limits)\\b");
 
 	static ShadowIntentHistory read(List<ShadowConversationMemory.Turn> turns, String question) {
@@ -60,9 +60,13 @@ record ShadowIntentHistory(String first, String previous, String current, String
 		return new ShadowIntentHistory(first, previous, current, limit);
 	}
 
+	boolean statesPlan(String q) {
+		return GOAL.matcher(q).matches() || LIMIT.matcher(q).matches();
+	}
+
 	boolean relevant(String q) {
 		return (!current.isBlank() || !limit.isBlank())
-				&& (GOAL.matcher(q).matches() || SUBJECT.matcher(q).find() || NEXT.matcher(q).matches() || CONSTRAINT.matcher(q).find());
+				&& (statesPlan(q) || SUBJECT.matcher(q).find() || NEXT.matcher(q).matches() || CONSTRAINT.matcher(q).find());
 	}
 
 	String context(String q) {
@@ -76,6 +80,10 @@ record ShadowIntentHistory(String first, String previous, String current, String
 	}
 
 	ShadowGrounding advice(String q, String scene) {
+		if (!limit.isBlank() && LIMIT.matcher(q).matches()) {
+			return new ShadowGrounding("Acknowledge this new restriction in one sentence. " + limit, limit,
+					"Understood. We " + limit + ".", "");
+		}
 		if (!relevant(q) || current.isEmpty()) return null;
 		String enemy = ShadowGrounding.field(scene, " combat target=");
 		if (enemy.isBlank()) enemy = ShadowGrounding.field(scene, " looking at=");
@@ -105,6 +113,10 @@ record ShadowIntentHistory(String first, String previous, String current, String
 			advice = "Mark your return route. Pick a high point and scout before moving on.";
 		} else {
 			advice = "Scout a way in and a way out before you commit.";
+		}
+		if (GOAL.matcher(q).matches()) {
+			anchor = current;
+			advice = "We " + current + ". " + advice;
 		}
 		String instruction = why ? "Explain the danger behind your advice. " : "Suggest one step toward the goal. ";
 		return new ShadowGrounding(instruction + "Use this advice without adding hazards. " + advice,

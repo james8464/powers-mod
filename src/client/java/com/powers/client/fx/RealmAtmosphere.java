@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** World-anchored volumes shared by all observers without spawning entities or ticking particles. */
 public enum RealmAtmosphere {
-	LIGHT(0xffdf87, 0xfffcde), DARK(0x020304, 0x91989a), BETWEEN(0x6192a0, 0xe3fff9);
+	LIGHT(0xffdf87, 0xfffcde), DARK(0x020304, 0xa1a8aa), BETWEEN(0x6192a0, 0xe3fff9);
 
 	private final int body;
 	private final int rim;
@@ -67,7 +67,9 @@ public enum RealmAtmosphere {
 						double offset = this == LIGHT ? rise * 0.32 : Math.sin(t) * 1.4;
 						Vec3 p = origin.add(offset + Math.cos(t * 3), rise, Math.sin(t * 2));
 						double size = (0.05 + 0.035 * Math.sin(t * 4)) * (this == BETWEEN ? 2 : 1);
-						diamond(out, p, across, size * 2.6, body, alpha * 30);
+						// Thin silver edges keep the black centre legible even against unlit stone.
+						if (this == DARK) diamond(out, p, across, size * 1.35, rim, alpha * 105);
+						else diamond(out, p, across, size * 2.6, body, alpha * 30);
 						diamond(out, p, across, size, this == DARK ? body : rim, alpha * 185);
 					}
 				}
@@ -98,7 +100,9 @@ public enum RealmAtmosphere {
 					strip(out, last, p, edge, body, strength * density, next * density, 0);
 				}
 				Vec3 line = axis.scale(width * 0.26);
-				strip(out, last.add(line), p.add(line), axis.scale(0.046), rim, strength * 90, next * 90, 1);
+				double glint = this == DARK ? 155 : 90;
+				strip(out, last.add(line), p.add(line), axis.scale(this == DARK ? 0.095 : 0.046),
+						rim, strength * glint, next * glint, 1);
 			}
 			strength = next;
 			last = p;

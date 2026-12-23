@@ -10,19 +10,19 @@ The workshop uses 107 placements. Its central lamp hangs above two clear blocks 
 
 | Site | What to look for |
 | --- | --- |
-| Archive | Follow the skylight through the reading hall. Book stacks flank two entrances. |
-| Labyrinth | Follow the successive north, east and south gates. Three floor levers sit on illuminated tiles. |
-| Shrine | Four raised terraces frame the central altar beneath a glass halo. |
-| Settlement | Three gabled houses surround the bell and courtyard. Each has a workbench. |
-| Font | Cross the hazard field along the four light paths to the concentric glass rings. |
-| Herald court | Four lit gateways frame an open arena with stepped seating. The Herald arrives above the court floor. |
+| Archive | Climb the stairs to the reading galleries. Look up through the ribbed lantern. |
+| Labyrinth | Pass beneath the solar wheel or eclipse gate. Follow the north, east and south openings to the three levers. |
+| Shrine | Walk between the flying buttresses to the reliquary beneath the vaulted glass. |
+| Settlement | Four furnished guild houses surround the clock tower. Look for loft ladders, market awnings and the covered bridge. |
+| Font | Follow the raised paths to the illuminated tiers. A faceted jewel hangs above the watercourse. |
+| Herald court | Four gates frame the open arena. Look for stained-glass roses, box seats and ladders up to the galleries. |
 
-Both alignments use the same accessible floor plans. Dark sites have blackstone fins and pale lamps. Light sites have quartz caps and golden glass. Each site keeps its original ID, reward position and clue button. Completed sites in existing saves are left alone. Visit a fresh test world to compare all twelve.
+Each alignment has six sites of at least 4,000 blocks. Construction advances by at most 128 blocks per active realm per tick. Saves record the original floor and next piece so a restart can resume construction. Completed sites keep their original blocks. Visit a fresh test world to compare the new builds.
 
-Middleworld has three dedicated libraries. Look for stacked shelves at the archive, reading desks at the scriptorium and the broken meridian arch at the observatory. Each library has a clear arrival shaft for its Archivist. Once recorded as complete, the outpost and road stop rebuilding.
+Middleworld has three dedicated libraries. Look for the archive lantern, prismarine pagoda and the observatory’s meridian rings. The walkways meet beneath a reading well with an open shaft for the Archivist. Guardians leave the librarians alone. Once recorded as complete, the outpost and road stop rebuilding.
 
 ## Regression checks
 
-Run `python3 -B -m unittest scripts.tests.test_generate_realm_structures` after regenerating assets with `python3 -B scripts/generate_realm_structures.py`. The tests compare the 116 packaged NBT pieces to the generator, check lid clearance and flood the labyrinth from its entrance to every lever. Each piece has at most 128 blocks. The global Middleworld edit budget remains 64 per pulse.
+Run `python3 -B -m unittest scripts.tests.test_generate_realm_structures` after regenerating assets with `python3 -B scripts/generate_realm_structures.py`. The tests compare the 413 packaged NBT pieces to the generator, check lid clearance and flood the labyrinth from its entrance to every lever. Each piece has at most 128 blocks. The global Middleworld edit budget remains 64 per pulse.
 
 Java coverage includes `CreationChamberBlueprintTest`, `CreationBlueprintGameTests`, `BossCreationGameTests`, `RealmLandmarkBlueprintTest`, `RealmTemplateGameTests` and `MiddleworldLibraryTest`.

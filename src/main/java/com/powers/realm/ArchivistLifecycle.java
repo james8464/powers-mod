@@ -14,6 +14,13 @@ public final class ArchivistLifecycle {
 		return level.getServer().overworld().getDataStorage().computeIfAbsent(ArchivistSavedData.TYPE);
 	}
 
+	/** Neutral librarians are outside the two guardian factions, even after displacement. */
+	public static boolean isArchivist(Entity entity) {
+		if (!(entity instanceof Villager)) return false;
+		for (String tag : entity.entityTags()) if (tag.startsWith(TAG_PREFIX)) return true;
+		return false;
+	}
+
 	/** Adopts persistent tagged Archivists, including those from pre-identity saves. */
 	public static void loaded(Entity entity, ServerLevel level) {
 		if (!(entity instanceof Villager)) return;

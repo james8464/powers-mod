@@ -30,14 +30,15 @@ public final class RealmMindscapeManager {
 	}
 
 	public static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 5 != 0) return;
+		boolean pulse = server.getTickCount() % 5 == 0;
+		if (!pulse && RealmLandmarkConstruction.activeTaskCount() == 0) return;
 		Map<ServerLevel, RealmKind> activeRealms = new LinkedHashMap<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			RealmKind kind = kind(player);
 			if (kind == null) continue;
 			ServerLevel level = (ServerLevel) player.level();
 			activeRealms.put(level, kind);
-			if (!GlobalTimeStopManager.mayAct(player)) continue;
+			if (!pulse || !GlobalTimeStopManager.mayAct(player)) continue;
 			RealmEventManager.tickPlayer(player, level, kind);
 			enforceTether(player, level, kind);
 			discoverMemories(player, level, kind);
@@ -47,7 +48,7 @@ public final class RealmMindscapeManager {
 			RealmLandmarkSavedData data = server.overworld().getDataStorage()
 					.computeIfAbsent(RealmLandmarkSavedData.TYPE);
 			RealmLandmarkConstruction.tick(entry.getKey(), entry.getValue(), data);
-			RealmHeraldManager.tick(entry.getKey(), entry.getValue());
+			if (pulse) RealmHeraldManager.tick(entry.getKey(), entry.getValue());
 		}
 	}
 

@@ -27,7 +27,7 @@ public final class MiddleworldOutpostManager {
 	}
 
 	public static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 10 != 0) return;
+		if (server.getTickCount() % 2 != 0) return;
 		ServerLevel level = server.getLevel(MIDDLEWORLD);
 		if (level == null || level.players().isEmpty()) return;
 		int remaining = MiddleworldOutpostRules.maxBlocksPerPulse();
@@ -50,8 +50,8 @@ public final class MiddleworldOutpostManager {
 
 	private static boolean routeLoaded(ServerLevel level, MiddleworldOutpostRules.Outpost outpost) {
 		int entryX = (int) RealmLayout.ENTRY_X, entryZ = (int) RealmLayout.ENTRY_Z;
-		for (int x = (Math.min(entryX, outpost.x()) - 4) >> 4; x <= (Math.max(entryX, outpost.x()) + 4) >> 4; x++) {
-			for (int z = (Math.min(entryZ, outpost.z()) - 4) >> 4; z <= (Math.max(entryZ, outpost.z()) + 4) >> 4; z++) {
+		for (int x = (Math.min(entryX, outpost.x()) - 8) >> 4; x <= (Math.max(entryX, outpost.x()) + 8) >> 4; x++) {
+			for (int z = (Math.min(entryZ, outpost.z()) - 8) >> 4; z <= (Math.max(entryZ, outpost.z()) + 8) >> 4; z++) {
 				if (!level.hasChunk(x, z)) return false;
 			}
 		}

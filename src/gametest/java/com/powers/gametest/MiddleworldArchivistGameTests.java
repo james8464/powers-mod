@@ -66,6 +66,10 @@ public final class MiddleworldArchivistGameTests {
 					ensure(level, outpost);
 					List<Villager> initial = archivists(level, outpost);
 					helper.assertTrue(initial.size() == 1, "Fixture did not spawn exactly one Archivist");
+					var guardian = com.powers.PowersEntities.DARKNESS_CREATURE.create(level,
+							net.minecraft.world.entity.EntitySpawnReason.EVENT);
+					helper.assertTrue(guardian != null && !guardian.canAttack(initial.getFirst()),
+							"A Darkness patrol would repeatedly hunt the replacement Archivist");
 					scenario.run(level, outpost, initial.getFirst());
 				})
 				.thenSucceed();

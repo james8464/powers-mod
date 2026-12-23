@@ -1,5 +1,7 @@
 package com.powers.entity;
 
+import com.powers.realm.ArchivistLifecycle;
+
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.player.SkillSystem;
 import net.minecraft.world.entity.EntityType;
@@ -22,7 +24,7 @@ public final class RadiantSentinel extends AbstractPlayerLikeMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return super.canAttack(target) && GuardianFactionRules.mayTarget(
+		return super.canAttack(target) && !ArchivistLifecycle.isArchivist(target) && GuardianFactionRules.mayTarget(
 				ArtifactAlignment.LIGHT, guardianOwner(), target.getUUID(),
 				target.entityTags().contains(SkillSystem.DARKNESS_TAG));
 	}

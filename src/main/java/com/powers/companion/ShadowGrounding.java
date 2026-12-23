@@ -69,9 +69,10 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 					name, "You named it " + name + ". I remember every edge.");
 		}
 		boolean changed = !previousOff.isBlank() && !previousOff.equals(off);
-		boolean implicit = followUp && HAND.matcher(recent).find() && !HAND.matcher(q).find()
+		boolean equipmentContext = !intentions.statesPlan(q);
+		boolean implicit = followUp && equipmentContext && HAND.matcher(recent).find() && !HAND.matcher(q).find()
 				&& !BLADE.matcher(q).find() && !q.contains("weather") && !q.contains("see");
-		if (!off.isBlank() && (offHand || implicit || !q.contains("main") && (past && q.contains("holding") || change && changed))) {
+		if (!off.isBlank() && (offHand || implicit || !q.contains("main") && (past && q.contains("holding") || change && changed && equipmentContext))) {
 			if (!previousOff.isBlank() && past) {
 				return new ShadowGrounding("Previous off hand " + previousOff + ", current off hand " + off + ". Name the previous one.",
 						previousOff, "Before this, your off hand " + held(previousOff) + ".");
@@ -215,7 +216,11 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 
 	boolean supports(String line) {
 		String lower = line.toLowerCase(Locale.ROOT);
-		if (lower.isBlank()) return false;
+		if (lower.isBlank() || lower.contains("[") || lower.contains("]") || lower.contains("verified facts")
+				|| lower.contains("in one sentence") || lower.contains("earlier player intention")) return false;
+		// A recalled goal must not be followed by a second, invented commitment.
+		if (!lead.isEmpty() && fallback.equals(lead + " " + anchor + ".")
+				&& lower.matches(".*[.!?]\\s+\\S.*")) return false;
 		if (planAdvice && lower.matches(
 				".*\\b(?:fire|burning|lightning|lava|flames?|explode[ds])\\b.*")) return false;
 		if (!anchor.isEmpty() && !Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(anchor.toLowerCase(Locale.ROOT))

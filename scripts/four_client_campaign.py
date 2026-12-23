@@ -125,11 +125,15 @@ def run() -> None:
             stack.callback(stop_process_group, client)
             clients.append(client)
         wait(lambda rows: connected_clients(rows, clients), "four concurrent clients", 300)
+        # The opposing beams can land before the other cast reaches the server.
+        # Keep both actors alive for the capture without changing damage or knockback.
         for cmd in ("op Caster", "op Ally", "op Enemy", "gamemode spectator Observer",
                     "tp Caster 1000.5 100 1000.5 0 0", "tp Ally 1001.5 100 1000.5 0 0",
                     "tp Enemy 1000.5 100 1008.5 180 0", "tp Observer 1010.5 104 1004.5 90 18",
                     "spawnpoint Caster 1000 100 1000", "spawnpoint Ally 1001 100 1000",
                     "spawnpoint Enemy 1000 100 1008", "effect give @a slow_falling 180 0 true",
+                    "attribute Enemy minecraft:max_health base set 80", "attribute Caster minecraft:max_health base set 80",
+                    "effect give Enemy instant_health 1 5 true", "effect give Caster instant_health 1 5 true",
                     *prepare_slots("Caster"), "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
                     "powers assign Caster flight 2", "tag Enemy add darkness",
                     *prepare_slots("Enemy"), "powers assign Enemy thunderclap 0", "powers assign Enemy void_beam 1",

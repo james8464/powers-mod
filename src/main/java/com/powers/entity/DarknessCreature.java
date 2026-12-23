@@ -1,5 +1,7 @@
 package com.powers.entity;
 
+import com.powers.realm.ArchivistLifecycle;
+
 import com.powers.player.SkillSystem;
 import com.powers.item.artifact.ArtifactAlignment;
 import net.minecraft.world.entity.EntityType;
@@ -23,7 +25,7 @@ public final class DarknessCreature extends AbstractPlayerLikeMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return super.canAttack(target) && GuardianFactionRules.mayTarget(
+		return super.canAttack(target) && !ArchivistLifecycle.isArchivist(target) && GuardianFactionRules.mayTarget(
 				ArtifactAlignment.DARKNESS, guardianOwner(), target.getUUID(),
 				target.entityTags().contains(SkillSystem.DARKNESS_TAG));
 	}

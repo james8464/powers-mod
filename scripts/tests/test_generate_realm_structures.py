@@ -47,7 +47,9 @@ class GenerateRealmStructuresTest(unittest.TestCase):
                 cells = {(b.x, b.y, b.z) for b in layout}
                 shapes.append({(x, y, z) for x, y, z in cells if y >= 10})
                 with self.subTest(site=site, alignment=alignment):
-                    self.assertGreaterEqual(max(b.y for b in layout), 16)
+                    self.assertGreaterEqual(max(b.y for b in layout), 28)
+                    self.assertGreaterEqual(len(layout), 4000)
+                    self.assertGreaterEqual(len({b.name for b in layout}), 18)
                     self.assertFalse(any(x == z == 0 and y > 1 for x, y, z in cells))
                     self.assertTrue(all(max(abs(x), abs(z)) <= 12 for x, y, z in cells))
                     isolated = [(x, y, z) for x, y, z in cells if not any(

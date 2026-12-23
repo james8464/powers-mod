@@ -1,5 +1,7 @@
 package com.powers.entity;
 
+import com.powers.realm.ArchivistLifecycle;
+
 import com.powers.fx.CastPalette;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.companion.combat.ShadowCombatController;
@@ -66,6 +68,7 @@ public final class DarknessFireballProjectile extends LargeFireball {
 					|| !PowerProtection.mayHarm(owner, victim)) return false;
 			if (shadow.getUUID().equals(originalCaster) && victim.getUUID().equals(directedTarget)) return true;
 		}
+		if (getOwner() instanceof AbstractPlayerLikeMob && ArchivistLifecycle.isArchivist(victim)) return false;
 		return radiant == victim.entityTags().contains(SkillSystem.DARKNESS_TAG);
 	}
 

@@ -89,6 +89,7 @@ public final class FactionInvasionManager {
 	}
 
 	private static LivingForceKind opposingForce(ServerLevel level, ServerPlayer player) {
+		if (player.isSpectator()) return null;
 		boolean darkness = SkillSystem.hasDarknessTag(player);
 		for (LivingForceKind kind : LivingForceKind.values()) {
 			if (FactionInvasionRules.shouldInvade(kind, darkness)

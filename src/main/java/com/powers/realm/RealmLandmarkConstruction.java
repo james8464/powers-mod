@@ -41,8 +41,11 @@ public final class RealmLandmarkConstruction {
 			if (!LoadedChunks.contains(level, center)) continue;
 			TASKS.computeIfAbsent(key, ignored -> {
 				List<RealmLandmarkTemplates.Piece> pieces = RealmLandmarkTemplates.pieces(site.id());
-				return new Task(dimension, site, RealmTerrain.floorY(level, site.x(), site.z()),
-						pieces, new RealmConstructionCursor(pieces.size()));
+				var saved = data.resume(dimension, site.id());
+				var cursor = new RealmConstructionCursor(pieces.size());
+				if (saved != null && saved.next() < pieces.size()) cursor.claim(saved.next());
+				int floor = saved == null ? RealmTerrain.floorY(level, site.x(), site.z()) : saved.floor();
+				return new Task(dimension, site, floor, pieces, cursor);
 			});
 		}
 
@@ -59,6 +62,8 @@ public final class RealmLandmarkConstruction {
 			if (task.cursor().complete()) {
 				data.complete(dimension, task.site().id());
 				iterator.remove();
+			} else {
+				data.checkpoint(dimension, task.site().id(), task.floorY(), task.cursor().position());
 			}
 		}
 	}

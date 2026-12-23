@@ -1,5 +1,7 @@
 package com.powers.entity;
 
+import com.powers.realm.ArchivistLifecycle;
+
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.ai.PerceptionQueryProfile;
@@ -37,7 +39,7 @@ public final class GuardianAlignmentField {
 				if (alignment == ArtifactAlignment.LIGHT) target.heal(guardian.eliteGuardian() ? 8.0F : 4.0F);
 				continue;
 			}
-			if (PowerProtection.isSafeZone(level, target.position())
+			if (ArchivistLifecycle.isArchivist(target) || PowerProtection.isSafeZone(level, target.position())
 					|| AmethystDampening.isDampened(target)
 					|| SpellFieldManager.isSanctuaryProtected(level, target)) continue;
 			target.hurtServer(level, PowerDamage.source(guardian), guardian.eliteGuardian() ? 26.0F : 14.0F);
