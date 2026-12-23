@@ -74,5 +74,9 @@ public final class ShadowCompanionRenderer extends MobRenderer<ShadowCompanionEn
 			SubmitNodeCollector collector, CameraRenderState camera) {
 		model = state.skin.model() == PlayerModelType.SLIM ? slimModel : wideModel;
 		super.submit(state, poseStack, collector, camera);
+		if (!state.isInvisible && !state.isInvisibleToPlayer && state.deathTime == 0) {
+			MantleRenderer.submit(collector, camera, MantleRenderer.Role.SHADOW, state.x, state.y, state.z,
+					state.bodyRot, state.ageInTicks, !state.castingAngles.equals(CastingPoseAngles.ZERO));
+		}
 	}
 }

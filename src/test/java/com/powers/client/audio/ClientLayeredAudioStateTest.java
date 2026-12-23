@@ -9,6 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ClientLayeredAudioStateTest {
 	@Test
+	void clockSkewDoesNotSilenceFreshCuesOrAdmitReplays() {
+		var state = new ClientLayeredAudioState();
+		assertFalse(state.acceptTimedEvent(90, 100, 121));
+		assertFalse(state.acceptTimedEvent(91, 101, 0));
+		assertTrue(state.acceptTimedEvent(1, 100, 101));
+		assertFalse(state.acceptTimedEvent(1, 102, 101));
+		assertTrue(state.acceptTimedEvent(2, 100, 120));
+		assertTrue(state.acceptTimedEvent(3, 220, 120));
+	}
+
+	@Test
 	void duplicateAndOlderEventIdsAreIgnored() {
 		var state = new ClientLayeredAudioState();
 		assertTrue(state.acceptEvent(10));

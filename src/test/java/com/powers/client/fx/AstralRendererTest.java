@@ -29,10 +29,11 @@ class AstralRendererTest {
 	}
 
 	@Test
-	void everySpellHasItsOwnChartAndTwoPolarities() {
+	void everySpellAndArtifactSignHasItsOwnChartAndTwoPolarities() {
+		var spells = new HashSet<AstralSign>();
+		for (SpellEffect effect : SpellEffect.values()) assertTrue(spells.add(AstralSign.of(effect)));
 		var charts = new HashSet<AstralChart>();
-		for (SpellEffect effect : SpellEffect.values()) {
-			AstralSign sign = AstralSign.of(effect);
+		for (AstralSign sign : AstralSign.values()) {
 			assertTrue(charts.add(AstralChart.of(sign)));
 			assertEquals(sign, AstralSign.decode(sign.phase(true)));
 			assertEquals(sign, AstralSign.decode(sign.phase(false)));

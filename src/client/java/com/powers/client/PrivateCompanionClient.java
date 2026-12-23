@@ -32,6 +32,23 @@ public final class PrivateCompanionClient {
 		}
 	}
 
+	static void initializeMantles() {
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
+			if (APPARITIONS.isEmpty()) return;
+			var client = Minecraft.getInstance();
+			float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			for (var apparition : APPARITIONS.values()) {
+				var avatar = apparition.avatar;
+				if (avatar.isRemoved() || avatar.isInvisible() || avatar.level() != client.level
+						|| avatar == client.getCameraEntity()) continue;
+				var pos = avatar.getPosition(partial);
+				MantleRenderer.submit(context.submitNodeCollector(), context.levelState().cameraRenderState,
+						MantleRenderer.Role.SHADOW, pos.x, pos.y, pos.z, avatar.getYRot(),
+						avatar.tickCount + partial, false);
+			}
+		});
+	}
+
 	private PrivateCompanionClient() {
 	}
 

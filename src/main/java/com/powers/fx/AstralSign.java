@@ -5,7 +5,7 @@ import com.powers.spell.SpellEffect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Stable wire signs shared by grimoire channels and their completed constellations. */
+/** Stable wire signs shared by spell channels, completed constellations and artifact rites. */
 public enum AstralSign {
 	COMPASS(1, 0x78D4FF, 1.9),
 	EYE(2, 0xD5A1FF, 2.1),
@@ -18,7 +18,15 @@ public enum AstralSign {
 	PULSE(9, 0xFF546D, 1.6),
 	HOURGLASS(10, 0xCE93CC, 2.1),
 	SPROUT(11, 0x92EF77, 2.7),
-	HEARTH(12, 0xFFB54E, 2.6);
+	HEARTH(12, 0xFFB54E, 2.6),
+	HERALD(13, 0xFFF3A8, 3.5),
+	SEAL(14, 0xEEC169, 4.8),
+	BOND(15, 0xFFBA57, 1.8),
+	DAWN(16, 0xFF882F, 3.4),
+	GATE(17, 0x96EDFF, 1.6),
+	DOME(18, 0x69DEFF, 4.4),
+	PHOENIX(19, 0xFFAC54, 2.5),
+	HOST(20, 0xFFE184, 4.9);
 
 	private static final AstralSign[] SIGNS = values();
 	private final int id;
@@ -61,8 +69,9 @@ public enum AstralSign {
 	/** Only the larger rituals paint the sky beyond the local chart. */
 	public boolean skyVisible() {
 		return switch (this) {
-			case COMET, BREACH, SUN, HOURGLASS, STAR, HEARTH, UNBIND, SPROUT -> true;
-			case COMPASS, EYE, ANCHOR, PULSE -> false;
+			case COMET, BREACH, SUN, HOURGLASS, STAR, HEARTH, UNBIND, SPROUT, EYE,
+					HERALD, SEAL, DAWN, DOME, PHOENIX, HOST -> true;
+			case COMPASS, ANCHOR, PULSE, BOND, GATE -> false;
 		};
 	}
 

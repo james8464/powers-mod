@@ -113,6 +113,7 @@ public final class ServerMagicCasts {
 			ServerPlayer player, PreparedMagicCast prepared) {
 		CastSource source = prepared.source();
 		boolean dark = prepared.corrupted();
+		com.powers.network.InvocationCue.send(player, cast.definition(), dark);
 		// Even bespoke casts acquire roots at their origin. Never reveal an invisible caster.
 		if (dark && !player.isInvisible() && source != CastSource.SPELL
 				&& !cast.definition().id().value().equals("invisibility")) {

@@ -31,6 +31,10 @@ final class ShadowScene {
 				.append(" main hand=").append(item(owner.getMainHandItem()))
 				.append(" off hand=").append(item(owner.getOffhandItem()))
 				.append(" looking at=").append(sight(owner, owner, body));
+		com.powers.power.state.MagicShieldManager.global().snapshot(owner.getUUID(), level.getServer().getTickCount())
+				.ifPresent(ward -> scene.append(" ward=").append((int) Math.ceil(ward.integrity()))
+						.append('/').append(Math.round(ward.maximum())).append(ward.dark() ? " dark" : " light"));
+		if (owner.getHealth() <= owner.getMaxHealth() * 0.3F) scene.append(" critically hurt");
 		if (owner.hurtTime > 0) scene.append(" taking damage");
 		if (owner.isOnFire()) scene.append(" burning");
 		if (owner.getAirSupply() < 60) scene.append(" low air");
@@ -74,7 +78,12 @@ final class ShadowScene {
 	}
 
 	private static String item(ItemStack stack) {
-		return stack.isEmpty() ? "empty" : label(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+		if (stack.isEmpty()) return "empty";
+		String name = label(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+		return switch (name) {
+			case "lycanbane" -> "shadow_sword";
+			default -> name;
+		};
 	}
 
 	// Never include player names, item components, task subjects, or arbitrary dimension IDs.

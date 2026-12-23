@@ -61,10 +61,183 @@ final class RitualSkyMesh {
 	}
 
 	void draw() {
-		lens();
+		if (sky.sign() == AstralSign.EYE) eye();
+		else lens();
 		if (reduced) return;
-		aurora();
+		boolean ritual = sky.stage() == RitualSky.Stage.GATHER || sky.stage() == RitualSky.Stage.RELEASE;
+		if (ritual) canopy();
+		aurora(ritual ? 2 * stride : stride);
 		shower();
+	}
+
+	/**
+	 * The caster sees the roots at eye level. From outside, the same luminous
+	 * ribs read as a canopy over the site. The centre stays clear for aiming.
+	 */
+	private void canopy() {
+		AstralSign sign = sky.sign();
+		boolean host = sign == AstralSign.HOST;
+		boolean inward = sky.stage() == RitualSky.Stage.GATHER || sign == AstralSign.UNBIND;
+		boolean broken = sign == AstralSign.BREACH || sign == AstralSign.COMET;
+		int ribs = switch (sign) {
+			case STAR, EYE, HOURGLASS -> 8;
+			case SPROUT, HEARTH -> 10;
+			default -> 12;
+		};
+		double open = RitualSky.smooth(time / (inward ? 14 : 20));
+		double orbit = (sky.dark() ? -1 : 1) * (time * 0.004 + 0.18 * open);
+		double base = switch (sign) {
+			case DOME, SEAL -> 0.31;
+			case PHOENIX, HERALD -> 0.45;
+			case HOST -> 0.19;
+			case DAWN -> 0.18 + 0.64 * RitualSky.smooth(time / 32);
+			default -> 0.54;
+		};
+		double spin = switch (sign) {
+			case SPROUT, HEARTH -> 1.04;
+			case SEAL, DOME, HOST, DAWN -> 0.08;
+			case BREACH, UNBIND -> -1.25;
+			default -> 0.56;
+		};
+		int footing = color(haze, 0.70), hot = color(core, 0.89);
+		int steps = stride == 1 ? 12 : 6;
+		for (int i = 0; i < ribs; i++) {
+			double bearing = orbit + Math.TAU * i / ribs;
+			double side = i % 2 == 0 ? 1 : -1;
+			double arc = side * spin;
+			double start = base * (1 + 0.08 * side);
+			double px = 0, py = 0, pz = 0, wx = 0, wz = 0;
+			int last = footing;
+			for (int j = 0; j <= steps; j++) {
+				double f = (double) j / steps;
+				double progress = inward ? f * open : 1 - (1 - f) * open;
+				double wave = Math.sin(Math.PI * progress);
+				double angle = bearing + arc * progress * progress;
+				double r = switch (sign) {
+					case HOURGLASS -> 0.036 + 0.48 * Math.abs(progress * 2 - 1);
+					case SUN, SEAL, DOME, HEARTH -> start * Math.sqrt(1 - progress * progress);
+					case PHOENIX, HERALD -> start * (1 - progress) + 0.35 * wave;
+					case SPROUT -> start * (1 - progress) + 0.18 * Math.sin(Math.TAU * progress);
+					case HOST -> start * (1 - progress * progress) + 0.055 * wave;
+					default -> start * (1 - progress);
+				};
+				if (broken) r += wave * Math.sin(17 * j + 4 * i) * 0.062;
+				double cx = Math.cos(angle), cz = Math.sin(angle);
+				double nx = r * cx, nz = r * cz;
+				double ny = HEIGHT * progress;
+				double width = (0.011 + 0.027 * wave) * (host ? 1.8 : 1);
+				double ax = -cz * width, az = cx * width;
+				if (j == 0) {
+					// The leading end traces the same curve even while the arch is opening.
+					px = nx;
+					py = ny;
+					pz = nz;
+					wx = ax;
+					wz = az;
+					continue;
+				}
+				double pulse = 0.5 + 0.5 * Math.cos(9 * f + time * (inward ? -0.15 : 0.13) + 0.8 * i);
+				int light = color(rim, 0.50 + pulse * 0.43);
+				int pearl = color(core, 0.45 + pulse * 0.54);
+				// Broad translucent glass and a narrower luminous leading edge.
+				point(px - wx, py, pz - wz, haze);
+				point(nx - ax, ny, nz - az, haze);
+				point(nx + ax, ny, nz + az, light);
+				point(px + wx, py, pz + wz, last);
+				point(px + wx, py, pz + wz, last);
+				point(nx + ax, ny, nz + az, pearl);
+				point(nx + ax * 1.22, ny, nz + az * 1.22, light);
+				point(px + wx * 1.22, py, pz + wz * 1.22, light);
+				if (j % 2 == 1) {
+					// Each fin catches the passing light along one face.
+					double tip = side * (host ? 4 : 2);
+					point(px, py, pz, last);
+					point(nx + ax * tip, ny + 0.026, nz + az * tip, rim);
+					point(nx, ny, nz, pearl);
+					point(px, py, pz, last);
+				}
+				if (j == 1) star(nx, ny, nz, host ? 0.024 : 0.015, hot);
+				px = nx;
+				py = ny;
+				pz = nz;
+				wx = ax;
+				wz = az;
+				last = light;
+			}
+		}
+		if (host) shafts(open);
+	}
+
+	/** The Host descends along a central beam, with flanking lances reaching the ground in sequence. */
+	private void shafts(double open) {
+		for (int i = 0; i <= 8; i++) {
+			double a = Math.TAU * i / 8;
+			double reach = RitualSky.smooth((open - i * 0.046) / 0.62);
+			double r = i == 0 ? 0 : 0.12 + 0.018 * Math.cos(time * 0.06 + i);
+			double dx = r * Math.cos(a), dz = r * Math.sin(a);
+			double floor = HEIGHT * (1 - reach);
+			double w = (i == 0 ? 0.026 : 0.009) * (1 + 0.09 * Math.cos(time * 0.29 + i));
+			int beam = color(core, i == 0 ? 0.78 : 0.58);
+			int aura = color(rim, 0.34);
+			for (int j = 0; j < 4; j++) {
+				double wx = Math.cos(j * Math.PI / 4) * w, wz = Math.sin(j * Math.PI / 4) * w;
+				for (int side = -1; side <= 1; side += 2) {
+					point(dx, floor, dz, beam);
+					point(dx + side * wx, floor, dz + side * wz, rim);
+					point(dx + 2 * side * wx, HEIGHT, dz + 2 * side * wz, rim);
+					point(dx, HEIGHT, dz, aura);
+				}
+			}
+			star(dx, floor, dz, w * 2.8, beam);
+		}
+	}
+
+	/** Use the same tangent plane as the corona. Only Heavenfall hides distant clouds. */
+	void occult() {
+		double r = 0.165 * 0.94 * RitualSky.smooth((alpha - 0.68) / 0.32);
+		for (int i = 0; i < SIDES; i += stride) {
+			sector(i, i + stride, 0, r, 0xFF010101, 0xFF070707);
+		}
+	}
+
+	/** Augury opens an almond-shaped lid around a narrow pupil on the tangent plane. */
+	private void eye() {
+		double iris = reduced ? 0.092 : 0.082 + 0.013 * Math.cos(0.11 * time);
+		int pupil = color(CastPalette.INK, 0.98);
+		int glint = color(core, 0.93);
+		int edge = color(rim, 0.95);
+		int shadow = color(haze, 0.65);
+		for (int i = 0; i < SIDES; i += stride) {
+			int j = i + stride;
+			// Keep bands edge-to-edge so their opacity does not depend on quad sorting.
+			onDisc(i, 0, pupil);
+			onDisc(j, 0, pupil);
+			eyePoint(j, 0.022, 0.064, pupil);
+			eyePoint(i, 0.022, 0.064, pupil);
+			eyePoint(i, 0.022, 0.064, glint);
+			eyePoint(j, 0.022, 0.064, glint);
+			onDisc(j, iris, edge);
+			onDisc(i, iris, edge);
+			onDisc(i, iris, shadow);
+			onDisc(j, iris, shadow);
+			eyePoint(j, 0.33, 0.153, glint);
+			eyePoint(i, 0.33, 0.153, glint);
+			if (reduced) continue;
+			eyePoint(i, 0.33, 0.153, glint);
+			eyePoint(j, 0.33, 0.153, glint);
+			eyePoint(j, 0.36, 0.17, edge);
+			eyePoint(i, 0.36, 0.17, edge);
+			eyePoint(i, 0.36, 0.17, edge);
+			eyePoint(j, 0.36, 0.17, edge);
+			double ray = 0.26 + 0.08 * Math.cos(i * 2.7 + 0.045 * time);
+			eyePoint(j, 0.56, ray, rim);
+			eyePoint(i, 0.56, ray, rim);
+		}
+	}
+
+	private void eyePoint(int i, double width, double height, int tint) {
+		double a = COS[i] * width, b = SIN[i] * Math.abs(SIN[i]) * height;
+		point(a * ux + b * uz, HEIGHT + a * uy + b * vy, a * uz + b * vz, tint);
 	}
 
 	private void lens() {
@@ -112,7 +285,7 @@ final class RitualSkyMesh {
 	}
 
 	/** Folded sheets connect the outer sky to the central lens, visible even looking level. */
-	private void aurora() {
+	private void aurora(int step) {
 		double spin = time * (sky.dark() ? -0.006 : 0.006);
 		int arms = switch (sky.sign()) {
 			case HOURGLASS, BREACH -> 2;
@@ -122,7 +295,7 @@ final class RitualSkyMesh {
 		int bright = color(core, 0.63), edge = color(rim, 0.82), body = color(rim, 0.37);
 		for (int arm = 0; arm < arms; arm++) {
 			double px = 0, py = 0, pz = 0, height = 0;
-			for (int j = 0; j <= SIDES; j += stride) {
+			for (int j = 0; j <= SIDES; j += step) {
 				double f = (double) j / SIDES;
 				double angle = spin + Math.TAU * arm / arms + f * 4.7;
 				double r = 0.15 + f * 0.91;

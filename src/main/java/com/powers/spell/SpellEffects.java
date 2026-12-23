@@ -2,6 +2,7 @@ package com.powers.spell;
 
 import com.powers.AmethystWardBlock;
 import com.powers.PowersEffects;
+import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.fx.AstralSign;
 import com.powers.player.LastDeathRecord;
@@ -273,7 +274,7 @@ final class SpellEffects {
 		float integrity = HearthSanctuaryRules.giftIntegrity(com.powers.player.SkillSystem.effectiveLevel(caster));
 		if (!ForcefieldAbility.grantWard(caster, recipient, integrity, dark)) return false;
 		ServerLevel level = (ServerLevel) caster.level();
-		int color = dark ? 0x9D43DE : 0x63ECFF;
+		int color = dark ? CastPalette.DARK : 0x63ECFF;
 		PowerFx.beam(level, caster.getEyePosition(), recipient.position().add(0, 1, 0),
 				PowerFx.dust(color, 0.8F), 32);
 		PowerFx.sound(level, recipient.position(), SoundEvents.BEACON_ACTIVATE, 0.85F, dark ? 0.58F : 1.2F);
@@ -299,9 +300,9 @@ final class SpellEffects {
 		}
 		if (raised == 0) return false;
 		Vec3 center = caster.position().add(0.0, 0.08, 0.0);
-		PowerFx.ring(level, center, HearthSanctuaryRules.RADIUS, dark ? 0x7420B4 : 0xD8B85B,
+		PowerFx.ring(level, center, HearthSanctuaryRules.RADIUS, dark ? CastPalette.DARK : 0xD8B85B,
 				32, level.getGameTime() * 0.04);
-		PowerFx.ring(level, center.add(0.0, 0.12, 0.0), 2.4, dark ? 0xEB58D4 : 0x5BE2D2,
+		PowerFx.ring(level, center.add(0.0, 0.12, 0.0), 2.4, dark ? CastPalette.THORN : 0x5BE2D2,
 				28, level.getGameTime() * -0.05);
 		PowerFx.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.0F, 0.72F);
 		caster.sendSystemMessage(Component.translatable("spell.powers.hearth_sanctuary.raised", raised));

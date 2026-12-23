@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.AstralSign;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
@@ -35,7 +36,7 @@ public final class ArtifactWorldActions {
 	}
 
 	public static boolean activate(ServerPlayer player, ArtifactActionDefinition action) {
-		return switch (action.abilityId()) {
+		boolean cast = switch (action.abilityId()) {
 			case "call_hollowed", "call_radiant" -> ArtifactGuardianSummons.summon(
 					player, action.alignment(), 4, false, null, true) > 0;
 			case "blight_ground", "consecrate_ground" -> ground(player, action.alignment());
@@ -47,6 +48,17 @@ public final class ArtifactWorldActions {
 			case "host_heaven" -> host(player, action.alignment());
 			default -> false;
 		};
+		if (cast) {
+			// Targeted rites emit from their resolved location. An unsuccessful cast emits no sky.
+			switch (action.abilityId()) {
+				case "call_hollowed", "call_radiant" -> AstralSign.HERALD.release(player, player.position());
+				case "blight_ground", "consecrate_ground" -> AstralSign.SEAL.release(player, player.position());
+				case "daybreak_wave" -> AstralSign.DAWN.release(player, player.position());
+				case "second_dawn" -> AstralSign.PHOENIX.release(player, player.position());
+				case "host_heaven" -> AstralSign.HOST.release(player, player.position());
+			}
+		}
+		return cast;
 	}
 
 	private static boolean ground(ServerPlayer player, ArtifactAlignment alignment) {
@@ -75,6 +87,7 @@ public final class ArtifactWorldActions {
 			if (!PowerProtection.mayForceMove(player, target) || !PowerProtection.mayHarm(player, target)) return false;
 			if (!ArtifactChainManager.bind(player, target, alignment)) return false;
 		}
+		AstralSign.BOND.release(player, target.position());
 		PowerFx.beam(level, player.getEyePosition(), target.getEyePosition(),
 				alignment == ArtifactAlignment.DARKNESS ? PowerFx.dust(CastPalette.DARK, 1.0F)
 						: com.powers.PowersParticles.GLYPH, 36);
@@ -137,7 +150,9 @@ public final class ArtifactWorldActions {
 
 	private static boolean field(ServerPlayer player, ArtifactAlignment alignment) {
 		Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(12.0));
-		return ArtifactFieldManager.start(player, center, alignment);
+		if (!ArtifactFieldManager.start(player, center, alignment)) return false;
+		AstralSign.DOME.release(player, center);
+		return true;
 	}
 
 	private static boolean host(ServerPlayer player, ArtifactAlignment alignment) {

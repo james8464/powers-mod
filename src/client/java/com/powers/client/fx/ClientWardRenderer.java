@@ -152,7 +152,7 @@ public final class ClientWardRenderer {
 					: cracked ? 0xFFB878 : key ? 0x73F9FF : f.tint | 0x2080D0;
 			double shine = Math.min(1, pulse + hit + (f.breakAge >= 0 ? 0.8 : 0));
 			int edge = color(alpha * (81 + 101 * rim * rim + 70 * glint + 160 * shine),
-					dark ? (shine > 0.4 ? 0xB0B0B0 : hue)
+					dark ? (shine > 0.4 ? 0xB0B0B0 : rim > .87 && !cracked ? 0x646464 : hue)
 							: shine > 0.4 ? 0xF1FFFF : light ? hue : hue | 0x406040);
 			int glass = color(alpha * ((dark ? 32 : 4) + 18 * rim * rim + 9 * glint + 72 * shine),
 					dark ? CastPalette.INK : hue);

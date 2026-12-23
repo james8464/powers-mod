@@ -111,8 +111,9 @@ public class InfernoAbility extends Ability {
 								&& !AmethystDampening.isDampened(e)
 								&& PowerProtection.mayHarm(player, e)
 								&& !SpellFieldManager.isSanctuaryProtected(level, e))) {
-					target.hurtServer(level, PowerDamage.source(player), field.damage());
-					target.igniteForSeconds(field.fireSeconds());
+					if (target.hurtServer(level, PowerDamage.source(player), field.damage())) {
+						target.igniteForSeconds(field.fireSeconds());
+					}
 				}
 				PowerFx.burst(level, origin, flame, 20, 2.5, 0.2);
 			}

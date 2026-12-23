@@ -19,7 +19,8 @@
 		"ServerTickRateManagerMixin",
 		"ServerPlayerRankDisplayMixin",
 		"WardArrowMixin",
-		"WardFireballMixin"
+		"WardFireballMixin",
+		"WardLightningMixin"
 	],
 	"client": [
 		"ArtifactScrollMixin",

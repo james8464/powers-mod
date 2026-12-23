@@ -227,6 +227,7 @@ public class PowersClient implements ClientModInitializer {
 			ClientSuperSpeedComfort.clear();
 			ClientActionRegistry.reset();
 			ClientMagicFx.reset();
+			com.powers.client.fx.InvocationRenderer.reset();
 			com.powers.client.fx.ClientBeamRenderer.reset();
 			ClientBodySnapshots.clear();
 			PrivateCompanionClient.clear();
@@ -243,6 +244,8 @@ public class PowersClient implements ClientModInitializer {
 		ClientVisualScarRenderer.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();
+		com.powers.client.fx.InvocationRenderer.initialize();
+		PrivateCompanionClient.initializeMantles();
 		com.powers.client.fx.ClientSigilRenderer.initialize();
 		com.powers.client.fx.ClientAstralRenderer.initialize();
 		com.powers.client.fx.ClientBeamRenderer.initialize();
@@ -321,6 +324,7 @@ public class PowersClient implements ClientModInitializer {
 		ClientCastingPoseManager.tick(client);
 		ClientLayeredAudioMixer.tick(client);
 		ClientMagicFx.tick();
+		com.powers.client.fx.InvocationRenderer.tick();
 		com.powers.client.fx.ClientDarknessAura.tick(client);
 		ClientCelestialRuinFx.tick();
 		ClientPowerState.tickCooldowns();

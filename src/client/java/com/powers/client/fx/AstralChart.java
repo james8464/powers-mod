@@ -17,6 +17,15 @@ final class AstralChart {
 	private static final AstralChart SPROUT = new AstralChart(0,-9, 0,0, -5,5, -9,5, -7,1, 0,0, 3,6, 9,9, 8,3, 0,0);
 	private static final AstralChart HEARTH = new AstralChart(0,-8, -9,1, -7,6, -4,7, 0,4, 4,7, 7,6, 9,1, 0,-8);
 
+	private static final AstralChart HERALD = new AstralChart(-9,8, -6,0, 0,-6, 6,0, 9,8, 3,5, 0,0, -3,5, -9,8);
+	private static final AstralChart SEAL = new AstralChart(0,10, -8,0, 0,-10, 8,0, 0,10, 0,-10, -3,0, 3,0, 0,-10);
+	private static final AstralChart BOND = new AstralChart(-10,0, -5,5, 2,0, -5,-5, -10,0, 10,0, 5,5, -2,0, 5,-5, 10,0);
+	private static final AstralChart DAWN = new AstralChart(-10,-3, -5,-2, -3,3, 0,5, 3,3, 5,-2, 10,-3, -10,-3);
+	private static final AstralChart GATE = new AstralChart(-8,-9, -5,-9, -5,4, 0,10, 5,4, 5,-9, 8,-9);
+	private static final AstralChart DOME = new AstralChart(0,10, -8,5, -6,-3, 0,-10, 6,-3, 8,5, 0,10, 0,-10);
+	private static final AstralChart PHOENIX = new AstralChart(0,-9, -4,2, -10,9, -7,1, 0,-4, 7,1, 10,9, 4,2, 0,-9);
+	private static final AstralChart HOST = new AstralChart(-9,6, -4,0, 0,10, 4,0, 9,6, 6,-5, -6,-5, -9,6);
+
 	private final int[] xy;
 
 	private AstralChart(int... xy) {
@@ -41,6 +50,14 @@ final class AstralChart {
 			case HOURGLASS -> HOURGLASS;
 			case SPROUT -> SPROUT;
 			case HEARTH -> HEARTH;
+			case HERALD -> HERALD;
+			case SEAL -> SEAL;
+			case BOND -> BOND;
+			case DAWN -> DAWN;
+			case GATE -> GATE;
+			case DOME -> DOME;
+			case PHOENIX -> PHOENIX;
+			case HOST -> HOST;
 		};
 	}
 }

@@ -38,8 +38,7 @@ public final class ClientLayeredAudioMixer {
 			return;
 		}
 		long gameTime = minecraft.level.getGameTime();
-		long age = gameTime - payload.emittedGameTime();
-		if (age < 0 || age > 100 || !STATE.acceptEvent(payload.eventId())) {
+		if (!STATE.acceptTimedEvent(payload.eventId(), gameTime, payload.emittedGameTime())) {
 			record(payload, rawLayer, distance, false, 0.0F, false, "dropped");
 			return;
 		}

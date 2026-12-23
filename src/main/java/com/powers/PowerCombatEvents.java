@@ -38,12 +38,12 @@ final class PowerCombatEvents {
 			float wardAmount = entity instanceof com.powers.entity.FirstVessel vessel
 					? vessel.incomingWardDamage(amount) : amount;
 			LayeredDamageLedger.global().recordIncoming(wardAmount);
-			if (BodyProxyManager.isProxy(entity)) {
-				return BodyProxyManager.allowsDamage(entity, source, amount);
-			}
 			if (GlobalTimeStopManager.isStopped(((ServerLevel) entity.level()).getServer())) {
 				if (!(source.getEntity() instanceof ServerPlayer actor)
 						|| !GlobalTimeStopManager.mayAct(actor)) return false;
+			}
+			if (BodyProxyManager.isProxy(entity)) {
+				return BodyProxyManager.allowsDamage(entity, source, amount);
 			}
 			if (PowerDamage.isPowerDamage(source)) {
 				if (!PowerProtection.mayPowerDamage(source.getEntity(), entity)) return false;

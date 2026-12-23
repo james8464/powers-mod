@@ -24,6 +24,14 @@ public final class ClientLayeredAudioState {
 	private long coalescedOffers;
 	private long droppedOffers;
 
+	// The server can emit a cue before the client receives its next clock sync.
+	// Reject implausible timestamps before they can advance the sequence watermark.
+	boolean acceptTimedEvent(long eventId, long localTick, long sentTick) {
+		if (localTick < 0 || sentTick < 0) return false;
+		long age = localTick - sentTick;
+		return age >= -20 && age <= 100 && acceptEvent(eventId);
+	}
+
 	/** Accepts each monotonically newer non-negative server event exactly once. */
 	public boolean acceptEvent(long eventId) {
 		if (remembered.containsKey(eventId)) {

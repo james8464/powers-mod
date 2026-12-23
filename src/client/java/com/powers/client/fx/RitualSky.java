@@ -59,7 +59,7 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 			case GATHER -> 34;
 			case RELEASE -> {
 				double extent = switch (sign) {
-					case COMET -> 112;
+					case COMET, HOST -> 112;
 					case STAR, SUN, BREACH -> 84;
 					default -> 62;
 				};

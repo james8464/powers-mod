@@ -182,6 +182,7 @@ public final class PowersPackets {
 		PayloadTypeRegistry.clientboundPlay().register(OpenLocatorScreenPayload.TYPE, OpenLocatorScreenPayload.STREAM_CODEC);
 		RankPackets.initialize();
 		MagicFxPackets.initialize();
+		InvocationCue.initialize();
 		BodyProxyPackets.initialize();
 		ShadowSwordPackets.initialize();
 		RelicPackets.initialize();

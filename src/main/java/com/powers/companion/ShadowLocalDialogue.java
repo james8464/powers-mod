@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,12 +28,15 @@ final class ShadowLocalDialogue {
 	private static final URI ENDPOINT = URI.create("http://127.0.0.1:11434/v1/chat/completions");
 	private static final Gson JSON = new Gson();
 	private static final String VOICE = """
-			You are Shadow, a sinister spirit inside your master's Minecraft sword. Your master is the user.
-			Address your master as 'you'. Their gear belongs to them. You have no hands. Never threaten your master.
-			You enjoy outwitting enemies. Speak with cold, dry wit. Stay loyal. Answer in under 25 words.
-			Reply directly to the latest question in one brief line of dialogue.
-			Stick to known facts. Don't invent actions, gear or threats. No narration or speaker prefix.
+			You are Shadow, a loyal villain bound to your master's sword. The player is your master.
+			Speak directly to them as 'you'. Cold wit, menace toward enemies, ruthless practical advice.
+			Answer the latest question in 1 or 2 short sentences, under 30 words. No narration, brackets or speaker tags.
+			Use current observations over older ones. Never invent powers, actions, targets or gear. Never claim an order succeeded.
+			Your master owns both hands. Blade names are never player names. Do not repeat yourself.
+			Show character through dry, ominous understatement. Example of tone: "Let them come closer. I dislike chasing witnesses."
+			If uncertain, say what you need to know.
 			""";
+	private static final Map<UUID, Equipment> LAST_OFF_HAND = new HashMap<>();
 	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 	private static HttpClient client;
 	private static ShadowInference embedded;
@@ -40,8 +44,16 @@ final class ShadowLocalDialogue {
 	private static String state = "offline";
 	private static int running;
 
+	record Equipment(String current, String previous) {
+		Equipment observe(String item) {
+			return item.equals(current) ? this : new Equipment(item, current);
+		}
+	}
+
+	private record Request(String question, String fact, String fallback, String scene, String previousOff, boolean visible) {}
+
 	private static final class Pending {
-		String next;
+		final ArrayDeque<Request> waiting = new ArrayDeque<>();
 	}
 
 	private ShadowLocalDialogue() {}
@@ -72,6 +84,7 @@ final class ShadowLocalDialogue {
 
 	static void stop() {
 		PENDING.clear();
+		LAST_OFF_HAND.clear();
 		if (embedded != null) embedded.close();
 		embedded = null;
 		if (client != null) client.shutdownNow();
@@ -83,6 +96,7 @@ final class ShadowLocalDialogue {
 
 	static void forget(UUID owner) {
 		PENDING.remove(owner);
+		LAST_OFF_HAND.remove(owner);
 	}
 
 	static String status() {
@@ -97,27 +111,47 @@ final class ShadowLocalDialogue {
 		if (!enabled()) return false;
 		UUID id = owner.getUUID();
 		Pending previous = PENDING.get(id);
-		if (previous != null) {
-			previous.next = question;
-			return true;
-		}
-		if (running >= (embedded == null ? 2 : 4)) return false;
-		var memory = ShadowCompanionStore.get(owner).memory();
+		if (previous == null && running >= (embedded == null ? 2 : 4)) return false;
 		boolean visible = PrivateCompanionManager.isRevealed(id);
 		String scene = visible ? "Shadow is revealed in public." : ShadowScene.capture(owner);
-		String body = body(model, visible ? List.of() : memory.turns(), scene, visible ? "" : fact, question);
+		String before = "";
+		if (!visible) {
+			String off = ShadowGrounding.field(scene, " off hand=");
+			var equipment = LAST_OFF_HAND.getOrDefault(id, new Equipment("", "")).observe(off);
+			LAST_OFF_HAND.put(id, equipment);
+			before = equipment.previous();
+		}
+		var request = new Request(question, visible ? "" : fact, fallback, scene, before, visible);
+		if (previous != null) {
+			// Keep the earliest two follow-ups and let a burst replace only the tail.
+			if (previous.waiting.size() >= 3) previous.waiting.removeLast();
+			previous.waiting.addLast(request);
+		} else {
+			var pending = new Pending();
+			PENDING.put(id, pending);
+			dispatch(owner, pending, request);
+		}
+		return true;
+	}
+
+	private static void dispatch(ServerPlayer owner, Pending pending, Request request) {
+		UUID id = owner.getUUID();
+		String question = request.question();
+		boolean visible = request.visible();
+		// Observe equipment at the time of asking, but resolve pronouns after the preceding reply.
+		List<ShadowConversationMemory.Turn> history = visible ? List.of() : ShadowCompanionStore.get(owner).memory().turns();
+		var grounding = ShadowGrounding.forTurn(request.scene(), request.previousOff(), question, history);
+		String body = body(model, history, request.scene(), request.fact(), question, grounding);
 		long epoch = ServerCallbackGate.capture(owner.level().getServer());
 
 		var connection = owner.connection;
 		var level = owner.level();
-		var pending = new Pending();
-		PENDING.put(id, pending);
 		running++;
 		HttpClient http = client;
 		if (embedded != null && state.equals("ready")) state = "loading";
 		CompletableFuture<String> reply = embedded == null
-				? CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(request -> request)
-				: embedded.generate(body);
+				? CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(future -> future)
+				: embedded.generate(body, grounding.lead());
 		reply.whenComplete((line, error) -> ServerCallbackGate.execute(epoch, server -> {
 			running--;
 			if (!PENDING.remove(id, pending)) return;
@@ -126,16 +160,23 @@ final class ShadowLocalDialogue {
 					|| current.isRemoved() || !current.isAlive() || !PrivateCompanionManager.requested(id)
 					|| !PrivateCompanionManager.eligible(current)
 					|| PrivateCompanionManager.isRevealed(id) != visible) return;
-			boolean ok = error == null && !line.isEmpty();
-			state = ok ? "responding" : "unavailable, using offline dialogue";
+			boolean generated = error == null && line != null && !line.isEmpty();
+			boolean ok = generated && grounding.supports(line) && !echoes(history, question, line);
+			state = ok ? "responding" : generated ? "responding, corrected against observations"
+					: "unavailable, using offline dialogue";
 			if (ok) {
 				ShadowCompanionStore.update(current, data -> data.withMemory(
 						data.memory().remember(question, line).advanceAgenda(question)));
 				ShadowCompanionMessaging.reply(current, line);
-			} else ShadowCompanionMessaging.replyAndRemember(current, question, fallback);
-			if (pending.next != null) ShadowCompanionMessaging.answer(current, pending.next);
+			} else {
+				String fallback = grounding.fallback().isBlank() ? request.fallback() : grounding.fallback();
+				ShadowCompanionMessaging.replyAndRemember(current, question, fallback);
+			}
+			if (!pending.waiting.isEmpty()) {
+				PENDING.put(id, pending);
+				dispatch(current, pending, pending.waiting.removeFirst());
+			}
 		}));
-		return true;
 	}
 
 	static CompletableFuture<String> send(HttpClient http, String body) {
@@ -149,6 +190,11 @@ final class ShadowLocalDialogue {
 
 	static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
 			String fact, String question) {
+		return body(name, history, scene, fact, question, ShadowGrounding.forTurn(scene, "", question, history));
+	}
+
+	private static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
+			String fact, String question, ShadowGrounding grounding) {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", VOICE + "\nCurrent game state\n" + scene));
 		for (int i = Math.max(0, history.size() - 4); i < history.size(); i++) {
@@ -158,50 +204,28 @@ final class ShadowLocalDialogue {
 			messages.add(Map.of("role", "assistant", "content", clean(turn.shadow())));
 		}
 		String context = fact.isBlank() ? "" : "Verified game detail\n" + clean(fact) + "\n";
-		messages.add(Map.of("role", "user", "content", context + clean(question) + focus(scene, question, history)));
+		messages.add(Map.of("role", "user", "content", context + clean(question) + focus(grounding)));
 		return JSON.toJson(Map.of("model", name, "messages", messages, "temperature", 0.32,
 				"max_tokens", 96, "reasoning_effort", "none", "stream", false));
 	}
 
 	// Put the most relevant observation next to the question for smaller local models.
 	static String focus(String scene, String question, List<ShadowConversationMemory.Turn> history) {
-		String cue = question.toLowerCase(Locale.ROOT);
-		if (cue.contains("hand") || cue.contains("weapon") || cue.contains("swap") || cue.contains("holding")) {
-			String main = field(scene, " main hand=");
-			String off = field(scene, " off hand=");
-			if (!off.isBlank() && (cue.contains("off hand") || cue.contains("offhand") || cue.contains("off-hand"))) {
-				return "\n[Current observation overrides earlier items. Address your master directly. Begin with: "
-						+ (off.equals("empty") ? "Your off hand is empty" : "Your " + off) + "]";
-			}
-			if (!main.isBlank()) {
-				return "\n[Latest equipment: main hand " + main
-						+ (off.isBlank() ? "" : ", off hand " + off) + ".]";
-			}
-		}
-		if (cue.contains("weather") || cue.contains("raining")) {
-			String weather = field(scene, " weather=");
-			if (!weather.isEmpty()) return "\n[Current weather: " + weather + ". Mention it in your reply.]";
-		}
-		if (cue.contains("see") || cue.contains("looking at") || cue.contains("watching")) {
-			int start = scene.indexOf("You (Shadow)");
-			String sight = start < 0 ? "" : field(scene.substring(start), " looking at=");
-			if (!sight.isBlank()) {
-				return "\n[Answer with your exact observation. You, Shadow, are looking at " + sight + ".]";
-			}
-		}
-		if (!history.isEmpty() && (cue.contains("just") || cue.contains("remember") || cue.contains("name"))) {
-			return "\n[These were your master's words, not yours. Address them as you: " + clean(history.getLast().owner()) + "]";
-		}
-		return "";
+		return focus(ShadowGrounding.forTurn(scene, "", question, history));
 	}
 
-	private static String field(String scene, String key) {
-		int at = scene.indexOf(key);
-		if (at < 0) return "";
-		int start = at + key.length();
-		int end = start;
-		while (end < scene.length() && !Character.isWhitespace(scene.charAt(end))) end++;
-		return scene.substring(start, end).replace('_', ' ');
+	private static String focus(ShadowGrounding grounding) {
+		return grounding.evidence().isBlank() ? "" : "\n[Verified facts: " + clean(grounding.evidence()) + "]";
+	}
+
+	static boolean echoes(List<ShadowConversationMemory.Turn> history, String question, String line) {
+		String lower = line.toLowerCase(Locale.ROOT);
+		if (question.equalsIgnoreCase(line)) return true;
+		for (var turn : history) {
+			if (turn.shadow().length() >= 24 && lower.contains(turn.shadow().toLowerCase(Locale.ROOT))) return true;
+			if (turn.owner().length() >= 24 && lower.contains(turn.owner().toLowerCase(Locale.ROOT))) return true;
+		}
+		return false;
 	}
 
 	private static String clean(String text) {
@@ -221,7 +245,7 @@ final class ShadowLocalDialogue {
 	}
 
 	static String sanitizeReply(String text) {
-		if (text.isBlank() || text.contains("<|") || text.contains("<think") || text.length() > 256) return "";
+		if (text.isBlank() || text.startsWith("[") || text.startsWith("*") || text.contains("<|") || text.contains("<think") || text.length() > 256) return "";
 		String line = clean(text.replaceFirst("(?i)^shadow:\\s*", ""));
 		return line.startsWith("/") || line.equals("...") ? "" : line;
 	}

@@ -101,7 +101,39 @@ class RitualSkyTest {
 		assertTrue(draw(RitualSky.impact(Vec3.ZERO, false, 68), false).vertices <= 14_000);
 	}
 
+	@Test
+	void majorRitesReachTheHorizonWithDistinctMovingSilhouettes() {
+		var silhouettes = new java.util.HashSet<Long>();
+		for (var sign : AstralSign.values()) {
+			if (!sign.skyVisible()) continue;
+			var site = new Vec3(0, -1.62, 35);
+			var first = new RitualSky(sign, site, false, 0xF59241, 32.25, 1, RitualSky.Stage.RELEASE);
+			var next = new RitualSky(sign, site, false, 0xF59241, 32.5, 1, RitualSky.Stage.RELEASE);
+			var frame = draw(first, false);
+			assertTrue(frame.horizon > 24, sign.name());
+			assertNotEquals(frame.fingerprint, draw(next, false).fingerprint);
+			assertEquals(draw(first, true).fingerprint, draw(next, true).fingerprint);
+			silhouettes.add(frame.fingerprint);
+		}
+		assertTrue(silhouettes.size() >= 10);
+	}
+
+	@Test
+	void eclipseOccluderIsSolidAndFitsWithinTheWarningBudget() {
+		for (double range : new double[]{0, 190, 5999}) {
+			var sky = RitualSky.warning(new Vec3(0, -2, range), false, 32, 20);
+			var disc = draw(sky, false, true);
+			assertTrue(disc.vertices > 0 && disc.vertices <= 288);
+			assertFalse(disc.chromatic);
+			assertTrue(disc.vertices + draw(sky, false).vertices <= 14_000);
+		}
+	}
+
 	private static Frame draw(RitualSky sky, boolean reduced) {
+		return draw(sky, reduced, false);
+	}
+
+	private static Frame draw(RitualSky sky, boolean reduced, boolean disc) {
 		var frame = new Frame();
 		var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
 				new Class<?>[] { VertexConsumer.class }, (proxy, method, args) -> {
@@ -117,12 +149,14 @@ class RitualSkyTest {
 						frame.vertices++;
 					} else if (method.getName().equals("setColor") && args.length == 1) {
 						int color = (int) args[0];
+						if (disc) assertEquals(255, color >>> 24);
 						if (frame.nearHorizon && color >>> 24 > 30) frame.horizon++;
 						frame.chromatic |= (color & 0xFFFFFF) != (color & 255) * 0x010101;
 					}
 					return proxy;
 				});
-		sky.draw(out, 1, reduced);
+		if (disc) new RitualSkyMesh(out, sky, 1, reduced).occult();
+		else sky.draw(out, 1, reduced);
 		assertEquals(0, frame.vertices % 4);
 		return frame;
 	}

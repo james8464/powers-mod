@@ -507,7 +507,22 @@ public final class HostileEnvironmentGameTests {
 					com.powers.magic.runtime.CastSource.CRYSTAL,
 					() -> new InfernoAbility().activate(infernoCaster, PlayerPowers.get(infernoCaster))),
 					"Inferno rejected a submerged caster");
-			InfernoAbility.tickAll(helper.getLevel().getServer());
+			var shielded = EntityTypes.COW.create(helper.getLevel(),
+					net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+			helper.assertTrue(shielded != null, "Could not create the warded Inferno target");
+			var wards = com.powers.power.state.MagicShieldManager.global();
+			try {
+				shielded.snapTo(infernoCaster.getX() - 1, infernoCaster.getY(), infernoCaster.getZ());
+				helper.getLevel().addFreshEntity(shielded);
+				wards.raise(shielded.getUUID(), 1F, Long.MAX_VALUE);
+				InfernoAbility.tickAll(helper.getLevel().getServer());
+				helper.assertTrue(!wards.active(shielded.getUUID(), helper.getLevel().getServer().getTickCount())
+						&& shielded.getHealth() == shielded.getMaxHealth() && !shielded.isOnFire(),
+						"Inferno failed to consume a sacrificial ward cleanly");
+			} finally {
+				wards.remove(shielded.getUUID());
+				shielded.discard();
+			}
 			helper.assertTrue(target.getHealth() < health, "Inferno did not resolve bounded entity damage in water");
 			float settledHealth = target.getHealth();
 			InfernoAbility.clearAll();

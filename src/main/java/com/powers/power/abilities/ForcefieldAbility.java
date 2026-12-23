@@ -1,6 +1,8 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.config.ResolvedPowerPolicy;
+import com.powers.mind.BodyProxyManager;
 import com.powers.fx.PowerFx;
 import com.powers.fx.CastPalette;
 import com.powers.magic.participant.MagicParticipant;
@@ -87,12 +89,15 @@ public class ForcefieldAbility extends Ability {
 			float integrity, boolean reflective, boolean dark) {
 		long tick = level.getServer().getTickCount();
 		var shields = MagicShieldManager.global();
-		shields.active(target.getUUID(), tick); // Drop a timed ward that expired between ambience ticks.
-		if (!shields.raise(target.getUUID(), sourceOwner, integrity,
+		UUID ownerId = BodyProxyManager.mindIdentity(target);
+		LivingEntity owner = resolveOwner(target, ownerId);
+		if (owner == null || owner != target && owner.isShiftKeyDown()) return false;
+		shields.active(ownerId, tick); // Drop a timed ward that expired between ambience ticks.
+		if (!shields.raise(ownerId, sourceOwner, integrity,
 				ForcefieldRules.expiryTick(), reflective, dark)) return false;
-		showWard(level, target, target.getUUID(), tick);
-		if (target instanceof ServerPlayer player) {
-			shields.snapshot(target.getUUID(), tick).ifPresent(ward -> reportIntegrity(player, ward.integrity()));
+		showWard(level, target, ownerId, tick);
+		if (owner instanceof ServerPlayer player) {
+			shields.snapshot(ownerId, tick).ifPresent(ward -> reportIntegrity(player, ward.integrity()));
 		}
 		return true;
 	}
@@ -111,7 +116,21 @@ public class ForcefieldAbility extends Ability {
 
 	/** Raises a fixed-integrity, non-reflective ward for an unranked spell target. */
 	public static void raiseSpellWard(ServerLevel level, LivingEntity target, float integrity) {
-		raiseWard(level, target, target.getUUID(), integrity, false, false);
+		raiseWard(level, target, BodyProxyManager.mindIdentity(target), integrity, false, false);
+	}
+
+	/** Resolves a shell at the struck body to the mind whose integrity will pay for the impact. */
+	public static LivingEntity wardOwner(LivingEntity target, long tick) {
+		if (!target.isAlive() || target.isSpectator()) return null;
+		UUID owner = BodyProxyManager.mindIdentity(target);
+		return MagicShieldManager.global().active(owner, tick) ? resolveOwner(target, owner) : null;
+	}
+
+	private static LivingEntity resolveOwner(LivingEntity target, UUID owner) {
+		if (owner.equals(target.getUUID())) return target;
+		if (!(target.level() instanceof ServerLevel level)
+				|| !ResolvedPowerPolicy.resolve(level).projectionBodiesVulnerable()) return null;
+		return level.getServer().getPlayerList().getPlayer(owner);
 	}
 
 	public static boolean absorbDamage(LivingEntity target, DamageSource source, float amount) {
@@ -220,7 +239,8 @@ public class ForcefieldAbility extends Ability {
 		long tick = server.getTickCount();
 		if (tick % 10 != 0 || MagicShieldManager.global().isEmpty()) return;
 		for (UUID owner : MagicShieldManager.global().activeOwners(tick)) {
-			LivingEntity target = findLiving(server, owner);
+			UUID body = BodyProxyManager.bodyIdForOwner(owner);
+			LivingEntity target = findLiving(server, body == null ? owner : body);
 			if (target == null || !target.isAlive()) continue;
 			ServerLevel level = (ServerLevel) target.level();
 			showWard(level, target, owner, tick);

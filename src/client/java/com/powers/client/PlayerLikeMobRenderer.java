@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeMob,
 		CastingHumanoidRenderState, CastingHumanoidModel> {
 	private final Identifier texture;
+	private final MantleRenderer.Role mantle;
 
 	public PlayerLikeMobRenderer(EntityRendererProvider.Context context, String texture) {
 		this(context, texture, 0.5F);
@@ -28,6 +29,7 @@ public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeM
 	/** Allows private apparitions to omit the solid-world mob shadow. */
 	public PlayerLikeMobRenderer(EntityRendererProvider.Context context, String texture, float shadowRadius) {
 		super(context, new CastingHumanoidModel(context.bakeLayer(ModelLayers.PLAYER)), shadowRadius);
+		mantle = MantleRenderer.role(texture);
 		this.texture = PowersMod.id("textures/entity/" + texture + ".png");
 		addLayer(new ItemInHandLayer<>(this));
 	}
@@ -55,5 +57,16 @@ public final class PlayerLikeMobRenderer extends MobRenderer<AbstractPlayerLikeM
 										state.isVisuallySwimming, state.swimAmount,
 										state.walkAnimationSpeed, state.isPassenger)))
 				.orElse(CastingPoseAngles.ZERO);
+	}
+
+	@Override
+	public void submit(CastingHumanoidRenderState state, com.mojang.blaze3d.vertex.PoseStack pose,
+			net.minecraft.client.renderer.SubmitNodeCollector collector,
+			net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+		super.submit(state, pose, collector, camera);
+		if (!state.isInvisible && !state.isInvisibleToPlayer && state.deathTime == 0) {
+			MantleRenderer.submit(collector, camera, mantle, state.x, state.y, state.z, state.bodyRot,
+					state.ageInTicks, !state.castingAngles.equals(CastingPoseAngles.ZERO));
+		}
 	}
 }

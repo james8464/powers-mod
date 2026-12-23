@@ -91,6 +91,10 @@ public final class ClientAstralRenderer {
 		// Only one sky can dominate a frame. Keep every nearby caster's local tell.
 		var ruin = ClientCelestialRuinFx.sky(world, camera, time);
 		var sky = ruin != null ? ruin : RitualSky.nearest(snapshot, world, camera, time);
+		if (sky != null && sky.stage() == RitualSky.Stage.WARNING && !reduced && scale * sky.opacity() > 0.68) {
+			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), EclipseDisc.SOLID,
+					(ignored, out) -> new RitualSkyMesh(out, sky, scale, false).occult());
+		}
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (ignored, out) -> {
 			if (sky != null) sky.draw(out, scale, reduced);
 			for (Bloom bloom : snapshot) {

@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /** Sweeps one movement segment against incoming ward faces before vanilla can hit the body. */
 public final class WardProjectileCollision {
 	public enum Result { PASS, STOP, RETURN }
-	private record Contact(LivingEntity target, Vec3 point, Vec3 normal, double distance) {}
+	private record Contact(LivingEntity target, LivingEntity shieldOwner, Vec3 point, Vec3 normal, double distance) {}
 
 	private WardProjectileCollision() {}
 
@@ -42,7 +42,7 @@ public final class WardProjectileCollision {
 		Contact hit = first(level, arrow);
 		if (hit == null) return Result.PASS;
 		float amount = (float) Math.ceil(baseDamage * arrow.getDeltaMovement().length());
-		var impact = ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal());
+		var impact = ForcefieldAbility.intercept(hit.shieldOwner(), hit.target(), amount, hit.normal());
 		if (!impact.blocked()) return Result.PASS;
 		LayeredDamageLedger.global().recordIncoming(amount);
 		arrow.setPos(hit.point());
@@ -74,7 +74,7 @@ public final class WardProjectileCollision {
 		Alignment attack = ball instanceof DarknessFireballProjectile bolt
 				? (bolt.radiant() ? Alignment.RADIANT : Alignment.DARKNESS)
 				: ForcefieldAbility.magicAlignment(controller);
-		var impact = ForcefieldAbility.intercept(hit.target(), hit.target(), amount, hit.normal(), attack);
+		var impact = ForcefieldAbility.intercept(hit.shieldOwner(), hit.target(), amount, hit.normal(), attack);
 		if (!impact.blocked()) return false;
 		LayeredDamageLedger.global().recordIncoming(amount);
 		if (ball instanceof LargeFireball large) FireballAbility.intercepted(large);
@@ -104,11 +104,11 @@ public final class WardProjectileCollision {
 		Contact first = null;
 		for (var target : BoundedEntityCandidates.living(level,
 				new AABB(start, start.add(motion)).inflate(radius, radius + 1, radius), 48,
-				entity -> entity != owner && entity.isAlive() && !entity.isSpectator()
-						&& shields.active(entity.getUUID(), now)
-						&& (!(shot instanceof DarknessFireballProjectile bolt)
-								|| bolt.permitsVictim(entity))
-						&& (owner == null || !owner.isAlliedTo(entity) && !entity.isAlliedTo(owner)))) {
+				entity -> entity != owner)) {
+			LivingEntity shieldOwner = ForcefieldAbility.wardOwner(target, now);
+			if (shieldOwner == null || shieldOwner == owner
+					|| shot instanceof DarknessFireballProjectile bolt && !bolt.permitsVictim(target)
+					|| owner != null && (owner.isAlliedTo(target) || target.isAlliedTo(owner))) continue;
 			Vec3 center = target.position().add(0, 1, 0);
 			Vec3 delta = center.subtract(start);
 			double along = delta.dot(direction);
@@ -119,7 +119,7 @@ public final class WardProjectileCollision {
 			if (distance > length || first != null && (distance > first.distance()
 					|| distance == first.distance() && target.getId() >= first.target().getId())) continue;
 			Vec3 point = start.add(direction.scale(distance));
-			first = new Contact(target, point, point.subtract(center).normalize(), distance);
+			first = new Contact(target, shieldOwner, point, point.subtract(center).normalize(), distance);
 		}
 		if (first == null) return null;
 		// An intervening wall, body or spell barrier must resolve first.
@@ -132,7 +132,7 @@ public final class WardProjectileCollision {
 		if ((PowerEntityState.isPowerProjectile(shot) || shot instanceof DarknessFireballProjectile)
 				&& (!PowerProtection.mayPowerDamage(owner, first.target())
 				|| SpellFieldManager.isSanctuaryProtected(level, first.target())
-				|| com.powers.power.AmethystDampening.isDampened(first.target()))) return null;
+				|| com.powers.power.AmethystDampening.isDampened(first.shieldOwner()))) return null;
 		return first;
 	}
 }

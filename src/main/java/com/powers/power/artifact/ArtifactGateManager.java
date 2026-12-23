@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.fx.AstralSign;
 import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -45,6 +46,8 @@ public final class ArtifactGateManager {
 				level.getServer().getTickCount() + DURATION_TICKS));
 		draw(level, entrance, alignment, 0.0);
 		draw(level, exit, alignment, Math.PI);
+		AstralSign.GATE.release(player, entrance);
+		AstralSign.GATE.release(player, exit);
 		return true;
 	}
 

@@ -1686,6 +1686,24 @@ public final class PowersGameTests {
 				"Vanilla bounced a returned arrow back through its ward");
 		helper.assertFalse(com.powers.power.state.PowerEntityState.tryReflect(arrow, 1),
 				"An arrow could ping-pong between reflective wards");
+		MagicShieldManager.global().remove(defender.getUUID());
+		MagicShieldManager.global().raise(defender.getUUID(), 10F, Long.MAX_VALUE);
+		defender.setRemainingFireTicks(-1);
+		for (int strike = 0; strike < 2; strike++) {
+			var bolt = new net.minecraft.world.entity.LightningBolt(
+					net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT, helper.getLevel());
+			bolt.setPos(defender.position());
+			bolt.tick();
+			bolt.tick();
+			helper.assertTrue(defender.getHealth() == defender.getMaxHealth()
+					&& defender.getRemainingFireTicks() == -1
+					&& !helper.getLevel().getBlockState(defender.blockPosition()).is(net.minecraft.world.level.block.Blocks.FIRE),
+					"Grounded vanilla lightning damaged or ignited a warded body");
+			float remaining = MagicShieldManager.global().snapshot(defender.getUUID(), tick)
+					.map(ward -> ward.integrity()).orElse(0F);
+			helper.assertTrue(remaining == (strike == 0 ? 5F : 0F),
+					"Successive flashes of one bolt must drain the ward only once");
+		}
 		MagicShieldManager.global().clear();
 		helper.succeed();
 	}
@@ -1843,8 +1861,21 @@ public final class PowersGameTests {
 				"Could not create a physical body for the shield collision test");
 		Mannequin body = helper.getLevel().getEntitiesOfClass(Mannequin.class,
 				owner.getBoundingBox().inflate(2.0), BodyProxyManager::isProxy).getFirst();
-		MagicShieldManager.global().raise(owner.getUUID(), 40.0F, Long.MAX_VALUE);
+		ForcefieldAbility.raiseSpellWard(helper.getLevel(), body, 40F);
+		helper.assertFalse(MagicShieldManager.global().active(body.getUUID(),
+				helper.getLevel().getServer().getTickCount()), "Spell attached a second ward to the temporary proxy");
 
+		owner.setPos(body.position().add(2, 0, 0));
+		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(
+				net.minecraft.world.entity.EntityTypes.ARROW, helper.getLevel());
+		arrow.setPos(body.position().add(-2, 1, 0));
+		arrow.setDeltaMovement(1.5, 0, 0);
+		var result = com.powers.power.abilities.WardProjectileCollision.arrow(arrow, 2);
+		helper.assertTrue(result == com.powers.power.abilities.WardProjectileCollision.Result.STOP
+				&& arrow.getX() < body.getX() - 1
+				&& MagicShieldManager.global().snapshot(owner.getUUID(),
+						helper.getLevel().getServer().getTickCount()).orElseThrow().integrity() == 37F,
+				"Incoming arrow missed the physical shell or charged the wrong ward");
 		helper.assertFalse(body.hurtServer(helper.getLevel(), body.damageSources().generic(), 50_000.0F),
 				"The sacrificial shield let an overkill impact reach the physical body");
 		helper.assertTrue(owner.getHealth() == 20.0F,

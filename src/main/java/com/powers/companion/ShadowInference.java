@@ -67,7 +67,7 @@ final class ShadowInference implements AutoCloseable {
 		return text.append("<|im_start|>assistant\n").toString();
 	}
 
-	CompletableFuture<String> generate(String body) {
+	CompletableFuture<String> generate(String body, String lead) {
 		return CompletableFuture.supplyAsync(() -> {
 			if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";
 			try {
@@ -76,13 +76,18 @@ final class ShadowInference implements AutoCloseable {
 				if (active == null || !active.isAlive()) active = launch();
 				var timeout = timer.schedule(active::destroyForcibly, 60, TimeUnit.SECONDS);
 				try {
-					input.write(Base64.getEncoder().encodeToString(prompt(body).getBytes(UTF_8)));
+					// Complete a verified clause when the answer depends on a corrected name or swapped item.
+					// Leads contain only host-authored words, registry labels and validated single names.
+					input.write(Base64.getEncoder().encodeToString((prompt(body) + lead).getBytes(UTF_8)));
 					input.newLine();
 					input.flush();
 					for (String line; (line = output.readLine()) != null;) {
 						if (line.startsWith(PREFIX)) {
 							var bytes = Base64.getDecoder().decode(line.substring(PREFIX.length()));
-							return ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
+							String continuation = ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
+							if (continuation.isBlank() || lead.isBlank()) return continuation;
+							String separator = ",.!?’'".indexOf(continuation.charAt(0)) >= 0 ? "" : " ";
+							return ShadowLocalDialogue.sanitizeReply(lead + separator + continuation);
 						}
 					}
 					throw new IOException("Inference process terminated");
