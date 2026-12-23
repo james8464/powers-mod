@@ -1,6 +1,7 @@
 package com.powers.item;
 
 import com.powers.power.crystals.CrystalPowerRegistry;
+import com.powers.power.crystals.RealmWaystep;
 import com.powers.util.PowerMessages;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +30,9 @@ public class CrystalItem extends Item {
 				PowerMessages.send(serverPlayer, "crystal.powers.dormant", 3);
 				return InteractionResult.SUCCESS;
 			}
-			CrystalPowerRegistry.tryActivate(serverPlayer, this);
+			if (!RealmWaystep.handle(serverPlayer, hand, this)) {
+				CrystalPowerRegistry.tryActivate(serverPlayer, this);
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}

@@ -19,3 +19,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The adapted maps in src/main/resources/monuments (monuments in the JAR)
+are separately licensed under CC BY-SA 4.0. See CREDITS.md and LICENSE.md
+in that directory for attribution, changes and license terms.

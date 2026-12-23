@@ -375,6 +375,7 @@ public abstract class MindscapeCrystalAbility extends Ability {
 
 	/** Lifecycle cancellation releases a paid journey without retaining player or level objects. */
 	public static void cancel(MinecraftServer server, UUID ownerId) {
+		RealmWaystep.clear(ownerId);
 		PendingJourney pending = PENDING.remove(ownerId);
 		if (pending != null) {
 			pending.transaction().fail(server);

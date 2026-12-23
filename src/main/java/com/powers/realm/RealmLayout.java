@@ -6,7 +6,7 @@ import java.util.List;
 public final class RealmLayout {
 	public static final double ENTRY_X = 8.5;
 	public static final double ENTRY_Z = 8.5;
-	public static final double TETHER_RADIUS = 88.0;
+	public static final double TETHER_RADIUS = 1120.0;
 
 	private RealmLayout() {
 	}

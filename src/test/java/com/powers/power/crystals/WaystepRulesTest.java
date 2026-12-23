@@ -1,0 +1,76 @@
+package com.powers.power.crystals;
+
+import com.powers.mind.BodyProxyKind;
+import com.powers.mind.MindSessionManager.Kind;
+import com.powers.realm.worldgen.RealmAtlas;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class WaystepRulesTest {
+	@Test
+	void onlyIntactRealmSessionsAndDirectArrivalsCanTravel() {
+		assertTrue(WaystepRules.tetherIntact(null, false, null));
+		assertFalse(WaystepRules.tetherIntact(null, true, null));
+		assertFalse(WaystepRules.tetherIntact(null, false, BodyProxyKind.REALM));
+		for (Kind kind : Kind.values()) {
+			assertFalse(WaystepRules.tetherIntact(kind, true, null));
+			for (BodyProxyKind saved : BodyProxyKind.values()) {
+				assertFalse(WaystepRules.tetherIntact(kind, false, saved));
+				assertEquals(kind == Kind.REALM && saved == BodyProxyKind.REALM,
+						WaystepRules.tetherIntact(kind, true, saved));
+			}
+		}
+	}
+
+	@Test
+	void everyRoadFacesItsDistrictThenTheHubClosesTheLoop() {
+		for (RealmAtlas atlas : RealmAtlas.values()) {
+			WaystepRules.Preview selected = null;
+			int now = 0;
+			for (var district : atlas.districts()) {
+				selected = WaystepRules.select(selected, atlas, now += 10);
+				var stop = selected.stop();
+				assertEquals(district.name(), stop.name());
+				assertEquals(district.gateX(), stop.x());
+				assertEquals(district.gateZ(), stop.z());
+				double angle = Math.toRadians(stop.yaw());
+				double dx = district.x() - stop.x();
+				double dz = district.z() - stop.z();
+				assertEquals(Math.hypot(dx, dz), dz * Math.cos(angle) - dx * Math.sin(angle), 1e-4);
+			}
+			selected = WaystepRules.select(selected, atlas, now + 10);
+			assertEquals(8, selected.stop().x());
+			assertEquals(8, selected.stop().z());
+			assertEquals(0, WaystepRules.select(selected, atlas, now + 20).index());
+		}
+	}
+
+	@Test
+	void debounceAndExpiryCannotCarryASelectionToAnotherRealm() {
+		var first = WaystepRules.select(null, RealmAtlas.DARK, 5);
+		assertSame(first, WaystepRules.select(first, RealmAtlas.DARK, 13));
+		var second = WaystepRules.select(first, RealmAtlas.DARK, 14);
+		assertEquals(1, second.index());
+		assertTrue(second.active(RealmAtlas.DARK, 213));
+		assertFalse(second.active(RealmAtlas.DARK, 214));
+		assertFalse(second.active(RealmAtlas.BETWEEN, 15));
+		assertEquals(0, WaystepRules.select(second, RealmAtlas.DARK, 214).index());
+		assertEquals(0, WaystepRules.select(second, RealmAtlas.BETWEEN, 15).index());
+	}
+
+	@Test
+	void compassUsesMinecraftNorthAndEast() {
+		assertEquals("N", WaystepRules.heading(0, -1));
+		assertEquals("NE", WaystepRules.heading(1, -1));
+		assertEquals("E", WaystepRules.heading(1, 0));
+		assertEquals("SE", WaystepRules.heading(1, 1));
+		assertEquals("S", WaystepRules.heading(0, 1));
+		assertEquals("SW", WaystepRules.heading(-1, 1));
+		assertEquals("W", WaystepRules.heading(-1, 0));
+		assertEquals("NW", WaystepRules.heading(-1, -1));
+	}
+}

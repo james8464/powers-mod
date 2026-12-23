@@ -128,7 +128,7 @@ public final class TravelChunkLoader {
 		MinecraftServer server = level.getServer();
 		if (server == null) return false;
 		long epoch = ServerCallbackGate.capture(server);
-		boolean replacing = PENDING.containsKey(owner) || READY_LEASES.containsKey(owner);
+		boolean replacing = busy(owner);
 		int active = pendingRequestCount();
 		int inDimension = activeInDimension(level);
 		if (!mayAdmit(active, inDimension, replacing)) {
@@ -155,14 +155,20 @@ public final class TravelChunkLoader {
 			settle(server, pending, Resolution.READY);
 			return true;
 		}
+		RequestState request = pending.state;
 		try {
 			level.getChunkSource().addTicketAndLoadWithRadius(TicketHolder.TRAVEL, pending.chunk, TICKET_RADIUS)
-					.whenComplete((ignored, error) -> finishAsync(owner, pending.epoch, error == null));
+					.whenComplete((ignored, error) -> finishAsync(owner, epoch, request, error == null));
 		} catch (RuntimeException error) {
 			settle(server, pending, Resolution.TIMEOUT);
 			return false;
 		}
 		return true;
+	}
+
+	/** Includes the follow-up lease used during realm body creation. */
+	public static boolean busy(UUID owner) {
+		return PENDING.containsKey(owner) || READY_LEASES.containsKey(owner);
 	}
 
 	/** Cancels one player's pending load on disconnect or lifecycle invalidation. */
@@ -265,10 +271,14 @@ public final class TravelChunkLoader {
 		return count;
 	}
 
-	private static void finishAsync(UUID owner, long epoch, boolean futureSucceeded) {
+	static boolean ownsCompletion(long epoch, RequestState current, long callbackEpoch, RequestState callback) {
+		return epoch == callbackEpoch && current == callback && current.resolution() == null;
+	}
+
+	private static void finishAsync(UUID owner, long epoch, RequestState request, boolean futureSucceeded) {
 		ServerCallbackGate.execute(epoch, server -> {
 			Pending pending = PENDING.get(owner);
-			if (pending == null || pending.epoch != epoch) return;
+			if (pending == null || !ownsCompletion(pending.epoch, pending.state, epoch, request)) return;
 			ServerLevel level = server.getLevel(pending.dimension);
 			boolean loaded = futureSucceeded && level != null && DEFAULT_BUDGET.readyInTime(
 					pending.startedAt, server.getTickCount())

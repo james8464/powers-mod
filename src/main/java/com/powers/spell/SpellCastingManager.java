@@ -147,7 +147,10 @@ public final class SpellCastingManager {
 		boolean committed = transaction.complete(effect);
 		PowersPackets.syncTo(player);
 		if (!committed) MagicAttemptReporter.executionFailure(player, spell.id());
-		else AstralSign.of(expectedEffect).release(player, player.position());
+		else {
+			AstralSign.of(expectedEffect).release(player, player.position());
+			com.powers.realm.worldgen.ResonantGate.cast(player);
+		}
 		return committed;
 	}
 
@@ -234,6 +237,7 @@ public final class SpellCastingManager {
 			return;
 		}
 		PowersPackets.syncTo(player);
+		com.powers.realm.worldgen.ResonantGate.cast(player);
 		PowerMessages.overlay(player, Component.translatable("spell.powers.cast", castName(spell, target)));
 	}
 

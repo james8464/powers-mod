@@ -155,6 +155,7 @@ final class PowersServerLifecycle {
 		CrystalPowerRegistry.clearSelections(player.getUUID());
 		BodyProxyManager.returnToBody(player);
 		SpellCastingManager.clear(player);
+		com.powers.realm.worldgen.ResonantGate.forget(player.getUUID());
 		ArtifactInventoryRuntime.forget(player);
 		CrucibleWeaponRuntime.forget(player.getUUID());
 		PrivateCompanionManager.forget(player);
@@ -187,6 +188,7 @@ final class PowersServerLifecycle {
 		SpellFieldManager.clearAll();
 		CelestialRuinManager.clearAll();
 		RealmMindscapeManager.clearAll();
+		com.powers.realm.worldgen.ResonantGate.clear();
 		ArtifactInventoryRuntime.clear();
 		CrucibleWeaponRuntime.clear();
 		PrivateCompanionManager.clear();
@@ -235,6 +237,7 @@ final class PowersServerLifecycle {
 		SpellFieldManager.tick(server);
 		CelestialRuinManager.tick(server);
 		RealmMindscapeManager.tick(server);
+		com.powers.realm.worldgen.ResonantGate.tick(server);
 		com.powers.realm.MiddleworldOutpostManager.tick(server);
 		LivingForceManager.tick(server);
 		ForceContainmentManager.tick(server);

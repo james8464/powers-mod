@@ -1,15 +1,16 @@
 {
   "type": "powers:middleworld_type",
   "generator": {
-    "type": "minecraft:flat",
+    "type": "powers:atlas",
     "settings": {
+      "biome": "powers:middleworld",
       "layers": [
         {
-          "height": 1,
-          "block": "powers:pure_light"
+          "block": "minecraft:bedrock",
+          "height": 1
         }
       ],
-      "biome": "powers:middleworld"
+      "structure_overrides": []
     }
   }
 }

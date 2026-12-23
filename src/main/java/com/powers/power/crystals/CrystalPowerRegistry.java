@@ -193,15 +193,18 @@ public final class CrystalPowerRegistry {
 
 	/** Advances every ongoing crystal effect; called every server tick. */
 	public static void tick(MinecraftServer server) {
+		RealmWaystep.tick(server);
 		InfernoAbility.tickAll(server);
 		SoulLinkAbility.tickAll(server);
 	}
 
 	public static void clearSelections(UUID player) {
+		RealmWaystep.clear(player);
 		MODE_CRYSTALS.forEach(crystal -> crystal.clear(player));
 	}
 
 	public static void clearAllSelections() {
+		RealmWaystep.clearAll();
 		MODE_CRYSTALS.forEach(ModeCrystalAbility::clearAll);
 	}
 }

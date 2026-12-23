@@ -9,6 +9,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TravelChunkLoaderTest {
 	@Test
+	void lateCompletionCannotSettleTheNextRequestByTheSameOwner() {
+		var old = new TravelChunkLoader.RequestState();
+		var current = new TravelChunkLoader.RequestState();
+		old.resolve(TravelChunkLoader.Resolution.REPLACED);
+		assertFalse(TravelChunkLoader.ownsCompletion(1, current, 1, old));
+		assertFalse(TravelChunkLoader.ownsCompletion(1, current, 2, current));
+		assertTrue(TravelChunkLoader.ownsCompletion(1, current, 1, current));
+		current.resolve(TravelChunkLoader.Resolution.TIMEOUT);
+		assertFalse(TravelChunkLoader.ownsCompletion(1, current, 1, current));
+	}
+
+	@Test
 	void readinessMustArriveWithinTheServerTickDeadline() {
 		TravelChunkLoader.Budget budget = new TravelChunkLoader.Budget(80, 200);
 

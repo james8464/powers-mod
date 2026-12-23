@@ -1,0 +1,282 @@
+{
+  "chess_cathedral": {
+    "min": [
+      -59,
+      -10,
+      -94
+    ],
+    "max": [
+      59,
+      72,
+      94
+    ],
+    "blocks": 72202,
+    "chunks": 92,
+    "arrival": [
+      8,
+      1,
+      -92
+    ],
+    "gate": "north",
+    "solid": false,
+    "view": [
+      8,
+      3,
+      -62,
+      0,
+      -18
+    ]
+  },
+  "sanctum_veil": {
+    "min": [
+      -156,
+      -10,
+      -76
+    ],
+    "max": [
+      155,
+      64,
+      79
+    ],
+    "blocks": 484663,
+    "chunks": 200,
+    "arrival": [
+      8,
+      1,
+      -74
+    ],
+    "gate": "north",
+    "solid": true,
+    "view": [
+      8,
+      3,
+      -44,
+      0,
+      -18
+    ]
+  },
+  "nordic_village": {
+    "min": [
+      -58,
+      -21,
+      -55
+    ],
+    "max": [
+      58,
+      75,
+      52
+    ],
+    "blocks": 256858,
+    "chunks": 62,
+    "arrival": [
+      8,
+      1,
+      -53
+    ],
+    "gate": "north",
+    "solid": false,
+    "view": [
+      8,
+      3,
+      -23,
+      0,
+      -18
+    ]
+  },
+  "medieval_village": {
+    "min": [
+      -38,
+      -10,
+      -61
+    ],
+    "max": [
+      20,
+      19,
+      61
+    ],
+    "blocks": 27274,
+    "chunks": 34,
+    "arrival": [
+      -36,
+      1,
+      8
+    ],
+    "gate": "west",
+    "solid": false,
+    "view": [
+      -6,
+      3,
+      8,
+      -90,
+      -18
+    ]
+  },
+  "bodiam_castle": {
+    "min": [
+      -105,
+      -28,
+      -105
+    ],
+    "max": [
+      105,
+      42,
+      105
+    ],
+    "blocks": 174825,
+    "chunks": 81,
+    "arrival": [
+      -103,
+      1,
+      8
+    ],
+    "gate": "west",
+    "solid": false,
+    "view": [
+      -73,
+      3,
+      8,
+      -90,
+      -18
+    ]
+  },
+  "osoi": {
+    "min": [
+      -101,
+      -23,
+      -122
+    ],
+    "max": [
+      101,
+      80,
+      122
+    ],
+    "blocks": 171018,
+    "chunks": 128,
+    "arrival": [
+      -99,
+      1,
+      8
+    ],
+    "gate": "west",
+    "solid": false,
+    "view": [
+      -69,
+      3,
+      8,
+      -90,
+      -18
+    ]
+  },
+  "tuscany_hills": {
+    "min": [
+      -233,
+      -10,
+      -180
+    ],
+    "max": [
+      232,
+      54,
+      180
+    ],
+    "blocks": 2489604,
+    "chunks": 720,
+    "arrival": [
+      230,
+      1,
+      8
+    ],
+    "gate": "east",
+    "solid": true,
+    "view": [
+      200,
+      3,
+      8,
+      90,
+      -18
+    ]
+  },
+  "kingdom": {
+    "min": [
+      -124,
+      -11,
+      -227
+    ],
+    "max": [
+      124,
+      57,
+      227
+    ],
+    "blocks": 461986,
+    "chunks": 265,
+    "arrival": [
+      122,
+      1,
+      8
+    ],
+    "gate": "east",
+    "solid": false,
+    "view": [
+      92,
+      3,
+      8,
+      90,
+      -18
+    ]
+  },
+  "sanctum_wasser": {
+    "min": [
+      -139,
+      -10,
+      -146
+    ],
+    "max": [
+      139,
+      94,
+      146
+    ],
+    "blocks": 137749,
+    "chunks": 194,
+    "arrival": [
+      137,
+      1,
+      8
+    ],
+    "gate": "east",
+    "solid": false,
+    "view": [
+      107,
+      3,
+      8,
+      90,
+      -18
+    ]
+  },
+  "dragons_hearth": {
+    "min": [
+      -128,
+      -99,
+      -367
+    ],
+    "max": [
+      128,
+      64,
+      367
+    ],
+    "blocks": 1692484,
+    "chunks": 444,
+    "arrival": [
+      8,
+      1,
+      365
+    ],
+    "gate": "south",
+    "solid": false,
+    "view": [
+      8,
+      3,
+      335,
+      180,
+      -18
+    ]
+  }
+}

@@ -1,11 +1,16 @@
 {
   "type": "powers:light_realm_type",
   "generator": {
-    "type": "minecraft:noise",
-    "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "powers:light_realm"
-    },
-    "settings": "powers:light_realm"
+    "type": "powers:atlas",
+    "settings": {
+      "biome": "powers:light_realm",
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
   }
 }

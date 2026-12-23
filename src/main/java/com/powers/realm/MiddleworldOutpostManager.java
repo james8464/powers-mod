@@ -58,10 +58,15 @@ public final class MiddleworldOutpostManager {
 		return true;
 	}
 
+	private static int floor(ServerLevel level) {
+		return level.getChunkSource().getGenerator() instanceof com.powers.realm.worldgen.RealmGenerator
+				? 64 : level.getMinY();
+	}
+
 	private static int buildLibrary(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
 		int edits = 0;
 		// The Middleworld has one flat layer. Player builds must never move this anchor upward.
-		BlockPos origin = new BlockPos(outpost.x(), level.getMinY(), outpost.z());
+		BlockPos origin = new BlockPos(outpost.x(), floor(level), outpost.z());
 		for (var tile : MiddleworldLibrary.plan(outpost.id())) {
 			if (edits >= remaining) break;
 			BlockPos pos = origin.offset(tile.offset());
@@ -76,7 +81,7 @@ public final class MiddleworldOutpostManager {
 
 	private static int buildRoad(ServerLevel level, MiddleworldOutpostRules.Outpost outpost, int remaining) {
 		int edits = 0;
-		int y = level.getMinY();
+		int y = floor(level);
 		int x = (int) RealmLayout.ENTRY_X;
 		int z = (int) RealmLayout.ENTRY_Z;
 		while (x != outpost.x() && edits < remaining) {
