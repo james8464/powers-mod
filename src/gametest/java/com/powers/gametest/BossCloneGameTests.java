@@ -35,9 +35,9 @@ public final class BossCloneGameTests {
 	public void artifactClonesRespectAlliedDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true); }
 	@GameTest(maxTicks = 2100)
 	public void artifactClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, true); }
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 500)
 	public void orangeClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false, true); }
-	@GameTest(maxTicks = 100)
+	@GameTest(maxTicks = 500)
 	public void artifactClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true, true); }
 
 	private static void clones(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact) {
@@ -50,7 +50,11 @@ public final class BossCloneGameTests {
 		for (int x = center.x() - 1; x <= center.x() + 1; x++) for (int z = center.z() - 1; z <= center.z() + 1; z++) {
 			helper.getLevel().setChunkForced(x, z, true);
 		}
-		helper.runAfterDelay(20, () -> castClones(helper, type, artifact, center, ownerDeath));
+		// A forced chunk can still be waiting for its entity list on a busy server.
+		// Start the combat clock only when all three spawn points can receive AI ticks.
+		helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+				helper.getLevel().isPositionEntityTicking(origin), "Clone arena is not ticking"))
+				.thenExecute(() -> castClones(helper, type, artifact, center, ownerDeath));
 	}
 
 	@SuppressWarnings("removal")
