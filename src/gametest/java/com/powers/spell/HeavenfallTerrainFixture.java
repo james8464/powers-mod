@@ -9,7 +9,7 @@ public final class HeavenfallTerrainFixture {
 	private HeavenfallTerrainFixture() {}
 
 	public static void strike(ServerLevel level, BlockPos roof) {
-		var terrain = new CelestialRuinTerrain(level, roof, true);
+		var terrain = new CelestialRuinTerrain(level, roof, true, com.powers.config.ResolvedPowerPolicy.resolve(level));
 		terrain.column(0, 0, 0);
 		terrain.column(0, 0, 5);
 		var cursor = new BoundedSphereCursor(0);
