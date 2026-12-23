@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.powers.capture.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CaptureMixin", "ChatMixin"],
+  "injectors": {"defaultRequire": 1}
+}

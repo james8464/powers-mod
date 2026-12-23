@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "powers_capture",
+  "version": "1.0.0",
+  "name": "POWERS replay recorder",
+  "environment": "client",
+  "mixins": ["powers-capture.mixins.json"],
+  "depends": { "powers": "*", "minecraft": "26.4.1" }
+}
