@@ -9,7 +9,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/darkness.json` | blockstates | `9a3e8bb90dd6` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `69d79cac99ee` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `35f8247af972` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -24,13 +24,16 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `particles/root.json` | particles | `e09411967ede` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/shard.json` | particles | `aabb8e3d848a` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/spark.json` | particles | `ab031656cf84` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `sounds.json` | sounds.json | `5dff1095b695` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `sounds.json` | sounds.json | `972a4a41e418` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `sounds/magic/amethyst_fracture.ogg` | sounds | `cf4b766784c8` | integrity | Ogg/Vorbis, 1 channel(s), 10547 bytes; stream decoded. |
 | `sounds/magic/beam_ring.ogg` | sounds | `153bbff46127` | integrity | Ogg/Vorbis, 1 channel(s), 10618 bytes; stream decoded. |
 | `sounds/magic/boss_impact_ring.ogg` | sounds | `38431cc37124` | integrity | Ogg/Vorbis, 1 channel(s), 14859 bytes; stream decoded. |
 | `sounds/magic/celestial_ring.ogg` | sounds | `7d17c163117c` | integrity | Ogg/Vorbis, 1 channel(s), 29935 bytes; stream decoded. |
 | `sounds/magic/crystal_resonate.ogg` | sounds | `c60c2c2d529f` | integrity | Ogg/Vorbis, 1 channel(s), 11263 bytes; stream decoded. |
 | `sounds/magic/dark_whisper.ogg` | sounds | `928def201581` | integrity | Ogg/Vorbis, 1 channel(s), 14442 bytes; stream decoded. |
+| `sounds/magic/heavenfall_descent.ogg` | sounds | `e24bc9ab4243` | integrity | Ogg/Vorbis, 1 channel(s), 55521 bytes; stream decoded. |
+| `sounds/magic/heavenfall_impact.ogg` | sounds | `0a0487dd9352` | integrity | Ogg/Vorbis, 1 channel(s), 97577 bytes; stream decoded. |
+| `sounds/magic/heavenfall_omen.ogg` | sounds | `dd648ddcbabf` | integrity | Ogg/Vorbis, 1 channel(s), 45118 bytes; stream decoded. |
 | `sounds/magic/interaction_clash.ogg` | sounds | `7705651a85ef` | integrity | Ogg/Vorbis, 1 channel(s), 11348 bytes; stream decoded. |
 | `sounds/magic/layered/amethyst_fracture_far.ogg` | sounds | `30c8500f8eee` | integrity | Ogg/Vorbis, 1 channel(s), 7771 bytes; stream decoded. |
 | `sounds/magic/layered/amethyst_fracture_mid.ogg` | sounds | `c57448cd1f23` | integrity | Ogg/Vorbis, 1 channel(s), 9298 bytes; stream decoded. |

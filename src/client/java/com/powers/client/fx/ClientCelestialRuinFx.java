@@ -1,6 +1,11 @@
 package com.powers.client.fx;
 
 import com.powers.PowersParticles;
+import com.powers.PowersSounds;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvent;
 import com.powers.client.audio.ClientLayeredAudioMixer;
 import com.powers.network.CelestialRuinPackets;
 import com.powers.spell.CelestialRuinPresentation;
@@ -43,11 +48,12 @@ public final class ClientCelestialRuinFx {
 		Vec3 origin = new Vec3(payload.x(), payload.y(), payload.z());
 		long key = key(dimension.identifier().hashCode(), payload.x(), payload.y(), payload.z());
 		if (payload.phase() == CelestialRuinPackets.Phase.END) {
-			COLUMNS.remove(key);
+			stop(COLUMNS.remove(key));
 			return;
 		}
 		if (payload.phase() == CelestialRuinPackets.Phase.DETONATE) {
-			COLUMNS.remove(key);
+			stop(COLUMNS.remove(key));
+			play(PowersSounds.HEAVENFALL_IMPACT, origin, 1.0F, payload.dark() ? 0.77F : 1.0F);
 			darkFlash = payload.dark();
 			flashTicks = CelestialRuinPresentation.FLASH_TICKS;
 			flashDimension = dimension;
@@ -66,13 +72,43 @@ public final class ClientCelestialRuinFx {
 			return;
 		}
 		var previous = COLUMNS.remove(key);
-		if (COLUMNS.size() >= MAX_COLUMNS) COLUMNS.remove(COLUMNS.keySet().iterator().next());
+		if (COLUMNS.size() >= MAX_COLUMNS) stop(COLUMNS.remove(COLUMNS.keySet().iterator().next()));
 		// Packet age is the server countdown. Preserve local sub-tick motion across renewals.
 		long now = client.level.getGameTime();
 		long start = previous != null && payload.phase() == CelestialRuinPackets.Phase.SUSTAIN
 				? previous.start : now - payload.age();
-		COLUMNS.put(key, new Column(origin,
-				CelestialRuinPresentation.BEAM_LEASE_TICKS, start, dimension, payload.lod(), payload.dark()));
+		Column next = new Column(origin, CelestialRuinPresentation.BEAM_LEASE_TICKS, start,
+				dimension, payload.lod(), payload.dark());
+		int stage = CelestialRuinPresentation.warningStage(payload.age());
+		if (previous != null && previous.stage == stage && payload.phase() == CelestialRuinPackets.Phase.SUSTAIN) {
+			next.sound = previous.sound;
+		} else {
+			stop(previous);
+			if (stage == 5) {
+				next.sound = play(PowersSounds.HEAVENFALL_DESCENT, origin, 0.85F, payload.dark() ? 0.91F : 0.96F);
+			} else if (stage >= 0) {
+				next.sound = play(PowersSounds.HEAVENFALL_OMEN, origin, 0.65F + stage * 0.07F,
+						(payload.dark() ? 0.62F : 0.84F) + stage * 0.065F);
+			}
+		}
+		next.stage = stage;
+		COLUMNS.put(key, next);
+	}
+
+	// Apply distance once here. A world sound at the epicentre would be inaudible beyond a few chunks.
+	private static SoundInstance play(SoundEvent event, Vec3 origin, float gain, float pitch) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null) return null;
+		float distance = (float) client.player.position().distanceTo(origin);
+		float volume = gain * (0.42F + 0.58F / (1 + distance / 700));
+		var sound = new SimpleSoundInstance(event.location(), SoundSource.PLAYERS, volume, pitch,
+				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+		client.getSoundManager().play(sound);
+		return sound;
+	}
+
+	private static void stop(Column column) {
+		if (column != null && column.sound != null) Minecraft.getInstance().getSoundManager().stop(column.sound);
 	}
 
 	static boolean hasSky() {
@@ -110,6 +146,7 @@ public final class ClientCelestialRuinFx {
 		clientTick++;
 		Minecraft client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) {
+			COLUMNS.values().forEach(ClientCelestialRuinFx::stop);
 			COLUMNS.clear();
 			RINGING_EVENTS.clear();
 			AFTERMATH_EVENTS.clear();
@@ -126,6 +163,7 @@ public final class ClientCelestialRuinFx {
 		for (Iterator<Column> iterator = COLUMNS.values().iterator(); iterator.hasNext();) {
 			Column column = iterator.next();
 			if (!column.dimension.equals(client.level.dimension()) || --column.lease <= 0) {
+				stop(column);
 				iterator.remove();
 				continue;
 			}
@@ -250,6 +288,7 @@ public final class ClientCelestialRuinFx {
 	}
 
 	public static void reset() {
+		COLUMNS.values().forEach(ClientCelestialRuinFx::stop);
 		COLUMNS.clear();
 		RINGING_EVENTS.clear();
 		AFTERMATH_EVENTS.clear();
@@ -278,6 +317,8 @@ public final class ClientCelestialRuinFx {
 		private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
 		private final com.powers.fx.FxLodTier lod;
 		private int lease;
+		private int stage;
+		private SoundInstance sound;
 
 		private Column(Vec3 center, int lease, long start,
 				net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,

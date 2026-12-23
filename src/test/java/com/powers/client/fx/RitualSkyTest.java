@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.powers.fx.AstralSign;
 import com.powers.fx.ShapeFxKind;
 import com.powers.network.MagicFxPackets.ShapeFxPayload;
+import com.powers.spell.CelestialRuinRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,37 @@ class RitualSkyTest {
 		}
 	}
 
+	@Test
+	void groundWitnessesSeeTheStrikeThroughoutTheEruption() {
+		for (double distance : new double[] {213, 503, 5999}) {
+			Vec3 p = new Vec3(0, -2, distance);
+			for (double time : new double[] {0, 8, 31.5, 52, 144, 215, 315, 420}) {
+				var black = draw(RitualSky.impact(p, true, time), false);
+				assertFalse(black.chromatic);
+				assertTrue(black.vertices <= 14_000 && black.vertices > 0);
+				assertTrue(black.horizon > 30, "No plume at the horizon at tick " + time + ", range " + distance);
+				assertTrue(draw(RitualSky.impact(p, false, time), false).chromatic);
+			}
+		}
+	}
+
+	@Test
+	void pressureAndDebrisHaveDistinctPhasesAndTheSurfaceEdgeMatchesTheServer() {
+		int duration = CelestialRuinRules.SURFACE_TICKS;
+		int radius = CelestialRuinRules.SURFACE_RADIUS;
+		assertEquals(0, HeavenfallMesh.frontRadius(0));
+		assertEquals(radius * 0.5, HeavenfallMesh.frontRadius(duration * 0.25));
+		assertEquals(radius, HeavenfallMesh.frontRadius(duration + 1));
+		var p = new Vec3(0, -1, 213);
+		var blast = RitualSky.impact(p, false, 37);
+		var clearing = RitualSky.impact(p, false, 385);
+		assertTrue(draw(blast, false).vertices > draw(clearing, false).vertices);
+		assertEquals(draw(blast, true).fingerprint, draw(clearing, true).fingerprint);
+		assertTrue(draw(blast, true).vertices < 400);
+		assertEquals(draw(blast, false).fingerprint, draw(blast, false).fingerprint);
+		assertTrue(draw(RitualSky.impact(Vec3.ZERO, false, 68), false).vertices <= 14_000);
+	}
+
 	private static Frame draw(RitualSky sky, boolean reduced) {
 		var frame = new Frame();
 		var out = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
@@ -80,9 +112,12 @@ class RitualSkyTest {
 							frame.extent = Math.max(frame.extent, Math.abs(coordinate));
 							frame.fingerprint = frame.fingerprint * 31 + Float.floatToIntBits(coordinate);
 						}
+						frame.nearHorizon = (float) args[2] > 0 && Math.abs((float) args[1]) < 0.12 * (float) args[2]
+								&& Math.abs((float) args[0]) < 0.65 * (float) args[2];
 						frame.vertices++;
 					} else if (method.getName().equals("setColor") && args.length == 1) {
 						int color = (int) args[0];
+						if (frame.nearHorizon && color >>> 24 > 30) frame.horizon++;
 						frame.chromatic |= (color & 0xFFFFFF) != (color & 255) * 0x010101;
 					}
 					return proxy;
@@ -93,7 +128,8 @@ class RitualSkyTest {
 	}
 
 	private static final class Frame {
-		int vertices;
+		int vertices, horizon;
+		boolean nearHorizon;
 		float extent;
 		long fingerprint;
 		boolean chromatic;

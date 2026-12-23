@@ -74,6 +74,15 @@ public final class PowerProtection {
 		return blockDecision(caster, level, pos) == ProtectionDecision.ALLOW;
 	}
 
+	/** Bulk terrain operations use the current batch policy and the state being replaced.
+	 * Safe zones and external claim adapters still run separately at each position. */
+	public static boolean mayAffectBlock(ServerLevel level, BlockPos pos,
+			ResolvedPowerPolicy policy, net.minecraft.world.level.block.state.BlockState state) {
+		boolean safe = !PowersConfigLoader.get().safeZones().isEmpty() && isSafeZone(level, Vec3.atCenterOf(pos));
+		return blockDecision(policy, safe, state.hasBlockEntity()) == ProtectionDecision.ALLOW
+				&& adapterAllows(ProtectionAction.TERRAIN, null, null, level, pos);
+	}
+
 	/** Unowned persistent/spread mutation check. */
 	public static boolean mayAffectBlock(ServerLevel level, BlockPos pos) {
 		return blockDecision((LivingEntity) null, level, pos) == ProtectionDecision.ALLOW;

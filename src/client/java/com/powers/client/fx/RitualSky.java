@@ -71,5 +71,8 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 	void draw(VertexConsumer out, double scale, boolean reduced) {
 		if (opacity * scale < 0.005) return;
 		new RitualSkyMesh(out, this, scale, reduced).draw();
+		if (stage == Stage.WARNING || stage == Stage.IMPACT) {
+			new HeavenfallMesh(out, this, scale, reduced).draw();
+		}
 	}
 }

@@ -65,7 +65,6 @@ final class RitualSkyMesh {
 		if (reduced) return;
 		aurora();
 		shower();
-		if (sky.stage() == RitualSky.Stage.IMPACT) shock();
 	}
 
 	private void lens() {
@@ -176,20 +175,6 @@ final class RitualSkyMesh {
 			point(sx - shear * 0.35, height + trail, sz, rim);
 			point(sx - shear * 0.35, height + trail, sz, rim);
 			if (i % 3 == 0) star(sx, height, sz, 2.1 * w, tip);
-		}
-	}
-
-	private void shock() {
-		double f = RitualSky.smooth(time / 86);
-		double r = 0.04 + f * 0.94;
-		int edge = color(core, 0.84 * (1 - f));
-		if (f >= 1) return;
-		for (int i = 0; i < SIDES; i += stride) {
-			int j = i + stride;
-			point(COS[i] * r, 0.04, SIN[i] * r, edge);
-			point(COS[j] * r, 0.04, SIN[j] * r, edge);
-			point(COS[j] * r, 0.28, SIN[j] * r, rim);
-			point(COS[i] * r, 0.28, SIN[i] * r, rim);
 		}
 	}
 

@@ -1,6 +1,5 @@
 package com.powers.spell;
 
-import com.powers.PowersBlocks;
 import com.powers.audit.OperatorAudit;
 import com.powers.audit.OperatorAuditAction;
 import com.powers.audit.OperatorAuditResult;
@@ -16,7 +15,6 @@ import com.powers.time.TemporalSubsystem;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.BoundedSphereCursor;
 import com.powers.util.PowerMessages;
-import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -29,10 +27,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,8 +45,6 @@ public final class CelestialRuinManager {
 	private static final int JOURNAL_WINDOW_TICKS = 20;
 	private static final int TICKET_TICKS = 4_000;
 	private static final int TICKET_RADIUS = CelestialRuinRules.BLAST_RADIUS / 16 + 2;
-	private static final int REMOVAL_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS
-			| Block.UPDATE_SKIP_ON_PLACE;
 	private static final Map<MinecraftServer, List<Ritual>> ACTIVE = new WeakHashMap<>();
 	private static final Map<MinecraftServer, List<CelestialRuinSavedData.Snapshot>> ORPHANED =
 			new WeakHashMap<>();
@@ -111,7 +103,7 @@ public final class CelestialRuinManager {
 			return false;
 		}
 		Ritual ritual = new Ritual(level, center.immutable(), caster.getUUID(),
-				SkillSystem.hasDarknessTag(caster),
+				SkillSystem.hasDarknessTag(caster), true,
 				CelestialRuinRules.COUNTDOWN_TICKS, false, null, 0,
 				"", null, 0);
 		ACTIVE.computeIfAbsent(level.getServer(), ignored -> new ArrayList<>()).add(ritual);
@@ -196,7 +188,7 @@ public final class CelestialRuinManager {
 			BlockPos center = new BlockPos(snapshot.x(), snapshot.y(), snapshot.z());
 			BoundedSphereCursor cursor = snapshot.detonated()
 					? new BoundedSphereCursor(snapshot.cursor()) : null;
-			restored.add(new Ritual(level, center, caster, snapshot.dark(),
+			restored.add(new Ritual(level, center, caster, snapshot.dark(), snapshot.expanded(),
 					Math.clamp(snapshot.countdownRemaining(), 0, CelestialRuinRules.COUNTDOWN_TICKS),
 					snapshot.detonated(), cursor, Math.clamp(snapshot.aftershockStep(), 0,
 							CelestialRuinRules.aftershockTotalSteps()), snapshot.pendingPhase(),
@@ -230,6 +222,7 @@ public final class CelestialRuinManager {
 		private final BlockPos center;
 		private final UUID caster;
 		private final boolean dark;
+		private final boolean expanded;
 		private int countdownRemaining;
 		private boolean detonated;
 		private BoundedSphereCursor destruction;
@@ -238,8 +231,10 @@ public final class CelestialRuinManager {
 		private BoundedSphereCursor.Snapshot pendingCursor;
 		private int pendingAftershockEnd;
 		private int ticketRadius = -1;
+		private long lastTicketRefresh;
 
-		private Ritual(ServerLevel level, BlockPos center, UUID caster, boolean dark, int countdownRemaining,
+		private Ritual(ServerLevel level, BlockPos center, UUID caster, boolean dark, boolean expanded,
+				int countdownRemaining,
 				boolean detonated, BoundedSphereCursor destruction, int aftershockStep,
 				String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
 				int pendingAftershockEnd) {
@@ -247,6 +242,7 @@ public final class CelestialRuinManager {
 			this.center = center;
 			this.caster = caster;
 			this.dark = dark;
+			this.expanded = expanded;
 			this.countdownRemaining = countdownRemaining;
 			this.detonated = detonated;
 			this.destruction = destruction;
@@ -291,8 +287,11 @@ public final class CelestialRuinManager {
 				pendingCursor = destruction.snapshot();
 				checkpoint(level.getServer());
 			}
+			if (!ResolvedPowerPolicy.resolve(level).allowTerrainDamage()) {
+				removeTicket();
+				return true;
+			}
 			destroyBatch();
-			destroyAftershockBatch();
 			if (!destruction.finished()
 					|| aftershockStep < CelestialRuinRules.aftershockTotalSteps()) return false;
 			CastPalette.run(dark, () -> CelestialRuinFx.finished(
@@ -304,7 +303,9 @@ public final class CelestialRuinManager {
 		private void ensureTicket() {
 			int requested = CelestialRuinTicketRules.radiusForCountdown(
 					countdownRemaining, detonated, TICKET_RADIUS);
-			if (requested == ticketRadius) return;
+			long now = level.getGameTime();
+			if (requested == ticketRadius && (requested < 0 || now - lastTicketRefresh < TICKET_TICKS / 2)) return;
+			lastTicketRefresh = now;
 			removeTicket();
 			if (requested >= 0) {
 				level.getChunkSource().addTicketWithRadius(TicketHolder.CELESTIAL_RUIN,
@@ -327,7 +328,7 @@ public final class CelestialRuinManager {
 			return new CelestialRuinSavedData.Snapshot(level.dimension().identifier().toString(),
 					center.getX(), center.getY(), center.getZ(), caster.toString(), countdownRemaining,
 					detonated, cursor, aftershockStep, pendingPhase,
-					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd, dark);
+					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd, dark, expanded);
 		}
 
 		private void detonate() {
@@ -358,90 +359,25 @@ public final class CelestialRuinManager {
 		}
 
 		private void destroyBatch() {
-			if (destruction.finished()) return;
-			prepareCraterWindow();
-			ResolvedPowerPolicy policy = ResolvedPowerPolicy.resolve(level);
-			BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
-			for (BoundedSphereCursor.Offset offset : destruction.take(CelestialRuinRules.BLOCKS_PER_TICK)) {
-				target.set(center.getX() + offset.x(), center.getY() + offset.y(), center.getZ() + offset.z());
-				if (target.getY() < level.getMinY() || target.getY() >= level.getMaxY()) continue;
-				if (!level.getWorldBorder().isWithinBounds(target)) continue;
-				if (!PowerProtection.mayAffectBlock(level, target)) continue;
-				BlockState state = level.getBlockState(target);
-				boolean livingForce = state.is(PowersBlocks.DARKNESS) || state.is(PowersBlocks.PURE_LIGHT);
-				boolean hasBlockEntity = level.getBlockEntity(target) != null;
-				if (!state.isAir() && CelestialRuinRules.shouldDestroy(livingForce,
-						policy.celestialRuinTerrainDamage(), hasBlockEntity,
-						policy.celestialRuinBlockEntityDamage())) {
-					level.setBlock(target, Blocks.AIR.defaultBlockState(), REMOVAL_FLAGS);
-				}
+			// One write-ahead checkpoint covers both excavation streams. No preview volume allocation.
+			boolean prepareCore = !destruction.finished() && (!"crater".equals(pendingPhase)
+					|| pendingCursor == null || pendingCursor.equals(destruction.snapshot()));
+			boolean prepareWave = aftershockStep < CelestialRuinRules.aftershockTotalSteps()
+					&& pendingAftershockEnd <= aftershockStep;
+			if (prepareCore) {
+				pendingCursor = destruction.preview(CelestialRuinRules.BLOCKS_PER_TICK * JOURNAL_WINDOW_TICKS);
+				pendingPhase = "crater";
 			}
-			if (destruction.snapshot().equals(pendingCursor)) {
-				pendingPhase = "";
-				checkpoint(level.getServer());
+			if (prepareWave) {
+				pendingAftershockEnd = Math.min(CelestialRuinRules.aftershockTotalSteps(),
+						aftershockStep + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK * JOURNAL_WINDOW_TICKS);
 			}
-		}
-
-		private void prepareCraterWindow() {
-			if ("crater".equals(pendingPhase) && pendingCursor != null) return;
-			BoundedSphereCursor preview = new BoundedSphereCursor(destruction.snapshot());
-			preview.take(CelestialRuinRules.BLOCKS_PER_TICK * JOURNAL_WINDOW_TICKS);
-			pendingCursor = preview.snapshot();
-			pendingPhase = "crater";
-			checkpoint(level.getServer());
-		}
-
-		/** Carves explosion-power-100-style streaks only through already loaded distant chunks. */
-		private void destroyAftershockBatch() {
-			if (aftershockStep >= CelestialRuinRules.aftershockTotalSteps()) return;
-			prepareAftershockWindow();
-			ResolvedPowerPolicy policy = ResolvedPowerPolicy.resolve(level);
-			int end = Math.min(pendingAftershockEnd,
-					aftershockStep + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK);
-			for (; aftershockStep < end; aftershockStep++) {
-				CelestialRuinRules.AftershockOffset offset =
-						CelestialRuinRules.aftershockOffset(aftershockStep);
-				BlockPos column = new BlockPos(center.getX() + offset.x(), center.getY(),
-						center.getZ() + offset.z());
-				if (!level.getWorldBorder().isWithinBounds(column)) continue;
-				if (!LoadedChunks.contains(level, column)) continue;
-				int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-						column.getX(), column.getZ()) - 1;
-				if (surfaceY < level.getMinY() || surfaceY >= level.getMaxY()) continue;
-				double distance = Math.hypot(offset.x(), offset.z());
-				int depth = CelestialRuinRules.structuralScarDepth(
-						distance, aftershockStep * 31);
-				for (int down = 0; down < depth; down++) {
-					BlockPos target = new BlockPos(column.getX(), surfaceY - down, column.getZ());
-					if (target.getY() < level.getMinY()
-							|| !PowerProtection.mayAffectBlock(level, target)) continue;
-					BlockState state = level.getBlockState(target);
-					if (!state.isAir() && CelestialRuinRules.shouldDestroy(
-							state.is(PowersBlocks.DARKNESS) || state.is(PowersBlocks.PURE_LIGHT),
-							policy.celestialRuinTerrainDamage(), level.getBlockEntity(target) != null,
-							policy.celestialRuinBlockEntityDamage())) {
-						level.setBlock(target, Blocks.AIR.defaultBlockState(), REMOVAL_FLAGS);
-					}
-				}
-				BlockPos fire = new BlockPos(column.getX(), surfaceY - depth + 1, column.getZ());
-				if (CelestialRuinRules.shouldIgnite(policy.celestialRuinTerrainDamage(), false)
-						&& PowerProtection.mayAffectBlock(level, fire)
-						&& level.getBlockState(fire).isAir()
-						&& Blocks.FIRE.defaultBlockState().canSurvive(level, fire)) {
-					level.setBlock(fire, Blocks.FIRE.defaultBlockState(), Block.UPDATE_CLIENTS);
-				}
+			if (prepareCore || prepareWave) checkpoint(level.getServer());
+			var terrain = new CelestialRuinTerrain(level, center, expanded);
+			if (aftershockStep < pendingAftershockEnd) {
+				aftershockStep = terrain.shock(aftershockStep, pendingAftershockEnd);
 			}
-			if (aftershockStep >= pendingAftershockEnd) {
-				checkpoint(level.getServer());
-			}
-		}
-
-		private void prepareAftershockWindow() {
-			if (pendingAftershockEnd > aftershockStep) return;
-			pendingAftershockEnd = Math.min(CelestialRuinRules.aftershockTotalSteps(),
-					aftershockStep + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK
-						* JOURNAL_WINDOW_TICKS);
-			checkpoint(level.getServer());
+			if (!destruction.finished()) terrain.crater(destruction, pendingCursor);
 		}
 	}
 }

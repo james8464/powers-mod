@@ -1,5 +1,6 @@
 package com.powers.config;
 
+import com.powers.spell.HeavenfallTerrainFixture;
 import com.powers.protection.PowerProtection;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionDecision;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -94,6 +96,48 @@ public final class PowerPolicyGameTests {
 				throw new IllegalStateException("Could not restore the GameTest config", failure);
 			}
 		}
+	}
+
+	@GameTest(maxTicks = 20)
+	public void heavenfallHonorsBothTerrainSwitchesAndClaims(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var roof = helper.absolutePos(new BlockPos(2, 4, 2));
+		for (boolean global : new boolean[]{false, true}) {
+			for (boolean ritual : new boolean[]{false, true}) {
+				String config = """
+						{"schemaVersion":4,"allowTerrainDamage":%s,"celestialRuinTerrainDamage":%s}
+						""".formatted(global, ritual);
+				AutoCloseable installed = PowersConfigLoader.installForGameTest(config);
+				try {
+					for (int i = 0; i < 4; i++) level.setBlockAndUpdate(roof.below(i), Blocks.BRICKS.defaultBlockState());
+					boolean registered = PowerProtectionAdapters.register("heavenfall_claim", 2_000,
+							query -> query.action() != ProtectionAction.TERRAIN || !roof.equals(query.position()));
+					helper.assertTrue(registered, "Missing Heavenfall claim fixture");
+					try {
+						HeavenfallTerrainFixture.strike(level, roof);
+						helper.assertTrue(level.getBlockState(roof).is(Blocks.BRICKS), "Claimed roof was removed");
+					} finally {
+						PowerProtectionAdapters.unregister("heavenfall_claim");
+					}
+					HeavenfallTerrainFixture.strike(level, roof);
+					if (global && ritual) {
+						helper.assertTrue(level.getBlockState(roof).isAir(), "Positive control failed to excavate");
+					} else {
+						for (int i = 0; i < 4; i++) {
+							helper.assertTrue(level.getBlockState(roof.below(i)).is(Blocks.BRICKS),
+									"Disabled terrain damage changed a protected build");
+						}
+					}
+				} finally {
+					try {
+						installed.close();
+					} catch (Exception failure) {
+						throw new IllegalStateException("Could not restore the GameTest config", failure);
+					}
+				}
+			}
+		}
+		helper.succeed();
 	}
 
 	private static PowerPolicyPatch patch(Boolean terrain, Boolean locatorConsent) {

@@ -11,6 +11,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CelestialRuinPresentationTest {
+	@org.junit.jupiter.api.Test
+	void renewalsDoNotRepeatTheDescentOrRestartDuringAHold() {
+		int previous = -1;
+		int transitions = 0;
+		for (int age = 0; age < 1400; age += CelestialRuinPresentation.BEAM_REFRESH_TICKS) {
+			int stage = CelestialRuinPresentation.warningStage(age);
+			if (stage >= 0 && stage != previous) transitions++;
+			if (age >= 1080) org.junit.jupiter.api.Assertions.assertEquals(age < 1200 ? 5 : -1, stage);
+			previous = stage;
+		}
+		org.junit.jupiter.api.Assertions.assertEquals(6, transitions);
+	}
+
 	@Test
 	void distantColumnUsesTheAlwaysVisibleParticlePath() throws Exception {
 		String source = Files.readString(Path.of(System.getProperty("user.dir"),

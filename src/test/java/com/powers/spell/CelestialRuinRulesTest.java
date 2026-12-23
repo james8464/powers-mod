@@ -78,6 +78,42 @@ class CelestialRuinRulesTest {
 	}
 
 	@Test
+	void surfaceFrontVisitsEveryColumnOnceAndResumesAtRayBoundaries() {
+		int r = CelestialRuinRules.SURFACE_RADIUS;
+		int width = 2 * r + 1;
+		var seen = new java.util.BitSet(width * width);
+		int previousRadius = 0;
+		int scars = 0;
+		int steps = CelestialRuinRules.aftershockTotalSteps();
+		assertEquals(steps, CelestialRuinRules.SURFACE_TICKS * CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK);
+		for (int step = 0; step < steps; step++) {
+			int start = CelestialRuinFront.start(step);
+			int end = CelestialRuinFront.start(step + 1);
+			assertTrue(end - start <= 3);
+			for (int i = start; i < end; i++) {
+				int x = CelestialRuinFront.x(i);
+				int z = CelestialRuinFront.z(i);
+				int distance = (int) Math.sqrt(x * x + z * z);
+				assertTrue(distance >= previousRadius && x * x + z * z <= r * r);
+				previousRadius = distance;
+				int index = (x + r) * width + z + r;
+				assertFalse(seen.get(index));
+				seen.set(index);
+				int depth = CelestialRuinFront.depth(x, z);
+				assertTrue(depth >= 0 && depth <= 41);
+				if (distance > CelestialRuinRules.BLAST_RADIUS && depth > 0) scars++;
+			}
+		}
+		assertTrue(scars > 180_000);
+		assertEquals(0, CelestialRuinFront.depth(r + 1, 0));
+		for (int x = -r; x <= r; x++) {
+			for (int z = -r; z <= r; z++) {
+				assertEquals(x * x + z * z <= r * r, seen.get((x + r) * width + z + r));
+			}
+		}
+	}
+
+	@Test
 	void radialAftershockCreatesThousandsOfBlocksOfBoundedStreaks() {
 		assertTrue(CelestialRuinRules.aftershockTotalSteps() >= 40_000);
 		CelestialRuinRules.AftershockOffset first = CelestialRuinRules.aftershockOffset(0);

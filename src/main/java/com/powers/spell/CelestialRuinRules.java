@@ -8,13 +8,16 @@ public final class CelestialRuinRules {
 	public static final int COUNTDOWN_TICKS = 1_200;
 	public static final int BEAM_RADIUS = 50;
 	public static final int BLAST_RADIUS = 120;
+	public static final int SURFACE_RADIUS = 360;
+	public static final int SURFACE_TICKS = 240;
 	public static final int DAMAGE_RADIUS = 6_000;
 	public static final float PEAK_DAMAGE = 50_000.0f;
 	public static final int BLOCKS_PER_TICK = 32_768;
 	public static final int ENTITY_LIMIT = 4_096;
 	public static final int AFTERSHOCK_RAYS = 96;
 	public static final int AFTERSHOCK_STEP_BLOCKS = 4;
-	public static final int AFTERSHOCK_WORK_PER_TICK = 2_048;
+	public static final int AFTERSHOCK_WORK_PER_TICK =
+			AFTERSHOCK_RAYS * (DAMAGE_RADIUS / AFTERSHOCK_STEP_BLOCKS) / SURFACE_TICKS;
 
 	public record AftershockOffset(int x, int z) {
 	}

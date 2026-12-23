@@ -23,6 +23,28 @@ class BoundedSphereCursorTest {
 	}
 
 	@Test
+	void allocationFreePreviewAndYieldMatchThePersistedTraversal() {
+		for (int r : new int[]{0, 1, 7}) {
+			for (int checks : new int[]{1, 28, 314, 1024, 4096}) {
+				var cursor = new BoundedSphereCursor(r);
+				var reference = new BoundedSphereCursor(r);
+				var expected = reference.take(checks);
+				var boundary = cursor.preview(checks);
+				assertEquals(reference.snapshot(), boundary);
+				var visited = new java.util.ArrayList<BoundedSphereCursor.Offset>();
+				while (!cursor.snapshot().equals(boundary)) {
+					cursor.visit(11, boundary, (x, y, z) -> {
+						visited.add(new BoundedSphereCursor.Offset(x, y, z));
+						return visited.size() % 3 != 0;
+					});
+					cursor = new BoundedSphereCursor(cursor.snapshot());
+				}
+				assertEquals(expected, visited);
+			}
+		}
+	}
+
+	@Test
 	void snapshotResumesAtTheExactNextCubePosition() {
 		BoundedSphereCursor first = new BoundedSphereCursor(2);
 		Set<BoundedSphereCursor.Offset> before = new HashSet<>(first.take(19));

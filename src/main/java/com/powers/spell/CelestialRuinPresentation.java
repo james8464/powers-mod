@@ -19,6 +19,17 @@ public final class CelestialRuinPresentation {
 	private CelestialRuinPresentation() {
 	}
 
+	/** Increasing chimes, then a single six-second dive. Held events never restart the warning. */
+	public static int warningStage(int age) {
+		if (age < 0 || age >= CelestialRuinRules.COUNTDOWN_TICKS) return -1;
+		int left = CelestialRuinRules.COUNTDOWN_TICKS - age;
+		if (left <= 120) return 5;
+		if (left <= 240) return 4;
+		if (left <= 400) return 3;
+		if (left <= 600) return 2;
+		return left <= 880 ? 1 : 0;
+	}
+
 	public static int flashAlpha(int remainingTicks) {
 		if (remainingTicks <= 0) return 0;
 		int fadeTicks = FLASH_TICKS - OPAQUE_TICKS;

@@ -55,6 +55,35 @@ public final class BoundedSphereCursor {
 		return result;
 	}
 
+	/** Computes a write-ahead boundary without allocating or traversing a volume of offsets. */
+	public Snapshot preview(int checks) {
+		if (finished || checks <= 0) return snapshot();
+		long width = 2L * radius + 1;
+		long nextZ = (long) z + radius + checks;
+		long nextY = (long) y + radius + nextZ / width;
+		long nextX = x + nextY / width;
+		if (nextX > radius) return new Snapshot(radius, radius + 1, -radius, -radius, true);
+		return new Snapshot(radius, (int) nextX, (int) (nextY % width - radius),
+				(int) (nextZ % width - radius), false);
+	}
+
+	/** Resumable non-allocating traversal. A visitor may yield after consuming a position. */
+	public void visit(int checks, Snapshot boundary, Visitor visitor) {
+		if (boundary.radius() != radius) throw new IllegalArgumentException("Mismatched sphere radius");
+		while (checks-- > 0 && !finished
+				&& (x != boundary.x() || y != boundary.y() || z != boundary.z())) {
+			int ox = x, oy = y, oz = z;
+			advance();
+			if ((long) ox * ox + (long) oy * oy + (long) oz * oz <= (long) radius * radius
+					&& !visitor.visit(ox, oy, oz)) return;
+		}
+	}
+
+	@FunctionalInterface
+	public interface Visitor {
+		boolean visit(int x, int y, int z);
+	}
+
 	public boolean finished() {
 		return finished;
 	}
