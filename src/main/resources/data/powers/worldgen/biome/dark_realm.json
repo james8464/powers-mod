@@ -1,13 +1,13 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#030308",
+    "minecraft:visual/fog_color": "#040404",
     "minecraft:visual/sky_color": "#000000"
   },
   "carvers": [],
   "downfall": 0.0,
   "effects": {
-    "water_color": "#0a0020",
-    "water_fog_color": "#050010"
+    "water_color": "#101010",
+    "water_fog_color": "#050505"
   },
   "features": [
     [],

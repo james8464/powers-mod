@@ -15,6 +15,15 @@ class PlayerLikeEntityResourcesTest {
 	private static final Path RESOURCES = Path.of(System.getProperty("user.dir"), "src/main/resources");
 
 	@Test
+	void nightVisionCannotAmplifyAColourCastInDarkRealmFog() throws IOException {
+		for (String path : new String[]{"dimension_type/dark_realm_type", "worldgen/biome/dark_realm"}) {
+			var data = JsonParser.parseString(Files.readString(RESOURCES.resolve("data/powers/" + path + ".json")))
+					.getAsJsonObject();
+			assertEquals("#040404", data.getAsJsonObject("attributes").get("minecraft:visual/fog_color").getAsString());
+		}
+	}
+
+	@Test
 	void darkRealmNaturallySpawnsTheDarknessCreature() throws IOException {
 		JsonObject biome = JsonParser.parseString(Files.readString(RESOURCES.resolve(
 				"data/powers/worldgen/biome/dark_realm.json"))).getAsJsonObject();

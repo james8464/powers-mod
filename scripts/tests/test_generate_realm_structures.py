@@ -5,6 +5,8 @@ import importlib.util
 import struct
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 from pathlib import Path
 
 
@@ -18,6 +20,23 @@ SPEC.loader.exec_module(GENERATOR)
 
 
 class GenerateRealmStructuresTest(unittest.TestCase):
+    def test_standalone_pack_has_twelve_complete_vanilla_templates(self):
+        from scripts.export_monuments import export
+        with TemporaryDirectory() as directory:
+            pack = Path(directory) / "POWERS-Monuments.zip"
+            export(pack)
+            with ZipFile(pack) as archive:
+                notes = archive.read("READ-ME.txt").decode()
+                self.assertEqual(12, notes.count("/place template"))
+                for alignment in ("light", "dark"):
+                    for site in GENERATOR.SITES:
+                        identifier = f"{alignment}/{site}"
+                        self.assertIn("monuments:" + identifier, notes)
+                        data = gzip.decompress(archive.read(f"data/monuments/structure/{identifier}.nbt"))
+                        self.assertNotIn(b"powers:", data)
+                        self.assertIn(b"minecraft:chest", data)
+                        self.assertNotIn(b"LootTable", data)
+
     def test_packaged_pieces_match_the_generator_and_use_list_dimensions(self):
         expected = set()
         for alignment in ("light", "dark"):

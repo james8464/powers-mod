@@ -26,3 +26,7 @@ Middleworld has three dedicated libraries. Look for the archive lantern, prismar
 Run `python3 -B -m unittest scripts.tests.test_generate_realm_structures` after regenerating assets with `python3 -B scripts/generate_realm_structures.py`. The tests compare the 413 packaged NBT pieces to the generator, check lid clearance and flood the labyrinth from its entrance to every lever. Each piece has at most 128 blocks. The global Middleworld edit budget remains 64 per pulse.
 
 Java coverage includes `CreationChamberBlueprintTest`, `CreationBlueprintGameTests`, `BossCreationGameTests`, `RealmLandmarkBlueprintTest`, `RealmTemplateGameTests` and `MiddleworldLibraryTest`.
+
+## Standalone monuments
+
+Run `python3 -B scripts/export_monuments.py` to create `POWERS-Monuments.zip` for Java 26.4.1. Keep the ZIP intact and copy it into a test world’s datapacks folder. Run `/reload` and follow the placement commands in the enclosed `READ-ME.txt`. Choose empty, flat terrain because placement overwrites blocks. These vanilla copies omit quest behaviour and chest loot.
