@@ -45,9 +45,16 @@ public final class GameplayAcceptanceCatalogue {
 		CrystalAbilityCatalog.defaults().values().stream().flatMap(List::stream).distinct()
 				.forEach(id -> entries.add(new Entry(Family.CRYSTAL, id,
 						Proof.LIVE_REGISTRY, LIVE_REGISTRY)));
-		ArtifactActionCatalogue.all().forEach(action -> entries.add(new Entry(Family.ARTIFACT,
-				action.alignment().name().toLowerCase(Locale.ROOT) + "/" + action.key(),
-				Proof.LIVE_REGISTRY, LIVE_REGISTRY)));
+		ArtifactActionCatalogue.all().forEach(action -> {
+			String key = action.alignment().serializedName() + "/" + action.key();
+			// Keep route acceptance separate from each underlying action's cast/effect proof.
+			if (action.alignment() == com.powers.item.artifact.ArtifactAlignment.DARKNESS) {
+				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_BEHAVIOR,
+						"ShadowSwordGameTests#bladeCanEquipAndRebindEveryEntry (equip and wheel binding)"));
+			} else {
+				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_REGISTRY, LIVE_REGISTRY));
+			}
+		});
 
 		for (String entity : List.of("darkness_creature", "power_test_actor", "radiant_sentinel",
 				"dark_herald", "light_herald", "first_vessel", "echo_clone",

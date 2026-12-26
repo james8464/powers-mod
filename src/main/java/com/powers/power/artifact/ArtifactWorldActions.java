@@ -1,5 +1,7 @@
 package com.powers.power.artifact;
 
+import com.powers.PowersEffects;
+import com.powers.entity.AbstractPlayerLikeMob;
 import com.powers.fx.AstralSign;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
@@ -11,6 +13,7 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.PowerTargeting;
 import com.powers.protection.PowerProtection;
+import com.powers.spell.PurificationModeRules;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +23,9 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -36,16 +41,17 @@ public final class ArtifactWorldActions {
 	}
 
 	public static boolean activate(ServerPlayer player, ArtifactActionDefinition action) {
+		var binding = ArtifactDominionRules.Binding.of(action);
 		boolean cast = switch (action.abilityId()) {
 			case "call_hollowed", "call_radiant" -> ArtifactGuardianSummons.summon(
-					player, action.alignment(), 4, false, null, true) > 0;
-			case "blight_ground", "consecrate_ground" -> ground(player, action.alignment());
-			case "covenant_chain" -> chain(player, action.alignment());
-			case "daybreak_wave" -> wave(player, action.alignment());
+					player, binding, 4, false) > 0;
+			case "blight_ground", "consecrate_ground" -> ground(player, binding);
+			case "covenant_chain" -> chain(player, binding);
+			case "daybreak_wave" -> wave(player, binding.effect());
 			case "heaven_gate" -> ArtifactGateManager.open(player, action.alignment());
-			case "solar_firmament" -> field(player, action.alignment());
-			case "second_dawn" -> ArtifactDeathWardManager.arm(player, action.alignment());
-			case "host_heaven" -> host(player, action.alignment());
+			case "solar_firmament" -> field(player, binding);
+			case "second_dawn" -> ArtifactDeathWardManager.arm(player, binding);
+			case "host_heaven" -> host(player, binding);
 			default -> false;
 		};
 		if (cast) {
@@ -61,8 +67,9 @@ public final class ArtifactWorldActions {
 		return cast;
 	}
 
-	private static boolean ground(ServerPlayer player, ArtifactAlignment alignment) {
-		int queued = ArtifactGroundWorkQueue.enqueueDisc(player, alignment, 6);
+	private static boolean ground(ServerPlayer player, ArtifactDominionRules.Binding binding) {
+		var alignment = binding.effect();
+		int queued = ArtifactGroundWorkQueue.enqueueDisc(player, binding, 6);
 		if (queued <= 0) return false;
 		ServerLevel level = (ServerLevel) player.level();
 		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2;
@@ -74,18 +81,19 @@ public final class ArtifactWorldActions {
 		return true;
 	}
 
-	private static boolean chain(ServerPlayer player, ArtifactAlignment alignment) {
+	private static boolean chain(ServerPlayer player, ArtifactDominionRules.Binding binding) {
+		var alignment = binding.effect();
 		LivingEntity target = PowerTargeting.findLivingTarget(player, 64.0);
 		if (!eligible(player, target)) return false;
 		ServerLevel level = (ServerLevel) player.level();
-		boolean ally = player.isAlliedTo(target);
+		boolean ally = allied(player, target);
 		if (alignment == ArtifactAlignment.LIGHT && ally) {
-			if (!ArtifactCovenantManager.link(player, target, 600)) return false;
+			if (!ArtifactCovenantManager.link(player, target, 600, binding.source())) return false;
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.REGENERATION, 600, 2, false, true));
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 600, 3, false, true));
 		} else {
 			if (!PowerProtection.mayForceMove(player, target) || !PowerProtection.mayHarm(player, target)) return false;
-			if (!ArtifactChainManager.bind(player, target, alignment)) return false;
+			if (!ArtifactChainManager.bind(player, target, binding.source())) return false;
 		}
 		AstralSign.BOND.release(player, target.position());
 		PowerFx.beam(level, player.getEyePosition(), target.getEyePosition(),
@@ -96,6 +104,31 @@ public final class ArtifactWorldActions {
 		return true;
 	}
 
+	static boolean allied(ServerPlayer caster, LivingEntity target) {
+		return caster.isAlliedTo(target) || target instanceof AbstractPlayerLikeMob guardian
+				&& caster.getUUID().equals(guardian.guardianOwner());
+	}
+
+	enum Response { SUPPORT, HOSTILE, IGNORE }
+
+	/** Preserve the heralds' alignment rules without blessing a zombie or an opposing PvP player. */
+	static Response response(ServerPlayer caster, LivingEntity target, ArtifactAlignment alignment) {
+		if (target.isSpectator()) return Response.IGNORE;
+		boolean dark = target.entityTags().contains(SkillSystem.DARKNESS_TAG);
+		if (allied(caster, target)) return alignment == ArtifactAlignment.LIGHT ? Response.SUPPORT : Response.IGNORE;
+		boolean hostile = alignment == ArtifactAlignment.DARKNESS ? !dark
+				: dark || target.getType().getCategory() == MobCategory.MONSTER
+						&& !(target instanceof AbstractPlayerLikeMob);
+		if (hostile) {
+			if (target instanceof ServerPlayer other && (other.isCreative()
+					|| !caster.canHarmPlayer(other))) return Response.IGNORE;
+			return Response.HOSTILE;
+		}
+		if (alignment != ArtifactAlignment.LIGHT || target instanceof ServerPlayer other
+				&& caster.canHarmPlayer(other)) return Response.IGNORE;
+		return Response.SUPPORT;
+	}
+
 	private static boolean wave(ServerPlayer player, ArtifactAlignment alignment) {
 		ServerLevel level = (ServerLevel) player.level();
 		Vec3 origin = player.getEyePosition();
@@ -104,23 +137,31 @@ public final class ArtifactWorldActions {
 		List<LivingEntity> targets = BoundedEntityCandidates.living(level, bounds, 192,
 				target -> target != player && target.isAlive() && inCone(origin, look, target.getEyePosition()),
 				Comparator.comparingDouble(player::distanceToSqr));
+		boolean affected = false;
 		for (LivingEntity target : targets) {
-			boolean dark = target.entityTags().contains(SkillSystem.DARKNESS_TAG);
-			boolean hostile = alignment == ArtifactAlignment.DARKNESS ? !dark : dark;
-			if (alignment == ArtifactAlignment.LIGHT && !hostile) {
-				target.heal(player.isAlliedTo(target) ? 16.0F : 5.0F);
+			Response response = response(player, target, alignment);
+			if (response == Response.IGNORE || !player.hasLineOfSight(target)) continue;
+			if (response == Response.SUPPORT) {
+				affected = true;
+				target.heal(allied(player, target) ? 16.0F : 5.0F);
 				for (MobEffectInstance effect : List.copyOf(target.getActiveEffects())) {
-					if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+					if (PurificationModeRules.removesEffect(PurificationModeRules.Mode.CLEANSE,
+							effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL,
+							effect.getEffect().equals(PowersEffects.AMETHYST_POISONING),
+							effect.getEffect().equals(PowersEffects.EXHAUSTION))) {
 						target.removeEffect(effect.getEffect());
 					}
 				}
 			} else {
-				ArtifactImpactRules.Decision decision = ArtifactImpactRules.decide(hostile,
+				if (SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(),
+						origin, target.getEyePosition()).isPresent()) continue;
+				ArtifactImpactRules.Decision decision = ArtifactImpactRules.decide(true,
 						AmethystDampening.isDampened(target),
 						PowerProtection.mayHarm(player, target)
 								&& !SpellFieldManager.isSanctuaryProtected(level, target),
 						PowerProtection.mayForceMove(player, target),
 						SpellFieldManager.blocksForcedMovement(level, target, player.getUUID()));
+				affected |= decision.damage() || decision.move();
 				if (decision.damage()) {
 					target.hurtServer(level, PowerDamage.source(player),
 							alignment == ArtifactAlignment.DARKNESS ? 85.0F : 70.0F);
@@ -137,7 +178,12 @@ public final class ArtifactWorldActions {
 				projectile -> inCone(origin, look, projectile.position())
 						&& !PowerProtection.isSafeZone(level, projectile.position()),
 				Comparator.comparingDouble(player::distanceToSqr));
-		for (Projectile projectile : projectiles) projectile.discard();
+		for (Projectile projectile : projectiles) {
+			if (!player.hasLineOfSight(projectile)) continue;
+			projectile.discard();
+			affected = true;
+		}
+		if (!affected) return false;
 		int color = alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFFFFF;
 		for (int distance = 4; distance <= 32; distance += 4) {
 			PowerFx.ring(level, origin.add(look.scale(distance)), distance * 0.22,
@@ -145,21 +191,28 @@ public final class ArtifactWorldActions {
 		}
 		PowerFx.sound(level, origin, SoundEvents.WARDEN_SONIC_BOOM, 2.0F,
 				alignment == ArtifactAlignment.DARKNESS ? 0.55F : 1.45F);
-		return !targets.isEmpty() || !projectiles.isEmpty();
+		return true;
 	}
 
-	private static boolean field(ServerPlayer player, ArtifactAlignment alignment) {
-		Vec3 center = player.getEyePosition().add(player.getLookAngle().scale(12.0));
-		if (!ArtifactFieldManager.start(player, center, alignment)) return false;
+	private static boolean field(ServerPlayer player, ArtifactDominionRules.Binding binding) {
+		Vec3 start = player.getEyePosition();
+		Vec3 center = start.add(player.getLookAngle().scale(12.0));
+		var hit = player.level().clip(new ClipContext(start, center, ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, player));
+		if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			center = hit.getLocation().subtract(player.getLookAngle().scale(0.05));
+		}
+		if (!ArtifactFieldManager.start(player, center, binding)) return false;
 		AstralSign.DOME.release(player, center);
 		return true;
 	}
 
-	private static boolean host(ServerPlayer player, ArtifactAlignment alignment) {
-		int spawned = ArtifactGuardianSummons.summon(player, alignment, 2, true, null, true);
+	private static boolean host(ServerPlayer player, ArtifactDominionRules.Binding binding) {
+		var alignment = binding.effect();
+		int spawned = ArtifactGuardianSummons.summon(player, binding, 2, true);
 		if (spawned == 0) return false;
-		ArtifactGroundWorkQueue.enqueueDisc(player, alignment, 10);
-		ArtifactFieldManager.start(player, player.position(), alignment);
+		ArtifactGroundWorkQueue.enqueueDisc(player, binding, 10);
+		ArtifactFieldManager.start(player, player.position(), binding);
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.beam(level, player.position(), player.position().add(0.0, 72.0, 0.0),
 				alignment == ArtifactAlignment.DARKNESS ? PowerFx.dust(CastPalette.DARK, 1.0F)

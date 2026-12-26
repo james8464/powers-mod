@@ -9,6 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArtifactCatalogueRulesTest {
 	@Test
+	void eachWeaponShowsOnlyItsSchoolsAndBothPersonalTabs() {
+		assertEquals(List.of(ArtifactCatalogueTab.values()), ArtifactCatalogueTab.forActions(
+				ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS)));
+		assertEquals(List.of(ArtifactCatalogueTab.ALL, ArtifactCatalogueTab.INNATE,
+				ArtifactCatalogueTab.CRYSTALS, ArtifactCatalogueTab.SWORD,
+				ArtifactCatalogueTab.FAVOURITES, ArtifactCatalogueTab.RECENT),
+				ArtifactCatalogueTab.forActions(ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT)));
+	}
+
+	@Test
 	void nonBlankQuerySearchesGloballyFromTheDefaultFavouritesTab() {
 		List<ArtifactActionDefinition> actions = ArtifactActionCatalogue.forAlignment(
 				ArtifactAlignment.DARKNESS);
@@ -94,7 +104,7 @@ class ArtifactCatalogueRulesTest {
 		for (int height = 180; height <= 720; height++) {
 			var layout = ArtifactCatalogueRules.layout(320, height);
 			int bottom = 76 + (layout.rows() - 1) * ArtifactCatalogueRules.ROW_STEP + 20;
-			assertTrue(bottom + 2 <= layout.panelHeight() - 53, "Height " + height);
+			assertTrue(bottom + 2 <= layout.panelHeight() - 59, "Height " + height);
 		}
 	}
 }

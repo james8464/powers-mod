@@ -32,6 +32,33 @@ public final class BossSoulLinkGameTests {
 	@GameTest(maxTicks = 320) public void artifactLinksDarkHerald(GameTestHelper h) { link(h, PowersEntities.DARK_HERALD, true); }
 	@GameTest(maxTicks = 320) public void artifactLinksFirstVessel(GameTestHelper h) { link(h, PowersEntities.FIRST_VESSEL, true); }
 
+	@GameTest(padding = 48)
+	@SuppressWarnings("removal")
+	public void singleTargetCannotConsumeVioletCrystalCharge(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		caster.setGameMode(GameType.SURVIVAL);
+		var origin = helper.absolutePos(new BlockPos(4, 3, 4));
+		caster.setPos(origin.getX(), 100, origin.getZ());
+		caster.setItemInHand(InteractionHand.MAIN_HAND, PowersItems.VIOLET_CRYSTAL.getDefaultInstance());
+		var data = PlayerPowers.get(caster);
+		data.forceRestoreEnergy();
+		int energy = data.energy();
+		var target = helper.spawn(EntityTypes.COW, new BlockPos(4, 3, 6));
+		target.setPos(caster.getX(), 100, caster.getZ() + 2);
+		helper.assertFalse(CrystalPowerRegistry.tryActivate(caster, PowersItems.VIOLET_CRYSTAL),
+				"A single soul cannot mirror wounds");
+		helper.assertTrue(data.energy() == energy && ActivationCooldowns.remainingTicks(caster,
+				CrystalPowerRegistry.get(PowersItems.VIOLET_CRYSTAL)) == 0,
+				"Single-target refusal wasted energy or cooldown");
+		helper.assertFalse(MindSessionManager.isParticipating(target.getUUID()), "Refusal locked the target");
+		var second = helper.spawn(EntityTypes.COW, new BlockPos(6, 3, 4));
+		second.setPos(caster.getX() + 2, 100, caster.getZ());
+		helper.assertTrue(CrystalPowerRegistry.tryActivate(caster, PowersItems.VIOLET_CRYSTAL),
+				"Two eligible souls could not link immediately after refusal");
+		SoulLinkAbility.clear(caster.getUUID());
+		helper.succeed();
+	}
+
 	@SuppressWarnings("removal")
 	private static void link(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact) {
 		var caster = helper.makeMockServerPlayerInLevel();

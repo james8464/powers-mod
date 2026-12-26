@@ -74,16 +74,18 @@ def live_menus(script, home, role):
             has_revision = True
         if action == "ARTIFACT":
             output.append(f"{tick}\tBIND\t{arg}")
-            # Binding opens a new server-authored wheel. Allow its round trip
-            # before capturing the selection and submitting the original action.
-            output.append(f"{tick+44}\tCLEAN\tui")
-            output.append(f"{tick+46}\tSCREENSHOT\tbinding-{tick}")
+            # Binding refreshes an open menu only. Reopen via the actual held item.
+            output += [f"{tick+4}\tKEY\tsneak on", f"{tick+14}\tUSE\tmain"]
+            output.append(f"{tick+42}\tCLEAN\tui")
+            output.append(f"{tick+44}\tSCREENSHOT\tbinding-{tick}")
             shift += 50
             tick += 50
         # The item gallery records only the held model. Keep diagnostics in the logs.
         if action == "SCREENSHOT" and home.name == "items":
             output.append(f"{tick}\tCLEAN\tui")
         output.append(f"{tick}\t{action}\t{arg}")
+        if action == "ARTIFACT":
+            output.append(f"{tick+1}\tKEY\tsneak off")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")
     return path

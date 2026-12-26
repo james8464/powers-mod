@@ -271,14 +271,15 @@ final class ShadowCommandRuntime {
 		}
 		LivingEntity target = choice.target();
 		session.body.orderAttack(target);
+		session.lastOrderTarget = target.getUUID();
 		String targetName = target.getName().getString();
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW).withMemory(state.memory()
 				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)
 				.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "attack")));
 		session.tasks.complete("combat_order_accepted");
-		String line = request.kind() == ShadowRequest.Kind.DEFEND
-				? targetName + " made a mistake. I’ll draw their fire."
-				: "I see " + targetName + ". Leave this one to me.";
+		String line = DIALOGUE.engage(targetName, request.kind() == ShadowRequest.Kind.DEFEND,
+				com.powers.entity.CombatCombinations.wardIntegrity(owner.level(), target) > 0,
+				session.body.hasLineOfSight(target), ShadowCompanionStore.get(owner).memory());
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), line);
 	}
 
@@ -290,7 +291,7 @@ final class ShadowCommandRuntime {
 			finishTask(owner, session, false, "unknown_power", request);
 			return;
 		}
-		if (id.equals("forcefield") && com.powers.power.state.MagicShieldManager.global()
+		if (id.equals("forcefield") && !request.targetName().equals("me") && com.powers.power.state.MagicShieldManager.global()
 				.snapshot(session.body.getUUID(), owner.level().getServer().getTickCount())
 				.filter(ward -> !session.body.getUUID().equals(ward.sourceOwner())).isPresent()) {
 			finishTask(owner, session, false, "gifted_ward", request);
@@ -306,12 +307,7 @@ final class ShadowCommandRuntime {
 						owner.level().getServer().getTickCount(), true));
 		if (result.success()) {
 			session.battle.cast(action, owner.level().getServer().getTickCount());
-			String target = !request.targetName().isBlank() ? request.targetName()
-					: choice.target() == null ? "" : choice.target().getName().getString();
-			ShadowCompanionStore.update(owner, state -> state.withMemory(state.memory()
-					.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, target)
-					.rememberReferent(ShadowConversationMemory.ReferentType.POWER, request.subject())
-					.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "use_power")));
+			choice.remember(owner, session, request, id);
 		}
 		finishTask(owner, session, result.success(), result.reason(), request);
 	}

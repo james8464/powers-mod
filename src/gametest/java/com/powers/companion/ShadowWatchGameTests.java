@@ -18,6 +18,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -73,6 +75,7 @@ public final class ShadowWatchGameTests {
 		try {
 			var session = PrivateCompanionManager.session(owner.getUUID());
 			session.body.setPos(owner.position());
+			checkHiddenBody(helper, owner, session.body);
 			PrivateCompanionManager.handleChat(owner, "shadow, protect this village while I'm gone");
 			helper.assertTrue(session.watch != null, "Watch did not start");
 			for (int x = 5; x <= 11; x++) for (int y = 1; y <= 3; y++)
@@ -91,6 +94,54 @@ public final class ShadowWatchGameTests {
 			PrivateCompanionManager.dismiss(owner);
 		}
 		helper.succeed();
+	}
+
+	private static void checkHiddenBody(GameTestHelper helper, ServerPlayer owner, ShadowCompanionEntity body) {
+		var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 1, 4));
+		zombie.setTarget(body);
+		helper.assertTrue(zombie.getTarget() == body, "Revealed Shadow was not a valid target");
+		body.igniteForSeconds(5);
+		body.addEffect(new MobEffectInstance(MobEffects.POISON, 60));
+		PrivateCompanionManager.handleChat(owner, "shadow, hide yourself");
+		helper.assertTrue(zombie.getTarget() == null && !zombie.canAttack(body)
+				&& !body.canBeHitByProjectile() && !body.isAttackable() && !body.isPickable()
+				&& !body.isPushable() && !body.canPickUpLoot() && body.isIgnoringBlockTriggers()
+				&& !body.isPreventingPlayerRest(helper.getLevel(), owner), "Hidden Shadow interfered with the world");
+		var motion = body.getDeltaMovement();
+		body.push(1, 1, 1);
+		body.knockback(1, 1, 0, zombie.damageSources().mobAttack(zombie), 5);
+		body.setNoGravity(false);
+		body.setInvisible(false);
+		body.igniteForSeconds(5);
+		body.setTicksFrozen(100);
+		helper.assertTrue(body.isInvisible() && body.isNoGravity() && body.getDeltaMovement().equals(motion)
+				&& !body.isOnFire() && body.getTicksFrozen() == 0 && !body.isAffectedByPotions()
+				&& !body.hasEffect(MobEffects.POISON) && !body.addEffect(new MobEffectInstance(MobEffects.POISON, 60))
+				&& !body.hurtServer(helper.getLevel(), body.damageSources().fellOutOfWorld(), 20),
+				"A hidden projection was affected by the environment");
+		var shields = com.powers.power.state.MagicShieldManager.global();
+		var session = PrivateCompanionManager.session(owner.getUUID());
+		session.lastOrderTarget = zombie.getUUID();
+		var followUp = new ShadowRequest(true, ShadowRequest.Kind.ATTACK, "Zombie", 1,
+				ShadowRequest.Range.AUTO, "finish him off", "");
+		int energy = body.energy();
+		PrivateCompanionManager.handleChat(owner, "shadow, shield me");
+		int after = body.energy();
+		helper.assertTrue(after < energy && shields.active(owner.getUUID(), helper.getLevel().getServer().getTickCount()),
+				"Hidden Shadow did not spend its own energy to ward the owner");
+		PrivateCompanionManager.handleChat(owner, "shadow, shield me");
+		helper.assertTrue(body.energy() == after, "An existing ward was charged twice");
+		shields.remove(owner.getUUID());
+		helper.assertTrue(ShadowOrderTarget.attack(owner, body, followUp).target() == zombie,
+				"Shielding the owner replaced the last combat mark");
+		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
+		zombie.setTarget(body);
+		helper.assertTrue(zombie.getTarget() == body && body.isPickable() && body.canBeHitByProjectile()
+				&& !body.isNoGravity() && body.isAffectedByPotions() && !body.isInvisible(),
+				"Reveal failed to restore the same physical body");
+		zombie.discard();
+		helper.assertTrue("lost_mark".equals(ShadowOrderTarget.attack(owner, body, followUp).failure()),
+				"A follow-up silently redirected to a different target");
 	}
 
 	@GameTest(padding = 48)

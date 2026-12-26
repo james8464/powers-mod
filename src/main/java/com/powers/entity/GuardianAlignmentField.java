@@ -35,7 +35,8 @@ public final class GuardianAlignmentField {
 			LivingEntity target = PerceptionSnapshotService.resolve(level, observation);
 			if (target == null || target.distanceToSqr(guardian) > radius * radius) continue;
 			boolean targetDark = target.entityTags().contains(SkillSystem.DARKNESS_TAG);
-			if (!(target instanceof FirstVessel) && !GuardianFieldRules.hostile(alignment, targetDark)) {
+			if (guardian.guardianAlly(target)
+					|| !(target instanceof FirstVessel) && !GuardianFieldRules.hostile(alignment, targetDark)) {
 				if (alignment == ArtifactAlignment.LIGHT) target.heal(guardian.eliteGuardian() ? 8.0F : 4.0F);
 				continue;
 			}

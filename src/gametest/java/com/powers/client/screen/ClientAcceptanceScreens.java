@@ -6,6 +6,10 @@ import com.powers.item.artifact.ArtifactActionCategory;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.MagicSignificance;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -21,6 +25,30 @@ public final class ClientAcceptanceScreens {
 		return new ArtifactCatalogueScreen(ArtifactMenuState.fromPacket(revision, alignment, selectedKey,
                 rank, sizeMorphOption, energy, favourites, List.of(), snapshots));
     }
+
+	public static void openCentre(ShadowSwordScreen wheel, boolean release) {
+		int x = wheel.width / 2, y = wheel.height / 2;
+		wheel.mouseMoved(x, y);
+		boolean accepted = release ? wheel.keyReleased(new KeyEvent(InputConstants.KEY_LSHIFT, 0, 0, false))
+				: wheel.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+		if (!accepted) throw new AssertionError("Wheel did not accept its centre control");
+	}
+
+	public static void selectResult(ArtifactCatalogueScreen screen, String query, String key) {
+		screen.verificationQuery(query, ArtifactCatalogueTab.ALL);
+		screen.verificationKey(InputConstants.KEY_DOWN);
+		if (screen.filteredCount() != 1 || !key.equals(screen.focusedActionKey())) {
+			throw new AssertionError("Expected one result for " + query + ", got " + catalogueProbe(screen));
+		}
+	}
+
+	public static void bindEighth(ArtifactCatalogueScreen screen) {
+		screen.verificationKey(InputConstants.KEY_8);
+	}
+
+	public static String eighthSlot(ArtifactCatalogueScreen screen) {
+		return screen.favouriteKey(7);
+	}
 
 	public static CatalogueProbe catalogueProbe(ArtifactCatalogueScreen screen) {
 		return new CatalogueProbe(screen.actionWidgetCount(), screen.actionWidgetAllocations(),

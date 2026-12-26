@@ -62,10 +62,24 @@ public final class SummonPersistenceGameTests {
 				ArtifactAlignment.DARKNESS);
 		helper.assertTrue(!natural.isRemoved(),
 				"Old owner membership survived guardian reassignment");
+		RadiantSentinel borrowed = PowersEntities.RADIANT_SENTINEL.create(level, EntitySpawnReason.MOB_SUMMONED);
+		helper.assertTrue(borrowed != null, "Radiant summon could not be created");
+		borrowed.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 4))));
+		borrowed.configureGuardian(secondOwner.getUUID(), 1_200, false, ArtifactAlignment.DARKNESS);
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		borrowed.saveWithoutId(output);
+		RadiantSentinel restored = PowersEntities.RADIANT_SENTINEL.create(level, EntitySpawnReason.LOAD);
+		helper.assertTrue(restored != null, "Radiant summon could not be recreated");
+		restored.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+		helper.assertTrue(level.addFreshEntity(restored) && restored.guardianSource() == ArtifactAlignment.DARKNESS
+						&& !restored.canAttack(natural) && !natural.canAttack(restored),
+				"Reloaded Radiant lost its sword binding or attacked its owner's Hollowed");
+		ArtifactGuardianSummons.revokeOwner(level.getServer(), secondOwner.getUUID(), ArtifactAlignment.LIGHT);
+		helper.assertTrue(!restored.isRemoved(), "Losing a Partisan revoked a sword-bound Radiant");
 		ArtifactGuardianSummons.revokeOwner(level.getServer(), secondOwner.getUUID(),
 				ArtifactAlignment.DARKNESS);
-		helper.assertTrue(natural.isRemoved(),
-				"New owner could not revoke its reassigned guardian");
+		helper.assertTrue(natural.isRemoved() && restored.isRemoved(),
+				"Revoking the sword left a Hollowed or borrowed Radiant behind");
 		helper.succeed();
 	}
 

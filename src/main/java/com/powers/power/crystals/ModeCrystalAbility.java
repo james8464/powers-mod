@@ -43,7 +43,7 @@ public final class ModeCrystalAbility extends Ability {
 
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
-		return selected(player).isSelectionAction(player) || player.isCrouching();
+		return selected(player).isSelectionAction(player) || player.isShiftKeyDown();
 	}
 
 	@Override
@@ -52,7 +52,7 @@ public final class ModeCrystalAbility extends Ability {
 		// Returning from an active dream/realm must remain free even when the
 		// convergence itself is cooling down.
 		if (selected.isSelectionAction(player)) return selected.activate(player, data);
-		if (player.isCrouching()) {
+		if (player.isShiftKeyDown()) {
 			if (radialSelector()) {
 				com.powers.network.CrystalSelectorPackets.open(player, this);
 				return true;

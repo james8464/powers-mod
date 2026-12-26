@@ -83,7 +83,7 @@ public final class ArtifactCatalogueViewModel {
 				break;
 			}
 		}
-		int next = Math.clamp((current < 0 ? 0 : current) + delta, 0, filtered.size() - 1);
+		int next = current < 0 ? firstVisibleIndex : Math.clamp(current + delta, 0, filtered.size() - 1);
 		selectedKey = filtered.get(next).key();
 		if (next < firstVisibleIndex) {
 			firstVisibleIndex = next;
@@ -137,13 +137,8 @@ public final class ArtifactCatalogueViewModel {
 		Map<String, Integer> recentOrder = order(recents);
 		List<ArtifactActionDefinition> result = new ArrayList<>();
 		for (ArtifactActionDefinition action : actions) {
-			boolean inTab = !query.isEmpty() || switch (tab) {
-				case FAVOURITES -> favouriteOrder.containsKey(action.key());
-				case RECENT -> recentOrder.containsKey(action.key());
-				case INNATE -> action.category() == ArtifactActionCategory.ROUTED_POWER;
-				case CRYSTALS -> action.category() == ArtifactActionCategory.ROUTED_CRYSTAL;
-				case SWORD -> action.category() == ArtifactActionCategory.DOMINION;
-			};
+			boolean inTab = !query.isEmpty() || tab.includes(action,
+					favouriteOrder.containsKey(action.key()), recentOrder.containsKey(action.key()));
 			if (inTab && (query.isEmpty() || searchText.getOrDefault(action.key(), "").contains(query))) {
 				result.add(action);
 			}

@@ -15,7 +15,7 @@ public enum Rite {
 	SUNDER("energy_drain", 4, 40, 18, 0xffdcab, "Unbinding", "Snap a creature into dust. Sneak to sweep a group."),
 	EFFIGY("void_beam", 6, 48, 24, 0xadacaa, "Hollow Print", "Burn a shadow onto a wall or floor. Sneak for a group."),
 	HORIZON("gravity_displacement", 7, 65, 42, 0x69d7eb, "Event Horizon", "Consumes terrain and creatures. Use repeated Lightning Strikes."),
-	SUNDERING("thunderclap", 6, 54, 36, 0xd59065, "Sundering", "Split the ground ahead. Worked stone stops the fault."),
+	SUNDERING("thunderclap", 6, 54, 36, 0xd59065, "Sundering", "Split earth and launch grounded foes. Sneak to shock without digging."),
 	RECLAIM("plant_healing_acceleration", 4, 32, 16, 0x86c582, "Reclamation", "Mend nearby earth torn up by magic in the last two minutes."),
 	TREMOR("telekinesis", 2, 12, 6, 0xe3bf93, "Tremorsense", "Stand on solid ground to sense hostile footsteps, even below you."),
 	LODESTONE("gravity_displacement", 3, 28, 18, 0xadbfce, "Magnetism", "Aim at a lodestone to draw nearby arrows out of flight."),

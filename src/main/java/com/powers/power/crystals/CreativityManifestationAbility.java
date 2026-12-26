@@ -27,7 +27,7 @@ public class CreativityManifestationAbility extends Ability {
 
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
-		return CreationBlueprintSelection.isSelectionGesture(player.isCrouching(), player.getXRot());
+		return CreationBlueprintSelection.isSelectionGesture(player.isShiftKeyDown(), player.getXRot());
 	}
 
 	@Override

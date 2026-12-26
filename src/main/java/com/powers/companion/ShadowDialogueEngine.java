@@ -111,6 +111,14 @@ public final class ShadowDialogueEngine {
 		return a <= b && a <= c ? first : b <= c ? second : third;
 	}
 
+	String engage(String name, boolean defend, boolean ward, boolean visible, ShadowConversationMemory memory) {
+		if (!visible) return name + " slipped out of sight. I’ll find an angle.";
+		if (ward) return name + " has a ward. Let’s see what breaks first.";
+		if (defend) return name + " picked the wrong fight. Get behind me.";
+		return vary(memory, "I have " + name + ". Keep the exit clear. I want them to run.",
+				name + " is mine. Save your arrows.", "Leave " + name + " to me. I’m owed a little fun.");
+	}
+
 	public String accepted(ShadowRequest request) {
 		return switch (request.kind()) {
 			case FOLLOW -> "Lead on. I’ll watch your back.";
@@ -137,6 +145,7 @@ public final class ShadowDialogueEngine {
 	/** Speak only the committed outcome of an immediate power order. */
 	public String powerResult(String id, boolean success, String reason) {
 		if (!success) return failure(reason);
+		if ("owner_ward".equals(reason)) return "Your ward is up. Let them waste their best shot.";
 		boolean stop = "power_stopped".equals(reason);
 		if ("forcefield".equals(id)) {
 			return stop ? "My ward is down." : "My ward is up. Let them waste a volley.";
@@ -162,8 +171,8 @@ public final class ShadowDialogueEngine {
 			case "void_beam" -> "A sliver of the void, straight through the dark.";
 			case "thunderclap" -> "I do love a loud entrance.";
 			case "starfall" -> "I brought the heavens down.";
-			case "ice_manipulation" -> "I’ve cast ice manipulation. Shall we break the ice?";
-			case "energy_beam" -> "I’ve cast energy beam. Keep them in the open.";
+			case "ice_manipulation" -> "A touch of frost. Shall I break the ice?";
+			case "energy_beam" -> "That beam should give them something to think about.";
 			case "telekinesis" -> "Away with them.";
 			case "breezy_bash" -> "Let them meet the wind.";
 			case "super_speed" -> "Try to keep up.";
@@ -182,6 +191,9 @@ public final class ShadowDialogueEngine {
 		String cause = reason == null ? "" : reason.toLowerCase(Locale.ROOT);
 		return switch (cause) {
 			case "gifted_ward" -> "I’m still wearing a borrowed ward. I can raise mine once it breaks.";
+			case "owner_warded" -> "Your ward still holds. I’ll save my strength.";
+			case "ward_unreachable" -> "Stay in sight, within sixteen blocks. Amethyst can spoil the ward.";
+			case "lost_mark" -> "I’ve lost the trail. Give me a fresh target.";
 			case "countered_or_blocked" -> "Something stopped my spell. Give me a clear shot or break their defences.";
 			case "server_work_budget" -> "Too many spells at once. Give me a heartbeat.";
 			case "inactive_power" -> "That power is already down.";

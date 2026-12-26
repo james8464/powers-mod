@@ -36,6 +36,10 @@ final class PacketFaultStreamsTest {
 
 	@Test
 	void favouriteSlotsAndRankNodesRemainIndependentCommands() {
+		assertNotEquals(PacketFaultStreams.key(new ShadowSwordPackets.SelectedPayload(
+				7L, "darkness", "innate/lightning_strike")),
+				PacketFaultStreams.key(new ShadowSwordPackets.SelectedPayload(
+				7L, "light", "innate/lightning_strike")));
 		assertNotEquals(PacketFaultStreams.key(new ShadowSwordPackets.BindFavouritePayload(
 				7L, "darkness", 0, "innate/fireball")),
 				PacketFaultStreams.key(new ShadowSwordPackets.BindFavouritePayload(

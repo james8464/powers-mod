@@ -1,11 +1,8 @@
 package com.powers.forge;
 
 import com.powers.entity.CombatCombinations;
-import com.powers.fx.CastPalette;
-
 import com.powers.fx.VisualLightning;
 import com.powers.PowersDataComponents;
-import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.network.PowersPackets;
 import com.powers.magic.runtime.PreparedMagicCast;
@@ -21,10 +18,8 @@ import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.PowerMessages;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -83,11 +78,6 @@ public final class CrucibleWeaponRuntime {
 			return false;
 		}
 		VisualLightning.spawn(level, target.position());
-		int color = weapon.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFF2B2;
-		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.6, color, 20, 0.0);
-		PowerFx.burst(level, target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK, 6, 0.25, 0.03);
-		PowerFx.sound(level, target.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.6F,
-				weapon.alignment() == ArtifactAlignment.DARKNESS ? 0.75F : 1.25F);
 		ServerMagicCasts.commit(magic, player);
 		PowersPackets.syncTo(player);
 		return true;

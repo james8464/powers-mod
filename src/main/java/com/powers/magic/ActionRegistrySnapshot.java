@@ -14,7 +14,11 @@ public record ActionRegistrySnapshot(long revision, Map<MagicActionId, MagicActi
 		Set<String> menuKeys, Map<String, String> aliases, ValidationState validation) {
 	public static final int MAX_ALIASES = 256;
 	public static final int MAX_ALIAS_DEPTH = 16;
-	private static final Set<String> MENU_NAMESPACES = Set.of("innate", "crystal", "unique", "dominion");
+	private static final Set<String> MENU_NAMESPACES = Set.of("innate", "crystal", "unique", "dominion", "spell", "rite");
+
+	// A rite has a distinct menu identity but resolves collisions using its parent school.
+	private static final Map<String, String> RITE_SCHOOLS = com.powers.power.rites.Rite.DIAL.stream()
+			.collect(java.util.stream.Collectors.toUnmodifiableMap(rite -> "rite/" + rite.key, rite -> rite.school));
 
 	public record ValidationState(boolean valid, int canonicalKeyCount, int aliasCount) { }
 
@@ -56,8 +60,9 @@ public record ActionRegistrySnapshot(long revision, Map<MagicActionId, MagicActi
 			String key = validKey(menuKey, "menu key");
 			int separator = key.indexOf('/');
 			if (separator <= 0 || separator != key.lastIndexOf('/')
+					|| key.startsWith("rite/") && !RITE_SCHOOLS.containsKey(key)
 					|| !MENU_NAMESPACES.contains(key.substring(0, separator))
-					|| !indexed.containsKey(new MagicActionId(key.substring(separator + 1)))) {
+					|| !indexed.containsKey(new MagicActionId(RITE_SCHOOLS.getOrDefault(key, key.substring(separator + 1))))) {
 				throw new IllegalArgumentException("Invalid canonical menu key: " + key);
 			}
 			if (!qualified.add(key)) throw new IllegalArgumentException("Duplicate menu key: " + key);
@@ -91,7 +96,7 @@ public record ActionRegistrySnapshot(long revision, Map<MagicActionId, MagicActi
 		String resolved = resolveKey(key);
 		if (resolved == null) return null;
 		int separator = resolved.indexOf('/');
-		return new MagicActionId(separator < 0 ? resolved : resolved.substring(separator + 1));
+		return new MagicActionId(RITE_SCHOOLS.getOrDefault(resolved, separator < 0 ? resolved : resolved.substring(separator + 1)));
 	}
 
 	/** Resolves a typed action or slash-qualified menu key without discarding its namespace. */

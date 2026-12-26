@@ -3,7 +3,6 @@ package com.powers.power.abilities;
 import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
-import com.powers.fx.LightningStrikeFx;
 import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
@@ -35,7 +34,6 @@ import java.util.UUID;
 /** Resolves loaded sky columns, protected bodies, and one finite conductive chain. */
 final class LightningStrikeImpactResolver {
 	private static final double SKY_HEIGHT = 28.0;
-	private static final int MAX_COUNTER_CUES = 8;
 	private static final int MAX_HIT_HISTORY = 64;
 
 	/** One loaded sky-to-surface endpoint and its pre-body result. */
@@ -81,13 +79,10 @@ final class LightningStrikeImpactResolver {
 		StrikeSite site = locate(level, caster, requested);
 		if (site == null) {
 			Vec3 point = finite(requested) ? requested : caster.position();
-			LightningStrikeFx.terminal(level, point,
-					LightningStrikeRules.Counterplay.UNLOADED);
 			return new ImpactResult(point, 0, LightningStrikeRules.Counterplay.UNLOADED);
 		}
 		LightningStrikeRules.Counterplay medium = site.counterplay();
 		if (!LightningStrikeRules.impactAllowed(medium)) {
-			LightningStrikeFx.terminal(level, site.point(), medium);
 			return new ImpactResult(site.point(), 0, medium);
 		}
 
@@ -103,9 +98,9 @@ final class LightningStrikeImpactResolver {
 			affected += conduct(level, caster, tribunal,
 					direct.chainOrigin(), direct.struck());
 		}
-		VisualLightning.spawn(level, site.point());
-		LightningStrikeFx.impact(level, site.sky(), site.point(), radius,
-				beat, medium, affected, tribunal.empoweredImpact);
+		// Dominion hits again four ticks later during the same vanilla flash.
+		// Keep its damage and protection checks without a second bolt or thunder.
+		if (beat == LightningStrikeRules.Beat.PRIMARY) VisualLightning.spawn(level, site.point());
 		return new ImpactResult(site.point(), affected, medium);
 	}
 
@@ -175,7 +170,6 @@ final class LightningStrikeImpactResolver {
 		int limit = Math.min(LightningStrikeRules.targetLimit(
 				tribunal.empoweredImpact, tribunal.ancientMastery), candidates.size());
 		int affected = 0;
-		int counterCues = 0;
 		LivingEntity chainOrigin = null;
 		Set<UUID> struck = new LinkedHashSet<>();
 		struck.add(caster.getUUID());
@@ -184,10 +178,6 @@ final class LightningStrikeImpactResolver {
 			LivingEntity target = candidates.get(index);
 			if (tribunal.hits.getOrDefault(target.getUUID(), 0) >= 2) continue;
 			if (!lineClear(level, site.point(), target)) {
-				if (counterCues++ < MAX_COUNTER_CUES) {
-					LightningStrikeFx.terminal(level, bodyCenter(target),
-							LightningStrikeRules.Counterplay.OBSTRUCTED);
-				}
 				continue;
 			}
 			LightningStrikeRules.Counterplay counter = LightningStrikeBodyResolver.resolve(
@@ -199,18 +189,11 @@ final class LightningStrikeImpactResolver {
 				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD && damage > 0.0F) {
 					target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
 				}
-				if (counterCues++ < MAX_COUNTER_CUES) {
-					LightningStrikeFx.terminal(level, bodyCenter(target), counter);
-				}
 				continue;
 			}
 			boolean hurt = damage > 0.0F
 					&& target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
 			if (!hurt) {
-				if (counterCues++ < MAX_COUNTER_CUES) {
-					LightningStrikeFx.terminal(level, bodyCenter(target),
-							LightningStrikeRules.Counterplay.RESISTED);
-				}
 				continue;
 			}
 			recordHit(tribunal, target.getUUID());
@@ -219,21 +202,14 @@ final class LightningStrikeImpactResolver {
 			LightningStrikeRules.Counterplay secondary = LightningStrikeRules.secondaryDecision(
 					true, BodyProxyManager.isProxy(target), EntityFreezeController.isFrozen(target));
 			if (secondary != LightningStrikeRules.Counterplay.STRIKE) {
-				if (counterCues++ < MAX_COUNTER_CUES) {
-					LightningStrikeFx.terminal(level, bodyCenter(target), secondary);
-				}
 				continue;
 			}
-			if (tribunal.trueSight) reveal(level, target);
+			if (tribunal.trueSight) reveal(target);
 			if (beat == LightningStrikeRules.Beat.PRIMARY && chainOrigin == null
 					&& target.isAlive()) {
 				var medium = LightningConductanceRuntime.classify(level, target);
-				if (medium == LightningStrikeRules.Conductance.LIGHTNING_ROD) {
-					if (counterCues++ < MAX_COUNTER_CUES) {
-						LightningStrikeFx.terminal(level, bodyCenter(target),
-								LightningStrikeRules.Counterplay.GROUNDING_ROD);
-					}
-				} else if (medium != LightningStrikeRules.Conductance.NONE) {
+				if (medium != LightningStrikeRules.Conductance.NONE
+						&& medium != LightningStrikeRules.Conductance.LIGHTNING_ROD) {
 					chainOrigin = target;
 				}
 			}
@@ -260,18 +236,13 @@ final class LightningStrikeImpactResolver {
 			double distance = current.distanceTo(next);
 			boolean loaded = LoadedChunks.contains(level, next.blockPosition());
 			if (!lineClear(level, bodyCenter(current), next)) {
-				LightningStrikeFx.terminal(level, bodyCenter(next),
-						LightningStrikeRules.Counterplay.OBSTRUCTED);
 				break;
 			}
 			if (medium == LightningStrikeRules.Conductance.LIGHTNING_ROD) {
-				LightningStrikeFx.terminal(level, bodyCenter(next),
-						LightningStrikeRules.Counterplay.GROUNDING_ROD);
 				break;
 			}
 			if (!LightningStrikeRules.chainEligible(medium, loaded,
 					struck.contains(next.getUUID()), distance, range, counter)) {
-				LightningStrikeFx.terminal(level, bodyCenter(next), counter);
 				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
 					float attempted = (float) (tribunal.baseDamage
 							* LightningStrikeRules.chainDamageMultiplier(link, medium));
@@ -284,22 +255,17 @@ final class LightningStrikeImpactResolver {
 					* LightningStrikeRules.chainDamageMultiplier(link, medium));
 			if (damage <= 0.0F
 					|| !next.hurtServer(level, new PowerDamage.Lightning(caster), damage)) {
-				LightningStrikeFx.terminal(level, bodyCenter(next),
-						LightningStrikeRules.Counterplay.RESISTED);
 				break;
 			}
 			struck.add(next.getUUID());
 			recordHit(tribunal, next.getUUID());
 			affected++;
-			LightningStrikeFx.chain(level, bodyCenter(current), bodyCenter(next),
-					link, false, medium);
 			LightningStrikeRules.Counterplay secondary = LightningStrikeRules.secondaryDecision(
 					true, BodyProxyManager.isProxy(next), EntityFreezeController.isFrozen(next));
 			if (secondary != LightningStrikeRules.Counterplay.STRIKE) {
-				LightningStrikeFx.terminal(level, bodyCenter(next), secondary);
 				break;
 			}
-			if (tribunal.trueSight) reveal(level, next);
+			if (tribunal.trueSight) reveal(next);
 			if (LightningStrikeRules.forkAllowed(tribunal.soulEcho, link)) {
 				affected += fork(level, caster, tribunal, next, struck, range);
 			}
@@ -319,19 +285,14 @@ final class LightningStrikeImpactResolver {
 				level, caster, target, bodyCenter(origin),
 				level.getServer().getTickCount(), true);
 		if (!lineClear(level, bodyCenter(origin), target)) {
-			LightningStrikeFx.terminal(level, bodyCenter(target),
-					LightningStrikeRules.Counterplay.OBSTRUCTED);
 			return 0;
 		}
 		if (medium == LightningStrikeRules.Conductance.LIGHTNING_ROD) {
-			LightningStrikeFx.terminal(level, bodyCenter(target),
-					LightningStrikeRules.Counterplay.GROUNDING_ROD);
 			return 0;
 		}
 		if (!LightningStrikeRules.chainEligible(medium,
 				LoadedChunks.contains(level, target.blockPosition()),
 				struck.contains(target.getUUID()), origin.distanceTo(target), range, counter)) {
-			LightningStrikeFx.terminal(level, bodyCenter(target), counter);
 			if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
 				target.hurtServer(level, new PowerDamage.Lightning(caster),
 						(float) (tribunal.baseDamage
@@ -345,20 +306,14 @@ final class LightningStrikeImpactResolver {
 				* LightningStrikeRules.conductanceDamageScale(medium));
 		if (damage <= 0.0F
 				|| !target.hurtServer(level, new PowerDamage.Lightning(caster), damage)) {
-			LightningStrikeFx.terminal(level, bodyCenter(target),
-					LightningStrikeRules.Counterplay.RESISTED);
 			return 0;
 		}
 		struck.add(target.getUUID());
 		recordHit(tribunal, target.getUUID());
-		LightningStrikeFx.chain(level, bodyCenter(origin), bodyCenter(target),
-				1, true, medium);
 		LightningStrikeRules.Counterplay secondary = LightningStrikeRules.secondaryDecision(
 				true, BodyProxyManager.isProxy(target), EntityFreezeController.isFrozen(target));
-		if (secondary != LightningStrikeRules.Counterplay.STRIKE) {
-			LightningStrikeFx.terminal(level, bodyCenter(target), secondary);
-		} else if (tribunal.trueSight) {
-			reveal(level, target);
+		if (secondary == LightningStrikeRules.Counterplay.STRIKE && tribunal.trueSight) {
+			reveal(target);
 		}
 		return 1;
 	}
@@ -383,14 +338,10 @@ final class LightningStrikeImpactResolver {
 	}
 
 	/** Insight reveals only a body that accepted damage and can carry secondary magic. */
-	private static void reveal(ServerLevel level, LivingEntity target) {
-		boolean concealed = target.isInvisible();
-		if (target instanceof ServerPlayer player) {
-			concealed |= InvisibilityToggleAbility.reveal(player);
-		}
+	private static void reveal(LivingEntity target) {
+		if (target instanceof ServerPlayer player) InvisibilityToggleAbility.reveal(player);
 		target.addEffect(PowerStatusEffects.hidden(MobEffects.GLOWING, 80,
 				0, true, true));
-		if (concealed) LightningStrikeFx.revelation(level, bodyCenter(target));
 	}
 
 	/** Records no more than two authored verdict hits per body and sixty-four identities. */

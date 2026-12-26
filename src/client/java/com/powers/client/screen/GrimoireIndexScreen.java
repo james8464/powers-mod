@@ -190,6 +190,24 @@ public final class GrimoireIndexScreen extends Screen {
 		}
 	}
 
+	static ItemStack icon(String id) {
+		return new ItemStack(switch (id) {
+			case "soul_compass" -> Items.COMPASS;
+			case "augury" -> Items.CLOCK;
+			case "cartographers_star" -> Items.MAP;
+			case "celestial_ruin" -> Items.FIRE_CHARGE;
+			case "dimensional_anchor" -> Items.ENDER_EYE;
+			case "blood_reading" -> Items.REDSTONE;
+			case "grave_recall" -> Items.RECOVERY_COMPASS;
+			case "purification_circle" -> Items.GHAST_TEAR;
+			case "verdant_tending" -> Items.OAK_SAPLING;
+			case "hearth_sanctuary" -> Items.LANTERN;
+			case "ward_breaking_ritual" -> Items.AMETHYST_SHARD;
+			case "dispel" -> Items.SHEARS;
+			default -> Items.ENCHANTED_BOOK;
+		});
+	}
+
 	private final class SpellRow extends Button {
 		private final int index;
 		private final List<FormattedCharSequence> name;
@@ -203,21 +221,7 @@ public final class GrimoireIndexScreen extends Screen {
 					}, DEFAULT_NARRATION);
 			this.index = index;
 			this.name = font.split(getMessage(), textWidth - 26);
-			this.icon = new ItemStack(switch (entry.id()) {
-				case "soul_compass" -> Items.COMPASS;
-				case "augury" -> Items.CLOCK;
-				case "cartographers_star" -> Items.MAP;
-				case "celestial_ruin" -> Items.FIRE_CHARGE;
-				case "dimensional_anchor" -> Items.ENDER_EYE;
-				case "blood_reading" -> Items.REDSTONE;
-				case "grave_recall" -> Items.RECOVERY_COMPASS;
-				case "purification_circle" -> Items.GHAST_TEAR;
-				case "verdant_tending" -> Items.OAK_SAPLING;
-				case "hearth_sanctuary" -> Items.LANTERN;
-				case "ward_breaking_ritual" -> Items.AMETHYST_SHARD;
-				case "dispel" -> Items.SHEARS;
-				default -> Items.ENCHANTED_BOOK;
-			});
+			this.icon = icon(entry.id());
 		}
 
 		@Override

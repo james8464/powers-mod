@@ -167,11 +167,17 @@ public final class BossSupportResponseGameTests {
 		float vesselHealth = vessel.effectiveHealth();
 		float lightHealth = bosses.get(1).getHealth();
 		helper.assertTrue(vesselHealth < vessel.effectiveMaximumHealth(), "First Vessel fixture was not injured");
+		var raider = helper.spawn(EntityTypes.CREEPER, new BlockPos(2, 3, 5));
+		raider.setNoAi(true);
+		raider.setNoGravity(true);
+		raider.setPos(caster.getX() + 4, 100, caster.getZ() + 12);
+		float raiderHealth = raider.getHealth();
 		activateDominion(helper, caster, ArtifactAlignment.LIGHT, 8, "dominion/solar_firmament");
 		helper.assertTrue(ArtifactFieldManager.contains(helper.getLevel(), bosses.get(0).position(), ArtifactAlignment.LIGHT),
 				"Solar Firmament did not cover the boss arena");
 		helper.runAfterDelay(22, () -> {
 			try {
+				helper.assertTrue(raider.getHealth() < raiderHealth, "Solar Firmament ignored a hostile monster");
 				helper.assertTrue(bosses.get(0).getHealth() < darkHealth, "Solar Firmament did not damage Dark Herald");
 				helper.assertTrue(bosses.get(1).getHealth() > lightHealth && vessel.effectiveHealth() > vesselHealth,
 						"Solar Firmament did not heal both injured non-Darkness bosses");
@@ -390,8 +396,23 @@ public final class BossSupportResponseGameTests {
 		double vesselHealth = vessel.effectiveHealth();
 		helper.assertTrue(ArtifactWeaponManager.select(caster, ArtifactAlignment.LIGHT, "dominion/daybreak_wave", -1),
 				"Daybreak Wave selection failed");
-		helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, ArtifactAlignment.LIGHT)
-				== AbilityActivationService.Result.ACTIVATED && data.energy() < energy, "Daybreak Wave did not commit");
+		var open = helper.spawn(EntityTypes.CREEPER, new BlockPos(2, 3, 6));
+		var hidden = helper.spawn(EntityTypes.CREEPER, new BlockPos(6, 3, 6));
+		open.setPos(caster.getX() - 3, 100, caster.getZ() + 6);
+		hidden.setPos(caster.getX() + 3, 100, caster.getZ() + 6);
+		open.setHealth(12);
+		hidden.setHealth(12);
+		var cover = caster.blockPosition().offset(1, 1, 2);
+		var original = helper.getLevel().getBlockState(cover);
+		try {
+			helper.getLevel().setBlockAndUpdate(cover, Blocks.STONE.defaultBlockState());
+			helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, ArtifactAlignment.LIGHT)
+					== AbilityActivationService.Result.ACTIVATED && data.energy() < energy, "Daybreak Wave did not commit");
+			helper.assertTrue(open.getHealth() < 12, "Daybreak treated a hostile monster as an ally");
+			helper.assertTrue(hidden.getHealth() == 12, "Daybreak reached through solid cover");
+		} finally {
+			helper.getLevel().setBlockAndUpdate(cover, original);
+		}
 		helper.assertTrue(dark.getHealth() < darkHealth, "Daybreak Wave did not damage the Dark Herald");
 		helper.assertTrue(light.getHealth() >= lightHealth && vessel.effectiveHealth() >= vesselHealth
 				&& !light.hasEffect(MobEffects.POISON) && !vessel.hasEffect(MobEffects.POISON),
@@ -780,6 +801,36 @@ public final class BossSupportResponseGameTests {
 					: instance != null && instance.getDuration() == reactionTicks,
 					"Artifact alignment produced the wrong boss reaction: " + effect);
 		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	@SuppressWarnings("removal")
+	public void lifeBloomSkipsRecentAttackerAndProtectsReservedEffects(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		var teammate = helper.makeMockServerPlayerInLevel();
+		var attacker = helper.makeMockServerPlayerInLevel();
+		var origin = helper.absolutePos(new BlockPos(4, 3, 4));
+		caster.setPos(origin.getX(), 100, origin.getZ());
+		teammate.setPos(origin.getX() + 2, 100, origin.getZ());
+		attacker.setPos(origin.getX() - 2, 100, origin.getZ());
+		for (var player : java.util.List.of(teammate, attacker)) {
+			player.setHealth(4F);
+			player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+		}
+		teammate.addEffect(new MobEffectInstance(MobEffects.SPEED, 200));
+		teammate.addEffect(new MobEffectInstance(com.powers.PowersEffects.EXHAUSTION, 200));
+		teammate.addEffect(new MobEffectInstance(com.powers.PowersEffects.AMETHYST_POISONING, 200));
+		caster.setLastHurtByMob(attacker);
+		helper.assertTrue(new com.powers.power.crystals.LifeBloomAbility().activate(caster, PlayerPowers.get(caster)),
+				"Green cast failed");
+		helper.assertTrue(teammate.getHealth() == teammate.getMaxHealth()
+				&& !teammate.hasEffect(MobEffects.POISON) && teammate.hasEffect(MobEffects.SPEED)
+				&& teammate.hasEffect(com.powers.PowersEffects.EXHAUSTION)
+				&& teammate.hasEffect(com.powers.PowersEffects.AMETHYST_POISONING),
+				"Neutral co-op player missed support or lost a protected effect");
+		helper.assertTrue(attacker.getHealth() == 4F && attacker.hasEffect(MobEffects.POISON)
+				&& !attacker.hasEffect(MobEffects.REGENERATION), "Life Bloom sustained the opposing player");
 		helper.succeed();
 	}
 

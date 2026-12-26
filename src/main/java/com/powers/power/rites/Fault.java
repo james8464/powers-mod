@@ -2,21 +2,44 @@ package com.powers.power.rites;
 
 import com.powers.config.ResolvedPowerPolicy;
 import com.powers.fx.PowerFx;
+import com.powers.player.PlayerPowers;
+import com.powers.power.PowerDamage;
+import com.powers.power.abilities.ControlResistance;
+import com.powers.power.abilities.ForcefieldAbility;
+import com.powers.protection.ConsentKind;
 import com.powers.protection.PowerProtection;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
+import com.powers.protection.ProtectionQuery;
+import com.powers.spell.SpellFieldManager;
+import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 
 /** A travelling fracture follows exposed soil up and down steps, stopping at masonry. */
 final class Fault extends EarthRites.Working {
+	private static final int MAX_HITS = 24;
+	private final Set<UUID> struck = new HashSet<>();
+	private final boolean shockOnly;
 	private final Vec3 from, forward, side;
 	private int distance, remaining, y;
 	private final Random grain;
@@ -25,6 +48,7 @@ final class Fault extends EarthRites.Working {
 
 	Fault(ServerPlayer p) {
 		super(p, Rite.SUNDERING, p.blockPosition().below(), 80);
+		shockOnly = p.isShiftKeyDown();
 		from = p.position();
 		grain = new Random(origin.asLong() ^ Long.rotateLeft(level.getGameTime(), 13));
 		forward = Vec3.directionFromRotation(0, p.getYRot());
@@ -34,8 +58,9 @@ final class Fault extends EarthRites.Working {
 	}
 
 	@Override boolean step(ServerPlayer p) {
-		if (remaining <= 0 || (pending == null && distance >= 10 + rank * 3) || !ResolvedPowerPolicy.resolve(level).allowTerrainDamage()
-				|| !PowerProtection.mayRitual(p, level, origin)) return false;
+		if (pending == null && distance >= 10 + rank * 3) return false;
+		if (!shockOnly && (remaining <= 0 || !ResolvedPowerPolicy.resolve(level).allowTerrainDamage())) return false;
+		if (!SingularityBounds.permitted(level, p, Vec3.atCenterOf(origin))) return false;
 		if (distance == 0 && !ScarMemory.natural(level.getBlockState(origin))) return false;
 		// A bounded walk follows the cast bearing. Fill the elbow of each diagonal
 		// step first, so a fracture cannot skip over the corner of a wall.
@@ -60,7 +85,7 @@ final class Fault extends EarthRites.Working {
 		}
 		pending = null;
 		if (!advance(p, pos.atY(y), 2 + rank / 4)) return false;
-		if (rank >= 6 && distance > 2 && grain.nextInt(4) == 0) {
+		if (!shockOnly && rank >= 6 && distance > 2 && grain.nextInt(4) == 0) {
 			int n = grain.nextBoolean() ? 1 : -1;
 			var top = Math.abs(side.x) >= Math.abs(side.z) ? last.offset(n, 0, 0) : last.offset(0, 0, n);
 			if (LoadedChunks.contains(level, top) && level.getBlockState(top.above()).isAir()) cut(p, top, 1);
@@ -73,10 +98,88 @@ final class Fault extends EarthRites.Working {
 				|| !LoadedChunks.contains(level, pos)) return false;
 		if (!level.getBlockState(pos.above()).isAir()) pos = pos.above();
 		else if (level.getBlockState(pos).isAir()) pos = pos.below();
-		if (!level.getBlockState(pos.above()).isAir() || !cut(caster, pos, depth)) return false;
+		if (!level.getBlockState(pos.above()).isAir()) return false;
+		if (shockOnly) {
+			var state = level.getBlockState(pos);
+			if (!ScarMemory.natural(state) || !shockAllowed(caster, pos)) return false;
+			surface(pos, state);
+		} else if (!cut(caster, pos, depth)) return false;
+		shake(caster, pos);
 		last = pos;
 		y = pos.getY();
 		return true;
+	}
+
+	// Shock mode does not edit terrain, but still respects territorial claims.
+	private boolean shockAllowed(ServerPlayer caster, BlockPos pos) {
+		var center = Vec3.atCenterOf(pos);
+		return SingularityBounds.permitted(level, caster, center)
+				&& PowerProtectionAdapters.allows(new ProtectionQuery(ProtectionAction.TERRAIN,
+						level, pos, caster.getUUID(), null))
+				&& SpellFieldManager.firstHarmfulRayIntercept(level, caster.getUUID(),
+						caster.getEyePosition(), center).isEmpty();
+	}
+
+	private void shake(ServerPlayer caster, BlockPos pos) {
+		if (struck.size() >= MAX_HITS) return;
+		var crest = Vec3.atBottomCenterOf(pos.above()).add(0, .12, 0);
+		double radius = 1.2 + .055 * rank;
+		var bounds = AABB.ofSize(crest, 2 * radius, 1.5, 2 * radius);
+		int tick = level.getServer().getTickCount();
+		for (var target : BoundedEntityCandidates.living(level, bounds, 16,
+				t -> t != caster && (t instanceof ServerPlayer || t.getType().getCategory() == MobCategory.MONSTER)
+						&& t.onGround() && !t.isPassenger() && !struck.contains(t.getUUID())
+						&& Math.abs(t.getY() - crest.y) < .72 && t.distanceToSqr(crest) <= radius * radius)) {
+			if (!caster.isAlive() || caster.level() != level || struck.size() >= MAX_HITS) break;
+			var body = target.getBoundingBox().getCenter();
+			var support = target.blockPosition().below();
+			if (!CombatImpact.allowed(caster, target) || ForcefieldAbility.wardOwner(target, tick) != null
+					|| !pos.equals(support) && !shockAllowed(caster, support)
+					|| !SingularityBounds.loaded(level, caster.getEyePosition(), target.getEyePosition())
+					|| !caster.hasLineOfSight(target) || !SingularityBounds.loaded(level, crest, body)
+					|| level.clip(new ClipContext(crest, body, ClipContext.Block.COLLIDER,
+							ClipContext.Fluid.NONE, caster)).getType() != HitResult.Type.MISS) continue;
+			struck.add(target.getUUID());
+			boolean control = canLift(caster, target);
+			if (!caster.isAlive() || caster.level() != level) break;
+			var resistance = ControlResistance.outcome(target);
+			if (control && resistance == ControlResistance.Outcome.FULL && target.isUsingItem()) {
+				var use = target.getUseItem().getUseAnimation();
+				if (use == ItemUseAnimation.BOW || use == ItemUseAnimation.CROSSBOW || use == ItemUseAnimation.BLOCK)
+					target.stopUsingItem();
+			}
+			// PvP damage and forced movement have separate permissions. Vanilla
+			// damage can itself add knockback, so preserve existing motion on denial.
+			var before = target.getDeltaMovement();
+			if (!target.hurtServer(level, PowerDamage.source(caster), 4 + .65f * rank)
+					|| !target.isAlive() || target.level() != level) continue;
+			var lift = ControlResistance.adjustImpulse(new Vec3(0, .42 + .028 * rank, 0), resistance);
+			var box = target.getBoundingBox().move(lift);
+			boolean launch = control && SingularityBounds.loaded(level, box) && level.noBlockCollision(target, box);
+			target.setDeltaMovement(launch ? before.add(lift) : before);
+			target.syncVelocity = true;
+		}
+	}
+
+	private boolean canLift(ServerPlayer caster, LivingEntity target) {
+		if (SpellFieldManager.blocksForcedMovement(level, target, caster.getUUID())) return false;
+		if (target instanceof ServerPlayer player) {
+			var policy = ResolvedPowerPolicy.resolve(level);
+			if (policy.requireTeleportConsent() && !policy.hostileForcedMovement()
+					&& !PlayerPowers.get(player).allowsConsent(ConsentKind.TELEPORT)) return false;
+		}
+		return PowerProtection.mayForceMove(caster, target);
+	}
+
+	private void surface(BlockPos top, BlockState state) {
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+				top.getX() + .5, top.getY() + 1.04, top.getZ() + .5, shockOnly ? 8 : 13, .36, .12, .36, .19);
+		if (distance % 3 == 1 && pending == null && !top.equals(last)) {
+			var sounds = state.getSounds(level);
+			var cue = shockOnly ? sounds.stepSound() : sounds.breakSound();
+			PowerFx.sound(level, Vec3.atCenterOf(top), cue.map(net.minecraft.core.Holder::value)
+					.orElse(SoundEvents.SCULK_CLICKING), 1.25f, .56f + grain.nextFloat() * .22f);
+		}
 	}
 
 	private boolean cut(ServerPlayer caster, BlockPos top, int depth) {
@@ -92,12 +195,7 @@ final class Fault extends EarthRites.Working {
 			level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(caster, state));
 			ScarMemory.record(level, pos, state);
 			remaining--;
-			if (removed++ == 0) {
-				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
-						pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, 13, .36, .15, .36, .22);
-				if (distance % 3 == 1 && depth > 2) PowerFx.sound(level, Vec3.atCenterOf(top),
-						state.getSounds(level).breakSound().map(net.minecraft.core.Holder::value).orElse(SoundEvents.SCULK_CLICKING), 1.35f, .56f + grain.nextFloat() * .22f);
-			}
+			if (removed++ == 0) surface(top, state);
 		}
 		return removed > 0;
 	}

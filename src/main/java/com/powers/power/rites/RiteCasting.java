@@ -83,10 +83,23 @@ public final class RiteCasting extends Ability {
 		return false;
 	}
 
+	public static RiteCasting forKey(String key) {
+		return CASTS.get(Rite.valueOf(key.toUpperCase(java.util.Locale.ROOT)));
+	}
+
 	public static boolean cast(ServerPlayer p, Rite rite) {
+		return CASTS.get(rite).invoke(p, false);
+	}
+
+	/** A held, authorized blade supplies the unlock. The rite still owns all costs and follow-ups. */
+	public boolean castFromSword(ServerPlayer p) {
+		return ArtifactWeaponManager.isSwordSelection(p, this) && invoke(p, true);
+	}
+
+	private boolean invoke(ServerPlayer p, boolean blade) {
 		if (!mayRequest(p)) return false;
-		var ability = CASTS.get(rite);
-		if (!ability.isSelectionAction(p) && !unlocked(p, rite)) return false;
+		var ability = this;
+		if (!blade && !ability.isSelectionAction(p) && !unlocked(p, rite)) return false;
 		boolean success = AbilityActivationService.activate(p, ability, ability.id().toString())
 				== AbilityActivationService.Result.ACTIVATED;
 		if (success) RitePulse.sync(p);

@@ -42,7 +42,12 @@ public final class ShadowSwordPackets {
 	public record OpenMenuPayload(long revision, String alignment, String selectedKey, int rank,
 			int sizeMorphOption, int energy, java.util.List<String> favourites,
 			java.util.List<String> recents,
-			java.util.List<ArtifactActionSnapshot> actions) implements CustomPacketPayload {
+			java.util.List<ArtifactActionSnapshot> actions, boolean refreshOnly) implements CustomPacketPayload {
+		public OpenMenuPayload(long revision, String alignment, String selectedKey, int rank,
+				int sizeMorphOption, int energy, java.util.List<String> favourites, java.util.List<String> recents,
+				java.util.List<ArtifactActionSnapshot> actions) {
+			this(revision, alignment, selectedKey, rank, sizeMorphOption, energy, favourites, recents, actions, false);
+		}
 		public static final Type<OpenMenuPayload> TYPE = new Type<>(PowersMod.id("open_shadow_sword"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, OpenMenuPayload> STREAM_CODEC =
 				StreamCodec.composite(
@@ -55,6 +60,7 @@ public final class ShadowSwordPackets {
 						ACTION_LIST_CODEC, OpenMenuPayload::favourites,
 						ACTION_LIST_CODEC, OpenMenuPayload::recents,
 						SNAPSHOT_LIST_CODEC, OpenMenuPayload::actions,
+						ByteBufCodecs.BOOL, OpenMenuPayload::refreshOnly,
 						OpenMenuPayload::new);
 
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
@@ -84,15 +90,31 @@ public final class ShadowSwordPackets {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** Acknowledge a scroll or equip without opening a menu or sending the full catalogue. */
+	public record SelectedPayload(long revision, String alignment, String actionKey) implements CustomPacketPayload {
+		public static final Type<SelectedPayload> TYPE = new Type<>(PowersMod.id("artifact_selection_state"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SelectedPayload> STREAM_CODEC =
+				StreamCodec.composite(ByteBufCodecs.VAR_LONG, SelectedPayload::revision,
+						ALIGNMENT_CODEC, SelectedPayload::alignment,
+						ACTION_KEY_CODEC, SelectedPayload::actionKey, SelectedPayload::new);
+
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** Selects and casts one release-confirmed favourite under server authority. */
-	public record CommitPayload(long revision, String alignment, String actionKey, int option)
+	public record CommitPayload(long revision, String alignment, String actionKey, int option, boolean crouching)
 			implements CustomPacketPayload {
+		public CommitPayload(long revision, String alignment, String actionKey, int option) {
+			this(revision, alignment, actionKey, option, false);
+		}
+
 		public static final Type<CommitPayload> TYPE = new Type<>(PowersMod.id("commit_artifact_wheel"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, CommitPayload> STREAM_CODEC =
 				StreamCodec.composite(ByteBufCodecs.VAR_LONG, CommitPayload::revision,
 						ALIGNMENT_CODEC, CommitPayload::alignment,
 						ACTION_KEY_CODEC, CommitPayload::actionKey,
-						ByteBufCodecs.VAR_INT, CommitPayload::option, CommitPayload::new);
+						ByteBufCodecs.VAR_INT, CommitPayload::option,
+						ByteBufCodecs.BOOL, CommitPayload::crouching, CommitPayload::new);
 
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
@@ -150,6 +172,7 @@ public final class ShadowSwordPackets {
 	}
 
 	static void initialize() {
+		PayloadTypeRegistry.clientboundPlay().register(SelectedPayload.TYPE, SelectedPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenMenuPayload.TYPE, OpenMenuPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenTeleportPayload.TYPE, OpenTeleportPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SelectPayload.TYPE, SelectPayload.STREAM_CODEC);
@@ -183,7 +206,13 @@ public final class ShadowSwordPackets {
 							() -> PacketRateLimiter.allow(player, PacketRateLimiter.Lane.ARTIFACT), () -> {
 								if (ArtifactWeaponManager.select(player, alignment,
 										payload.actionKey(), payload.option())) {
-									ArtifactWeaponManager.activateSelected(player, alignment);
+									boolean previous = player.isShiftKeyDown();
+									try {
+										player.setShiftKeyDown(payload.crouching());
+										ArtifactWeaponManager.activateSelected(player, alignment);
+									} finally {
+										player.setShiftKeyDown(previous);
+									}
 								}
 							});
 				});
@@ -197,11 +226,18 @@ public final class ShadowSwordPackets {
 							() -> validArtifactContext(player, alignment, payload.actionKey())
 									&& ArtifactScrollRules.validDirection(payload.direction())
 									&& selected != null && selected.definition().key().equals(payload.actionKey()),
-							() -> refreshArtifact(player, alignment),
+							() -> {
+								// A lost selection reply or a second scroll in flight must not strand the wheel.
+								if (selected != null && !selectedKey.equals(payload.actionKey())
+										&& validArtifactContext(player, alignment, selectedKey)) {
+									acknowledge(player, alignment, selectedKey);
+								} else refreshArtifact(player, alignment);
+							},
 							() -> PacketRateLimiter.allow(player, PacketRateLimiter.Lane.ARTIFACT), () -> {
-								String next = ArtifactFavouriteRules.cycle(
-										ArtifactSelectionState.favourites(player, alignment),
-										selected.definition().key(), payload.direction());
+								var favourites = ArtifactSelectionState.favourites(player, alignment).stream()
+										.map(key -> ArtifactActionCatalogue.find(alignment, key)).toList();
+								String next = ArtifactSelectionRules.cycleKey(favourites, selectedKey, alignment,
+										ArtifactWeaponManager.rank(player, alignment), payload.direction());
 								if (next != null) ArtifactWeaponManager.select(player, alignment, next, -1);
 							});
 				});
@@ -215,7 +251,7 @@ public final class ShadowSwordPackets {
 							() -> {
 								if (ArtifactSelectionState.bindFavourite(player, alignment,
 										payload.slot(), payload.actionKey())) {
-									ArtifactWeaponManager.openMenu(player, alignment);
+									ArtifactWeaponManager.openMenu(player, alignment, true);
 								}
 							});
 				});
@@ -228,11 +264,23 @@ public final class ShadowSwordPackets {
 			int sizeMorphOption, int energy,
 			java.util.List<String> favourites,
 			java.util.List<String> recents,
-			java.util.List<ArtifactActionSnapshot> actions) {
+			java.util.List<ArtifactActionSnapshot> actions, boolean refreshOnly) {
 		PowersPlayNetworking.send(player, new OpenMenuPayload(
 				MagicRuntime.catalogue().snapshot().revision(), alignment.serializedName(), selectedKey, rank, sizeMorphOption,
 				energy, java.util.List.copyOf(favourites), java.util.List.copyOf(recents),
-				java.util.List.copyOf(actions)));
+				java.util.List.copyOf(actions), refreshOnly));
+	}
+
+	/** Seed both scroll cursors even when the first action after joining is a scroll. */
+	public static void syncSelections(ServerPlayer player) {
+		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
+			acknowledge(player, alignment, ArtifactSelectionState.selected(player, alignment));
+		}
+	}
+
+	public static void acknowledge(ServerPlayer player, ArtifactAlignment alignment, String key) {
+		PowersPlayNetworking.send(player, new SelectedPayload(MagicRuntime.catalogue().snapshot().revision(),
+				alignment.serializedName(), key));
 	}
 
 	public static void openTeleport(ServerPlayer player, ArtifactAlignment alignment) {

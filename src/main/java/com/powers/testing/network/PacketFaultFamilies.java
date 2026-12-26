@@ -35,7 +35,7 @@ public final class PacketFaultFamilies {
 			case "open_shadow_sword", "open_shadow_teleport", "open_grimoire_index",
 					"open_crystal_selector", "open_crystal_options", "open_reservoir", "open_locator", "action_refresh" ->
 					PacketFaultFamily.MENU_SNAPSHOT;
-			case "rite_pulse" -> PacketFaultFamily.MENU_SNAPSHOT;
+			case "rite_pulse", "artifact_selection_state" -> PacketFaultFamily.MENU_SNAPSHOT;
 			case "power_state" -> PacketFaultFamily.POWER_STATE;
 			case "body_snapshot" -> PacketFaultFamily.BODY_SNAPSHOT;
 			case "companion_state", "companion_status", "vessel_control_state" ->

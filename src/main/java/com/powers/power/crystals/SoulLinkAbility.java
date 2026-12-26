@@ -84,7 +84,7 @@ public class SoulLinkAbility extends Ability {
 		for (LivingEntity target : BoundedEntityCandidates.living(level,
 				AABB.ofSize(player.position().add(0, 1, 0), radius * 2, radius * 2, radius * 2),
 				128,
-				 e -> e.isAlive() && e != player && !player.isAlliedTo(e)
+				 e -> e.isAlive() && !e.isSpectator() && e != player && !player.isAlliedTo(e)
 						 && !BodyProxyManager.mindIdentity(e).equals(player.getUUID())
 						 && e.distanceToSqr(player) <= radius * radius
 						 && !AmethystDampening.isDampened(e)
@@ -107,8 +107,11 @@ public class SoulLinkAbility extends Ability {
 					link.entity() instanceof com.powers.companion.ShadowCompanionEntity
 							? MindSessionManager.Role.SHADOW : MindSessionManager.Role.TARGET));
 		}
-		MindSessionManager.Admission admission = MindSessionManager.acquire(sessionId,
-				MindSessionManager.Kind.SOUL_LINK, player.getUUID(), participants);
+		// Report an existing mind conflict even if only one candidate remains, without reserving it.
+		boolean canMirror = links.size() >= 2;
+		var kind = MindSessionManager.Kind.SOUL_LINK;
+		var admission = canMirror ? MindSessionManager.acquire(sessionId, kind, player.getUUID(), participants)
+				: MindSessionManager.preflight(sessionId, kind, player.getUUID(), participants);
 		if (!admission.accepted()) {
 			List<LivingEntity> candidates = new ArrayList<>(links.size() + 1);
 			candidates.add(player);
@@ -117,6 +120,7 @@ public class SoulLinkAbility extends Ability {
 					admission, candidates);
 			return false;
 		}
+		if (!canMirror) return false;
 		Vec3 previous = player.getEyePosition();
 		for (Link link : links) {
 			PowerFx.coloredBurst(level, link.entity().position().add(0, 1, 0), 0x9C27B0, 10, 0.5);
@@ -156,6 +160,7 @@ public class SoulLinkAbility extends Ability {
 				LivingEntity entity = link.entity();
 				// Remove invalid members so stale entities cannot retain link authority.
 				if (!entity.isAlive() || entity.isRemoved() || entity.level() != caster.level()
+						|| entity.isSpectator() || caster.isAlliedTo(entity)
 						|| AmethystDampening.isDampened(entity)
 						|| !PowerProtection.mayHarm(caster, entity)
 						|| SpellFieldManager.isSanctuaryProtected((ServerLevel) caster.level(), entity)) {
@@ -225,9 +230,9 @@ public class SoulLinkAbility extends Ability {
 				caster.sendSystemMessage(topology, true);
 			}
 
-			// the link ends when time runs out or no souls remain
+			// A lone survivor can no longer mirror wounds and should be free to start another session.
 			int left = active.ticksLeft() - 1;
-			if (left <= 0 || updated.isEmpty()) {
+			if (left <= 0 || updated.size() < 2) {
 				MindSessionManager.release(active.sessionId());
 				it.remove();
 			} else {

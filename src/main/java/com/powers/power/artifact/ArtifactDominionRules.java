@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 
 /** Pure caps and scaling shared by the opposed artifacts' stateful rites. */
@@ -8,6 +9,18 @@ public final class ArtifactDominionRules {
 	public static final int MAX_NORMAL_GUARDIANS = 4;
 	public static final int MAX_ELITE_GUARDIANS = 2;
 	public static final int MAX_LOADED_GUARDIANS = 64;
+
+	/** The carrier grants permission. The original rite determines what it does. */
+	record Binding(ArtifactAlignment source, ArtifactAlignment effect) {
+		static Binding direct(ArtifactAlignment alignment) {
+			return new Binding(alignment, alignment);
+		}
+
+		static Binding of(ArtifactActionDefinition action) {
+			return new Binding(action.alignment(),
+					action.key().startsWith("dominion/") ? ArtifactAlignment.LIGHT : action.alignment());
+		}
+	}
 
 	private ArtifactDominionRules() {
 	}

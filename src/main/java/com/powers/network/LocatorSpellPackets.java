@@ -4,7 +4,6 @@ import com.powers.testing.TestingOverrides;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
-import com.powers.item.GrimoireItem;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.player.CartographerJournalStore;
@@ -19,7 +18,6 @@ import com.powers.mind.MindSessionManager;
 import com.powers.progression.PowerScalingService;
 import com.powers.progression.RankVariantRules;
 import com.powers.protection.PowerProtection;
-import com.powers.spell.GrimoireDefinition;
 import com.powers.spell.CartographerQuery;
 import com.powers.spell.CartographerBreadcrumbs;
 import com.powers.spell.CartographerSearch;
@@ -41,7 +39,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,15 +58,20 @@ final class LocatorSpellPackets {
 	private static final int CELESTIAL_COLOR = 0xFFD9E9FF;
 	private static final int GOLD_COLOR = 0xFFFFE08A;
 	private static final CastNonceTracker NONCES = new CastNonceTracker(NONCE_LIFETIME_TICKS);
-	private static final Map<UUID, CelestialSearchMode> MODES = new HashMap<>();
+	private record Request(CelestialSearchMode mode, boolean blade) { }
+	private static final Map<UUID, Request> MODES = new HashMap<>();
 	private record TargetRef(UUID id, ResourceKey<Level> dimension) { }
 
 	private LocatorSpellPackets() {
 	}
 
 	static void open(ServerPlayer player, CelestialSearchMode mode) {
+		open(player, mode, false);
+	}
+
+	static void open(ServerPlayer player, CelestialSearchMode mode, boolean blade) {
 		UUID nonce = NONCES.issue(player.getUUID(), player.level().getServer().getTickCount());
-		MODES.put(player.getUUID(), mode);
+		MODES.put(player.getUUID(), new Request(mode, blade));
 		PowersPlayNetworking.send(player, new PowersPackets.OpenLocatorScreenPayload(mode, nonce));
 	}
 
@@ -94,9 +96,10 @@ final class LocatorSpellPackets {
 	}
 
 	private static void locate(ServerPlayer player, PowersPackets.LocateTargetPayload payload, long currentTick) {
-		if (!NONCES.consume(player.getUUID(), payload.nonce(), currentTick) || !holdsCelestialGrimoire(player)) return;
-		CelestialSearchMode mode = MODES.remove(player.getUUID());
-		if (mode == null) return;
+		if (!NONCES.consume(player.getUUID(), payload.nonce(), currentTick)) return;
+		Request request = MODES.remove(player.getUUID());
+		if (request == null || !SpellCastingManager.holdsLocator(player, request.mode(), request.blade())) return;
+		CelestialSearchMode mode = request.mode();
 		if (payload.targetName().isBlank() || payload.targetName().length() > 64) return;
 		if (EntityFreezeController.isFrozen(player)) {
 			EntityFreezeController.reject(player);
@@ -246,15 +249,6 @@ final class LocatorSpellPackets {
 		return names[index];
 	}
 
-	private static boolean holdsCelestialGrimoire(ServerPlayer player) {
-		return isCelestial(player.getMainHandItem()) || isCelestial(player.getOffhandItem());
-	}
-
-	private static boolean isCelestial(ItemStack stack) {
-		if (!(stack.getItem() instanceof GrimoireItem grimoire)) return false;
-		GrimoireDefinition definition = SpellCastingManager.registry().forTexture(grimoire.key());
-		return definition != null && definition.key().equals("book_grimoire_celestial");
-	}
 
 	private static boolean hasOrdinaryRealmAccess(ServerPlayer player, LivingEntity target) {
 		if (TestingOverrides.unrestricted(player.getUUID())) return true;

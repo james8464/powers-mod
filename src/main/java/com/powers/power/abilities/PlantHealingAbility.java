@@ -27,7 +27,7 @@ public class PlantHealingAbility extends Ability {
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		ServerLevel level = (ServerLevel) player.level();
-		if (player.isCrouching()) return healNearbyPlayers(level, player);
+		if (player.isShiftKeyDown()) return healNearbyPlayers(level, player);
 		HitResult hit = PowerTargeting.blockRay(player, scaledRange(player, 12.0));
 		if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return false;
 		// bonemeal the plant that was actually hit, not the empty block beyond it

@@ -20,7 +20,7 @@ final class SpellCastTransaction {
 	private final PreparedMagicCast magic;
 	private final int energyCost;
 	private final long previousCooldown;
-	private final EnergyPaymentSnapshot energySnapshot;
+	private EnergyPaymentSnapshot debits;
 	private boolean begun;
 	private boolean terminal;
 	private MagicPresenceId presence;
@@ -33,14 +33,15 @@ final class SpellCastTransaction {
 		this.energyCost = Math.max(0, energyCost);
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		this.previousCooldown = data.cooldownReadyAt(cooldownId());
-		this.energySnapshot = EnergyPaymentSnapshot.capture(player);
 	}
 
 	boolean begin() {
 		if (begun || terminal) return false;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+		var energySnapshot = EnergyPaymentSnapshot.capture(player);
 		if (!data.consumeEnergy(energyCost)) return false;
 		try {
+			debits = energySnapshot.debits(player);
 			if (!TestingOverrides.cooldownsDisabled(player.getUUID())) {
 				data.setCooldown(cooldownId(), player.level().getGameTime() + spell.cooldownTicks());
 			}
@@ -71,15 +72,14 @@ final class SpellCastTransaction {
 	/** Normal interruption keeps its authored half-energy penalty and cooldown. */
 	void interrupt() {
 		if (!begun || terminal) return;
-		energySnapshot.restore(player);
-		PlayerPowers.get(player).consumeEnergy((energyCost + 1) / 2);
+		debits.refundPaid(player, (energyCost + 1) / 2);
 		terminal = true;
 	}
 
 	void rollbackFull() {
 		if (terminal) return;
 		if (presence != null) MagicRuntime.global().removePresence(presence);
-		energySnapshot.restore(player);
+		debits.refundPaid(player, 0);
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		if (previousCooldown <= 0L) data.clearCooldown(cooldownId());
 		else data.setCooldown(cooldownId(), previousCooldown);

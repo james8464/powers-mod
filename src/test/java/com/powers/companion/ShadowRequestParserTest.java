@@ -22,7 +22,8 @@ class ShadowRequestParserTest {
 
 	private static final ShadowNameResolver NAMES = ShadowNameResolver.from(
 			Map.of("lightning", "powers:lightning", "void beam", "powers:void_beam",
-					"flight", "powers:flight"),
+					"flight", "powers:flight", "forcefield", "powers:forcefield",
+					"ice manipulation", "powers:ice_manipulation", "energy beam", "powers:energy_beam"),
 			Map.of("torch", "minecraft:torch", "dark crystal", "powers:dark_crystal"));
 
 	@Test
@@ -147,6 +148,14 @@ class ShadowRequestParserTest {
 		assertEquals(ShadowRequest.Kind.DEFEND, parse("protect Alex", memory).kind());
 		assertEquals("alex", parse("protect Alex", memory).subject());
 		assertEquals("Rival_2", parse("go after him", memory).subject());
+		assertEquals("Rival_2", parse("finish him off", memory).subject());
+		assertEquals("Rival_2", parse("one more time", memory).targetName());
+		assertEquals("powers:ice_manipulation", parse("freeze them", memory).subject());
+		assertEquals("powers:energy_beam", parse("now shatter them", memory).subject());
+		for (String line : java.util.List.of("shield me", "give me a forcefield", "put a ward around me")) {
+			assertEquals("me", parse(line, memory).targetName(), line);
+			assertEquals("powers:forcefield", parse(line, memory).subject(), line);
+		}
 		assertEquals("minecraft:torch", parse("can you bring me 2 torches?", memory).subject());
 	}
 

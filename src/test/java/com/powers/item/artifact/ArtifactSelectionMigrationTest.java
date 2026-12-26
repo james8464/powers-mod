@@ -47,9 +47,9 @@ class ArtifactSelectionMigrationTest {
 	}
 
 	@Test
-	void canonicalNightfallAlsoRemainsRankGatedDuringLoad() {
-		assertEquals("unique/call_hollowed", ArtifactSelectionMigration.migrate(
-				ArtifactAlignment.DARKNESS, "unique/nightfall_dominion", 9));
+	void explicitNightfallSelectionPersistsAtEverySwordRank() {
+		assertEquals("unique/nightfall_dominion", ArtifactSelectionMigration.migrate(
+				ArtifactAlignment.DARKNESS, "unique/nightfall_dominion", 1));
 		assertEquals("unique/nightfall_dominion", ArtifactSelectionMigration.migrate(
 				ArtifactAlignment.DARKNESS, "unique/nightfall_dominion", 10));
 	}

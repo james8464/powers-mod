@@ -33,6 +33,12 @@ public record MagicCastPresentation(String soundCue, int intensity, int genericB
 		}
 	}
 
+	/** A vanilla bolt supplies its own light, sound and visible lifetime at every rank. */
+	public static boolean vanillaLightning(String actionId) {
+		return "lightning_strike".equals(actionId) || "starbound_light_lightning".equals(actionId)
+				|| "starbound_dark_lightning".equals(actionId);
+	}
+
 	/** Resolves a bounded profile from immutable action mechanics. */
 	public static MagicCastPresentation forAction(MagicActionDefinition action) {
 		return forAction(action, 0, Set.of());

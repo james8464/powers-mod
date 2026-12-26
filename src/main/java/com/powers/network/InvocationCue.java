@@ -4,6 +4,7 @@ import com.powers.PowersMod;
 import com.powers.fx.CastPalette;
 import com.powers.magic.MagicActionDefinition;
 import com.powers.magic.fx.FxMotif;
+import com.powers.magic.fx.MagicCastPresentation;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,11 +33,10 @@ public record InvocationCue(int rgb, int seed, int pattern) implements CustomPac
 
 	/** A failed cast never requests the local release animation. Older clients may omit this channel. */
 	public static void send(ServerPlayer player, MagicActionDefinition action, boolean corrupted) {
-		if (!ServerPlayNetworking.canSend(player, TYPE)) return;
+		if (MagicCastPresentation.vanillaLightning(action.id().value()) || !ServerPlayNetworking.canSend(player, TYPE)) return;
 		var signature = action.signature();
 		int pattern = switch (action.id().value()) {
-			case "fireball", "lightning_strike" -> 0;
-			case "starbound_light_lightning", "starbound_dark_lightning" -> -1;
+			case "fireball" -> 0;
 			case "chrono_stop", "time_freeze" -> 1;
 			case "flight", "breezy_bash", "speed_burst", "super_speed", "time_shift" -> 2;
 			case "ice_manipulation", "starfall", "size_morph", "size_shift" -> 3;
@@ -50,7 +50,7 @@ public record InvocationCue(int rgb, int seed, int pattern) implements CustomPac
 				default -> 0;
 			};
 		};
-		if (pattern >= 0) ServerPlayNetworking.send(player, new InvocationCue(
+		ServerPlayNetworking.send(player, new InvocationCue(
 				corrupted ? CastPalette.DARK : signature.primaryColor(), signature.glyphSeed(), pattern));
 	}
 

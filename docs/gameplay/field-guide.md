@@ -1,0 +1,127 @@
+# Field guide to powers and counterplay
+
+## Set up the Shadow Sword
+
+Carry the sword as a Darkness player. At rank 1 you can select every action in the catalogue. Casting still needs energy, a ready cooldown, a valid target and permission to affect it.
+
+1. **Sneak and use the sword** to open the wheel. Click **Catalogue** in the centre or release Shift over it. **All** opens first. Search across schools or choose a tab. **Relics** includes both the sword and Partisan arts.
+2. **Equip one action** by double-clicking it, or select the row and click **Equip action**. Press Enter on a focused result to equip it. Use the sword normally to cast. Equipping leaves your eight saved slots alone.
+3. **Change the wheel** by selecting a row and clicking a numbered slot below. With the row focused, the number keys work too. If the action already occupies another slot, the two swap. Press Escape to inspect the saved wheel. **Saved** shows the current order and **Recent** recalls previous selections.
+4. **In combat**, left-click a wheel icon or press 1–8 to equip. Right-click an icon to cast its crouching version immediately. Recast a held rite to end it. By default, releasing Shift over a power selects it. The optional release-to-cast control changes this to an immediate cast.
+
+In a disposable PvP world, have both players run `/powers consent teleport allow` to test forced movement. Use `/powers consent teleport deny` to opt out again.
+
+For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Dispel, Last Thread** in that order. For a rescue, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom**. Keep the person you're rescuing clear of Inferno.
+
+## Innate powers
+
+Use **V**, **X** and **C** for your three innate slots. **B** opens progression. The same action can feel different through the sword. Rank and upgrades affect reach, capacity and duration.
+
+| Power | When to use it | Counter or limit |
+|---|---|---|
+| Forcefield | Raise it before a volley. Nearby allies get separate shells. Watch the impact ripple and return fire. | Keep landing hits until it breaks. The breaking hit is absorbed. Crouch to decline a shared shield. |
+| Lightning Strike | Hit a wet group or aim into Event Horizon with teammates. | Shelter under a roof. A rod grounds a chain. Spread out. |
+| Fireball | Shoot immediately, or crouch-cast to park a shot, cast standing to charge and crouch-cast again to launch. | Punch it back, raise a ward or move behind cover. |
+| Thunderclap | Turn into a charge and stun the group. Follow with a beam while the front line is exposed. | Flank the cone and keep a second attacker outside it. |
+| Energy Beam | Track one moving target to build scorch. Sweep a bridge after Ice slows the crossing. | Break sight between pulses or interpose a ward. |
+| Void Beam | Line up several targets in a passage and deny the route with the scar. | Step sideways while it charges. Avoid walking back across the scar. |
+| Starfall | Mark the ground around a retreat or a clustered boss fight. | Leave the marked area while the constellation forms. A roof catches impacts. |
+| Gravity Displacement | Pull targets into an attack, orbit them to buy time or repel them from a doorway. | Move clear of the centre. A movement ward can prevent forced travel. |
+| Telekinesis | Clear a ledge and send nearby hostile shots along your aim. | Bait the release with one shot and stagger the rest. |
+| Breezy Bash | Lift a group away from a teammate. Aim the follow-up where they come down. | Stay outside the initial capture and use movement protection. |
+| Speed Burst | Dash across the line of a beam. Save an unlocked second step for the return. | Put a solid obstacle across the dash and aim at the exit. |
+| Super Speed | Circle a slower opponent and cut off their retreat. | Force a narrow turn or draw the runner into water. |
+| Flight | Scout a safe landing, rise above a melee or approach Starfall's target from the side. | Keep a roof between you and the flier. Land before losing the flight grant. |
+| Teleport | Escape to safe coordinates or seek a uniquely named target. Guard the departure during the delay. | Dimensional Anchor can block travel. Unsafe destinations and ambiguous names fail. |
+| Size Morphing | Shrink to scout or grow in an open arena. Return to normal to reduce upkeep. | Confined spaces restrict growth. Larger deviations cost more energy. |
+| Invisibility | Slip past a lookout and approach from a second angle. | Watch movement and use area attacks. An eclipse can reveal hidden bodies. |
+| Time Freeze | Stop time to reposition around a dangerous volley. Release it before exhausting your energy. | The freeze affects every dimension. Use cover before it starts and expect projectiles to resume. |
+| Vessel Possession | Take control of an eligible host to cross hostile ground. Leave a guard beside your body. | Amethyst, consent rules and resistant hosts limit control. The body remains vulnerable. |
+| Astral Projection | Scout a cave junction while a friend protects your return point. | Stay within the tether. Opponents can find the body you left behind. |
+| Energy Drain | Siphon energy from players or vitality from mobs. With the innate power, crouch to offer energy to another player. | Hold crouch for eight consecutive ticks to resist a hostile drain. Break the tether. |
+| Ice Manipulation | Freeze water under a crossing, harden lava or slow a pursuer for a beam. | Heat breaks frost. Move clear of the resulting steam. |
+| Plant and Healing Acceleration | Grow a crop at your aim. Crouch-cast to heal yourself and nearby players after a fight. | Separate from enemies before healing. The close-range pulse can help them too. |
+| Double Health | Turn it on before taking the front line. Heal into the extra capacity. | The initial heal has a ten-second lock. Turning it off preserves your health percentage. |
+
+## Crystals
+
+Use the crystal in hand. Sneak-use Orange or Blue to change modes. Sneak-use Yellow to pick a size and Rainbow to open its wheel. Realm travel leaves a vulnerable body, so put the departure point somewhere defensible.
+
+| Crystal and action | Practical use | Counter or limit |
+|---|---|---|
+| Red · Inferno | Move the burning area with you along a choke point. | Keep your distance or gain height. The fire can catch nearby companions. |
+| Orange · Cloning | Send echoes into a crowded fight while you reposition. | Fight in tight quarters where fewer echoes can fit. They expire. |
+| Orange · Creativity Manifestation | Raise a shelter, crossing or lookout on a clear site. Look up steeply and sneak-use in building mode to reopen the plans. | The building needs room and terrain permission. Scout the footprint first. |
+| Yellow · Size Shift | Take a small form for speed and jumping or a giant form for strength and knockback resistance. | Dismount first. Leave enough room for the full body and its path. The change is temporary. |
+| Green · Life Bloom | Rally wounded players for healing, regeneration and absorption. | Recent attackers and rival teams miss the blessing. Exhaustion and Amethyst Poisoning persist. |
+| Blue · Chrono Stop | Halt the world to escape a swarm or regroup before a volley resumes. | Recast to release early. It lasts at most a minute and cannot stack with another time stop. |
+| Blue · Dreamwalking | Steer an eligible host from its perspective. Recast to leave. | A guarded or amethyst-protected host can deny entry. Guard your own body too. |
+| Indigo · Middleworld Gateway | Bring nearby companions to the realm between for exploration. | Agree on the meeting point before leaving. Use the crystal again to return. |
+| Violet · Soul Link | Catch at least two foes together and hit the easiest one. The largest fresh wound spreads to the others. | Spread out before the link forms or use Soul Dust with Purification Circle to sever it. |
+| Rainbow · Sevenfold Convergence | Carry Inferno, Cloning, Size Shift, Life Bloom, Chrono Stop, Soul Link and Middleworld in one item. | Orange's building plans and Blue's Dreamwalking need their own crystals. Changing modes cannot erase a cooldown. |
+| Light · Light Realm | Explore luminous districts and prepare a route to the Light Herald. | Keep the return body safe. The matching crystal handles return. |
+| Dark · Dark Realm | Explore corrupted districts and scout the Dark Herald's territory. | Travel with a lookout and keep a way home. See [realm navigation](waystep.md). |
+
+## Grimoire spells
+
+Sneak-use a book, select a ritual, then **Prime this ritual**. Use the book standing to cast. Hold special ingredients in the off hand throughout the channel. A successful hit, movement or loss of a required target can interrupt a channel.
+
+| Book and spell | Practical use | Counter or limit |
+|---|---|---|
+| Celestial · Soul Compass | Look through a uniquely named target's eyes to scout a route. | Duplicate names, consent and amethyst can deny sight. Protect your stationary body. |
+| Celestial · Augury of the Living Sky | Check weather and approaching magical hazards before committing to a long ritual. | The report only knows loaded surroundings. An uncertain reading doesn't guarantee safe travel. |
+| Celestial · Cartographer's Star | Search with `biome <id>`, `structure <id>` or `landmark <name>`. Bring Teleport for a known, safe destination. | Unknown, ambiguous or inaccessible targets can fail. |
+| Celestial · Heavenfall | Mark exposed ground to force a siege line to scatter. Clear your own team before the countdown. | Interrupt the initial channel. Once the strike locks, evacuate. |
+| Deepbound · Dimensional Anchor | Bind a fleeing player before they teleport. With an Ender Pearl, aim at a floor for **Falling Orbit** to lift and scatter targets. | Break sight during the channel. Dispel can remove the anchor. Cover blocks the orbit's reach. |
+| Blighted · Blood Reading | Check health, armour and ward strength before committing a costly strike. | Break sight or deny the reading through target protection. |
+| Blighted · Grave Recall | Retrieve the location and dimension of your last death, then prepare a safe approach. | It needs a recorded death. Scout before teleporting back. |
+| Verdant · Purification Circle | Cleanse allies. Use Soul Dust or a bound runestone for link removal, Blood Dust or a dark runestone for corruption relief. | Each cast applies one mode. Amethyst Poisoning survives ordinary cleansing. |
+| Verdant · Verdant Tending | Regrow plants, hydrate farmland and extinguish fires after a raid. | Work in loaded, permitted terrain. Use the moss variation below for broken earth. |
+| Verdant · Hearth Sanctuary | Aim at one player to give a ward, or aim down for separate wards on a nearby group. | Crouching declines the gift. Moving beyond reach breaks targeted delivery. |
+| Abyssal · Ward-Breaking Ritual | Dismantle a powered amethyst ward before a magical push. | Obstruct the ward or interrupt the channel. Claims still protect it. |
+| Abyssal · Dispel | Remove an eligible temporary field or strip effects from a target. | Inspect the field name before release. A targeted dispel can also remove beneficial effects. |
+
+## Astrolabe rites
+
+Choose with **H** and cast with **J**. Hold J for Hour Tide, Red Grip and Ember Eyes. Release to finish. Rank numbers below apply to the Astrolabe.
+
+**With the sword**, recast those three rites to finish them. For Red Grip, recast to throw the mob, sprint and recast to rend it, or right-click the Red Grip wheel icon to crush it. Scrolling changes the distance only while holding the Astrolabe cast key.
+
+| Rite and rank | Practical use | Counter or limit |
+|---|---|---|
+| Red Grip · 2 | Hold a target, scroll to change distance, left-click to crush, right-click to rend or release to throw. | Break sight, get beyond the tether or use a ward. |
+| Tremorsense · 2 | Stand on solid ground to detect hostile footsteps below a mine or base. | It senses monsters. Don't rely on it to find another player. |
+| Ember Eyes · 3 | Sweep a sustained gaze through enemies and cut a path through trees. | Block the line with cover or a ward. |
+| Magnetism · 3 | Bind a lodestone to pull incoming arrows away from defenders. | Switch to melee or break the lodestone. Lightning can exhaust its charge. |
+| Unbinding · 4 | Disintegrate an ordinary creature. Crouch to sweep a group. | Tough targets, players and shielded enemies resist the execution. |
+| Reclamation · 4 | Repair recently scarred ground before rebuilding a road. | The memory lasts two minutes. Occupied cells and fresh construction are left alone. |
+| Hour Tide · 5 | Advance the Overworld clock to bring sunrise. Release when the light is right. | A paused clock or another active time controller prevents the advance. |
+| Stillstride · 5 | Slip through nearby mobs and moving shots. Recast to stop. | A blocked exit is still dangerous. Plan the route before starting. |
+| Last Sanctuary · 5 | Anchor protection to a bell during a raid. It shelters villagers and mends matching wards. | The reserve runs down. Strike the bell with Lightning to recharge it, or break the bell to end it. |
+| Worldweave · 6 | Change the local biome. Crouch for the seasonal alternative. Recast within a minute to reverse it. | This changes the biome, leaving existing buildings intact. Only permitted loaded ground changes. |
+| Hollow Print · 6 | Catch an ordinary wild mob against a wall or floor to leave its imprint. Crouch to sweep several. | Named, tamed or mounted creatures and player-built golems resist the finishing effect. |
+| Sundering · 6 | Split natural ground and disrupt a grounded foe's bow or block. Crouch to disrupt without digging. | Jump as the fault reaches you or raise Forcefield. Worked stone arrests the cut. |
+| Last Thread · 7 | Mark a safe position before entering danger. Recast or take a qualifying lethal hit within a minute to retrace your steps. | Keep the return space clear. A blocked or invalid destination can spoil the return. |
+| Stormheart · 7 | Take flight under storm power, recast to dive or crouch-recast to land. | Move under cover and separate from the dive target. |
+| Event Horizon · 7 | The pull grows from 22 to 32 blocks and includes you. Raise a ward first. Keep friendly builds clear. | Several players can aim ordinary Lightning Strike at its visible core. Strike early and repeatedly. Mature wells take more hits. |
+| Great Silence · 8 | Bind an amethyst block from a distance to suppress hostile magic nearby. | Leave the area, destroy the block or wear it down with Lightning. |
+
+**Book alternatives.** Use Dimensional Anchor with a Nether Star aimed at the top of a block for Event Horizon, a compass aimed at a lodestone for Magnetism, or an Echo Shard aimed at an amethyst block for Great Silence. Verdant Tending with a moss block invokes Reclamation. Hearth Sanctuary with a bell in hand aimed at a placed bell invokes Last Sanctuary.
+
+## Artifact arts
+
+The Shadow Sword can select every entry below. The Heavenly Partisan unlocks its own arts as Light rank rises. Its ordinary routes are Flight, Starfall, Lightning Strike, Thunderclap, Energy Beam, Forcefield, Plant and Healing Acceleration, Double Health, Creativity Manifestation, Life Bloom and the Light Crystal.
+
+| Art | Practical use | Counter or limit |
+|---|---|---|
+| Call the Hollowed | Place a Darkness guard around an exposed caster. | Draw guards away from the objective. Summons have a cap. |
+| Blight Ground | Seed living Darkness around your position to start a spreading front. | Cut spreading branches off from their roots or use corruption relief. |
+| Nightfall Dominion | Sustain a close-range assault with strength, resistance and withering pressure. | Leave the aura and make the caster spend energy chasing you. |
+| Call the Radiant | Bring sentinels into a fight before starting a vulnerable channel. | Separate the summoner from the guards or force the fight elsewhere. |
+| Consecrate Ground | Seed Pure Light around a foothold to contest spreading Darkness. | Defend the roots while the front spreads. It needs valid exposed ground. |
+| Covenant Chain | Target an ally to share incoming wounds or tether an enemy to restrict its escape. | Breaking sight or exceeding the tether range ends hostile control. The supporter takes real damage. |
+| Daybreak Wave | Face a hostile group to clear projectiles and strike exposed threats while cleansing allies. | Use solid cover or flank the cone. Amethyst Poisoning and Exhaustion survive ordinary cleansing. |
+| Heaven Gate | Open a temporary route between your position and a safe exit ahead. Step away after crossing to avoid a return trip. | Only the owner's proximity triggers travel. Guard the exit and watch for nearby passengers. |
+| Solar Firmament | Hold a choke point for eight seconds with a field that repels threats and supports allies. | Break sight to the field centre or withdraw beyond its 24-block radius. |
+| Second Dawn | Arm one lethal-hit rescue before a boss fight. | It expires after five minutes or one rescue. Falling into the void bypasses it. |
+| Host of Heaven | Establish a foothold with two elite sentinels, a field and spreading ground cover. | Pull back from the field, then separate the guards. Summon limits still apply. |

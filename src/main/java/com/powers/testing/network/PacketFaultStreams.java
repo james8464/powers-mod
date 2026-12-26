@@ -43,6 +43,9 @@ public final class PacketFaultStreams {
 		if (payload instanceof ShadowSwordPackets.OpenMenuPayload value) {
 			return compact(type, value.alignment());
 		}
+		if (payload instanceof ShadowSwordPackets.SelectedPayload value) {
+			return compact(type, value.alignment());
+		}
 		if (payload instanceof ShadowSwordPackets.OpenTeleportPayload value) {
 			return compact(type, value.alignment());
 		}

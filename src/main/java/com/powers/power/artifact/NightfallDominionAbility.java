@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.Comparator;
 
-/** Rank-ten apotheosis aura: extreme self-buffs and a hostile darkness pressure field. */
+/** The Shadow Sword strengthens its wielder and withers nearby enemies. */
 public final class NightfallDominionAbility extends Ability {
 	public NightfallDominionAbility() {
 		super(PowersMod.id("nightfall_dominion"),
@@ -62,6 +62,7 @@ public final class NightfallDominionAbility extends Ability {
 				candidate -> candidate != player && candidate.isAlive()
 						&& !candidate.entityTags().contains(SkillSystem.DARKNESS_TAG)
 						&& candidate.distanceToSqr(player) <= 24.0 * 24.0
+						&& !ArtifactWorldActions.allied(player, candidate)
 						&& !AmethystDampening.isDampened(candidate)
 						&& PowerProtection.mayHarm(player, candidate)
 						&& !SpellFieldManager.isSanctuaryProtected(level, candidate),

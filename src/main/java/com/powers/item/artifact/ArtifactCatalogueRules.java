@@ -32,7 +32,7 @@ public final class ArtifactCatalogueRules {
 				.toList();
 	}
 
-	/** Filters the four player-facing tabs, preserving the player's order for favourites. */
+	/** Filters the player-facing tabs, preserving the player's order for favourites. */
 	public static List<ArtifactActionDefinition> filter(List<ArtifactActionDefinition> actions,
 			ArtifactCatalogueTab tab, List<String> favourites, String query,
 			Function<ArtifactActionDefinition, String> labelProvider) {
@@ -48,13 +48,8 @@ public final class ArtifactCatalogueRules {
 		List<String> safeRecents = recents == null ? List.of() : recents;
 		String needle = normalize(query);
 		List<ArtifactActionDefinition> filtered = actions.stream()
-				.filter(action -> !needle.isEmpty() || switch (tab) {
-					case FAVOURITES -> safeFavourites.contains(action.key());
-					case RECENT -> safeRecents.contains(action.key());
-					case INNATE -> action.category() == ArtifactActionCategory.ROUTED_POWER;
-					case CRYSTALS -> action.category() == ArtifactActionCategory.ROUTED_CRYSTAL;
-					case SWORD -> action.category() == ArtifactActionCategory.DOMINION;
-				})
+				.filter(action -> !needle.isEmpty() || tab.includes(action,
+						safeFavourites.contains(action.key()), safeRecents.contains(action.key())))
 				.filter(action -> needle.isEmpty()
 						|| normalize(action.key()).contains(needle)
 						|| normalize(action.abilityId()).contains(needle)
@@ -73,7 +68,7 @@ public final class ArtifactCatalogueRules {
 		int panelWidth = Math.max(1, Math.min(720, screenWidth - 16));
 		int panelHeight = Math.max(1, Math.min(520, screenHeight - 16));
 		int columns = panelWidth >= 560 ? 2 : 1;
-		int rows = Math.max(1, (panelHeight - 129) / ROW_STEP);
+		int rows = Math.max(1, (panelHeight - 135) / ROW_STEP);
 		return new Layout((screenWidth - panelWidth) / 2, (screenHeight - panelHeight) / 2,
 				panelWidth, panelHeight, columns, rows);
 	}

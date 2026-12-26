@@ -75,6 +75,8 @@ final class ShadowBattleMemory {
 					"how do we win", "how should we fight", "what's our next move", "what's my best move",
 					"what do you recommend", "what would you do", "any tactical advice" -> "plan";
 			case "who are you fighting", "where's your target", "who are you after" -> "target";
+			case "where are they", "where did they go", "where is he", "where is she",
+					"are they still alive", "is he still alive", "is she still alive", "can you still see them" -> "mark";
 			default -> "";
 		};
 	}
@@ -85,6 +87,17 @@ final class ShadowBattleMemory {
 		long now = owner.level().getServer().getTickCount();
 		if ("recall".equals(topic)) return recent(now) || question.toLowerCase(Locale.ROOT).contains("cast") ? recall(now) : "";
 		if (body == null || !body.isAlive() || body.level() != owner.level()) return "";
+		if ("mark".equals(topic)) {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			if (session == null || session.lastOrderTarget == null) return "";
+			if (owner.level().getEntity(session.lastOrderTarget) instanceof net.minecraft.world.entity.LivingEntity mark
+					&& mark.isAlive() && body.distanceToSqr(mark) <= 32 * 32
+					&& ShadowSenses.observable(owner, mark) && body.hasLineOfSight(mark)) {
+				return mark.getName().getString() + " is still breathing. " + ShadowSenses.bearing(body, mark.position())
+						+ (com.powers.entity.CombatCombinations.chilled(mark) ? " Now’s your chance. Break the ice." : "");
+			}
+			return "I’ve lost sight of them. I won’t promise you a corpse until I see one.";
+		}
 		var enemy = body.getTarget();
 		boolean seen = enemy != null && enemy.isAlive() && enemy.level() == body.level()
 				&& body.hasLineOfSight(enemy) && ShadowSenses.observable(owner, enemy);

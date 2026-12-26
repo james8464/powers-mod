@@ -1,5 +1,8 @@
 package com.powers.client.screen;
 
+import com.powers.client.ClientActionRegistry;
+import net.minecraft.client.Minecraft;
+
 import com.powers.client.ClientInteractionPreferences;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -20,6 +23,7 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 	private final List<String> favourites;
 	private final ArtifactActionDefinition[] actions;
 	private final ArtifactActionSnapshot[] statuses;
+	private final ArtifactIcon[] icons;
 
 	public ShadowSwordScreen(long revision, String alignment, String initialKey, int rank,
 			int sizeMorphOption, int energy,
@@ -42,8 +46,10 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 		this.favourites = state.favourites();
 		this.actions = new ArtifactActionDefinition[favourites.size()];
 		this.statuses = new ArtifactActionSnapshot[favourites.size()];
+		this.icons = new ArtifactIcon[favourites.size()];
 		for (int i = 0; i < actions.length; i++) {
 			actions[i] = state.action(favourites.get(i));
+			icons[i] = ArtifactIcon.of(actions[i]);
 			if (actions[i] != null) statuses[i] = state.status(actions[i]);
 		}
 	}
@@ -62,18 +68,48 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 
 	@Override
 	protected void choose(int slot, boolean cast) {
+		choose(slot, cast, false);
+	}
+
+	@Override
+	protected void crouchCast(int slot) {
+		choose(slot, true, true);
+	}
+
+	private void choose(int slot, boolean cast, boolean crouching) {
 		if (slot < 0 || slot >= favourites.size()) return;
 		ArtifactActionDefinition action = actions[slot];
 		if (action == null || statuses[slot].locked()) return;
 		ClientPlayNetworking.send(cast
 				? new ShadowSwordPackets.CommitPayload(state.revision(), state.alignment().serializedName(),
-						action.key(), state.optionFor(action))
+						action.key(), state.optionFor(action), crouching)
 				: new ShadowSwordPackets.SelectPayload(state.revision(), state.alignment().serializedName(),
 						action.key(), state.optionFor(action)));
 		onClose();
 	}
 
-	/** Confirm that the server acknowledged a scripted library binding on this wheel. */
+	/** Apply authoritative slots without stealing focus when a late binding arrives. */
+	public static void receive(ShadowSwordPackets.OpenMenuPayload payload) {
+		if (payload.refreshOnly() ? !ClientActionRegistry.accept(payload.revision())
+				: !ClientActionRegistry.acceptArtifact(payload.revision(), payload.alignment(), payload.selectedKey())) return;
+		Minecraft minecraft = Minecraft.getInstance();
+		ArtifactMenuState state = ArtifactMenuState.fromPacket(payload.revision(),
+				payload.alignment(), payload.selectedKey(), payload.rank(),
+				payload.sizeMorphOption(), payload.energy(), payload.favourites(),
+				payload.recents(), payload.actions());
+		if (minecraft.gui.screen() instanceof ArtifactCatalogueScreen catalogue
+				&& catalogue.acceptRefresh(state)) return;
+		// A late bind reply must not reopen a closed catalogue or replace another screen.
+		if (!payload.refreshOnly() || minecraft.gui.screen() instanceof ShadowSwordScreen wheel
+				&& wheel.matchesAlignment(payload.alignment())) {
+			minecraft.gui.setScreen(new ShadowSwordScreen(state));
+		}
+	}
+
+	private boolean matchesAlignment(String alignment) {
+		return state.alignment().serializedName().equals(alignment);
+	}
+
 	public boolean hasAcceptanceBinding(String alignment, String key) {
 		return state.alignment().serializedName().equals(alignment)
 				&& !favourites.isEmpty() && favourites.getFirst().equals(key)
@@ -97,6 +133,10 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 	@Override protected Component name(int slot) {
 		var action = actions[slot];
 		return action == null ? Component.empty() : state.actionName(action);
+	}
+
+	@Override protected void drawGlyph(GuiGraphicsExtractor graphics, int slot, int x, int y, int tint) {
+		icons[slot].draw(graphics, x, y, tint);
 	}
 
 	@Override protected String glyph(int slot) {

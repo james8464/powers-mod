@@ -57,6 +57,8 @@ public final class FireballAbility extends Ability {
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		ServerLevel level = (ServerLevel) player.level();
+		// The artifact wheel supplies the sneak input without changing the player's pose.
+		boolean alternate = player.isShiftKeyDown();
 		Cinderheart existing = LATEST.get(player.getUUID());
 		if (existing != null && !existing.launched) {
 			LargeFireball projectile = findProjectile(level.getServer(), existing);
@@ -68,7 +70,7 @@ public final class FireballAbility extends Ability {
 				}
 				removeState(existing, projectile, true);
 			} else {
-				if (player.isCrouching()) return releaseExisting(player, projectile, existing);
+				if (alternate) return releaseExisting(player, projectile, existing);
 				return chargeExisting(player, projectile, existing);
 			}
 		}
@@ -83,9 +85,8 @@ public final class FireballAbility extends Ability {
 			return false;
 		}
 
-		boolean suspend = player.isCrouching();
 		LargeFireball projectile = new LargeFireball(level, player,
-				suspend ? Vec3.ZERO : look.normalize(), 1);
+				alternate ? Vec3.ZERO : look.normalize(), 1);
 		projectile.setPos(spawn);
 		PowerEntityState.markPowerProjectile(projectile);
 		if (!level.addFreshEntity(projectile)) return false;
@@ -103,7 +104,7 @@ public final class FireballAbility extends Ability {
 				variants.contains("ancient_mastery"), spawn);
 		LATEST.put(heart.originalOwner, heart);
 		BY_PROJECTILE.put(heart.projectile, heart);
-		if (!suspend) {
+		if (!alternate) {
 			// Keep vanilla flight. The impact hook still enforces wards and terrain policy.
 			heart.launched = true;
 			heart.expiresAt = FireballRules.launchExpiry(now);

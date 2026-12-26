@@ -39,6 +39,22 @@ public final class BossActionResponseMatrix {
 	}
 
 	public static Response responseFor(String actionId, Boss boss) {
+		if (actionId.startsWith("artifact/darkness/spell/")) {
+			return responseFor(actionId.substring("artifact/darkness/".length()), boss);
+		}
+		if (actionId.startsWith("artifact/darkness/dominion/")) {
+			return responseFor("artifact/light/" + actionId.substring("artifact/darkness/".length()), boss);
+		}
+		if (actionId.startsWith("artifact/darkness/rite/")) {
+			return switch (actionId.substring("artifact/darkness/rite/".length())) {
+				case "horizon" -> Response.DELIBERATELY_IMMUNE;
+				case "gaze", "sunder", "effigy", "stormheart", "sundering" -> Response.EFFECTIVE;
+				case "grip" -> Response.RESISTED_WITH_FEEDBACK;
+				case "quickening", "rewind", "rewrite", "stillstride", "reclaim",
+						"tremor", "lodestone", "refuge", "silence" -> Response.SETUP_EFFECTIVE;
+				default -> Response.UNCLASSIFIED;
+			};
+		}
 		switch (actionId) {
 			case "crystal/middleworld",
 				"crystal/light_crystal",

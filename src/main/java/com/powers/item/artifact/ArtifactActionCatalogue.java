@@ -2,10 +2,11 @@ package com.powers.item.artifact;
 
 import com.powers.magic.MagicSignificance;
 import com.powers.power.PowerEnergy;
+import com.powers.power.rites.Rite;
+import com.powers.spell.SpellRegistry;
 import com.powers.power.crystals.CrystalAbilityCatalog;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,14 @@ public final class ArtifactActionCatalogue {
 	private static final List<String> LIGHT_CRYSTAL_IDS = List.of(
 			"creativity_manifestation", "life_bloom", "light_crystal");
 	private static final Map<ArtifactAlignment, List<ArtifactActionDefinition>> BY_ALIGNMENT = build();
+	private static final Map<ArtifactAlignment, Map<String, ArtifactActionDefinition>> INDEX = index();
+
+	private static Map<ArtifactAlignment, Map<String, ArtifactActionDefinition>> index() {
+		var index = new EnumMap<ArtifactAlignment, Map<String, ArtifactActionDefinition>>(ArtifactAlignment.class);
+		BY_ALIGNMENT.forEach((alignment, actions) -> index.put(alignment, actions.stream().collect(
+				java.util.stream.Collectors.toUnmodifiableMap(ArtifactActionDefinition::key, action -> action))));
+		return Map.copyOf(index);
+	}
 
 	private ArtifactActionCatalogue() {
 	}
@@ -37,8 +46,7 @@ public final class ArtifactActionCatalogue {
 
 	public static ArtifactActionDefinition find(ArtifactAlignment alignment, String key) {
 		if (key == null) return null;
-		return forAlignment(alignment).stream().filter(action -> action.key().equals(key))
-				.findFirst().orElse(null);
+		return INDEX.getOrDefault(alignment, Map.of()).get(key);
 	}
 
 	private static Map<ArtifactAlignment, List<ArtifactActionDefinition>> build() {
@@ -56,8 +64,7 @@ public final class ArtifactActionCatalogue {
 			crystalIds.forEach(id -> actions.add(routed(alignment, id,
 					ArtifactActionCategory.ROUTED_CRYSTAL)));
 			if (alignment == ArtifactAlignment.DARKNESS) addDarkness(actions);
-			else addLight(actions);
-			validateUnique(actions);
+			addPartisan(actions, alignment);
 			result.put(alignment, List.copyOf(actions));
 		}
 		return Map.copyOf(result);
@@ -74,13 +81,25 @@ public final class ArtifactActionCatalogue {
 		add(actions, ArtifactAlignment.DARKNESS, "unique/call_hollowed", "call_hollowed",
 				1, 18, 400, MagicSignificance.STANDARD);
 		add(actions, ArtifactAlignment.DARKNESS, "unique/blight_ground", "blight_ground",
-				2, 20, 240, MagicSignificance.STANDARD);
+				1, 20, 240, MagicSignificance.STANDARD);
 		add(actions, ArtifactAlignment.DARKNESS, "unique/nightfall_dominion", "nightfall_dominion",
-				10, 100, 0, MagicSignificance.COSMIC);
+				1, 100, 0, MagicSignificance.COSMIC);
+		for (Rite rite : Rite.DIAL) {
+			actions.add(new ArtifactActionDefinition("rite/" + rite.key, rite.key,
+					ArtifactActionCategory.ROUTED_RITE, ArtifactAlignment.DARKNESS, 1,
+					rite.cost, rite.recovery * 20, MagicSignificance.RITUAL));
+		}
+		for (var book : SpellRegistry.defaults().definitions()) {
+			for (var spell : book.spells()) {
+				actions.add(new ArtifactActionDefinition("spell/" + spell.id(), spell.id(),
+						ArtifactActionCategory.ROUTED_SPELL, ArtifactAlignment.DARKNESS, 1,
+						spell.energyCost(), spell.cooldownTicks(), MagicSignificance.RITUAL));
+			}
+		}
 	}
 
-	private static void addLight(List<ArtifactActionDefinition> actions) {
-		addDominionSet(actions, ArtifactAlignment.LIGHT, List.of(
+	private static void addPartisan(List<ArtifactActionDefinition> actions, ArtifactAlignment alignment) {
+		addDominionSet(actions, alignment, List.of(
 				new Dominion("call_radiant", 1, 18, 400, MagicSignificance.STANDARD),
 				new Dominion("consecrate_ground", 2, 20, 240, MagicSignificance.STANDARD),
 				new Dominion("covenant_chain", 4, 25, 360, MagicSignificance.STANDARD),
@@ -95,7 +114,7 @@ public final class ArtifactActionCatalogue {
 			ArtifactAlignment alignment, List<Dominion> definitions) {
 		for (Dominion definition : definitions) {
 			add(actions, alignment, "dominion/" + definition.id, definition.id,
-					definition.rank, definition.cost, definition.cooldown, definition.significance);
+					alignment == ArtifactAlignment.DARKNESS ? 1 : definition.rank, definition.cost, definition.cooldown, definition.significance);
 		}
 	}
 
@@ -103,15 +122,6 @@ public final class ArtifactActionCatalogue {
 			String key, String id, int rank, int cost, int cooldown, MagicSignificance significance) {
 		actions.add(new ArtifactActionDefinition(key, id, ArtifactActionCategory.DOMINION,
 				alignment, rank, cost, cooldown, significance));
-	}
-
-	private static void validateUnique(List<ArtifactActionDefinition> actions) {
-		Map<String, ArtifactActionDefinition> keys = new LinkedHashMap<>();
-		for (ArtifactActionDefinition action : actions) {
-			if (keys.putIfAbsent(action.key(), action) != null) {
-				throw new IllegalStateException("Duplicate artifact action: " + action.key());
-			}
-		}
 	}
 
 	private record Dominion(String id, int rank, int cost, int cooldown,

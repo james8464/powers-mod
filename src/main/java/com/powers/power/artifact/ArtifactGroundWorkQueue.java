@@ -23,13 +23,17 @@ public final class ArtifactGroundWorkQueue {
 			new FairOwnerWorkQueue<>(MAX_QUEUED, Work::ownerId);
 
 	private record Work(UUID ownerId, ResourceKey<Level> dimension, BlockPos position,
-			ArtifactAlignment alignment) {
+			ArtifactDominionRules.Binding binding) {
 	}
 
 	private ArtifactGroundWorkQueue() {
 	}
 
 	public static int enqueueDisc(ServerPlayer player, ArtifactAlignment alignment, int radius) {
+		return enqueueDisc(player, ArtifactDominionRules.Binding.direct(alignment), radius);
+	}
+
+	static int enqueueDisc(ServerPlayer player, ArtifactDominionRules.Binding binding, int radius) {
 		int accepted = 0;
 		BlockPos origin = player.blockPosition().below();
 		for (int dx = -radius; dx <= radius && QUEUE.size() < MAX_QUEUED; dx++) {
@@ -38,7 +42,7 @@ public final class ArtifactGroundWorkQueue {
 				BlockPos ground = findGround((ServerLevel) player.level(), origin.offset(dx, 0, dz));
 				if (ground == null) continue;
 				if (QUEUE.offer(new Work(player.getUUID(), player.level().dimension(), ground.immutable(),
-						alignment))) accepted++;
+						binding))) accepted++;
 			}
 		}
 		return accepted;
@@ -49,8 +53,8 @@ public final class ArtifactGroundWorkQueue {
 			ServerPlayer owner = server.getPlayerList().getPlayer(work.ownerId());
 			ServerLevel level = server.getLevel(work.dimension());
 			if (owner == null || level == null || owner.level() != level
-					|| !ArtifactWeaponManager.maySustain(owner, work.alignment())) continue;
-			ForceGrowth.seed(level, owner, work.position(), work.alignment() == ArtifactAlignment.DARKNESS
+					|| !ArtifactWeaponManager.maySustain(owner, work.binding().source())) continue;
+			ForceGrowth.seed(level, owner, work.position(), work.binding().effect() == ArtifactAlignment.DARKNESS
 					? LivingForceKind.DARKNESS : LivingForceKind.PURE_LIGHT);
 		}
 	}
@@ -70,7 +74,7 @@ public final class ArtifactGroundWorkQueue {
 	}
 
 	public static void forget(UUID ownerId, ArtifactAlignment alignment) {
-		QUEUE.removeOwner(ownerId, work -> work.alignment() == alignment);
+		QUEUE.removeOwner(ownerId, work -> work.binding().source() == alignment);
 	}
 
 	public static void clear() {

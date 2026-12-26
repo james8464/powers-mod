@@ -1,6 +1,9 @@
 package com.powers.gametest;
 
+import com.powers.config.SunderingPolicyFixture;
 import com.powers.player.PlayerPowers;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
 import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.abilities.ThunderclapAbility;
 import com.powers.power.rites.EarthRites;
@@ -13,9 +16,11 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -99,6 +104,64 @@ public final class EarthRiteGameTests {
 			plain.discard();
 			frozen.discard();
 			warded.discard();
+			finish(p);
+		}
+		h.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void sunderingShocksOnlyExposedGroundedThreatsWithTerrainDisabled(GameTestHelper h) {
+		var p = caster(h);
+		var level = p.level();
+		var ground = p.blockPosition().below();
+		var archer = h.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 1));
+		var guard = h.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
+		var leaping = h.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 1));
+		var warded = h.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 2, 1));
+		var passive = h.spawn(EntityTypes.COW, new BlockPos(5, 2, 1));
+		var mobs = java.util.List.of(archer, guard, leaping, warded, passive);
+		var shields = MagicShieldManager.global();
+		try {
+			for (int z = 1; z <= 4; z++) for (int x = -2; x <= 2; x++)
+				level.setBlockAndUpdate(ground.offset(x, 0, z), Blocks.DIRT.defaultBlockState());
+			for (var mob : mobs) {
+				mob.setPos(p.position().add(0, 0, 1));
+				mob.setOnGround(mob != leaping);
+				mob.setDeltaMovement(Vec3.ZERO);
+			}
+			archer.setItemInHand(InteractionHand.MAIN_HAND, Items.BOW.getDefaultInstance());
+			guard.setItemInHand(InteractionHand.MAIN_HAND, Items.SHIELD.getDefaultInstance());
+			archer.startUsingItem(InteractionHand.MAIN_HAND);
+			guard.startUsingItem(InteractionHand.MAIN_HAND);
+			h.assertTrue(archer.isUsingItem() && guard.isUsingItem(), "Missing draw or guard");
+			shields.raise(warded.getUUID(), 40, Long.MAX_VALUE);
+			SunderingPolicyFixture.withoutTerrain(() -> {
+				h.assertFalse(RiteCasting.cast(p, Rite.SUNDERING), "Digging bypassed terrain policy");
+				p.setShiftKeyDown(true);
+				h.assertTrue(PowerProtectionAdapters.register("sundering_claim", 2000,
+						q -> q.action() != ProtectionAction.TERRAIN || !ground.south().equals(q.position())), "Missing claim");
+				try {
+					h.assertFalse(RiteCasting.cast(p, Rite.SUNDERING), "Shock crossed a claim");
+				} finally {
+					PowerProtectionAdapters.unregister("sundering_claim");
+				}
+				h.assertTrue(RiteCasting.cast(p, Rite.SUNDERING), "Ground shock required terrain damage");
+				p.setShiftKeyDown(false);
+				h.assertTrue(!archer.isUsingItem() && !guard.isUsingItem(), "Use was not interrupted");
+				h.assertTrue(archer.getHealth() < archer.getMaxHealth() && archer.getDeltaMovement().y > .3,
+						"Ground shock missed a grounded archer");
+				for (var mob : java.util.List.of(leaping, warded, passive))
+					h.assertTrue(mob.getHealth() == mob.getMaxHealth() && mob.getDeltaMovement().y == 0,
+							"Shock bypassed a jump, ward or passive target");
+				archer.startUsingItem(InteractionHand.MAIN_HAND);
+				RiteCasting.tick(level.getServer());
+				h.assertTrue(archer.isUsingItem(), "One wave interrupted the same archer twice");
+				h.assertTrue(level.getBlockState(ground.south()).is(Blocks.DIRT)
+						&& level.getBlockState(ground.south(2)).is(Blocks.DIRT), "Shock excavated terrain");
+			});
+		} finally {
+			shields.remove(warded.getUUID());
+			mobs.forEach(mob -> mob.discard());
 			finish(p);
 		}
 		h.succeed();

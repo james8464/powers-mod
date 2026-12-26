@@ -158,7 +158,11 @@ public final class PowersPackets {
 	}
 
 	public static void openLocator(ServerPlayer player, com.powers.spell.CelestialSearchMode mode) {
-		LocatorSpellPackets.open(player, mode);
+		openLocator(player, mode, false);
+	}
+
+	public static void openLocator(ServerPlayer player, com.powers.spell.CelestialSearchMode mode, boolean blade) {
+		LocatorSpellPackets.open(player, mode, blade);
 	}
 
 	private static final StreamCodec<RegistryFriendlyByteBuf, UUID> UUID_CODEC = StreamCodec.of(

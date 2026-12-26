@@ -4,5 +4,7 @@ package com.powers.item.artifact;
 public enum ArtifactActionCategory {
 	ROUTED_POWER,
 	ROUTED_CRYSTAL,
-	DOMINION
+	DOMINION,
+	ROUTED_RITE,
+	ROUTED_SPELL
 }

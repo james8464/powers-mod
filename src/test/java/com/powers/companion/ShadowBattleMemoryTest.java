@@ -20,6 +20,7 @@ class ShadowBattleMemoryTest {
 		assertEquals(new ShadowBattleMemory().recall(120), battle.recall(1310));
 		assertEquals("plan", ShadowBattleMemory.topic("What should I use?"));
 		assertEquals("recall", ShadowBattleMemory.topic("What did you just do?"));
+		assertEquals("mark", ShadowBattleMemory.topic("Are they still alive?"));
 		assertEquals("", ShadowBattleMemory.topic("what did you tell me about fireball?"));
 	}
 }

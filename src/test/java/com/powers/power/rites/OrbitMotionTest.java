@@ -34,7 +34,16 @@ class OrbitMotionTest {
 		}
 		assertEquals(10, OrbitMotion.radius(5000));
 		assertEquals(32, OrbitMotion.pullRadius(5000));
-		assertTrue(OrbitMotion.pull(new Vec3(2, 1, 0), 800, false).x < 0);
+		assertTrue(OrbitMotion.pull(new Vec3(2, 1, 0), 800, false, false).x < 0);
+		var fromCaster = new Vec3(0, -3.25, -20);
+		assertTrue(OrbitMotion.pullRadius(0) > fromCaster.length());
+		for (boolean dark : new boolean[]{false, true}) {
+			var launch = OrbitMotion.pull(fromCaster, 0, dark, true).scale(OrbitMotion.growth(0));
+			assertTrue(launch.z > .25 && launch.y > .16);
+			assertTrue(launch.dot(fromCaster) < 0);
+			assertTrue(OrbitMotion.pull(new Vec3(0, 4, 0), 0, dark, true).y < 0);
+			assertTrue(Double.isFinite(OrbitMotion.pull(Vec3.ZERO, 0, dark, true).length()));
+		}
 	}
 
 	@Test

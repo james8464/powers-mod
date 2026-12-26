@@ -28,11 +28,14 @@ final class ShadowOrderLanguage {
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
 		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: to| and|,)? ", "");
 		if (line.matches("(?:use|cast|attack|conjure|make|throw|launch) .+ (?:to|when|while|after) .+")) return "";
-		if (line.matches("(?:do (?:that|it) |cast (?:that|it) |use (?:that|it) )?again")
-				&& memory.recent(ShadowConversationMemory.ReferentType.TASK).equals("use_power")) {
+		if (line.matches("(?:(?:do|cast|use) (?:that|it) )?(?:again|once more|one more time)|same again")) {
+			String task = memory.recent(ShadowConversationMemory.ReferentType.TASK);
+			if (task.equals("ward_owner")) return "use forcefield on me";
+			if (task.equals("attack")) return "attack them";
 			String prior = memory.recent(ShadowConversationMemory.ReferentType.POWER);
 			String target = memory.recent(ShadowConversationMemory.ReferentType.ENTITY);
-			if (!prior.isBlank()) return "use " + prior + (target.isBlank() ? "" : " on " + target);
+			if (task.equals("self_power") && !prior.isBlank()) return "use " + prior;
+			if (task.equals("use_power") && !prior.isBlank()) return "use " + prior + (target.isBlank() ? "" : " on " + target);
 		}
 		if (line.equals("don't let anything hurt me")) return "guard me";
 		if (line.matches("(?:don't|dont) wander off")) return "follow me";
@@ -44,6 +47,13 @@ final class ShadowOrderLanguage {
 				.replaceFirst("^(?:track|tail|follow|keep an eye on|watch) (?:the player )?([a-z0-9_]{1,16})(?: and (?:let me know|tell me) (?:if|when) they move| and report back)?$", "track $1");
 		if (line.equals("track me")) return "follow me";
 		if (INDIRECT.matcher(line).find()) return "";
+		if (line.matches("(?:shield|ward) me|(?:put|cast|raise|give me|throw) (?:a |your )?(?:force ?field|ward|shield)(?: (?:on|around|over) me)?")
+				&& line.contains(" me")) return "use forcefield on me";
+		line = line.replaceFirst("^(?:now |next |quick,? )+", "")
+				.replaceFirst("^(?:finish|take) (him|her|them|it) (?:off|out)$", "attack $1")
+				.replaceFirst("^finish (him|her|them|it)$", "attack $1")
+				.replaceFirst("^freeze (?!time$)(.+)$", "use ice manipulation on $1")
+				.replaceFirst("^shatter (him|her|them|it)$", "use energy beam on $1");
 		line = line.replaceFirst("^(?:i(?:'d| would) like (?:you to )?|do me a favou?r and |go on and |be good and )", "")
 				.replaceFirst("^(?:just |quickly |go ahead and |go and |be a dear and )+", "");
 		if (line.matches("(?:come|return|get|head|run|fly|teleport|tp|hurry|move|warp)(?: back)? (?:over )?(?:to me|here|to my (?:side|location|position)|by my side|beside me|next to me)|(?:return|come) at once|return|regroup(?: with me)?")) return "come";

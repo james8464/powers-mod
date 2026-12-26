@@ -15,6 +15,7 @@ final class PrivateCompanionSession {
 	ShadowOrders orders;
 	ShadowWatch watch;
 	ShadowCompanionEntity body;
+	UUID lastOrderTarget;
 	ShadowCompanionEntity viewing;
 	boolean resendView;
 	final Set<UUID> apparitionViewers = new HashSet<>();

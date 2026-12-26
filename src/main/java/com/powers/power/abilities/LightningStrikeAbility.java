@@ -1,7 +1,6 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
-import com.powers.fx.LightningStrikeFx;
 import com.powers.magic.runtime.MagicPresenceHandle;
 import com.powers.magic.runtime.MagicPresenceId;
 import com.powers.magic.runtime.PhysicalMagicPresences;
@@ -41,7 +40,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-/** Owns a fast Storm Tribunal from its warning compass through Dominion's crown. */
+/** Tracks a paid Lightning Strike, including its delayed mastery hit. */
 public final class LightningStrikeAbility extends Ability {
 	private static final Identifier POWER_ID = PowersMod.id("lightning_strike");
 	private static final double BASE_RANGE = 64.0;
@@ -65,13 +64,13 @@ public final class LightningStrikeAbility extends Ability {
 
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
-		return activateFrom(player, data, POWER_ID);
+		return activateFrom(player, POWER_ID);
 	}
 
 	@Override
 	public void bindPhysicalPresence(ServerPlayer player, PlayerPowers.PlayerPowersData data,
 			MagicPresenceId presenceId) {
-		// Every paid strike keeps its own target, warning and mastery beats.
+		// Each paid strike keeps its own tracking window and mastery hit.
 		StormTribunal tribunal = ACTIVE.reversed().stream()
 				.filter(cast -> cast.owner.equals(player.getUUID())).findFirst().orElse(null);
 		if (tribunal == null || !(player.level() instanceof ServerLevel level)) return;
@@ -85,12 +84,10 @@ public final class LightningStrikeAbility extends Ability {
 
 	/** Validates and captures the paid Lightning source. */
 	private boolean activateFrom(ServerPlayer player,
-			PlayerPowers.PlayerPowersData data, Identifier sourcePower) {
+			Identifier sourcePower) {
 		if (!player.isAlive()) return false;
 		ServerLevel level = (ServerLevel) player.level();
 		if (ACTIVE.size() >= MAX_ACTIVE_TRIBUNALS) {
-			LightningStrikeFx.terminal(level, player.getEyePosition(),
-					LightningStrikeRules.Counterplay.RESISTED);
 			PowerMessages.send(player, "ability.powers.lightning_strike.blocked", 4);
 			return false;
 		}
@@ -104,9 +101,6 @@ public final class LightningStrikeAbility extends Ability {
 				: hit.getLocation();
 		if (!finite(requested) || !LoadedChunks.contains(
 				level, net.minecraft.core.BlockPos.containing(requested))) {
-			Vec3 point = finite(requested) ? requested : player.getEyePosition();
-			LightningStrikeFx.terminal(level, point,
-					LightningStrikeRules.Counterplay.UNLOADED);
 			PowerMessages.send(player, "ability.powers.lightning_strike.blocked", 4);
 			return false;
 		}
@@ -117,8 +111,6 @@ public final class LightningStrikeAbility extends Ability {
 				LightningStrikeImpactResolver.initialBodyCounter(
 						level, player, aimedTarget);
 		if (bodyCounter != LightningStrikeRules.Counterplay.STRIKE) {
-			Vec3 point = aimedTarget == null ? requested : bodyCenter(aimedTarget);
-			LightningStrikeFx.terminal(level, point, bodyCounter);
 			PowerMessages.send(player, "ability.powers.lightning_strike.blocked", 4);
 			return false;
 		}
@@ -126,10 +118,6 @@ public final class LightningStrikeAbility extends Ability {
 		LightningStrikeImpactResolver.StrikeSite site =
 				LightningStrikeImpactResolver.initialSite(level, player, requested);
 		if (site == null || !LightningStrikeRules.impactAllowed(site.counterplay())) {
-			LightningStrikeRules.Counterplay counter = site == null
-					? LightningStrikeRules.Counterplay.UNLOADED : site.counterplay();
-			LightningStrikeFx.terminal(level,
-					site == null ? requested : site.point(), counter);
 			PowerMessages.send(player, "ability.powers.lightning_strike.blocked", 4);
 			return false;
 		}
@@ -156,8 +144,6 @@ public final class LightningStrikeAbility extends Ability {
 				secondStep, trueSight, reflectiveWard, soulEcho,
 				afterimage, ancientMastery);
 		ACTIVE.add(tribunal);
-		LightningStrikeFx.open(level, site.sky(), site.point(), tribunal.baseRadius,
-				tracked != null, tribunal.soulEcho, tribunal.ancientMastery);
 		return true;
 	}
 
@@ -190,10 +176,6 @@ public final class LightningStrikeAbility extends Ability {
 				boolean completed = level != null && owner != null && sameDimension
 						&& owner.isAlive() && !dampened && !frozen && ownsPower && siteLoaded
 						&& now >= tribunal.expiresAt;
-				if (level != null) {
-					LightningStrikeFx.close(level, tribunal.center,
-							tribunal.baseRadius, completed, dampened, frozen);
-				}
 				if (!completed && owner != null && sameDimension && owner.isAlive()) {
 					PowerMessages.send(owner,
 							"ability.powers.lightning_strike.interrupted", 3);
@@ -205,22 +187,20 @@ public final class LightningStrikeAbility extends Ability {
 			int age = (int) Math.min(Integer.MAX_VALUE,
 					Math.max(0L, now - tribunal.startedAt));
 			if (!tribunal.primaryResolved) {
-				updateTrackedCenter(level, tribunal, age);
+				updateTrackedCenter(level, tribunal);
 				if (age < LightningStrikeRules.beatAge(
 						LightningStrikeRules.Beat.PRIMARY)) {
 					LightningStrikeImpactResolver.StrikeSite preview =
 							LightningStrikeImpactResolver.previewSite(
 									level, owner, tribunal.center);
 					if (!lawful(preview)) {
-						interruptAtSite(level, owner, tribunal, preview);
+						PowerMessages.send(owner, "ability.powers.lightning_strike.interrupted", 3);
 						iterator.remove();
 						continue;
 					}
 					Vec3 point = preview.point();
 					Vec3 sky = preview.sky();
 					if ((age & 1) == 0) groundProjectiles(level, tribunal, point, sky);
-					telegraph(level, tribunal, preview, age,
-							LightningStrikeRules.Beat.PRIMARY);
 				}
 			}
 
@@ -231,15 +211,12 @@ public final class LightningStrikeAbility extends Ability {
 						LightningStrikeImpactResolver.resolve(level, owner, tribunal,
 								tribunal.center, LightningStrikeRules.Beat.PRIMARY);
 				if (!LightningStrikeRules.impactAllowed(result.counterplay())) {
-					LightningStrikeFx.close(level, result.point(), tribunal.baseRadius,
-							false, result.counterplay()
-									== LightningStrikeRules.Counterplay.AMETHYST, false);
 					PowerMessages.send(owner,
 							"ability.powers.lightning_strike.interrupted", 3);
 					iterator.remove();
 					continue;
 				}
-				if (result.affected() > 0) applyAfterimage(level, owner, tribunal, result.point());
+				if (result.affected() > 0) applyAfterimage(level, owner, tribunal);
 			}
 
 			if (tribunal.ancientMastery && !tribunal.crownResolved) {
@@ -250,12 +227,10 @@ public final class LightningStrikeAbility extends Ability {
 							LightningStrikeImpactResolver.previewSite(
 									level, owner, tribunal.center);
 					if (!lawful(preview)) {
-						interruptAtSite(level, owner, tribunal, preview);
+						PowerMessages.send(owner, "ability.powers.lightning_strike.interrupted", 3);
 						iterator.remove();
 						continue;
 					}
-					telegraph(level, tribunal, preview, age,
-							LightningStrikeRules.Beat.CROWN);
 				}
 				if (age >= LightningStrikeRules.beatAge(
 						LightningStrikeRules.Beat.CROWN)) {
@@ -264,9 +239,6 @@ public final class LightningStrikeAbility extends Ability {
 							LightningStrikeImpactResolver.resolve(level, owner, tribunal,
 							tribunal.center, LightningStrikeRules.Beat.CROWN);
 					if (!LightningStrikeRules.impactAllowed(result.counterplay())) {
-						LightningStrikeFx.close(level, result.point(), tribunal.baseRadius,
-								false, result.counterplay()
-										== LightningStrikeRules.Counterplay.AMETHYST, false);
 						PowerMessages.send(owner,
 								"ability.powers.lightning_strike.interrupted", 3);
 						iterator.remove();
@@ -278,34 +250,17 @@ public final class LightningStrikeAbility extends Ability {
 
 	/** Every pending strike expires with its owner on respawn or disconnect. */
 	public static void clear(MinecraftServer server, UUID owner) {
-		for (Iterator<StormTribunal> it = ACTIVE.iterator(); it.hasNext();) {
-			StormTribunal tribunal = it.next();
-			if (!tribunal.owner.equals(owner)) continue;
-			it.remove();
-			ServerLevel level = server == null ? null : server.getLevel(tribunal.dimension);
-			if (level != null) {
-				LightningStrikeFx.close(level, tribunal.center, tribunal.baseRadius, false, false, false);
-			}
-		}
+		ACTIVE.removeIf(tribunal -> tribunal.owner.equals(owner));
 	}
 
 	/** Discards every tribunal before server world references are released. */
 	public static void clearAll(MinecraftServer server) {
-		if (server != null) {
-			for (StormTribunal tribunal : new ArrayList<>(ACTIVE)) {
-				ServerLevel level = server.getLevel(tribunal.dimension);
-				if (level != null) {
-					LightningStrikeFx.close(level, tribunal.center,
-							tribunal.baseRadius, false, false, false);
-				}
-			}
-		}
 		ACTIVE.clear();
 	}
 
-	/** Motion tracks only the originally aimed body during the warning window. */
+	/** Motion tracks only the originally aimed body before impact. */
 	private static void updateTrackedCenter(ServerLevel level,
-			StormTribunal tribunal, int age) {
+			StormTribunal tribunal) {
 		if (!tribunal.secondStep || tribunal.trackedTarget == null) return;
 		Entity entity = level.getEntity(tribunal.trackedTarget);
 		if (!(entity instanceof LivingEntity target) || !target.isAlive()
@@ -317,35 +272,9 @@ public final class LightningStrikeAbility extends Ability {
 				TRACKING_LEASH, TRACKING_STEP);
 	}
 
-	/** Telegraphs an unresolved primary or crown only during its final three ticks. */
-	private static void telegraph(ServerLevel level, StormTribunal tribunal,
-			LightningStrikeImpactResolver.StrikeSite preview, int age,
-			LightningStrikeRules.Beat beat) {
-		if ((beat == LightningStrikeRules.Beat.PRIMARY && tribunal.primaryResolved)
-				|| (beat == LightningStrikeRules.Beat.CROWN
-						&& tribunal.crownResolved)) return;
-		int until = LightningStrikeRules.beatAge(beat) - age;
-		if (until < 1 || until > 3) return;
-		Vec3 point = preview == null ? tribunal.center : preview.point();
-		Vec3 sky = preview == null ? point.add(0.0, 20.0, 0.0) : preview.sky();
-		LightningStrikeFx.telegraph(level, sky, point, until, beat);
-	}
-
-	/** Returns whether dynamic column state still permits warning and rank effects. */
+	/** Revalidate at every relevant tick to catch a newly placed ward or roof. */
 	private static boolean lawful(LightningStrikeImpactResolver.StrikeSite preview) {
 		return preview != null && LightningStrikeRules.impactAllowed(preview.counterplay());
-	}
-
-	/** Closes a column whose environment became unlawful after payment committed. */
-	private static void interruptAtSite(ServerLevel level, ServerPlayer owner,
-			StormTribunal tribunal, LightningStrikeImpactResolver.StrikeSite preview) {
-		LightningStrikeRules.Counterplay counter = preview == null
-				? LightningStrikeRules.Counterplay.UNLOADED : preview.counterplay();
-		Vec3 point = preview == null ? tribunal.center : preview.point();
-		LightningStrikeFx.terminal(level, point, counter);
-		LightningStrikeFx.close(level, point, tribunal.baseRadius,
-				false, counter == LightningStrikeRules.Counterplay.AMETHYST, false);
-		PowerMessages.send(owner, "ability.powers.lightning_strike.interrupted", 3);
 	}
 
 	/** Wardcraft grounds a finite hostile projectile set without owner transfer. */
@@ -380,14 +309,12 @@ public final class LightningStrikeAbility extends Ability {
 			projectile.setDeltaMovement(velocity);
 			projectile.syncVelocity = true;
 			tribunal.groundedProjectiles.add(projectile.getUUID());
-			LightningStrikeFx.groundedProjectile(level, point,
-					projectile.position(), tribunal.groundedProjectiles.size() - 1);
 		}
 	}
 
-	/** Veil spends one successful false-storm ceremony and bounded aggro clear. */
+	/** Veil clears a bounded set of hostile memories once per successful strike. */
 	private static void applyAfterimage(ServerLevel level, ServerPlayer owner,
-			StormTribunal tribunal, Vec3 point) {
+			StormTribunal tribunal) {
 		if (!tribunal.afterimage || tribunal.afterimageSpent) return;
 		tribunal.afterimageSpent = true;
 		int limit = LightningStrikeRules.afterimageTargetLimit(true);
@@ -403,7 +330,6 @@ public final class LightningStrikeAbility extends Ability {
 						.thenComparing(mob -> mob.getStringUUID()));
 		int cleared = Math.min(limit, mobs.size());
 		for (int index = 0; index < cleared; index++) mobs.get(index).setTarget(null);
-		LightningStrikeFx.afterimage(level, point, cleared);
 	}
 
 	static boolean ownsLightning(ServerPlayer player) {
@@ -425,10 +351,6 @@ public final class LightningStrikeAbility extends Ability {
 		double x = first.x - second.x;
 		double z = first.z - second.z;
 		return x * x + z * z;
-	}
-
-	private static Vec3 bodyCenter(LivingEntity entity) {
-		return entity.position().add(0.0, entity.getBbHeight() * 0.52, 0.0);
 	}
 
 	private static boolean finite(Vec3 vector) {

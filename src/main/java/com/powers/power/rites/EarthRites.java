@@ -73,7 +73,8 @@ public final class EarthRites {
 			return fail(p, "Release your current working first.");
 		Working next;
 		if (rite == Rite.SUNDERING) {
-			if (!ResolvedPowerPolicy.resolve(p.level()).allowTerrainDamage()) return false;
+			if (!p.isShiftKeyDown() && !ResolvedPowerPolicy.resolve(p.level()).allowTerrainDamage())
+				return fail(p, "Sneak to send a shock without digging.");
 			next = new Fault(p);
 			if (!next.step(p)) return fail(p, "Stand on natural ground facing earth or stone.");
 		} else {

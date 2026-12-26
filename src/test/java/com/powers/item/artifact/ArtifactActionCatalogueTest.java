@@ -33,13 +33,38 @@ class ArtifactActionCatalogueTest {
 	}
 
 	@Test
-	void darknessExposesOnlyTheThreeCanonicalOriginals() {
+	void darknessRetainsThreeOriginalsAndGrantsEveryPartisanAction() {
 		Set<String> keys = ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS).stream()
 				.filter(action -> action.category() == ArtifactActionCategory.DOMINION)
 				.map(ArtifactActionDefinition::key).collect(java.util.stream.Collectors.toSet());
 
-		assertEquals(Set.of("unique/call_hollowed", "unique/blight_ground",
-				"unique/nightfall_dominion"), keys);
+		var expected = new HashSet<>(Set.of("unique/call_hollowed", "unique/blight_ground",
+				"unique/nightfall_dominion"));
+		ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT).stream()
+				.filter(a -> a.category() == ArtifactActionCategory.DOMINION)
+				.forEach(a -> expected.add(a.key()));
+		assertEquals(expected, keys);
+	}
+
+	@Test
+	void everySpellAndRiteResolvesToItsOriginalSchool() {
+		var registry = com.powers.magic.MagicActionCatalogue.defaults().snapshot();
+		for (var rite : com.powers.power.rites.Rite.DIAL) {
+			var entry = ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, "rite/" + rite.key);
+			assertEquals(ArtifactActionCategory.ROUTED_RITE, entry.category());
+			assertEquals(rite.school, registry.resolve(entry.key()).value());
+			assertEquals(rite.cost, entry.energyCost());
+			assertEquals(rite.recovery * 20, entry.baseCooldownTicks());
+		}
+		for (var book : com.powers.spell.SpellRegistry.defaults().definitions()) {
+			for (var spell : book.spells()) {
+				var entry = ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, "spell/" + spell.id());
+				assertEquals(ArtifactActionCategory.ROUTED_SPELL, entry.category());
+				assertEquals(spell.id(), registry.resolve(entry.key()).value());
+				assertEquals(spell.energyCost(), entry.energyCost());
+				assertEquals(spell.cooldownTicks(), entry.baseCooldownTicks());
+			}
+		}
 	}
 
 	@Test

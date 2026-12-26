@@ -30,6 +30,20 @@ public final class FallingOrbitGameTests {
 		var locked = SpellEffects.acquireTarget(caster, spell);
 		helper.assertTrue(locked.focus() == Rite.LODESTONE, "Wrong focus");
 		helper.assertFalse(locked.unlocked(caster), "Focus bypassed the rank gate");
+		caster.setItemInHand(InteractionHand.MAIN_HAND, com.powers.PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		caster.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		var dark = com.powers.item.artifact.ArtifactAlignment.DARKNESS;
+		var anchor = SpellCastingManager.registry().forTexture("book_grimoire_deep").spells().getFirst();
+		helper.assertTrue(com.powers.item.ArtifactWeaponManager.select(caster, dark, "spell/dimensional_anchor", -1),
+				"First infection cannot equip anchor");
+		try {
+			helper.assertFalse(SpellEffects.execute(caster, anchor, locked), "Book inherited blade permission");
+			helper.assertTrue(SpellEffects.execute(caster, anchor, locked, true), "Blade lost catalyst permission");
+		} finally {
+			RiteCasting.clear(caster.getUUID());
+			caster.removeTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+			caster.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		}
 		caster.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		helper.assertTrue(SpellEffects.maintainsFocus(caster, spell, locked), "Initial focus was lost");
 		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ECHO_SHARD));

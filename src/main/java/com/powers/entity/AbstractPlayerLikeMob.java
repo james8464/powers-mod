@@ -15,7 +15,6 @@ import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.power.artifact.ArtifactGuardianSummons;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,6 +44,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	private static final double ELITE_GUARDIAN_ARMOR = 22.0;
 	private static final double ELITE_GUARDIAN_DAMAGE = 34.0;
 	private @Nullable LongLivedSummonRecord summonRecord;
+	private boolean swordBoundRadiant;
 	private @Nullable UUID volleyTarget;
 	private int volleyAt;
 	private PlayerLikeMobRules.Cast opener = PlayerLikeMobRules.Cast.NONE;
@@ -81,7 +81,12 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 
 	/** Configures a bounded owned summon; natural realm creatures remain unowned. */
 	public final void configureGuardian(@Nullable UUID ownerId, int lifetimeTicks, boolean elite) {
+		configureGuardian(ownerId, lifetimeTicks, elite, radiantCombat() ? ArtifactAlignment.LIGHT : ArtifactAlignment.DARKNESS);
+	}
+
+	public final void configureGuardian(@Nullable UUID ownerId, int lifetimeTicks, boolean elite, ArtifactAlignment source) {
 		ArtifactGuardianSummons.rebindLoaded(this, () -> {
+			swordBoundRadiant = ownerId != null && radiantCombat() && source == ArtifactAlignment.DARKNESS;
 			summonRecord = LongLivedSummonRecord.create(getUUID(), ownerId,
 					ownerId == null ? LongLivedSummonRecord.Task.INVADE
 							: LongLivedSummonRecord.Task.GUARD,
@@ -101,6 +106,21 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(
 				elite ? ELITE_GUARDIAN_DAMAGE : NORMAL_GUARDIAN_DAMAGE);
 		setHealth(refillElite && elite ? getMaxHealth() : Math.min(getHealth(), getMaxHealth()));
+	}
+
+	public final ArtifactAlignment guardianSource() {
+		return radiantCombat() && !swordBoundRadiant ? ArtifactAlignment.LIGHT : ArtifactAlignment.DARKNESS;
+	}
+
+	final boolean guardianAlly(LivingEntity target) {
+		UUID owner = guardianOwner();
+		return owner != null && (owner.equals(target.getUUID())
+				|| target instanceof AbstractPlayerLikeMob ally && owner.equals(ally.guardianOwner()));
+	}
+
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return !guardianAlly(target) && super.canAttack(target);
 	}
 
 	public final @Nullable UUID guardianOwner() {
@@ -143,8 +163,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 			}
 			var owner = guardianOwner == null ? null
 					: level.getServer().getPlayerList().getPlayer(guardianOwner);
-			ArtifactAlignment alignment = radiantCombat()
-					? ArtifactAlignment.LIGHT : ArtifactAlignment.DARKNESS;
+			ArtifactAlignment alignment = guardianSource();
 			boolean ownerPresent = guardianOwner == null || owner != null && owner.level() == level
 					&& ArtifactWeaponManager.carries(owner, alignment)
 					&& ArtifactWeaponManager.authorized(owner, alignment);
@@ -184,18 +203,10 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	}
 
 	private void castLightning(ServerLevel level, LivingEntity target) {
-		int color = radiantCombat() ? 0x7C68FF : CastPalette.DARK;
 		if (AmethystDampening.isDampened(target)
-				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
-			PowerFx.cancelled(level, target.position().add(0.0, 1.0, 0.0), color);
-			return;
-		}
+				|| SpellFieldManager.isSanctuaryProtected(level, target)) return;
 		VisualLightning.spawn(level, target.position());
 		target.hurtServer(level, new PowerDamage.Lightning(this), 28.0F);
-		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
-				radiantCombat() ? ParticleTypes.ELECTRIC_SPARK : com.powers.PowersParticles.ECLIPSE, 16);
-		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.5, color, 20, 0.0);
-		PowerFx.sound(level, target.position(), PowersSounds.INTERACTION_CLASH, 1.4F, 0.65F);
 		emitGuardianProjectPose();
 	}
 
@@ -225,6 +236,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		if (summonRecord != null) summonRecord.write(output);
+		if (swordBoundRadiant) output.putBoolean("PowersSwordBoundRadiant", true);
 	}
 
 	@Override
@@ -245,6 +257,8 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 			return LongLivedSummonRecord.fromLegacy(getUUID(), ownerId, legacyLifetime,
 					input.getBooleanOr("PowersEliteGuardian", false), gameTime);
 		});
+		swordBoundRadiant = guardianOwner() != null && radiantCombat()
+				&& input.getBooleanOr("PowersSwordBoundRadiant", false);
 		if (summonRecord != null) applyGuardianArchetype(eliteGuardian(), false);
 	}
 }

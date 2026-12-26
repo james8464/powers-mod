@@ -136,8 +136,6 @@ public final class FirstVesselCombat {
 		if (!harm(level, boss, target, 70.0F, new PowerDamage.Lightning(boss))
 				&& (beforeWard <= 0 || CombatCombinations.wardIntegrity(level, target) >= beforeWard)) return false;
 		VisualLightning.spawn(level, target.position());
-		PowerFx.beam(level, target.position().add(0, 18, 0), target.getEyePosition(),
-				ParticleTypes.ELECTRIC_SPARK, 22);
 		return true;
 	}
 

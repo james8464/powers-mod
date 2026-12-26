@@ -100,7 +100,13 @@ final class SpellEffects {
 
 	static boolean execute(ServerPlayer caster, SpellDefinition spell,
 			SpellTarget lockedTarget) {
-		if (lockedTarget != null && !lockedTarget.unlocked(caster)) return false;
+		return execute(caster, spell, lockedTarget, false);
+	}
+
+	static boolean execute(ServerPlayer caster, SpellDefinition spell,
+			SpellTarget lockedTarget, boolean blade) {
+		if (blade && SwordSpell.selected(caster) != spell) return false;
+		if (!blade && lockedTarget != null && !lockedTarget.unlocked(caster)) return false;
 		ServerLevel level = (ServerLevel) caster.level();
 		SpellCastValues values = SpellCastValues.from(PowerScalingService.unranked(spell.id()));
 		LivingEntity target = resolveEntity(caster, lockedTarget, values.targetRange());

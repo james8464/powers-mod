@@ -85,6 +85,13 @@ public final class ShadowPowerExecutor {
 			AmethystDampening.punish(shadow);
 			return failed("amethyst_suppressed", handler);
 		}
+		if (context.explicitOrder() && action.id().equals("forcefield") && target == context.owner()) {
+			if (shadow.level() != level || !target.getUUID().equals(shadow.ownerId())) return failed("no_target", handler);
+			if (MagicShieldManager.global().active(target.getUUID(), context.serverTick())) return failed("owner_warded", handler);
+			if (shadow.energy() < action.cost()) return failed("insufficient_energy", handler);
+			if (!protectOwner(level, shadow, context.owner(), context.serverTick())) return failed("ward_unreachable", handler);
+			return new ExecutionResult(true, "owner_ward", action.cost(), handler, List.of());
+		}
 		if (requiresTarget(action.id()) && (target == null || !target.isAlive()
 				|| target == shadow || target == context.owner())) return failed("no_target", handler);
 		if (shadow.level() != level || context.owner().level() != level) return failed("no_target", handler);
@@ -248,8 +255,8 @@ public final class ShadowPowerExecutor {
 			return MagicShieldManager.global().raise(shadow.getUUID(), shadow.getUUID(),
 					500.0F, Long.MAX_VALUE, true, true);
 		} else {
-			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 1_200, 9, false, true));
-			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 1_200, 2, false, true));
+			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 1_200, 9, false, true), shadow);
+			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 1_200, 2, false, true), shadow);
 		}
 		return true;
 	}
@@ -279,7 +286,7 @@ public final class ShadowPowerExecutor {
 		if (id.equals("size_shift")) {
 			shadow.getAttribute(Attributes.SCALE).setBaseValue(1.75);
 		} else {
-			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.INVISIBILITY, 1_200, 0, false, true));
+			shadow.addEffect(PowerStatusEffects.hidden(MobEffects.INVISIBILITY, 1_200, 0, false, true), shadow);
 		}
 		ShadowPowerRuntime.activate(context.owner().getUUID(), shadow.getUUID(), id,
 				context.serverTick() + 1_200L);
@@ -312,10 +319,10 @@ public final class ShadowPowerExecutor {
 
 	private static boolean apotheosis(ServerLevel level, ShadowCompanionEntity shadow,
 			ExecutionContext context) {
-		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.STRENGTH, 1_200, 5, false, true));
-		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 1_200, 3, false, true));
-		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.SPEED, 1_200, 4, false, true));
-		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.REGENERATION, 1_200, 2, false, true));
+		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.STRENGTH, 1_200, 5, false, true), shadow);
+		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 1_200, 3, false, true), shadow);
+		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.SPEED, 1_200, 4, false, true), shadow);
+		shadow.addEffect(PowerStatusEffects.hidden(MobEffects.REGENERATION, 1_200, 2, false, true), shadow);
 		ShadowPowerRuntime.activate(context.owner().getUUID(), shadow.getUUID(),
 				"nightfall_dominion", context.serverTick() + 1_200L);
 		return true;
@@ -358,7 +365,8 @@ public final class ShadowPowerExecutor {
 				Comparator.comparingDouble(entity -> entity.distanceToSqr(center)));
 	}
 
-	private static boolean requiresTarget(String id) {
+	/** Only committed, targeted powers may replace the owner's last combat mark. */
+	public static boolean requiresTarget(String id) {
 		return !java.util.Set.of("size_shift", "flight", "speed_burst", "super_speed",
 				"invisibility", "time_freeze", "forcefield", "double_health",
 				"plant_healing_acceleration", "call_hollowed", "blight_ground",

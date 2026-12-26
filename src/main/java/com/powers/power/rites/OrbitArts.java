@@ -17,8 +17,10 @@ import com.powers.power.abilities.ControlResistance;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
+import com.powers.testing.TestingOverrides;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.PowerMessages;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +38,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -312,31 +315,49 @@ public final class OrbitArts {
 			double radius = OrbitMotion.pullRadius(age);
 			double core = OrbitMotion.radius(age);
 			int count = 0;
-			var nearby = BoundedEntityCandidates.living(level, AABB.ofSize(center, radius * 2, radius * 2, radius * 2),
-					64, t -> t.isAlive() && t != owner && (t instanceof ServerPlayer || ordinary(t)),
-					Comparator.comparingDouble(t -> t.distanceToSqr(center)));
+			var bounds = AABB.ofSize(center, radius * 2, radius * 2, radius * 2);
+			// A mob farm must not exhaust the inspection or impulse budget before players.
+			var nearest = Comparator.comparingDouble((LivingEntity t) -> t.distanceToSqr(center));
+			var players = BoundedEntityCandidates.ofClass(level, ServerPlayer.class, bounds, 32,
+					p -> p != owner && p.isAlive() && !p.isSpectator() && !p.isCreative());
+			players.sort(nearest);
+			var nearby = new ArrayList<LivingEntity>();
+			if (bounds.intersects(owner.getBoundingBox())) nearby.add(owner);
+			nearby.addAll(players);
+			nearby.addAll(BoundedEntityCandidates.living(level, bounds, 64, t -> t.isAlive() && ordinary(t), nearest));
 			for (var t : nearby) {
-				if (WELLS.get(owner.getUUID()) != this || !MagicUseGate.ongoingAllowed(owner) || owner.level() != level) return;
+				if (count >= 20 || WELLS.get(owner.getUUID()) != this || !owner.isAlive()
+						|| !MagicUseGate.ongoingAllowed(owner) || owner.level() != level) return;
 				Vec3 point = t.getBoundingBox().getCenter();
 				Vec3 radial = point.subtract(center);
-				if (radial.lengthSqr() > radius * radius || !CombatImpact.allowed(owner, t)
+				if (radial.lengthSqr() > radius * radius || !affected(t)
 						|| !visible(owner, center, point)
 						|| ForcefieldAbility.wardOwner(t, level.getServer().getTickCount()) != null
 						|| SpellFieldManager.blocksForcedMovement(level, t, owner.getUUID())
-						|| (t instanceof ServerPlayer p && !consents(p))
 						|| !PowerProtection.mayForceMove(owner, t)) continue;
-				if (++count > 20) break;
+				count++;
 				if (radial.lengthSqr() <= core * core && phase % 10 == 1) {
 					t.hurtServer(level, PowerDamage.source(owner), (float) (power * (8 + 8 * OrbitMotion.stage(age))));
 					if (!t.isAlive() || t.level() != level) continue;
 				}
-				Vec3 motion = OrbitMotion.pull(radial, age, dark).scale(power);
+				Vec3 motion = OrbitMotion.pull(radial, age, dark, t.onGround()).scale(power);
 				if (!SingularityBounds.loaded(level, t.getBoundingBox().expandTowards(motion).inflate(.01))
 						|| !level.noBlockCollision(t, t.getBoundingBox().move(motion))) continue;
 				t.setDeltaMovement(motion);
 				t.syncVelocity = true;
 				t.resetFallDistance();
 			}
+		}
+
+		boolean affected(LivingEntity target) {
+			if (target.isSpectator() || target.isPassenger() || target.isVehicle()) return false;
+			if (target == owner) {
+				return (!owner.isCreative() || TestingOverrides.unrestricted(owner.getUUID()))
+						&& !PowerProtection.isSafeZone(level, owner.position())
+						&& !SpellFieldManager.isSanctuaryProtected(level, owner);
+			}
+			return (!(target instanceof ServerPlayer player) || consents(player))
+					&& CombatImpact.allowed(owner, target);
 		}
 
 		// Never bill a consent override repeatedly for a continuous pull.
@@ -348,8 +369,8 @@ public final class OrbitArts {
 	}
 
 	private static boolean ordinary(LivingEntity t) {
-		return t instanceof Mob && t.getMaxHealth() < 100 && !(t instanceof Villager)
-				&& !t.isVehicle() && !t.isPassenger() && !t.hasCustomName()
+		return t instanceof Mob && !(t instanceof Villager)
+				&& !t.typeHolder().is(ConventionalEntityTypeTags.BOSSES)
 				&& !(t instanceof OwnableEntity pet && pet.getOwnerReference() != null)
 				&& !(t instanceof TamableAnimal animal && animal.isTame())
 				&& !(t instanceof AbstractHorse horse && horse.isTamed())

@@ -26,6 +26,7 @@ abstract class CastingWheelScreen extends Screen {
 	private int headerWidth;
 	private String instruction;
 	private String centerText;
+	private String alternateHint;
 	protected int openTicks;
 
 	protected CastingWheelScreen(Component title) {
@@ -44,6 +45,7 @@ abstract class CastingWheelScreen extends Screen {
 	protected abstract boolean selected(int slot);
 	protected abstract void choose(int slot, boolean cast);
 	protected abstract void center();
+	protected void crouchCast(int slot) {}
 	protected int color(int slot) { return accent(); }
 	protected boolean quickCast() { return false; }
 	protected String detail(int slot, String name) { return name; }
@@ -62,11 +64,15 @@ abstract class CastingWheelScreen extends Screen {
 		hovered = ArtifactWheelRules.NONE;
 		focused = -1;
 		lastMouseX = Integer.MIN_VALUE;
-		headerY = Math.max(3, height / 2 - layout.verticalGlyphRadius() - 56);
+		headerY = Math.max(2, height / 2 - layout.verticalGlyphRadius() - (quickCast() ? 64 : 56));
 		instruction = shorten(hint().getString(), width - 28);
 		centerText = shorten(centerLabel().getString(), 56);
 		int labelWidth = layout.showSegmentNames() ? layout.nameWidth() : Math.min(58, layout.nameWidth());
 		headerWidth = Math.max(font.width(title), font.width(instruction));
+		if (quickCast()) {
+			alternateHint = shorten(Component.translatable("screen.powers.artifact.wheel.crouch").getString(), width - 28);
+			headerWidth = Math.max(headerWidth, font.width(alternateHint));
+		}
 		segments = new Segment[slots()];
 		for (int i = 0; i < segments.length; i++) {
 			double angle = i * Math.PI * 2 / segments.length;
@@ -93,6 +99,7 @@ abstract class CastingWheelScreen extends Screen {
 	}
 
 	private int targetAt(double x, double y) {
+		if (Math.abs(x - width / 2) <= 31 && Math.abs(y - height / 2) <= 10) return ArtifactWheelRules.CENTER;
 		// The outer portions of glyphs and their captions can extend beyond the radial sectors.
 		for (int i = 0; i < segments.length; i++) {
 			Segment segment = segments[i];
@@ -119,8 +126,12 @@ abstract class CastingWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != 0) return super.mouseClicked(event, doubleClick);
 		int target = targetAt(event.x(), event.y());
+		if (quickCast() && event.button() == 1 && target >= 0 && segments[target].iconAt(event.x(), event.y())) {
+			crouchCast(target);
+			return true;
+		}
+		if (event.button() != 0) return super.mouseClicked(event, doubleClick);
 		if (target == ArtifactWheelRules.CENTER) center();
 		else if (target >= 0) choose(target, false);
 		else return super.mouseClicked(event, doubleClick);
@@ -152,6 +163,10 @@ abstract class CastingWheelScreen extends Screen {
 	public boolean keyReleased(KeyEvent event) {
 		// Releasing the modifier after reverse keyboard navigation must never fire a spell.
 		if (focused >= 0 && ArtifactWheelRules.isShift(event.key())) return true;
+		if (quickCast() && hovered == ArtifactWheelRules.CENTER && ArtifactWheelRules.isShift(event.key())) {
+			center();
+			return true;
+		}
 		var action = ArtifactWheelRules.releaseAction(quickCast() && ClientInteractionPreferences.releaseToCast(),
 				event.key(), hovered);
 		if (action == ArtifactWheelRules.ReleaseAction.NONE) return super.keyReleased(event);
@@ -165,7 +180,8 @@ abstract class CastingWheelScreen extends Screen {
 		int cy = height / 2;
 		// Also covers opening under a stationary pointer and returning from the catalogue.
 		mouseMoved(graphics.mouseX(), graphics.mouseY());
-		PowersMenuChrome.frame(graphics, cx - headerWidth / 2, headerY, headerWidth, 34);
+		PowersMenuChrome.frame(graphics, cx - headerWidth / 2, headerY, headerWidth, quickCast() ? 44 : 34);
+		if (quickCast()) graphics.centeredText(font, alternateHint, cx, headerY + 30, 0xFFCBCBCB);
 		graphics.centeredText(font, title, cx, headerY + 7, accent());
 		graphics.centeredText(font, hovered >= 0 ? segments[hovered].detail() : instruction,
 				cx, headerY + 19, hovered >= 0 ? detailColor(hovered) : 0xFFE0E0E0);
@@ -191,5 +207,9 @@ abstract class CastingWheelScreen extends Screen {
 		graphics.centeredText(font, centerText, cx, cy - 4, 0xFFFFFFFF);
 	}
 
-	private record Segment(int x, int y, String number, String label, int halfWidth, String detail) {}
+	private record Segment(int x, int y, String number, String label, int halfWidth, String detail) {
+		boolean iconAt(double mx, double my) {
+			return Math.abs(mx - x) <= 12 && Math.abs(my - y) <= 12;
+		}
+	}
 }

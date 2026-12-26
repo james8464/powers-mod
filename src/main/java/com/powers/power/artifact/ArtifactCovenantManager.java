@@ -20,7 +20,7 @@ import java.util.UUID;
 
 /** Owns the bounded, temporary ally damage-sharing links created by Covenant Chain. */
 public final class ArtifactCovenantManager {
-	private record Link(UUID ownerId, ResourceKey<Level> dimension, long expiresAt) {
+	private record Link(UUID ownerId, ResourceKey<Level> dimension, long expiresAt, ArtifactAlignment source) {
 	}
 
 	private static final Map<UUID, Link> LINKS = new HashMap<>();
@@ -31,14 +31,19 @@ public final class ArtifactCovenantManager {
 
 	/** Replaces any prior link on the ally; one owner may maintain several deliberately cast links. */
 	public static boolean link(ServerPlayer owner, LivingEntity ally, int durationTicks) {
+		return link(owner, ally, durationTicks, ArtifactAlignment.LIGHT);
+	}
+
+	static boolean link(ServerPlayer owner, LivingEntity ally, int durationTicks, ArtifactAlignment source) {
 		if (owner == null || ally == null || owner == ally || !owner.isAlive() || !ally.isAlive()
 				|| owner.level() != ally.level()) return false;
-		boolean replacing = LINKS.containsKey(ally.getUUID());
+		Link existing = LINKS.get(ally.getUUID());
+		boolean replacing = existing != null && existing.ownerId().equals(owner.getUUID());
 		long ownerLinks = LINKS.values().stream()
 				.filter(link -> link.ownerId().equals(owner.getUUID())).count();
 		if (!ArtifactCovenantRules.mayAddLink((int) ownerLinks, replacing)) return false;
 		LINKS.put(ally.getUUID(), new Link(owner.getUUID(), ally.level().dimension(),
-				owner.level().getServer().getTickCount() + Math.max(1, durationTicks)));
+				owner.level().getServer().getTickCount() + Math.max(1, durationTicks), source));
 		return true;
 	}
 
@@ -52,7 +57,7 @@ public final class ArtifactCovenantManager {
 					: level.getEntity(entry.getKey()) instanceof LivingEntity living ? living : null;
 			return owner == null || ally == null || !owner.isAlive() || !ally.isAlive()
 					|| owner.level() != level
-					|| !ArtifactWeaponManager.maySustain(owner, ArtifactAlignment.LIGHT)
+					|| !ArtifactWeaponManager.maySustain(owner, link.source())
 					|| ArtifactCovenantRules.expired(server.getTickCount(), link.expiresAt());
 		});
 	}
@@ -70,7 +75,7 @@ public final class ArtifactCovenantManager {
 			LINKS.remove(ally.getUUID());
 			return;
 		}
-		if (!ArtifactWeaponManager.maySustain(owner, ArtifactAlignment.LIGHT)) {
+		if (!ArtifactWeaponManager.maySustain(owner, link.source())) {
 			LINKS.remove(ally.getUUID());
 			return;
 		}
@@ -94,8 +99,8 @@ public final class ArtifactCovenantManager {
 		LINKS.entrySet().removeIf(entry -> entry.getValue().ownerId().equals(ownerOrAlly));
 	}
 
-	public static void forget(UUID ownerOrAlly, ArtifactAlignment alignment) {
-		if (alignment == ArtifactAlignment.LIGHT) forget(ownerOrAlly);
+	public static void forget(UUID owner, ArtifactAlignment alignment) {
+		LINKS.values().removeIf(link -> link.ownerId().equals(owner) && link.source() == alignment);
 	}
 
 	public static void clear() {

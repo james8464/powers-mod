@@ -1,12 +1,13 @@
 package com.powers.power.crystals;
 
 import com.powers.PowerStatusEffects;
+import com.powers.PowersEffects;
+import com.powers.spell.PurificationModeRules;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
 import com.powers.util.BoundedEntityCandidates;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,19 +15,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Life Bloom: the Green Crystal's power. Life itself answers your call:
- * every player within twenty blocks is healed to full health, freed of
- * every ailment, and wreathed in regeneration so potent it outlasts
- * any fight
- */
+/** Life Bloom heals the caster and nearby companions without sustaining opposing players. */
 public class LifeBloomAbility extends Ability {
 	private static final int COOLDOWN_TICKS = 2400;
 	private static final int RADIUS = 20;
+	private static final int COMBAT_MEMORY_TICKS = 100;
 
 	public LifeBloomAbility() {
 		super(PowersMod.id("life_bloom"),
@@ -44,15 +40,13 @@ public class LifeBloomAbility extends Ability {
 		// entities on some runtimes. Bless the caster explicitly so Life Bloom can
 		// never omit its source, then inspect only nearby companions below.
 		bless(player, player, blessingDuration, level);
-		// A finite caster-centred box bounds companion inspection in every direction.
-		for (LivingEntity ally : BoundedEntityCandidates.living(level,
-				AABB.ofSize(origin, radius * 2, radius * 2, radius * 2),
-				256,
-				e -> e != player && e.isAlive()
-						&& CrystalTargeting.withinRadius(e.distanceToSqr(player), radius))) {
-			if (ally instanceof ServerPlayer otherPlayer) {
-				bless(player, otherPlayer, blessingDuration, level);
-			}
+		// Crowded mob farms must not exhaust the player inspection budget.
+		for (ServerPlayer ally : BoundedEntityCandidates.ofClass(level, ServerPlayer.class,
+				AABB.ofSize(origin, radius * 2, radius * 2, radius * 2), 256,
+				other -> other != player && other.isAlive() && !other.isSpectator()
+						&& CrystalTargeting.withinRadius(other.distanceToSqr(player), radius)
+						&& canSupport(player, other))) {
+			bless(player, ally, blessingDuration, level);
 		}
 		PowerFx.coloredBurst(level, origin, 0x00C853, 32, 2.0);
 		PowerFx.burst(level, origin, PowerFx.dust(0xD8FF8A, 1.25F), 18, 1.6, 0.0);
@@ -61,11 +55,25 @@ public class LifeBloomAbility extends Ability {
 		return true;
 	}
 
+	private static boolean canSupport(ServerPlayer caster, ServerPlayer other) {
+		if (caster.getTeam() != null && other.getTeam() != null && !caster.isAlliedTo(other)) return false;
+		return !recentlyHurtBy(caster, other) && !recentlyHurtBy(other, caster);
+	}
+
+	private static boolean recentlyHurtBy(ServerPlayer victim, ServerPlayer attacker) {
+		// Vanilla retains the player credit separately when a mob lands the next hit.
+		return victim.getLastHurtByPlayer() == attacker || (victim.getLastHurtByMob() == attacker
+				&& victim.tickCount - victim.getLastHurtByMobTimestamp() < COMBAT_MEMORY_TICKS);
+	}
+
 	private static void bless(ServerPlayer caster, ServerPlayer player, int duration, ServerLevel level) {
 		// Cleanse ailments without deleting beneficial effects owned by potions,
 		// beacons, other mods, or an active POWERS toggle.
 		for (MobEffectInstance effect : java.util.List.copyOf(player.getActiveEffects())) {
-			if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+			if (PurificationModeRules.removesEffect(PurificationModeRules.Mode.CLEANSE,
+					effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL,
+					effect.getEffect().equals(PowersEffects.AMETHYST_POISONING),
+					effect.getEffect().equals(PowersEffects.EXHAUSTION))) {
 				player.removeEffect(effect.getEffect());
 			}
 		}

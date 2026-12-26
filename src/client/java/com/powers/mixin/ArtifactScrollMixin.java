@@ -42,7 +42,7 @@ public abstract class ArtifactScrollMixin {
 		if (direction == 0 || !ClientPlayNetworking.canSend(ShadowSwordPackets.CyclePayload.TYPE)) return;
 		ClientPlayNetworking.send(new ShadowSwordPackets.CyclePayload(
 				com.powers.client.ClientActionRegistry.revision(), artifact.alignment().serializedName(),
-				com.powers.client.ClientActionRegistry.artifactActionKey(), direction));
+				com.powers.client.ClientActionRegistry.artifactActionKey(artifact.alignment()), direction));
 		callback.cancel();
 	}
 

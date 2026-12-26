@@ -252,6 +252,7 @@ public final class AstrolabeGameTests {
 			helper.assertTrue(energy - data.energy() == Rite.HORIZON.cost, "Incorrect cost");
 			cleanupRites(p);
 			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Recovery lost after cleanup");
+			HorizonGravityChecks.verify(helper, p, player(helper, 1));
 		} finally {
 			cleanupRites(p);
 		}
@@ -274,7 +275,7 @@ public final class AstrolabeGameTests {
 		var free = gravityTarget(helper, p, 1);
 		var sheltered = gravityTarget(helper, p, -1);
 		ward.raise(sheltered.getUUID(), 100, Long.MAX_VALUE);
-		var ground = p.position().add(0, 0, 7);
+		var ground = p.position().add(0, 0, 11); // Keep the caster outside the mature damage radius.
 		var floor = BlockPos.containing(ground).below();
 		level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
 		level.setBlockAndUpdate(floor.below(), Blocks.BEDROCK.defaultBlockState());

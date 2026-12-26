@@ -32,7 +32,14 @@ class MagicCastPresentationTest {
 		MagicActionCatalogue catalogue = MagicActionCatalogue.defaults();
 
 		assertEquals(0, profile(catalogue, "darkness_block").genericBeatCount());
-		assertEquals(0, profile(catalogue, "lightning_strike").genericBeatCount());
+		var lightning = Set.of("lightning_strike", "starbound_dark_lightning", "starbound_light_lightning");
+		for (var action : catalogue.definitions()) {
+			String key = action.id().value();
+			assertEquals(lightning.contains(key), MagicCastPresentation.vanillaLightning(key), key);
+			if (lightning.contains(key)) {
+				assertEquals(0, MagicCastPresentation.forAction(action, 10, Set.of("ancient_mastery")).genericBeatCount());
+			}
+		}
 		assertEquals(0, profile(catalogue, "fireball").genericBeatCount());
 		for (String id : java.util.List.of("telekinesis", "flight", "size_morph", "time_shift",
 				"speed_burst", "super_speed", "energy_beam", "double_health", "invisibility",

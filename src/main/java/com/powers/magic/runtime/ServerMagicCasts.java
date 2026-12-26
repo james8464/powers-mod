@@ -112,6 +112,7 @@ public final class ServerMagicCasts {
 
 	private static void emitCast(ServerLevel level, MagicCastContext cast, MagicPresenceId presenceId,
 			ServerPlayer player, PreparedMagicCast prepared) {
+		if (MagicCastPresentation.vanillaLightning(cast.definition().id().value())) return;
 		CastSource source = prepared.source();
 		boolean dark = prepared.corrupted();
 		com.powers.network.InvocationCue.send(player, cast.definition(), dark);
@@ -155,10 +156,17 @@ public final class ServerMagicCasts {
 		// but reserve the large clash for different powers and opposing casters.
 		if (event.cast().owner().equals(event.existing().owner())
 				&& event.cast().definition().id().equals(event.existing().action())
-				&& !event.cast().definition().genericCeremony()
 				&& (event.resolution().outcome() == InteractionOutcome.RESONATE
 						|| event.resolution().outcome() == InteractionOutcome.AMPLIFY)) {
-			MagicReactionEffects.apply(level, event, midpoint);
+			MagicReactionEffects.apply(level, event, midpoint, false);
+			return;
+		}
+		// A collision can absorb a ward, push a target or reveal a hidden body.
+		// Keep its mechanics and private outcome while omitting the second ceremony.
+		if (MagicCastPresentation.vanillaLightning(event.cast().definition().id().value())
+				|| MagicCastPresentation.vanillaLightning(event.existing().action().value())) {
+			MagicReactionEffects.apply(level, event, midpoint, false);
+			announceInteraction(level, event.cast().owner(), event.existing().owner(), event.resolution().outcome());
 			return;
 		}
 		PowerFx.clash(level, from, to, cue.primaryColor(), cue.secondaryColor());
@@ -174,7 +182,7 @@ public final class ServerMagicCasts {
 		MagicFxPackets.broadcast(level, MagicFxEvent.interaction(eventId, cue.motif(), collisionSound,
 				midpoint.x, midpoint.y, midpoint.z, cue.primaryColor(), cue.secondaryColor(),
 				cue.glyphSeed(), cue.intensity()));
-		MagicReactionEffects.apply(level, event, midpoint);
+		MagicReactionEffects.apply(level, event, midpoint, true);
 		announceInteraction(level, event.cast().owner(), event.existing().owner(), event.resolution().outcome());
 		if (event.resolution().outcome() == InteractionOutcome.TRANSFORM) {
 			PowerFx.burst(level, midpoint, com.powers.PowersParticles.RIBBON, 8 + cue.intensity() * 2, 0.5, 0.04);

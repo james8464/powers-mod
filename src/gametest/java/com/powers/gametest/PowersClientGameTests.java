@@ -694,10 +694,19 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 				() -> new ShadowSwordScreen(revision, "darkness", "innate/lightning_strike", 10,
                         SizeMorphRules.normalOption(), 100, favourites, snapshots),
                 ShadowSwordScreen.class);
-        capture(context, "powers-shadow-library",
-                () -> ClientAcceptanceScreens.artifactCatalogue(revision, "darkness",
-                        "innate/lightning_strike", 10, SizeMorphRules.normalOption(), 100,
-                        favourites, snapshots), ArtifactCatalogueScreen.class);
+		context.runOnClient(client -> ClientAcceptanceScreens.openCentre((ShadowSwordScreen) client.gui.screen(), false));
+		context.waitForScreen(ArtifactCatalogueScreen.class);
+		context.waitTick();
+		var all = context.computeOnClient(client ->
+				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
+		if (!"ALL".equals(all.selectedCategoryTab()) || all.results() != snapshots.size()) {
+			throw new AssertionError("Sword catalogue did not open with all actions: " + all);
+		}
+		context.takeScreenshot("powers-shadow-library");
+		context.runOnClient(client -> client.gui.screen().onClose());
+		context.waitForScreen(ShadowSwordScreen.class);
+		context.runOnClient(client -> ClientAcceptanceScreens.openCentre((ShadowSwordScreen) client.gui.screen(), true));
+		context.waitForScreen(ArtifactCatalogueScreen.class);
 		verifyVirtualCatalogue(context, singleplayer);
     }
 
@@ -790,6 +799,51 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
 		if (!"FAVOURITES".equals(cleared.selectedCategoryTab())) {
 			throw new AssertionError("Clearing global search did not restore the chosen category tab: " + cleared);
+		}
+		context.clickScreenButton("Rites");
+		context.waitTick();
+		String riteKey = "rite/horizon";
+		context.runOnClient(client -> {
+			var screen = (ArtifactCatalogueScreen) client.gui.screen();
+			var rites = ClientAcceptanceScreens.catalogueProbe(screen);
+			if (rites.results() != com.powers.power.rites.Rite.DIAL.size()) {
+				throw new AssertionError("Incomplete rite tab: " + rites);
+			}
+			ClientAcceptanceScreens.selectResult(screen, "Event Horizon", riteKey);
+			ClientAcceptanceScreens.bindEighth(screen);
+		});
+		singleplayer.getServer().waitFor(server -> ArtifactSelectionState.favourites(
+				server.getPlayerList().getPlayers().getFirst(), ArtifactAlignment.DARKNESS).get(7).equals(riteKey));
+		context.waitFor(client -> client.gui.screen() instanceof ArtifactCatalogueScreen screen
+				&& riteKey.equals(ClientAcceptanceScreens.eighthSlot(screen)));
+		context.clickScreenButton("Spells");
+		context.waitTick();
+		context.runOnClient(client -> {
+			var screen = (ArtifactCatalogueScreen) client.gui.screen();
+			var spells = ClientAcceptanceScreens.catalogueProbe(screen);
+			int expected = SpellRegistry.defaults().definitions().stream().mapToInt(book -> book.spells().size()).sum();
+			if (spells.results() != expected) throw new AssertionError("Incomplete spells tab: " + spells);
+			ClientAcceptanceScreens.selectResult(screen, "Soul Compass", "spell/soul_compass");
+		});
+		context.clickScreenButton("Equip action");
+		singleplayer.getServer().waitFor(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			return ArtifactSelectionState.selected(player, ArtifactAlignment.DARKNESS).equals("spell/soul_compass")
+					&& ArtifactSelectionState.favourites(player, ArtifactAlignment.DARKNESS).get(7).equals(riteKey);
+		});
+		// Scroll from an unbound action, then wrap backwards to the newly saved eighth slot.
+		for (int direction : new int[]{1, -1}) {
+			String beforeScroll = direction == 1 ? "spell/soul_compass" : "innate/invisibility";
+			String expectedKey = direction == 1 ? "innate/invisibility" : riteKey;
+			context.waitFor(client -> client.gui.screen() == null && beforeScroll.equals(
+					com.powers.client.ClientActionRegistry.artifactActionKey(ArtifactAlignment.DARKNESS)));
+			context.runOnClient(client -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+					new com.powers.network.ShadowSwordPackets.CyclePayload(
+							com.powers.client.ClientActionRegistry.revision(), "darkness",
+							com.powers.client.ClientActionRegistry.artifactActionKey(ArtifactAlignment.DARKNESS),
+							direction)));
+			context.waitFor(client -> client.gui.screen() == null && expectedKey.equals(
+					com.powers.client.ClientActionRegistry.artifactActionKey(ArtifactAlignment.DARKNESS)));
 		}
 		verifyTenThousandActionProductionScreen(context);
 	}

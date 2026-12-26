@@ -123,6 +123,53 @@ class ArtifactCatalogueViewModelTest {
 		assertTrue(model.visible().stream().anyMatch(action -> action.key().equals(model.selectedKey())));
 	}
 
+	@Test
+	void fullSwordCatalogueRoutesEverySchoolToAnyOfEightSavedSlots() {
+		var actions = ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS);
+		var favourites = ArtifactFavouriteRules.defaults(actions, 1, "innate/lightning_strike");
+		var model = new ArtifactCatalogueViewModel(3, actions, favourites, List.of(), favourites.getFirst(),
+				ArtifactActionDefinition::abilityId, 1, 4);
+		model.setFilter(ArtifactCatalogueTab.ALL, "");
+		assertEquals(actions.size(), model.filteredCount());
+		var categories = java.util.Map.of(
+				ArtifactCatalogueTab.INNATE, ArtifactActionCategory.ROUTED_POWER,
+				ArtifactCatalogueTab.SPELLS, ArtifactActionCategory.ROUTED_SPELL,
+				ArtifactCatalogueTab.RITES, ArtifactActionCategory.ROUTED_RITE,
+				ArtifactCatalogueTab.CRYSTALS, ArtifactActionCategory.ROUTED_CRYSTAL,
+				ArtifactCatalogueTab.SWORD, ArtifactActionCategory.DOMINION);
+		int total = 0;
+		for (var entry : categories.entrySet()) {
+			model.setFilter(entry.getKey(), "");
+			var expected = actions.stream().filter(action -> action.category() == entry.getValue()).toList();
+			assertTrue(!expected.isEmpty());
+			assertEquals(expected.size(), model.filteredCount());
+			total += expected.size();
+			for (int i = 0; i < expected.size(); i++) {
+				if (i > 0) model.scrollRows(1);
+				model.selectVisible(i - model.firstVisibleIndex());
+				String key = expected.get(i).key();
+				for (int slot = 0; slot < ArtifactFavouriteRules.SLOT_COUNT; slot++) {
+					assertEquals(new ArtifactCatalogueViewModel.BindingIntent(slot, key), model.bind(slot));
+					var updated = ArtifactFavouriteRules.assign(favourites, slot, key);
+					var persisted = ArtifactFavouriteRules.reconcile(updated, actions, ArtifactAlignment.DARKNESS, 1, key);
+					assertEquals(key, persisted.get(slot));
+					assertEquals(8, persisted.stream().distinct().count());
+				}
+			}
+		}
+		assertEquals(actions.size(), total);
+	}
+
+	@Test
+	void firstKeyboardStepAfterSearchSelectsFirstMatchInsteadOfSkippingIt() {
+		var actions = actions(40);
+		var model = new ArtifactCatalogueViewModel(1, actions, List.of(), List.of(),
+				actions.getFirst().key(), ArtifactActionDefinition::abilityId, 1, 3);
+		model.setFilter(ArtifactCatalogueTab.ALL, "Action 3");
+		model.moveSelection(1);
+		assertEquals(actions.get(3).key(), model.selectedKey());
+	}
+
 	private static List<ArtifactActionDefinition> actions(int count) {
 		return IntStream.range(0, count).mapToObj(index -> new ArtifactActionDefinition(
 				"innate/action_" + index, "action_" + index,

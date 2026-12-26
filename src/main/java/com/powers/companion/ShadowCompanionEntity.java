@@ -9,11 +9,17 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -92,14 +98,76 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		return getEntityData().get(REVEALED);
 	}
 
-	/** Visibility changes presentation/physics only; health and effects are preserved. */
+	/** Keep one identity and health pool while the physical body is withdrawn. */
 	public void setRevealed(boolean revealed) {
 		getEntityData().set(REVEALED, revealed);
 		var presentation = ShadowCompanionRules.presentation(revealed);
-		setInvisible(!presentation.globallyVisible());
+		if (!revealed) {
+			stopRiding();
+			ejectPassengers();
+			clearFire();
+			setTicksFrozen(0);
+			setAirSupply(getMaxAirSupply());
+			setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			for (var effect : java.util.List.copyOf(getActiveEffects())) {
+				if (!effect.getEffect().value().isBeneficial()) removeEffect(effect.getEffect());
+			}
+		}
+		resetFallDistance();
+		setInvisible(!presentation.globallyVisible() || hasEffect(MobEffects.INVISIBILITY));
 		noPhysics = !presentation.collidable();
-		setNoGravity(!presentation.collidable());
+		setNoGravity(!presentation.collidable() || ownerId != null
+				&& com.powers.companion.combat.ShadowPowerRuntime.active(ownerId, "flight"));
 		setPermanentlyInvulnerable(!presentation.externallyVulnerable());
+	}
+
+	// Vanilla targeting, projectiles and pressure plates consult different predicates.
+	// The owner can still give orders to the same session through its private handle.
+	@Override public boolean isSpectator() { return !revealed(); }
+	@Override public boolean isAttackable() { return revealed() && super.isAttackable(); }
+	@Override public boolean isPickable() { return revealed() && super.isPickable(); }
+	@Override public boolean canBeHitByProjectile() { return revealed() && super.canBeHitByProjectile(); }
+	@Override public boolean canBeCollidedWith(Entity other) { return revealed() && super.canBeCollidedWith(other); }
+	@Override public boolean canBeLeashed() { return revealed() && super.canBeLeashed(); }
+	@Override protected boolean canRide(Entity vehicle) { return revealed() && super.canRide(vehicle); }
+	@Override protected boolean canAddPassenger(Entity rider) { return revealed() && super.canAddPassenger(rider); }
+	@Override public boolean canUsePortal(boolean passengers) { return revealed() && super.canUsePortal(passengers); }
+	@Override public boolean canPickUpLoot() { return revealed() && super.canPickUpLoot(); }
+	@Override public boolean isIgnoringBlockTriggers() { return !revealed() || super.isIgnoringBlockTriggers(); }
+	@Override public boolean isPreventingPlayerRest(ServerLevel level, Player player) {
+		return revealed() && super.isPreventingPlayerRest(level, player);
+	}
+	@Override public boolean isSilent() { return !revealed() || super.isSilent(); }
+	@Override public boolean dampensVibrations() { return !revealed() || super.dampensVibrations(); }
+	@Override public boolean isCurrentlyGlowing() { return revealed() && super.isCurrentlyGlowing(); }
+	@Override public void setInvisible(boolean value) { super.setInvisible(value || !revealed()); }
+	@Override public void setNoGravity(boolean value) { super.setNoGravity(value || !revealed()); }
+	@Override protected boolean isAffectedByBlocks() { return revealed() && super.isAffectedByBlocks(); }
+	@Override public boolean isAffectedByFluids() { return revealed() && super.isAffectedByFluids(); }
+	@Override public boolean isPushedByFluid() { return revealed() && super.isPushedByFluid(); }
+	@Override public boolean canBreatheUnderwater() { return !revealed() || super.canBreatheUnderwater(); }
+	@Override public boolean fireImmune() { return !revealed() || super.fireImmune(); }
+	@Override public void setRemainingFireTicks(int ticks) { super.setRemainingFireTicks(revealed() ? ticks : 0); }
+	@Override public boolean canFreeze() { return revealed() && super.canFreeze(); }
+	@Override public void setTicksFrozen(int ticks) { super.setTicksFrozen(revealed() ? ticks : 0); }
+	@Override public boolean ignoreExplosion(Explosion explosion) { return !revealed() || super.ignoreExplosion(explosion); }
+	@Override public boolean isPushedByExplosions() { return revealed() && super.isPushedByExplosions(); }
+	@Override public void push(Entity other) { if (revealed()) super.push(other); }
+	@Override public void push(double x, double y, double z) { if (revealed()) super.push(x, y, z); }
+	@Override protected void pushEntities() { if (revealed()) super.pushEntities(); }
+	@Override public void knockback(double strength, double x, double z, DamageSource source,
+			float damage, boolean force) {
+		if (revealed()) super.knockback(strength, x, z, source, damage, force);
+	}
+	@Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		return revealed() && super.hurtServer(level, source, amount);
+	}
+	@Override public boolean isAffectedByPotions() { return revealed() && super.isAffectedByPotions(); }
+	@Override public boolean addEffect(MobEffectInstance effect, Entity source) {
+		return (revealed() || source == this) && super.addEffect(effect, source);
+	}
+	@Override public void forceAddEffect(MobEffectInstance effect, Entity source) {
+		if (revealed() || source == this) super.forceAddEffect(effect, source);
 	}
 
 	public int energy() {

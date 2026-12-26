@@ -76,46 +76,62 @@ public final class SpellCastingManager {
 			}
 			return;
 		}
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		if (player.isShiftKeyDown()) {
 			GrimoirePackets.open(player, grimoire);
 			return;
 		}
-		SpellDefinition spell = selectedSpell(player, grimoire);
+		cast(player, selectedSpell(player, grimoire), grimoire.key());
+	}
+
+	static boolean useSword(ServerPlayer player, SpellDefinition spell) {
+		if (!PacketRateLimiter.allow(player, PacketRateLimiter.Lane.RITUAL)) {
+			MagicAttemptReporter.failure(player, spell.id(), MagicFailureReason.SERVER_BUDGET);
+			return false;
+		}
+		return cast(player, spell, "spell/" + spell.id());
+	}
+
+	static boolean channelingSword(ServerPlayer player, SpellDefinition spell) {
+		Session current = CHANNELS.get(player.getUUID());
+		return current != null && current.spell() == spell && current.grimoireKey().startsWith("spell/");
+	}
+
+	private static boolean cast(ServerPlayer player, SpellDefinition spell, String source) {
 		if (spell.effect() == SpellEffect.SOUL_COMPASS
 				|| spell.effect() == SpellEffect.CARTOGRAPHERS_STAR) {
-			if (commonChecks(player, spell, false)) PowersPackets.openLocator(player,
+			if (!commonChecks(player, spell, false)) return false;
+			PowersPackets.openLocator(player,
 					spell.effect() == SpellEffect.SOUL_COMPASS
-							? CelestialSearchMode.ENTITY : CelestialSearchMode.WORLD);
-			return;
+							? CelestialSearchMode.ENTITY : CelestialSearchMode.WORLD, source.startsWith("spell/"));
+			return true;
 		}
-		if (!commonChecks(player, spell, true)) return;
+		if (!commonChecks(player, spell, true)) return false;
 		SpellTarget target = SpellEffects.acquireTarget(player, spell);
 		if (!target.available() || !SpellEffects.maintainsFocus(player, spell, target)) {
 			MagicAttemptReporter.failure(player, spell.id(), MagicFailureReason.NO_TARGET);
 			failed(player, "spell.powers.no_target");
-			return;
+			return false;
 		}
-		if (!target.unlocked(player)) return;
+		if (!source.startsWith("spell/") && !target.unlocked(player)) return false;
 		PreparedMagicCast magic = ServerMagicCasts.prepare(player, spell.id(), CastSource.SPELL);
-		if (!magic.allowed()) return;
+		if (!magic.allowed()) return false;
 		int energyCost = spellEnergyCost(player, spell);
 		SpellCastTransaction transaction = new SpellCastTransaction(player, spell, magic, energyCost);
-		if (!begin(player, spell, transaction)) return;
+		if (!begin(player, spell, transaction)) return false;
 		int channelTicks = SpellCastValues.from(PowerScalingService.unranked(spell.id()))
 				.channelTicks(spell.channelTicks());
 		if (channelTicks == 0) {
-			finish(player, spell, transaction, target);
-			return;
+			return finish(player, spell, transaction, target, source.startsWith("spell/"));
 		}
 		long end = player.level().getGameTime() + channelTicks;
-		ChannelState state = new ChannelState(end, player.getX(), player.getY(), player.getZ(), grimoire.key(), false);
-		CHANNELS.put(player.getUUID(), new Session(state, spell, grimoire.key(), transaction,
+		ChannelState state = new ChannelState(end, player.getX(), player.getY(), player.getZ(), source, false);
+		CHANNELS.put(player.getUUID(), new Session(state, spell, source, transaction,
 				target, player.level().dimension()));
 		ServerLevel level = (ServerLevel) player.level();
 		AstralSign.of(spell.effect()).channel(player);
 		PowerFx.sound(level, player.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 0.9f, 0.7f);
 		PowerMessages.overlay(player, Component.translatable("spell.powers.channeling", castName(spell, target)));
+		return true;
 	}
 
 	public static boolean commitSoulCompass(ServerPlayer player) {
@@ -136,10 +152,9 @@ public final class SpellCastingManager {
 			java.util.function.BooleanSupplier effect) {
 		if (expectedEffect != SpellEffect.SOUL_COMPASS
 				&& expectedEffect != SpellEffect.CARTOGRAPHERS_STAR) return false;
-		GrimoireDefinition grimoire = heldGrimoire(player);
-		if (grimoire == null) return false;
-		SpellDefinition spell = selectedSpell(player, grimoire);
-		if (spell.effect() != expectedEffect || !commonChecks(player, spell, true)) return false;
+		SpellDefinition spell = locatorSpell(player, expectedEffect, true);
+		if (spell == null) spell = locatorSpell(player, expectedEffect, false);
+		if (spell == null || !commonChecks(player, spell, true)) return false;
 		PreparedMagicCast magic = ServerMagicCasts.prepare(player, spell.id(), CastSource.SPELL);
 		if (!magic.allowed()) return false;
 		int energyCost = spellEnergyCost(player, spell);
@@ -155,6 +170,22 @@ public final class SpellCastingManager {
 		return committed;
 	}
 
+	public static boolean holdsLocator(ServerPlayer player, CelestialSearchMode mode, boolean blade) {
+		return locatorSpell(player, mode == CelestialSearchMode.ENTITY
+				? SpellEffect.SOUL_COMPASS : SpellEffect.CARTOGRAPHERS_STAR, blade) != null;
+	}
+
+	private static SpellDefinition locatorSpell(ServerPlayer player, SpellEffect expected, boolean blade) {
+		GrimoireDefinition book = blade ? null : heldGrimoire(player);
+		SpellDefinition spell = blade ? SwordSpell.selected(player) : book == null ? null : selectedSpell(player, book);
+		return spell != null && spell.effect() == expected ? spell : null;
+	}
+
+	static int remaining(ServerPlayer player, SpellDefinition spell) {
+		return TestingOverrides.cooldownsDisabled(player.getUUID()) ? 0 : com.powers.power.DeadlineMath.remainingTicks(
+				PlayerPowers.get(player).cooldownReadyAt(cooldownId(spell)), player.level().getGameTime());
+	}
+
 	private static boolean commonChecks(ServerPlayer player, SpellDefinition spell, boolean punishDampening) {
 		if (CHANNELS.containsKey(player.getUUID())) {
 			MagicAttemptReporter.failure(player, spell.id(), MagicFailureReason.ALREADY_CHANNELING);
@@ -162,9 +193,7 @@ public final class SpellCastingManager {
 			return false;
 		}
 		if (!MagicUseGate.passes(player, punishDampening, spell.id())) return false;
-		long remaining = TestingOverrides.cooldownsDisabled(player.getUUID()) ? 0L
-				: PlayerPowers.get(player).cooldownReadyAt(cooldownId(spell))
-						- player.level().getGameTime();
+		long remaining = remaining(player, spell);
 		if (remaining > 0) {
 			MagicAttemptReporter.failure(player, spell.id(), MagicFailureReason.COOLDOWN,
 					Map.of("remaining_ticks", remaining));
@@ -207,11 +236,11 @@ public final class SpellCastingManager {
 				iterator.remove();
 				continue;
 			}
-			ChannelStatus status = MagicUseGate.ongoingAllowed(player)
+			ChannelStatus status = !player.isSpectator() && MagicUseGate.ongoingAllowed(player)
 					&& player.level().dimension().equals(session.dimension())
 					&& SpellEffects.maintainsFocus(player, session.spell(), session.target())
 					? ChannelRules.status(session.state(), player.level().getGameTime(),
-					player.getX(), player.getY(), player.getZ(), holding(player, session.grimoireKey()),
+					player.getX(), player.getY(), player.getZ(), holding(player, session),
 					AmethystDampening.isDampened(player)) : ChannelStatus.INTERRUPTED;
 			if (status == ChannelStatus.CHANNELING) {
 				if (player.level().getGameTime() % 5L == 0L) AstralSign.of(session.spell().effect()).channel(player);
@@ -226,21 +255,22 @@ public final class SpellCastingManager {
 				failed(player, "spell.powers.interrupted");
 				continue;
 			}
-			finish(player, session.spell(), session.transaction(), session.target());
+			finish(player, session.spell(), session.transaction(), session.target(), session.grimoireKey().startsWith("spell/"));
 		}
 	}
 
-	private static void finish(ServerPlayer player, SpellDefinition spell,
-			SpellCastTransaction transaction, SpellTarget target) {
-		if (!transaction.complete(() -> SpellEffects.execute(player, spell, target))) {
+	private static boolean finish(ServerPlayer player, SpellDefinition spell,
+			SpellCastTransaction transaction, SpellTarget target, boolean blade) {
+		if (!transaction.complete(() -> SpellEffects.execute(player, spell, target, blade))) {
 			PowersPackets.syncTo(player);
 			failed(player, "spell.powers.failed");
 			MagicAttemptReporter.executionFailure(player, spell.id());
-			return;
+			return false;
 		}
 		PowersPackets.syncTo(player);
 		com.powers.realm.worldgen.ResonantGate.cast(player);
 		PowerMessages.overlay(player, Component.translatable("spell.powers.cast", castName(spell, target)));
+		return true;
 	}
 
 	public static void markDamaged(LivingEntity entity) {
@@ -264,7 +294,9 @@ public final class SpellCastingManager {
 		return stack.getItem() instanceof GrimoireItem item ? REGISTRY.forTexture(item.key()) : null;
 	}
 
-	private static boolean holding(ServerPlayer player, String canonicalKey) {
+	private static boolean holding(ServerPlayer player, Session session) {
+		String canonicalKey = session.grimoireKey();
+		if (canonicalKey.startsWith("spell/")) return SwordSpell.selected(player) == session.spell();
 		GrimoireDefinition held = heldGrimoire(player);
 		return held != null && held.key().equals(canonicalKey);
 	}

@@ -1,8 +1,5 @@
 package com.powers.client.screen;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.powers.client.AbilityGlyphRenderer;
-import com.powers.cooldown.CooldownPresentation;
-import com.powers.item.artifact.ArtifactActionSnapshot;
 import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -17,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -32,10 +28,11 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private ArtifactCatalogueViewModel model;
 	private List<String> favourites;
 	private ArtifactActionDefinition selected;
-	private ArtifactCatalogueTab tab = ArtifactCatalogueTab.FAVOURITES;
-	private final List<ArtifactActionButton> actionButtons = new ArrayList<>();
+	private final List<ArtifactCatalogueTab> tabs;
+	private ArtifactCatalogueTab tab = ArtifactCatalogueTab.ALL;
+	private final List<CatalogueActionButton> actionButtons = new ArrayList<>();
 	private final List<Button> tabButtons = new ArrayList<>();
-	private final List<Button> favouriteButtons = new ArrayList<>();
+	private final List<CatalogueSlotButton> favouriteButtons = new ArrayList<>();
 	private EditBox searchBox;
 	private CatalogueHeader header;
 	private CycleButton<Integer> sizeMorphControl;
@@ -50,6 +47,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	ArtifactCatalogueScreen(ArtifactMenuState state) {
 		super(Component.translatable("screen.powers.artifact.catalogue.title"));
 		this.state = state;
+		this.tabs = ArtifactCatalogueTab.forActions(state.actions());
 		this.sizeMorphOption = state.sizeMorphOption();
 		this.gravityOption = gravityOption(state);
 		this.favourites = state.favourites();
@@ -77,14 +75,21 @@ public final class ArtifactCatalogueScreen extends Screen {
 		searchBox.setHint(Component.translatable("screen.powers.artifact.catalogue.search_hint"));
 		tabButtons.clear();
 		int tabY = top + 54;
-		int tabWidth = Math.max(24, (layout.panelWidth() - 28) / ArtifactCatalogueTab.values().length);
-		for (int index = 0; index < ArtifactCatalogueTab.values().length; index++) {
-			ArtifactCatalogueTab value = ArtifactCatalogueTab.values()[index];
-			Button button = addRenderableWidget(Button.builder(tabLabel(value), ignored -> {
+		int tabX = left + 8;
+		int gap = layout.panelWidth() >= 400 ? 3 : 1;
+		int usable = layout.panelWidth() - 16 - gap * (tabs.size() - 1);
+		List<Component> labels = tabs.stream().map(ArtifactCatalogueScreen::tabLabel).toList();
+		int extra = usable - labels.stream().mapToInt(label -> font.width(label)).sum();
+		for (int index = 0; index < tabs.size(); index++) {
+			ArtifactCatalogueTab value = tabs.get(index);
+			int tabWidth = extra < 0 ? usable / tabs.size()
+					: font.width(labels.get(index)) + extra / tabs.size() + (index < extra % tabs.size() ? 1 : 0);
+			Button button = addRenderableWidget(Button.builder(labels.get(index), ignored -> {
 				searchBox.setValue("");
 				query = "";
 				setTab(value);
-			}).bounds(left + 8 + index * (tabWidth + 3), tabY, tabWidth, 18).build());
+			}).bounds(tabX, tabY, tabWidth, 18).build());
+			tabX += tabWidth + gap;
 			tabButtons.add(button);
 		}
 		actionButtons.clear();
@@ -97,23 +102,22 @@ public final class ArtifactCatalogueScreen extends Screen {
 		for (int slot = 0; slot < model.poolSize(); slot++) {
 			int column = ArtifactCatalogueRules.columnForSlot(slot, layout.rows());
 			int row = ArtifactCatalogueRules.rowForSlot(slot, layout.rows());
-			ArtifactActionButton button = new ArtifactActionButton(
+			int visibleSlot = slot;
+			CatalogueActionButton button = new CatalogueActionButton(font,
 					contentLeft + column * (columnWidth + columnGap), contentTop + row * ArtifactCatalogueRules.ROW_STEP,
-					columnWidth, slot);
+					columnWidth, accent(), () -> selectSlot(visibleSlot), this::choose);
 			actionButtons.add(addRenderableWidget(button));
 			actionWidgetAllocations++;
 		}
-		int favouritesY = top + layout.panelHeight() - 20;
+		int favouritesY = top + layout.panelHeight() - 26;
 		addSelectionControls(left, favouritesY - 21);
 		favouriteButtons.clear();
 		int favouriteWidth = (layout.panelWidth() - 30) / ArtifactFavouriteRules.SLOT_COUNT;
 		for (int slot = 0; slot < ArtifactFavouriteRules.SLOT_COUNT; slot++) {
 			int favouriteSlot = slot;
-			Button button = addRenderableWidget(Button.builder(
-					Component.literal(Integer.toString(slot + 1)), ignored -> assign(favouriteSlot))
-					.bounds(left + 8 + slot * (favouriteWidth + 2), favouritesY,
-							favouriteWidth, 18).build());
-			favouriteButtons.add(button);
+			favouriteButtons.add(addRenderableWidget(new CatalogueSlotButton(font,
+					left + 8 + slot * (favouriteWidth + 2), favouritesY, favouriteWidth, slot + 1,
+					() -> assign(favouriteSlot))));
 		}
 		refreshWidgets();
 		setInitialFocus(searchBox);
@@ -124,7 +128,11 @@ public final class ArtifactCatalogueScreen extends Screen {
 	@Override
 	public void tick() {
 		openTicks++;
-		for (ArtifactActionButton row : actionButtons) row.updateCooldown();
+		for (CatalogueActionButton row : actionButtons) row.updateCooldown(openTicks);
+		refreshSearch();
+	}
+
+	private void refreshSearch() {
 		if (searchBox != null && !searchBox.getValue().equals(query)) {
 			query = searchBox.getValue();
 			model.setFilter(tab, query);
@@ -145,6 +153,25 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		// Pasting a name and pressing Enter can arrive within the same client tick.
+		refreshSearch();
+		int slot = ArtifactWheelRules.numberSlot(event.key());
+		if (slot >= 0 && !searchBox.isFocused() && !event.repeat() && selected != null) {
+			assign(slot);
+			return true;
+		}
+		if (PowersMenuChrome.enter(event)) {
+			if (getFocused() instanceof CatalogueActionButton row && row.action != null) {
+				if (row.action == selected) choose();
+				else selectSlot(actionButtons.indexOf(row));
+				return true;
+			}
+			if (searchBox.isFocused() && model.filteredCount() == 1) {
+				selectSlot(0);
+				choose();
+				return true;
+			}
+		}
 		int delta = switch (event.key()) {
 			case InputConstants.KEY_UP -> -1;
 			case InputConstants.KEY_DOWN -> 1;
@@ -211,6 +238,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void selectSlot(int slot) {
 		model.selectVisible(slot);
 		refreshWidgets();
+		focusSelectedButton();
 	}
 
 	private void assign(int slot) {
@@ -239,7 +267,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 		refreshActionWidgets();
 		for (int index = 0; index < tabButtons.size(); index++) {
 			tabButtons.get(index).active = !query.isBlank()
-					|| ArtifactCatalogueTab.values()[index] != tab;
+					|| tabs.get(index) != tab;
 		}
 		boolean selectable = selected != null && !state.locked(selected);
 		if (selectButton != null) selectButton.active = selectable;
@@ -247,15 +275,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 				&& selected.key().equals("innate/size_shift"));
 		if (gravityControl != null) gravityControl.setVisible(selected != null
 				&& selected.abilityId().equals("gravity_displacement"));
-		for (int slot = 0; slot < favouriteButtons.size(); slot++) {
-			ArtifactActionDefinition favourite = slot < favourites.size() ? state.action(favourites.get(slot)) : null;
-			Button button = favouriteButtons.get(slot);
-			button.active = selectable;
-			button.setTooltip(Tooltip.create(favourite == null
-					? Component.translatable("screen.powers.artifact.catalogue.empty_favourite")
-					: Component.translatable("screen.powers.artifact.catalogue.favourite",
-							slot + 1, state.actionName(favourite))));
-		}
+		for (var slot : favouriteButtons) slot.refresh(state, selected, selectable);
 	}
 
 	private void refreshActionWidgets() {
@@ -263,16 +283,17 @@ public final class ArtifactCatalogueScreen extends Screen {
 		List<ArtifactActionDefinition> visible = model.visible();
 		header = CatalogueHeader.measure(font, layout, state, model, visible.size());
 		for (int slot = 0; slot < actionButtons.size(); slot++) {
-			actionButtons.get(slot).bind(slot < visible.size() ? visible.get(slot) : null);
+			ArtifactActionDefinition action = slot < visible.size() ? visible.get(slot) : null;
+			actionButtons.get(slot).bind(state, action, action != null && action == selected, openTicks);
 		}
-		if (getFocused() instanceof ArtifactActionButton focused && (!focused.isVisible() || focused.action == null
+		if (getFocused() instanceof CatalogueActionButton focused && (!focused.isVisible() || focused.action == null
 				|| !focused.action.key().equals(model.selectedKey()))) {
 			setFocused(searchBox);
 		}
 	}
 
 	private void focusSelectedButton() {
-		for (ArtifactActionButton button : actionButtons) {
+		for (CatalogueActionButton button : actionButtons) {
 			if (button.isVisible() && button.action != null
 					&& button.action.key().equals(model.selectedKey())) {
 				setFocused(button);
@@ -297,7 +318,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, layout.panelY() + 7, 0xFFFFFFFF);
-		header.draw(graphics, font, layout);
+		header.draw(graphics, font, layout, model);
 	}
 
 	int actionWidgetCount() { return actionButtons.size(); }
@@ -324,16 +345,16 @@ public final class ArtifactCatalogueScreen extends Screen {
 	String selectedKey() { return model == null ? state.selectedKey() : model.selectedKey(); }
 
 	String focusedActionKey() {
-		return getFocused() instanceof ArtifactActionButton button && button.action != null
+		return getFocused() instanceof CatalogueActionButton button && button.action != null
 				? button.action.key() : "";
 	}
 
 	String focusedNarrationText() {
-		return getFocused() instanceof ArtifactActionButton button ? button.getMessage().getString() : "";
+		return getFocused() instanceof CatalogueActionButton button ? button.getMessage().getString() : "";
 	}
 
 	boolean hiddenActionHasFocus() {
-		return getFocused() instanceof ArtifactActionButton button && !button.isVisible();
+		return getFocused() instanceof CatalogueActionButton button && !button.isVisible();
 	}
 
 	String favouriteKey(int slot) { return slot >= 0 && slot < favourites.size() ? favourites.get(slot) : ""; }
@@ -348,7 +369,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	String selectedCategoryTab() {
 		for (int index = 0; index < tabButtons.size(); index++) {
-			if (!tabButtons.get(index).active) return ArtifactCatalogueTab.values()[index].name();
+			if (!tabButtons.get(index).active) return tabs.get(index).name();
 		}
 		return "";
 	}
@@ -381,67 +402,4 @@ public final class ArtifactCatalogueScreen extends Screen {
 				.normalizeGravityOption(state.variant(gravity));
 	}
 
-	private final class ArtifactActionButton extends Button {
-		private ArtifactActionDefinition action;
-		private ArtifactActionSnapshot status;
-		private ArtifactMenuState boundState;
-		private String label;
-		private String detail;
-		private int detailX;
-		private long seconds;
-
-		private ArtifactActionButton(int x, int y, int width, int slot) {
-			super(x, y, width, 20, Component.empty(), ignored -> selectSlot(slot), DEFAULT_NARRATION);
-		}
-
-		private void bind(ArtifactActionDefinition next) {
-			if (boundState == state && action == next) return;
-			boundState = state;
-			action = next;
-			setVisible(next != null);
-			active = next != null;
-			if (next == null) {
-				status = null;
-				setMessage(Component.empty());
-				setTooltip(null);
-				return;
-			}
-			status = state.status(next);
-			seconds = -1;
-			updateCooldown();
-		}
-
-		private void updateCooldown() {
-			if (status == null || seconds == 0) return;
-			int remaining = ArtifactWheelRules.remainingCooldown(status.cooldownTicks(), openTicks);
-			long current = CooldownPresentation.wholeSeconds(remaining);
-			if (seconds == current) return;
-			seconds = current;
-			setMessage(state.rowLabel(action, status, remaining));
-			detail = status.locked() ? Component.translatable("screen.powers.artifact.row.locked", action.requiredRank()).getString()
-					: current > 0 ? current + "s"
-					: status.active() ? Component.translatable("screen.powers.artifact.row.active").getString()
-					: Component.translatable("screen.powers.artifact.row.cost", status.cost()).getString();
-			detailX = getWidth() - font.width(detail) - 6;
-			label = font.plainSubstrByWidth(ArtifactMenuState.plainName(action).getString(), detailX - 30);
-			setTooltip(Tooltip.create(state.tooltip(action, remaining)));
-		}
-
-		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics) {
-			if (action == null) return;
-			boolean selected = action.key().equals(model.selectedKey());
-			boolean hover = isHovered() || isFocused();
-			int fill = selected ? 0xFF393939 : hover ? 0xFF303030 : 0xFF191919;
-			graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
-			if (selected || hover) graphics.outline(getX(), getY(), getWidth(), getHeight(),
-					hover ? 0xFFFFFFFF : accent());
-			graphics.text(font, detail, getX() + detailX, getY() + 6,
-					status.locked() ? 0xFFAAAAAA : status.cost() > state.energy() ? 0xFFFF8888 : 0xFFAAEEEE, false);
-			AbilityGlyphRenderer.draw(graphics, action.abilityId(), getX() + 12, getY() + 10,
-					status.locked() ? 0xFF686868 : accent());
-			graphics.text(font, label, getX() + 23, getY() + 6,
-					status.locked() ? 0xFFAAAAAA : 0xFFF1F1F1, false);
-		}
-	}
 }

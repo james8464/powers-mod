@@ -149,7 +149,8 @@ public final class AcceptanceClientAgent {
 				Identifier dimension = Identifier.parse(values[4]);
 				ClientPlayNetworking.send(new ShadowSwordPackets.TeleportPayload(
 						com.powers.client.ClientActionRegistry.revision(), values[0],
-						com.powers.client.ClientActionRegistry.artifactActionKey(),
+						com.powers.client.ClientActionRegistry.artifactActionKey(
+								com.powers.item.artifact.ArtifactAlignment.fromSerialized(values[0])),
 						Double.parseDouble(values[1]), Double.parseDouble(values[2]),
 						Double.parseDouble(values[3]),
 						ResourceKey.create(Registries.DIMENSION, dimension),

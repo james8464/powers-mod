@@ -10,6 +10,7 @@ import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.protection.PowerProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -39,9 +40,20 @@ public final class ArtifactGuardianSummons {
 		return summonLiving(caster, caster, alignment, requested, elite, forcedTarget, owned);
 	}
 
+	static int summon(ServerPlayer caster, ArtifactDominionRules.Binding binding, int requested, boolean elite) {
+		return summonLiving(caster, caster, binding, requested, elite, null, true);
+	}
+
 	/** Entity-safe entry retaining the authoritative owner for external ritual protection. */
 	public static int summonLiving(LivingEntity caster, ServerPlayer actor, ArtifactAlignment alignment,
 			int requested, boolean elite, LivingEntity forcedTarget, boolean owned) {
+		return summonLiving(caster, actor, ArtifactDominionRules.Binding.direct(alignment),
+				requested, elite, forcedTarget, owned);
+	}
+
+	private static int summonLiving(LivingEntity caster, ServerPlayer actor, ArtifactDominionRules.Binding binding,
+			int requested, boolean elite, LivingEntity forcedTarget, boolean owned) {
+		var alignment = binding.effect();
 		ServerLevel level = (ServerLevel) caster.level();
 		if (com.powers.realm.MiddleworldOutpostManager.protects(level)
 				|| PowerProtection.isSafeZone(level, caster.position())
@@ -66,7 +78,7 @@ public final class ArtifactGuardianSummons {
 			guardian.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos),
 					EntitySpawnReason.MOB_SUMMONED, null);
 			guardian.configureGuardian(ownerId,
-					elite ? ELITE_LIFETIME : NORMAL_LIFETIME, elite);
+					elite ? ELITE_LIFETIME : NORMAL_LIFETIME, elite, binding.source());
 			if (forcedTarget != null) guardian.setTarget(forcedTarget);
 			if (!level.addFreshEntity(guardian) || guardian.isRemoved()) continue;
 			// A chunk can accept pending entity data before tracking starts. Only
@@ -149,10 +161,11 @@ public final class ArtifactGuardianSummons {
 	public static void untrackLoaded(AbstractPlayerLikeMob guardian) {
 		UUID id = guardian.getUUID();
 		if (!LOADED.remove(id)) return;
-		for (Map<UUID, Set<UUID>> index : java.util.List.of(NORMAL_BY_OWNER, ELITE_BY_OWNER)) {
-			index.values().forEach(ids -> ids.remove(id));
-			index.entrySet().removeIf(entry -> entry.getValue().isEmpty());
-		}
+		UUID owner = guardian.guardianOwner();
+		if (owner == null) return;
+		Map<UUID, Set<UUID>> index = guardian.eliteGuardian() ? ELITE_BY_OWNER : NORMAL_BY_OWNER;
+		Set<UUID> owned = index.get(owner);
+		if (owned != null && owned.remove(id) && owned.isEmpty()) index.remove(owner);
 	}
 
 	public static void clear() {
@@ -164,22 +177,24 @@ public final class ArtifactGuardianSummons {
 	}
 
 	/** Revokes loaded owned guardians immediately; unloaded ones fail closed on their next AI tick. */
-	public static void revokeOwner(net.minecraft.server.MinecraftServer server, UUID ownerId,
-			ArtifactAlignment alignment) {
-		for (ServerLevel level : server.getAllLevels()) {
-			for (UUID entityId : Set.copyOf(LOADED)) {
-				if (!(level.getEntity(entityId) instanceof AbstractPlayerLikeMob guardian)
-						|| !ownerId.equals(guardian.guardianOwner())) continue;
-				boolean radiant = guardian instanceof com.powers.entity.RadiantSentinel;
-				if ((alignment == ArtifactAlignment.LIGHT) != radiant) continue;
-				guardian.discard();
-				LOADED.remove(entityId);
+	public static void revokeOwner(MinecraftServer server, UUID ownerId, ArtifactAlignment alignment) {
+		revokeTier(server, ownerId, alignment, NORMAL_BY_OWNER.get(ownerId));
+		revokeTier(server, ownerId, alignment, ELITE_BY_OWNER.get(ownerId));
+	}
+
+	private static void revokeTier(MinecraftServer server, UUID ownerId, ArtifactAlignment alignment,
+			Set<UUID> owned) {
+		if (owned == null || owned.isEmpty()) return;
+		// Discard can synchronously untrack the guardian. Snapshot only this owner's tier.
+		for (UUID entityId : Set.copyOf(owned)) {
+			for (ServerLevel level : server.getAllLevels()) {
+				if (!(level.getEntity(entityId) instanceof AbstractPlayerLikeMob guardian)) continue;
+				if (ownerId.equals(guardian.guardianOwner()) && guardian.guardianSource() == alignment) {
+					guardian.discard();
+					untrackLoaded(guardian);
+				}
+				break;
 			}
-		}
-		for (Map<UUID, Set<UUID>> index : java.util.List.of(NORMAL_BY_OWNER, ELITE_BY_OWNER)) {
-			Set<UUID> owned = index.get(ownerId);
-			if (owned != null) owned.removeIf(id -> !LOADED.contains(id));
-			if (owned != null && owned.isEmpty()) index.remove(ownerId);
 		}
 	}
 

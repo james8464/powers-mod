@@ -30,6 +30,7 @@ import com.powers.player.SkillSystem;
 import com.powers.player.PlayerGuide;
 import com.powers.player.PlayerPowers;
 import com.powers.power.artifact.ArtifactDeathWardManager;
+import com.powers.power.artifact.ArtifactWorldActions;
 import com.powers.power.PowerDamage;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.power.abilities.ForcefieldAbility;
@@ -1452,10 +1453,19 @@ public final class PowersGameTests {
 		helper.assertTrue(com.powers.item.ArtifactInventoryRuntime.tickPlayer(player, 20)
 				&& data.energy() < balance && data.isToggleActive(key),
 				"Successful artifact upkeep did not request a HUD update from full energy");
+		var dawn = ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, "dominion/second_dawn");
+		helper.assertTrue(ArtifactWorldActions.activate(player, dawn), "Sword could not arm Second Dawn");
+		ArtifactDeathWardManager.forget(player.getUUID(), ArtifactAlignment.LIGHT);
+		helper.assertTrue(ArtifactDeathWardManager.preventDeath(player, player.damageSources().fall())
+				&& Math.abs(player.getHealth() - player.getMaxHealth() * 0.45F) < 0.01F
+				&& player.hasEffect(MobEffects.ABSORPTION), "Sword lost Second Dawn's light restoration");
+		helper.assertTrue(ArtifactWorldActions.activate(player, dawn), "Sword could not rearm Second Dawn");
 		player.getInventory().clearContent();
 		com.powers.item.ArtifactInventoryRuntime.reconcileOwnership(player);
 		helper.assertFalse(com.powers.player.PlayerPowers.get(player).isToggleActive(key),
 				"Artifact-routed flight survived loss of its owning sword");
+		helper.assertFalse(ArtifactDeathWardManager.preventDeath(player, player.damageSources().fall()),
+				"Second Dawn survived loss of its owning sword");
 		helper.succeed();
 	}
 
@@ -2619,13 +2629,17 @@ public final class PowersGameTests {
 			caster.getInventory().setItem(1, caster.getMainHandItem().copy());
 			caster.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		});
-		boolean[] observedBolt = {false};
-		for (int delay = 7; delay <= 12; delay++) {
-			helper.runAfterDelay(delay, () -> observedBolt[0] |= !helper.getLevel().getEntitiesOfClass(
-					LightningBolt.class, caster.getBoundingBox().inflate(12.0), entity -> true).isEmpty());
+		var bolts = new java.util.HashSet<java.util.UUID>();
+		var column = target.getBoundingBox().inflate(1.5);
+		for (int delay = 7; delay <= 16; delay++) {
+			helper.runAfterDelay(delay, () -> helper.getLevel().getEntitiesOfClass(
+					LightningBolt.class, column, entity -> true).forEach(bolt -> {
+				helper.assertTrue(!bolt.isSilent(), "Lightning lost vanilla thunder");
+				bolts.add(bolt.getUUID());
+			}));
 		}
-		helper.runAfterDelay(13, () -> {
-			helper.assertTrue(observedBolt[0], "Shadow Sword Lightning did not create a visible bolt");
+		helper.runAfterDelay(17, () -> {
+			helper.assertTrue(bolts.size() == 1, "Expected one bolt across both mastery hits, got " + bolts.size());
 			helper.assertTrue(target.getHealth() < targetHealthBefore,
 					"Shadow Sword Lightning marked its target but dealt no damage");
 			helper.succeed();

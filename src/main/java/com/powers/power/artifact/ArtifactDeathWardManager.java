@@ -22,7 +22,7 @@ public final class ArtifactDeathWardManager {
 	private static final int DURATION_TICKS = 20 * 60 * 5;
 	private static final Map<UUID, Ward> WARDS = new HashMap<>();
 
-	private record Ward(ArtifactAlignment alignment, long expiresAt) {
+	private record Ward(ArtifactDominionRules.Binding binding, long expiresAt) {
 	}
 
 	private ArtifactDeathWardManager() {
@@ -30,11 +30,15 @@ public final class ArtifactDeathWardManager {
 
 	/** Arms or refreshes one player's single ward. */
 	public static boolean arm(ServerPlayer player, ArtifactAlignment alignment) {
-		WARDS.put(player.getUUID(), new Ward(alignment,
+		return arm(player, ArtifactDominionRules.Binding.direct(alignment));
+	}
+
+	static boolean arm(ServerPlayer player, ArtifactDominionRules.Binding binding) {
+		WARDS.put(player.getUUID(), new Ward(binding,
 				player.level().getServer().getTickCount() + DURATION_TICKS));
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.rune(level, player.position(), 2.2,
-				alignment == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE89B, 32, 0.0);
+				binding.effect() == ArtifactAlignment.DARKNESS ? CastPalette.DARK : 0xFFE89B, 32, 0.0);
 		return true;
 	}
 
@@ -45,10 +49,10 @@ public final class ArtifactDeathWardManager {
 		if (ward == null || !ArtifactDominionRules.wardActive(
 				player.level().getServer().getTickCount(), ward.expiresAt())
 				|| !WARDS.remove(player.getUUID(), ward)) return false;
-		player.setHealth(ArtifactDominionRules.restoredHealth(ward.alignment(), player.getMaxHealth()));
+		player.setHealth(ArtifactDominionRules.restoredHealth(ward.binding().effect(), player.getMaxHealth()));
 		player.setInvulnerableTime(40);
 		player.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE, 40, 4, false, true));
-		if (ward.alignment() == ArtifactAlignment.DARKNESS) {
+		if (ward.binding().effect() == ArtifactAlignment.DARKNESS) {
 			PlayerPowers.get(player).refundEnergy(40);
 			PowersPackets.syncTo(player);
 		} else {
@@ -57,10 +61,10 @@ public final class ArtifactDeathWardManager {
 		}
 		ServerLevel level = (ServerLevel) player.level();
 		PowerFx.burst(level, player.position().add(0.0, 1.0, 0.0),
-				ward.alignment() == ArtifactAlignment.DARKNESS ? com.powers.PowersParticles.ECLIPSE
+				ward.binding().effect() == ArtifactAlignment.DARKNESS ? com.powers.PowersParticles.ECLIPSE
 						: ParticleTypes.TOTEM_OF_UNDYING, 42, 1.1, 0.2);
 		PowerFx.rune(level, player.position(), 3.4,
-				ward.alignment() == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFF2B2, 44, Math.PI);
+				ward.binding().effect() == ArtifactAlignment.DARKNESS ? CastPalette.THORN : 0xFFF2B2, 44, Math.PI);
 		return true;
 	}
 
@@ -70,7 +74,7 @@ public final class ArtifactDeathWardManager {
 
 	public static void forget(UUID playerId, ArtifactAlignment alignment) {
 		Ward ward = WARDS.get(playerId);
-		if (ward != null && ward.alignment() == alignment) WARDS.remove(playerId, ward);
+		if (ward != null && ward.binding().source() == alignment) WARDS.remove(playerId, ward);
 	}
 
 	public static void clear() {

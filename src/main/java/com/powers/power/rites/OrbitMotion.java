@@ -17,7 +17,8 @@ public final class OrbitMotion {
 	}
 
 	public static double pullRadius(int age) {
-		return 6 + 26 * Math.clamp((double) age / MAX_AGE, 0, 1);
+		// A cast into empty air lands twenty blocks ahead, then rises above the terrain.
+		return 22 + 10 * Math.clamp((double) age / MAX_AGE, 0, 1);
 	}
 
 	public static int disruptionRequired(int age) {
@@ -38,13 +39,17 @@ public final class OrbitMotion {
 	}
 
 	/** Tangential acceleration falls away at the horizon so nothing orbits there indefinitely. */
-	static Vec3 pull(Vec3 radial, int age, boolean dark) {
-		double size = radius(age);
-		double gap = Math.max(0, radial.length() - size);
+	static Vec3 pull(Vec3 radial, int age, boolean dark, boolean grounded) {
+		double distance = radial.length();
+		double gap = Math.max(0, distance - radius(age));
 		double strength = .62 + .21 * stage(age);
 		Vec3 spin = new Vec3(-radial.z, 0, radial.x).normalize();
 		double swirl = Math.min(1, gap * .32) * (dark ? -.45 : .45);
-		return radial.normalize().scale(-Math.min(strength, radial.length() * .23))
-				.add(spin.scale(swirl)).add(0, .08, 0);
+		double inward = distance == 0 ? 0 : Math.min(.23, strength / distance);
+		Vec3 motion = radial.scale(-inward)
+				.add(spin.scale(swirl)).add(0, .12, 0);
+		// Clear ground friction on takeoff, without bouncing victims above the core.
+		return grounded && gap > 0 && radial.y <= 0 && motion.y < .36
+				? new Vec3(motion.x, .36, motion.z) : motion;
 	}
 }

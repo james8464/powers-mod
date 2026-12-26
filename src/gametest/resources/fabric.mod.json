@@ -66,6 +66,7 @@
 			,"com.powers.gametest.EnergyBeamGameTests"
 			,"com.powers.gametest.CreationBlueprintGameTests"
 			,"com.powers.gametest.CrystalSizeShiftGameTests"
+			,"com.powers.gametest.ShadowSwordGameTests"
 			,"com.powers.gametest.BossContributionGameTests"
 			,"com.powers.progression.RankMechanicGameTests"
 			,"com.powers.gametest.ArtifactAttunementGameTests"

@@ -13,7 +13,13 @@ class ArtifactSelectionRulesTest {
 				ArtifactAlignment.DARKNESS, "unique/nightfall_dominion");
 		assertTrue(ArtifactSelectionRules.maySelect(dark, ArtifactAlignment.DARKNESS, 10));
 		assertFalse(ArtifactSelectionRules.maySelect(dark, ArtifactAlignment.LIGHT, 10));
-		assertFalse(ArtifactSelectionRules.maySelect(dark, ArtifactAlignment.DARKNESS, 9));
+		for (var action : ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS)) {
+			assertTrue(ArtifactSelectionRules.maySelect(action, ArtifactAlignment.DARKNESS, 1), action.key());
+			assertFalse(ArtifactSelectionRules.maySelect(action, ArtifactAlignment.DARKNESS, 0), action.key());
+		}
+		var light = ArtifactActionCatalogue.find(ArtifactAlignment.LIGHT, "dominion/host_heaven");
+		assertFalse(ArtifactSelectionRules.maySelect(light, ArtifactAlignment.LIGHT, 9));
+		assertTrue(ArtifactSelectionRules.maySelect(light, ArtifactAlignment.LIGHT, 10));
 		assertFalse(ArtifactSelectionRules.maySelect(null, ArtifactAlignment.DARKNESS, 10));
 	}
 

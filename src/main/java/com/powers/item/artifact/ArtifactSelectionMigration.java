@@ -42,9 +42,6 @@ public final class ArtifactSelectionMigration {
 	 * originals into the three canonical choices without bypassing rank ten.
 	 */
 	public static String migrate(ArtifactAlignment alignment, String storedKey, int rank) {
-		if (alignment == ArtifactAlignment.DARKNESS && NIGHTFALL.equals(storedKey)) {
-			return rank >= 10 ? NIGHTFALL : CALL;
-		}
 		if (ArtifactActionCatalogue.find(alignment, storedKey) != null) return storedKey;
 		String registryMigrated = registryAlias(alignment, storedKey);
 		if (registryMigrated != null) return registryMigrated;

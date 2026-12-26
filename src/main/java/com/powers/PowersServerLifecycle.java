@@ -110,6 +110,7 @@ final class PowersServerLifecycle {
 		SkillSystem.syncPathVisibility(player);
 		SkillSystem.refresh(player);
 		PowersPackets.syncTo(player);
+		com.powers.network.ShadowSwordPackets.syncSelections(player);
 	}
 
 	private static void afterRespawn(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive) {
@@ -141,6 +142,7 @@ final class PowersServerLifecycle {
 		SkillSystem.syncPathVisibility(newPlayer);
 		SkillSystem.refresh(newPlayer);
 		PowersPackets.syncTo(newPlayer);
+		com.powers.network.ShadowSwordPackets.syncSelections(newPlayer);
 	}
 
 	private static void onDisconnect(MinecraftServer server, ServerPlayer player) {

@@ -69,7 +69,8 @@ public final class TeleportInputScreen extends Screen {
 
 	public static TeleportInputScreen artifact(String alignment) {
 		return artifact(com.powers.client.ClientActionRegistry.revision(), alignment,
-				com.powers.client.ClientActionRegistry.artifactActionKey());
+				com.powers.client.ClientActionRegistry.artifactActionKey(
+						com.powers.item.artifact.ArtifactAlignment.fromSerialized(alignment)));
 	}
 
 	public static TeleportInputScreen artifact(long revision, String alignment, String actionKey) {

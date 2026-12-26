@@ -18,13 +18,13 @@ public final class ShadowMagicState {
 	public static ShadowEnergyRules.TickResult tick(ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
 		ServerLevel level = (ServerLevel) shadow.level();
-		boolean amethyst = !TestingOverrides.unrestricted(owner.getUUID()) && AmethystDampening.update(shadow);
+		boolean amethyst = shadow.revealed() && !TestingOverrides.unrestricted(owner.getUUID()) && AmethystDampening.update(shadow);
 		boolean channeling = ShadowConjurationManager.active(owner.getUUID());
 		boolean linked = !channeling && owner.level() == level
 				&& owner.distanceToSqr(shadow) <= 24.0 * 24.0;
-		boolean darkness = LivingForceManager.isNearForce(level, shadow.blockPosition(), 6,
-				LivingForceKind.DARKNESS) && !channeling;
-		boolean pureLight = LivingForceManager.isNearForce(level, shadow.blockPosition(), 6,
+		boolean darkness = shadow.revealed() && !channeling && LivingForceManager.isNearForce(
+				level, shadow.blockPosition(), 6, LivingForceKind.DARKNESS);
+		boolean pureLight = shadow.revealed() && LivingForceManager.isNearForce(level, shadow.blockPosition(), 6,
 				LivingForceKind.PURE_LIGHT);
 		var result = ShadowEnergyRules.tick(new ShadowEnergyRules.EnergyFacts(shadow.energy(),
 				linked, darkness, pureLight, amethyst,
@@ -41,6 +41,7 @@ public final class ShadowMagicState {
 	}
 
 	public static boolean actionsSuppressed(ShadowCompanionEntity shadow) {
-		return !TestingOverrides.unrestricted(shadow.ownerId()) && shadow.hasEffect(PowersEffects.AMETHYST_POISONING);
+		return shadow.revealed() && !TestingOverrides.unrestricted(shadow.ownerId())
+				&& shadow.hasEffect(PowersEffects.AMETHYST_POISONING);
 	}
 }

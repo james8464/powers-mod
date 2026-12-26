@@ -20,7 +20,7 @@ public final class AstrolabeScreen extends Screen {
 	private static final int GOLD = 0xffe9c88a;
 	// Real inventory models follow resource packs, the time of day and the player's dimension.
 	private static final java.util.EnumMap<Rite, ItemStack> ICONS = new java.util.EnumMap<>(Rite.class);
-	private static ItemStack icon(Rite rite) {
+	static ItemStack icon(Rite rite) {
 		return ICONS.computeIfAbsent(rite, r -> new ItemStack(switch (r) {
 			case QUICKENING -> Items.CLOCK;
 			case REWIND -> Items.RECOVERY_COMPASS;

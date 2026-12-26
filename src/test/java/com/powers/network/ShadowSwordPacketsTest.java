@@ -53,6 +53,42 @@ class ShadowSwordPacketsTest {
 	}
 
 	@Test
+	void completeBladeMenuAndAlternateCastRoundTrip() {
+		ByteBuf bytes = Unpooled.buffer();
+		try {
+			var buffer = new RegistryFriendlyByteBuf(bytes, RegistryAccess.EMPTY);
+			var actions = com.powers.item.artifact.ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS)
+					.stream().map(action -> new com.powers.item.artifact.ArtifactActionSnapshot(action.key(),
+							action.category(), action.energyCost(), 0, 0, action.baseCooldownTicks(), false, false, -1))
+					.toList();
+			assertEquals(73, actions.size());
+			var menu = new ShadowSwordPackets.OpenMenuPayload(21L, "darkness", "spell/augury", 1, 3, 200,
+					actions.stream().limit(8).map(a -> a.key()).toList(), List.of("spell/augury"), actions, true);
+			var cast = new ShadowSwordPackets.CommitPayload(21L, "darkness", "rite/sundering", -1, true);
+			ShadowSwordPackets.OpenMenuPayload.STREAM_CODEC.encode(buffer, menu);
+			ShadowSwordPackets.CommitPayload.STREAM_CODEC.encode(buffer, cast);
+			assertEquals(menu, ShadowSwordPackets.OpenMenuPayload.STREAM_CODEC.decode(buffer));
+			assertEquals(cast, ShadowSwordPackets.CommitPayload.STREAM_CODEC.decode(buffer));
+			assertEquals(0, buffer.readableBytes());
+		} finally {
+			bytes.release();
+		}
+	}
+
+	@Test
+	void scrollAcknowledgementRoundTripsWithoutAMenu() {
+		ByteBuf bytes = Unpooled.buffer();
+		try {
+			RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(bytes, RegistryAccess.EMPTY);
+			var expected = new ShadowSwordPackets.SelectedPayload(11L, "darkness", "rite/horizon");
+			ShadowSwordPackets.SelectedPayload.STREAM_CODEC.encode(buffer, expected);
+			assertEquals(expected, ShadowSwordPackets.SelectedPayload.STREAM_CODEC.decode(buffer));
+		} finally {
+			bytes.release();
+		}
+	}
+
+	@Test
 	void menuSnapshotRoundTripsBoundedRecentCanonicalKeys() {
 		ByteBuf bytes = Unpooled.buffer();
 		try {

@@ -1,6 +1,7 @@
 package com.powers.power;
 
 import com.powers.fx.CastPalette;
+import com.powers.magic.fx.MagicCastPresentation;
 import com.powers.PowerStatusEffects;
 import com.powers.boss.BossReactionManager;
 import com.powers.PowersParticles;
@@ -74,7 +75,9 @@ public final class ConcordCastManager {
 					darkness ? "power.powers.umbral_concord" : "power.powers.radiant_concord",
 					ability.name()));
 		}
-		impact(level, first, second, center, darkness);
+		boolean showEffects = !MagicCastPresentation.vanillaLightning(ability.id().getPath());
+		impact(level, first, second, center, darkness, showEffects);
+		if (!showEffects) return;
 		int primary = darkness ? CastPalette.INK : 0xFFF2AD;
 		int secondary = darkness ? CastPalette.THORN : 0xFFFFFF;
 		PowerFx.beam(level, first.getEyePosition(), second.getEyePosition(),
@@ -88,7 +91,7 @@ public final class ConcordCastManager {
 	}
 
 	private static void impact(ServerLevel level, ServerPlayer first, ServerPlayer second,
-			Vec3 center, boolean darkness) {
+			Vec3 center, boolean darkness, boolean showEffects) {
 		AABB bounds = AABB.ofSize(center, 20.0, 14.0, 20.0);
 		for (LivingEntity target : BoundedEntityCandidates.living(level, bounds,
 				ConcordCastRules.MAX_IMPACT_TARGETS, target -> target != first && target != second
@@ -104,7 +107,7 @@ public final class ConcordCastManager {
 			if (away.lengthSqr() > 1.0E-4 && PowerProtection.mayForceMove(second, target)) {
 				target.push(away.normalize().scale(1.4));
 			}
-			PowerFx.burst(level, target.getEyePosition(), PowersParticles.FRACTURE, 8, 0.45, 0.12);
+			if (showEffects) PowerFx.burst(level, target.getEyePosition(), PowersParticles.FRACTURE, 8, 0.45, 0.12);
 		}
 	}
 

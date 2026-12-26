@@ -152,13 +152,18 @@ public final class RankTenSilhouetteGameTests {
 		data.setSkillLevel(caster, 10);
 		data.forceRestoreEnergy();
 		RankTenSilhouetteService.clear(helper.getLevel().getServer());
-		ProbeAbility ability = new ProbeAbility("lightning_strike", 200, false, true);
+		ProbeAbility ability = new ProbeAbility("thunderclap", 200, false, true);
 		try {
-			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:lightning_strike")
+			helper.assertTrue(AbilityActivationService.activate(caster,
+					new ProbeAbility("lightning_strike", 0, false, true), "powers:lightning_strike")
+					== AbilityActivationService.Result.ACTIVATED, "Lightning probe did not commit");
+			helper.assertTrue(accepted(helper) == 0, "Vanilla Lightning produced a rank-ten silhouette");
+			data.forceRestoreEnergy();
+			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:thunderclap")
 					== AbilityActivationService.Result.ACTIVATED, "Initial cooldown probe did not commit");
 			long afterFirst = accepted(helper);
 			helper.assertTrue(afterFirst == 1, "Initial cooldown probe did not emit");
-			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:lightning_strike")
+			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:thunderclap")
 					== AbilityActivationService.Result.FAILED, "Cooldown did not reject repeat cast");
 			helper.assertTrue(accepted(helper) == afterFirst, "Cooldown rejection emitted presentation");
 		} finally {

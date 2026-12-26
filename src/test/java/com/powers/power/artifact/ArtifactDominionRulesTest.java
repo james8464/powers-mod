@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.powers.item.artifact.ArtifactActionCatalogue;
 import com.powers.item.artifact.ArtifactAlignment;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +21,23 @@ class ArtifactDominionRulesTest {
 		assertFalse(ArtifactDominionRules.guardianCanLoad(64, 0, false));
 		assertFalse(ArtifactDominionRules.guardianCanLoad(10, 4, false));
 		assertFalse(ArtifactDominionRules.guardianCanLoad(10, 2, true));
+	}
+
+	@Test
+	void swordBorrowsAllEightLightRitesWithoutChangingTheirEffectsOrItsOwnBlight() {
+		for (String id : java.util.List.of("call_radiant", "consecrate_ground", "covenant_chain",
+				"daybreak_wave", "heaven_gate", "solar_firmament", "second_dawn", "host_heaven")) {
+			for (ArtifactAlignment source : ArtifactAlignment.values()) {
+				var binding = ArtifactDominionRules.Binding.of(ArtifactActionCatalogue.find(source, "dominion/" + id));
+				assertEquals(source, binding.source(), id);
+				assertEquals(ArtifactAlignment.LIGHT, binding.effect(), id);
+			}
+		}
+		for (String id : java.util.List.of("call_hollowed", "blight_ground")) {
+			var binding = ArtifactDominionRules.Binding.of(ArtifactActionCatalogue.find(
+					ArtifactAlignment.DARKNESS, "unique/" + id));
+			assertEquals(ArtifactAlignment.DARKNESS, binding.effect(), id);
+		}
 	}
 
 	@Test

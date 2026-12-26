@@ -1,6 +1,8 @@
 package com.powers.item;
 
 import com.powers.testing.TestingOverrides;
+import com.powers.power.rites.RiteCasting;
+import com.powers.spell.SwordSpell;
 import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.fx.ShadowSwordFx;
@@ -58,6 +60,9 @@ public final class ArtifactWeaponManager {
 	private static final Map<ArtifactAlignment, List<Action>> ACTIONS =
 			new EnumMap<>(ArtifactAlignment.class);
 
+	private static final Map<ArtifactAlignment, Map<String, Action>> BY_KEY =
+			new EnumMap<>(ArtifactAlignment.class);
+
 	private ArtifactWeaponManager() {
 	}
 
@@ -68,6 +73,8 @@ public final class ArtifactWeaponManager {
 			ACTIONS.put(alignment, ArtifactActionCatalogue.forAlignment(alignment).stream()
 					.map(definition -> new Action(definition, resolve(definition))).toList());
 			TOGGLES.put(alignment, indexToggles(ACTIONS.get(alignment)));
+			BY_KEY.put(alignment, ACTIONS.get(alignment).stream().collect(
+					java.util.stream.Collectors.toUnmodifiableMap(action -> action.definition().key(), action -> action)));
 		}
 	}
 
@@ -92,8 +99,14 @@ public final class ArtifactWeaponManager {
 
 	/** Resolves one canonical menu key to its live ability adapter. */
 	public static Action action(ArtifactAlignment alignment, String key) {
-		return actions(alignment).stream().filter(candidate -> candidate.definition().key().equals(key))
-				.findFirst().orElse(null);
+		if (ACTIONS.isEmpty()) initialize();
+		return key == null ? null : BY_KEY.getOrDefault(alignment, Map.of()).get(key);
+	}
+
+	public static boolean isSwordSelection(ServerPlayer player, Ability ability) {
+		if (!holds(player, ArtifactAlignment.DARKNESS) || !authorized(player, ArtifactAlignment.DARKNESS)) return false;
+		Action action = selected(player, ArtifactAlignment.DARKNESS);
+		return action != null && action.ability() == ability;
 	}
 
 	public static boolean select(ServerPlayer player, ArtifactAlignment alignment,
@@ -111,7 +124,10 @@ public final class ArtifactWeaponManager {
 		if (selected && option >= 0) {
 			selected = action.ability().selectOption(player, PlayerPowers.get(player), option);
 		}
-		if (selected) ArtifactSelectionState.recordRecent(player, alignment, action.definition().key());
+		if (selected) {
+			ArtifactSelectionState.recordRecent(player, alignment, action.definition().key());
+			ShadowSwordPackets.acknowledge(player, alignment, action.definition().key());
+		}
 		if (selected) PowerMessages.overlay(player,
 				Component.translatable("item.powers.artifact.selected", action.name()));
 		if (selected) PowersPackets.syncTo(player);
@@ -128,6 +144,15 @@ public final class ArtifactWeaponManager {
 		if (action == null || !ArtifactSelectionRules.maySelect(
 				action.definition(), alignment, rank(player, alignment))) {
 			return AbilityActivationService.Result.FAILED;
+		}
+		// These two routes already own payment, reactivation and channel interruption.
+		if (action.ability() instanceof RiteCasting rite) {
+			return CastPalette.during(true, () -> rite.castFromSword(player))
+					? AbilityActivationService.Result.ACTIVATED : AbilityActivationService.Result.FAILED;
+		}
+		if (action.ability() instanceof SwordSpell spell) {
+			return CastPalette.during(true, () -> spell.cast(player))
+					? AbilityActivationService.Result.ACTIVATED : AbilityActivationService.Result.FAILED;
 		}
 		if (action.ability().requiresInput()) {
 			ShadowSwordPackets.openTeleport(player, alignment);
@@ -149,6 +174,10 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static void openMenu(ServerPlayer player, ArtifactAlignment alignment) {
+		openMenu(player, alignment, false);
+	}
+
+	public static void openMenu(ServerPlayer player, ArtifactAlignment alignment, boolean refreshOnly) {
 		if (!holds(player, alignment) || !authorized(player, alignment)) {
 			refuse(player, alignment);
 			return;
@@ -161,11 +190,20 @@ public final class ArtifactWeaponManager {
 		int sizeOption = data.getSizeMorphOption();
 		int gravityOption = com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(player.getUUID());
 		List<ArtifactActionSnapshot> snapshots = menuActions.stream().map(action -> {
+			if (action.ability() instanceof SwordSpell spell) {
+				var definition = action.definition();
+				var price = ArtifactEnergyModifiers.quote(focus, definition.abilityId(), definition.energyCost());
+				int maximum = TestingOverrides.cooldownsDisabled(player.getUUID()) ? 0 : definition.baseCooldownTicks();
+				return new ArtifactActionSnapshot(definition.key(), definition.category(),
+						free ? 0 : price.cost(), free ? 0 : price.saved(), spell.remaining(player),
+						maximum, spell.channeling(player), false, -1);
+			}
 			int authoredCost = CastScalingContext.withSource(CastSource.ARTIFACT,
 					() -> PowerEnergy.costBeforeArtifact(player, action.ability()));
 			ArtifactEnergyModifiers.Quote quote = ArtifactEnergyModifiers.quote(focus,
 					action.ability().id().getPath(), authoredCost);
-			boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
+			boolean dismissing = (action.ability() instanceof ForcefieldAbility || action.ability() instanceof RiteCasting)
+					&& action.ability().isSelectionAction(player);
 			int maximum = dismissing || action.ability().isToggle() ? 0 : cooldown(player, alignment, action, rank);
 			int remaining = maximum <= 0 ? 0 : Math.min(maximum,
 					ActivationCooldowns.remainingTicks(player, action.ability()));
@@ -181,7 +219,7 @@ public final class ArtifactWeaponManager {
 		ShadowSwordPackets.openMenu(player, alignment, ArtifactSelectionState.selected(player, alignment),
 				rank, sizeOption, data.energy(),
 				ArtifactSelectionState.favourites(player, alignment),
-				ArtifactSelectionState.recents(player, alignment), snapshots);
+				ArtifactSelectionState.recents(player, alignment), snapshots, refreshOnly);
 	}
 
 	public static boolean authorized(ServerPlayer player, ArtifactAlignment alignment) {
@@ -190,8 +228,9 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static boolean holds(ServerPlayer player, ArtifactAlignment alignment) {
-		return isAlignment(player.getMainHandItem(), alignment)
-				|| isAlignment(player.getOffhandItem(), alignment);
+		return player.isAlive() && !player.isRemoved() && !player.isSpectator()
+				&& (isAlignment(player.getMainHandItem(), alignment)
+				|| isAlignment(player.getOffhandItem(), alignment));
 	}
 
 	public static boolean carries(ServerPlayer player, ArtifactAlignment alignment) {
@@ -231,12 +270,16 @@ public final class ArtifactWeaponManager {
 
 	private static int cooldown(ServerPlayer player, ArtifactAlignment alignment, Action action, int rank) {
 		if (TestingOverrides.cooldownsDisabled(player.getUUID())) return 0;
+		if (action.ability() instanceof RiteCasting || action.ability() instanceof SwordSpell) {
+			return action.definition().baseCooldownTicks();
+		}
 		return CastScalingContext.withSource(CastSource.ARTIFACT,
 				() -> ArtifactCooldownRules.cooldownTicks(alignment, rank,
 						action.ability().cooldownTicksFor(player, PlayerPowers.get(player))));
 	}
 
 	public static void castFx(ServerPlayer player, ArtifactAlignment alignment, Action action) {
+		if (com.powers.magic.fx.MagicCastPresentation.vanillaLightning(action.definition().abilityId())) return;
 		ServerLevel level = (ServerLevel) player.level();
 		if (alignment == ArtifactAlignment.DARKNESS) {
 			ShadowSwordFx.corruptedCast(level, player.position(), action.definition().key().hashCode(),
@@ -255,6 +298,8 @@ public final class ArtifactWeaponManager {
 	}
 
 	private static Ability resolve(ArtifactActionDefinition definition) {
+		if (definition.category() == ArtifactActionCategory.ROUTED_RITE) return RiteCasting.forKey(definition.abilityId());
+		if (definition.category() == ArtifactActionCategory.ROUTED_SPELL) return new SwordSpell(definition.abilityId());
 		if (definition.category() == ArtifactActionCategory.ROUTED_POWER) {
 			Power power = PowerRegistry.get(definition.abilityId());
 			if (power == null || power.ability() == null) throw missing(definition);

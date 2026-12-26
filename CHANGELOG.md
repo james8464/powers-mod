@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased · Hearthlight
+## Unreleased · Eclipse
+
+- Open Catalogue on the Shadow Sword wheel for all 73 actions at first infection. Equip directly, rebind any of eight slots or right-click a wheel icon for a crouching cast. Spells and rites keep their original costs, cooldowns and targeting rules.
+- Event Horizon pulls the caster and eligible players even in crowds. Hidden Shadow stays out of combat physics. Shadow remembers opponents for follow-up orders and can raise a ward on request.
+- Lightning Strike uses one vanilla bolt. Sundering can interrupt grounded opponents without tearing up the arena. Life Bloom skips recent opponents and Soul Link waits for two targets.
+- Both client and server need this build for the wheel changes.
+
+### Hearthlight
 
 - Sundering follows a connected, uneven path through natural ground. Reclamation mends it in an outward wave. Last Sanctuary rings the village bell and shows which wards receive energy.
 - Grounded waves follow the surface. Event Horizon has a continuous accretion disk and Heavenfall fades into the point of impact.

@@ -1,6 +1,7 @@
 package com.powers.fx;
 
 import com.powers.PowersMod;
+import com.powers.magic.fx.MagicCastPresentation;
 import com.powers.network.PowersPlayNetworking;
 import com.powers.network.RankTenSilhouettePackets;
 import com.powers.player.SkillSystem;
@@ -32,7 +33,8 @@ public final class RankTenSilhouetteService {
 
 	/** Emits presentation only; every runtime failure is contained after gameplay has committed. */
 	public static void afterSuccessfulInnateCast(ServerPlayer caster, String powerId) {
-		if (caster == null) return;
+		// Keep the registered wire profile for existing clients and the gallery.
+		if (caster == null || MagicCastPresentation.vanillaLightning(powerId)) return;
 		try {
 			offerAndSend(caster, powerId);
 		} catch (RuntimeException exception) {

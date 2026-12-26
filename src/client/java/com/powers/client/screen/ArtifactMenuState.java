@@ -8,6 +8,7 @@ import com.powers.item.artifact.ArtifactActionSnapshot;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.power.abilities.SizeMorphRules;
+import com.powers.power.rites.Rite;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -118,9 +119,36 @@ public record ArtifactMenuState(
 		};
 	}
 
+	static Rite rite(ArtifactActionDefinition action) {
+		if (action.category() != ArtifactActionCategory.ROUTED_RITE) return null;
+		for (Rite rite : Rite.DIAL) if (action.abilityId().equals(rite.key)) return rite;
+		return null;
+	}
+
 	static Component plainName(ArtifactActionDefinition action) {
-		String key = action.category() == ArtifactActionCategory.ROUTED_POWER
-				? "power.powers." + action.abilityId() : "ability.powers." + action.abilityId();
+		var rite = rite(action);
+		if (rite != null) return Component.literal(rite.title);
+		String key = switch (action.category()) {
+			case ROUTED_POWER -> "power.powers.";
+			case ROUTED_SPELL -> "spell.powers.";
+			default -> "ability.powers.";
+		};
+		return Component.translatableWithFallback(key + action.abilityId(), humanize(action.abilityId()));
+	}
+
+	private static Component description(ArtifactActionDefinition action) {
+		var rite = rite(action);
+		if (rite != null) return switch (rite) {
+			case QUICKENING -> Component.translatable("screen.powers.artifact.rite.quickening");
+			case GAZE -> Component.translatable("screen.powers.artifact.rite.gaze");
+			case GRIP -> Component.translatable("screen.powers.artifact.rite.grip");
+			default -> Component.literal(rite.hint);
+		};
+		String key = switch (action.category()) {
+			case ROUTED_POWER -> "power.powers." + action.abilityId() + ".description";
+			case ROUTED_SPELL -> "spell.powers.index.purpose." + action.abilityId();
+			default -> "ability.powers." + action.abilityId() + ".description";
+		};
 		return Component.translatableWithFallback(key, humanize(action.abilityId()));
 	}
 
@@ -149,10 +177,6 @@ public record ArtifactMenuState(
 	}
 
 	Component tooltip(ArtifactActionDefinition action, int remaining) {
-		String descriptionKey = (action.category() == ArtifactActionCategory.ROUTED_POWER
-				? "power.powers." : "ability.powers.") + action.abilityId() + ".description";
-		Component description = Component.translatableWithFallback(descriptionKey,
-				humanize(action.abilityId()) + " invocation");
 		Component live = Component.translatable("screen.powers.artifact.tooltip.live",
 				cost(action), energy, action.requiredRank(), CooldownPresentation.tenths(remaining),
 				CooldownPresentation.tenths(cooldownMaximum(action)));
@@ -160,7 +184,7 @@ public record ArtifactMenuState(
 				Component.translatable("screen.powers.artifact.tooltip.malignember",
 						energySaved(action)));
 		return Component.empty().append(sourceName(action.category())).append("\n")
-				.append(description).append("\n")
+				.append(description(action)).append("\n")
 				.append(live);
 	}
 
