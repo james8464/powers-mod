@@ -1,7 +1,8 @@
 package com.powers.forge;
 
-/** The three atomic transformations supported by an Arcane Crucible. */
+/** Atomic transformations supported by an Arcane Crucible. */
 public enum CrucibleOperation {
+	DESIGN,
 	CONVERT,
 	BIND_STAR,
 	INFUSE_RUNE

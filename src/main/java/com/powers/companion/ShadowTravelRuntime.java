@@ -17,6 +17,32 @@ final class ShadowTravelRuntime {
 	private ShadowTravelRuntime() {
 	}
 
+	static boolean unloaded(ShadowCompanionEntity body) {
+		return body != null && body.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK
+				&& body.getHealth() > 0.0F;
+	}
+
+	/** The last player leaving a realm can unload the chunk before the next follower update. */
+	static boolean rejoin(ServerPlayer owner, PrivateCompanionSession session) {
+		var level = owner.level();
+		if (!LoadedChunks.contains(level, owner.blockPosition())) return false;
+		var old = session.body;
+		var body = com.powers.PowersEntities.SHADOW_COMPANION.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		if (body == null) return false;
+		body.restoreFrom(old);
+		body.configure(owner, ShadowCompanionStore.get(owner).withEnergy(old.energy()));
+		body.setRevealed(PrivateCompanionManager.isRevealed(owner.getUUID()));
+		body.setPos(owner.position());
+		body.setDeltaMovement(Vec3.ZERO);
+		body.resetFallDistance();
+		if (!level.addFreshEntity(body)) return false;
+		session.body = body;
+		session.completedRealmTravel(old, level);
+		ShadowSenses.cancel(owner);
+		PrivateCompanionSession.syncApparition(owner, session, true);
+		return true;
+	}
+
 	static ShadowCompanionEntity move(ShadowCompanionEntity body, ServerLevel target,
 			Vec3 destination, float yRot, float xRot) {
 		if (body == null || target == null || destination == null || body.isRemoved()

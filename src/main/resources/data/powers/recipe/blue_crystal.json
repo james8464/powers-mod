@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:blue_dye",
+    "minecraft:clock"
+  ],
+  "result": {
+    "id": "powers:blue_crystal",
+    "count": 1
+  }
+}

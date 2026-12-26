@@ -228,7 +228,8 @@ public final class BodyProxyManager {
 	}
 
 	public static boolean returnToBody(ServerPlayer player) {
-		return returnToBody(player, TravelKind.PLAYER_RETURN);
+		return returnToBody(player, hasSession(player, BodyProxyKind.REALM)
+				? TravelKind.REALM_BODY : TravelKind.PLAYER_RETURN);
 	}
 
 	/** Returns a slain possessed host's controller before applying divine wrath. */

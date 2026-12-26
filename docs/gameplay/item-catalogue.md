@@ -1,22 +1,22 @@
 # Item purpose and acquisition catalogue
 
-This generated table names every registered gameplay item family, including hidden save aliases. “Deferred” is intentional for crystals and story-gated objects; it does not mean an undocumented missing recipe. Ordinary imported items receive additive loot and never replace vanilla loot tables.
+This generated table names every registered gameplay item family, including hidden save aliases. Crafting ingredients may be combined in any arrangement for crystals. Ordinary imported items receive additive loot and never replace vanilla loot tables.
 
 | Registry ID | Name | Family | Purpose | Survival acquisition/status |
 |---|---|---|---|---|
-| `powers:rainbow_crystal` | Rainbow Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:red_crystal` | Red Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:orange_crystal` | Orange Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:yellow_crystal` | Yellow Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:green_crystal` | Green Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:blue_crystal` | Blue Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:indigo_crystal` | Indigo Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:violet_crystal` | Violet Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:light_crystal` | Light Crystal | Crystal | Selects the crystal powers documented in README | Story acquisition intentionally deferred; no crafting recipe; operator testing only |
-| `powers:dark_crystal` | Dark Crystal | Crystal | Selects the crystal powers documented in README | No crafting recipe; operator testing or Shadow's full-energy 60-second manifestation rite |
+| `powers:rainbow_crystal` | Rainbow Crystal | Crystal | Selects the crystal powers documented in README | Craft with red crystal, orange crystal, yellow crystal, green crystal, blue crystal, indigo crystal, violet crystal, nether star |
+| `powers:red_crystal` | Red Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, red dye, blaze rod |
+| `powers:orange_crystal` | Orange Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, orange dye, honeycomb |
+| `powers:yellow_crystal` | Yellow Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, yellow dye, golden apple |
+| `powers:green_crystal` | Green Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, green dye, moss block |
+| `powers:blue_crystal` | Blue Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, blue dye, clock |
+| `powers:indigo_crystal` | Indigo Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, lapis lazuli, ender pearl |
+| `powers:violet_crystal` | Violet Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, diamond, purple dye, chorus fruit |
+| `powers:light_crystal` | Light Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, ghast tear, glowstone, gold block |
+| `powers:dark_crystal` | Dark Crystal | Crystal | Selects the crystal powers documented in README | Craft with amethyst cluster, echo shard, crying obsidian, soul sand |
 | `powers:infected_rainbow_crystal` | Legacy Fractured Crystal | Compatibility alias | Inert; Rainbow appearance now derives from holder alignment | Hidden; old-save compatibility only |
-| `powers:darkness` | Darkness | Living force | Spreading Darkness realm matter | Dark Realm generation, Blight Ground, and invasion scars |
-| `powers:pure_light` | Pure Light | Living force | Spreading Pure Light realm matter | Light Realm generation, consecration, and invasion scars |
+| `powers:darkness` | Darkness | Living force | Spreading Darkness realm matter | Craft with a dark crystal, obsidian and diamond |
+| `powers:pure_light` | Pure Light | Living force | Spreading Pure Light realm matter | Craft with a light crystal, obsidian and diamond |
 | `powers:amethyst_ward` | Amethyst Power Ward | Counterplay | Powered dampening and force-containment ceremony | Crafting recipe |
 | `powers:arcane_crucible` | Arcane Crucible | Forge | Atomic staged magical weapon conversion | Crafting recipe |
 | `powers:darkness_creature_spawn_egg` | Darkness Creature Spawn Egg | Testing tool | Spawns Darkness Creature for controlled testing | Creative/operator testing only |
@@ -25,94 +25,94 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:first_vessel_spawn_egg` | First Vessel Spawn Egg | Testing tool | Spawns The First Vessel for controlled testing | Creative/operator testing only |
 | `powers:dark_herald_spawn_egg` | Dark Herald Spawn Egg | Testing tool | Spawns The Veiled Regent for controlled testing | Creative/operator testing only |
 | `powers:light_herald_spawn_egg` | Light Herald Spawn Egg | Testing tool | Spawns The Aureate Witness for controlled testing | Creative/operator testing only |
-| `powers:amethyst_greatblade` | Amethyst Greatblade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:amethyst_greatpick` | Amethyst Greatpick | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:amethyst_greatshovel` | Amethyst Greatshovel | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:ancient_greatslab` | Ancient Greatslab | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_dagger` | Azure Dagger | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_greataxe` | Azure Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_greatsword` | Azure Greatsword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_pickaxe` | Azure Pickaxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_sabre` | Azure Sabre | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_scythe` | Azure Scythe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:azure_shovel` | Azure Shovel | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:berserkers_cleaver` | Berserker's Cleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:berserkers_greataxe` | Berserker's Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:black_iron_clobberer` | Black Iron Clobberer | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:black_iron_greataxe` | Black Iron Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:black_iron_greatsword` | Black Iron Greatsword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:calamity_blade` | Calamity Blade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:claymore` | Claymore | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:crescent_greataxe` | Crescent Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:crimson_cleaver` | Crimson Cleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:crystal_frostblade` | Crystal Frostblade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:crystal_frostscythe` | Crystal Frostscythe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:demonic_sword` | Demonic Sword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:demons_blood_blade` | Demon's Blood Blade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:demons_blood_pick` | Demon's Blood Pick | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:demons_blood_shovel` | Demon's Blood Shovel | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:demonslayers_greatsword` | Demonslayer's Greatsword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:dragon_sword` | Dragon Sword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:emerald_greatcleaver` | Emerald Greatcleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:ethereal_frostblade` | Ethereal Frostblade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:flamberge` | Flamberge | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:gilded_phoenix_greataxe` | Gilded Phoenix Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:gloomsteel_greataxe` | Gloomsteel Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:gloomsteel_katana` | Gloomsteel Katana | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:gloomsteel_knife` | Gloomsteel Knife | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:grand_claymore` | Grand Claymore | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:heavenly_partisan` | Heavenly Partisan | Mythic Light artifact | Curated radiant dominions and routed powers | Guaranteed Light Herald drop |
-| `powers:iron_battle_axe` | Iron Battle Axe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_broadsword` | Iron Broadsword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_dagger` | Iron Dagger | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_greataxe` | Iron Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_halberd` | Iron Halberd | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_hay_sickle` | Iron Scythe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_mace` | Iron Mace | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_polearm` | Iron Polearm | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:iron_sai` | Iron Sai | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:lycanbane` | Shadow Sword | Mythic Darkness artifact | All routed powers plus exactly three Shadow rites | Guaranteed Dark Herald drop |
-| `powers:moonlight` | Moonlight | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:nature_sword` | Nature Sword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:nocturne` | Nocturne | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:oculus` | Oculus | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:phantomguard_greatsword` | Phantomguard Greatsword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:phantomguard_partisan` | Phantomguard Partisan | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:piercer` | Piercer | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:ravenous_blade` | Ravenous Blade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:revenants_darkscepter` | Revenant's Darkscepter | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:revenants_gravecleaver` | Revenant's Gravecleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:revenants_gravescepter` | Revenant's Gravescepter | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:runic_piercer` | Runic Piercer | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:sacrificial_cleaver` | Sacrificial Cleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:skeleton_axe` | Skeleton Axe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:solstice` | Solstice | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:spider_sword` | Spider Sword | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:talonbrand` | Talonbrand | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:talonpick` | Talonpick | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:talonshovel` | Talonshovel | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:treacherous_axe` | Treacherous Axe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:treacherous_bludgeon` | Treacherous Bludgeon | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:treacherous_cleaver` | Treacherous Cleaver | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:uchigatana` | Uchigatana | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:vaelith` | Vaelith | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:valhakyra` | Valhakyra | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:vengeance_blade` | Vengeance Blade | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:vesper` | Vesper | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:vindicator` | Vindicator | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:viridian_greataxe` | Viridian Greataxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:viridian_pickaxe` | Viridian Pickaxe | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:viridian_shovel` | Viridian Shovel | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:void_oculus` | Void Oculus | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:windreaper` | Windreaper | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:winterthorn` | Winterthorn | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:wooden_bludgeon` | Wooden Bludgeon | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:wooden_tonfa` | Wooden Tonfa | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
-| `powers:zenith` | Zenith | Fantasy weapon | One of twelve named combat archetypes; tooltip identifies its proc | Low-chance archetype-themed chest or mob loot |
+| `powers:amethyst_greatblade` | Amethyst Greatblade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:amethyst_greatpick` | Amethyst Greatpick | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:amethyst_greatshovel` | Amethyst Greatshovel | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:ancient_greatslab` | Ancient Greatslab | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_dagger` | Azure Dagger | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_greataxe` | Azure Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_greatsword` | Azure Greatsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_pickaxe` | Azure Pickaxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_sabre` | Azure Sabre | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_scythe` | Azure Scythe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:azure_shovel` | Azure Shovel | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:berserkers_cleaver` | Berserker's Cleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:berserkers_greataxe` | Berserker's Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:black_iron_clobberer` | Black Iron Clobberer | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:black_iron_greataxe` | Black Iron Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:black_iron_greatsword` | Black Iron Greatsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:calamity_blade` | Calamity Blade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:claymore` | Claymore | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:crescent_greataxe` | Crescent Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:crimson_cleaver` | Crimson Cleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:crystal_frostblade` | Crystal Frostblade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:crystal_frostscythe` | Crystal Frostscythe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:demonic_sword` | Demonic Sword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:demons_blood_blade` | Demon's Blood Blade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:demons_blood_pick` | Demon's Blood Pick | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:demons_blood_shovel` | Demon's Blood Shovel | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:demonslayers_greatsword` | Demonslayer's Greatsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:dragon_sword` | Dragon Sword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:emerald_greatcleaver` | Emerald Greatcleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:ethereal_frostblade` | Ethereal Frostblade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:flamberge` | Flamberge | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:gilded_phoenix_greataxe` | Gilded Phoenix Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:gloomsteel_greataxe` | Gloomsteel Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:gloomsteel_katana` | Gloomsteel Katana | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:gloomsteel_knife` | Gloomsteel Knife | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:grand_claymore` | Grand Claymore | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:heavenly_partisan` | Heavenly Partisan | Mythic Light artifact | Curated radiant dominions and routed powers | Creative or operator command only |
+| `powers:iron_battle_axe` | Iron Battle Axe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_broadsword` | Iron Broadsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_dagger` | Iron Dagger | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_greataxe` | Iron Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_halberd` | Iron Halberd | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_hay_sickle` | Iron Scythe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_mace` | Iron Mace | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_polearm` | Iron Polearm | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:iron_sai` | Iron Sai | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:lycanbane` | Shadow Sword | Mythic Darkness artifact | All routed powers plus exactly three Shadow rites | Creative or operator command only |
+| `powers:moonlight` | Moonlight | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:nature_sword` | Nature Sword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:nocturne` | Nocturne | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:oculus` | Oculus | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:phantomguard_greatsword` | Phantomguard Greatsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:phantomguard_partisan` | Phantomguard Partisan | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:piercer` | Piercer | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:ravenous_blade` | Ravenous Blade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:revenants_darkscepter` | Revenant's Darkscepter | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:revenants_gravecleaver` | Revenant's Gravecleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:revenants_gravescepter` | Revenant's Gravescepter | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:runic_piercer` | Runic Piercer | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:sacrificial_cleaver` | Sacrificial Cleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:skeleton_axe` | Skeleton Axe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:solstice` | Solstice | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:spider_sword` | Spider Sword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:talonbrand` | Talonbrand | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:talonpick` | Talonpick | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:talonshovel` | Talonshovel | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:treacherous_axe` | Treacherous Axe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:treacherous_bludgeon` | Treacherous Bludgeon | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:treacherous_cleaver` | Treacherous Cleaver | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:uchigatana` | Uchigatana | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:vaelith` | Vaelith | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:valhakyra` | Valhakyra | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:vengeance_blade` | Vengeance Blade | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:vesper` | Vesper | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:vindicator` | Vindicator | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:viridian_greataxe` | Viridian Greataxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:viridian_pickaxe` | Viridian Pickaxe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:viridian_shovel` | Viridian Shovel | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:void_oculus` | Void Oculus | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:windreaper` | Windreaper | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:winterthorn` | Winterthorn | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:wooden_bludgeon` | Wooden Bludgeon | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:wooden_tonfa` | Wooden Tonfa | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
+| `powers:zenith` | Zenith | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:imported_artifact_ammolite` | Ammolite | Celestial focus | Passively restores 1 energy per second and provides bounded Arcane Crucible infusion | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_amulet` | Amulet | Attunement | Restores 2 energy per second; carried attunements jointly cap at 6 and grant bounded resistance | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_beating_heart` | Living Heart | Heart relic | Acts like a golden apple for Darkness and gives other eaters nausea and hunger. Grants Regeneration I when strongest | Exactly one from every villager plus archaeology salvage |
-| `powers:imported_artifact_blackpearl` | Black Pearl | Relic or lore catalyst | Arcane Crucible reagent or memory fragment interpreted by Shadow | Thematic archaeology and structure salvage |
+| `powers:imported_artifact_blackpearl` | Black Pearl | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_artifact_bloodstone` | Bloodstone | Death ward | Darkness-eaten five-minute lethal-damage ward; tier-V resistance suppresses every weaker heart passive | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_bonefigurine` | Bone Figurine | Relic or lore catalyst | Arcane Crucible reagent or memory fragment interpreted by Shadow | Thematic archaeology and structure salvage |
 | `powers:imported_artifact_bound_runestone_active_1` | Bound Active 1 Runestone | Runestone | Finite tiered energy restoration and Arcane Crucible infusion | Crafting upgrade chain plus dungeon, ancient-city, and trial rewards |
@@ -182,12 +182,12 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:imported_book_grimoire_deep` | The Deepbound Grimoire | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
 | `powers:imported_book_grimoire_infernal` | Dormant Infernal Ledger (Compatibility) | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_book_grimoire_recolor` | Unbound Grimoire | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
-| `powers:imported_book_grimoire_recolor_overlay_abyssal` | Abyssal Grimoire Leaf | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
-| `powers:imported_book_grimoire_recolor_overlay_blight` | Blighted Grimoire Leaf | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
-| `powers:imported_book_grimoire_recolor_overlay_celestial` | Celestial Grimoire Leaf | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
-| `powers:imported_book_grimoire_recolor_overlay_deep` | Deepbound Grimoire Leaf | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
+| `powers:imported_book_grimoire_recolor_overlay_abyssal` | Abyssal Grimoire Leaf | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
+| `powers:imported_book_grimoire_recolor_overlay_blight` | Blighted Grimoire Leaf | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
+| `powers:imported_book_grimoire_recolor_overlay_celestial` | Celestial Grimoire Leaf | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
+| `powers:imported_book_grimoire_recolor_overlay_deep` | Deepbound Grimoire Leaf | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_book_grimoire_recolor_overlay_infernal` | Dormant Infernal Leaf (Compatibility) | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
-| `powers:imported_book_grimoire_recolor_overlay_wild` | Wild Grimoire Leaf | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
+| `powers:imported_book_grimoire_recolor_overlay_wild` | Wild Grimoire Leaf | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_book_grimoire_wild` | The Verdant Canticle | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
 | `powers:imported_book_page_written` | Written Grimoire Page | Lore | Archaeological grimoire fragment interpreted by Shadow | Stronghold discovery |
 | `powers:imported_book_tattered` | Tattered Grimoire | Lore | Archaeological grimoire fragment interpreted by Shadow | Stronghold discovery |
@@ -256,7 +256,7 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:imported_food_spinach` | Spinach | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
 | `powers:imported_food_stew_sweetpod` | Sweetpod Stew | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
 | `powers:imported_food_strawberries` | Strawberries | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
-| `powers:imported_food_sunberries` | Sunberries | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
+| `powers:imported_food_sunberries` | Sunberries | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_food_sweetpod` | Sweetpod | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
 | `powers:imported_food_tomato` | Tomato | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
 | `powers:imported_food_uradbean` | Uradbean | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |

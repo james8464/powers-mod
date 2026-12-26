@@ -1,7 +1,7 @@
 {
 	"parent": "minecraft:adventure/root",
 	"display": {
-		"icon": { "id": "powers:lycanbane" },
+		"icon": { "id": "powers:nocturne" },
 		"title": { "translate": "advancement.powers.dark_herald.title" },
 		"description": { "translate": "advancement.powers.dark_herald.description" },
 		"frame": "challenge",

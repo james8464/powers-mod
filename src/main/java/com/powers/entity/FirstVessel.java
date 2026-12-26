@@ -249,7 +249,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		pendingAction = action;
 		pendingTarget = getTarget() == null ? null : getTarget().getUUID();
 		pendingCastAt = tickCount + FirstVesselTelegraphRules.warningTicks(action);
-		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " — "
+		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " · "
 				+ action.powerId().replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
 		if (action.kind() != FirstVesselPowerAction.Kind.DEFENSE
 				&& action.kind() != FirstVesselPowerAction.Kind.RECOVERY) {
@@ -261,7 +261,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	private void beginTechniqueTelegraph(ServerLevel level, String technique) {
 		pendingTechnique = technique;
 		pendingCastAt = tickCount + 40;
-		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " — "
+		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " · "
 				+ technique.replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
 		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel." + technique);
 		CastingPoseService.start(this, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, 40);

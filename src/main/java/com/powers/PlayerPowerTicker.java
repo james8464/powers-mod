@@ -1,5 +1,6 @@
 package com.powers;
 
+import com.powers.audio.RealmSoundscape;
 import com.powers.fx.CastPalette;
 import com.powers.companion.PrivateCompanionManager;
 import com.powers.fx.GodlyPunishment;
@@ -76,6 +77,7 @@ final class PlayerPowerTicker {
 			}
 		}
 		if (cadence.fiveTick()) {
+			RealmSoundscape.tick(player);
 			if (cadence.second()) AmethystDampening.update(player);
 			drainExhaustionEnergy(player);
 		}
@@ -84,10 +86,12 @@ final class PlayerPowerTicker {
 
 	static void forget(UUID playerId) {
 		WAS_SLEEPING.remove(playerId);
+		RealmSoundscape.forget(playerId);
 	}
 
 	static void clear() {
 		WAS_SLEEPING.clear();
+		RealmSoundscape.clear();
 	}
 
 	static void migrateLegacyRealmGamemode(ServerPlayer player) {

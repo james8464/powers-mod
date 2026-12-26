@@ -47,9 +47,16 @@ public final class EnergyHudRenderer {
 			int x = HudLayout.energySymbolX(bounds, symbol);
 			if (com.powers.hud.EnergyAssetDecision.resolve(atlasAvailable)
 					== com.powers.hud.EnergyAssetDecision.AUTHORED_ATLAS) {
-				graphics.blit(GuiPipeline.TEXTURED, SYMBOLS, x, bounds.y(), fill * SYMBOL_SIZE,
-						textureRow(mode) * SYMBOL_SIZE, SYMBOL_SIZE, SYMBOL_SIZE,
-						TEXTURE_WIDTH, TEXTURE_HEIGHT, mode == HudEnergyMode.DARKNESS ? 0xFF000000 : 0xFFFFFFFF);
+				// The authored half has its bright side on the left. Compose the correct
+				// half from empty and full pixels so highlights keep their orientation.
+				int split = HudMath.energyStart(fill);
+				int row = textureRow(mode) * SYMBOL_SIZE;
+				int tint = mode == HudEnergyMode.DARKNESS ? 0xFF000000 : 0xFFFFFFFF;
+				if (split > 0) graphics.blit(GuiPipeline.TEXTURED, SYMBOLS, x, bounds.y(), 0,
+						row, split, SYMBOL_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT, tint);
+				if (split < SYMBOL_SIZE) graphics.blit(GuiPipeline.TEXTURED, SYMBOLS, x + split, bounds.y(),
+						2 * SYMBOL_SIZE + split, row, SYMBOL_SIZE - split, SYMBOL_SIZE,
+						TEXTURE_WIDTH, TEXTURE_HEIGHT, tint);
 				if (mode == HudEnergyMode.DARKNESS) drawAshFacets(graphics, x, bounds.y(), fill);
 			} else {
 				drawProceduralSymbol(graphics, x, bounds.y(), fill, mode);
@@ -75,10 +82,10 @@ public final class EnergyHudRenderer {
 
 	/** Keep the atlas silhouette. Two ash facets make half units readable in low light. */
 	private static void drawAshFacets(GuiGraphicsExtractor graphics, int x, int y, int fill) {
-		graphics.fill(x + 3, y + 2, x + 4, y + 7, fill > 0 ? 0xFFBBBBBB : 0xFF343434);
-		graphics.fill(x + 2, y + 3, x + 3, y + 6, fill > 0 ? 0xFF797979 : 0xFF343434);
-		graphics.fill(x + 5, y + 2, x + 6, y + 7, fill == 2 ? 0xFF888888 : 0xFF343434);
-		graphics.fill(x + 6, y + 3, x + 7, y + 6, fill == 2 ? 0xFF5D5D5D : 0xFF343434);
+		graphics.fill(x + 3, y + 2, x + 4, y + 7, fill == 2 ? 0xFFBBBBBB : 0xFF343434);
+		graphics.fill(x + 2, y + 3, x + 3, y + 6, fill == 2 ? 0xFF797979 : 0xFF343434);
+		graphics.fill(x + 5, y + 2, x + 6, y + 7, fill > 0 ? 0xFF888888 : 0xFF343434);
+		graphics.fill(x + 6, y + 3, x + 7, y + 6, fill > 0 ? 0xFF5D5D5D : 0xFF343434);
 	}
 
 	private static void drawProceduralSymbol(GuiGraphicsExtractor graphics, int x, int y,
@@ -94,7 +101,7 @@ public final class EnergyHudRenderer {
 		if (mode == HudEnergyMode.DARKNESS) {
 			graphics.fill(x + 1, y + 1, x + 8, y + 8, colour);
 			drawAshFacets(graphics, x, y, fill);
-		} else if (fill > 0) graphics.fill(x + 2, y + 2, x + (fill == 1 ? 5 : 7), y + 7, colour);
+		} else if (fill > 0) graphics.fill(x + Math.max(2, HudMath.energyStart(fill)), y + 2, x + 7, y + 7, colour);
 	}
 
 	private static int textureRow(HudEnergyMode mode) {

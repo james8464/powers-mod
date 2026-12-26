@@ -131,6 +131,11 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 		super.customServerAiStep(level);
 		if (summonRecord != null) {
 			UUID guardianOwner = summonRecord.ownerId();
+			// Retire invasions already saved in the village before the truce.
+			if (guardianOwner == null && com.powers.realm.MiddleworldOutpostManager.protects(level)) {
+				discard();
+				return;
+			}
 			var owner = guardianOwner == null ? null
 					: level.getServer().getPlayerList().getPlayer(guardianOwner);
 			ArtifactAlignment alignment = radiantCombat()

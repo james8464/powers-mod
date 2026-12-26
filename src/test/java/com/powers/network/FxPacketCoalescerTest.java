@@ -11,6 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FxPacketCoalescerTest {
 	@Test
+	void independentWardsInOneChunkRefreshTogether() {
+		var first = new MagicFxPackets.ShapeFxPayload(1, ShapeFxKind.WARD, 0, 1, 0, 1.32, 0, 1, 0, 17);
+		var second = new MagicFxPackets.ShapeFxPayload(2, ShapeFxKind.WARD, 1, 1, 0, 1.32, 0, 1, 0, 18);
+		var coalescer = new FxPacketCoalescer(8);
+		var viewer = java.util.UUID.randomUUID();
+		assertTrue(coalescer.allow(1, viewer, "world", 0, 0, "shape:WARD", MagicFxPackets.shapePhase(first), 60));
+		assertTrue(coalescer.allow(1, viewer, "world", 0, 0, "shape:WARD", MagicFxPackets.shapePhase(second), 60));
+		assertFalse(coalescer.allow(1, viewer, "world", 0, 0, "shape:WARD", MagicFxPackets.shapePhase(first), 60));
+	}
+
+	@Test
 	void spellRenewalAndReleaseInTheSameChunkKeepTheirOwnIdentity() {
 		var renewal = new MagicFxPackets.ShapeFxPayload(1, ShapeFxKind.ASTRAL, 0, 0, 0, 2, -2, 12, 0, 4);
 		var release = new MagicFxPackets.ShapeFxPayload(2, ShapeFxKind.ASTRAL, 0, 0, 0, 2, 3, 12, 0, 4);

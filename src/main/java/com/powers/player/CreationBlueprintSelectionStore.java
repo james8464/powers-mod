@@ -17,6 +17,12 @@ public final class CreationBlueprintSelectionStore {
 		return available.isEmpty() ? "" : available.getFirst();
 	}
 
+	public static boolean select(ServerPlayer player, List<String> available, String id) {
+		if (!available.contains(id)) return false;
+		player.setAttached(PlayerPowerAttachments.CREATION_BLUEPRINT_SELECTION, id);
+		return true;
+	}
+
 	public static String advance(ServerPlayer player, List<String> available) {
 		String next = CreationBlueprintSelection.next(selected(player, available), available);
 		player.setAttached(PlayerPowerAttachments.CREATION_BLUEPRINT_SELECTION, next);

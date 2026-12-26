@@ -1,24 +1,26 @@
 package com.powers.client.screen;
 
-import com.powers.client.AbilityGlyphRenderer;
 import com.powers.network.CrystalSelectorPackets;
-import com.powers.power.crystals.CrystalSelectorRules;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Set;
 
-/** Combat-safe six-force Rainbow selector using the artifact glyph language. */
-public final class RainbowConvergenceScreen extends Screen {
+/** One shared control scheme for the seven forces, the Yellow forms and the Orange plans. */
+public final class RainbowConvergenceScreen extends CastingWheelScreen {
+	private static final int[] HUES = {0xFFFF7465, 0xFFFFAD50, 0xFFFFE558, 0xFF7BFA88,
+			0xFF6CE0FF, 0xFFE791FF, 0xFFB2ADFF};
 	private final List<String> modes;
 	private final long revision;
 	private final int selected;
 	private final Set<String> discovered;
+	private final CrystalSelectorPackets.OptionsPayload options;
+	private final List<ItemStack> planIcons;
+	private int page;
 
 	public RainbowConvergenceScreen(long revision, List<String> modes, int selected) {
 		this(revision, modes, modes, selected);
@@ -31,71 +33,100 @@ public final class RainbowConvergenceScreen extends Screen {
 		this.revision = revision;
 		this.discovered = Set.copyOf(discovered);
 		this.selected = Math.clamp(selected, 0, Math.max(0, modes.size() - 1));
+		this.options = null;
+		this.planIcons = List.of();
 	}
 
-	@Override
-	protected void init() {
-		CrystalSelectorRules.Layout layout = CrystalSelectorRules.layout(width, height);
-		for (int slot = 0; slot < modes.size(); slot++) {
-			double angle = -Math.PI / 2.0 + slot * Math.PI * 2.0 / modes.size();
-			int x = layout.centerX() + (int) Math.round(Math.cos(angle)
-					* layout.horizontalRadius()) - layout.buttonWidth() / 2;
-			int y = layout.centerY() + (int) Math.round(Math.sin(angle)
-					* layout.verticalRadius()) - 10;
-			int target = slot;
-			String abilityId = modes.get(slot);
-			boolean known = discovered.contains(abilityId);
-			String translation = abilityId.equals("middleworld")
-					? "ability.powers.middleworld.short" : "ability.powers." + abilityId;
-			Component label = known
-					? Component.literal((slot + 1) + ". ").append(
-							Component.translatableWithFallback(translation, abilityId))
-					: Component.translatable("screen.powers.crystal_selector.unknown", slot + 1);
-			addRenderableWidget(Button.builder(label,
-					ignored -> choose(target)).bounds(x, y, layout.buttonWidth(), 20).build());
-		}
+	public RainbowConvergenceScreen(CrystalSelectorPackets.OptionsPayload payload) {
+		super(Component.translatable("ability.powers." + payload.action()));
+		this.options = payload;
+		this.revision = payload.revision();
+		this.modes = payload.keys();
+		this.discovered = Set.of();
+		this.selected = payload.selected();
+		this.page = selected / 8;
+		this.planIcons = options.action().equals("creativity_manifestation")
+				? modes.stream().map(RainbowConvergenceScreen::icon).toList() : List.of();
 	}
 
-	@Override public boolean isPauseScreen() { return false; }
+	@Override protected int slots() { return Math.min(8, modes.size() - page * 8); }
+	@Override protected int accent() { return options == null ? 0xFFF9D3F8 : 0xFFFFCB6F; }
 
-	@Override
-	public boolean keyPressed(KeyEvent event) {
-		int slot = CrystalSelectorRules.numberSlot(event.key(), modes.size());
-		if (slot >= 0) {
-			choose(slot);
-			return true;
-		}
-		return super.keyPressed(event);
+	@Override protected int color(int slot) {
+		if (options != null) return selected(slot) ? 0xFFFFFFFF : accent();
+		return discovered.contains(modes.get(slot)) ? HUES[slot % HUES.length] : 0xFFB0A8B0;
+	}
+
+	@Override protected boolean selected(int slot) { return page * 8 + slot == selected; }
+
+	@Override protected Component centerLabel() {
+		return modes.size() > 8 ? Component.literal((page + 1) + " / " + ((modes.size() + 7) / 8) + " ›")
+				: net.minecraft.network.chat.CommonComponents.GUI_DONE;
+	}
+
+	@Override protected void center() {
+		if (modes.size() > 8) page = (page + 1) % ((modes.size() + 7) / 8);
+		else onClose();
+	}
+
+	@Override protected Component hint() {
+		return Component.translatable("screen.powers.crystal_selector.hint", slots());
+	}
+
+	private static ItemStack icon(String key) {
+		return new ItemStack(switch (key) {
+			case "powers:orange_chamber" -> Items.CRAFTING_TABLE;
+			case "powers:pilgrims_crossing" -> Items.SPRUCE_FENCE;
+			case "powers:plains_shelter" -> Items.OAK_DOOR;
+			case "powers:desert_shelter" -> Items.CHISELED_SANDSTONE;
+			case "powers:scriptorium" -> Items.BOOKSHELF;
+			case "powers:sun_court" -> Items.SUNFLOWER;
+			case "powers:watchtower" -> Items.SPYGLASS;
+			case "powers:wintergarden" -> Items.ROSE_BUSH;
+			default -> Items.MAP;
+		});
+	}
+
+	@Override protected void drawGlyph(GuiGraphicsExtractor graphics, int slot, int x, int y, int tint) {
+		if (!planIcons.isEmpty()) {
+			graphics.item(planIcons.get(page * 8 + slot), x - 8, y - 9);
+		} else if (options != null) {
+			// Relative silhouettes show the size order, even when reading through the wheel quickly.
+			int height = 5 + slot * 2;
+			int top = y + 8 - height;
+			int half = Math.max(1, height / 5);
+			graphics.fill(x - half, top, x + half, top + half * 2, tint);
+			graphics.fill(x - half - 1, top + half * 2 + 1, x + half + 1, y + 8 - half, tint);
+			graphics.fill(x - half, y + 8 - half, x, y + 8, tint);
+			graphics.fill(x + 1, y + 8 - half, x + half + 1, y + 8, tint);
+		} else super.drawGlyph(graphics, slot, x, y, tint);
+	}
+
+	@Override protected String glyph(int slot) {
+		if (options != null) return options.action();
+		String abilityId = modes.get(slot);
+		return discovered.contains(abilityId) ? abilityId : "unknown";
+	}
+
+	@Override protected Component name(int slot) {
+		if (options != null) return Component.literal(options.names().get(page * 8 + slot));
+		String id = modes.get(slot);
+		if (!discovered.contains(id)) return Component.translatable("screen.powers.crystal_selector.unknown", slot + 1);
+		return Component.translatableWithFallback("ability.powers." + id, id);
 	}
 
 	/** Resolve a scripted position against the modes actually sent by the server. */
 	public boolean selectAcceptanceMode(int slot) {
-		if (slot < 0 || slot >= modes.size()) return false;
-		choose(slot);
+		if (slot < 0 || slot >= slots()) return false;
+		choose(slot, false);
 		return true;
 	}
 
-	private void choose(int slot) {
-		ClientPlayNetworking.send(new CrystalSelectorPackets.SelectPayload(revision, modes.get(slot)));
+	@Override protected void choose(int slot, boolean cast) {
+		if (slot < 0 || slot >= slots()) return;
+		String key = modes.get(page * 8 + slot);
+		if (options != null) key = options.action() + "#" + key;
+		ClientPlayNetworking.send(new CrystalSelectorPackets.SelectPayload(revision, key));
 		onClose();
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
-		CrystalSelectorRules.Layout layout = CrystalSelectorRules.layout(width, height);
-		PowersMenuChrome.heading(graphics, font, title, layout.centerX(), layout.titleY(), 208);
-		for (int slot = 0; slot < modes.size(); slot++) {
-			double angle = -Math.PI / 2.0 + slot * Math.PI * 2.0 / modes.size();
-			int x = layout.centerX() + (int) Math.round(Math.cos(angle)
-					* layout.horizontalRadius() * 0.39);
-			int y = layout.centerY() + (int) Math.round(Math.sin(angle)
-					* layout.verticalRadius() * 0.39);
-			String abilityId = modes.get(slot);
-			AbilityGlyphRenderer.draw(graphics, discovered.contains(abilityId) ? abilityId : "unknown", x, y,
-					slot == selected ? 0xFFFFFFFF : 0xFFFF9CEB);
-		}
-		PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.crystal_selector.hint"),
-				layout.centerX(), layout.hintY(), Math.min(width - 8, 320));
 	}
 }

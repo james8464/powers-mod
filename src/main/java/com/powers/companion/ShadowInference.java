@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-/** One isolated, lazy inference process per host. Native failures cannot crash the game JVM. */
+/** One isolated, prewarmed inference process per host. Native failures cannot crash the game JVM. */
 final class ShadowInference implements AutoCloseable {
 	private static final String PREFIX = "SHADOW_REPLY ";
 	private static final System.Logger LOG = System.getLogger("powers.shadow");
@@ -74,7 +74,7 @@ final class ShadowInference implements AutoCloseable {
 					|| retryAt != 0 && System.nanoTime() - retryAt < 0) return;
 			try {
 				Process active = launch();
-				idle = timer.schedule(active::destroyForcibly, 5, TimeUnit.MINUTES);
+				idle = timer.schedule(active::destroyForcibly, 20, TimeUnit.MINUTES);
 			} catch (IOException | RuntimeException failure) {
 				if (process != null) process.destroyForcibly();
 				if (!closed) LOG.log(System.Logger.Level.WARNING, "Shadow will retry loading on demand.");
@@ -83,41 +83,47 @@ final class ShadowInference implements AutoCloseable {
 	}
 
 	CompletableFuture<String> generate(String body, String lead) {
-		return CompletableFuture.supplyAsync(() -> {
-			if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";
+		var result = new CompletableFuture<String>();
+		queue.execute(() -> {
+			if (!result.isDone()) result.complete(infer(body, lead));
+		});
+		return result;
+	}
+
+	private String infer(String body, String lead) {
+		if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";
+		try {
+			if (idle != null) idle.cancel(false);
+			Process active = process;
+			if (active == null || !active.isAlive()) active = launch();
+			var timeout = timer.schedule(active::destroyForcibly, 60, TimeUnit.SECONDS);
 			try {
-				if (idle != null) idle.cancel(false);
-				Process active = process;
-				if (active == null || !active.isAlive()) active = launch();
-				var timeout = timer.schedule(active::destroyForcibly, 60, TimeUnit.SECONDS);
-				try {
-					// Complete a verified clause when the answer depends on a corrected name or swapped item.
-					// Leads contain only host-authored words, registry labels and validated single names.
-					input.write(Base64.getEncoder().encodeToString((prompt(body) + lead).getBytes(UTF_8)));
-					input.newLine();
-					input.flush();
-					for (String line; (line = output.readLine()) != null;) {
-						if (line.startsWith(PREFIX)) {
-							var bytes = Base64.getDecoder().decode(line.substring(PREFIX.length()));
-							String continuation = ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
-							if (continuation.isBlank() || lead.isBlank()) return continuation;
-							String separator = ",.!?’'".indexOf(continuation.charAt(0)) >= 0 ? "" : " ";
-							return ShadowLocalDialogue.sanitizeReply(lead + separator + continuation);
-						}
+				// Complete a verified clause when the answer depends on a corrected name or swapped item.
+				// Leads contain only host-authored words, registry labels and validated single names.
+				input.write(Base64.getEncoder().encodeToString((prompt(body) + lead).getBytes(UTF_8)));
+				input.newLine();
+				input.flush();
+				for (String line; (line = output.readLine()) != null;) {
+					if (line.startsWith(PREFIX)) {
+						var bytes = Base64.getDecoder().decode(line.substring(PREFIX.length()));
+						String continuation = ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
+						if (continuation.isBlank() || lead.isBlank()) return continuation;
+						String separator = ",.!?’'".indexOf(continuation.charAt(0)) >= 0 ? "" : " ";
+						return ShadowLocalDialogue.sanitizeReply(lead + separator + continuation);
 					}
-					throw new IOException("Inference process terminated");
-				} finally {
-					timeout.cancel(false);
-					idle = timer.schedule(active::destroyForcibly, 5, TimeUnit.MINUTES);
 				}
-			} catch (IOException | RuntimeException failure) {
-				if (process != null) process.destroyForcibly();
-				retryAt = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
-				if (!closed) LOG.log(System.Logger.Level.WARNING,
-						"Shadow inference unavailable. Falling back for one minute. " + failure.getClass().getSimpleName());
-				return "";
+				throw new IOException("Inference process terminated");
+			} finally {
+				timeout.cancel(false);
+				idle = timer.schedule(active::destroyForcibly, 20, TimeUnit.MINUTES);
 			}
-		}, queue);
+		} catch (IOException | RuntimeException failure) {
+			if (process != null) process.destroyForcibly();
+			retryAt = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
+			if (!closed) LOG.log(System.Logger.Level.WARNING,
+					"Shadow inference unavailable. Falling back for one minute. " + failure.getClass().getSimpleName());
+			return "";
+		}
 	}
 
 	private Process launch() throws IOException {
@@ -129,7 +135,7 @@ final class ShadowInference implements AutoCloseable {
 		if (closed) throw new IOException("Server stopped");
 		String java = Path.of(System.getProperty("java.home"), "bin",
 				File.separatorChar == '\\' ? "java.exe" : "java").toString();
-		var builder = new ProcessBuilder(java, "-Xmx128m", "-Djava.io.tmpdir=" + cache, "-XX:ActiveProcessorCount=3",
+		var builder = new ProcessBuilder(java, "-Xmx128m", "-Djava.io.tmpdir=" + cache, "-XX:ActiveProcessorCount=" + Math.clamp(Runtime.getRuntime().availableProcessors() - 2, 2, 4),
 				"--enable-native-access=ALL-UNNAMED", "-cp", installed.get(0) + File.pathSeparator + installed.get(1),
 				"com.powers.shadow.ShadowWorker", installed.get(2).toString());
 		builder.directory(cache.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);

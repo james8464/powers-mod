@@ -1,0 +1,53 @@
+package com.powers.companion;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class ShadowOrdersTest {
+	private final ShadowConversationMemory memory = ShadowConversationMemory.empty();
+	private final ShadowNameResolver names = ShadowNameResolver.from(Map.of(), Map.of());
+
+	@Test
+	void addressedOrdersAllowOrdinarySpeechButNotMentionsOrNegativeIntent() {
+		for (String order : List.of("shadow, come back to me", "Hey Shadow! Could you please get back here?",
+				"Shadow hurry back to my side", "Shadow, I need you to regroup with me.")) {
+			assertEquals(ShadowRequest.Kind.SUMMON, ShadowRequestParser.parse(order, memory, names).kind(), order);
+		}
+		assertEquals(ShadowRequest.Kind.NONE, ShadowRequestParser.parse("shadow is gone", memory, names).kind());
+		assertEquals(ShadowRequest.Kind.RETURN_VIEW, ShadowRequestParser.parse("Shadow give me back my eyes", memory, names).kind());
+		for (String s : List.of("if i get hurt take me home", "never give me 50 levels", "do not teleport alex here",
+				"what if you gave me xp", "i have 20 levels", "give me 30 diamonds", "how do i return to the overworld")) {
+			assertEquals("", ShadowOrders.action(s, memory), s);
+		}
+	}
+
+	@Test
+	void handlesNamedGroupsAndPreservesNegativeCoordinates() {
+		var steps = ShadowOrders.steps("Take me to the Overworld and then watch my back, then teleport Alex and Finch to -20, 80, 20.");
+		assertEquals(3, steps.size());
+		assertEquals("home", ShadowOrders.action(steps.getFirst(), memory));
+		assertEquals(ShadowRequest.Kind.GUARD, ShadowRequestParser.parse("shadow, " + steps.get(1), memory, names).kind());
+		assertEquals("move", ShadowOrders.action(steps.getLast(), memory));
+		assertEquals(new ShadowPassage(List.of("alex", "finch"), "-20 80 20"), ShadowPassage.parse(steps.getLast()));
+		assertNull(ShadowPassage.parse("tp @a to 10 30 40"));
+		assertNull(ShadowPassage.parse("teleport alex to -1 32"));
+	}
+
+	@Test
+	void toolsRespectQuantitiesAndDistinguishPointsFromLevels() {
+		for (String s : List.of("take me to the overworld", "get me home", "bring me back to the over world",
+				"could you find me a way back to the main world please?", "use your darkness to get me out of here")) {
+			assertEquals("home", ShadowOrders.action(s, memory), s);
+		}
+		assertEquals("addLevels30", ShadowOrders.action("give me 30 xp levels", memory));
+		assertEquals("addLevels25", ShadowOrders.action("could you give me twenty five levels please?", memory));
+		assertEquals("setLevels45", ShadowOrders.action("get me to level forty-five", memory));
+		assertEquals("addPoints40", ShadowOrders.action("grant me 40 experience points", memory));
+		assertEquals("setLevels6", ShadowOrders.action("set my xp level to six", memory));
+	}
+}

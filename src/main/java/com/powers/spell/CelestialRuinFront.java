@@ -4,6 +4,14 @@ package com.powers.spell;
 final class CelestialRuinFront {
 	private static final int RADIUS = CelestialRuinRules.SURFACE_RADIUS;
 	private static final int[] COLUMNS = columns();
+	static final int CORE_COLUMNS = coreColumns();
+
+	private static int coreColumns() {
+		int end = 0;
+		int radius = CelestialRuinRules.BLAST_RADIUS;
+		while (end < COLUMNS.length && x(end) * x(end) + z(end) * z(end) < radius * radius) end++;
+		return end;
+	}
 
 	private CelestialRuinFront() {}
 
@@ -57,6 +65,12 @@ final class CelestialRuinFront {
 		int ledge = (coarse ^ (coarse >>> 15)) & 3;
 		int bowl = (int) Math.floor((9 + ledge) * weight);
 		int cleft = (int) (Math.max(0, 1 - fracture * 5) * (6 + 23 * (1 - distance / RADIUS)));
-		return bowl + cleft;
+		// Shattered shelves extend past the bowl. A changing azimuth prevents a
+		// circular cliff and keeps islands of intact ground between the fissures.
+		double shelf = 0.5 + 0.28 * Math.sin(0.058 * x + Math.sin(z * 0.065))
+				+ 0.22 * Math.sin(z * 0.091 + x * 0.04);
+		int shear = distance > CelestialRuinRules.BLAST_RADIUS
+				? (int) (shelf * (4 + 10 * (1 - distance / RADIUS))) : 0;
+		return Math.min(41, bowl + cleft + shear);
 	}
 }

@@ -12,14 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Guards the save boundary between durable character data and runtime-only abilities. */
 class PlayerAttachmentPersistenceTest {
 	@Test
-	void togglesAndFlightSnapshotsAreSessionOnly() throws IOException {
+	void togglesEndButVanillaPermissionRestorationSurvivesReconnect() throws IOException {
 		String source = Files.readString(Path.of(System.getProperty("user.dir"),
 				"src/main/java/com/powers/player/PlayerPowerAttachments.java"));
 
 		assertTrue(source.contains("ACTIVE_TOGGLES = sessionStringList(\"active_toggles\")"));
-		assertTrue(source.contains("FLIGHT_SNAPSHOT = sessionInt(\"flight_snapshot\", -1)"));
+		assertTrue(source.contains("FLIGHT_SNAPSHOT = persistentInt(\"flight_snapshot\", -1)"));
 		assertFalse(source.contains("ACTIVE_TOGGLES = persistentStringList"));
-		assertFalse(source.contains("FLIGHT_SNAPSHOT = persistentInt"));
 	}
 
 	@Test

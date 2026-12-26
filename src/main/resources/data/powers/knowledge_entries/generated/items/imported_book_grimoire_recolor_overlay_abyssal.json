@@ -7,9 +7,9 @@
     "imported_book_grimoire_recolor_overlay_abyssal",
     "imported book grimoire recolor overlay abyssal",
     "Abyssal Grimoire Leaf",
-    "Grimoire"
+    "Compatibility asset alias"
   ],
-  "answer": "Abyssal Grimoire Leaf is a grimoire. Selects and channels the documented spells of one school. Survival acquisition/status: Stronghold library/corridor discovery.",
+  "answer": "Abyssal Grimoire Leaf is a compatibility asset alias. Hidden; retained only for old saves and model composition. Survival acquisition/status: Deferred/hidden.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

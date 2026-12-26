@@ -165,8 +165,14 @@ public final class ShadowSwordPackets {
 									payload.actionKey(), payload.option()),
 							() -> refreshArtifact(player, alignment),
 							() -> PacketRateLimiter.allow(player, PacketRateLimiter.Lane.ARTIFACT),
-							() -> ArtifactWeaponManager.select(player, alignment,
-									payload.actionKey(), payload.option()));
+							() -> {
+								if (!ArtifactWeaponManager.select(player, alignment,
+										payload.actionKey(), payload.option())) return;
+								switch (payload.actionKey()) {
+									case "crystal/size_shift" -> CrystalSelectorPackets.openSizes(player);
+									case "crystal/creativity_manifestation" -> CrystalSelectorPackets.openBlueprints(player);
+								}
+							});
 				});
 		PowersPlayNetworking.registerReceiver(CommitPayload.TYPE, (payload, player) -> {
 					ArtifactAlignment alignment = parseAlignment(payload.alignment());
@@ -256,8 +262,9 @@ public final class ShadowSwordPackets {
 				() -> refreshArtifact(caster, alignment),
 				() -> PacketRateLimiter.allow(caster, PacketRateLimiter.Lane.TRAVEL), () -> {
 					int cooldown = ArtifactWeaponManager.cooldown(caster, alignment, action);
-					if (AbilityActivationService.activateArtifactTeleport(caster, subject, action.ability(),
-							payload.dimension(), payload.x(), payload.y(), payload.z(), cooldown)
+					if (com.powers.fx.CastPalette.during(alignment == ArtifactAlignment.DARKNESS,
+							() -> AbilityActivationService.activateArtifactTeleport(caster, subject, action.ability(),
+									payload.dimension(), payload.x(), payload.y(), payload.z(), cooldown))
 							== AbilityActivationService.Result.ACTIVATED) {
 						ArtifactWeaponManager.castFx(caster, alignment, action);
 					}

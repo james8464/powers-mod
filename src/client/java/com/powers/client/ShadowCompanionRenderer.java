@@ -47,6 +47,7 @@ public final class ShadowCompanionRenderer extends MobRenderer<ShadowCompanionEn
 	public void extractRenderState(ShadowCompanionEntity entity,
 			CastingAvatarRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		state.revealed = entity.revealed();
 		HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks,
 				itemModelResolver);
 		var connection = Minecraft.getInstance().getConnection();
@@ -73,6 +74,9 @@ public final class ShadowCompanionRenderer extends MobRenderer<ShadowCompanionEn
 	@Override
 	public void submit(CastingAvatarRenderState state, PoseStack poseStack,
 			SubmitNodeCollector collector, CameraRenderState camera) {
+		// A hidden body still exists for combat and sight. Only the private avatar
+		// represents it, even when true sight or vanilla effects clear invisibility.
+		if (!state.revealed) return;
 		model = state.skin.model() == PlayerModelType.SLIM ? slimModel : wideModel;
 		super.submit(state, poseStack, collector, camera);
 		if (!state.isInvisible && !state.isInvisibleToPlayer && state.deathTime == 0) {

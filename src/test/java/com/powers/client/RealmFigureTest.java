@@ -46,6 +46,7 @@ class RealmFigureTest {
 			assertTrue(count[0] >= 60 && count[0] <= 110);
 			assertTrue(figure.head.hasChild("right_eye"));
 			assertTrue(figure.body.hasChild("heart"));
+			assertEquals(role == MantleRenderer.Role.VESSEL, figure.body.hasChild("eclipse"));
 		}
 		assertEquals(16, materials.size());
 	}

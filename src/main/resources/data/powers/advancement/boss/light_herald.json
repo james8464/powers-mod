@@ -1,7 +1,7 @@
 {
 	"parent": "minecraft:adventure/root",
 	"display": {
-		"icon": { "id": "powers:heavenly_partisan" },
+		"icon": { "id": "powers:solstice" },
 		"title": { "translate": "advancement.powers.light_herald.title" },
 		"description": { "translate": "advancement.powers.light_herald.description" },
 		"frame": "challenge",

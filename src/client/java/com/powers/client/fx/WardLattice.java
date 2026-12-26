@@ -14,6 +14,11 @@ final class WardLattice {
 
 	private WardLattice() {}
 
+	// Translucent seams stay visible in first person, without a filled pane over the reticle.
+	static double interiorOpacity(double impact) {
+		return 0.22 + 0.22 * Math.clamp(impact, 0, 1);
+	}
+
 	private static List<Cell> build() {
 		double phi = (1 + Math.sqrt(5)) / 2;
 		var seeds = new ArrayList<Vec3>(12);

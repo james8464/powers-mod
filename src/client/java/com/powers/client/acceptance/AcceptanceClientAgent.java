@@ -40,6 +40,7 @@ public final class AcceptanceClientAgent {
 	private static boolean captured;
 	private static boolean scriptLoaded;
 	private static int nextStep;
+	private static int inspectLookAt;
 	private static List<AcceptanceClientScript.Step> script = List.of();
 
 	private AcceptanceClientAgent() {
@@ -59,6 +60,14 @@ public final class AcceptanceClientAgent {
 		if (++connectedTicks == 20) {
 			PowersMod.LOGGER.info("QA client role={} connected as {} to {}", CONFIG.role(),
 					client.player.getName().getString(), CONFIG.server());
+		}
+		if (inspectLookAt != 0 && connectedTicks >= inspectLookAt) {
+			inspectLookAt = 0;
+			var view = client.gameRenderer.mainCamera();
+			if (client.getCameraEntity() != null && client.getCameraEntity() != client.player) {
+				PowersMod.LOGGER.info("QA remote camera yaw={} pitch={} owner yaw={} pitch={}",
+						view.yRot(), view.xRot(), client.player.getYRot(), client.player.getXRot());
+			}
 		}
 		loadScript();
 		while (nextStep < script.size() && script.get(nextStep).tick() <= connectedTicks) {
@@ -239,6 +248,7 @@ public final class AcceptanceClientAgent {
 		String[] values = argument.split(" ");
 		float yaw = Float.parseFloat(values[0]);
 		float pitch = Float.parseFloat(values[1]);
+		inspectLookAt = connectedTicks + 5;
 		client.player.setYRot(yaw);
 		client.player.setXRot(pitch);
 		client.player.setYHeadRot(yaw);

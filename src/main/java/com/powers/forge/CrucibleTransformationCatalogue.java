@@ -16,11 +16,19 @@ public final class CrucibleTransformationCatalogue {
 	private static final List<String> LIGHT_TARGETS = List.of(
 			"solstice", "valhakyra", "zenith");
 
+	private static final List<CrucibleChoice> DESIGNS = com.powers.PowersWeapons.ordinaryWeaponIds().stream()
+			.map(path -> new CrucibleChoice("design_" + path, CrucibleOperation.DESIGN, null,
+					Identifier.fromNamespaceAndPath(PowersMod.MOD_ID, path))).toList();
+
 	private CrucibleTransformationCatalogue() {
 	}
 
 	public static List<CrucibleChoice> choices(ItemStack weapon, ItemStack catalyst) {
-		if (weapon == null || catalyst == null || weapon.isEmpty() || catalyst.isEmpty()) return List.of();
+		if (weapon == null || catalyst == null || weapon.isEmpty()) return List.of();
+		if (catalyst.isEmpty()) {
+			return weapon.is(net.minecraft.world.item.Items.NETHERITE_SWORD) && CrucibleEligibility.isBaseWeapon(weapon)
+					? DESIGNS : List.of();
+		}
 		if (CrucibleEligibility.isBaseWeapon(weapon)) {
 			if (catalyst.is(PowersBlocks.DARKNESS.asItem())) {
 				return conversions(ArtifactAlignment.DARKNESS, DARK_TARGETS);

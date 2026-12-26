@@ -29,7 +29,7 @@ final class FirstVesselMelee {
 		if (!target.getUUID().equals(targetId)) {
 			targetId = target.getUUID();
 			releaseAt = vessel.tickCount + WARNING_TICKS;
-			warningName = Component.literal(phase.replace('_', ' ') + " — MELEE");
+			warningName = Component.literal(phase.replace('_', ' ') + " · MELEE");
 			bar.setName(warningName);
 			FirstVesselDialogue.announce(vessel, level, "boss.powers.first_vessel.windup");
 			CastingPoseService.start(vessel, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL,

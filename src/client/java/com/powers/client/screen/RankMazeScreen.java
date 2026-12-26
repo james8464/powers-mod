@@ -69,7 +69,7 @@ public final class RankMazeScreen extends Screen {
 			if (node == null) continue;
 			RankNodeButton button = new RankNodeButton(left + box.x(), top + box.y(),
 					box.width(), box.height(), node);
-			button.setTooltip(Tooltip.create(Component.literal(node.title() + " — " + perkSummary(node)
+			button.setTooltip(Tooltip.create(Component.literal(node.title() + " · " + perkSummary(node)
 					+ RankPresentation.requirements(node, graph, completed, ClientPowerState.rankDepth(), darkness))));
 			buttons.put(node.id(), addRenderableWidget(button));
 		}
@@ -166,7 +166,7 @@ public final class RankMazeScreen extends Screen {
 									? Component.translatable("screen.powers.rank.available").getString()
 									: Component.translatable("screen.powers.rank.locked").getString();
 			graphics.fill(panelX() + 7, panelY() + 177, panelX() + PANEL_WIDTH - 7, panelY() + 203, 0xF0101010);
-			drawScaledCentered(graphics, selected.title() + " — " + status,
+			drawScaledCentered(graphics, selected.title() + " · " + status,
 					width / 2, panelY() + 180, PANEL_WIDTH - 18, 0xFFFFFFFF);
 			drawScaledCentered(graphics, perkSummary(selected), width / 2,
 					panelY() + 191, PANEL_WIDTH - 18, 0xFFC7C7C7);

@@ -16,7 +16,7 @@ public final class CrucibleTransactionEngine {
 	public static CrucibleTransactionResult prepare(ItemStack weaponInput,
 			ItemStack catalystInput, CrucibleChoice requested) {
 		if (weaponInput == null || catalystInput == null || requested == null
-				|| weaponInput.isEmpty() || catalystInput.isEmpty()) {
+				|| weaponInput.isEmpty()) {
 			return CrucibleTransactionResult.fail("inputs");
 		}
 		ItemStack weapon = weaponInput.copy();
@@ -24,6 +24,11 @@ public final class CrucibleTransactionEngine {
 		List<CrucibleChoice> legal = CrucibleTransformationCatalogue.choices(weapon, catalyst);
 		if (!legal.contains(requested)) return CrucibleTransactionResult.fail("stale_choice");
 		return switch (requested.operation()) {
+			case DESIGN -> {
+				// The vanilla sword retains its custom name, durability, enchantments and combat attributes.
+				weapon.set(net.minecraft.core.component.DataComponents.ITEM_MODEL, requested.targetItem());
+				yield new CrucibleTransactionResult(true, "ok", weapon, ItemStack.EMPTY, ItemStack.EMPTY, false);
+			}
 			case CONVERT -> convert(weapon, catalyst, requested);
 			case BIND_STAR -> bind(weapon, catalyst);
 			case INFUSE_RUNE -> infuse(weapon, catalyst);

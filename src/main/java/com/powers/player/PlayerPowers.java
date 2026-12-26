@@ -227,13 +227,15 @@ public final class PlayerPowers {
 		}
 
 		public int skillLevel() {
-			return Math.max(0, Math.min(SkillSystem.MAX_LEVEL,
+			int earned = Math.max(0, Math.min(SkillSystem.MAX_LEVEL,
 				target.getAttachedOrElse(SKILL_LEVEL, 0)));
+			return target instanceof ServerPlayer p ? RankSeats.level(p, false, earned) : earned;
 		}
 
 		public int darknessLevel() {
-			return Math.max(0, Math.min(SkillSystem.DARKNESS_MAX_LEVEL,
+			int earned = Math.max(0, Math.min(SkillSystem.DARKNESS_MAX_LEVEL,
 				target.getAttachedOrElse(DARKNESS_LEVEL, 0)));
+			return target instanceof ServerPlayer p ? RankSeats.level(p, true, earned) : earned;
 		}
 
 		public RankProgress rankProgress(boolean darkness) {
@@ -268,7 +270,6 @@ public final class PlayerPowers {
 			target.setAttached(GUIDE_RECEIVED, Boolean.TRUE);
 		}
 
-		/** Raw save-compatible value written by builds that forced mindscapes to Adventure. */
 		public String legacyPreviousGameModeName() {
 			return target.getAttachedOrElse(PREVIOUS_GAMEMODE, "");
 		}

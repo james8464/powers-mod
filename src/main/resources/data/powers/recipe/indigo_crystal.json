@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:lapis_lazuli",
+    "minecraft:ender_pearl"
+  ],
+  "result": {
+    "id": "powers:indigo_crystal",
+    "count": 1
+  }
+}

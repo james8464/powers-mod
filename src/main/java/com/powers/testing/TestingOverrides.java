@@ -1,7 +1,6 @@
 package com.powers.testing;
 
 import com.powers.progression.RankGraph;
-import com.powers.progression.RankNode;
 import com.powers.progression.RankProgress;
 
 import java.util.HashMap;
@@ -18,15 +17,21 @@ public final class TestingOverrides {
 	public static RankProgress maze(UUID id, boolean dark, RankGraph graph) {
 		if (!unrestricted(id)) throw new IllegalStateException("Testing is off");
 		return MAZES.computeIfAbsent(id, key -> new HashMap<>()).computeIfAbsent(dark, key ->
-				new RankProgress(graph.nodes().stream().map(RankNode::id).collect(java.util.stream.Collectors.toSet()),
-						RankProgress.migrateLegacy(graph, 10).focus()));
+				RankProgress.migrateLegacy(graph, 10));
 	}
 
 	public static boolean focus(UUID id, boolean dark, RankGraph graph, String node) {
 		if (!unrestricted(id) || graph.node(node) == null) return false;
 		var progress = maze(id, dark, graph);
-		MAZES.get(id).put(dark, new RankProgress(progress.completed(), node));
+		var completed = new java.util.LinkedHashSet<>(progress.completed());
+		// A tester can awaken any branch without earning advancements or spending real progression.
+		completeBranch(graph, completed, node);
+		MAZES.get(id).put(dark, new RankProgress(completed, node));
 		return true;
+	}
+
+	private static void completeBranch(RankGraph graph, java.util.Set<String> path, String node) {
+		if (path.add(node)) graph.node(node).parents().forEach(parent -> completeBranch(graph, path, parent));
 	}
 
 	public static void resetMaze(UUID id, boolean dark) {

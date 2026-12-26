@@ -33,11 +33,7 @@ public class CreativityManifestationAbility extends Ability {
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		CreationBlueprintRegistry registry = CreationBlueprintReloadListener.registry();
 		if (isSelectionAction(player)) {
-			String next = CreationBlueprintSelectionStore.advance(player, registry.ids());
-			CreationBlueprintDefinition selected = registry.findOrFirst(next);
-			if (selected == null) return false;
-			PowerMessages.overlay(player, Component.translatable(
-					"crystal.powers.blueprint_selected", selected.name()));
+			com.powers.network.CrystalSelectorPackets.openBlueprints(player);
 			return true;
 		}
 		ServerLevel level = (ServerLevel) player.level();

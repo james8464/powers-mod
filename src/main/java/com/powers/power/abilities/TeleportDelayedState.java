@@ -1,7 +1,11 @@
 package com.powers.power.abilities;
 
 import com.powers.magic.runtime.CastSource;
+import com.powers.mind.BodyProxyKind;
+import com.powers.mind.BodyProxyManager;
 import com.powers.power.AsyncAbilityTransaction;
+import com.powers.power.travel.TravelKind;
+import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -31,11 +35,33 @@ final class TeleportDelayedState {
 	record PendingTeleport(UUID casterId, UUID travellerId,
 			ResourceKey<Level> origin, ResourceKey<Level> destination, Vec3 target,
 			CastSource castSource, int stormTicks, int teleportDelay,
-			AsyncAbilityTransaction transaction, boolean bodyStarted) {
+			AsyncAbilityTransaction transaction, boolean bodyStarted, UUID tether) {
+		TravelKind kind() {
+			return route(casterId, travellerId, origin, destination, castSource);
+		}
+
+		boolean intact(LivingEntity traveller) {
+			return tether == null || traveller instanceof ServerPlayer player
+					&& BodyProxyManager.hasSession(player, BodyProxyKind.REALM)
+					&& tether.equals(BodyProxyManager.bodyIdForOwner(travellerId));
+		}
+
+		boolean returning() {
+			return kind() == TravelKind.REALM_EXIT && tether != null;
+		}
+
 		PendingTeleport withBodyStarted(boolean started) {
 			return new PendingTeleport(casterId, travellerId, origin, destination, target,
-					castSource, stormTicks, teleportDelay, transaction, started);
+					castSource, stormTicks, teleportDelay, transaction, started, tether);
 		}
+	}
+
+	/** A routed self-cast may go home without competing with the player's existing realm body. */
+	static TravelKind route(UUID caster, UUID subject, ResourceKey<Level> origin, ResourceKey<Level> destination,
+			CastSource source) {
+		if (caster.equals(subject) && source == CastSource.ARTIFACT && destination.equals(Level.OVERWORLD)
+				&& RealmAtlas.fromId(origin.identifier().toString()) != null) return TravelKind.REALM_EXIT;
+		return TravelKind.POWER;
 	}
 
 	private TeleportDelayedState() {

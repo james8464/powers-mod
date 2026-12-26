@@ -17,6 +17,7 @@ final class RealmFigure extends CastingHumanoidModel {
 
 	private final MantleRenderer.Role role;
 	private final ModelPart heart;
+	private final ModelPart eclipse;
 	private final ModelPart leftCrest;
 	private final ModelPart rightCrest;
 	private final ModelPart leftDrape;
@@ -29,6 +30,7 @@ final class RealmFigure extends CastingHumanoidModel {
 		super(bake(role));
 		this.role = role;
 		heart = body.getChild("heart");
+		eclipse = body.hasChild("eclipse") ? body.getChild("eclipse") : null;
 		gorget = head.getChild("jaw");
 		tabard = body.hasChild("tabard") ? body.getChild("tabard") : null;
 		engraving = new ModelPart[] {
@@ -68,6 +70,10 @@ final class RealmFigure extends CastingHumanoidModel {
 		float gait = Math.clamp(state.walkAnimationSpeed, 0F, 1F);
 		float flutter = .04F * breeze + .08F * gait * (float) Math.sin(state.walkAnimationPos * .7F);
 		heart.zRot += .12F * breath + .5F * lift;
+		if (eclipse != null) {
+			eclipse.zRot -= .21F * breath + .73F * lift;
+			eclipse.z -= .4F * lift;
+		}
 		heart.z -= .15F * (1 + breath) + .4F * lift;
 		leftCrest.zRot += .04F * breath + .22F * lift;
 		rightCrest.zRot -= .04F * breath + .22F * lift;
@@ -88,8 +94,7 @@ final class RealmFigure extends CastingHumanoidModel {
 		boolean bright = role == MantleRenderer.Role.SUN || role == MantleRenderer.Role.SENTINEL;
 
 		var face = box(bright ? ENAMEL : VOID, -3.7F, -7.5F, -3.7F, 7.4F, 7.3F, 7.3F);
-		// The seam in the Vessel's helmet continues down its breastplate.
-		if (vessel) add(face, BONE, 0, -7.65F, -3.8F, 3.85F, 7.5F, 7.55F);
+		if (vessel) add(face, BONE, -2.6F, -3.44F, -3.86F, 5.2F, 2.6F, 7.74F);
 		var head = root.addOrReplaceChild("head", face, PartPose.ZERO);
 		head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
 		var jaw = box(bright ? BRONZE : COAL, -2.65F, -.2F, -2.8F, 5.3F, 1.45F, 3.5F);
@@ -128,8 +133,16 @@ final class RealmFigure extends CastingHumanoidModel {
 			add(tabard, bright || vessel ? HONEY : STEEL, -1.8F, 5.21F, -.54F, 3.6F, .79F, 1.08F);
 			body.addOrReplaceChild("tabard", tabard, PartPose.offsetAndRotation(0, 11.28F, -2.23F, -.14F, 0, 0));
 		}
+		if (vessel) {
+			// A broken setting counter-rotates around the exposed heart during casting.
+			var setting = box(PEARL, -2.72F, -2.77F, -.25F, 5.44F, .52F, .5F);
+			add(setting, GOLD, -2.77F, -2.27F, -.25F, .52F, 5.04F, .5F);
+			add(setting, PEARL, -2.27F, 2.25F, -.25F, 5.04F, .52F, .5F);
+			add(setting, GOLD, 2.25F, -2.27F, -.25F, .52F, 3.12F, .5F);
+			body.addOrReplaceChild("eclipse", setting, PartPose.offset(0, 3.65F, -3.51F));
+		}
 		for (int side = -1; side <= 1; side += 2) {
-			var half = new Half(side, bright || vessel && side > 0, herald, hollow, vessel);
+			var half = new Half(side, bright, herald, hollow, vessel);
 			half.mask(head);
 			half.chest(body);
 			half.limbs(root);
@@ -143,11 +156,11 @@ final class RealmFigure extends CastingHumanoidModel {
 		}
 
 		private int plate() {
-			return light ? herald ? GOLD : BONE : hollow ? INK : COAL;
+			return vessel ? VOID : light ? herald ? GOLD : BONE : hollow ? INK : COAL;
 		}
 
 		private int border() {
-			return light ? herald ? HONEY : OCHRE : hollow ? IRON : STEEL;
+			return vessel ? GOLD : light ? herald ? HONEY : OCHRE : hollow ? IRON : STEEL;
 		}
 
 		private void mask(PartDefinition head) {
@@ -155,13 +168,13 @@ final class RealmFigure extends CastingHumanoidModel {
 			// Side discs carry the eye color around the temples, including in profile.
 			add(mask, border(), s * 2.02F - .44F, -5.84F, -1.72F, .88F, 3.45F, 3.44F);
 			add(mask, light ? LENS : SILVER, s * 2.47F - .2F, -4.96F, -.81F, .4F, 1.62F, 1.62F);
-			add(mask, plate(), s * 1.43F - .62F, -5.25F, -4.03F, 1.24F, 4.47F, 7.9F);
+			add(mask, vessel ? BONE : plate(), s * 1.43F - .62F, -5.25F, -4.03F, 1.24F, 4.47F, 7.9F);
 			add(mask, border(), s * 1.45F - .64F, -2.1F, -4.18F, 1.28F, .54F, 7.88F);
 			add(mask, plate(), -1.85F, -5.84F, 3.21F, 3.7F, 5.74F, .81F);
 			add(mask, border(), -.51F, -7.69F, 3.97F, 1.02F, 6.76F, .26F);
 			head.addOrReplaceChild(prefix() + "temple", mask, PartPose.offset(s * 2F, 0, 0));
 			var eye = box(VOID, -1.64F, -.8F, -.23F, 3.28F, 1.6F, .55F);
-			add(eye, light ? LENS : WHITE, -1.3F, -.44F, -.34F, 2.6F, .88F, .29F);
+			add(eye, vessel ? HONEY : light ? LENS : WHITE, -1.3F, -.44F, -.34F, 2.6F, .88F, .29F);
 			add(eye, border(), -1.81F, -1.17F, -.42F, 3.62F, .59F, .83F);
 			head.addOrReplaceChild(prefix() + "eye", eye,
 					PartPose.offsetAndRotation(s * 1.82F, -4.27F, -4.09F, 0, 0, -s * (hollow ? .36F : .19F)));
@@ -176,7 +189,7 @@ final class RealmFigure extends CastingHumanoidModel {
 				crest = box(plate(), -.86F, -3, -1.01F, 1.72F, 4, 2.02F);
 				float length = herald ? 4.3F : vessel ? 3.3F : 2.4F;
 				add(crest, border(), -.89F, -2.82F, -1.08F, 1.78F, .6F, 2.16F);
-				add(crest, COAL, -.53F, -length - 2.8F, -.59F, 1.06F, length, 1.18F);
+				add(crest, vessel ? PEARL : COAL, -.53F, -length - 2.8F, -.59F, 1.06F, length, 1.18F);
 				add(crest, SILVER, -.31F, -length - 3.36F, -.35F, .62F, .7F, .7F);
 			}
 			head.addOrReplaceChild(prefix() + "crest", crest,
@@ -188,18 +201,24 @@ final class RealmFigure extends CastingHumanoidModel {
 			add(mail, border(), -2F, .44F, -2.67F, 4F, 1.01F, 5.34F);
 			for (int i = 0; i < 3; i++) {
 				float w = 3.83F - i * .34F;
-				add(mail, i == 0 ? border() : plate(), -w / 2, 5.22F + 1.47F * i, -2.28F, w, 1.17F, 4.54F);
+				add(mail, vessel && i == 1 ? BONE : i == 0 ? border() : plate(), -w / 2, 5.22F + 1.47F * i, -2.28F, w, 1.17F, 4.54F);
+			}
+			if (vessel) {
+				var sash = box(BONE, -1.7F, -.49F, -.24F, 3.4F, .98F, .48F);
+				add(sash, HONEY, -1.71F, .48F, -.25F, 3.42F, .38F, .5F);
+				body.addOrReplaceChild(prefix() + "sash", sash,
+						PartPose.offsetAndRotation(s * 2.32F, 7.7F, -2.69F, 0, 0, -s * .72F));
 			}
 			if (herald && !light) {
 				add(mail, VOID, s * 1.34F - .33F, .2F, -2.49F, .66F, 8.74F, 5.06F);
 			}
 			body.addOrReplaceChild(prefix() + "mail", mail, PartPose.offset(s * 2F, 0, 0));
 			var rib = box(border(), -1.93F, -.56F, -.35F, 3.86F, 1.12F, .7F);
-			add(rib, light ? WHITE : COAL, -1.93F, -.36F, -.5F, 3.86F, .52F, .5F);
+			add(rib, vessel || light ? WHITE : COAL, -1.93F, -.36F, -.5F, 3.86F, .52F, .5F);
 			body.addOrReplaceChild(prefix() + "rib", rib,
 					PartPose.offsetAndRotation(s * 2.16F, 3.42F, -2.73F, 0, 0, -s * .47F));
 			float h = hollow ? (s > 0 ? 9 : 13) : herald ? 17 : 11;
-			var drape = box(light ? PEARL : INK, -1.62F, 0, 0, 3.24F, h, .58F);
+			var drape = box(vessel || light ? PEARL : INK, -1.62F, 0, 0, 3.24F, h, .58F);
 			add(drape, border(), s * 1.29F - .27F, 0, -.11F, .54F, h, .8F);
 			add(drape, border(), -1.64F, h - 1.82F, -.15F, 3.28F, .86F, .92F);
 			body.addOrReplaceChild(prefix() + "drape", drape,
@@ -216,10 +235,10 @@ final class RealmFigure extends CastingHumanoidModel {
 			float breadth = herald ? 5.36F : 4.6F;
 			add(arm, plate(), x * 1.47F - breadth / 2, -2.5F, -2.54F, breadth, 4.12F, 5.08F);
 			add(arm, border(), x * 1.47F - breadth / 2 - .07F, .93F, -2.65F, breadth + .14F, .76F, 5.3F);
-			add(arm, light ? HONEY : STEEL, x * 1.55F - .5F, -1.92F, -2.71F, 1, 2.92F, 5.42F);
+			add(arm, vessel ? BONE : light ? HONEY : STEEL, x * 1.55F - .5F, -1.92F, -2.71F, 1, 2.92F, 5.42F);
 			if (!light) {
 				for (int j = -1; j <= 1; j++) {
-					add(gauntlet, j == 0 ? SILVER : STEEL, x + j * 1.24F - .31F, 9.2F, -1.97F, .62F, 2.68F - Math.abs(j) * .7F, 1.21F);
+					add(gauntlet, vessel ? j == 0 ? GOLD : PEARL : j == 0 ? SILVER : STEEL, x + j * 1.24F - .31F, 9.2F, -1.97F, .62F, 2.68F - Math.abs(j) * .7F, 1.21F);
 				}
 			}
 			var shoulder = root.addOrReplaceChild(prefix() + "arm", arm, PartPose.offset(5 * s, 2, 0));
@@ -239,7 +258,7 @@ final class RealmFigure extends CastingHumanoidModel {
 			}
 			var leg = box(light ? LEATHER : INK, -1.87F, 0, -1.88F, 3.74F, 12, 3.76F);
 			add(leg, plate(), -1.95F, 4.75F, -2.14F, 3.9F, 7.18F, 4.25F);
-			var knee = box(border(), -1.98F, 4.48F, -2.29F, 3.96F, .89F, 4.56F);
+			var knee = box(vessel ? BONE : border(), -1.98F, 4.48F, -2.29F, 3.96F, .89F, 4.56F);
 			add(leg, border(), -1.99F, 10.57F, -2.63F, 3.98F, 1.43F, 4.93F);
 			add(knee, light ? HONEY : COAL, -.62F, 4.98F, -2.45F, 1.24F, 4.55F, .48F);
 			root.addOrReplaceChild(prefix() + "leg", leg, PartPose.offset(2 * s, 12, 0))

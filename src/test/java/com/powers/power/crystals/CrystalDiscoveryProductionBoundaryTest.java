@@ -14,7 +14,11 @@ class CrystalDiscoveryProductionBoundaryTest {
 		String screen = Files.readString(root.resolve(
 				"src/client/java/com/powers/client/screen/RainbowConvergenceScreen.java"));
 		assertTrue(screen.contains("discovered.contains(abilityId) ? abilityId : \"unknown\""));
-		assertTrue(screen.contains("ignored -> choose(target)"),
+		assertTrue(screen.contains("!discovered.contains(id)") && screen.contains("crystal_selector.unknown"));
+		String wheel = Files.readString(root.resolve(
+				"src/client/java/com/powers/client/screen/CastingWheelScreen.java"));
+		assertTrue(screen.contains("extends CastingWheelScreen") && wheel.contains("choose(target, false)")
+				&& wheel.contains("choose(slot, false)") && screen.contains("modes.get(page * 8 + slot)"),
 				"unknown modes must remain keyboard/mouse selectable");
 		String attachment = Files.readString(root.resolve(
 				"src/main/java/com/powers/player/PlayerPowerAttachments.java"));

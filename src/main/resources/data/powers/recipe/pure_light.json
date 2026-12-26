@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powers:light_crystal",
+    "minecraft:obsidian",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "powers:pure_light",
+    "count": 1
+  }
+}

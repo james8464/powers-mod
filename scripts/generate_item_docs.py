@@ -25,9 +25,9 @@ def weapons() -> list[str]:
 
 def imported_role(texture: str) -> tuple[str, str, str]:
     if (texture == "device_miniportal_active" or texture == "artifact_runestone_back"
-            or "runestone_overlay_" in texture or texture in {
+            or "runestone_overlay_" in texture or texture.startswith("book_grimoire_recolor_overlay_") or texture in {
                 "book_grimoire_infernal", "book_grimoire_recolor_overlay_infernal",
-                "artifact_trilobitefossil"}):
+                "artifact_trilobitefossil", "food_sunberries", "artifact_blackpearl"}):
         return "Compatibility asset alias", "Hidden; retained only for old saves and model composition", "Deferred/hidden"
     if texture == "food_wisdomfruit":
         return ("Provision", "Edible food; cooked and smoked forms restore more hunger",
@@ -101,9 +101,8 @@ def render() -> str:
                 "green_crystal", "blue_crystal", "indigo_crystal", "violet_crystal",
                 "light_crystal", "dark_crystal"]
     for item in crystals:
-        acquisition = ("No crafting recipe; operator testing or Shadow's full-energy "
-                       "60-second manifestation rite" if item == "dark_crystal" else
-                       "Story acquisition intentionally deferred; no crafting recipe; operator testing only")
+        recipe = json.loads((ROOT / f"src/main/resources/data/powers/recipe/{item}.json").read_text())
+        acquisition = "Craft with " + ", ".join(i.split(":")[-1].replace("_", " ") for i in recipe["ingredients"])
         rows.append(row(f"powers:{item}", LANG.get(f"item.powers.{item}", item), "Crystal",
                         "Selects the crystal powers documented in README",
                         acquisition))
@@ -111,8 +110,8 @@ def render() -> str:
                     "Inert; Rainbow appearance now derives from holder alignment", "Hidden; old-save compatibility only"))
 
     blocks = {
-        "darkness": ("Living force", "Spreading Darkness realm matter", "Dark Realm generation, Blight Ground, and invasion scars"),
-        "pure_light": ("Living force", "Spreading Pure Light realm matter", "Light Realm generation, consecration, and invasion scars"),
+        "darkness": ("Living force", "Spreading Darkness realm matter", "Craft with a dark crystal, obsidian and diamond"),
+        "pure_light": ("Living force", "Spreading Pure Light realm matter", "Craft with a light crystal, obsidian and diamond"),
         "amethyst_ward": ("Counterplay", "Powered dampening and force-containment ceremony", "Crafting recipe"),
         "arcane_crucible": ("Forge", "Atomic staged magical weapon conversion", "Crafting recipe"),
     }
@@ -130,14 +129,14 @@ def render() -> str:
         name = LANG.get(f"item.powers.{weapon}", weapon.replace("_", " ").title())
         if weapon == "lycanbane":
             rows.append(row("powers:lycanbane", name, "Mythic Darkness artifact",
-                            "All routed powers plus exactly three Shadow rites", "Guaranteed Dark Herald drop"))
+                            "All routed powers plus exactly three Shadow rites", "Creative or operator command only"))
         elif weapon == "heavenly_partisan":
             rows.append(row("powers:heavenly_partisan", name, "Mythic Light artifact",
-                            "Curated radiant dominions and routed powers", "Guaranteed Light Herald drop"))
+                            "Curated radiant dominions and routed powers", "Creative or operator command only"))
         else:
             rows.append(row(f"powers:{weapon}", name, "Fantasy weapon",
-                            "One of twelve named combat archetypes; tooltip identifies its proc",
-                            "Low-chance archetype-themed chest or mob loot"))
+                            "Weapon design with no automatic magic effect",
+                            "Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot"))
 
     for texture in imported_textures():
         item = "imported_" + texture.replace(".", "_")
@@ -146,7 +145,7 @@ def render() -> str:
 
     return """# Item purpose and acquisition catalogue
 
-This generated table names every registered gameplay item family, including hidden save aliases. “Deferred” is intentional for crystals and story-gated objects; it does not mean an undocumented missing recipe. Ordinary imported items receive additive loot and never replace vanilla loot tables.
+This generated table names every registered gameplay item family, including hidden save aliases. Crafting ingredients may be combined in any arrangement for crystals. Ordinary imported items receive additive loot and never replace vanilla loot tables.
 
 | Registry ID | Name | Family | Purpose | Survival acquisition/status |
 |---|---|---|---|---|

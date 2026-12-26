@@ -8,7 +8,7 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | hearth_sanctuary | Open the Wild Grimoire. Aim at a friend within 32 blocks to lend them your ward. They can crouch to refuse it. Aim down to shelter everyone within three blocks. |
 | time_shift | Pick a destination or a single named target. Find cover first. The storm leaves you exposed for five seconds. |
 | fireball | Tap for a quick shot. Hold to build a Cinderheart. Aim clear of a ward or the whole blast will die against the glass. |
-| flight | Look where you want to fly. Ease off the controls to brake before a tight turn. |
+| flight | Turn Flight on and double-tap jump. Hold jump to rise, crouch to descend, and double-tap jump again to land. |
 | lightning_strike | Watch for rods and copper. The bolt can take a different path from the one you meant. A forcefield grounds the strike. |
 | telekinesis | Wait until a volley closes in. Aim back at the archer and release to throw the shots back. |
 | ice_manipulation | Freeze your quarry, then hit the frost with an energy beam. A freezing ray can also turn water to ice and lava to obsidian. |
@@ -28,7 +28,7 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | plant_healing_acceleration | Aim at a plant to coax it into growth. Crouch when you cast to heal yourself and nearby injured players. |
 | double_health | Raise it before a hard fight. The extra hearts draw energy, and switching it off and on will not refill them. |
 | size_morph | Choose a size that fits the path ahead. A low ceiling limits your growth. Dismount before you try. |
-| size_shift | The Yellow Crystal shifts you between a tiny body and a titan. Give yourself room before you grow. Each form lasts twenty seconds. |
+| size_shift | Sneak-use Yellow to choose one of eight sizes from a quarter to ten times your height. Give yourself room to grow. Each form lasts twenty seconds. |
 | augury | Ask the Celestial Grimoire about the sky. It reads the weather, moon, nearby forces and the next realm event. |
 | soul_compass | Give the compass one unique name. Your eyes travel to the target while your body stays behind. Find shelter first. |
 | cartographers_star | Choose a biome, structure or landmark and enter its name. The search has a limit. Try again from new ground if the star finds nothing. |
@@ -42,14 +42,14 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | dispel | Read the name of the field before you commit. If it vanishes during the cast, the spell cannot jump to another field. |
 | inferno | The Red Crystal holds a firestorm around you for eight seconds. Keep your quarry within twelve blocks. |
 | clone_swarm | The Orange Crystal calls three unarmed copies of you. They have one minute to draw the enemy away. |
-| creativity_manifestation | The Orange Crystal builds the Amber Atelier facing you. Leave seven blocks square and five high. Crouch and use it looking straight up to change plans. |
+| creativity_manifestation | Sneak-use Orange to switch from clones to the building wheel. Pick a plan, then use it on clear ground. Sneak-use looking straight up to change plans. |
 | life_bloom | Gather your allies within twenty blocks. The Green Crystal heals them and cleanses their wounds. |
 | chrono_stop | The Blue Crystal stops the world for up to a minute. Use it again to let time move sooner. |
 | soul_link | The Violet Crystal binds up to eight nearby souls for ten seconds. Watch the threads. Wounds can travel between them. |
 | middleworld | The Indigo Crystal takes nearby minds into the Between. Keep your bodies safe and use the crystal again to return. |
-| dreamwalking | Choose your host carefully. Your body remains behind. Use the power again to end the dream early. |
-| dark_crystal | Make sure everyone within two blocks is ready before you cross into the Dark Realm. Your bodies will remain vulnerable here. |
-| light_crystal | The Light Crystal carries nearby minds with you. Protect the place where you leave your bodies. |
+| dreamwalking | Aim Blue at a mob or a willing host and use Dreamwalking. Your eyes and feet guide theirs. Use again to return before someone finds your body. |
+| dark_crystal | Anyone within two blocks can cross with you. Protect the bodies you leave behind. Use the Dark Crystal again without sneaking to return. |
+| light_crystal | The Light Crystal carries nearby minds with you. Use it again without sneaking to go home. If you see a road name, look down or release sneak. |
 | call_hollowed | Use the Shadow Sword to call the Hollowed. Lightning marks where your reinforcements arrive. |
 | call_radiant | The Heavenly Partisan calls Radiant Sentinels. Leave them room to land beside you. |
 | blight_ground | The Shadow Sword spreads Darkness beneath your feet. Watch the edges. It can keep growing after you walk away. |

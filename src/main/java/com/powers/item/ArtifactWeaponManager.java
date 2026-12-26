@@ -135,8 +135,9 @@ public final class ArtifactWeaponManager {
 		}
 		boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
 		int cooldown = cooldown(player, alignment, action);
-		AbilityActivationService.Result result = AbilityActivationService.activateWithCooldown(
-				player, action.ability(), toggleKey(action), cooldown, CastSource.ARTIFACT);
+		AbilityActivationService.Result result = CastPalette.during(alignment == ArtifactAlignment.DARKNESS,
+				() -> AbilityActivationService.activateWithCooldown(
+						player, action.ability(), toggleKey(action), cooldown, CastSource.ARTIFACT));
 		if (result == AbilityActivationService.Result.ACTIVATED && !dismissing) {
 			castFx(player, alignment, action);
 			if (!action.ability().isToggle()
@@ -168,7 +169,9 @@ public final class ArtifactWeaponManager {
 			boolean active = dismissing || action.ability().isToggle() && data.isToggleActive(toggleKey(action));
 			boolean locked = !ArtifactSelectionRules.maySelect(action.definition(), alignment,
 					rank(player, alignment));
-			int variant = com.powers.item.artifact.ArtifactMenuRules.selectionVariant(
+			int variant = action.ability() instanceof com.powers.power.crystals.SizeShiftAbility
+					? com.powers.power.crystals.SizeShiftAbility.selectedOption(player)
+					: com.powers.item.artifact.ArtifactMenuRules.selectionVariant(
 					action.ability().id().getPath(), data.getSizeMorphOption(),
 					com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(
 							player.getUUID()));
@@ -212,7 +215,9 @@ public final class ArtifactWeaponManager {
 			return alignment == ArtifactAlignment.DARKNESS ? SkillSystem.DARKNESS_MAX_LEVEL : SkillSystem.MAX_LEVEL;
 		}
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		return alignment == ArtifactAlignment.DARKNESS ? data.darknessLevel() : data.skillLevel();
+		// The infection itself attunes a newly tagged owner to the routed catalogue.
+		return alignment == ArtifactAlignment.DARKNESS
+				? Math.max(1, data.darknessLevel()) : data.skillLevel();
 	}
 
 	public static String toggleKey(Action action) {

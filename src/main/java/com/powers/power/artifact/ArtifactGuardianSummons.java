@@ -43,7 +43,8 @@ public final class ArtifactGuardianSummons {
 	public static int summonLiving(LivingEntity caster, ServerPlayer actor, ArtifactAlignment alignment,
 			int requested, boolean elite, LivingEntity forcedTarget, boolean owned) {
 		ServerLevel level = (ServerLevel) caster.level();
-		if (PowerProtection.isSafeZone(level, caster.position())
+		if (com.powers.realm.MiddleworldOutpostManager.protects(level)
+				|| PowerProtection.isSafeZone(level, caster.position())
 				|| !PowerProtection.mayRitual(actor, level, caster.blockPosition())) return 0;
 		Map<UUID, Set<UUID>> index = elite ? ELITE_BY_OWNER : NORMAL_BY_OWNER;
 		UUID ownerId = owned ? caster.getUUID() : null;

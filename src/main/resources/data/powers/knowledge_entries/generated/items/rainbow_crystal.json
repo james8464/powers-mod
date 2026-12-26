@@ -9,7 +9,7 @@
     "Rainbow Crystal",
     "Crystal"
   ],
-  "answer": "Rainbow Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Story acquisition intentionally deferred; no crafting recipe; operator testing only.",
+  "answer": "Rainbow Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with red crystal, orange crystal, yellow crystal, green crystal, blue crystal, indigo crystal, violet crystal, nether star.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

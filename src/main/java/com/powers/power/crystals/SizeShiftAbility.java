@@ -28,29 +28,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Size Shift: the Yellow Crystal's power. You bend the size of your own
- * body: shrink to a speck that slips past every blade, or tower over your
- * enemies and crush them. Each activation alternates to the other size.
- */
+/** Player-selected crystal body scale with a fixed lease and collision-checked restoration. */
 public class SizeShiftAbility extends Ability {
 	private static final int DURATION_TICKS = 400;
 	private static final int COOLDOWN_TICKS = 600;
 
-	// Hard scale endpoints keep Yellow within Minecraft's approved practical range.
-	private static final AttributeModifier SHRINK_MODIFIER = new AttributeModifier(
-			PowersMod.id("size_shift_shrink"),
-			CrystalSizeShiftRules.modifierFor(CrystalSizeShiftRules.SMALL_SCALE),
-			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-	private static final AttributeModifier GROW_MODIFIER = new AttributeModifier(
-			PowersMod.id("size_shift_grow"),
-			CrystalSizeShiftRules.modifierFor(CrystalSizeShiftRules.GIANT_SCALE),
-			AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	private static final net.minecraft.resources.Identifier SCALE_ID = PowersMod.id("size_shift_body");
 	private static final AttributeModifier ANTI_KNOCKBACK = new AttributeModifier(
 			PowersMod.id("size_shift_knockback"), 1.0, AttributeModifier.Operation.ADD_VALUE);
 
 	// Selection and cleanup tokens are runtime-only and are cleared at lifecycle edges.
-	private static final Map<UUID, Integer> LAST_SIZE = new HashMap<>();
+	private static final Map<UUID, Integer> OPTIONS = new HashMap<>();
 	private static final Map<UUID, ActiveCast> ACTIVE_CASTS = new HashMap<>();
 	private record ActiveCast(CastSource castSource, long expiresAt) { }
 
@@ -60,33 +48,53 @@ public class SizeShiftAbility extends Ability {
 				COOLDOWN_TICKS, false, false);
 	}
 
+	public static int selectedOption(ServerPlayer player) {
+		return OPTIONS.getOrDefault(player.getUUID(), 0);
+	}
+
+	@Override
+	public int selectionOptionCount() {
+		return CrystalSizeShiftRules.SCALES.size();
+	}
+
+	@Override
+	public Component selectionOptionName(int option) {
+		return Component.literal(CrystalSizeShiftRules.SCALES.get(option) + "×");
+	}
+
+	@Override
+	public boolean selectOption(ServerPlayer player, PlayerPowers.PlayerPowersData data, int option) {
+		if (!CrystalSizeShiftRules.valid(option)) return false;
+		OPTIONS.put(player.getUUID(), option);
+		PowerMessages.overlay(player, Component.translatable(
+				"crystal.powers.mode_selected", selectionOptionName(option)));
+		return true;
+	}
+
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		if (!CrystalSizeShiftRules.mayActivate(player.isPassenger())) {
 			PowerMessages.overlay(player, Component.translatable("ability.powers.size_shift.mounted"));
 			return false;
 		}
-		int next = LAST_SIZE.getOrDefault(player.getUUID(), 2) == 1 ? 2 : 1;
-		ServerLevel level = (ServerLevel) player.level();
-		double targetScale = CrystalSizeShiftRules.nextScale(
-				LAST_SIZE.getOrDefault(player.getUUID(), 2));
+		ServerLevel level = player.level();
+		double targetScale = CrystalSizeShiftRules.SCALES.get(selectedOption(player));
+		boolean small = targetScale < 1.0;
 		var transition = SafeScaleTransitionService.preview(
-				level, player, List.of(targetScale), true, false, 1.5);
+				level, player, List.of(targetScale), true, true, 1.5);
 		if (transition == null) {
 			PowerMessages.overlay(player, Component.translatable("ability.powers.size_shift.blocked"));
 			return false;
 		}
 		removeOwnedModifiers(player);
-		var modifier = next == 1 ? SHRINK_MODIFIER : GROW_MODIFIER;
-		if (!SafeScaleTransitionService.apply(level, player, modifier.id(), transition)) return false;
-		LAST_SIZE.put(player.getUUID(), next);
+		if (!SafeScaleTransitionService.apply(level, player, SCALE_ID, transition)) return false;
 		int duration = scaledDuration(player, DURATION_TICKS);
 		AttributeInstance knockback = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-		if (next == 1) {
+		if (small) {
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.SPEED,
-					duration, 5, true, true));
+					duration, (int) Math.round((1.0 - targetScale) * 6), true, true));
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.JUMP_BOOST,
-					duration, 6, true, true));
+					duration, (int) Math.round((1.0 - targetScale) * 8), true, true));
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,
 					duration, 0, true, true));
 		} else {
@@ -94,13 +102,13 @@ public class SizeShiftAbility extends Ability {
 				knockback.addOrUpdateTransientModifier(ANTI_KNOCKBACK);
 			}
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.STRENGTH,
-					duration, 9, true, true));
+					duration, (int) targetScale - 1, true, true));
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE,
-					duration, 3, true, true));
+					duration, (int) (targetScale / 3), true, true));
 		}
 		emitShockwave(level, player, targetScale);
-		PowerFx.rune(level, player.position(), next == 1 ? 1.15 : 2.15,
-				next == 1 ? 0x00E5FF : 0xFFD600, 28, next == 1 ? 0.0 : Math.PI);
+		PowerFx.rune(level, player.position(), small ? 1.15 : 2.15,
+				small ? 0x00E5FF : 0xFFD600, 28, small ? 0.0 : Math.PI);
 		PowerFx.sound(level, player.position(), SoundEvents.PLAYER_HURT_FREEZE, 1.0f,
 				CrystalSizeShiftRules.comfortPitch(targetScale));
 
@@ -164,17 +172,14 @@ public class SizeShiftAbility extends Ability {
 
 	private static void removeOwnedModifiers(ServerPlayer player) {
 		AttributeInstance scale = player.getAttribute(Attributes.SCALE);
-		if (scale != null) {
-			scale.removeModifier(SHRINK_MODIFIER);
-			scale.removeModifier(GROW_MODIFIER);
-		}
+		if (scale != null) scale.removeModifier(SCALE_ID);
 		AttributeInstance knockback = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
 		if (knockback != null) knockback.removeModifier(ANTI_KNOCKBACK);
 	}
 
 	/** Drops one player's transient selection and transformation state. */
 	public static void clear(UUID player) {
-		LAST_SIZE.remove(player);
+		OPTIONS.remove(player);
 		ACTIVE_CASTS.remove(player);
 	}
 
@@ -187,7 +192,7 @@ public class SizeShiftAbility extends Ability {
 
 	/** Drops all transient selection state during server shutdown. */
 	public static void clearAll() {
-		LAST_SIZE.clear();
+		OPTIONS.clear();
 		ACTIVE_CASTS.clear();
 	}
 }

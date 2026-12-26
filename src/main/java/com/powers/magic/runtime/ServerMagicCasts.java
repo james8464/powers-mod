@@ -59,7 +59,8 @@ public final class ServerMagicCasts {
 		MagicRuntime runtime = MagicRuntime.global();
 		MagicCastPreview preview = runtime.previewCast(context);
 		PreparedMagicCast prepared = new PreparedMagicCast(context, preview, source, registrySnapshot,
-				CastPalette.themed(definition.significance()) && SkillSystem.hasDarknessTag(player));
+				source == CastSource.ARTIFACT ? CastPalette.corrupted()
+						: CastPalette.themed(definition.significance()) && SkillSystem.hasDarknessTag(player));
 		if (!prepared.allowed()) {
 			runtime.emitBlockingReactions(preview,
 					event -> emitReaction((ServerLevel) player.level(), event));

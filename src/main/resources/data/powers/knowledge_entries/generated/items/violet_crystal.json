@@ -9,7 +9,7 @@
     "Violet Crystal",
     "Crystal"
   ],
-  "answer": "Violet Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Story acquisition intentionally deferred; no crafting recipe; operator testing only.",
+  "answer": "Violet Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with amethyst cluster, diamond, purple dye, chorus fruit.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

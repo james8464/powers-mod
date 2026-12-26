@@ -12,6 +12,7 @@ import java.util.UUID;
 /** Package-owned mutable state shared by the Shadow body, command, and diagnostics owners. */
 final class PrivateCompanionSession {
 	final long id;
+	ShadowOrders orders;
 	ShadowCompanionEntity body;
 	ShadowCompanionEntity viewing;
 	boolean resendView;

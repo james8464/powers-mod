@@ -84,10 +84,16 @@ public final class ClientLayeredAudioMixer {
 
 	/** Plays the existing client-authoritative Celestial cadence at its server-authored origin. */
 	public static void playLocalCelestial(Vec3 origin, float gain, float pitch) {
+		playLocalCelestial(origin, gain, pitch, false);
+	}
+
+	/** Ringing lives at the listener's ears. Retain the impact origin for burst admission.
+	 * Ordinary impact fronts still use world-space attenuation and occlusion. */
+	public static void playLocalCelestial(Vec3 origin, float gain, float pitch, boolean ringing) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (origin == null || minecraft.player == null || minecraft.level == null || !Float.isFinite(pitch)
 				|| pitch < 0.25F || pitch > 4.0F) return;
-		Spatial spatial = spatial(minecraft, LayeredAudioCue.CELESTIAL_RING, origin);
+		Spatial spatial = ringing ? new Spatial(0, false) : spatial(minecraft, LayeredAudioCue.CELESTIAL_RING, origin);
 		if (LayeredAudioCue.CELESTIAL_RING.profile().layer(spatial.distance()).isEmpty()) return;
 		long gameTime = minecraft.level.getGameTime();
 		ClientLayeredAudioState.Admission admission = STATE.admit(LayeredAudioCue.CELESTIAL_RING,
@@ -97,7 +103,9 @@ public final class ClientLayeredAudioMixer {
 				LayeredAudioCue.CELESTIAL_RING, spatial.distance(), spatial.obstructed(),
 				ClientAudioComfortConfig.reducedTinnitus(), gain,
 				admission.concurrentGlobal()).orElse(null);
-		if (resolved != null) play(minecraft, LayeredAudioCue.CELESTIAL_RING, resolved, pitch, origin);
+		if (resolved != null) play(minecraft, LayeredAudioCue.CELESTIAL_RING, resolved,
+				ringing && resolved.reducedTinnitus() ? 1.0F : pitch,
+				ringing ? minecraft.gameRenderer.mainCamera().position() : origin);
 	}
 
 	private static Spatial spatial(Minecraft minecraft, LayeredAudioCue cue, Vec3 origin) {

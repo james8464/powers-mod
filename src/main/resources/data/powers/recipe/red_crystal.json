@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:red_dye",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "powers:red_crystal",
+    "count": 1
+  }
+}

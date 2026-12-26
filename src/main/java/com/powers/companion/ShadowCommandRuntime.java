@@ -37,10 +37,15 @@ final class ShadowCommandRuntime {
 			return true;
 		}
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());
+		if (ShadowOrders.route(owner, request, names())) return true;
 		if (PrivateCompanionManager.isRevealed(owner.getUUID()) && request.kind() != ShadowRequest.Kind.SENSE
 				&& request.kind() != ShadowRequest.Kind.VIEW && request.kind() != ShadowRequest.Kind.RETURN_VIEW) {
 			ShadowCompanionMessaging.broadcastAddress(owner, request.original());
 		}
+		return execute(owner, request);
+	}
+
+	static boolean execute(ServerPlayer owner, ShadowRequest request) {
 		if (request.kind() != ShadowRequest.Kind.CONVERSE && request.kind() != ShadowRequest.Kind.DIAGNOSE) {
 			var session = PrivateCompanionManager.session(owner.getUUID());
 			if (session != null) session.powerFailure = null;
@@ -214,6 +219,7 @@ final class ShadowCommandRuntime {
 				now, now + taskLifetime(request.kind()), 0);
 		ShadowTask.Result result = session.tasks.submit(task);
 		if (!result.accepted()) {
+			session.orders = null;
 			ShadowCompanionMessaging.replyAndRemember(
 					owner, request.original(), DIALOGUE.failure(result.reason()));
 			return;
@@ -351,6 +357,7 @@ final class ShadowCommandRuntime {
 
 	private static void finishTask(ServerPlayer owner, PrivateCompanionSession session,
 			boolean success, String reason, ShadowRequest power) {
+		if (!success) session.orders = null;
 		ShadowTask.Result result = success ? session.tasks.complete(reason) : session.tasks.fail(reason);
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW)
 				.withMemory(success ? state.memory() : state.memory().rememberFailure(reason)));
@@ -401,7 +408,7 @@ final class ShadowCommandRuntime {
 		return id.contains(":") ? id.substring(id.indexOf(':') + 1) : id;
 	}
 
-	private static ShadowNameResolver names() {
+	static ShadowNameResolver names() {
 		ShadowNameResolver cached = nameResolver;
 		if (cached != null) return cached;
 		Map<String, String> powers = new HashMap<>();

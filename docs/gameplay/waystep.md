@@ -5,7 +5,7 @@ Take the Light Crystal to the Light Realm, the Dark Crystal to the Dark Realm, o
 1. Face the horizon and tap **sneak + use**. A trail points down the bearing of the selected gate. The action bar shows the district, compass heading and distance.
 2. Repeat to cycle the roads. **Heartway** follows the last district and takes you back to the central plaza at X 8, Z 8.
 3. Within ten seconds, look up at least 60 degrees and tap **sneak + use** again. Keep the same crystal in hand and stay still while the spiral climbs. It takes 1.5 seconds to weave the path, plus up to about four seconds for distant terrain to load.
-4. You arrive facing the district. Another step becomes available after six seconds. Travel is personal and costs no energy. To return to your body, use the crystal normally without sneaking. The Waystep cooldown doesn't block the return.
+4. You arrive facing the district. Another step becomes available after six seconds. Travel is personal and costs no energy. To return to your body, use the crystal normally without sneaking or sneak-use while looking down past 45 degrees. Travellers without a body return near Overworld spawn. The Waystep cooldown doesn't block the return.
 
 Moving more than a block, taking damage, mounting, changing hands or losing magic breaks the weave. The road checks both ends for travel restrictions. Wards, unsafe footing and blocked headroom can prevent arrival. A previous crossing may hold the crystal for a few seconds while your body settles.
 

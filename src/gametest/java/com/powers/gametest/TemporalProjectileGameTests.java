@@ -1,6 +1,12 @@
 package com.powers.gametest;
 
+import com.powers.PowersWeapons;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.player.PlayerPowers;
+import com.powers.player.SkillSystem;
+import com.powers.power.AbilityActivationService;
+import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.abilities.FireballAbility;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
@@ -67,6 +73,72 @@ public final class TemporalProjectileGameTests {
 		PlayerPowers.get(caster).setSlots(caster,
 				List.of("powers:fireball", "powers:flight", "powers:super_speed"));
 		new Probe(helper, caster, other, 0).start();
+	}
+
+	@GameTest
+	public void fireballAndLightningSalvosPayPerCastAndClearTogether(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		var level = helper.getLevel();
+		var server = level.getServer();
+		caster.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 10, 2))), 0, -70);
+		caster.setNoGravity(true);
+		var data = PlayerPowers.get(caster);
+		data.setSlots(caster, List.of("powers:fireball", "powers:lightning_strike", "powers:flight"));
+		data.forceRestoreEnergy();
+		var fire = new FireballAbility();
+		var lightning = new LightningStrikeAbility();
+		var activated = AbilityActivationService.Result.ACTIVATED;
+		try {
+			for (int i = 0; i < 3; i++) {
+				int before = data.energy();
+				helper.assertTrue(AbilityActivationService.activate(caster, fire, "fireball") == activated
+						&& data.energy() < before, "Fireball did not pay for shot " + i);
+			}
+			var shots = level.getEntitiesOfClass(LargeFireball.class, caster.getBoundingBox().inflate(8),
+					shot -> shot.getOwner() == caster);
+			helper.assertTrue(shots.size() == 3, "A repeated cast replaced a launched shot");
+			caster.setShiftKeyDown(true);
+			caster.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+			helper.assertTrue(fire.activate(caster, data), "Could not suspend a fourth shot");
+			caster.setShiftKeyDown(false);
+			caster.setPose(net.minecraft.world.entity.Pose.STANDING);
+			helper.assertTrue(fire.activate(caster, data), "Could not charge the suspended shot");
+			var charged = level.getEntitiesOfClass(LargeFireball.class, caster.getBoundingBox().inflate(8),
+					shot -> shot.getOwner() == caster);
+			helper.assertTrue(charged.size() == 4, "Charging launched an extra shot");
+			FireballAbility.clear(server, caster.getUUID());
+			helper.assertTrue(charged.stream().allMatch(LargeFireball::isRemoved), "Salvo cleanup leaked a projectile");
+			caster.setXRot(90);
+			helper.setBlock(new BlockPos(2, 8, 2), net.minecraft.world.level.block.Blocks.STONE);
+			for (int i = 0; i < 3; i++) {
+				int before = data.energy();
+				helper.assertTrue(AbilityActivationService.activate(caster, lightning, "lightning_strike") == activated
+						&& data.energy() < before, "Lightning did not pay for strike " + i);
+			}
+			caster.addTag(SkillSystem.DARKNESS_TAG);
+			data.setDarknessLevel(caster, 9);
+			caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+					PowersWeapons.weapon("lycanbane").getDefaultInstance());
+			for (String id : List.of("lightning_strike", "fireball")) {
+				if ("fireball".equals(id)) caster.setXRot(-70);
+				helper.assertTrue(ArtifactWeaponManager.select(caster, ArtifactAlignment.DARKNESS, "innate/" + id, -1),
+						"Could not select " + id);
+				for (int i = 0; i < 2; i++) {
+					int before = data.energy();
+					helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, ArtifactAlignment.DARKNESS)
+							== activated && data.energy() < before, "Artifact failed to pay for " + id + " " + i);
+				}
+			}
+			data.drainEnergy(data.energyCapacity());
+			helper.assertTrue(AbilityActivationService.activate(caster, fire, "fireball") != activated,
+					"Empty energy allowed an extra shot");
+			helper.succeed();
+		} finally {
+			FireballAbility.clear(server, caster.getUUID());
+			LightningStrikeAbility.clear(server, caster.getUUID());
+			helper.setBlock(new BlockPos(2, 8, 2), net.minecraft.world.level.block.Blocks.AIR);
+			caster.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+		}
 	}
 
 	private static final class Probe {

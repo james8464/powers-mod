@@ -163,7 +163,7 @@ public final class PerceptionSnapshotService {
 				entity.isAlive(),
 				entity.entityTags().contains(SkillSystem.DARKNESS_TAG), entity instanceof Monster,
 				entity instanceof RangedAttackMob, entity.getMaxHealth(),
-				attackDamage == null ? 0.0 : attackDamage.getValue());
+				attackDamage == null ? 0.0 : attackDamage.getValue(), entity instanceof com.powers.entity.FirstVessel);
 	}
 
 	private static CellKey key(Vec3 position) {

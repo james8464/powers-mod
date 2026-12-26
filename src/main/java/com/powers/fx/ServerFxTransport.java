@@ -186,7 +186,16 @@ final class ServerFxTransport {
 		};
 		if (scope != FxLodScope.LOCAL) requested = Math.max(family.minimumSamples(), requested);
 		for (ServerPlayer viewer : nearby(level, center, scope.maximumRange())) {
+			// Ward renewals carry entity state, not particles. A crowded spell must
+			// never exhaust the owner's membrane or swallow a shatter notification.
+			if (kind == ShapeFxKind.WARD && viewer.distanceToSqr(center) <= 64 * 64) {
+				MagicFxPackets.sendShape(viewer, payloads.forCount(1, false));
+				continue;
+			}
 			int granted = claim(budget, tick, viewer, center, requested, scope, family);
+			if (granted <= 0 && kind == ShapeFxKind.WARD_BREAK) {
+				MagicFxPackets.sendShape(viewer, payloads.forCount(1, false));
+			}
 			if (granted <= 0) continue;
 			ServerRuntimeMetrics.recordParticles(level.getServer(), tick, granted);
 			double centerDistance = viewer.getEyePosition().distanceTo(center);

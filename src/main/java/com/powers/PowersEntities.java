@@ -56,6 +56,8 @@ public final class PowersEntities {
 		FabricDefaultAttributeRegistry.register(ECHO_CLONE, AbstractPlayerLikeMob.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHADOW_COMPANION,
 				AbstractPlayerLikeMob.createAttributes());
+		SpawnPlacements.register(RADIANT_SENTINEL, SpawnPlacementTypes.ON_GROUND,
+				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules);
 		SpawnPlacements.register(DARKNESS_CREATURE, SpawnPlacementTypes.ON_GROUND,
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules);
 	}

@@ -7,6 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArtifactWheelRulesTest {
 	@Test
+	void everyVisibleGlyphIsClickableInItsOwnSegmentAtEveryWheelSize() {
+		for (int height : new int[]{180, 240, 360, 540}) {
+			var layout = ArtifactWheelRules.layout(640, height);
+			for (int count = 1; count <= 8; count++) {
+				for (int slot = 0; slot < count; slot++) {
+					double angle = 2 * Math.PI * slot / count;
+					assertEquals(slot, ArtifactWheelRules.wheelTarget(640, height,
+							320 + Math.round(Math.sin(angle) * layout.glyphRadius()),
+							height / 2 - Math.round(Math.cos(angle) * layout.verticalGlyphRadius()), count));
+				}
+			}
+			assertEquals(ArtifactWheelRules.CENTER, ArtifactWheelRules.wheelTarget(640, height, 320, height / 2, 7));
+			assertEquals(ArtifactWheelRules.NONE, ArtifactWheelRules.wheelTarget(640, height, 0, 0, 8));
+		}
+	}
+
+	@Test
 	void eightSegmentsStartAtNorthAndAdvanceClockwise() {
 		assertEquals(0, ArtifactWheelRules.targetAt(100, 100, 100, 50));
 		assertEquals(2, ArtifactWheelRules.targetAt(100, 100, 150, 100));

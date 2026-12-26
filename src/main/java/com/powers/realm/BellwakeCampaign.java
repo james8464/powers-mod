@@ -138,7 +138,7 @@ public final class BellwakeCampaign {
 		for (var story : values()) {
 			int decision = story.decision(log);
 			String place = switch (story) { case ORRERY -> "Light"; case REGISTRY -> "Darkness"; case FERRY -> "Middleworld"; };
-			say(player, story, place + " / " + story.place + (decision == 0 ? "" : " — " + (decision == 1 ? story.first : story.second)));
+			say(player, story, place + " / " + story.place + (decision == 0 ? "" : " · " + (decision == 1 ? story.first : story.second)));
 			if (decision == 0) guide(player, story, log);
 			else if (log.contains("bellwake_reunion")) say(player, story, story.memory(log));
 		}

@@ -9,7 +9,7 @@
     "Indigo Crystal",
     "Crystal"
   ],
-  "answer": "Indigo Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Story acquisition intentionally deferred; no crafting recipe; operator testing only.",
+  "answer": "Indigo Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with amethyst cluster, diamond, lapis lazuli, ender pearl.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

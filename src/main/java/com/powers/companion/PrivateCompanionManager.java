@@ -1,5 +1,4 @@
 package com.powers.companion;
-
 import com.powers.testing.TestingOverrides;
 import com.powers.PowersEntities;
 import com.powers.PowersSounds;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -29,7 +27,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
-
 /** Owns one real Shadow body and its private-apparition presentation per eligible player. */
 public final class PrivateCompanionManager {
 	private static final AtomicLong NEXT_SESSION = new AtomicLong(1L);
@@ -37,10 +34,8 @@ public final class PrivateCompanionManager {
 	private static final Set<UUID> REVEALED = new HashSet<>();
 	private static final Map<UUID, PrivateCompanionSession> SESSIONS = new HashMap<>();
 	private static final Map<UUID, UUID> BODY_OWNERS = new HashMap<>();
-
 	private PrivateCompanionManager() {
 	}
-
 	public static void tickPlayer(ServerPlayer player, int serverTick) {
 		UUID ownerId = player.getUUID();
 		if (!REQUESTED.contains(ownerId)) {
@@ -58,6 +53,9 @@ public final class PrivateCompanionManager {
 
 		PrivateCompanionSession session = ensureSession(player, data);
 		if (session == null) return;
+		if (ShadowTravelRuntime.unloaded(session.body)
+				&& !ShadowTravelRuntime.rejoin(player, session)) return;
+		if (session.orders != null && session.orders.tick(player, session, serverTick)) return;
 		ShadowSight.tick(player, session);
 		if (!CompanionSyncRules.shouldUpdate(serverTick, session.id)) return;
 		if (session.body == null || !session.body.isAlive() || session.body.isRemoved()) {
@@ -177,7 +175,7 @@ public final class PrivateCompanionManager {
 		}
 		request(owner);
 		if (data.revealed()) REVEALED.add(owner.getUUID());
-		ShadowCompanionMessaging.reply(owner, "I am beside you.");
+		ShadowOrders.recall(owner);
 	}
 
 	/** A direct order can draw Shadow from the sword without a second chat command. */

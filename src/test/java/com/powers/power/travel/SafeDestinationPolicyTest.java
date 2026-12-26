@@ -6,6 +6,18 @@ import org.junit.jupiter.api.Test;
 
 class SafeDestinationPolicyTest {
 	@Test
+	void explicitHomeRoutesDoNotOpenOrdinaryCrossRealmTravel() {
+		for (String origin : new String[]{"powers:dark_realm", "powers:light_realm", "powers:middleworld"}) {
+			assertEquals(DestinationFailure.NONE, SafeDestinationResolver.realmFailure(
+					origin, "minecraft:overworld", TravelKind.REALM_BODY, false, 0, 0));
+			assertEquals(DestinationFailure.NONE, SafeDestinationResolver.realmFailure(
+					origin, "minecraft:overworld", TravelKind.REALM_EXIT, true, 0, 0));
+			assertEquals(DestinationFailure.REALM_RESTRICTED, SafeDestinationResolver.realmFailure(
+					origin, "minecraft:the_nether", TravelKind.REALM_EXIT, true, 10, 10));
+		}
+	}
+
+	@Test
 	void maximumBuildHeightIsExclusive() {
 		assertEquals(DestinationFailure.OUT_OF_BOUNDS,
 				SafeDestinationResolver.boundsFailure(0, 320, 0, -64, 320,

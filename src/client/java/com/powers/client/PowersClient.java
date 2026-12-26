@@ -206,6 +206,11 @@ public class PowersClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(RelicPackets.OpenReservoirPayload.TYPE,
 				(payload, context) -> context.client().execute(() -> Minecraft.getInstance().gui.setScreen(
 						new ReservoirTransferScreen(payload))));
+		ClientPlayNetworking.registerGlobalReceiver(CrystalSelectorPackets.OptionsPayload.TYPE,
+				(payload, context) -> context.client().execute(() -> {
+					if (!ClientActionRegistry.accept(payload.revision())) return;
+					Minecraft.getInstance().gui.setScreen(new RainbowConvergenceScreen(payload));
+				}));
 		ClientPlayNetworking.registerGlobalReceiver(CrystalSelectorPackets.OpenPayload.TYPE,
 				(payload, context) -> context.client().execute(() -> {
 					if (!ClientActionRegistry.accept(payload.revision())) return;
@@ -296,9 +301,8 @@ public class PowersClient implements ClientModInitializer {
 				energyHud,
 				PowersMod.id("power_hud"),
 				PowersClient::renderHud);
-		HudElementRegistry.attachElementAfter(
-				PowersMod.id("power_hud"), PowersMod.id("celestial_ruin_flash"),
-				graphics -> ClientCelestialRuinFx.renderFlash(graphics));
+		// The flash covers the whole view, independent of survival HUD visibility.
+		HudElementRegistry.addLast(PowersMod.id("celestial_ruin_flash"), ClientCelestialRuinFx::renderFlash);
 		HudElementRegistry.attachElementAfter(
 				PowersMod.id("power_hud"), PowersMod.id("shadow_status_hud"),
 				graphics -> ShadowStatusHudRenderer.render(graphics));

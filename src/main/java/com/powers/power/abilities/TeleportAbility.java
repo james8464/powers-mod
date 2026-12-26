@@ -254,14 +254,16 @@ public class TeleportAbility extends Ability {
 		}
 		ServerLevel originLevel = (ServerLevel) player.level();
 		Vec3 target = new Vec3(x, y, z);
+		CastSource castSource = CastScalingContext.currentSource();
+		TravelKind route = TeleportDelayedState.route(caster.getUUID(), player.getUUID(),
+				originLevel.dimension(), dimension, castSource);
 		SafeDestinationResolver.Result destination = SafeDestinationResolver.validatePreload(
-				player, targetLevel, target, TravelKind.POWER);
+				player, targetLevel, target, route);
 		if (!destination.allowed()) {
 				TravelFailurePresenter.report(caster, player, target, destination.failure());
 			return false;
 		}
 		AsyncAbilityTransaction transaction = new AsyncAbilityTransaction(caster, data, this);
-		CastSource castSource = CastScalingContext.currentSource();
 		if (!ACTIVE_STORMS.begin(caster.getUUID())) {
 			PowerMessages.overlay(caster, Component.translatable("ability.powers.teleport_storm_active"));
 			return false;
@@ -269,7 +271,8 @@ public class TeleportAbility extends Ability {
 		UUID ownerId = caster.getUUID();
 		PENDING_TELEPORTS.put(ownerId, new PendingTeleport(ownerId, player.getUUID(),
 				originLevel.dimension(), dimension, target, castSource, STORM_TICKS,
-				TELEPORT_DELAY_TICKS, transaction, false));
+				TELEPORT_DELAY_TICKS, transaction, false, route == TravelKind.REALM_EXIT
+						? BodyProxyManager.bodyIdForOwner(player.getUUID()) : null));
 		boolean accepted = TravelChunkLoader.request(ownerId, targetLevel, BlockPos.containing(target),
 				"teleport_power", TeleportAbility::beginLoadedTeleport,
 				TeleportAbility::failLoadedTeleport);
@@ -286,27 +289,26 @@ public class TeleportAbility extends Ability {
 		LivingEntity player = pending == null ? null : findLiving(server, pending.travellerId());
 		ServerLevel originLevel = pending == null ? null : server.getLevel(pending.origin());
 		ServerLevel targetLevel = pending == null ? null : server.getLevel(pending.destination());
-		if (pending == null || caster == null || player == null || originLevel == null
-				|| targetLevel == null) {
+		if (pending == null || caster == null || player == null || originLevel == null || targetLevel == null) {
 			abortStorm(server, pending, caster, player);
 			return;
 		}
 		if (!MagicUseGate.ongoingAllowed(caster) || !subjectMayContinue(player)
 				|| !ServerCastLifecycle.mayContinue(caster, pending.castSource(), ownsPower(caster))
-				|| !player.isAlive() || player.level() != originLevel) {
+				|| !player.isAlive() || player.level() != originLevel || !pending.intact(player)) {
 			abortStorm(server, pending, caster, player);
 			return;
 		}
 		SafeDestinationResolver.Result destination = SafeDestinationResolver.validateExact(
-				player, targetLevel, pending.target(), TravelKind.POWER);
+				player, targetLevel, pending.target(), pending.kind());
 		if (!destination.allowed()) {
 			abortStorm(server, pending, caster, player);
 			TravelFailurePresenter.report(caster, player, pending.target(), destination.failure());
 			return;
 		}
-		boolean bodyStarted = player instanceof ServerPlayer subject
+		boolean bodyStarted = !pending.returning() && player instanceof ServerPlayer subject
 				&& BodyProxyManager.start(subject, BodyProxyKind.MARKING);
-		if (player instanceof ServerPlayer && !bodyStarted) {
+		if (player instanceof ServerPlayer && !bodyStarted && !pending.returning()) {
 			abortStorm(server, pending, caster, player);
 			return;
 		}
@@ -338,7 +340,7 @@ public class TeleportAbility extends Ability {
 		}
 		if (traveller instanceof ServerPlayer subject) AmethystDampening.update(subject);
 		if (caster != traveller) AmethystDampening.update(caster);
-		if (!DelayedTravelRules.travellerMayContinue(true,
+		if (!pending.intact(traveller) || !DelayedTravelRules.travellerMayContinue(true,
 				caster.isAlive() && !caster.isRemoved(), traveller.isAlive() && !traveller.isRemoved(),
 				caster.level() == origin, traveller.level() == origin,
 				AmethystDampening.isDampened(caster), AmethystDampening.isDampened(traveller))
@@ -348,7 +350,7 @@ public class TeleportAbility extends Ability {
 			return;
 		}
 		SafeDestinationResolver.Result revalidated = SafeDestinationResolver.validateExact(
-				traveller, target, pending.target(), TravelKind.POWER);
+				traveller, target, pending.target(), pending.kind());
 		if (!revalidated.allowed()) {
 			abortStorm(server, pending, caster, traveller);
 			TravelFailurePresenter.report(caster, traveller, pending.target(), revalidated.failure());
@@ -362,9 +364,8 @@ public class TeleportAbility extends Ability {
 			abortStorm(server, pending, caster, traveller);
 			return;
 		}
-		if (pending.bodyStarted() && traveller instanceof ServerPlayer subject) {
+		if ((pending.bodyStarted() || pending.returning()) && traveller instanceof ServerPlayer subject)
 			BodyProxyManager.finish(subject);
-		}
 		PowerFx.crossing(origin, departure, arrived.getBbHeight(), arrived.getYRot(), false);
 		PowerFx.crossing(target, arrived.position(), arrived.getBbHeight(), arrived.getYRot(), true);
 		pending.transaction().succeed();
@@ -407,9 +408,7 @@ public class TeleportAbility extends Ability {
 	}
 
 	/** Whether this owner still holds the exact-once teleport-storm lifecycle lease. */
-	public static boolean hasActiveStorm(UUID owner) {
-		return ACTIVE_STORMS.active(owner);
-	}
+	public static boolean hasActiveStorm(UUID owner) { return ACTIVE_STORMS.active(owner); }
 
 	/** Lifecycle cleanup for disconnects and server shutdown. */
 	public static void clearStorm(MinecraftServer server, UUID owner) {

@@ -23,7 +23,9 @@ public final class ImportedItemRules {
 				? idOrTexture.substring(IMPORTED_PREFIX.length()) : idOrTexture;
 		return isLegacyAssetLayer(texture)
 				|| texture.equals("book_grimoire_infernal")
-				|| texture.equals("book_grimoire_recolor_overlay_infernal")
+				|| texture.startsWith("book_grimoire_recolor_overlay_")
+				|| texture.equals("artifact_blackpearl")
+				|| texture.equals("food_sunberries")
 				|| texture.equals("artifact_trilobitefossil");
 	}
 }

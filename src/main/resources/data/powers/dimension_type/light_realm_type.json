@@ -8,8 +8,8 @@
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/ambient_light_color": "#ffffff",
     "minecraft:visual/fog_color": "#ffffff",
-    "minecraft:visual/fog_end_distance": 158.0,
-    "minecraft:visual/fog_start_distance": 64.0,
+    "minecraft:visual/fog_end_distance": 368.0,
+    "minecraft:visual/fog_start_distance": 112.0,
     "minecraft:visual/sky_color": "#ffffff"
   },
   "cardinal_light": "nether",

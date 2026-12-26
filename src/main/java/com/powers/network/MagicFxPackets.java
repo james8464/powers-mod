@@ -350,7 +350,7 @@ public final class MagicFxPackets {
 
 	// A channel refresh must never swallow another caster's simultaneous release in this chunk.
 	static String shapePhase(ShapeFxPayload payload) {
-		return payload.kind() == ShapeFxKind.ASTRAL ? Long.toString(payload.eventId()) : "sustain";
+		return payload.kind().phaseKey(payload.eventId(), payload.phase());
 	}
 
 	/** Sends an already budgeted semantic shape only to its intended observer. */

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:orange_dye",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "id": "powers:orange_crystal",
+    "count": 1
+  }
+}

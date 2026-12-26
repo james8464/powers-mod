@@ -26,7 +26,7 @@ class AttributeModifierIsolationTest {
 	@Test
 	void everyOwnedScaleSpeedHealthAndKnockbackRemovalPreservesForeignModifiers() {
 		Identifier foreign = Identifier.fromNamespaceAndPath("compatibility_fixture", "foreign_modifier");
-		for (String ownedPath : List.of("size_morph", "size_shift_shrink", "size_shift_grow",
+		for (String ownedPath : List.of("size_morph", "size_shift_body",
 				"size_shift_knockback", "super_speed", "double_health", "rank_movement",
 				"rank_resilience", "rank_ward_stability")) {
 			AttributeInstance instance = new AttributeInstance(Attributes.SCALE, ignored -> { });
@@ -43,26 +43,24 @@ class AttributeModifierIsolationTest {
 	}
 
 	@Test
-	void productionNeverClearsAnEntireAttributeOrMutatesCreativeFlightAuthority() throws Exception {
+	void productionNeverClearsAnEntireAttribute() throws Exception {
 		try (var files = Files.walk(Path.of("src/main/java"))) {
 			for (Path source : files.filter(path -> path.toString().endsWith(".java")).toList()) {
 				String text = Files.readString(source);
 				assertFalse(text.contains(".removeModifiers()"), source.toString());
 			}
 		}
-		String flight = Files.readString(Path.of(
-				"src/main/java/com/powers/power/abilities/FlightAbility.java"));
-		assertFalse(flight.contains("getAbilities().mayfly"));
-		assertFalse(flight.contains("flying ="));
 	}
 
 	@Test
-	void authorisedPropulsionResetsOnlyTheOwningPlayersVanillaFloatingCounter() throws Exception {
+	void vanillaFlightUsesOnlyLocalPermissionsAndNoPropulsion() throws Exception {
 		String flight = Files.readString(Path.of(
 				"src/main/java/com/powers/power/abilities/FlightAbility.java"));
-		assertTrue(flight.contains("player.connection.resetFlyingTicks()"),
-				"active server propulsion must not trigger vanilla's allow-flight kick");
-		assertFalse(flight.contains("setFlightAllowed"),
-				"the power must not weaken the server-wide anti-flight policy");
+		assertTrue(flight.contains("abilities.mayfly = true"));
+		assertTrue(flight.contains("abilities.mayfly = false"));
+		assertTrue(flight.contains("player.onUpdateAbilities()"));
+		assertFalse(flight.contains("setDeltaMovement"));
+		assertFalse(flight.contains("resetFlyingTicks"));
+		assertFalse(flight.contains("setFlightAllowed"));
 	}
 }

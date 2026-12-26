@@ -50,6 +50,12 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		setCanPickUpLoot(false);
 	}
 
+	/** The owner stores the persistent identity. A chunk must never resurrect an earlier projection. */
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);

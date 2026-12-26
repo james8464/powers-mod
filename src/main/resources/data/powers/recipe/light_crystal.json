@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:ghast_tear",
+    "minecraft:glowstone",
+    "minecraft:gold_block"
+  ],
+  "result": {
+    "id": "powers:light_crystal",
+    "count": 1
+  }
+}

@@ -44,9 +44,9 @@ the executable numerical mechanic and proves its ordinary/focused output from a 
 
 | Alignment | ID | Depth | Branch | Title | Route | Parents | Mechanic | Profile proof (base → active → focused) |
 |---|---|---:|---|---|---|---|---|---|
-| Light | `legacy_0` | 0 | `origin` | Dormant | Canonical | — | Energy-capacity multiplier | `100 → 101 → 101.5` |
+| Light | `legacy_0` | 0 | `origin` | Dormant | Canonical | none | Energy-capacity multiplier | `100 → 101 → 101.5` |
 | Light | `might_1` | 1 | `might` | Ember-Blooded | Optional | `legacy_0` | Potency multiplier (`fire`) | `100 → 106 → 109` |
-| Darkness | `legacy_0` | 0 | `abyss` | Unmarked | Canonical | — | Stealth-strength multiplier | `100 → 101.8 → 102.7` |
+| Darkness | `legacy_0` | 0 | `abyss` | Unmarked | Canonical | none | Stealth-strength multiplier | `100 → 101.8 → 102.7` |
 """,
                 target.read_text(encoding="utf-8"),
             )

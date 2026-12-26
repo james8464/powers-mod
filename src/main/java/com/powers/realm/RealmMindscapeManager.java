@@ -47,6 +47,7 @@ public final class RealmMindscapeManager {
 		for (Map.Entry<ServerLevel, RealmKind> entry : activeRealms.entrySet()) {
 			RealmLandmarkSavedData data = server.overworld().getDataStorage()
 					.computeIfAbsent(RealmLandmarkSavedData.TYPE);
+			if (server.getTickCount() % 20 == 0) RealmResidents.tick(entry.getKey(), data);
 			RealmLandmarkConstruction.tick(entry.getKey(), entry.getValue(), data);
 			if (pulse) RealmHeraldManager.tick(entry.getKey(), entry.getValue());
 		}
@@ -86,22 +87,13 @@ public final class RealmMindscapeManager {
 			PowerFx.burst(level, center, kind == RealmKind.LIGHT ? com.powers.PowersParticles.GLYPH : com.powers.PowersParticles.MOTE,
 					24, 1.1, 0.08);
 			PowerFx.sound(level, center, SoundEvents.END_PORTAL_SPAWN, 0.8f, kind == RealmKind.LIGHT ? 1.4f : 0.55f);
-			player.sendSystemMessage(Component.translatable("realm.powers.landmark_discovered",
-					Component.translatable("realm.powers.landmark."
-							+ site.landmarkType().name().toLowerCase(java.util.Locale.ROOT))));
-			player.sendSystemMessage(Component.translatable(site.memoryKey()));
 			Bellwake.discovery(player, site, data.realmMemories());
-			player.sendSystemMessage(Component.translatable("realm.powers.path_offer",
-					Component.translatable(site.pathKey()), site.offeredPath()));
 			data.refundEnergy(site.rewardEnergy());
 			if (kind == RealmKind.LIGHT) SkillQuestTracker.recordLightMemory(player);
-			player.sendSystemMessage(Component.translatable("realm.powers.energy_restored", site.rewardEnergy()));
 			PowersPackets.syncTo(player);
 			long found = data.realmMemories().stream().filter(id -> id.startsWith(kind == RealmKind.LIGHT ? "light_" : "dark_")).count();
 			if (found == RealmLayout.sites(kind).size()) {
 				player.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 1200, 2, true, true));
-				player.sendSystemMessage(Component.translatable(kind == RealmKind.LIGHT
-						? "realm.powers.light_complete" : "realm.powers.dark_complete"));
 			}
 		}
 	}
@@ -115,11 +107,6 @@ public final class RealmMindscapeManager {
 		} else {
 			PowerFx.burst(level, pos, com.powers.PowersParticles.MOTE, 2, 5.0, 0.01);
 			PowerFx.burst(level, pos, com.powers.PowersParticles.ECLIPSE, 1, 4.0, 0.0);
-		}
-		if (tick % 200 == 0) {
-			PowerFx.sound(level, pos, kind == RealmKind.LIGHT ? SoundEvents.AMETHYST_BLOCK_CHIME
-					: SoundEvents.SCULK_SHRIEKER_SHRIEK, kind == RealmKind.LIGHT ? 0.25f : 0.12f,
-					kind == RealmKind.LIGHT ? 1.6f : 0.45f);
 		}
 	}
 

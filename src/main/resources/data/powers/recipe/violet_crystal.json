@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:purple_dye",
+    "minecraft:chorus_fruit"
+  ],
+  "result": {
+    "id": "powers:violet_crystal",
+    "count": 1
+  }
+}

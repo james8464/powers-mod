@@ -18,12 +18,17 @@ public final class HudMath {
 		return (int) Math.min(20, (clamped * 20L + capacity - 1L) / capacity);
 	}
 
-	/** Atlas column: 0 empty, 1 left-half-filled, 2 full for a right-to-left symbol. */
+	/** The right-anchored row fills from right to left. A single half unit occupies the right side. */
 	public static int energyFillColumn(int halfUnits, int symbol) {
 		int threshold = Math.clamp(symbol, 0, 9) * 2;
 		int clamped = Math.clamp(halfUnits, 0, 20);
 		if (clamped >= threshold + 2) return 2;
 		return clamped == threshold + 1 ? 1 : 0;
+	}
+
+	/** Leftmost lit interior pixel in the 9px atlas and fallback symbol. */
+	public static int energyStart(int fill) {
+		return fill == 2 ? 0 : fill == 1 ? 4 : 9;
 	}
 
 	public static HudEnergyMode mode(int energy, boolean dampened, boolean darkness) {

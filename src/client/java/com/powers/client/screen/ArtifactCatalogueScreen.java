@@ -212,7 +212,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void choose() {
 		if (selected == null || state.locked(selected)) return;
 		int option = switch (selected.abilityId()) {
-			case "size_shift" -> sizeMorphOption;
+			case "size_shift" -> selected.key().equals("crystal/size_shift") ? -1 : sizeMorphOption;
 			case "gravity_displacement" -> gravityOption;
 			default -> -1;
 		};
@@ -231,7 +231,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 		boolean selectable = selected != null && !state.locked(selected);
 		if (selectButton != null) selectButton.active = selectable;
 		if (sizeMorphControl != null) sizeMorphControl.setVisible(selected != null
-				&& selected.abilityId().equals("size_shift"));
+				&& selected.key().equals("innate/size_shift"));
 		if (gravityControl != null) gravityControl.setVisible(selected != null
 				&& selected.abilityId().equals("gravity_displacement"));
 		for (int slot = 0; slot < favouriteButtons.size(); slot++) {

@@ -15,8 +15,9 @@ final class CelestialComfort {
 
 	static int afterglow(int ticks, double effectScale, boolean hideFlashes) {
 		if (hideFlashes || effectScale < 0.45) return 0;
-		// Keep the original hold and decay envelope while preserving combat visibility.
-		return (int) Math.round(CelestialRuinPresentation.flashAlpha(ticks)
-				* Math.min(1, effectScale) * 56 / 255);
+		// Opaque on impact. The fourth-power tail restores visibility before
+		// the last embers fade, without repeated flashes.
+		double light = CelestialRuinPresentation.flashAlpha(ticks) / 255.0;
+		return (int) Math.round(255 * Math.min(1, effectScale) * light * light * light * light);
 	}
 }

@@ -25,8 +25,10 @@ public final class DarknessCreature extends AbstractPlayerLikeMob {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return super.canAttack(target) && !ArchivistLifecycle.isArchivist(target) && GuardianFactionRules.mayTarget(
+		return super.canAttack(target) && !com.powers.realm.MiddleworldOutpostManager.protects(level())
+				&& !ArchivistLifecycle.isArchivist(target)
+				&& (target instanceof FirstVessel || GuardianFactionRules.mayTarget(
 				ArtifactAlignment.DARKNESS, guardianOwner(), target.getUUID(),
-				target.entityTags().contains(SkillSystem.DARKNESS_TAG));
+				target.entityTags().contains(SkillSystem.DARKNESS_TAG)));
 	}
 }

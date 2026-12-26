@@ -99,6 +99,7 @@ final class PowersServerLifecycle {
 	private static void onJoin(ServerPlayer player) {
 		com.powers.testing.network.PacketFaultController.joined(player);
 		PlayerPowerTicker.migrateLegacyRealmGamemode(player);
+		com.powers.power.abilities.FlightAbility.restore(player);
 		if (!PowersConfigLoader.get().persistCooldowns()) {
 			PlayerPowers.get(player).clearCooldowns();
 		}
@@ -118,6 +119,7 @@ final class PowersServerLifecycle {
 		com.powers.power.crystals.MindscapeCrystalAbility.cancel(
 				newPlayer.level().getServer(), oldPlayer.getUUID());
 		PlayerPowerTicker.migrateLegacyRealmGamemode(newPlayer);
+		com.powers.power.abilities.FlightAbility.restore(newPlayer);
 		PrivateCompanionManager.forget(oldPlayer);
 		com.powers.companion.ShadowCompanionStore.clearBody(newPlayer);
 		MagicRuntime.global().clearOwner(oldPlayer.getUUID());

@@ -63,8 +63,11 @@ public final class ModeCrystalAbility extends Ability {
 			PlayerPowers.get(player).setSelectedCrystalMode(crystalPath, nextIndex);
 			PlayerPowers.get(player).setSelectedCrystalModeKey(crystalPath, modes.get(nextIndex).id().getPath());
 			Ability next = modes.get(nextIndex);
-			PowerMessages.overlay(player,
-					Component.translatable("crystal.powers.mode_selected", next.name()));
+			if (next instanceof CreativityManifestationAbility) {
+				com.powers.network.CrystalSelectorPackets.openBlueprints(player);
+			} else {
+				PowerMessages.overlay(player, Component.translatable("crystal.powers.mode_selected", next.name()));
+			}
 			return true;
 		}
 		// Track the underlying ability as well as this crystal surface so a
@@ -117,8 +120,12 @@ public final class ModeCrystalAbility extends Ability {
 		CrystalDiscoveryStore.initializeSelection(player, crystalPath, modeIds());
 		PlayerPowers.get(player).setSelectedCrystalMode(crystalPath, selected);
 		PlayerPowers.get(player).setSelectedCrystalModeKey(crystalPath, modes.get(selected).id().getPath());
-		PowerMessages.overlay(player, Component.translatable(
-				"crystal.powers.mode_selected", modes.get(selected).name()));
+		if (modes.get(selected) instanceof SizeShiftAbility) {
+			com.powers.network.CrystalSelectorPackets.openSizes(player);
+		} else {
+			PowerMessages.overlay(player, Component.translatable(
+					"crystal.powers.mode_selected", modes.get(selected).name()));
+		}
 		return true;
 	}
 }

@@ -1,27 +1,22 @@
 package com.powers.client.screen;
 
-import com.powers.client.AbilityGlyphRenderer;
 import com.powers.client.ClientInteractionPreferences;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.network.ShadowSwordPackets;
 import com.powers.power.abilities.SizeMorphRules;
+import com.powers.power.crystals.CrystalSizeShiftRules;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
 /** Non-pausing eight-favourite artifact wheel backed by server-authored menu state. */
-public final class ShadowSwordScreen extends Screen {
+public final class ShadowSwordScreen extends CastingWheelScreen {
 	private final ArtifactMenuState state;
-	private List<String> favourites;
-	private int hovered = ArtifactWheelRules.NONE;
-	private int openTicks;
+	private final List<String> favourites;
 
 	public ShadowSwordScreen(long revision, String alignment, String initialKey, int rank,
 			int sizeMorphOption, int energy,
@@ -44,64 +39,11 @@ public final class ShadowSwordScreen extends Screen {
 		this.favourites = state.favourites();
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
-	}
+	@Override protected int slots() { return favourites.size(); }
+	@Override protected boolean quickCast() { return true; }
 
 	@Override
-	public void tick() {
-		openTicks++;
-	}
-
-	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics) {
-		// The wheel deliberately leaves gameplay visible and unpaused.
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != 0) return super.mouseClicked(event, doubleClick);
-		ArtifactWheelRules.Layout layout = ArtifactWheelRules.layout(width, height);
-		int target = ArtifactWheelRules.targetAt(width / 2, wheelCenterY(), event.x(), event.y(),
-				layout.outerRadius());
-		if (target == ArtifactWheelRules.CENTER) {
-			openCatalogue();
-			return true;
-		}
-		if (target >= 0) {
-			choose(target);
-			return true;
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
-
-	@Override
-	public boolean keyPressed(KeyEvent event) {
-		int slot = ArtifactWheelRules.numberSlot(event.key());
-		if (slot >= 0) {
-			choose(slot);
-			return true;
-		}
-		return super.keyPressed(event);
-	}
-
-	@Override
-	public boolean keyReleased(KeyEvent event) {
-		ArtifactWheelRules.ReleaseAction release = ArtifactWheelRules.releaseAction(
-				ClientInteractionPreferences.releaseToCast(), event.key(), hovered);
-		if (release != ArtifactWheelRules.ReleaseAction.NONE) {
-			choose(hovered, release == ArtifactWheelRules.ReleaseAction.CAST);
-			return true;
-		}
-		return super.keyReleased(event);
-	}
-
-	private void choose(int slot) {
-		choose(slot, false);
-	}
-
-	private void choose(int slot, boolean cast) {
+	protected void choose(int slot, boolean cast) {
 		if (slot < 0 || slot >= favourites.size()) return;
 		ArtifactActionDefinition action = state.action(favourites.get(slot));
 		if (action == null || state.locked(action)) return;
@@ -120,56 +62,42 @@ public final class ShadowSwordScreen extends Screen {
 				&& state.action(key) != null && !state.locked(state.action(key));
 	}
 
-	private void openCatalogue() {
+	@Override
+	protected void center() {
 		minecraft.gui.setScreen(new ArtifactCatalogueScreen(state));
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		int centerX = width / 2;
-		int centerY = wheelCenterY();
-		ArtifactWheelRules.Layout layout = ArtifactWheelRules.layout(width, height);
-		hovered = ArtifactWheelRules.targetAt(centerX, centerY, graphics.mouseX(), graphics.mouseY(),
-				layout.outerRadius());
-		drawWheel(graphics, centerX, centerY, layout);
-		int titleY = Math.max(8, centerY - layout.outerRadius() - 19);
-		graphics.fill(centerX - 80, titleY - 3, centerX + 80, titleY + 10, 0xDF101010);
-		graphics.centeredText(font, title, centerX, titleY, accent());
-		Component secondary = Component.translatable(ClientInteractionPreferences.releaseToCast()
+	@Override protected Component centerLabel() {
+		return Component.translatable("screen.powers.artifact.wheel.catalogue");
+	}
+
+	@Override protected Component hint() {
+		return Component.translatable(ClientInteractionPreferences.releaseToCast()
 				? "screen.powers.artifact.wheel.hint_cast" : "screen.powers.artifact.wheel.hint");
-		if (hovered >= 0) {
-			ArtifactActionDefinition action = state.action(favourites.get(hovered));
-			if (action != null) secondary = state.actionName(action);
-		}
-		PowersMenuChrome.heading(graphics, font, secondary, centerX, titleY + 13,
-				Math.min(width - 8, font.width(secondary) + 12));
 	}
 
-	private void drawWheel(GuiGraphicsExtractor graphics, int centerX, int centerY,
-			ArtifactWheelRules.Layout layout) {
-		for (int slot = 0; slot < ArtifactWheelRules.SLOT_COUNT; slot++) {
-			double angle = -Math.PI / 2.0 + slot * Math.PI * 2.0 / ArtifactWheelRules.SLOT_COUNT;
-			int glyphX = centerX + (int) Math.round(Math.cos(angle) * layout.glyphRadius());
-			int glyphY = centerY + (int) Math.round(Math.sin(angle) * layout.verticalGlyphRadius());
-			drawSegment(graphics, glyphX, glyphY, slot == hovered);
-			ArtifactActionDefinition action = state.action(favourites.get(slot));
-			int color = action == null || state.locked(action)
-					? 0xFF666666 : action.key().equals(state.selectedKey()) ? 0xFFFFFFFF : accent();
-			AbilityGlyphRenderer.draw(graphics, action == null ? null : action.abilityId(),
-					glyphX, glyphY, color);
-			graphics.text(font, Integer.toString(slot + 1), glyphX - 14, glyphY - 13,
-					slot == hovered ? 0xFFFFFFFF : 0xFFAAAAAA, true);
-			if (action != null) drawLiveStatus(graphics, action, glyphX, glyphY, layout, slot == hovered);
-		}
-		int centerColor = hovered == ArtifactWheelRules.CENTER ? 0xE0545454 : 0xD0101010;
-		graphics.fill(centerX - 31, centerY - 11, centerX + 31, centerY + 11, centerColor);
-		graphics.fill(centerX - 28, centerY - 8, centerX + 28, centerY + 8, 0xEE080808);
-		graphics.centeredText(font, Component.translatable("screen.powers.artifact.wheel.catalogue"),
-				centerX, centerY - 4, hovered == ArtifactWheelRules.CENTER ? 0xFFFFFFFF : accent());
+	@Override protected Component name(int slot) {
+		var action = state.action(favourites.get(slot));
+		return action == null ? hint() : state.actionName(action);
 	}
 
-	private void drawLiveStatus(GuiGraphicsExtractor graphics, ArtifactActionDefinition action,
-			int glyphX, int glyphY, ArtifactWheelRules.Layout layout, boolean details) {
+	@Override protected String glyph(int slot) {
+		var action = state.action(favourites.get(slot));
+		return action == null ? null : action.abilityId();
+	}
+
+	@Override protected boolean selected(int slot) { return favourites.get(slot).equals(state.selectedKey()); }
+
+	@Override protected int color(int slot) {
+		var action = state.action(favourites.get(slot));
+		return action == null || state.locked(action) ? 0xFF666666 : selected(slot) ? 0xFFFFFFFF : accent();
+	}
+
+	@Override
+	protected void drawStatus(GuiGraphicsExtractor graphics, int slot, int glyphX, int glyphY,
+			ArtifactWheelRules.Layout layout, boolean details) {
+		var action = state.action(favourites.get(slot));
+		if (action == null) return;
 		ArtifactWheelRules.SegmentStatus status = ArtifactWheelRules.segmentStatus(
 				state.cost(action), state.energy(),
 				ArtifactWheelRules.remainingCooldown(state.cooldown(action), openTicks),
@@ -184,8 +112,14 @@ public final class ShadowSwordScreen extends Screen {
 				status.locked() ? 0xFFADADAD : 0xFFE8E8E8);
 		int costY = glyphY + 18;
 		String variant = switch (action.abilityId()) {
-			case "size_shift" -> status.variant() >= 0 && SizeMorphRules.isValidOption(status.variant())
-					? " " + SizeMorphRules.scale(status.variant()) + "×" : "";
+			case "size_shift" -> {
+				if (action.key().equals("crystal/size_shift")) {
+					yield CrystalSizeShiftRules.valid(status.variant())
+							? " " + CrystalSizeShiftRules.SCALES.get(status.variant()) + "×" : "";
+				}
+				yield SizeMorphRules.isValidOption(status.variant())
+						? " " + SizeMorphRules.scale(status.variant()) + "×" : "";
+			}
 			case "gravity_displacement" -> status.variant() >= 0
 					? " " + Component.translatable(switch (com.powers.item.artifact.ArtifactMenuRules
 							.normalizeGravityOption(status.variant())) {
@@ -213,18 +147,8 @@ public final class ShadowSwordScreen extends Screen {
 		}
 	}
 
-	private void drawSegment(GuiGraphicsExtractor graphics, int glyphX, int glyphY,
-			boolean highlighted) {
-		int fill = highlighted ? 0xE0545454 : 0xC0202020;
-		graphics.fill(glyphX - 12, glyphY - 12, glyphX + 12, glyphY + 12, fill);
-		graphics.fill(glyphX - 10, glyphY - 10, glyphX + 10, glyphY + 10, 0xD0080808);
-	}
-
-	private int wheelCenterY() {
-		return height / 2 - Math.min(25, height / 12);
-	}
-
-	private int accent() {
+	@Override
+	protected int accent() {
 		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFCECECE : 0xFFFFE7A0;
 	}
 }

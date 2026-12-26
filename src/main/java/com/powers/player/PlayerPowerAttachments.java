@@ -75,7 +75,7 @@ final class PlayerPowerAttachments {
 			PowersMod.id("flight_pose"), builder -> builder.syncWith(
 					net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
 					net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
-	static final AttachmentType<Integer> FLIGHT_SNAPSHOT = sessionInt("flight_snapshot", -1);
+	static final AttachmentType<Integer> FLIGHT_SNAPSHOT = persistentInt("flight_snapshot", -1);
 	static final AttachmentType<Boolean> TELEPORT_CONSENT = persistentBoolean("teleport_consent");
 	static final AttachmentType<Boolean> LOCATOR_CONSENT = persistentBoolean("locator_consent");
 	static final AttachmentType<Boolean> COMPANION_CONSENT = persistentBoolean("companion_consent");

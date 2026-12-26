@@ -75,6 +75,10 @@ public final class SkillSystem {
 	public static void refresh(ServerPlayer player) {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		data.reconcileAffinity(player);
+		if (com.powers.testing.TestingOverrides.unrestricted(player.getUUID())) {
+			applyRank(player);
+			return;
+		}
 		ServerAdvancementManager advancements = player.level().getServer().getAdvancements();
 		// levels are earned through advancements; find the highest one done.
 		// the stored level is the floor, so temporarily revoking the tree
@@ -85,6 +89,7 @@ public final class SkillSystem {
 				highest = Math.max(highest, level);
 			}
 		}
+		highest = RankSeats.level(player, false, highest);
 		if (highest != data.skillLevel()) {
 			data.setSkillLevel(player, highest);
 			PowerMessages.sendImportant(player, "skill.powers.advanced", 3, rank(highest));
@@ -98,6 +103,7 @@ public final class SkillSystem {
 					highestDarkness = Math.max(highestDarkness, level);
 				}
 			}
+			highestDarkness = RankSeats.level(player, true, highestDarkness);
 			if (highestDarkness != data.darknessLevel()) {
 				data.setDarknessLevel(player, highestDarkness);
 				PowerMessages.sendImportant(player, "skill.powers.darkness_advanced", 3,
@@ -187,6 +193,7 @@ public final class SkillSystem {
 	 * so an allegiance change never destroys earned progression.
 	 */
 	public static void syncPathVisibility(ServerPlayer player) {
+		if (com.powers.testing.TestingOverrides.unrestricted(player.getUUID())) return;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		AdvancementPathRules.Selection selection = AdvancementPathRules.select(
 				hasDarknessTag(player), data.skillLevel(), data.darknessLevel());

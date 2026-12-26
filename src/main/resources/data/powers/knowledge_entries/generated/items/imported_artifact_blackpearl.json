@@ -7,9 +7,9 @@
     "imported_artifact_blackpearl",
     "imported artifact blackpearl",
     "Black Pearl",
-    "Relic or lore catalyst"
+    "Compatibility asset alias"
   ],
-  "answer": "Black Pearl is a relic or lore catalyst. Arcane Crucible reagent or memory fragment interpreted by Shadow. Survival acquisition/status: Thematic archaeology and structure salvage.",
+  "answer": "Black Pearl is a compatibility asset alias. Hidden; retained only for old saves and model composition. Survival acquisition/status: Deferred/hidden.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

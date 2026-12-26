@@ -82,7 +82,8 @@ public final class SafeDestinationResolver {
 		if (!target.getFluidState(feet).isEmpty() || !target.getFluidState(head).isEmpty()) {
 			return new Result(DestinationFailure.HAZARD, requested);
 		}
-		if (kind == TravelKind.POWER || kind == TravelKind.CRYSTAL || kind == TravelKind.COMPANION) {
+		if (kind == TravelKind.POWER || kind == TravelKind.CRYSTAL || kind == TravelKind.COMPANION
+				|| kind == TravelKind.REALM_EXIT) {
 			BlockPos floor = feet.below();
 			var support = target.getBlockState(floor);
 			if (!support.entityCanStandOn(target, floor, subject)
@@ -141,6 +142,9 @@ public final class SafeDestinationResolver {
 				|| origin.equals(target)) {
 			return DestinationFailure.NONE;
 		}
+		if (kind == TravelKind.REALM_EXIT) return target.equals("minecraft:overworld")
+				? DestinationFailure.NONE : DestinationFailure.REALM_RESTRICTED;
+		if (kind == TravelKind.REALM_BODY) return DestinationFailure.NONE;
 		boolean qualifiedDarkness = darknessTag && darknessLevel >= SkillSystem.DARKNESS_GATE_LEVEL;
 		boolean fromMindscape = origin.equals("powers:dark_realm") || origin.equals("powers:light_realm");
 		if (fromMindscape) {
@@ -158,7 +162,8 @@ public final class SafeDestinationResolver {
 	}
 
 	private static boolean recovery(TravelKind kind) {
-		return kind == TravelKind.PLAYER_RETURN || kind == TravelKind.FATAL_SOUL_RETURN
+		return kind == TravelKind.PLAYER_RETURN || kind == TravelKind.REALM_BODY
+				|| kind == TravelKind.FATAL_SOUL_RETURN
 				|| kind == TravelKind.ADMIN_RECOVERY;
 	}
 }

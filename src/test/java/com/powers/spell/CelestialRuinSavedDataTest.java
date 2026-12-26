@@ -11,6 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class CelestialRuinSavedDataTest {
 	@Test
+	void radialCoreAndItsIndependentPendingBoundarySurviveRestart() {
+		var done = new com.powers.util.BoundedSphereCursor(120).preview(Integer.MAX_VALUE);
+		var original = new CelestialRuinSavedData.Snapshot("minecraft:overworld", 2, 80, 9,
+				"123e4567-e89b-12d3-a456-426614174000", 0, true, done, 8_000,
+				"bowl", done, 12_000, false, true, 2_781, 10_240);
+		var encoded = CelestialRuinSavedData.CODEC.encodeStart(JsonOps.INSTANCE,
+				new CelestialRuinSavedData(List.of(original))).getOrThrow();
+		var restored = CelestialRuinSavedData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+		assertEquals(original, restored.snapshots().getFirst());
+	}
+
+	@Test
 	void codecRoundTripPreservesCountdownAndDestructionCursor() {
 		CelestialRuinSavedData.Snapshot snapshot = new CelestialRuinSavedData.Snapshot(
 				"powers:dark_realm", 12, 90, -4,
@@ -39,6 +51,7 @@ class CelestialRuinSavedDataTest {
 		var legacy = CelestialRuinSavedData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
 		assertFalse(legacy.snapshots().getFirst().dark());
 		assertFalse(legacy.snapshots().getFirst().expanded());
+		assertEquals(-1, legacy.snapshots().getFirst().bowlStep());
 	}
 
 	@Test

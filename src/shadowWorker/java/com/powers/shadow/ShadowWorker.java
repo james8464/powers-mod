@@ -16,7 +16,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 /** Host-side inference process. The caller supplies a complete, independent ChatML prompt per line. */
 public final class ShadowWorker {
 	private static final int CONTEXT = 2048;
-	private static final int REPLY_TOKENS = 72;
+	private static final int REPLY_TOKENS = 48;
 
 	private ShadowWorker() {}
 
@@ -37,9 +37,10 @@ public final class ShadowWorker {
 		}
 		var output = System.out;
 		System.setOut(System.err); // Keep the native loader's diagnostics off the protocol pipe.
+		int threads = Math.clamp(Runtime.getRuntime().availableProcessors(), 2, 6);
 		var parameters = new ModelParameters().setModel(args[0])
 				.setCtxSize(CONTEXT).setParallel(1).setGpuLayers(0)
-				.setThreads(3).setThreadsBatch(3).disableLog();
+				.setThreads(threads).setThreadsBatch(threads).disableLog();
 		try (var input = new BufferedReader(new InputStreamReader(System.in, UTF_8));
 				var model = new LlamaModel(parameters)) {
 			for (String request; (request = input.readLine()) != null;) {
@@ -61,15 +62,7 @@ public final class ShadowWorker {
 		String prompt = new String(Base64.getDecoder().decode(request), UTF_8);
 		if (prompt.isBlank() || model.encode(prompt).length + REPLY_TOKENS >= CONTEXT) return "";
 		String reply = complete(model, prompt);
-		if (usable(prompt, reply)) return reply;
-		// A small model can echo a previous user turn or output stage directions.
-		// Give it one fresh continuation, then let the host use its grounded fallback.
-		String cue = "Speak to your ally directly in one short sentence. Answer only the last question. "
-				+ "No brackets, questions, quotes or narration.\n";
-		String retry = prompt.replace("<|im_start|>system\n", "<|im_start|>system\n" + cue);
-		if (retry.equals(prompt) || model.encode(retry).length + REPLY_TOKENS >= CONTEXT) return "";
-		reply = complete(model, retry);
-		return usable(retry, reply) ? reply : "";
+		return usable(prompt, reply) ? reply : "";
 	}
 
 	static boolean usable(String prompt, String reply) {
@@ -85,7 +78,7 @@ public final class ShadowWorker {
 
 	private static String complete(LlamaModel model, String prompt) {
 		var inference = new InferenceParameters(prompt)
-				.setUseChatTemplate(false).setCachePrompt(false)
+				.setUseChatTemplate(false).setCachePrompt(true)
 				.setNPredict(REPLY_TOKENS).setTemperature(0.55f).setTopP(0.9f)
 				.setStopStrings("<|im_end|>", "<|im_start|>", "<|endoftext|>", "\n");
 		return model.complete(inference).strip();

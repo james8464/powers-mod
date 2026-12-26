@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:yellow_dye",
+    "minecraft:golden_apple"
+  ],
+  "result": {
+    "id": "powers:yellow_crystal",
+    "count": 1
+  }
+}

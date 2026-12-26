@@ -37,6 +37,7 @@ public final class PowerProtection {
 	/** Entity-safe terrain decision used by Shadow, guardians, and player powers. */
 	public static ProtectionDecision blockDecision(LivingEntity caster, ServerLevel level, BlockPos pos) {
 		ResolvedPowerPolicy policy = ResolvedPowerPolicy.resolve(level);
+		if (com.powers.realm.MiddleworldOutpostManager.protects(level)) return ProtectionDecision.DENY_SAFE_ZONE;
 		ProtectionDecision builtIn = blockDecision(policy, isSafeZone(level, Vec3.atCenterOf(pos)),
 				level.getBlockEntity(pos) != null);
 		if (builtIn != ProtectionDecision.ALLOW) return builtIn;
@@ -78,6 +79,7 @@ public final class PowerProtection {
 	 * Safe zones and external claim adapters still run separately at each position. */
 	public static boolean mayAffectBlock(ServerLevel level, BlockPos pos,
 			ResolvedPowerPolicy policy, net.minecraft.world.level.block.state.BlockState state) {
+		if (com.powers.realm.MiddleworldOutpostManager.protects(level)) return false;
 		boolean safe = !PowersConfigLoader.get().safeZones().isEmpty() && isSafeZone(level, Vec3.atCenterOf(pos));
 		return blockDecision(policy, safe, state.hasBlockEntity()) == ProtectionDecision.ALLOW
 				&& adapterAllows(ProtectionAction.TERRAIN, null, null, level, pos);
@@ -115,6 +117,7 @@ public final class PowerProtection {
 
 	/** Safe zones prevent offensive power damage regardless of target type. */
 	public static boolean mayHarm(ServerPlayer caster, LivingEntity target) {
+		if (com.powers.realm.MiddleworldOutpostManager.protects(target.level())) return false;
 		return caster == target || !isSafeZone((ServerLevel) target.level(), target.position())
 				&& adaptersAllow(ProtectionAction.DAMAGE, caster, target,
 						(ServerLevel) target.level(), target.blockPosition());
@@ -122,6 +125,7 @@ public final class PowerProtection {
 
 	/** Event-level safety net covering every POWERS damage source, including persisted unowned events. */
 	public static boolean mayPowerDamage(net.minecraft.world.entity.Entity source, LivingEntity target) {
+		if (com.powers.realm.MiddleworldOutpostManager.protects(target.level())) return false;
 		if (source == target) return true;
 		ServerLevel level = (ServerLevel) target.level();
 		if (isSafeZone(level, target.position())) return false;

@@ -132,7 +132,7 @@ public abstract class Ability {
 	public void tickActive(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 	}
 
-	/** Server tick cadence for active toggles; propulsion flight requires every tick. */
+	/** Server tick cadence for active toggles. */
 	public int activeTickInterval() {
 		return 5;
 	}

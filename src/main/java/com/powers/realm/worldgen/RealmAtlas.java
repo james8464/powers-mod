@@ -34,7 +34,7 @@ public enum RealmAtlas {
 		return fromId(level.dimension().identifier().toString());
 	}
 
-	static RealmAtlas fromId(String id) {
+	public static RealmAtlas fromId(String id) {
 		return switch (id) {
 			case "powers:light_realm" -> LIGHT;
 			case "powers:dark_realm" -> DARK;

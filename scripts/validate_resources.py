@@ -509,8 +509,14 @@ def validate(root: Path) -> list[str]:
         data = parsed.get(path, {})
         result = data.get("result", {}) if isinstance(data, dict) else {}
         result_id = result.get("id", "") if isinstance(result, dict) else str(result)
-        if result_id.startswith("powers:") and "crystal" in result_id:
-            errors.append(f"{path}: crystal recipes are intentionally unreleased")
+        if result_id in {"powers:lycanbane", "powers:heavenly_partisan", "powers:infected_rainbow_crystal"}:
+            errors.append(f"{path}: creative or legacy items cannot have recipes")
+        if result_id.startswith("powers:") and result_id.endswith("_crystal"):
+            ingredients = data.get("ingredients", [])
+            if (data.get("type") != "minecraft:crafting_shapeless" or result_id != f"powers:{path.stem}"
+                    or not isinstance(ingredients, list) or not 1 <= len(ingredients) <= 9
+                    or result_id in ingredients):
+                errors.append(f"{path}: expected a non-recursive shapeless crystal recipe")
 
     if "item.powers.crystal_frostcythe" in lang:
         errors.append("stale typo translation item.powers.crystal_frostcythe")

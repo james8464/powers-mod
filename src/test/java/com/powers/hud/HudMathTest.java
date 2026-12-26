@@ -58,4 +58,15 @@ class HudMathTest {
 		assertEquals(0xFFFFD166, HudMath.secondStepRuneColor(1, 4));
 		assertEquals(0xFFD7F8FF, HudMath.secondStepRuneColor(-2, -4));
 	}
+
+	@Test
+	void rightAnchoredEnergyRowNeverLeavesAHoleBetweenHalves() {
+		for (int units = 0; units <= 20; units++) {
+			for (int symbol = 0; symbol < 10; symbol++) {
+				int split = HudMath.energyStart(HudMath.energyFillColumn(units, symbol));
+				assertEquals(units >= 2 * symbol + 1, split <= 6);
+				assertEquals(units >= 2 * symbol + 2, split <= 2);
+			}
+		}
+	}
 }

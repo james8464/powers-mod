@@ -25,6 +25,10 @@ public final class ShadowDialogueEngine {
 	static String conversation(String question, ShadowConversationMemory memory) {
 		String cue = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'')
 				.replaceAll("[.!?]+$", "").replaceAll("\\s+", " ");
+		cue = cue.replaceFirst("\\b(?:really|actually|honestly) ", "");
+		if (cue.contains("what would you do if i disappeared")) {
+			return "I’d start where I last heard your voice. Then I’d tear every door off its hinges until I found you.";
+		}
 		if (!memory.turns().isEmpty() && cue.matches("why|go on|tell me more|what do you mean|how so")) {
 			var last = memory.turns().getLast().owner().toLowerCase(Locale.ROOT).replace('’', '\'');
 			if (last.contains("trust") || last.contains("betray") || last.contains("loyal")) {
@@ -79,7 +83,7 @@ public final class ShadowDialogueEngine {
 					vary(memory, "Careful. I might get used to hearing that.", "Then let me earn it. What do you need?",
 							"You know, I had a very clever answer ready. I’ve forgotten it.");
 			case "what can you do", "help", "how do i command you" ->
-					"Say “shadow, guard” to keep me close, “shadow, attack” and a name to turn me loose. I can fetch, conjure and scout, too.";
+					"Say “shadow, guard” to keep me close, “shadow, attack” and a name to turn me loose. I can scout, fetch, cast or bring you home. Try “take me to the Overworld then watch my back”.";
 			case "how do i see through your eyes", "how do i see what you see", "can i see what you see" ->
 					"Say “shadow, view” and borrow my eyes. Say “shadow, return my sight” when you’ve seen enough.";
 			case "can you find things", "what can you sense", "how do i find enemies" ->

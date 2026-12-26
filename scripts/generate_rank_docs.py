@@ -97,7 +97,7 @@ def render(root: Path, expected_nodes: int) -> str:
             identities.add(identity)
             if not node["perks"]:
                 raise ValueError(f"Rank node has no executable mechanic: {alignment} {node['id']}")
-            parents = ", ".join(f"`{parent}`" for parent in node["parents"]) or "—"
+            parents = ", ".join(f"`{parent}`" for parent in node["parents"]) or "none"
             mechanics = "<br>".join(mechanic_text(perk) for perk in node["perks"])
             proofs = "<br>".join(proof_text(perk) for perk in node["perks"])
             route = "Canonical" if node["canonical"] else "Optional"

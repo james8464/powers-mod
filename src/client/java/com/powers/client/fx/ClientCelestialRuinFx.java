@@ -35,7 +35,6 @@ public final class ClientCelestialRuinFx {
 	private static final DustParticleOptions PEARL = new DustParticleOptions(0xFFFFFF, 4.0F);
 	private static final DustParticleOptions INK = new DustParticleOptions(0x030303, 4.0F);
 	private static final DustParticleOptions ASH = new DustParticleOptions(0x353535, 3.5F);
-	private static boolean darkFlash;
 	private static int flashTicks;
 	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> flashDimension;
 	private static int clientTick;
@@ -56,7 +55,6 @@ public final class ClientCelestialRuinFx {
 		if (payload.phase() == CelestialRuinPackets.Phase.DETONATE) {
 			stop(COLUMNS.remove(key));
 			play(PowersSounds.HEAVENFALL_IMPACT, origin, 1.0F, payload.dark() ? 0.77F : 1.0F);
-			darkFlash = payload.dark();
 			flashTicks = CelestialRuinPresentation.FLASH_TICKS;
 			flashDimension = dimension;
 			while (RINGING_EVENTS.size() >= MAX_RINGING_EVENTS) {
@@ -70,7 +68,7 @@ public final class ClientCelestialRuinFx {
 			AFTERMATH_EVENTS.put(key, new Aftermath(origin,
 					CelestialRuinPresentation.AFTERMATH_TICKS, payload.lod(), dimension, payload.dark()));
 			if (client.player != null) ClientLayeredAudioMixer.playLocalCelestial(origin,
-					CelestialRuinPresentation.audioGain(payload.lod()), 1.0F);
+					0.65F * CelestialRuinPresentation.audioGain(payload.lod()), 1.85F, true);
 			return;
 		}
 		var previous = COLUMNS.remove(key);
@@ -261,13 +259,12 @@ public final class ClientCelestialRuinFx {
 					* CelestialRuinPresentation.audioGain(ringing.lod);
 			if (volume <= strongestVolume) continue;
 			strongestVolume = volume;
-			strongestPitch = 1.18F + (CelestialRuinPresentation.RINGING_TICKS
-					- ringing.remainingTicks) * 0.002F;
+			strongestPitch = 1.4F + 0.45F * ringing.remainingTicks / CelestialRuinPresentation.RINGING_TICKS;
 			strongestOrigin = ringing.center;
 		}
 		if (strongestVolume > 0.0F && strongestOrigin != null) {
 			ClientLayeredAudioMixer.playLocalCelestial(strongestOrigin,
-					strongestVolume, strongestPitch);
+					0.5F * strongestVolume, strongestPitch, true);
 		}
 	}
 
@@ -315,7 +312,7 @@ public final class ClientCelestialRuinFx {
 		int alpha = CelestialComfort.afterglow(flashTicks, FxAccessibility.effectScale(client),
 				client.options.hideLightningFlash().get());
 		if (alpha <= 0) return;
-		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | (darkFlash ? 0x030303 : 0xFFFFFF));
+		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | 0xFFFFFF);
 	}
 
 	public static void reset() {

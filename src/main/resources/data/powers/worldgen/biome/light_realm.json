@@ -27,7 +27,14 @@
   "spawners": {
     "ambient": [],
     "axolotls": [],
-    "creature": [],
+    "creature": [
+      {
+        "type": "powers:radiant_sentinel",
+        "maxCount": 3,
+        "minCount": 1,
+        "weight": 80
+      }
+    ],
     "misc": [],
     "monster": [],
     "underground_water_creature": [],

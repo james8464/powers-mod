@@ -9,7 +9,7 @@
     "Dark Crystal",
     "Crystal"
   ],
-  "answer": "Dark Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: No crafting recipe; operator testing or Shadow's full-energy 60-second manifestation rite.",
+  "answer": "Dark Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with amethyst cluster, echo shard, crying obsidian, soul sand.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

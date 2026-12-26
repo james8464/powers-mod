@@ -12,6 +12,38 @@ import net.minecraft.world.item.DyeColor;
 
 /** Live-world proof that creation blueprints reject partial placement. */
 public final class CreationBlueprintGameTests {
+	@GameTest(maxTicks = 40, padding = 100)
+	@SuppressWarnings("removal")
+	public void everyWorkshopDesignBuildsFromAValidatedKey(GameTestHelper helper) {
+		var registry = CreationBlueprintReloadListener.registry();
+		var player = helper.makeMockServerPlayerInLevel();
+		player.setYRot(0.0F);
+		helper.assertFalse(CreationBlueprintSelectionStore.select(player, registry.ids(), "bad:plan"),
+				"Unknown plan was persisted");
+		int index = 0;
+		for (var plan : registry.definitions()) {
+			if (plan.isVanillaTemplate()) continue;
+			helper.assertTrue(CreationBlueprintSelectionStore.select(player, registry.ids(), plan.id()),
+					"Known plan was not selected: " + plan.name());
+			BlockPos origin = helper.absolutePos(new BlockPos((index % 3) * 20 + 8, 30, (index / 3) * 25 + 8));
+			for (var entry : plan.blocks()) {
+				var offset = entry.offset();
+				helper.getLevel().getChunkAt(origin.offset(offset.x(), offset.y(), offset.z()));
+			}
+			boolean dark = (index++ & 1) != 0;
+			helper.assertTrue(com.powers.fx.CastPalette.during(dark,
+					() -> CreationBlueprintService.place(player, helper.getLevel(), origin, plan)), plan.name());
+			for (var entry : plan.blocks()) {
+				var offset = entry.offset();
+				var pos = origin.offset(offset.x(), offset.y(), offset.z());
+				helper.assertFalse(helper.getLevel().getBlockState(pos).isAir(),
+						plan.name() + " lost " + entry.block() + " at " + pos);
+			}
+		}
+		helper.assertTrue(index >= 6, "Missing authored Orange plans");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 20, padding = 64)
 	@SuppressWarnings("removal")
 	public void creationBlueprintPreflightIsAtomic(GameTestHelper helper) {
@@ -24,7 +56,11 @@ public final class CreationBlueprintGameTests {
 		String advanced = CreationBlueprintSelectionStore.advance(player, registry.ids());
 		helper.assertTrue(CreationBlueprintSelectionStore.selected(player, registry.ids()).equals(advanced),
 				"Stable blueprint key was not retained on the player attachment");
-		BlockPos origin = helper.absolutePos(new BlockPos(4, 3, 4));
+		// Leave the test chamber walls clear of the atelier's extended roof and buttresses.
+		BlockPos origin = helper.absolutePos(new BlockPos(4, 18, 4));
+		for (int x : new int[]{-4, 4}) for (int z : new int[]{-4, 4}) {
+			helper.getLevel().getChunkAt(origin.offset(x, 0, z));
+		}
 		BlockPos blocked = origin.offset(-2, 0, -2);
 		BlockPos untouched = origin.offset(2, 0, 2);
 		helper.getLevel().setBlock(blocked, Blocks.BEDROCK.defaultBlockState(), Block.UPDATE_ALL);

@@ -106,12 +106,13 @@ public final class Bellwake {
 	}
 
 	static void discovery(ServerPlayer player, MemorySite site, List<String> memories) {
-		int i = site.id().charAt(site.id().length() - 1) - '1';
-		if (i >= 0 && i < LIGHT.size() && memories.contains(LIGHT.get(i).id()) && memories.contains(DARK.get(i).id())) {
-			player.sendSystemMessage(Component.translatable("bellwake.pair." + (i + 1)).withStyle(ChatFormatting.AQUA));
-		}
-		player.sendSystemMessage(Component.translatable(complete(memories) ? "bellwake.invitation" : "bellwake.read")
-				.withStyle(ChatFormatting.GOLD));
+		int page = site.id().charAt(site.id().length() - 1) - '0';
+		var landmark = Component.translatable("realm.powers.landmark."
+				+ site.landmarkType().name().toLowerCase(java.util.Locale.ROOT));
+		var line = Component.translatable("realm.powers.landmark_discovered", landmark)
+				.append("  +" + site.rewardEnergy() + " ✦  /powers bellwake " + page);
+		com.powers.util.PowerMessages.overlay(player, line.withStyle(
+				complete(memories) ? ChatFormatting.GOLD : ChatFormatting.AQUA));
 	}
 
 	/** Read-only, private pages. Undiscovered evidence never appears in the component tree. */
@@ -146,10 +147,15 @@ public final class Bellwake {
 				boolean light = site.id().startsWith("light_");
 				var text = memories.contains(site.id()) ? Component.translatable(site.memoryKey())
 						: Component.translatable("bellwake.missing", site.x(), site.z());
-				if (memories.contains(site.id())) found++;
+				if (memories.contains(site.id())) {
+					found++;
+					text.append(" ").append(Component.translatable("realm.powers.path_offer",
+							Component.translatable(site.pathKey()), site.offeredPath()));
+				}
 				player.sendSystemMessage(Component.translatable(light ? "bellwake.light" : "bellwake.dark", text)
 						.withStyle(light ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
 			}
+			if (complete(memories)) player.sendSystemMessage(Component.translatable("bellwake.invitation"));
 			if (found == 2) player.sendSystemMessage(Component.translatable("bellwake.pair." + page)
 					.withStyle(ChatFormatting.AQUA));
 		} else {

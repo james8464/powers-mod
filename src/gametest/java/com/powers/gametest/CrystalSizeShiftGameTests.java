@@ -1,6 +1,10 @@
 package com.powers.gametest;
 
 import com.powers.player.PlayerPowers;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.power.PowerRegistry;
+import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.power.crystals.CrystalSizeShiftRules;
 import com.powers.power.crystals.SizeShiftAbility;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -12,6 +16,30 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Live Yellow Crystal collision, hitbox, shockwave, and mount rejection proof. */
 public final class CrystalSizeShiftGameTests {
+	@GameTest
+	@SuppressWarnings("removal")
+	public void newlyInfectedSwordOwnerCanSelectEveryInnateAndCrystalPower(GameTestHelper helper) {
+		var owner = helper.makeMockServerPlayerInLevel();
+		owner.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				com.powers.PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		var dark = ArtifactAlignment.DARKNESS;
+		for (var power : PowerRegistry.getAll()) {
+			String key = "innate/" + power.id().getPath();
+			helper.assertTrue(ArtifactWeaponManager.select(owner, dark, key, -1)
+					&& ArtifactWeaponManager.selected(owner, dark).ability() == power.ability(), key);
+		}
+		for (var crystal : CrystalPowerRegistry.allAbilities().entrySet()) {
+			String key = "crystal/" + crystal.getKey();
+			helper.assertTrue(ArtifactWeaponManager.select(owner, dark, key, -1)
+					&& ArtifactWeaponManager.selected(owner, dark).ability() == crystal.getValue(), key);
+		}
+		helper.assertTrue(ArtifactWeaponManager.select(owner, dark, "crystal/size_shift", 5)
+				&& SizeShiftAbility.selectedOption(owner) == 5, "Crystal and innate size options collided");
+		SizeShiftAbility.clear(owner);
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40, padding = 48)
 	@SuppressWarnings("removal")
 	public void yellowSizeShiftPreviewsCollisionAndSynchronizesItsBody(GameTestHelper helper) {
@@ -27,6 +55,11 @@ public final class CrystalSizeShiftGameTests {
 				"Clear first transition to the small Yellow form failed");
 		helper.assertTrue(Math.abs(player.getScale() - CrystalSizeShiftRules.SMALL_SCALE) < 0.0001,
 				"Small Yellow scale did not reach the authoritative hitbox");
+		helper.assertTrue(player.getBbHeight() > 0.44 && player.getEyeHeight() > 0.39
+				&& player.getPose() == net.minecraft.world.entity.Pose.STANDING && !player.isInvisible(),
+				"Smallest standing body sank into the floor or vanished");
+		helper.assertTrue(ability.selectOption(player, PlayerPowers.get(player), 7),
+				"Giant selection rejected");
 		BlockPos ceiling = origin.above(3);
 		helper.getLevel().setBlock(ceiling, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
 		helper.assertFalse(ability.activate(player, PlayerPowers.get(player)),
@@ -46,6 +79,13 @@ public final class CrystalSizeShiftGameTests {
 				"Giant scale and live collision box desynchronized");
 		helper.assertTrue(target.getDeltaMovement().horizontalDistanceSqr() > 0.0,
 				"Visible giant transition shockwave did not move a nearby target");
+		for (int i = 0; i < ability.selectionOptionCount(); i++) {
+			helper.assertTrue(ability.selectOption(player, PlayerPowers.get(player), i)
+					&& ability.activate(player, PlayerPowers.get(player))
+					&& Math.abs(player.getScale() - CrystalSizeShiftRules.SCALES.get(i)) < 0.0001,
+					"Chosen scale did not reach the live avatar at option " + i);
+		}
+		SizeShiftAbility.clear(player);
 		helper.succeed();
 	}
 

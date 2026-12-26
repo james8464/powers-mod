@@ -17,9 +17,10 @@ public final class PowersLoot {
 	}
 
 	public static void initialize() {
+		var loot = LootInjectionCatalog.groups();
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			String id = key.identifier().toString();
-			for (LootDropGroup group : LootInjectionCatalog.groups()) {
+			for (LootDropGroup group : loot) {
 				if (!group.tableId().equals(id)) continue;
 				LootPool.Builder pool = LootPool.lootPool()
 						.setRolls(net.minecraft.core.Holder.direct(new ConstantValue(1)))

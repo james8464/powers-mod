@@ -184,12 +184,11 @@ public final class PowersWeapons {
 									? ChatFormatting.DARK_PURPLE : ChatFormatting.GOLD),
 					Component.translatable("item.powers.artifact.controls")
 							.withStyle(ChatFormatting.GRAY))));
-		} else props.component(DataComponents.LORE, new ItemLore(java.util.List.of(
-				Component.translatable(archetype.loreKey()).withStyle(ChatFormatting.GRAY))));
+		}
 		return ModItemIds.register(ModItemIds.create(def.id()), switch (def.id()) {
 			case "lycanbane" -> ShadowSwordItem::new;
 			case "heavenly_partisan" -> HeavenlyPartisanItem::new;
-			default -> properties -> new FantasyWeaponItem(archetype, properties);
+			default -> FantasyWeaponItem::new;
 		}, props);
 	}
 

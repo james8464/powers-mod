@@ -29,6 +29,16 @@ public final class LayeredAudioService {
 		return deliver(new MinecraftRuntime(level), origin, cue, gain, pitch);
 	}
 
+	/** A listener's private incident must not multiply as a party grows. */
+	static void privateCue(ServerPlayer player, Vec3 origin, LayeredAudioCue cue, float gain, float pitch) {
+		if (!ServerPlayNetworking.canSend(player, LayeredAudioPackets.Payload.TYPE)
+				|| Math.abs(origin.x) > LayeredAudioPackets.MAX_WORLD_COORDINATE
+				|| Math.abs(origin.z) > LayeredAudioPackets.MAX_WORLD_COORDINATE) return;
+		long now = player.level().getGameTime();
+		PowersPlayNetworking.send(player, new LayeredAudioPackets.Payload(nextEventId(now), cue,
+				player.level().dimension().identifier(), origin.x, origin.y, origin.z, gain, pitch, now));
+	}
+
 	/** Testable policy seam; each accepted observer receives exactly one immutable payload. */
 	public static int deliver(RuntimeAccess runtime, Vec3 origin, LayeredAudioCue cue,
 			float gain, float pitch) {

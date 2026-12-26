@@ -1,7 +1,18 @@
 {
   "title": "The Ten Crystals",
-  "keywords": ["crystal recipe", "craft crystal", "rainbow crystal", "dark crystal", "light crystal", "infected crystal"],
-  "answer": "The chromatic and opposed crystals contain fixed force-aspects and do not use innate rank scaling. Several crystals intentionally have no crafting recipe yet; I will not invent one. Light and Dark crystals open vulnerable-body mindscape travel. Their ordinary return routes obey realm departure requirements, while only administrator recovery can bypass a broken destination.",
-  "sources": ["CrystalPowerRegistry", "project acquisition policy", "SafeDestinationResolver"],
+  "keywords": [
+    "crystal recipe",
+    "craft crystal",
+    "rainbow crystal",
+    "dark crystal",
+    "light crystal",
+    "infected crystal"
+  ],
+  "answer": "Pair an amethyst cluster and diamond with a colour and its catalyst. Indigo takes lapis and an ender pearl. Fuse all seven with a nether star for Rainbow. Light takes a cluster, gold block, glowstone and ghast tear. Dark takes a cluster, echo shard, crying obsidian and soul sand. Use the crystal again to come back.",
+  "sources": [
+    "CrystalPowerRegistry",
+    "project acquisition policy",
+    "SafeDestinationResolver"
+  ],
   "reveal_rank": 0
 }

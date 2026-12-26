@@ -9,6 +9,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class WardLatticeTest {
 	@Test
+	void firstPersonSeamsRemainVisibleBeforeAndAfterAnImpact() {
+		double idle = WardLattice.interiorOpacity(0);
+		assertTrue(idle >= 0.2);
+		assertTrue(WardLattice.interiorOpacity(1) > idle);
+		assertEquals(idle, WardLattice.interiorOpacity(WardLattice.pulse(-1, 12)));
+	}
+
+	@Test
 	void cellsMeetExactlyWithoutCracksOrReversedFaces() {
 		record Edge(Vec3 a, Vec3 b) {}
 		var vertices = new HashMap<Vec3, Integer>();

@@ -12,7 +12,7 @@
     "PROJECTION",
     "MOVEMENT"
   ],
-  "answer": "The Light Crystal carries nearby minds with you. Protect the place where you leave your bodies.",
+  "answer": "The Light Crystal carries nearby minds with you. Use it again without sneaking to go home. If you see a road name, look down or release sneak.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

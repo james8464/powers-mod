@@ -32,10 +32,7 @@ final class GuardianPerceptionTargetGoal extends Goal {
 				? ArtifactAlignment.LIGHT : ArtifactAlignment.DARKNESS;
 		LivingEntity current = guardian.getTarget();
 		if (current != null && (!current.isAlive() || !guardian.canAttack(current)
-				|| guardian.distanceToSqr(current) > range * range
-				|| !GuardianFactionRules.mayTarget(alignment, guardian.guardianOwner(),
-				current.getUUID(), current.entityTags().contains(
-						com.powers.player.SkillSystem.DARKNESS_TAG)))) {
+				|| guardian.distanceToSqr(current) > range * range)) {
 			guardian.setTarget(null);
 			current = null;
 		}
@@ -52,8 +49,8 @@ final class GuardianPerceptionTargetGoal extends Goal {
 				range, 6.0, MAX_CANDIDATES,
 				fact -> !fact.entityId().equals(guardian.getUUID())
 						&& Math.abs(fact.position().y - guardian.position().y) <= 4.0
-						&& GuardianFactionRules.mayTarget(alignment, guardian.guardianOwner(),
-						fact.entityId(), fact.darknessAligned()),
+						&& (fact.firstVessel() || GuardianFactionRules.mayTarget(alignment, guardian.guardianOwner(),
+						fact.entityId(), fact.darknessAligned())),
 				PerceptionQueryProfile.GUARDIAN_TARGET)) {
 			LivingEntity resolved = PerceptionSnapshotService.resolve(level, observation);
 			if (resolved != null && guardian.canAttack(resolved)

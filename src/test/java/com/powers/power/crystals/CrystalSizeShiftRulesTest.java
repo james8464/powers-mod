@@ -9,16 +9,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CrystalSizeShiftRulesTest {
 	@Test
 	void yellowCrystalSpansTheApprovedSafeMinimumAndTenfoldMaximum() {
-		assertEquals(0.0625, CrystalSizeShiftRules.SMALL_SCALE, 0.00001);
+		assertEquals(0.25, CrystalSizeShiftRules.SMALL_SCALE, 0.00001);
 		assertEquals(10.0, CrystalSizeShiftRules.GIANT_SCALE, 0.00001);
-		assertEquals(-0.9375, CrystalSizeShiftRules.modifierFor(0.0625), 0.00001);
-		assertEquals(9.0, CrystalSizeShiftRules.modifierFor(10.0), 0.00001);
+		assertEquals(8, CrystalSizeShiftRules.SCALES.size());
+		assertEquals(CrystalSizeShiftRules.SMALL_SCALE, CrystalSizeShiftRules.SCALES.getFirst());
+		assertEquals(CrystalSizeShiftRules.GIANT_SCALE, CrystalSizeShiftRules.SCALES.getLast());
+		assertFalse(CrystalSizeShiftRules.valid(-1));
+		assertFalse(CrystalSizeShiftRules.valid(8));
+		for (int option = 0; option < 8; option++) assertTrue(CrystalSizeShiftRules.valid(option));
 	}
 
 	@Test
-	void alternationMountGateAndComfortProfileAreDeterministic() {
-		assertEquals(CrystalSizeShiftRules.SMALL_SCALE, CrystalSizeShiftRules.nextScale(2));
-		assertEquals(CrystalSizeShiftRules.GIANT_SCALE, CrystalSizeShiftRules.nextScale(1));
+	void mountGateAndComfortProfileAreDeterministic() {
 		assertFalse(CrystalSizeShiftRules.mayActivate(true));
 		assertTrue(CrystalSizeShiftRules.mayActivate(false));
 		assertEquals(2.0, CrystalSizeShiftRules.shockwaveRadius(CrystalSizeShiftRules.SMALL_SCALE));

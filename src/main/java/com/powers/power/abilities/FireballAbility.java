@@ -35,8 +35,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -47,8 +45,10 @@ public final class FireballAbility extends Ability {
 	private static final Identifier POWER_ID = PowersMod.id("fireball");
 	private static final int BASE_HOVER_TICKS = 240;
 	private static final int MAX_ACTIVE_HEARTS = 64;
-	private static final Map<UUID, Cinderheart> BY_OWNER = new LinkedHashMap<>();
-	private static final Map<UUID, Cinderheart> BY_PROJECTILE = new HashMap<>();
+	// The next presence binds to the newest cast. A suspended shot can still be
+	// charged, but only the projectile index owns the lifecycle of every salvo.
+	private static final Map<UUID, Cinderheart> LATEST = new LinkedHashMap<>();
+	private static final Map<UUID, Cinderheart> BY_PROJECTILE = new LinkedHashMap<>();
 
 	public FireballAbility() {
 		super(POWER_ID, Component.translatable("ability.powers.fireball"), 0, false);
@@ -57,8 +57,8 @@ public final class FireballAbility extends Ability {
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		ServerLevel level = (ServerLevel) player.level();
-		Cinderheart existing = BY_OWNER.get(player.getUUID());
-		if (existing != null) {
+		Cinderheart existing = LATEST.get(player.getUUID());
+		if (existing != null && !existing.launched) {
 			LargeFireball projectile = findProjectile(level.getServer(), existing);
 			if (projectile == null || !existing.dimension.equals(level.dimension())
 					|| TemporalClocks.world(level).value() >= existing.expiresAt) {
@@ -72,7 +72,7 @@ public final class FireballAbility extends Ability {
 				return chargeExisting(player, projectile, existing);
 			}
 		}
-		if (!player.isAlive() || BY_OWNER.size() >= MAX_ACTIVE_HEARTS) return false;
+		if (!player.isAlive() || BY_PROJECTILE.size() >= MAX_ACTIVE_HEARTS) return false;
 
 		Vec3 look = player.getLookAngle();
 		if (!finiteDirection(look)) return false;
@@ -101,7 +101,7 @@ public final class FireballAbility extends Ability {
 				variants.contains("empowered_impact"), variants.contains("reflective_ward"),
 				variants.contains("afterimage"), variants.contains("true_sight"),
 				variants.contains("ancient_mastery"), spawn);
-		BY_OWNER.put(heart.originalOwner, heart);
+		LATEST.put(heart.originalOwner, heart);
 		BY_PROJECTILE.put(heart.projectile, heart);
 		if (!suspend) {
 			// Keep vanilla flight. The impact hook still enforces wards and terrain policy.
@@ -118,7 +118,7 @@ public final class FireballAbility extends Ability {
 	@Override
 	public void bindPhysicalPresence(ServerPlayer player, PlayerPowers.PlayerPowersData data,
 			MagicPresenceId presenceId) {
-		Cinderheart heart = BY_OWNER.get(player.getUUID());
+		Cinderheart heart = LATEST.get(player.getUUID());
 		LargeFireball projectile = findProjectile(player.level().getServer(), heart);
 		if (heart != null && projectile != null) {
 			PhysicalMagicPresences.bindExistingEntity(presenceId, projectile,
@@ -130,9 +130,9 @@ public final class FireballAbility extends Ability {
 	/** Checks lifecycle on control callbacks; simulates hearts only on their world clock. */
 	public static void tickAll(MinecraftServer server) {
 		boolean worldAdvances = TemporalClocks.worldAdvances(server, TemporalSubsystem.PROJECTILES);
-		Iterator<Map.Entry<UUID, Cinderheart>> iterator = BY_OWNER.entrySet().iterator();
-		while (iterator.hasNext()) {
-			Cinderheart heart = iterator.next().getValue();
+		if (BY_PROJECTILE.isEmpty()) return;
+		// Steam resolution and ward impacts can retire entries during this pass.
+		for (Cinderheart heart : new ArrayList<>(BY_PROJECTILE.values())) {
 			ServerPlayer originalOwner = server.getPlayerList().getPlayer(heart.originalOwner);
 			ServerLevel level = server.getLevel(heart.dimension);
 			LargeFireball projectile = findProjectile(server, heart);
@@ -152,25 +152,19 @@ public final class FireballAbility extends Ability {
 					FireballFx.extinguish(level, point, heart.tier, expired,
 							dampened, frozen);
 				}
-				BY_PROJECTILE.remove(heart.projectile);
-				if (projectile != null) projectile.discard();
-				iterator.remove();
+				removeState(heart, projectile, true);
 				continue;
 			}
 
 			if (heart.launched && !controllerValid(server, heart)) {
 				FireballFx.extinguish(level, projectile.position(), heart.tier,
 						false, false, false);
-				BY_PROJECTILE.remove(heart.projectile);
-				projectile.discard();
-				iterator.remove();
+				removeState(heart, projectile, true);
 				continue;
 			}
 			if (!worldAdvances) continue;
 			if (!observeExternalController(projectile, heart)) {
-				BY_PROJECTILE.remove(heart.projectile);
-				projectile.discard();
-				iterator.remove();
+				removeState(heart, projectile, true);
 				continue;
 			}
 
@@ -178,37 +172,32 @@ public final class FireballAbility extends Ability {
 				projectile.setDeltaMovement(Vec3.ZERO);
 				projectile.syncVelocity = true;
 			} else if (interceptFlight(level, projectile, heart)) {
-				BY_PROJECTILE.remove(heart.projectile);
-				projectile.discard();
-				iterator.remove();
+				removeState(heart, projectile, true);
 				continue;
 			}
 			heart.lastPosition = projectile.position();
 		}
 	}
 
-	/** Clears one original caster's heart at respawn or disconnect. */
+	/** The original owner remains responsible for suspended and deflected shots on disconnect. */
 	public static void clear(MinecraftServer server, UUID owner) {
-		Cinderheart heart = BY_OWNER.remove(owner);
-		if (heart == null) return;
-		BY_PROJECTILE.remove(heart.projectile);
-		LargeFireball projectile = server == null ? null : findProjectile(server, heart);
-		if (projectile != null) {
-			if (projectile.level() instanceof ServerLevel level) {
-				FireballFx.extinguish(level, projectile.position(), heart.tier,
-						false, false, false);
+		for (Cinderheart heart : new ArrayList<>(BY_PROJECTILE.values())) {
+			if (!heart.originalOwner.equals(owner)) continue;
+			LargeFireball projectile = findProjectile(server, heart);
+			if (projectile != null && projectile.level() instanceof ServerLevel level) {
+				FireballFx.extinguish(level, projectile.position(), heart.tier, false, false, false);
 			}
-			projectile.discard();
+			removeState(heart, projectile, true);
 		}
 	}
 
 	/** Clears every heart before server world references are discarded. */
 	public static void clearAll(MinecraftServer server) {
-		for (Cinderheart heart : new ArrayList<>(BY_OWNER.values())) {
+		for (Cinderheart heart : new ArrayList<>(BY_PROJECTILE.values())) {
 			LargeFireball projectile = server == null ? null : findProjectile(server, heart);
 			if (projectile != null) projectile.discard();
 		}
-		BY_OWNER.clear();
+		LATEST.clear();
 		BY_PROJECTILE.clear();
 	}
 
@@ -412,7 +401,7 @@ public final class FireballAbility extends Ability {
 	/** Removes both indexes and optionally discards the entity. */
 	private static void removeState(Cinderheart heart, LargeFireball projectile,
 			boolean discard) {
-		BY_OWNER.remove(heart.originalOwner, heart);
+		LATEST.remove(heart.originalOwner, heart);
 		BY_PROJECTILE.remove(heart.projectile, heart);
 		if (discard && projectile != null) projectile.discard();
 	}

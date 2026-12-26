@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CelestialComfortTest {
 	@Test
-	void respectsFlashChoiceAndLeavesCombatVisibleThroughoutDecay() {
-		int previous = 56;
+	void opaqueWhiteoutHonoursAccessibilityAndFadesWithoutFlashing() {
+		int previous = 255;
 		for (int ticks = CelestialRuinPresentation.FLASH_TICKS; ticks >= 0; ticks--) {
 			assertEquals(0, CelestialComfort.afterglow(ticks, 1, true));
 			assertEquals(0, CelestialComfort.afterglow(ticks, 0.44, false));
@@ -18,8 +18,10 @@ class CelestialComfortTest {
 			previous = alpha;
 		}
 		assertEquals(0, previous);
-		assertEquals(56, CelestialComfort.afterglow(400, 1, false));
-		assertEquals(28, CelestialComfort.afterglow(400, 0.5, false));
+		assertEquals(255, CelestialComfort.afterglow(400, 1, false));
+		assertEquals(255, CelestialComfort.afterglow(341, 1, false));
+		assertTrue(CelestialComfort.afterglow(200, 1, false) < 40);
+		assertEquals(128, CelestialComfort.afterglow(400, 0.5, false));
 	}
 
 	@Test

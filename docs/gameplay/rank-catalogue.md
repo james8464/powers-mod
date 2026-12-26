@@ -5,7 +5,7 @@ the executable numerical mechanic and proves its ordinary/focused output from a 
 
 | Alignment | ID | Depth | Branch | Title | Route | Parents | Mechanic | Profile proof (base → active → focused) |
 |---|---|---:|---|---|---|---|---|---|
-| Light | `legacy_0` | 0 | `origin` | Dormant | Canonical | — | Energy-capacity multiplier | `100 → 101 → 101.5` |
+| Light | `legacy_0` | 0 | `origin` | Dormant | Canonical | none | Energy-capacity multiplier | `100 → 101 → 101.5` |
 | Light | `insight_1` | 1 | `insight` | Star-Listener | Optional | `legacy_0` | Reveal-strength multiplier | `100 → 107 → 110.5` |
 | Light | `legacy_1` | 1 | `origin` | Unawakened | Canonical | `legacy_0` | Energy-regeneration multiplier | `100 → 101.5 → 102.25` |
 | Light | `might_1` | 1 | `might` | Ember-Blooded | Optional | `legacy_0` | Potency multiplier | `100 → 106 → 109` |
@@ -33,7 +33,7 @@ the executable numerical mechanic and proves its ordinary/focused output from a 
 | Light | `legacy_9` | 9 | `origin` | Ascendant | Canonical | `legacy_8` | Duration multiplier | `100 → 101.5 → 102.25` |
 | Light | `legacy_10` | 10 | `origin` | Origin | Canonical | `legacy_9` | Healing multiplier | `100 → 102.5 → 103.75` |
 | Light | `mythic_10` | 10 | `dominion` | Living Genesis | Optional | `firstlight_9` | Ward-integrity multiplier | `100 → 120 → 130` |
-| Darkness | `legacy_0` | 0 | `abyss` | Unmarked | Canonical | — | Energy-capacity multiplier | `100 → 101.2 → 101.8` |
+| Darkness | `legacy_0` | 0 | `abyss` | Unmarked | Canonical | none | Energy-capacity multiplier | `100 → 101.2 → 101.8` |
 | Darkness | `echo_1` | 1 | `insight` | Grave-Echo | Optional | `legacy_0` | Reveal-strength multiplier | `100 → 106 → 109` |
 | Darkness | `fang_1` | 1 | `might` | Black-Fanged | Optional | `legacy_0` | Potency multiplier | `100 → 108 → 112` |
 | Darkness | `legacy_1` | 1 | `abyss` | Murk | Canonical | `legacy_0` | Stealth-strength multiplier | `100 → 101.8 → 102.7` |

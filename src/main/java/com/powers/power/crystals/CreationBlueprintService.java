@@ -48,7 +48,7 @@ public final class CreationBlueprintService {
 					rejected.blockId, definition.template());
 			return false;
 		}
-		if ("powers:orange_chamber".equals(definition.id()) && !definition.isVanillaTemplate()) {
+		if (!definition.isVanillaTemplate()) {
 			Rotation rotation = switch (Direction.fromYRot(player.getYRot())) {
 				case NORTH -> Rotation.CLOCKWISE_180;
 				case EAST -> Rotation.COUNTERCLOCKWISE_90;
@@ -68,9 +68,21 @@ public final class CreationBlueprintService {
 
 	private static BlockState finish(BlockState state) {
 		if (!CastPalette.corrupted()) return state;
-		if (state.is(Blocks.STAINED_GLASS.pick(DyeColor.ORANGE))) return Blocks.STAINED_GLASS.pick(DyeColor.BLACK).defaultBlockState();
-		if (state.is(Blocks.SMOOTH_SANDSTONE)) return Blocks.POLISHED_BLACKSTONE.defaultBlockState();
-		if (state.is(Blocks.SMOOTH_SANDSTONE_SLAB)) return Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState();
+		if (state.is(Blocks.GLASS) || state.getBlock() instanceof net.minecraft.world.level.block.StainedGlassBlock)
+			return Blocks.STAINED_GLASS.pick(DyeColor.BLACK).defaultBlockState();
+		if (state.is(Blocks.SMOOTH_SANDSTONE) || state.is(Blocks.POLISHED_DIORITE) || state.is(Blocks.CALCITE))
+			return Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+		if (state.is(Blocks.SMOOTH_SANDSTONE_SLAB) || state.is(Blocks.STONE_BRICK_SLAB))
+			return Blocks.POLISHED_BLACKSTONE_SLAB.defaultBlockState();
+		if (state.is(Blocks.STONE_BRICKS) || state.is(Blocks.CUT_SANDSTONE))
+			return Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+		if (state.is(Blocks.CHISELED_SANDSTONE) || state.is(Blocks.CHISELED_STONE_BRICKS))
+			return Blocks.CHISELED_DEEPSLATE.defaultBlockState();
+		if (state.is(Blocks.SPRUCE_PLANKS) || state.is(Blocks.OAK_PLANKS))
+			return Blocks.DARK_OAK_PLANKS.defaultBlockState();
+		if (state.is(Blocks.SPRUCE_SLAB)) return Blocks.DARK_OAK_SLAB.defaultBlockState();
+		if (state.is(Blocks.CONCRETE.pick(DyeColor.ORANGE))) return Blocks.CONCRETE.pick(DyeColor.BLACK).defaultBlockState();
+		if (state.is(Blocks.SEA_LANTERN)) return Blocks.SHROOMLIGHT.defaultBlockState();
 		return state;
 	}
 
@@ -131,7 +143,9 @@ public final class CreationBlueprintService {
 
 	private static boolean mayPlace(ServerPlayer player, ServerLevel level, BlockPos pos) {
 		return level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
-				&& level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) && level.getBlockState(pos).isAir()
+				&& level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+				&& (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.SHORT_GRASS)
+						|| level.getBlockState(pos).is(Blocks.FERN))
 				&& PowerProtection.mayAffectBlock(player, level, pos);
 	}
 

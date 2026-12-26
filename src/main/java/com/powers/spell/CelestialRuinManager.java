@@ -105,7 +105,7 @@ public final class CelestialRuinManager {
 		Ritual ritual = new Ritual(level, center.immutable(), caster.getUUID(),
 				SkillSystem.hasDarknessTag(caster), true,
 				CelestialRuinRules.COUNTDOWN_TICKS, false, null, 0,
-				"", null, 0);
+				"", null, 0, -1, 0);
 		ACTIVE.computeIfAbsent(level.getServer(), ignored -> new ArrayList<>()).add(ritual);
 		persist(level.getServer());
 		CastPalette.run(ritual.dark, () -> CelestialRuinFx.begins(
@@ -193,7 +193,7 @@ public final class CelestialRuinManager {
 					snapshot.detonated(), cursor, Math.clamp(snapshot.aftershockStep(), 0,
 							CelestialRuinRules.aftershockTotalSteps()), snapshot.pendingPhase(),
 					snapshot.pendingCursor(), Math.clamp(snapshot.pendingAftershockEnd(), 0,
-							CelestialRuinRules.aftershockTotalSteps())));
+							CelestialRuinRules.aftershockTotalSteps()), snapshot.bowlStep(), snapshot.pendingBowlEnd()));
 		}
 		if (!restored.isEmpty()) ACTIVE.put(server, restored);
 		if (!orphaned.isEmpty()) ORPHANED.put(server, List.copyOf(orphaned));
@@ -230,6 +230,9 @@ public final class CelestialRuinManager {
 		private String pendingPhase;
 		private BoundedSphereCursor.Snapshot pendingCursor;
 		private int pendingAftershockEnd;
+		// -1 keeps an already detonated sphere from an older save on its original cursor.
+		private int bowlStep;
+		private int pendingBowlEnd;
 		private int ticketRadius = -1;
 		private long lastTicketRefresh;
 
@@ -237,7 +240,7 @@ public final class CelestialRuinManager {
 				int countdownRemaining,
 				boolean detonated, BoundedSphereCursor destruction, int aftershockStep,
 				String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
-				int pendingAftershockEnd) {
+				int pendingAftershockEnd, int bowlStep, int pendingBowlEnd) {
 			this.level = level;
 			this.center = center;
 			this.caster = caster;
@@ -250,6 +253,8 @@ public final class CelestialRuinManager {
 			this.pendingPhase = pendingPhase == null ? "" : pendingPhase;
 			this.pendingCursor = pendingCursor;
 			this.pendingAftershockEnd = Math.max(aftershockStep, pendingAftershockEnd);
+			this.bowlStep = Math.clamp(bowlStep, -1, CelestialRuinFront.CORE_COLUMNS);
+			this.pendingBowlEnd = Math.clamp(pendingBowlEnd, 0, CelestialRuinFront.CORE_COLUMNS);
 		}
 
 		private void cancelWarning() {
@@ -282,6 +287,11 @@ public final class CelestialRuinManager {
 				checkpoint(level.getServer());
 				detonate();
 				destruction = new BoundedSphereCursor(CelestialRuinRules.BLAST_RADIUS);
+				if (expanded) {
+					destruction = new BoundedSphereCursor(destruction.preview(Integer.MAX_VALUE));
+					bowlStep = 0;
+					pendingBowlEnd = 0;
+				}
 				detonated = true;
 				pendingPhase = "";
 				pendingCursor = destruction.snapshot();
@@ -293,7 +303,7 @@ public final class CelestialRuinManager {
 				return true;
 			}
 			destroyBatch(policy);
-			if (!destruction.finished()
+			if (!destruction.finished() || bowlStep >= 0 && bowlStep < CelestialRuinFront.CORE_COLUMNS
 					|| aftershockStep < CelestialRuinRules.aftershockTotalSteps()) return false;
 			CastPalette.run(dark, () -> CelestialRuinFx.finished(
 					level, Vec3.atCenterOf(center), CelestialRuinRules.BLAST_RADIUS));
@@ -329,7 +339,8 @@ public final class CelestialRuinManager {
 			return new CelestialRuinSavedData.Snapshot(level.dimension().identifier().toString(),
 					center.getX(), center.getY(), center.getZ(), caster.toString(), countdownRemaining,
 					detonated, cursor, aftershockStep, pendingPhase,
-					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd, dark, expanded);
+					pendingCursor == null ? cursor : pendingCursor, pendingAftershockEnd, dark, expanded,
+					bowlStep, pendingBowlEnd);
 		}
 
 		private void detonate() {
@@ -375,10 +386,20 @@ public final class CelestialRuinManager {
 				pendingAftershockEnd = Math.min(CelestialRuinRules.aftershockTotalSteps(),
 						aftershockStep + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK * JOURNAL_WINDOW_TICKS);
 			}
-			if (prepareCore || prepareWave) checkpoint(level.getServer());
+			boolean prepareBowl = bowlStep >= 0 && bowlStep < CelestialRuinFront.CORE_COLUMNS
+					&& pendingBowlEnd <= bowlStep;
+			if (prepareBowl) {
+				pendingBowlEnd = Math.min(CelestialRuinFront.CORE_COLUMNS,
+						bowlStep + CelestialRuinTerrain.COLUMNS_PER_TICK * JOURNAL_WINDOW_TICKS);
+				pendingPhase = "bowl";
+			}
+			if (prepareCore || prepareWave || prepareBowl) checkpoint(level.getServer());
 			var terrain = new CelestialRuinTerrain(level, center, expanded, policy);
 			if (aftershockStep < pendingAftershockEnd) {
-				aftershockStep = terrain.shock(aftershockStep, pendingAftershockEnd);
+				aftershockStep = terrain.shock(aftershockStep, pendingAftershockEnd, bowlStep);
+			}
+			if (bowlStep >= 0 && bowlStep < pendingBowlEnd) {
+				bowlStep = terrain.bowl(bowlStep, pendingBowlEnd);
 			}
 			if (!destruction.finished()) terrain.crater(destruction, pendingCursor);
 		}

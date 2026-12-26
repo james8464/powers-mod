@@ -837,9 +837,9 @@ public final class PowersGameTests {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	@SuppressWarnings("removal")
-	public void ordinaryFantasyWeaponExecutesItsVisibleArchetype(GameTestHelper helper) {
+	public void ordinaryFantasyWeaponIsCosmeticAndCruciblePreservesSword(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		PowerTestActor target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 1, 3));
 		target.setNoAi(true);
@@ -847,9 +847,35 @@ public final class PowersGameTests {
 		helper.assertTrue(winterthorn.getItem() instanceof FantasyWeaponItem,
 				"Ordinary fantasy weapon remained a generic Item");
 		winterthorn.getItem().hurtEnemy(winterthorn, target, player);
-		helper.assertTrue(target.hasEffect(MobEffects.SLOWNESS)
-				&& target.hasEffect(MobEffects.WEAKNESS), "Frostbound proc did not execute live");
-		helper.succeed();
+		helper.assertFalse(target.hasEffect(MobEffects.SLOWNESS)
+				|| target.hasEffect(MobEffects.WEAKNESS), "A decorative weapon still applied frost");
+		var blade = new ItemStack(Items.NETHERITE_SWORD);
+		blade.setDamageValue(42);
+		var choices = com.powers.forge.CrucibleTransformationCatalogue.choices(blade, ItemStack.EMPTY);
+		helper.assertTrue(choices.size() == PowersWeapons.ordinaryWeaponIds().size(), "Missing designs");
+		for (var choice : choices) {
+			var result = com.powers.forge.CrucibleTransactionEngine.prepare(blade, ItemStack.EMPTY, choice);
+			helper.assertTrue(result.success() && result.result().is(Items.NETHERITE_SWORD)
+					&& result.result().getDamageValue() == 42 && choice.targetItem().equals(
+							result.result().get(net.minecraft.core.component.DataComponents.ITEM_MODEL)),
+					"Lost the blade or its design " + choice.id());
+		}
+		BlockPos pos = new BlockPos(1, 1, 1);
+		helper.setBlock(pos, PowersBlocks.ARCANE_CRUCIBLE);
+		var forge = helper.getBlockEntity(pos, ArcaneCrucibleBlockEntity.class);
+		helper.assertTrue(forge.canPlaceItem(0, blade), "Cannot insert netherite blade");
+		forge.setItem(0, blade);
+		var menu = new com.powers.forge.ArcaneCrucibleMenu(1, player.getInventory(), forge, forge.dataAccess());
+		helper.assertTrue(menu.clickMenuButton(player, 99 + choices.size()), "Last design unavailable");
+		helper.assertTrue(menu.clickMenuButton(player, 0), "Ritual rejected");
+		helper.assertTrue(forge.isMutating(), "Weapon can be extracted during design change");
+		helper.runAfterDelay(45, () -> {
+			var result = forge.getItem(0);
+			helper.assertTrue(!forge.isMutating() && result.is(Items.NETHERITE_SWORD)
+					&& result.getDamageValue() == 42 && choices.getLast().targetItem().equals(result.get(DataComponents.ITEM_MODEL)),
+					"Last design did not commit to the original sword");
+			helper.succeed();
+		});
 	}
 
 	@GameTest
@@ -3106,6 +3132,11 @@ public final class PowersGameTests {
 		VesselPossessionAbility.applyControl(caster, new VesselControlPackets.InputPayload(
 				0L, 1.0F, 0.0F, false, false, 0.0F, 0.0F, 0, -1));
 		helper.assertTrue(host.getZ() > before, "Dreamwalking remained camera-only");
+		double initialX = host.getX();
+		VesselPossessionAbility.applyControl(caster, new VesselControlPackets.InputPayload(
+				1L, 1.0F, 0.0F, false, false, 450.0F, -38.0F, 0, -1));
+		helper.assertTrue(host.getYRot() == 90 && host.getYHeadRot() == 90 && host.getXRot() == -38
+				&& host.getX() < initialX, "Turning must redirect the host's view and movement together");
 		helper.assertTrue(VesselPossessionAbility.stopDreamwalking(caster),
 				"Dreamwalking could not be toggled off");
 		helper.assertFalse(host.isNoAi(), "Dreamwalking did not restore the host's AI");

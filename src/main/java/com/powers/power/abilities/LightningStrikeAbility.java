@@ -38,9 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 /** Owns a fast Storm Tribunal from its warning compass through Dominion's crown. */
@@ -58,7 +56,7 @@ public final class LightningStrikeAbility extends Ability {
 			EntityTypeTest.forClass(Projectile.class);
 	private static final EntityTypeTest<Entity, Mob> MOB_TYPE =
 			EntityTypeTest.forClass(Mob.class);
-	private static final Map<UUID, StormTribunal> ACTIVE = new LinkedHashMap<>();
+	private static final List<StormTribunal> ACTIVE = new ArrayList<>();
 
 	public LightningStrikeAbility() {
 		super(POWER_ID, Component.translatable("ability.powers.lightning_strike"),
@@ -73,7 +71,9 @@ public final class LightningStrikeAbility extends Ability {
 	@Override
 	public void bindPhysicalPresence(ServerPlayer player, PlayerPowers.PlayerPowersData data,
 			MagicPresenceId presenceId) {
-		StormTribunal tribunal = ACTIVE.get(player.getUUID());
+		// Every paid strike keeps its own target, warning and mastery beats.
+		StormTribunal tribunal = ACTIVE.reversed().stream()
+				.filter(cast -> cast.owner.equals(player.getUUID())).findFirst().orElse(null);
 		if (tribunal == null || !(player.level() instanceof ServerLevel level)) return;
 		PhysicalMagicPresences.bindExistingFixed(presenceId, level, tribunal.center,
 				MagicPresenceHandle.Kind.IMPACT,
@@ -88,10 +88,6 @@ public final class LightningStrikeAbility extends Ability {
 			PlayerPowers.PlayerPowersData data, Identifier sourcePower) {
 		if (!player.isAlive()) return false;
 		ServerLevel level = (ServerLevel) player.level();
-		if (ACTIVE.containsKey(player.getUUID())) {
-			PowerMessages.send(player, "ability.powers.lightning_strike.active", 3);
-			return false;
-		}
 		if (ACTIVE.size() >= MAX_ACTIVE_TRIBUNALS) {
 			LightningStrikeFx.terminal(level, player.getEyePosition(),
 					LightningStrikeRules.Counterplay.RESISTED);
@@ -158,7 +154,7 @@ public final class LightningStrikeAbility extends Ability {
 				(float) (BASE_DAMAGE * profile.potencyMultiplier()), empoweredImpact,
 				secondStep, trueSight, reflectiveWard, soulEcho,
 				afterimage, ancientMastery);
-		ACTIVE.put(tribunal.owner, tribunal);
+		ACTIVE.add(tribunal);
 		LightningStrikeFx.open(level, site.sky(), site.point(), tribunal.baseRadius,
 				tracked != null, tribunal.soulEcho, tribunal.ancientMastery);
 		return true;
@@ -167,9 +163,9 @@ public final class LightningStrikeAbility extends Ability {
 	/** Advances every owned tribunal exactly once from the common server tick. */
 	public static void tickAll(MinecraftServer server) {
 		long now = server.getTickCount();
-		Iterator<Map.Entry<UUID, StormTribunal>> iterator = ACTIVE.entrySet().iterator();
+		Iterator<StormTribunal> iterator = ACTIVE.iterator();
 		while (iterator.hasNext()) {
-			StormTribunal tribunal = iterator.next().getValue();
+			StormTribunal tribunal = iterator.next();
 			ServerLevel level = server.getLevel(tribunal.dimension);
 			Entity ownerEntity = level == null ? null : level.getEntity(tribunal.ownerEntityId);
 			ServerPlayer owner = ownerEntity instanceof ServerPlayer candidate
@@ -279,21 +275,23 @@ public final class LightningStrikeAbility extends Ability {
 		}
 	}
 
-	/** Removes one tribunal during respawn or disconnect. */
+	/** Every pending strike expires with its owner on respawn or disconnect. */
 	public static void clear(MinecraftServer server, UUID owner) {
-		StormTribunal tribunal = ACTIVE.remove(owner);
-		if (tribunal == null || server == null) return;
-		ServerLevel level = server.getLevel(tribunal.dimension);
-		if (level != null) {
-			LightningStrikeFx.close(level, tribunal.center,
-					tribunal.baseRadius, false, false, false);
+		for (Iterator<StormTribunal> it = ACTIVE.iterator(); it.hasNext();) {
+			StormTribunal tribunal = it.next();
+			if (!tribunal.owner.equals(owner)) continue;
+			it.remove();
+			ServerLevel level = server == null ? null : server.getLevel(tribunal.dimension);
+			if (level != null) {
+				LightningStrikeFx.close(level, tribunal.center, tribunal.baseRadius, false, false, false);
+			}
 		}
 	}
 
 	/** Discards every tribunal before server world references are released. */
 	public static void clearAll(MinecraftServer server) {
 		if (server != null) {
-			for (StormTribunal tribunal : new ArrayList<>(ACTIVE.values())) {
+			for (StormTribunal tribunal : new ArrayList<>(ACTIVE)) {
 				ServerLevel level = server.getLevel(tribunal.dimension);
 				if (level != null) {
 					LightningStrikeFx.close(level, tribunal.center,

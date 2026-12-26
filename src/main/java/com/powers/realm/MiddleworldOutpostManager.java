@@ -23,6 +23,10 @@ public final class MiddleworldOutpostManager {
 	private static final ResourceKey<Level> MIDDLEWORLD = ResourceKey.create(Registries.DIMENSION,
 			PowersMod.id("middleworld"));
 
+	public static boolean protects(Level level) {
+		return level.dimension().equals(MIDDLEWORLD);
+	}
+
 	private MiddleworldOutpostManager() {
 	}
 
@@ -32,6 +36,10 @@ public final class MiddleworldOutpostManager {
 		if (level == null || level.players().isEmpty()) return;
 		int remaining = MiddleworldOutpostRules.maxBlocksPerPulse();
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
+		if (server.getTickCount() % 20 == 0) {
+			RealmResidents.tick(level, progress);
+			FirstVesselArchive.visit(level, progress);
+		}
 		String dimension = level.dimension().identifier().toString();
 		for (MiddleworldOutpostRules.Outpost outpost : MiddleworldOutpostRules.outposts()) {
 			BlockPos center = new BlockPos(outpost.x(), RealmTerrain.provisionalArrivalY(level), outpost.z());
@@ -131,9 +139,9 @@ public final class MiddleworldOutpostManager {
 		for (ServerPlayer player : level.players()) {
 			Vec3 position = player.position().add(0.0, 1.0, 0.0);
 			switch (weather) {
-				case STILL -> PowerFx.coloredBurst(level, position, 0x8D82A9, 1, 4.0);
-				case MOTES -> PowerFx.coloredBurst(level, position, 0x9D89C7, 4, 5.0);
-				case ECHOES -> PowerFx.rune(level, position, 1.6, 0xB4A0DD, 8, 0.0);
+				case STILL -> PowerFx.coloredBurst(level, position, 0xBCDFFF, 1, 4.0);
+				case MOTES -> PowerFx.coloredBurst(level, position, 0x7CDCC9, 4, 5.0);
+				case ECHOES -> PowerFx.rune(level, position, 1.6, 0xF6DA9A, 8, 0.0);
 			}
 		}
 	}

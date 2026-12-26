@@ -48,7 +48,7 @@ public final class RealmWaystep {
 
 	/** Returns false to pass ordinary use, including the return journey, to the crystal. */
 	public static boolean handle(ServerPlayer player, InteractionHand hand, Item item) {
-		if (!player.isShiftKeyDown()) return false;
+		if (!player.isShiftKeyDown() || player.getXRot() > 45.0F) return false;
 		RealmAtlas realm = RealmAtlas.of(player.level());
 		if (realm == null || !matches(player, realm, item)) return false;
 		UUID owner = player.getUUID();

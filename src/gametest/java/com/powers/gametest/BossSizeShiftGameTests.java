@@ -99,14 +99,14 @@ public final class BossSizeShiftGameTests {
 			helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, ArtifactAlignment.DARKNESS)
 					== AbilityActivationService.Result.ACTIVATED, "Artifact Size Shift refused");
 		} else helper.assertTrue(CrystalPowerRegistry.tryActivate(caster, PowersItems.YELLOW_CRYSTAL), "Yellow activation refused");
-		helper.assertTrue(Math.abs(caster.getScale() - 0.0625) < 0.0001,
+		helper.assertTrue(Math.abs(caster.getScale() - com.powers.power.crystals.CrystalSizeShiftRules.SMALL_SCALE) < 0.0001,
 				"Fixed small body scale was not applied through the selected route");
 		helper.assertTrue(data.energy() < energy && ActivationCooldowns.remainingTicks(caster, ability) == 600,
 				"Size Shift bypassed payment or its authored cooldown");
 		helper.assertTrue(boss.getDeltaMovement().horizontalDistanceSqr() > 0,
 				"Transformation did not produce its nearby encounter shockwave");
 		int duration = artifact ? 560 : 400;
-		helper.runAfterDelay(duration - 5, () -> helper.assertTrue(Math.abs(caster.getScale() - 0.0625) < 0.0001,
+		helper.runAfterDelay(duration - 5, () -> helper.assertTrue(Math.abs(caster.getScale() - com.powers.power.crystals.CrystalSizeShiftRules.SMALL_SCALE) < 0.0001,
 				"Transformation ended before its route-specific lease"));
 		helper.runAfterDelay(duration + 5, () -> {
 			helper.assertTrue(Math.abs(caster.getScale() - 1.0) < 0.0001,

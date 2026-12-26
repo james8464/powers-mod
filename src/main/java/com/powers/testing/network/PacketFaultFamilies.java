@@ -33,7 +33,7 @@ public final class PacketFaultFamilies {
 			case "vessel_control_input" -> PacketFaultFamily.VESSEL_INPUT;
 			case "vessel_control_release" -> PacketFaultFamily.VESSEL_RELEASE;
 			case "open_shadow_sword", "open_shadow_teleport", "open_grimoire_index",
-					"open_crystal_selector", "open_reservoir", "open_locator", "action_refresh" ->
+					"open_crystal_selector", "open_crystal_options", "open_reservoir", "open_locator", "action_refresh" ->
 					PacketFaultFamily.MENU_SNAPSHOT;
 			case "power_state" -> PacketFaultFamily.POWER_STATE;
 			case "body_snapshot" -> PacketFaultFamily.BODY_SNAPSHOT;

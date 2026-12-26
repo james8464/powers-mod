@@ -20,6 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Entity.class)
 public abstract class EntityMixin {
+	@Inject(method = "isInvulnerableToBase", at = @At("HEAD"), cancellable = true)
+	private void powers$middleworldPeace(net.minecraft.world.damagesource.DamageSource source,
+			CallbackInfoReturnable<Boolean> result) {
+		if (com.powers.realm.MiddleworldOutpostManager.protects(((Entity) (Object) this).level())) {
+			result.setReturnValue(true);
+		}
+	}
+
 	@Inject(method = "setCustomName", at = @At("TAIL"))
 	private void powers$refreshNamedTargetIndex(Component name, CallbackInfo callback) {
 		NamedLivingTargetIndex.track((Entity) (Object) this);

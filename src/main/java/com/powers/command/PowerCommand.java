@@ -420,14 +420,14 @@ public final class PowerCommand {
 		if (SkillSystem.hasDarknessTag(player)) {
 			contextMessage(player, hidden);
 		} else {
-			player.sendSystemMessage(Component.literal("You are not touched by darkness — the prefix choice is idle for you."));
+			player.sendSystemMessage(Component.literal("You are not touched by darkness. The prefix choice is idle for you."));
 		}
 		return 1;
 	}
 
 	private static void contextMessage(ServerPlayer player, boolean hidden) {
 		if (hidden) {
-			player.sendSystemMessage(Component.literal("Your darkness title is hidden — others now see the rank of an ordinary power-wielder.")
+			player.sendSystemMessage(Component.literal("Your darkness title is hidden. Others now see the rank of an ordinary power-wielder.")
 					.withStyle(ChatFormatting.GRAY));
 		} else {
 			player.sendSystemMessage(Component.literal("Your true darkness title is revealed.")

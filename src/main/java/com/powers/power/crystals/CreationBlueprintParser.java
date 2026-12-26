@@ -11,9 +11,18 @@ import java.util.Set;
 
 /** Strict parser for the deliberately small Creativity Manifestation format. */
 public final class CreationBlueprintParser {
-	public static final int MAX_BLOCKS = 256;
+	public static final int MAX_BLOCKS = 640;
 	public static final int MAX_SPAN = 16;
 	private static final Set<String> SAFE_BLOCKS = Set.of(
+			"minecraft:amethyst_block", "minecraft:azalea", "minecraft:bookshelf",
+			"minecraft:calcite", "minecraft:cherry_log", "minecraft:chiseled_sandstone",
+			"minecraft:chiseled_stone_bricks", "minecraft:cut_copper", "minecraft:cut_sandstone",
+			"minecraft:cyan_stained_glass", "minecraft:dark_oak_fence", "minecraft:flowering_azalea",
+			"minecraft:iron_bars", "minecraft:light_blue_stained_glass", "minecraft:light_blue_terracotta",
+			"minecraft:moss_block", "minecraft:pink_stained_glass", "minecraft:pink_wool",
+			"minecraft:polished_deepslate", "minecraft:polished_deepslate_slab", "minecraft:polished_diorite",
+			"minecraft:red_stained_glass", "minecraft:sea_lantern", "minecraft:spruce_slab",
+			"minecraft:stone_brick_slab", "minecraft:stone_brick_wall",
 			"minecraft:stone", "minecraft:cobblestone", "minecraft:stone_bricks",
 			"minecraft:oak_planks", "minecraft:oak_log", "minecraft:oak_stairs",
 			"minecraft:spruce_planks", "minecraft:spruce_log", "minecraft:spruce_stairs",

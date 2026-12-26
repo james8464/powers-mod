@@ -12,7 +12,7 @@
     "PROJECTION",
     "MOVEMENT"
   ],
-  "answer": "Make sure everyone within two blocks is ready before you cross into the Dark Realm. Your bodies will remain vulnerable here.",
+  "answer": "Anyone within two blocks can cross with you. Protect the bodies you leave behind. Use the Dark Crystal again without sneaking to return.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

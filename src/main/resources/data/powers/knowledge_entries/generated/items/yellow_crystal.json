@@ -9,7 +9,7 @@
     "Yellow Crystal",
     "Crystal"
   ],
-  "answer": "Yellow Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Story acquisition intentionally deferred; no crafting recipe; operator testing only.",
+  "answer": "Yellow Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with amethyst cluster, diamond, yellow dye, golden apple.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

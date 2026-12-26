@@ -12,7 +12,7 @@
     "INSTANT",
     "WORLD_INTERACTION"
   ],
-  "answer": "The Orange Crystal builds the Amber Atelier facing you. Leave seven blocks square and five high. Crouch and use it looking straight up to change plans.",
+  "answer": "Sneak-use Orange to switch from clones to the building wheel. Pick a plan, then use it on clear ground. Sneak-use looking straight up to change plans.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

@@ -54,16 +54,19 @@ final class ShadowCompanionMessaging {
 					.orElse("I saw no spell fail. Try it again while I’m watching."));
 			return;
 		}
+		String personal = ShadowLocalDialogue.quickAnswer(owner, question, memory);
+		if (!personal.isEmpty()) {
+			privateTurn(owner, question, personal);
+			return;
+		}
 		String definition = KnowledgeService.actionDefinition(owner, question);
 		if (!definition.isEmpty()) {
 			replyAndRemember(owner, question, definition);
 			return;
 		}
-		String personal = ShadowLocalDialogue.enabled() ? ShadowDialogueEngine.conversation(question, memory)
-				: ShadowDialogueEngine.offline(owner, question, memory);
 		if (ShadowLocalDialogue.enabled()) {
 			KnowledgeAnswer knowledge = KnowledgeService.answer(owner, question);
-			String offline = personal.isEmpty() ? spokenAnswer(knowledge) : personal;
+			String offline = spokenAnswer(knowledge);
 			if ("recipe".equals(knowledge.entryId()) || "recent_magic_diagnostic".equals(knowledge.entryId())
 					|| !com.powers.knowledge.KnowledgeRemoteRules.mayFallback(question, 0.0)) {
 				privateTurn(owner, question, offline);
@@ -74,10 +77,6 @@ final class ShadowCompanionMessaging {
 			if (!ShadowLocalDialogue.answer(owner, question, fact, offline)) {
 				privateTurn(owner, question, offline);
 			}
-			return;
-		}
-		if (!personal.isEmpty()) {
-			privateTurn(owner, question, personal);
 			return;
 		}
 		long callbackEpoch = com.powers.util.ServerCallbackGate.capture(owner.level().getServer());

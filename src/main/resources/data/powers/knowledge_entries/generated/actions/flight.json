@@ -11,7 +11,7 @@
     "TOGGLE",
     "MOVEMENT"
   ],
-  "answer": "Look where you want to fly. Ease off the controls to brake before a tight turn.",
+  "answer": "Turn Flight on and double-tap jump. Hold jump to rise, crouch to descend, and double-tap jump again to land.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

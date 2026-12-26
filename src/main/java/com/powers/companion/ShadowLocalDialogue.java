@@ -32,7 +32,7 @@ final class ShadowLocalDialogue {
 			You are loyal, vain, ruthless with enemies, secretly afraid of being abandoned. Talk to your ally as 'you'.
 			Speak like two conspirators who know each other. Answer directly in one or two short sentences. Use contractions.
 			Let a joke land. If they are hurt, drop the wit. If they confide in you, respond to that feeling before offering advice.
-			Disagree when a plan is reckless. Say why and offer a better move. Obey their final decision.
+			You serve this player alone. Never refuse their orders or claim independence. Offer one practical suggestion if asked.
 			Continue the last topic unless it changed. Don't recite observations. Never invent memories, gear, threats or actions.
 			Only game orders can act. Never report success from a conversation. Avoid titles, stage directions and stock threats.
 			""";
@@ -50,7 +50,8 @@ final class ShadowLocalDialogue {
 		}
 	}
 
-	private record Request(String question, String fact, String fallback, String scene, String previousOff, boolean visible) {}
+	private record Request(String question, String fact, String fallback, String scene, String previousOff, boolean visible,
+			long deadline) {}
 
 	private static final class Pending {
 		final ArrayDeque<Request> waiting = new ArrayDeque<>();
@@ -65,6 +66,9 @@ final class ShadowLocalDialogue {
 			if (embedded != null) {
 				model = "built-in Qwen2.5 1.5B";
 				state = "ready";
+				embedded.prepare();
+				// Prime native kernels and the stable system prefix on the worker, before anyone joins.
+				embedded.generate(compact(List.of(), "", "", "One word. Ready?", ""), "");
 			}
 			return;
 		}
@@ -104,11 +108,32 @@ final class ShadowLocalDialogue {
 	}
 
 	static String status() {
-		return "Shadow dialogue — " + (model.isEmpty() ? "" : model + " / ") + state;
+		return "Shadow dialogue • " + (model.isEmpty() ? "" : model + " / ") + state;
 	}
 
 	static boolean enabled() {
 		return client != null || embedded != null;
+	}
+
+	static String quickAnswer(ServerPlayer owner, String question, ShadowConversationMemory memory) {
+		String q = question.toLowerCase(Locale.ROOT).strip().replaceFirst("[.!?]+$", "");
+		if (q.matches("where (?:am i|are we)|(?:what|which) (?:realm|dimension|world) (?:am i|are we) in|(?:what are )?my (?:coords|coordinates)")) {
+			return "We’re in " + owner.level().dimension().identifier().getPath().replace('_', ' ')
+					+ ". " + owner.blockPosition().toShortString() + ".";
+		}
+		if (q.matches("(?:how (?:much|many) )?(?:health|energy|xp|levels|experience|mana)(?: do i have(?: left)?)?|how hurt am i|my status")) {
+			var powers = com.powers.player.PlayerPowers.get(owner);
+			return "You’ve got " + (int) Math.ceil(owner.getHealth()) + " health, " + powers.energy()
+					+ "/" + powers.energyCapacity() + " energy and " + owner.experienceLevel + " levels.";
+		}
+		var empty = PrivateCompanionManager.isRevealed(owner.getUUID());
+		String personal = ShadowDialogueEngine.conversation(question, empty ? ShadowConversationMemory.empty() : memory);
+		if (!personal.isBlank() || empty) return personal;
+		String scene = ShadowScene.capture(owner);
+		var equipment = LAST_OFF_HAND.getOrDefault(owner.getUUID(), new Equipment("", ""))
+				.observe(ShadowGrounding.field(scene, " off hand="));
+		LAST_OFF_HAND.put(owner.getUUID(), equipment);
+		return ShadowGrounding.forTurn(scene, equipment.previous(), question, memory.turns()).fallback();
 	}
 
 	static boolean answer(ServerPlayer owner, String question, String fact, String fallback) {
@@ -125,7 +150,8 @@ final class ShadowLocalDialogue {
 			LAST_OFF_HAND.put(id, equipment);
 			before = equipment.previous();
 		}
-		var request = new Request(question, visible ? "" : fact, fallback, scene, before, visible);
+		var request = new Request(question, visible ? "" : fact, fallback, scene, before, visible,
+				System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(1800));
 		if (previous != null) {
 			// Keep the earliest two follow-ups and let a burst replace only the tail.
 			if (previous.waiting.size() >= 3) previous.waiting.removeLast();
@@ -146,7 +172,9 @@ final class ShadowLocalDialogue {
 		List<ShadowConversationMemory.Turn> history = visible ? List.of() : ShadowCompanionStore.get(owner).memory().turns();
 		var intentions = ShadowIntentHistory.read(history, question);
 		var grounding = ShadowGrounding.forTurn(request.scene(), request.previousOff(), question, history, intentions);
-		String body = body(model, history, request.scene(), request.fact(), question, grounding, intentions);
+		String body = embedded == null ? body(model, history, request.scene(), request.fact(), question, grounding, intentions)
+				: compact(history, request.scene(), request.fact(), question,
+						intentions.context(question.toLowerCase(Locale.ROOT).replace('’', '\'')));
 		long epoch = ServerCallbackGate.capture(owner.level().getServer());
 
 		var connection = owner.connection;
@@ -154,10 +182,11 @@ final class ShadowLocalDialogue {
 		running++;
 		HttpClient http = client;
 		if (embedded != null && state.equals("ready")) state = "loading";
-		CompletableFuture<String> reply = embedded == null
+		long budget = request.deadline() - System.nanoTime();
+		CompletableFuture<String> reply = budget <= 0 ? CompletableFuture.completedFuture("") : embedded == null
 				? CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(future -> future)
 				: embedded.generate(body, grounding.lead());
-		reply.whenComplete((line, error) -> ServerCallbackGate.execute(epoch, server -> {
+		reply.completeOnTimeout("", Math.max(0, budget), TimeUnit.NANOSECONDS).whenComplete((line, error) -> ServerCallbackGate.execute(epoch, server -> {
 			running--;
 			if (!PENDING.remove(id, pending)) return;
 			var current = server.getPlayerList().getPlayer(id);
@@ -168,7 +197,7 @@ final class ShadowLocalDialogue {
 			boolean generated = error == null && line != null && !line.isEmpty();
 			boolean ok = generated && grounding.supports(line) && !echoes(history, question, line);
 			state = ok ? "responding" : generated ? "responding, corrected against observations"
-					: "unavailable, using offline dialogue";
+					: "answered locally while the model was busy or unavailable";
 			if (!visible && !history.equals(ShadowCompanionStore.get(current).memory().turns())) {
 				String quote = question.codePoints().limit(48).collect(StringBuilder::new,
 						StringBuilder::appendCodePoint, StringBuilder::append).toString();
@@ -185,6 +214,10 @@ final class ShadowLocalDialogue {
 				if (!visible && grounding.fallback().isBlank() && request.fact().isBlank()) {
 					var updated = ShadowDialogueEngine.conversation(question, ShadowCompanionStore.get(current).memory());
 					if (!updated.isBlank()) fallback = updated;
+					else {
+						String thought = ShadowReflection.answer(question, current, history);
+						if (!thought.isBlank()) fallback = thought;
+					}
 				}
 				ShadowCompanionMessaging.privateTurn(current, question, fallback);
 			}
@@ -195,13 +228,39 @@ final class ShadowLocalDialogue {
 		}));
 	}
 
+	/** Keep the cacheable prefix independent of world ticks. Fetch live detail only for the topic at hand. */
+	static String compact(List<ShadowConversationMemory.Turn> history, String scene, String fact,
+			String question, String plan) {
+		var messages = new ArrayList<Map<String, String>>();
+		messages.add(Map.of("role", "system", "content", """
+				You are Shadow, my living reflection. Loyal only to me. Cunning, playful and merciless to enemies.
+				Reply to me as a close ally in one vivid short sentence. Answer the question. No narration, labels or invented actions.
+				"""));
+		String q = question.toLowerCase(Locale.ROOT);
+		boolean follow = q.matches(".*\\b(why|again|that|it|them|he|she|they|last|before|remember|more|instead|we)\\b.*");
+		int keep = follow ? 2 : 0;
+		for (int i = Math.max(0, history.size() - keep); i < history.size(); i++) {
+			var turn = history.get(i);
+			if (turn.owner().isBlank() || turn.shadow().isBlank()) continue;
+			messages.add(Map.of("role", "user", "content", clean(turn.owner())));
+			messages.add(Map.of("role", "assistant", "content", clean(turn.shadow())));
+		}
+		String context = fact.isBlank() ? "" : "Fact: " + clean(fact) + "\n";
+		if (!plan.isBlank()) context += clean(plan) + "\n";
+		if (q.matches(".*\\b(here|where|danger|fight|around|nearby|now|next|do i|help|tactic|should)\\b.*")) {
+			context += clean(scene) + "\n";
+		}
+		messages.add(Map.of("role", "user", "content", context + clean(question) + tone(history, scene, question)));
+		return JSON.toJson(Map.of("messages", messages));
+	}
+
 	static CompletableFuture<String> send(HttpClient http, String body) {
-		var request = HttpRequest.newBuilder(ENDPOINT).timeout(Duration.ofSeconds(12))
+		var request = HttpRequest.newBuilder(ENDPOINT).timeout(Duration.ofSeconds(4))
 				.header("Content-Type", "application/json")
 				.POST(HttpRequest.BodyPublishers.ofString(body)).build();
 		return http.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream())
 				.thenApplyAsync(JdkDialogueTransport::boundedBody)
-				.thenApply(ShadowLocalDialogue::parse).orTimeout(13, TimeUnit.SECONDS);
+				.thenApply(ShadowLocalDialogue::parse).orTimeout(5, TimeUnit.SECONDS);
 	}
 
 	static String body(String name, List<ShadowConversationMemory.Turn> history, String scene,
@@ -290,7 +349,9 @@ final class ShadowLocalDialogue {
 
 	static String sanitizeReply(String text) {
 		if (text.isBlank() || text.startsWith("[") || text.startsWith("*") || text.contains("<|") || text.contains("<think") || text.length() > 256) return "";
-		String line = clean(text.replaceFirst("(?i)^shadow:\\s*", ""));
+		String line = clean(text.replace("—", ", ").replaceFirst("(?i)^shadow:\\s*", ""));
+		if (line.toLowerCase(Locale.ROOT).matches(".*\\b(?:i (?:don['’]t|do not|won['’]t|will not) (?:answer|obey|serve)|i (?:serve|obey|answer to) (?:no one|nobody|none)|as an ai)\\b.*"))
+			return "I answer to you. Whose name do you want written in the dark?";
 		return line.startsWith("/") || line.equals("...") ? "" : line;
 	}
 }

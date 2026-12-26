@@ -94,6 +94,7 @@ public final class RealmLandscape {
 			BellwakeRoad.paving(this, x, z, seed);
 			return false;
 		}
+		if (CourtStone.place(this, x, z)) return false;
 		int top = height(x, z, district, edge, cross, along);
 		boolean water = top <= 57;
 		boolean escarpment = district.island() && top > basin(district) && top < 57;

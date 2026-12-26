@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "powers:dark_crystal",
+    "minecraft:obsidian",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "powers:darkness",
+    "count": 1
+  }
+}

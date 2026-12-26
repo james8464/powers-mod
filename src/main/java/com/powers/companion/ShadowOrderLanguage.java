@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 /** Normalises direct requests, leaving plans, opinions and capability questions to dialogue. */
 final class ShadowOrderLanguage {
 	private static final Pattern REQUEST = Pattern.compile(
-			"^(?:hey[, ]+)?(?:please[, ]+)?(?:(?:could|would|will|can) you |i (?:want|need) you to )?(?:please[, ]+)?");
+			"^(?:hey[, ]+)?(?:please[, ]+)?(?:(?:could|would|will|can) you (?:mind )?|i (?:want|need|order|command|would like) you to |i'd like you to |let's )?(?:please[, ]+)?");
 	private static final Pattern INDIRECT = Pattern.compile(
 			"^(?:how|why|when|should|would|could|can|did|do|if|are|is|tell me|explain) |"
 			+ "\\b(?:if|unless|instead of|rather than|or|whether|without|but|and then|to help|to do|to make|in theory|before|don't|never|not)\\b");
@@ -17,10 +17,12 @@ final class ShadowOrderLanguage {
 	private ShadowOrderLanguage() {}
 
 	static String direct(String input, ShadowConversationMemory memory) {
-		String line = REQUEST.matcher(input.replace('’', '\'')).replaceFirst("")
-				.replaceFirst("(?:,? please|,? now|,? for me)$", "");
+		String line = REQUEST.matcher(input.strip().replaceAll("\\s+", " ").replace('’', '\'').replaceFirst("[.?!]+$", "")).replaceFirst("")
+				.replaceFirst("(?:,? please|,? now|,? for me|,? right now|,? thanks|,? if you (?:can|could)|,? would you)+$", "");
 		if (line.equals("don't do that") || line.equals("do not do that")) return line;
+		if (line.equals("give me back my eyes")) return line;
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
+		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: to| and|,)? ", "");
 		if (line.matches("(?:use|cast|attack|conjure|make|throw|launch) .+ (?:to|when|while|after) .+")) return "";
 		if (line.matches("(?:do (?:that|it) |cast (?:that|it) |use (?:that|it) )?again")
 				&& memory.recent(ShadowConversationMemory.ReferentType.TASK).equals("use_power")) {
@@ -28,20 +30,32 @@ final class ShadowOrderLanguage {
 			String target = memory.recent(ShadowConversationMemory.ReferentType.ENTITY);
 			if (!prior.isBlank()) return "use " + prior + (target.isBlank() ? "" : " on " + target);
 		}
+		if (line.equals("don't let anything hurt me")) return "guard me";
+		if (line.matches("(?:don't|dont) wander off")) return "follow me";
 		if (INDIRECT.matcher(line).find()) return "";
+		line = line.replaceFirst("^(?:i(?:'d| would) like (?:you to )?|do me a favou?r and |go on and |be good and )", "")
+				.replaceFirst("^(?:just |quickly |go ahead and |go and |be a dear and )+", "");
+		if (line.matches("(?:come|return|get|head|run|fly|teleport|tp|hurry|move|warp)(?: back)? (?:over )?(?:to me|here|to my (?:side|location|position)|by my side|beside me|next to me)|(?:return|come) at once|return|regroup(?: with me)?")) return "come";
+		line = line.replaceFirst("^(?:watch over|keep an eye on|protect) me$", "guard me")
+				.replaceFirst("^(?:zap|electrocute|smite) (.+)$", "use lightning on $1")
+				.replaceFirst("^(?:set|light) (.+) (?:on fire|ablaze)$", "use fireball on $1")
+				.replaceFirst("^(?:fireball|burn) (.+)$", "use fireball on $1")
+				.replaceFirst("^(?:shield|protect) (?!me$)(.+)$", "defend $1")
+				.replaceFirst("^(?:scan the area for|look for|track down|locate) ", "sense ")
+				.replaceFirst("^(?:give|summon|spawn) (?:me )?", "conjure ");
 		var hit = HIT.matcher(line);
 		if (hit.matches()) return "use " + hit.group(2) + " on " + hit.group(1);
 		var shot = THROW.matcher(line);
 		if (shot.matches()) return "use " + shot.group(1) + " on " + shot.group(2);
 		return switch (line) {
-			case "watch my back", "cover me", "keep me safe", "stay close", "protect me" -> "guard me";
-			case "come back", "come here", "get over here", "i need you" -> "come";
+			case "keep watch", "cover my back", "make sure i survive", "watch my back", "cover me", "keep me safe", "stay close", "protect me" -> "guard me";
+			case "where are you get back here", "get back here", "back to me", "i need you here", "get to my side", "come back", "come here", "get over here", "i need you" -> "come";
 			case "come with me", "stick with me", "keep up", "on me" -> "follow me";
 			case "hold position", "hold your position", "stay put", "wait for me" -> "stay";
 			case "back off", "stand down", "stop attacking", "leave them alone", "cease fire", "call it off" -> "stop";
 			case "who's nearby", "who is nearby", "any players nearby" -> "sense players";
 			case "anything dangerous nearby", "any threats", "any threats nearby", "look for trouble" -> "sense danger";
-			case "check ahead", "go check ahead", "take a look ahead" -> "scout ahead";
+			case "see if the coast is clear", "check the path ahead", "check ahead", "go check ahead", "take a look ahead" -> "scout ahead";
 			case "show me your view", "let me see what you see" -> "show me what you see";
 			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out) ", "attack ")
 					.replaceFirst("^(?:use|cast) (?:a|an|your) ", "use ")

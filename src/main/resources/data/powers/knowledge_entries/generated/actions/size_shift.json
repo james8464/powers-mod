@@ -12,7 +12,7 @@
     "AURA",
     "CONTROL"
   ],
-  "answer": "The Yellow Crystal shifts you between a tiny body and a titan. Give yourself room before you grow. Each form lasts twenty seconds.",
+  "answer": "Sneak-use Yellow to choose one of eight sizes from a quarter to ten times your height. Give yourself room to grow. Each form lasts twenty seconds.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
 
 /** Deterministic bounded parser. It describes intent but can never authorize an action. */
 public final class ShadowRequestParser {
-	private static final String PREFIX = "shadow,";
+	private static final Pattern ADDRESS = Pattern.compile(
+			"(?i)^(?:hey[, ]+)?shadow(?:\\s*[,!]|\\s+(?!(?:is|was|has|does|seems|looks|says|can be)\\b))");
 	private static final Pattern COUNT_ITEM = Pattern.compile("^(?:please )?(?:bring|get|fetch)(?: me)?(?: (\\d{1,3}))? (.+)$");
 	private static final Pattern CONJURE = Pattern.compile("^(?:please )?(?:conjure|create|make)(?: me)?(?: (\\d{1,3}))? (.+)$");
 	private static final Pattern REMEMBER_PLACE = Pattern.compile(
@@ -31,11 +32,9 @@ public final class ShadowRequestParser {
 	public static ShadowRequest parse(String raw, ShadowConversationMemory memory,
 			ShadowNameResolver names) {
 		String stripped = raw == null ? "" : raw.strip();
-		if (stripped.length() < PREFIX.length()
-				|| !stripped.regionMatches(true, 0, PREFIX, 0, PREFIX.length())) {
-			return ShadowRequest.unaddressed();
-		}
-		String original = stripped.substring(PREFIX.length()).strip();
+		var address = ADDRESS.matcher(stripped);
+		if (!address.find()) return ShadowRequest.unaddressed();
+		String original = stripped.substring(address.end()).strip();
 		if (original.isEmpty()) return request(ShadowRequest.Kind.EMPTY, "", 1, original);
 		if (original.length() > ShadowRequest.MAX_MESSAGE_LENGTH) {
 			return request(ShadowRequest.Kind.TOO_LONG, "", 1, "");

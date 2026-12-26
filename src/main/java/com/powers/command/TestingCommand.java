@@ -195,7 +195,7 @@ final class TestingCommand {
 
 	private static int coverage(CommandContext<CommandSourceStack> context) {
 		int count = GameplayAcceptanceCatalogue.entries().size();
-		context.getSource().sendSuccess(() -> Component.literal("Acceptance catalogue — ")
+		context.getSource().sendSuccess(() -> Component.literal("Acceptance catalogue · ")
 				.append(Component.literal(GameplayAcceptanceCatalogue.summary())
 						.withStyle(ChatFormatting.AQUA)), false);
 		return count;

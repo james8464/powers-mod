@@ -30,7 +30,9 @@ public class CrystalItem extends Item {
 				PowerMessages.send(serverPlayer, "crystal.powers.dormant", 3);
 				return InteractionResult.SUCCESS;
 			}
-			if (!RealmWaystep.handle(serverPlayer, hand, this)) {
+			if (this == com.powers.PowersItems.YELLOW_CRYSTAL && serverPlayer.isShiftKeyDown()) {
+				com.powers.network.CrystalSelectorPackets.openSizes(serverPlayer);
+			} else if (!RealmWaystep.handle(serverPlayer, hand, this)) {
 				CrystalPowerRegistry.tryActivate(serverPlayer, this);
 			}
 		}

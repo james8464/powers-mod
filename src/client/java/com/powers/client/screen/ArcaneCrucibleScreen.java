@@ -82,10 +82,17 @@ public final class ArcaneCrucibleScreen extends AbstractContainerScreen<ArcaneCr
 		List<CrucibleChoice> choices = menu.choices();
 		if (!choices.isEmpty()) {
 			CrucibleChoice choice = choices.get(menu.selectedIndex());
-			Component label = choice.operation() == CrucibleOperation.CONVERT
+			if (choice.operation() == CrucibleOperation.DESIGN) {
+				var preview = new ItemStack(BuiltInRegistries.ITEM.getValue(choice.targetItem()));
+				graphics.item(preview, leftPos + 118, topPos + 38);
+				String page = (menu.selectedIndex() + 1) + "/" + choices.size();
+				graphics.text(font, page, leftPos + 166 - font.width(page), topPos + 7, 0xFF404040, false);
+			}
+			Component label = choice.targetItem() != null
 					? new ItemStack(BuiltInRegistries.ITEM.getValue(choice.targetItem())).getHoverName()
 					: Component.translatable("screen.powers.arcane_crucible.choice." + choice.id());
-			graphics.text(font, label, leftPos + 88 - font.width(label) / 2, topPos + 24, 0xFF404040, false);
+			String shortName = font.plainSubstrByWidth(label.getString(), 160);
+			graphics.text(font, shortName, leftPos + 88 - font.width(shortName) / 2, topPos + 24, 0xFF404040, false);
 		} else {
 			Component hint = Component.translatable("screen.powers.arcane_crucible.empty");
 			graphics.text(font, hint, leftPos + 88 - font.width(hint) / 2, topPos + 25, 0xFF404040, false);

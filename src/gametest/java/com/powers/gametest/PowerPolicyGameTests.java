@@ -119,6 +119,27 @@ public final class PowerPolicyGameTests {
 					} finally {
 						PowerProtectionAdapters.unregister("heavenfall_claim");
 					}
+					for (int i = 0; i < 4; i++) level.setBlockAndUpdate(roof.below(i), Blocks.BRICKS.defaultBlockState());
+					boolean burn = HeavenfallTerrainFixture.bowl(level, roof.below(3));
+					if (global && ritual) {
+						helper.assertTrue(level.getBlockState(roof).isAir(), "Core failed to open");
+						helper.assertTrue(!level.getBlockState(roof.below(3)).is(Blocks.BRICKS)
+								&& !level.getBlockState(roof.below(3)).isAir(), "Missing scorched floor");
+						helper.assertTrue(level.getBlockState(roof.below(2)).is(Blocks.SOUL_FIRE) == burn,
+								"Fire disagrees with the impact seam");
+						var foundation = roof.below(3);
+						level.setBlockAndUpdate(foundation, Blocks.BEDROCK.defaultBlockState());
+						level.setBlockAndUpdate(foundation.above(), Blocks.BRICKS.defaultBlockState());
+						HeavenfallTerrainFixture.bowl(level, foundation);
+						helper.assertTrue(level.getBlockState(foundation).is(Blocks.BEDROCK)
+								&& !level.getBlockState(foundation.above()).isAir()
+								&& !level.getBlockState(foundation.above()).is(Blocks.BRICKS),
+								"The crater should fuse its lowest replaceable layer and keep bedrock");
+					} else {
+						helper.assertTrue(level.getBlockState(roof.below(3)).is(Blocks.BRICKS),
+								"Disabled terrain changed the floor");
+					}
+					for (int i = 0; i < 4; i++) level.setBlockAndUpdate(roof.below(i), Blocks.BRICKS.defaultBlockState());
 					HeavenfallTerrainFixture.strike(level, roof);
 					if (global && ritual) {
 						helper.assertTrue(level.getBlockState(roof).isAir(), "Positive control failed to excavate");

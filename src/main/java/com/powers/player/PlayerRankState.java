@@ -31,7 +31,10 @@ final class PlayerRankState {
 			return TestingOverrides.maze(player.getUUID(), darkness, graph);
 		}
 		if (!completed.isEmpty()) {
-			return new RankProgress(new LinkedHashSet<>(completed), target.getAttachedOrElse(focusType, ""));
+			var allowed = new LinkedHashSet<>(completed);
+			allowed.removeIf(id -> graph.node(id) != null && graph.node(id).depth() > legacyLevel);
+			String focus = target.getAttachedOrElse(focusType, "");
+			return new RankProgress(allowed, allowed.contains(focus) ? focus : "");
 		}
 
 		RankProgress migrated = RankProgress.migrateLegacy(graph, legacyLevel);

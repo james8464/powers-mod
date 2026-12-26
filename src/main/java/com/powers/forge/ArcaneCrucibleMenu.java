@@ -69,7 +69,7 @@ public final class ArcaneCrucibleMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean clickMenuButton(Player player, int id) {
-		if (id >= 100 && id < 116) {
+		if (id >= 100 && id < 100 + 256) {
 			int index = id - 100;
 			if (index >= choices().size()) return false;
 			selectedIndex = index;
@@ -80,7 +80,8 @@ public final class ArcaneCrucibleMenu extends AbstractContainerMenu {
 				|| mutating()) return false;
 		List<CrucibleChoice> current = choices();
 		if (selectedIndex < 0 || selectedIndex >= current.size()) return false;
-		return crucible.begin(serverPlayer, current.get(selectedIndex), selectedVersion);
+		// The first preview is selectable immediately, including just after slot insertion.
+		return crucible.begin(serverPlayer, current.get(selectedIndex), selectedIndex == 0 ? data.get(0) : selectedVersion);
 	}
 
 	@Override

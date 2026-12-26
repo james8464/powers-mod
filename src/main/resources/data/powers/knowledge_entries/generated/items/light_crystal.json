@@ -9,7 +9,7 @@
     "Light Crystal",
     "Crystal"
   ],
-  "answer": "Light Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Story acquisition intentionally deferred; no crafting recipe; operator testing only.",
+  "answer": "Light Crystal is a crystal. Selects the crystal powers documented in README. Survival acquisition/status: Craft with amethyst cluster, ghast tear, glowstone, gold block.",
   "sources": [
     "docs/gameplay/item-catalogue.md"
   ],

@@ -94,12 +94,14 @@ public abstract class MindscapeCrystalAbility extends Ability {
 
 	@Override
 	public final boolean isSelectionAction(ServerPlayer player) {
-		return BodyProxyManager.hasSession(player, BodyProxyKind.REALM);
+		return BodyProxyManager.hasSession(player, BodyProxyKind.REALM)
+				|| player.level().dimension().equals(destination);
 	}
 
 	@Override
 	public final boolean activate(ServerPlayer caster, PlayerPowers.PlayerPowersData data) {
 		if (BodyProxyManager.hasSession(caster, BodyProxyKind.REALM)) return returnNearby(caster);
+		if (caster.level().dimension().equals(destination)) return RealmReturn.returnHome(caster);
 		ServerLevel destinationLevel = ((ServerLevel) caster.level()).getServer().getLevel(destination);
 		if (destinationLevel == null) {
 			PowerMessages.sendImportant(caster, "ability.powers.realm_unavailable", 3,
@@ -115,9 +117,16 @@ public abstract class MindscapeCrystalAbility extends Ability {
 	}
 
 	private boolean returnNearby(ServerPlayer caster) {
+		// Separate journeys share one arrival square. Capture membership before the first
+		// return releases its participant so independent parties cannot pull each other out.
+		var journey = MindSessionManager.activeFor(caster.getUUID())
+				.filter(session -> session.kind() == MindSessionManager.Kind.REALM).orElse(null);
+		if (journey == null) return RealmReturn.returnHome(caster);
 		TravelCohort.Snapshot cohort = TravelCohort.capture((ServerLevel) caster.level(), caster, caster);
 		for (TravelCohort.Member member : cohort.companions()) {
 			LivingEntity subject = member.entity();
+			UUID identity = BodyProxyManager.mindIdentity(subject);
+			if (journey.participants().stream().noneMatch(p -> p.id().equals(identity))) continue;
 			if (subject instanceof ServerPlayer player
 					&& BodyProxyManager.hasSession(player, BodyProxyKind.REALM)) {
 				BodyProxyManager.returnToBody(player);
@@ -127,7 +136,7 @@ public abstract class MindscapeCrystalAbility extends Ability {
 			}
 		}
 		MindscapeMobReturnTracker.returnOwned(caster.level().getServer(), caster.getUUID());
-		return BodyProxyManager.returnToBody(caster);
+		return RealmReturn.returnHome(caster);
 	}
 
 	private boolean beginJourney(ServerPlayer caster, List<LivingEntity> subjects,

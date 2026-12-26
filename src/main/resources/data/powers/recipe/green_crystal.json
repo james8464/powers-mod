@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_cluster",
+    "minecraft:diamond",
+    "minecraft:green_dye",
+    "minecraft:moss_block"
+  ],
+  "result": {
+    "id": "powers:green_crystal",
+    "count": 1
+  }
+}

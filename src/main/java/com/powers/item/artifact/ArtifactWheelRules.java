@@ -30,6 +30,22 @@ public final class ArtifactWheelRules {
 				/ (Math.PI * 2.0 / SLOT_COUNT)) % SLOT_COUNT;
 	}
 
+	/** Match the actual ellipse and glyph extents, including on high GUI scale. */
+	public static int wheelTarget(int width, int height, double mouseX, double mouseY, int slots) {
+		if (slots <= 0 || slots > SLOT_COUNT || !Double.isFinite(mouseX) || !Double.isFinite(mouseY)) return NONE;
+		double dx = mouseX - width / 2;
+		double dy = mouseY - height / 2;
+		if (Math.abs(dx) <= 31 && Math.abs(dy) <= 11) return CENTER;
+		var layout = layout(width, height);
+		double nx = dx / layout.glyphRadius();
+		double ny = dy / layout.verticalGlyphRadius();
+		double distance = Math.hypot(nx, ny);
+		if (distance < 0.38) return CENTER;
+		if (distance > 1 + 20.0 / layout.verticalGlyphRadius()) return NONE;
+		double angle = Math.atan2(nx, -ny);
+		return Math.floorMod((int) Math.round(angle * slots / (2 * Math.PI)), slots);
+	}
+
 	/** Fits the information-rich wheel inside both standard and compact GUI canvases. */
 	public static Layout layout(int width, int height) {
 		int outer = Math.clamp(Math.min(width, height) / 2 - 25, 72, 120);
