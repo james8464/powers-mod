@@ -43,6 +43,8 @@ public final class SuperSpeedComfortClientGameTests implements FabricClientGameT
 					var renderer = client.getEntityRenderDispatcher().getRenderer(player);
 					var state = (AvatarRenderState) renderer.createRenderState(player, 1.0F);
 					var apparition = new ShadowRemotePlayer(client.level, player.getUUID());
+					// A renderer-only specimen never enters ClientLevel. Supply its ID just as PrivateCompanionClient does.
+					apparition.setId(-1_930_062_000);
 					var privateRenderer = client.getEntityRenderDispatcher().getRenderer(apparition);
 					var shadow = (AvatarRenderState) privateRenderer.createRenderState(apparition, 1.0F);
 					if (!ShadowInfectionLayer.infected(shadow) || ShadowInfectionLayer.infected(state)

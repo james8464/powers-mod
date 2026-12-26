@@ -49,7 +49,7 @@ public final class BossCreationGameTests {
 		helper.assertTrue(data.energy() == energy && ActivationCooldowns.remainingTicks(caster,
 				CrystalPowerRegistry.get(PowersItems.ORANGE_CRYSTAL)) == 0, "Miss consumed energy or cooldown");
 		var end = ((net.minecraft.world.phys.BlockHitResult) aim).getBlockPos();
-		for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) for (int z = -3; z <= 3; z++) {
+		for (int x = -4; x <= 4; x++) for (int y = -3; y <= 3; y++) for (int z = -4; z <= 4; z++) {
 			helper.assertTrue(helper.getLevel().getBlockState(end.offset(x, y, z)).isAir(), "Miss placed phantom terrain");
 		}
 		helper.succeed();
@@ -70,14 +70,15 @@ public final class BossCreationGameTests {
 		var level = helper.getLevel();
 		var relative = helper.absolutePos(new BlockPos(8, 3, 8));
 		var center = new BlockPos(relative.getX(), 100, relative.getZ());
-		for (int x = -3; x <= 3; x++) for (int y = 0; y <= 7; y++) for (int z = -3; z <= 3; z++) {
+		for (int x = -4; x <= 4; x++) for (int y = 0; y <= 7; y++) for (int z = -4; z <= 4; z++) {
 			level.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		level.setBlock(center.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
 		var caster = helper.makeMockServerPlayerInLevel();
 		caster.setGameMode(GameType.SURVIVAL);
 		caster.setNoGravity(true);
-		caster.setPos(center.getX() + 0.5, 104, center.getZ() + 0.5);
+		// Keep the caster outside the new seven-block lantern spire and inside the casting range.
+		caster.setPos(center.getX() + 0.5, 109, center.getZ() + 0.5);
 		var data = PlayerPowers.get(caster);
 		if (alignment != null) {
 			if (alignment == ArtifactAlignment.DARKNESS) caster.addTag(SkillSystem.DARKNESS_TAG);
@@ -117,7 +118,8 @@ public final class BossCreationGameTests {
 				: ArtifactWeaponManager.action(alignment, "crystal/creativity_manifestation").ability();
 		helper.assertTrue(data.energy() < energy && ActivationCooldowns.remainingTicks(caster, ability) == 200,
 				"Creation bypassed payment or cooldown");
-		helper.assertTrue(level.getBlockState(center.offset(-2, 0, -2)).is(Blocks.CONCRETE.pick(DyeColor.ORANGE))
+		var colour = alignment == ArtifactAlignment.DARKNESS ? DyeColor.BLACK : DyeColor.ORANGE;
+		helper.assertTrue(level.getBlockState(center.offset(-2, 0, -2)).is(Blocks.CONCRETE.pick(colour))
 				&& level.getBlockState(center.above(2)).is(Blocks.GLOWSTONE), "Selected route did not place the authored chamber");
 		helper.runAfterDelay(5, () -> {
 			helper.assertTrue(boss.isAlive() && boss.getHealth() == health, "Creation damaged an adjacent encounter boss");
