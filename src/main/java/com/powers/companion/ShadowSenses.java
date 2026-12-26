@@ -197,8 +197,14 @@ public final class ShadowSenses {
 	static String bearing(ShadowCompanionEntity shadow, Vec3 point) {
 		Vec3 delta = point.subtract(shadow.position());
 		int index = Math.floorMod((int) Math.round(Math.atan2(-delta.x, delta.z) * 4 / Math.PI), 8);
-		String direction = delta.horizontalDistanceSqr() < 1 ? "" : " " + BEARINGS[index];
-		return Math.round(delta.length()) + " blocks" + direction + " of me"
+		long distance = Math.round(delta.length());
+		if (distance == 0) return "Right beside me.";
+		String units = distance + (distance == 1 ? " block " : " blocks ");
+		if (delta.horizontalDistanceSqr() < 1) {
+			if (Math.abs(delta.y) < .5) return "Right beside me.";
+			return units + (delta.y > 0 ? "above me." : "below me.");
+		}
+		return units + BEARINGS[index] + " of me"
 				+ (delta.y > 2 ? ", above." : delta.y < -2 ? ", below." : ".");
 	}
 

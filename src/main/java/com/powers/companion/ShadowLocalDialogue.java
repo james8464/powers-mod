@@ -126,14 +126,22 @@ final class ShadowLocalDialogue {
 			return "You’ve got " + (int) Math.ceil(owner.getHealth()) + " health, " + powers.energy()
 					+ "/" + powers.energyCapacity() + " energy and " + owner.experienceLevel + " levels.";
 		}
-		var empty = PrivateCompanionManager.isRevealed(owner.getUUID());
-		String personal = ShadowDialogueEngine.conversation(question, empty ? ShadowConversationMemory.empty() : memory);
-		if (!personal.isBlank() || empty) return personal;
+		if (q.matches(".*\\b(?:the day we met|when we (?:first )?met|our first meeting|how (?:we met|did we meet))\\b.*")) {
+			var places = ShadowCompanionStore.get(owner).places().places();
+			return places.isEmpty() ? "I can’t place that day. Tell me where you first heard my voice."
+					: "That day’s gone dark. I still remember the mark you gave me at " + places.getLast().name() + ".";
+		}
+		// This reply is owner-only even when the body is visible. Never pass the
+		// private scene to the public dialogue worker or let it invent equipment.
+		boolean revealed = PrivateCompanionManager.isRevealed(owner.getUUID());
+		var context = revealed ? ShadowConversationMemory.empty() : memory;
+		String personal = ShadowDialogueEngine.conversation(question, context);
+		if (!personal.isBlank()) return personal;
 		String scene = ShadowScene.capture(owner);
 		var equipment = LAST_OFF_HAND.getOrDefault(owner.getUUID(), new Equipment("", ""))
 				.observe(ShadowGrounding.field(scene, " off hand="));
 		LAST_OFF_HAND.put(owner.getUUID(), equipment);
-		return ShadowGrounding.forTurn(scene, equipment.previous(), question, memory.turns()).fallback();
+		return ShadowGrounding.forTurn(scene, equipment.previous(), question, context.turns()).fallback();
 	}
 
 	static boolean answer(ServerPlayer owner, String question, String fact, String fallback) {

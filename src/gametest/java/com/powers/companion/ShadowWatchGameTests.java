@@ -111,6 +111,17 @@ public final class ShadowWatchGameTests {
 			session.body.setPos(center);
 			var replies = BossControlResponseGameTests.capture(owner);
 			var other = BossControlResponseGameTests.capture(seen);
+			helper.assertTrue(ShadowSenses.bearing(session.body, center.add(1, 0, 0)).equals("1 block east of me.")
+					&& ShadowSenses.bearing(session.body, center.add(0, -3, 0)).equals("3 blocks below me."),
+					"Misleading close or vertical bearing");
+			owner.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+					net.minecraft.world.item.Items.SPYGLASS.getDefaultInstance());
+			PrivateCompanionManager.handleChat(owner, "shadow, what am I holding?");
+			helper.assertTrue(replies.stream().anyMatch(packet -> packet.content().getString().contains("spyglass")),
+					"Revealed Shadow ignored the actual equipment");
+			helper.assertTrue(other.stream().noneMatch(packet -> packet.content().getString().contains("spyglass")),
+					"Revealed Shadow exposed the owner’s equipment");
+			replies.clear();
 			PlayerPowers.get(seen).setConsent(ConsentKind.LOCATOR, false);
 			PrivateCompanionManager.handleChat(owner, "shadow, follow Finch");
 			helper.assertTrue(session.watch == null, "Followed a player who withheld locator consent");

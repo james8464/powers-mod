@@ -248,14 +248,19 @@ public final class CastingPoseGameTests {
 	@SuppressWarnings("removal")
 	public void firstVesselStolenAndDeckCastsUseCommittedProductionSeams(GameTestHelper helper) {
 		CastingPoseService.clearAll();
+		// Keep both sight lines inside the same test arena, including rotated runs.
 		ServerPlayer target = helper.makeMockServerPlayerInLevel();
-		target.teleportTo(8.5, 2.0, 8.5);
+		target.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 2, 2))));
 		PlayerPowers.get(target).setSlots(target, java.util.List.of(
 				"powers:flight", "powers:fireball", "powers:forcefield"));
-		FirstVessel stolen = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(2, 2, 2));
-		FirstVessel deck = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(2, 2, 10));
+		FirstVessel stolen = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(1, 2, 2));
+		FirstVessel deck = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(1, 2, 5));
 		PowerTestActor deckTarget = helper.spawn(PowersEntities.POWER_TEST_ACTOR,
-				new BlockPos(8, 2, 8));
+				new BlockPos(5, 2, 5));
+		stolen.setTarget(target);
+		deck.setTarget(deckTarget);
+		helper.assertTrue(stolen.hasLineOfSight(target) && deck.hasLineOfSight(deckTarget),
+				"First Vessel pose fixture needs two unobstructed targets");
 		try {
 			Method stolenCast = FirstVessel.class.getDeclaredMethod("castStolenPower",
 					net.minecraft.server.level.ServerLevel.class, ServerPlayer.class);
