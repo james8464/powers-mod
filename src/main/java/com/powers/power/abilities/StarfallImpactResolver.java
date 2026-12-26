@@ -52,13 +52,13 @@ final class StarfallImpactResolver {
 	}
 
 	/** Locates the initial field centre and its immediate protection terminal. */
-	static StrikeSite initialSite(ServerLevel level, ServerPlayer caster, Vec3 requested) {
-		return locate(level, caster, requested);
+	static StrikeSite initialSite(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
+		return locate(level, caster, requested, bodyStrike);
 	}
 
 	/** Returns the current telegraph endpoint without mutating bodies or terrain. */
-	static Vec3 previewPoint(ServerLevel level, ServerPlayer caster, Vec3 requested) {
-		StrikeSite site = locate(level, caster, requested);
+	static Vec3 previewPoint(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
+		StrikeSite site = locate(level, caster, requested, bodyStrike);
 		return site == null ? requested : site.point();
 	}
 
@@ -66,7 +66,8 @@ final class StarfallImpactResolver {
 	static StrikeResult resolve(ServerLevel level, ServerPlayer caster,
 			AstralConvergence storm, Vec3 requested, int index,
 			boolean crown, boolean echo) {
-		StrikeSite site = locate(level, caster, requested);
+		boolean bodyStrike = storm.trackedTarget != null && (crown || (index == 0 && !echo));
+		StrikeSite site = locate(level, caster, requested, bodyStrike);
 		if (site == null) {
 			StarfallFx.terminal(level, requested, StarfallRules.Counterplay.UNLOADED);
 			return new StrikeResult(requested, 0, StarfallRules.Counterplay.UNLOADED);
@@ -84,7 +85,9 @@ final class StarfallImpactResolver {
 		if (echo) damageScale *= StarfallRules.echoDamageMultiplier();
 		float damage = (float) (storm.baseDamage * damageScale);
 		int affected = damageTargets(level, caster, storm, site, radius, damage, crown);
-		CombatTerrainImpact.crater(level, caster, site.point(), storm.terrainTier);
+		if (!level.getBlockState(site.support()).isAir()) {
+			CombatTerrainImpact.crater(level, caster, site.point(), storm.terrainTier);
+		}
 		VisualLightning.spawn(level, site.point());
 
 		if (echo) {
@@ -104,7 +107,7 @@ final class StarfallImpactResolver {
 	}
 
 	/** Finds a loaded top surface and applies sky-path counterplay in priority order. */
-	private static StrikeSite locate(ServerLevel level, ServerPlayer caster, Vec3 requested) {
+	private static StrikeSite locate(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
 		if (!finite(requested)) return null;
 		BlockPos column = BlockPos.containing(requested);
 		if (!level.getWorldBorder().isWithinBounds(column)
@@ -117,7 +120,9 @@ final class StarfallImpactResolver {
 				Math.min(level.getMaxY() - 1, column.getY()));
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(
 				column.getX(), requestedY, column.getZ());
-		for (int y = requestedY + 1; y < level.getMaxY(); y++) {
+		int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+				column.getX(), column.getZ()) - 1;
+		for (int y = requestedY + 1; y <= top; y++) {
 			cursor.setY(y);
 			BlockState state = level.getBlockState(cursor);
 			if (state.getCollisionShape(level, cursor).isEmpty()) continue;
@@ -126,8 +131,8 @@ final class StarfallImpactResolver {
 			roof = true;
 			break;
 		}
-		if (!roof) {
-			for (int y = requestedY; y >= level.getMinY(); y--) {
+		if (!roof && !(bodyStrike && requested.y > top + 1.1)) {
+			for (int y = Math.min(top, requestedY); y >= level.getMinY(); y--) {
 				cursor.setY(y);
 				BlockState state = level.getBlockState(cursor);
 				if (state.getCollisionShape(level, cursor).isEmpty()
@@ -169,9 +174,9 @@ final class StarfallImpactResolver {
 				radius * 2.0, radius * 2.0);
 		List<LivingEntity> candidates = BoundedEntityCandidates.living(level, bounds, 192,
 				entity -> entity.isAlive() && entity != caster && !entity.isSpectator()
-						&& entity.position().distanceToSqr(site.point()) <= radius * radius);
+						&& entity.getBoundingBox().distanceToSqr(site.point()) <= radius * radius);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
-				entity.position().distanceToSqr(site.point())).thenComparing(
+				entity.getBoundingBox().distanceToSqr(site.point())).thenComparing(
 				entity -> entity.getStringUUID()));
 
 		int limit = Math.min(StarfallRules.targetLimit(storm.ancientMastery), candidates.size());
@@ -187,7 +192,7 @@ final class StarfallImpactResolver {
 					|| !lineClear(level, site.point(), target)) continue;
 
 			StarfallRules.Counterplay counter = targetCounter(level, caster, target, now);
-			double distance = Math.sqrt(target.position().distanceToSqr(site.point()));
+			double distance = Math.sqrt(target.getBoundingBox().distanceToSqr(site.point()));
 			float damage = (float) (centreDamage * StarfallRules.falloff(distance, radius));
 			if (counter != StarfallRules.Counterplay.STRIKE) {
 				if (counter == StarfallRules.Counterplay.FORCEFIELD && damage > 0.0F) {

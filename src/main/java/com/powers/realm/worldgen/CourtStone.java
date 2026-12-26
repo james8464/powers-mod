@@ -2,11 +2,16 @@ package com.powers.realm.worldgen;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** A single column above the processional floor, expressed in local storeys. */
 record CourtStone(RealmLandscape land, int x, int z) {
 	void set(int y, Block block) {
 		land.put(x, 64 + y, z, block);
+	}
+
+	void state(int y, BlockState state) {
+		land.state(x, 64 + y, z, state);
 	}
 
 	void shaft(int lo, int hi, Block block) {

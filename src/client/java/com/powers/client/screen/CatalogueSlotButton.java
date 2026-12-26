@@ -20,6 +20,7 @@ final class CatalogueSlotButton extends Button {
 		super(x, y, width, 18, Component.literal(Integer.toString(number)), ignored -> assign.run(), DEFAULT_NARRATION);
 		this.font = font;
 		this.number = number;
+		setTooltipDelay(java.time.Duration.ofMillis(450));
 	}
 
 	void refresh(ArtifactMenuState next, ArtifactActionDefinition selection, boolean canAssign) {
@@ -38,11 +39,12 @@ final class CatalogueSlotButton extends Button {
 
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics) {
-		extractDefaultSprite(graphics);
-		if (selected) graphics.outline(getX(), getY(), getWidth(), getHeight(), 0xFFFFDC7A);
-		graphics.text(font, getMessage(), getX() + 4, getY() + 5, 0xFFFFFFFF);
-		if (icon != null && getWidth() >= 28) {
-			icon.draw(graphics, getX() + getWidth() / 2 + 5, getY() + 9, 0xFFFFFFFF);
+		boolean hover = isHovered() || isFocused();
+		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), hover ? 0xFF414141 : 0xFF202020);
+		if (selected || hover) graphics.outline(getX(), getY(), getWidth(), getHeight(), selected ? 0xFFFFDC7A : 0xFFFFFFFF);
+		graphics.text(font, getMessage(), getX() + (getWidth() < 28 ? 1 : 4), getY() + 5, 0xFFCCCCCC, false);
+		if (icon != null) {
+			icon.draw(graphics, getX() + getWidth() / 2 + 4, getY() + 9, active ? 0xFFFFFFFF : 0xFFAAAAAA);
 		}
 	}
 }

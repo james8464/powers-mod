@@ -8,6 +8,11 @@ public final class RealmLayout {
 	public static final double ENTRY_Z = 8.5;
 	public static final double TETHER_RADIUS = 1120.0;
 
+	/** Keep the outer bastions inside the Dark Realm's return boundary. */
+	public static double tetherRadius(RealmKind kind) {
+		return kind == RealmKind.DARK ? 1792.0 : TETHER_RADIUS;
+	}
+
 	private RealmLayout() {
 	}
 

@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.IntStream;
 /** Fixed-widget virtual catalogue and server-authoritative eight-slot loadout editor. */
 public final class ArtifactCatalogueScreen extends Screen {
@@ -54,27 +55,26 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 	@Override
 	protected void init() {
-		layout = ArtifactCatalogueRules.layout(width, height);
+		layout = ArtifactCatalogueRules.layout(width, height, state.actions().size());
 		String preservedSelection = model == null ? state.selectedKey() : model.selectedKey();
 		ArtifactCatalogueTab preservedTab = model == null ? tab : model.tab();
-		String preservedQuery = model == null ? query : model.query();
-		model = new ArtifactCatalogueViewModel(state.revision(), state.actions(), favourites,
+		model = new ArtifactCatalogueViewModel(state.revision(), byName(state), favourites,
 				state.recents(), preservedSelection, action -> ArtifactMenuState.plainName(action).getString(),
 				layout.columns(), layout.rows());
-		model.setFilter(preservedTab, preservedQuery);
+		model.setFilter(preservedTab, query);
 		tab = preservedTab;
-		query = preservedQuery;
 		int left = layout.panelX();
 		int top = layout.panelY();
 		EditBox previousSearch = searchBox;
-		searchBox = addRenderableWidget(new EditBox(font, left + 8, top + 32,
-				layout.panelWidth() - 16, 18, previousSearch,
+		int searchWidth = Math.min(205, layout.panelWidth() / 2);
+		searchBox = addRenderableWidget(new EditBox(font, left + layout.panelWidth() - 8 - searchWidth, top + 8,
+				searchWidth, 18, previousSearch,
 				Component.translatable("screen.powers.artifact.catalogue.search")));
 		if (previousSearch == null) searchBox.setValue(query);
 		searchBox.setMaxLength(48);
 		searchBox.setHint(Component.translatable("screen.powers.artifact.catalogue.search_hint"));
 		tabButtons.clear();
-		int tabY = top + 54;
+		int tabY = top + 28;
 		int tabX = left + 8;
 		int gap = layout.panelWidth() >= 400 ? 3 : 1;
 		int usable = layout.panelWidth() - 16 - gap * (tabs.size() - 1);
@@ -84,21 +84,21 @@ public final class ArtifactCatalogueScreen extends Screen {
 			ArtifactCatalogueTab value = tabs.get(index);
 			int tabWidth = extra < 0 ? usable / tabs.size()
 					: font.width(labels.get(index)) + extra / tabs.size() + (index < extra % tabs.size() ? 1 : 0);
-			Button button = addRenderableWidget(Button.builder(labels.get(index), ignored -> {
+			Button button = addRenderableWidget(new CatalogueTabButton(font, tabX, tabY, tabWidth,
+					labels.get(index), () -> {
 				searchBox.setValue("");
 				query = "";
 				setTab(value);
-			}).bounds(tabX, tabY, tabWidth, 18).build());
+			}));
 			tabX += tabWidth + gap;
 			tabButtons.add(button);
 		}
 		actionButtons.clear();
 		actionWidgetAllocations = 0;
 		int contentLeft = left + 8;
-		int contentTop = top + 76;
-		int columnGap = 4;
-		int columnWidth = (layout.panelWidth() - 16
-				- columnGap * (layout.columns() - 1)) / layout.columns();
+		int contentTop = top + ArtifactCatalogueRules.LIST_TOP;
+		int columnGap = ArtifactCatalogueRules.COLUMN_GAP;
+		int columnWidth = layout.columnWidth();
 		for (int slot = 0; slot < model.poolSize(); slot++) {
 			int column = ArtifactCatalogueRules.columnForSlot(slot, layout.rows());
 			int row = ArtifactCatalogueRules.rowForSlot(slot, layout.rows());
@@ -145,7 +145,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 			double verticalAmount) {
 		if (verticalAmount != 0.0 && insidePanel(mouseX, mouseY)) {
 			int before = model.firstVisibleIndex();
-			model.scrollRows(verticalAmount > 0.0 ? -1 : 1);
+			int step = Math.clamp(Math.round(Math.abs(verticalAmount) * layout.columns()), 1, model.poolSize());
+			model.scrollRows(verticalAmount > 0.0 ? -step : step);
 			if (model.firstVisibleIndex() != before) refreshWidgets();
 			return true;
 		}
@@ -184,9 +185,13 @@ public final class ArtifactCatalogueScreen extends Screen {
 		boolean horizontalEditing = searchBox != null && searchBox.isFocused()
 				&& (event.key() == InputConstants.KEY_LEFT || event.key() == InputConstants.KEY_RIGHT);
 		if (delta != 0 && !horizontalEditing) {
-			model.moveSelection(delta);
-			refreshWidgets();
-			focusSelectedButton();
+			if (searchBox.isFocused() && Math.abs(delta) == 1 && !model.visible().isEmpty()) {
+				selectSlot(delta > 0 ? 0 : model.visible().size() - 1);
+			} else {
+				model.moveSelection(delta);
+				refreshWidgets();
+				focusSelectedButton();
+			}
 			return true;
 		}
 		return super.keyPressed(event);
@@ -200,11 +205,18 @@ public final class ArtifactCatalogueScreen extends Screen {
 		sizeMorphOption = next.sizeMorphOption();
 		gravityOption = gravityOption(next);
 		if (model != null) {
-			model.refresh(next.revision(), next.actions(), favourites, next.recents(),
+			model.refresh(next.revision(), byName(next), favourites, next.recents(),
 					next.selectedKey(), action -> ArtifactMenuState.plainName(action).getString());
 			refreshWidgets();
 		}
 		return true;
+	}
+
+	/** Sort localized names only on open or server refresh. Saved and Recent keep their own ordering. */
+	private static List<ArtifactActionDefinition> byName(ArtifactMenuState state) {
+		return state.actions().stream().map(action -> Map.entry(action, ArtifactMenuState.plainName(action).getString()))
+				.sorted(Map.Entry.comparingByValue(String.CASE_INSENSITIVE_ORDER))
+				.map(Map.Entry::getKey).toList();
 	}
 
 	private void setTab(ArtifactCatalogueTab value) {
@@ -232,7 +244,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 						(button, option) -> gravityOption = option));
 		selectButton = addRenderableWidget(Button.builder(
 				Component.translatable("screen.powers.artifact.catalogue.select"), ignored -> choose())
-				.bounds(left + panelWidth / 2 + 4, y, panelWidth / 2 - 12, 18).build());
+				.bounds(left + panelWidth - 8 - CatalogueHeader.EQUIP_WIDTH, y, CatalogueHeader.EQUIP_WIDTH, 18).build());
 	}
 
 	private void selectSlot(int slot) {
@@ -281,7 +293,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void refreshActionWidgets() {
 		if (model == null) return;
 		List<ArtifactActionDefinition> visible = model.visible();
-		header = CatalogueHeader.measure(font, layout, state, model, visible.size());
+		header = CatalogueHeader.measure(font, layout, state, model, searchBox.getX());
 		for (int slot = 0; slot < actionButtons.size(); slot++) {
 			ArtifactActionDefinition action = slot < visible.size() ? visible.get(slot) : null;
 			actionButtons.get(slot).bind(state, action, action != null && action == selected, openTicks);
@@ -311,13 +323,15 @@ public final class ArtifactCatalogueScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
-		PowersMenuChrome.frame(graphics, layout.panelX(), layout.panelY(), layout.panelWidth(), layout.panelHeight());
+		int left = layout.panelX(), top = layout.panelY();
+		PowersMenuChrome.frame(graphics, left, top, layout.panelWidth(), layout.panelHeight());
+		graphics.fill(left + 6, top + ArtifactCatalogueRules.LIST_TOP - 2, left + layout.panelWidth() - 6,
+				top + layout.panelHeight() - ArtifactCatalogueRules.FOOTER + 1, 0xFF171717);
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
-		graphics.centeredText(font, title, width / 2, layout.panelY() + 7, 0xFFFFFFFF);
 		header.draw(graphics, font, layout, model);
 	}
 
@@ -382,7 +396,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	private boolean insidePanel(double x, double y) {
 		return x >= layout.panelX() && x < layout.panelX() + layout.panelWidth()
-				&& y >= layout.panelY() + 65 && y < layout.panelY() + layout.panelHeight() - 42;
+				&& y >= layout.panelY() + ArtifactCatalogueRules.LIST_TOP
+				&& y < layout.panelY() + layout.panelHeight() - ArtifactCatalogueRules.FOOTER;
 	}
 
 	private int accent() {

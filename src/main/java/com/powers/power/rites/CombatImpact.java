@@ -4,6 +4,7 @@ import com.powers.PowersParticles;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.config.PowersConfigLoader;
 import com.powers.fx.CastPalette;
+import com.powers.fx.EnergyBeamFx;
 import com.powers.fx.PowerFx;
 import com.powers.fx.VisualScarRules;
 import com.powers.fx.VisualScarService;
@@ -15,6 +16,7 @@ import com.powers.power.MagicUseGate;
 import com.powers.power.PowerDamage;
 import com.powers.power.PowerTargeting;
 import com.powers.power.abilities.ControlResistance;
+import com.powers.power.abilities.EnergyBeamRayResolver;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.protection.PowerProtection;
@@ -62,8 +64,14 @@ final class CombatImpact {
 
 	private static int loadedRange(ServerPlayer player, int distance) {
 		Vec3 origin = player.getEyePosition(), axis = player.getLookAngle();
+		int previousX = Integer.MIN_VALUE, previousZ = Integer.MIN_VALUE;
 		for (int i = 1; i <= distance; i++) {
-			if (!LoadedChunks.contains((ServerLevel) player.level(), BlockPos.containing(origin.add(axis.scale(i))))) return i - 1;
+			int x = (int) Math.floor(origin.x + axis.x * i) >> 4;
+			int z = (int) Math.floor(origin.z + axis.z * i) >> 4;
+			if (x == previousX && z == previousZ) continue;
+			if (((ServerLevel) player.level()).getChunkSource().getChunkNow(x, z) == null) return i - 1;
+			previousX = x;
+			previousZ = z;
 		}
 		return distance;
 	}
@@ -225,29 +233,43 @@ final class CombatImpact {
 		}
 	}
 
-	static int gaze(ServerPlayer player, boolean dark, int age, int cuts) {
+	record GazeResult(int cuts, boolean spentBeat) {
+		static final GazeResult MISS = new GazeResult(0, false);
+		static final GazeResult HIT = new GazeResult(0, true);
+	}
+
+	static GazeResult gaze(ServerPlayer player, boolean dark, int age, int cuts, boolean ready) {
 		var level = (ServerLevel) player.level();
 		Vec3 origin = player.getEyePosition();
 		var hit = PowerTargeting.raycast(player, loadedRange(player, 56));
 		Vec3 end = hit.getLocation();
+		var target = hit instanceof EntityHitResult body && body.getEntity() instanceof LivingEntity living ? living : null;
+		if (target != null && ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null) {
+			end = EnergyBeamRayResolver.wardContact(origin, end, target.position().add(0, 1, 0));
+		}
+		double safe = EnergyBeamRayResolver.safeZoneDistance(level, origin, end);
+		if (Double.isFinite(safe)) end = origin.add(end.subtract(origin).normalize().scale(safe));
 		var shield = SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(), origin, end);
 		if (shield.isPresent()) end = shield.get().point();
 		var reaction = MagicRayCollisionRuntime.publish(level, "energy_beam", player.getUUID(),
 				origin, end, level.getServer().getTickCount());
 		end = reaction.orElse(end);
 		channel(player, CombatCue.Kind.GAZE, end, player, dark);
-		if (age % 22 == 0) PowerFx.sound(level, origin, SoundEvents.BEACON_AMBIENT, .55f, 1.9f);
-		if (shield.isPresent() || reaction.isPresent()) return 0;
+		if (age == 0) PowerFx.sound(level, origin, SoundEvents.BLAZE_SHOOT.value(), .65f, 1.72f);
+		else if (age % 22 == 0) PowerFx.sound(level, origin, SoundEvents.BEACON_AMBIENT, .4f, 1.9f);
+		if (Double.isFinite(safe) || shield.isPresent() || reaction.isPresent()) return GazeResult.MISS;
 
-		if (hit instanceof EntityHitResult body && body.getEntity() instanceof LivingEntity target) {
-			if (age % 10 == 0 && allowed(player, target)
-					&& target.hurtServer(level, PowerDamage.source(player), rankedDamage(player, target, 7f))) {
+		if (target != null) {
+			if (!ready || !allowed(player, target)) return GazeResult.MISS;
+			if (target.hurtServer(level, PowerDamage.source(player), rankedDamage(player, target, 7f))) {
 				target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 48));
-				PowerFx.burst(level, end, ParticleTypes.FLAME, 7, .12, .09);
+				EnergyBeamFx.impact(level, end, 1);
 			}
+			// A shield or damage immunity still consumes this beat. Sweeping must not multiply DPS.
+			return GazeResult.HIT;
 		} else if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && age % 4 == 0) {
 			BlockPos pos = block.getBlockPos();
-			if (!LoadedChunks.contains(level, pos)) return 0;
+			if (!LoadedChunks.contains(level, pos)) return GazeResult.MISS;
 			PowerFx.burst(level, end, ParticleTypes.SMOKE, 3, .07, .02);
 			int budget = Math.min(48, PowersConfigLoader.get().terrainScars().maxBlocksPerCast()) - cuts;
 			if (budget > 0 && cut(player, level, pos)) {
@@ -261,14 +283,14 @@ final class CombatImpact {
 						count++;
 					}
 				}
-				PowerFx.burst(level, end, ParticleTypes.FLAME, 8, .18, .07);
+				PowerFx.burst(level, end, dark ? PowersParticles.ECLIPSE : ParticleTypes.FLAME, 6, .14, .06);
 				PowerFx.sound(level, end, SoundEvents.BLAZE_SHOOT.value(), .46f, 1.81f);
-				return count;
+				return new GazeResult(count, false);
 			}
 			if (age % 12 == 0) VisualScarService.request(level, player, pos, block.getDirection(),
 					VisualScarRules.Impact.FIRE, player.getId() ^ age);
 		}
-		return 0;
+		return GazeResult.MISS;
 	}
 
 	private static boolean cut(ServerPlayer player, ServerLevel level, BlockPos pos) {

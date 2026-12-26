@@ -2,6 +2,8 @@ package com.powers.companion;
 
 import com.mojang.authlib.GameProfile;
 import com.powers.PowersWeapons;
+import com.powers.companion.combat.ShadowCombatController;
+import com.powers.companion.combat.ShadowRequestRange;
 import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.player.PlayerPowers;
 import com.powers.protection.ConsentKind;
@@ -39,6 +41,97 @@ public final class ShadowWatchGameTests {
 		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
 		PrivateCompanionManager.tickPlayer(owner, helper.getLevel().getServer().getTickCount());
 		return owner;
+	}
+
+	private static void clearArena(GameTestHelper helper, ServerPlayer owner, ShadowCompanionEntity body) {
+		for (int x = 1; x <= 12; x++) for (int z = 1; z <= 6; z++) for (int y = 1; y <= 3; y++)
+			helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+		owner.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
+		body.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 5))));
+	}
+
+	@GameTest(padding = 48)
+	public void mobOrdersUseAimSpeciesAndFreshMarks(GameTestHelper helper) {
+		var owner = setup(helper);
+		try {
+			var body = PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(helper, owner, body);
+			var near = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 1, 5));
+			var far = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(10, 1, 2));
+			var sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(1, 1, 4));
+			PrivateCompanionManager.handleChat(owner, "shadow, kill it");
+			helper.assertTrue(body.getTarget() == far && body.followingAttackOrder(),
+					"A first pronoun needed a name or ignored the crosshair");
+			PrivateCompanionManager.handleChat(owner, "shadow, attack the closest zombie");
+			helper.assertTrue(body.getTarget() == near, "Nearest selector lost to aim or a passive mob");
+			PrivateCompanionManager.handleChat(owner, "shadow, could you attack that mob?");
+			helper.assertTrue(body.getTarget() == far, "A sighted mob lost to the previous target");
+			owner.setXRot(-90);
+			PrivateCompanionManager.handleChat(owner, "shadow, stop");
+			PrivateCompanionManager.handleChat(owner, "shadow, attack a mob");
+			helper.assertTrue(body.getTarget() == near, "Generic order needed a name or picked a bystander");
+			var skeleton = helper.spawn(EntityTypes.SKELETON, new BlockPos(8, 1, 5));
+			PrivateCompanionManager.handleChat(owner, "shadow, take down the skeleton");
+			helper.assertTrue(body.getTarget() == skeleton, "Unnamed species was never selected");
+			skeleton.discard();
+			PrivateCompanionManager.handleChat(owner, "shadow, stop");
+			PrivateCompanionManager.handleChat(owner, "shadow, kill it");
+			helper.assertTrue(body.getTarget() == null, "A lost mark redirected to another victim");
+			PrivateCompanionManager.handleChat(owner, "shadow, kill SomeoneAbsent");
+			helper.assertTrue(body.getTarget() == null, "An unknown name redirected to a bystander");
+			PrivateCompanionManager.handleChat(owner, "shadow, strike the nearest zombie with lightning");
+			helper.assertTrue(near.getHealth() < near.getMaxHealth() && sheep.getHealth() == sheep.getMaxHealth(),
+					"A named spell could not use the same nearest-mob selector");
+		} finally {
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void retaliationFindsShooterAndYieldsToOwner(GameTestHelper helper) {
+		var owner = setup(helper);
+		var level = helper.getLevel();
+		try {
+			var body = PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(helper, owner, body);
+			var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
+			var shooter = helper.spawn(EntityTypes.SKELETON, new BlockPos(10, 1, 5));
+			var arrow = helper.spawn(EntityTypes.ARROW, new BlockPos(3, 1, 5));
+			arrow.setOwner(shooter);
+			body.orderAttack(zombie);
+			helper.assertTrue(body.hurtServer(level, body.damageSources().arrow(arrow, shooter), 3)
+					&& body.getTarget() == zombie && body.followingAttackOrder(),
+					"A hit stole a live owner order");
+			PrivateCompanionManager.handleChat(owner, "shadow, hit what attacked you");
+			helper.assertTrue(body.getTarget() == shooter && body.followingAttackOrder(),
+					"Could not identify the shooter on request");
+			PrivateCompanionManager.handleChat(owner, "shadow, stand down");
+			int tick = level.getServer().getTickCount() + 50;
+			ShadowCombatController.tick(level, body, owner, tick, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(body.getTarget() == null, "Stop was undone by the next AI pulse");
+			body.damageCooldownTime = 0;
+			helper.assertTrue(body.hurtServer(level, body.damageSources().arrow(arrow, shooter), 4)
+					&& body.getTarget() == shooter && !body.followingAttackOrder(),
+					"Revealed Shadow did not immediately turn on the shooter");
+			var response = ShadowCombatController.tick(level, body, owner, tick + 10, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(response.acted() && shooter.getHealth() < shooter.getMaxHealth(),
+					"Shadow looked at his attacker without fighting back: " + response.decision());
+			body.damageCooldownTime = 0;
+			helper.assertTrue(body.hurtServer(level, body.damageSources().mobAttack(zombie), 4),
+					"Melee hit rejected at " + body.getHealth() + " HP");
+			helper.assertTrue(body.getTarget() == zombie, "Melee retaliation failed, body HP " + body.getHealth()
+					+ ", target HP " + zombie.getHealth() + ", can pursue " + ShadowCombatController.canPursue(owner, body, zombie)
+					+ ", ordered " + body.followingAttackOrder());
+			PrivateCompanionManager.handleChat(owner, "shadow, hide");
+			body.damageCooldownTime = 0;
+			helper.assertTrue(!body.hurtServer(level, body.damageSources().mobAttack(zombie), 4)
+					&& body.getTarget() == null && ShadowCombatController.recentAttacker(body) == null,
+					"Hidden Shadow kept a physical grudge");
+		} finally {
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 160)

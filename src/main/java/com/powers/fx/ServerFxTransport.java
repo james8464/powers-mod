@@ -102,15 +102,28 @@ final class ServerFxTransport {
 	private static void beam(ServerLevel level, Vec3 from, Vec3 to,
 			ParticleOptions particle, int steps, FxLodScope scope) {
 		if (steps <= 0 || !finite(from) || !finite(to)) return;
+		BeamFxStyle style = CastPalette.corrupted() ? BeamFxStyle.COLORED : BeamFxStyle.from(particle);
+		int color = CastPalette.corrupted()
+				? CastPalette.DARK : BeamFxStyle.color(particle);
+		long eventId = Integer.toUnsignedLong(Objects.hash((long) level.getServer().getTickCount(), from, to, style, color));
+		dispatchBeam(level, from, to, steps, scope, style, color, eventId);
+	}
+
+	static void heatVision(ServerLevel level, ServerPlayer owner, Vec3 to, int age, boolean mending) {
+		Vec3 from = owner.getEyePosition();
+		if (!finite(from) || !finite(to)) return;
+		int tint = HeatVision.tint(CastPalette.corrupted(), mending);
+		long id = HeatVision.eventId(owner.getId(), level.getServer().getTickCount(), age);
+		dispatchBeam(level, from, to, 6, FxLodScope.LOCAL, BeamFxStyle.HEAT_VISION, tint, id);
+	}
+
+	private static void dispatchBeam(ServerLevel level, Vec3 from, Vec3 to, int steps, FxLodScope scope,
+			BeamFxStyle style, int color, long eventId) {
 		int requested = AdaptiveFxBudget.scaleCount(Math.min(64, steps), adaptiveScale(level), 4);
 		if (scope != FxLodScope.LOCAL) requested = Math.max(FxShapeFamily.BEAM.minimumSamples(), requested);
 		Vec3 midpoint = from.add(to).scale(0.5);
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
-		BeamFxStyle style = CastPalette.corrupted() ? BeamFxStyle.COLORED : BeamFxStyle.from(particle);
-		int color = CastPalette.corrupted()
-				? CastPalette.DARK : BeamFxStyle.color(particle);
-		long eventId = Integer.toUnsignedLong(Objects.hash(tick, from, to, style, color));
 		FxPayloadBatch.Beam payloads = FxPayloadBatch.beam(eventId, style,
 				from.x, from.y, from.z, to.x, to.y, to.z, color);
 		for (ServerPlayer viewer : nearby(level, midpoint, scope.maximumRange())) {

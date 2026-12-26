@@ -3,7 +3,10 @@ package com.powers.power;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.AABB;
+import java.util.function.Predicate;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -29,11 +32,12 @@ public final class PowerTargeting {
 		Vec3 ray = player.getLookAngle().scale(range);
 		Vec3 end = start.add(ray);
 		HitResult block = blockRay(player, start, end);
+		Vec3 stop = block.getLocation();
+		var candidates = new Candidates(player, start, stop);
 		EntityHitResult entity = ProjectileUtil.getEntityHitResult(
-				player, start, end,
-				player.getBoundingBox().expandTowards(ray).inflate(1.0),
-				e -> e.isAlive() && e.isPickable() && !e.isSpectator() && e != player,
-				maxDistanceSquared(range));
+				player, start, stop, new AABB(start, stop).inflate(2.0),
+				candidates, maxDistanceSquared(range));
+		entity = candidates.nearest(entity);
 		double blockDistance = block.getType() == HitResult.Type.MISS
 				? 0.0 : start.distanceToSqr(block.getLocation());
 		double entityDistance = entity == null ? 0.0 : start.distanceToSqr(entity.getLocation());
@@ -43,6 +47,50 @@ public final class PowerTargeting {
 			case ENTITY -> entity;
 			case MISS -> block;
 		};
+	}
+
+	/** Vanilla's narrow Wither collision box excludes both visible side heads.
+	 * Test those volumes during the same entity query, keeping the nearest obstruction. */
+	private static final class Candidates implements Predicate<Entity> {
+		private final ServerPlayer caster;
+		private final Vec3 from;
+		private final Vec3 to;
+		private EntityHitResult head;
+
+		Candidates(ServerPlayer caster, Vec3 from, Vec3 to) {
+			this.caster = caster;
+			this.from = from;
+			this.to = to;
+		}
+
+		@Override
+		public boolean test(Entity entity) {
+			if (entity == caster || !entity.isAlive() || !entity.isPickable() || entity.isSpectator()) return false;
+			if (entity instanceof WitherBoss boss) {
+				double scale = boss.getScale();
+				double yaw = Math.toRadians(boss.yBodyRot);
+				Vec3 span = new Vec3(Math.cos(yaw), 0, Math.sin(yaw)).scale(1.3 * scale);
+				Vec3 centre = boss.position().add(0, 2.2 * scale, 0);
+				check(boss, centre.add(span), .8 * scale);
+				check(boss, centre.subtract(span), .8 * scale);
+				check(boss, boss.position().add(0, 3 * scale, 0), scale);
+			}
+			return true;
+		}
+
+		private void check(WitherBoss boss, Vec3 centre, double size) {
+			AABB bounds = AABB.ofSize(centre, size, size, size);
+			Vec3 hit = bounds.contains(from) ? from : bounds.clip(from, to).orElse(null);
+			if (hit != null && (head == null || from.distanceToSqr(hit) < from.distanceToSqr(head.getLocation()))) {
+				head = new EntityHitResult(boss, hit);
+			}
+		}
+
+		EntityHitResult nearest(EntityHitResult body) {
+			if (head == null) return body;
+			return body == null || from.distanceToSqr(head.getLocation()) < from.distanceToSqr(body.getLocation())
+					? head : body;
+		}
 	}
 
 	/** Entity.pick uses animated head yaw, which can trail the player's aim during a turn. */

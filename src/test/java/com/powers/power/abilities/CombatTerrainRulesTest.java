@@ -20,6 +20,23 @@ class CombatTerrainRulesTest {
 	}
 
 	@Test
+	void fireballGrowsWithPaidChargeAndRankWithinTheServerCeiling() {
+		for (int rank = 0; rank <= 10; rank++) {
+			int chip = CombatTerrainRules.fireballBudget(rank, 1);
+			assertEquals(5 + rank, chip);
+			assertEquals(chip, CombatTerrainRules.fireballBudget(rank, Integer.MIN_VALUE));
+			for (int charge = 2; charge <= 4; charge++) {
+				int next = CombatTerrainRules.fireballBudget(rank, charge);
+				assertTrue(next > chip);
+				assertEquals(3, CombatTerrainRules.cappedBudget(next, 3));
+				chip = next;
+			}
+			assertEquals(CombatTerrainRules.craterBudget(rank), chip);
+			assertEquals(chip, CombatTerrainRules.fireballBudget(rank, Integer.MAX_VALUE));
+		}
+	}
+
+	@Test
 	void craterColumnsCoverTheDiskOnceAndStartAtTheDeepestPoint() {
 		int lastCoverage = 0;
 		for (int rank = 0; rank <= 10; rank++) {

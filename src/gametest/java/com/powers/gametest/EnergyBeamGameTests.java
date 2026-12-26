@@ -2,6 +2,8 @@ package com.powers.gametest;
 
 import com.powers.PowersEntities;
 import com.powers.fx.VisualScarService;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.player.PlayerPowers;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.EnergyBeamAbility;
@@ -9,7 +11,9 @@ import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -80,6 +84,96 @@ public final class EnergyBeamGameTests {
 				helper.succeed();
 			} finally {
 				EnergyBeamAbility.clear(caster.getUUID());
+			}
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	@SuppressWarnings("removal")
+	public void shadowSwordTracksAnAirborneWitherThenSwingsToAnotherTarget(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		caster.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		caster.setNoGravity(true);
+		var origin = helper.absolutePos(new BlockPos(3, 4, 3));
+		caster.snapTo(origin.getX() + .5, 100, origin.getZ() + .5, 0, 0);
+		var data = PlayerPowers.get(caster);
+		data.setSkillLevel(caster, 1);
+		data.setDarknessLevel(caster, 1);
+		data.forceRestoreEnergy();
+		caster.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				com.powers.PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		var wither = helper.spawn(EntityTypes.WITHER, new BlockPos(3, 4, 5));
+		wither.setNoAi(true);
+		wither.setNoGravity(true);
+		wither.setPos(caster.getX(), 106, caster.getZ() + 4);
+		var other = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(1, 4, 3));
+		other.setNoAi(true);
+		other.setNoGravity(true);
+		other.setPos(caster.getX() - 4, 104, caster.getZ());
+		float initial = wither.getHealth();
+		float second = other.getHealth();
+		aimUp(caster, wither, 0);
+		var alignment = ArtifactAlignment.DARKNESS;
+		helper.assertTrue(ArtifactWeaponManager.select(caster, alignment, "innate/energy_beam", -1)
+				&& ArtifactWeaponManager.activateSelected(caster, alignment) == AbilityActivationService.Result.ACTIVATED,
+				"Shadow Sword failed to channel heat vision");
+		helper.runAfterDelay(12, () -> {
+			helper.assertTrue(wither.getHealth() < initial && other.getHealth() == second,
+					"First pulse did not hit only the flying Wither");
+			aimUp(caster, other, 90);
+		});
+		helper.runAfterDelay(23, () -> {
+			try {
+				helper.assertTrue(other.getHealth() < second && other.isOnFire(),
+						"Second pulse failed to follow the new airborne aim");
+				helper.succeed();
+			} finally {
+				EnergyBeamAbility.clear(caster.getUUID());
+				wither.discard();
+				other.discard();
+			}
+		});
+	}
+
+	private static void aimUp(net.minecraft.server.level.ServerPlayer caster,
+			net.minecraft.world.entity.LivingEntity target, float yaw) {
+		Vec3 delta = target.getBoundingBox().getCenter().subtract(caster.getEyePosition());
+		caster.setYRot(yaw);
+		caster.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance())));
+	}
+
+	@GameTest(maxTicks = 45)
+	@SuppressWarnings("removal")
+	public void wardTakesTheFirstBeamThenCoverStopsTheNextPulse(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		caster.setNoGravity(true);
+		caster.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 3, 2))), 0, 0);
+		var data = PlayerPowers.get(caster);
+		data.setSlots(caster, List.of("powers:energy_beam", "powers:size_shift", "powers:double_health"));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 3, 5));
+		target.setNoAi(true);
+		target.setNoGravity(true);
+		float health = target.getHealth();
+		var shields = com.powers.power.state.MagicShieldManager.global();
+		shields.raise(target.getUUID(), 40, Long.MAX_VALUE);
+		helper.assertTrue(new EnergyBeamAbility().activate(caster, data), "Could not start ward test");
+		helper.runAfterDelay(13, () -> {
+			var ward = shields.snapshot(target.getUUID(), helper.getLevel().getServer().getTickCount()).orElseThrow();
+			helper.assertTrue(ward.integrity() < 40 && target.getHealth() == health && !target.isOnFire(),
+					"First contact must spend only ward integrity");
+			shields.remove(target.getUUID());
+			helper.setBlock(new BlockPos(2, 4, 4), Blocks.BEDROCK);
+		});
+		helper.runAfterDelay(23, () -> {
+			try {
+				helper.assertTrue(EnergyBeamAbility.diagnosticsForTest(caster.getUUID()).damageBeats() == 2
+								&& target.getHealth() == health && !target.isOnFire(),
+						"Second pulse crossed newly placed cover");
+				helper.succeed();
+			} finally {
+				EnergyBeamAbility.clear(caster.getUUID());
+				shields.remove(target.getUUID());
 			}
 		});
 	}

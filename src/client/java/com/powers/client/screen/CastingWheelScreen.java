@@ -99,7 +99,8 @@ abstract class CastingWheelScreen extends Screen {
 	}
 
 	private int targetAt(double x, double y) {
-		if (Math.abs(x - width / 2) <= 31 && Math.abs(y - height / 2) <= 10) return ArtifactWheelRules.CENTER;
+		if (x >= width / 2 - 31 && x < width / 2 + 31
+				&& y >= height / 2 - 10 && y < height / 2 + 10) return ArtifactWheelRules.CENTER;
 		// The outer portions of glyphs and their captions can extend beyond the radial sectors.
 		for (int i = 0; i < segments.length; i++) {
 			Segment segment = segments[i];
@@ -108,7 +109,9 @@ abstract class CastingWheelScreen extends Screen {
 			if (Math.abs(dx) <= 12 && Math.abs(dy) <= 12
 					|| Math.abs(dx) <= segment.halfWidth() && dy >= 12 && dy < 23) return i;
 		}
-		return ArtifactWheelRules.wheelTarget(width, height, x, y, segments.length);
+		int target = ArtifactWheelRules.wheelTarget(width, height, x, y, segments.length);
+		// Keep the gap around the visible Catalogue button inert.
+		return quickCast() && target == ArtifactWheelRules.CENTER ? ArtifactWheelRules.NONE : target;
 	}
 
 	@Override
@@ -163,10 +166,8 @@ abstract class CastingWheelScreen extends Screen {
 	public boolean keyReleased(KeyEvent event) {
 		// Releasing the modifier after reverse keyboard navigation must never fire a spell.
 		if (focused >= 0 && ArtifactWheelRules.isShift(event.key())) return true;
-		if (quickCast() && hovered == ArtifactWheelRules.CENTER && ArtifactWheelRules.isShift(event.key())) {
-			center();
-			return true;
-		}
+		// The cursor starts on Catalogue. Releasing the opening gesture is never a click.
+		if (quickCast() && hovered == ArtifactWheelRules.CENTER && ArtifactWheelRules.isShift(event.key())) return true;
 		var action = ArtifactWheelRules.releaseAction(quickCast() && ClientInteractionPreferences.releaseToCast(),
 				event.key(), hovered);
 		if (action == ArtifactWheelRules.ReleaseAction.NONE) return super.keyReleased(event);

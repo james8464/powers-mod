@@ -201,8 +201,7 @@ final class ShadowCommandRuntime {
 		if (session != null) {
 			ShadowSight.close(owner, session);
 			session.tasks.cancel("owner_stop");
-			session.body.orderAttack(null);
-			session.body.getNavigation().stop();
+			session.body.standDown();
 			if (ShadowConjurationManager.active(owner.getUUID())) {
 				ShadowConjurationManager.interrupt(owner, session.body, "owner_stop");
 			}

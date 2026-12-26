@@ -20,6 +20,10 @@ public final class ClientBeamFx {
 		if (client.level == null) return;
 		Vec3 from = new Vec3(payload.fromX(), payload.fromY(), payload.fromZ());
 		Vec3 to = new Vec3(payload.toX(), payload.toY(), payload.toZ());
+		if (payload.style() == BeamFxStyle.HEAT_VISION) {
+			ClientHeatVision.accept(client, payload, from, to);
+			return;
+		}
 		Vec3 delta = to.subtract(from);
 		ParticleOptions particle = particle(payload.style(), payload.color());
 		int count = Math.max(1, (int) Math.round(payload.count() * FxAccessibility.effectScale(client)));
@@ -78,7 +82,7 @@ public final class ClientBeamFx {
 			case ENCHANT -> ParticleTypes.ENCHANT;
 			case CLOUD -> PowersParticles.FRACTURE;
 			case PORTAL -> PowersParticles.ECLIPSE;
-			case COLORED -> new DustParticleOptions(BeamPath.kind(style, color) == BeamPath.Kind.SHADOW
+			case COLORED, HEAT_VISION -> new DustParticleOptions(BeamPath.kind(style, color) == BeamPath.Kind.SHADOW
 					? CastPalette.INK : color & 0xFFFFFF, 1.0F);
 		};
 	}

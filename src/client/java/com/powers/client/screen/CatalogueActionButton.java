@@ -22,15 +22,14 @@ final class CatalogueActionButton extends Button {
 	private ArtifactIcon icon;
 	private boolean selected;
 	private String label;
-	private String detail;
-	private int detailX;
 	private long seconds;
 
 	CatalogueActionButton(Font font, int x, int y, int width, int accent, Runnable select, Runnable equip) {
-		super(x, y, width, 20, Component.empty(), ignored -> select.run(), DEFAULT_NARRATION);
+		super(x, y, width, 18, Component.empty(), ignored -> select.run(), DEFAULT_NARRATION);
 		this.font = font;
 		this.accent = accent;
 		this.equip = equip;
+		setTooltipDelay(java.time.Duration.ofMillis(600));
 	}
 
 	void bind(ArtifactMenuState nextState, ArtifactActionDefinition next, boolean selected, int openTicks) {
@@ -59,15 +58,11 @@ final class CatalogueActionButton extends Button {
 		if (seconds == current) return;
 		seconds = current;
 		setMessage(state.rowLabel(action, status, remaining));
-		detail = status.locked() ? Component.translatable("screen.powers.artifact.row.locked", action.requiredRank()).getString()
-				: current > 0 ? current + "s"
-				: status.active() ? Component.translatable("screen.powers.artifact.row.active").getString()
-				: Component.translatable("screen.powers.artifact.row.cost", status.cost()).getString();
-		detailX = getWidth() - font.width(detail) - 6;
-		String name = ArtifactMenuState.plainName(action).getString();
-		label = font.width(name) <= detailX - 30 ? name
-				: font.plainSubstrByWidth(name, detailX - 30 - font.width("…")) + "…";
-		setTooltip(Tooltip.create(state.tooltip(action, remaining)));
+		Component name = ArtifactMenuState.plainName(action);
+		int space = getWidth() - 25;
+		label = font.width(name) <= space ? name.getString()
+				: font.plainSubstrByWidth(name.getString(), space - font.width("…")).stripTrailing() + "…";
+		setTooltip(Tooltip.create(name.copy().append("\n").append(state.tooltip(action, remaining))));
 	}
 
 	@Override
@@ -83,12 +78,13 @@ final class CatalogueActionButton extends Button {
 	protected void extractContents(GuiGraphicsExtractor graphics) {
 		if (action == null) return;
 		boolean hover = isHovered() || isFocused();
-		int fill = selected ? 0xFF393939 : hover ? 0xFF303030 : 0xFF191919;
-		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
-		if (selected || hover) graphics.outline(getX(), getY(), getWidth(), getHeight(), hover ? 0xFFFFFFFF : accent);
-		graphics.text(font, detail, getX() + detailX, getY() + 6,
-				status.locked() ? 0xFFAAAAAA : status.cost() > state.energy() ? 0xFFFF8888 : 0xFFAAEEEE, false);
-		icon.draw(graphics, getX() + 12, getY() + 10, status.locked() ? 0xFF686868 : accent);
-		graphics.text(font, label, getX() + 23, getY() + 6, status.locked() ? 0xFFAAAAAA : 0xFFF1F1F1, false);
+		int x = getX(), y = getY();
+		if (selected || hover) {
+			graphics.fill(x, y, x + getWidth(), y + getHeight(), hover ? 0xFF393939 : 0xFF2E2E2E);
+			if (selected) graphics.fill(x, y, x + 2, y + getHeight(), accent);
+			if (isFocused()) graphics.outline(x, y, getWidth(), getHeight(), accent);
+		}
+		icon.draw(graphics, x + 11, y + 9, status.locked() ? 0xFF686868 : accent);
+		graphics.text(font, label, x + 22, y + 5, status.locked() ? 0xFF909090 : 0xFFF1F1F1, false);
 	}
 }

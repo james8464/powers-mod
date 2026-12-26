@@ -39,7 +39,8 @@ public final class CombatRites {
 		final boolean dark;
 		final UUID target;
 		final int life;
-		int age, dive, cuts;
+		int age, dive, cuts, nextBurn;
+		float lastPitch, lastYaw;
 		double reach = 4.5;
 		boolean borrowed;
 
@@ -202,7 +203,14 @@ public final class CombatRites {
 		int age = c.age++;
 		switch (c.id) {
 			case "gaze" -> {
-				if (age % 2 == 0) c.cuts += CombatImpact.gaze(player, c.dark, age, c.cuts);
+				// Refresh every server tick while sweeping, every other tick when perfectly still.
+				if ((age & 1) == 1 && age != c.nextBurn && player.getXRot() == c.lastPitch
+						&& player.getYRot() == c.lastYaw) return;
+				c.lastPitch = player.getXRot();
+				c.lastYaw = player.getYRot();
+				var result = CombatImpact.gaze(player, c.dark, age, c.cuts, age >= c.nextBurn);
+				c.cuts += result.cuts();
+				if (result.spentBeat()) c.nextBurn = age + 10;
 			}
 			case "grip" -> {
 				LivingEntity held = c.held();

@@ -21,7 +21,7 @@ Cast a successful spell inside a district or within 32 blocks of its gate. Anyon
 
 ## District guide
 
-Follow the decorated roads from the plaza at X 8, Z 8. Road level is Y 65. The Light and Dark realm travel boundary now extends 1,120 blocks from the hub. Dimensions below cover each adapted district including its terrain.
+Follow the decorated roads from the plaza at X 8, Z 8. Road level is Y 65. The return boundary is 1,120 blocks from the Light hub and 1,792 from the Dark hub. Dimensions below cover each adapted district including its terrain.
 
 | Realm | Destination | Gate X, Z | Width × depth |
 |---|---|---|---|
@@ -35,3 +35,18 @@ Follow the decorated roads from the plaza at X 8, Z 8. Road level is Y 65. The L
 | Middleworld | The Witness | 8, 155 | 117 × 108 |
 | Middleworld | Spire Islands | 428, 8 | 203 × 245 |
 | Middleworld | The Suspended Font | -326, 8 | 279 × 293 |
+
+## Walk the Gloaming
+
+The Gloaming covers 2,657 × 673 blocks south of the Hollow Court in the Dark Realm. From the plaza take the east road to X 241 or the west road to X −225. Turn south onto the bridge. Walk through the gate at Z 396, turn toward the centre at Z 468, then follow the red paving south at X 8.
+
+Enter the Black Basilica below the great rose. From the crossing, look up into the octagonal drum and follow the central aisle to the choir. Leave through the transept at Z 756 to explore the wards. The city is a walking route. The crystal still serves the original gates.
+
+| View | Operator command in a disposable world |
+|---|---|
+| East bridge | `/execute in powers:dark_realm run tp @s 241.5 65 305.5 0 -12` |
+| Rose and bell towers | `/execute in powers:dark_realm run tp @s 8.5 65 476.5 0 -32` |
+| Nave | `/execute in powers:dark_realm run tp @s 8.5 65 616.5 0 -18` |
+| Choir approach | `/execute in powers:dark_realm run tp @s 8.5 65 853.5 0 -15` |
+
+Use a fresh test world to see the complete skyline. Generation leaves explored chunks and player builds alone.

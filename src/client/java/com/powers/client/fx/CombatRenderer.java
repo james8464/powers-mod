@@ -62,7 +62,7 @@ public final class CombatRenderer {
 		}
 		long tick = world.getGameTime();
 		int life = switch (cue.kind()) {
-			case GAZE -> 5;
+			case GAZE -> 0; // The paired-eye renderer owns the channel.
 			case GRIP -> 6;
 			case STORM -> 9;
 			case BRAND -> 340;
@@ -72,6 +72,10 @@ public final class CombatRenderer {
 			case DIVE -> 5;
 			case IMPACT -> 32;
 		};
+		if (life == 0) {
+			ClientHeatVision.emberEyes(client, cue);
+			return;
+		}
 		if (life < 10) {
 			for (int i = 0; i < ACTIVE.size(); i++) {
 				var prev = ACTIVE.get(i).cue;
@@ -124,7 +128,6 @@ public final class CombatRenderer {
 				double phase = time * (reduced ? .055 : .2);
 				boolean self = firstPerson == cue.owner();
 				switch (cue.kind()) {
-					case GAZE -> eyes(out, cue, a, b, phase, alpha, self ? view : null);
 					case GRIP -> tendrils(out, cue, self ? view.point(.49, -.68) : a, b, phase, alpha, reduced, self);
 					case STORM -> {
 						if (self) view.branches(out, phase, alpha, cue.dark(), reduced);
@@ -143,26 +146,6 @@ public final class CombatRenderer {
 				}
 			}
 		});
-	}
-
-	private static void eyes(VertexConsumer out, CombatCue cue, Vec3 a, Vec3 b, double phase, double alpha, CombatVision view) {
-		Vec3 axis = b.subtract(a).normalize();
-		Vec3 side = axis.cross(Math.abs(axis.y) > .995 ? EAST : UP).normalize();
-		int glow = cue.dark() ? 0x94202A : 0xFF2608;
-		int core = cue.dark() ? 0x050309 : 0xFFE6A1;
-		double offset = Math.clamp(cue.width() * .16, .07, .26);
-		for (int s = -1; s <= 1; s += 2) {
-			Vec3 start = view == null ? a.add(side.scale(offset * s)) : view.point(.89 * s, -.48);
-			if (view != null) view.iris(out, s, phase, glow, core, alpha);
-			Vec3 end = b.add(side.scale(offset * .35 * s));
-			line(out, start, end, .091, glow, .18 * alpha);
-			line(out, start, end, .041, glow, .9 * alpha);
-			line(out, start, end, .021, core, alpha);
-			double wave = phase * .63 + s * .25;
-			double cursor = wave - Math.floor(wave);
-			line(out, start.lerp(end, cursor), start.lerp(end, Math.min(1, cursor + .09)),
-					.033, cue.dark() ? 0xBD000D : 0xFFFFFF, alpha * .85);
-		}
 	}
 
 	private static void tendrils(VertexConsumer out, CombatCue cue, Vec3 a, Vec3 b, double phase,

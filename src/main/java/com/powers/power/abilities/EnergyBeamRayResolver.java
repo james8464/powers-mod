@@ -1,9 +1,10 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersBlocks;
+import com.powers.config.PowersConfig;
+import com.powers.config.PowersConfigLoader;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerTargeting;
-import com.powers.power.state.MagicShieldManager;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.LoadedChunks;
@@ -27,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** Resolves finite Sunfire ray terminals and protected nearby target sets. */
-final class EnergyBeamRayResolver {
+public final class EnergyBeamRayResolver {
 	/** The nearest endpoint, with either a body or a semantic terminal. */
 	record RayResolution(Vec3 endpoint, LivingEntity target,
 			EnergyBeamRules.Counterplay counterplay, BlockPos surfaceSupport,
@@ -57,11 +58,19 @@ final class EnergyBeamRayResolver {
 		SpellFieldManager.firstHarmfulRayIntercept(level, caster.getUUID(), origin, pickedEnd)
 				.ifPresent(hit -> intercepts.add(new EnergyBeamRules.Intercept(
 						wardCounter(hit.counterplay()), hit.distance())));
-		intercepts.addAll(environmentalIntercepts(level, origin, direction, pickedDistance));
+		double safe = safeZoneDistance(level, origin, pickedEnd);
+		if (Double.isFinite(safe)) {
+			intercepts.add(new EnergyBeamRules.Intercept(EnergyBeamRules.Counterplay.SAFE_ZONE, Math.min(safe, pickedDistance)));
+		}
+		waterIntercept(level, origin, direction, Math.min(pickedDistance, safe)).ifPresent(intercepts::add);
 		Optional<EnergyBeamRules.Intercept> terminal = EnergyBeamRules
 				.nearestTerminal(intercepts, pickedDistance);
 		if (target != null && terminal.isEmpty()) {
-			return new RayResolution(picked.getLocation(), target, null, null, null);
+			Vec3 endpoint = picked.getLocation();
+			if (ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null) {
+				endpoint = wardContact(origin, endpoint, target.position().add(0, 1, 0));
+			}
+			return new RayResolution(endpoint, target, null, null, null);
 		}
 		if (terminal.isPresent()) {
 			EnergyBeamRules.Intercept hit = terminal.get();
@@ -72,6 +81,13 @@ final class EnergyBeamRayResolver {
 					surface == null ? null : surface.getDirection());
 		}
 		return new RayResolution(pickedEnd, null, null, null, null);
+	}
+
+	/** Clip presentation to the shell. Keep the victim for integrity loss or mending on damage beats. */
+	public static Vec3 wardContact(Vec3 from, Vec3 to, Vec3 center) {
+		double entry = VoidBeamRules.segmentSphereEntry(from.x, from.y, from.z,
+				to.x, to.y, to.z, center.x, center.y, center.z, ForcefieldAbility.RADIUS);
+		return entry > 0 ? from.add(to.subtract(from).normalize().scale(entry)) : to;
 	}
 
 	/** Returns nearest visible bodies in deterministic distance/UUID order. */
@@ -100,8 +116,7 @@ final class EnergyBeamRayResolver {
 		Optional<SpellFieldManager.RayWardHit> ward = SpellFieldManager.firstHarmfulRayIntercept(
 				level, caster.getUUID(), rayOrigin, bodyCenter(target));
 		if (ward.isPresent()) return wardCounter(ward.get().counterplay());
-		if (MagicShieldManager.global().active(
-				target.getUUID(), level.getServer().getTickCount())) {
+		if (ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null) {
 			return EnergyBeamRules.Counterplay.FORCEFIELD;
 		}
 		return null;
@@ -112,39 +127,39 @@ final class EnergyBeamRayResolver {
 		return target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
 	}
 
-	private static List<EnergyBeamRules.Intercept> environmentalIntercepts(ServerLevel level,
+	/** Resolve each sphere once, including tangent hits that half-block sampling could miss. */
+	public static double safeZoneDistance(ServerLevel level, Vec3 from, Vec3 to) {
+		var zones = PowersConfigLoader.get().safeZones();
+		if (zones.isEmpty()) return Double.POSITIVE_INFINITY;
+		return safeZoneDistance(zones, level.dimension().identifier().toString(), from, to);
+	}
+
+	static double safeZoneDistance(List<PowersConfig.SafeZone> zones, String dimension, Vec3 from, Vec3 to) {
+		double best = Double.POSITIVE_INFINITY;
+		for (var zone : zones) {
+			if (!zone.dimension().equals(dimension)) continue;
+			double entry = VoidBeamRules.segmentSphereEntry(from.x, from.y, from.z,
+					to.x, to.y, to.z, zone.x(), zone.y(), zone.z(), zone.radius());
+			if (entry < best) best = entry;
+		}
+		return best;
+	}
+
+	private static Optional<EnergyBeamRules.Intercept> waterIntercept(ServerLevel level,
 			Vec3 origin, Vec3 direction, double maximumDistance) {
-		List<EnergyBeamRules.Intercept> result = new ArrayList<>(2);
 		int samples = EnergyBeamRules.waterSamples(maximumDistance);
-		boolean foundSafeZone = PowerProtection.isSafeZone(level, origin);
-		if (foundSafeZone) {
-			result.add(new EnergyBeamRules.Intercept(
-					EnergyBeamRules.Counterplay.SAFE_ZONE, 0.0));
-		}
-		BlockPos originPos = BlockPos.containing(origin);
-		boolean foundWater = LoadedChunks.contains(level, originPos)
-				&& level.getFluidState(originPos).is(MagicFluidTags.WATER);
-		if (foundWater) {
-			result.add(new EnergyBeamRules.Intercept(
-					EnergyBeamRules.Counterplay.WATER, 0.0));
-		}
-		for (int index = 1; index <= samples && (!foundWater || !foundSafeZone); index++) {
-			double distance = maximumDistance * index / samples;
-			Vec3 point = origin.add(direction.scale(distance));
-			if (!foundSafeZone && PowerProtection.isSafeZone(level, point)) {
-				result.add(new EnergyBeamRules.Intercept(
-						EnergyBeamRules.Counterplay.SAFE_ZONE, distance));
-				foundSafeZone = true;
-			}
+		BlockPos previous = null;
+		for (int index = 0; index <= samples; index++) {
+			double distance = index == 0 ? 0 : maximumDistance * index / samples;
+			Vec3 point = index == 0 ? origin : origin.add(direction.scale(distance));
 			BlockPos pos = BlockPos.containing(point);
-			if (!foundWater && LoadedChunks.contains(level, pos)
-					&& level.getFluidState(pos).is(MagicFluidTags.WATER)) {
-				result.add(new EnergyBeamRules.Intercept(
-						EnergyBeamRules.Counterplay.WATER, distance));
-				foundWater = true;
+			if (pos.equals(previous)) continue;
+			previous = pos;
+			if (LoadedChunks.contains(level, pos) && level.getFluidState(pos).is(MagicFluidTags.WATER)) {
+				return Optional.of(new EnergyBeamRules.Intercept(EnergyBeamRules.Counterplay.WATER, distance));
 			}
 		}
-		return result;
+		return Optional.empty();
 	}
 
 	private static EnergyBeamRules.Counterplay blockCounter(ServerLevel level,

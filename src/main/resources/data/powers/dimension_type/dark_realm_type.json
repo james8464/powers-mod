@@ -1,5 +1,5 @@
 {
-  "ambient_light": 0.16,
+  "ambient_light": 0.23,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
       "additions": [
@@ -32,12 +32,13 @@
       "can_sleep": "never"
     },
     "minecraft:gameplay/respawn_anchor_works": false,
-    "minecraft:visual/ambient_light_color": "#a8aaac",
-    "minecraft:visual/block_light_tint": "#000000",
-    "minecraft:visual/cloud_color": "#ff000000",
+    "minecraft:visual/ambient_light_color": "#a8afb7",
+    "minecraft:visual/block_light_tint": "#ffe8d0",
+    "minecraft:visual/cloud_color": "#00000000",
+    "minecraft:visual/cloud_height": 352.0,
     "minecraft:visual/fog_color": "#040404",
-    "minecraft:visual/fog_end_distance": 288.0,
-    "minecraft:visual/fog_start_distance": 64.0,
+    "minecraft:visual/fog_end_distance": 384.0,
+    "minecraft:visual/fog_start_distance": 108.0,
     "minecraft:visual/sky_color": "#000000"
   },
   "cardinal_light": "nether",

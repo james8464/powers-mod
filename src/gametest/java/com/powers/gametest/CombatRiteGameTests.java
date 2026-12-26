@@ -128,6 +128,42 @@ public final class CombatRiteGameTests {
 	}
 
 	@GameTest
+	public void emberEyesCatchAnAirborneWitherMidSweepWithoutMultiplyingHits(GameTestHelper helper) {
+		var player = player(helper);
+		var server = helper.getLevel().getServer();
+		var start = helper.absolutePos(new BlockPos(4, 64, 2));
+		player.snapTo(Vec3.atBottomCenterOf(start), 0, 0);
+		player.setNoGravity(true);
+		var boss = helper.spawn(EntityTypes.WITHER, new BlockPos(4, 69, 8));
+		boss.setNoGravity(true);
+		boss.setNoAi(true);
+		var other = helper.spawn(EntityTypes.COW, new BlockPos(4, 64, 6));
+		other.setNoAi(true);
+		other.setNoGravity(true);
+		helper.runBeforeTestEnd(() -> {
+			boss.discard();
+			other.discard();
+		});
+		player.setXRot(-85);
+		float initial = boss.getHealth();
+		helper.assertTrue(CombatRites.cast(player, "gaze", true), "Ember Eyes did not start");
+		CombatRites.tick(server);
+		helper.assertTrue(boss.getHealth() == initial, "Empty sky counted as contact");
+		Vec3 delta = boss.getBoundingBox().getCenter().subtract(player.getEyePosition());
+		player.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance())));
+		CombatRites.tick(server);
+		helper.assertTrue(boss.getHealth() < initial, "Swinging onto the Wither did not hit immediately");
+		delta = other.getBoundingBox().getCenter().subtract(player.getEyePosition());
+		player.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance())));
+		CombatRites.tick(server);
+		helper.assertTrue(other.getHealth() == other.getMaxHealth() && !other.isOnFire(),
+				"Aim change allowed another hit before the next beat");
+		helper.assertTrue(CombatRites.cast(player, "gaze", true) && !CombatRites.active(player, "gaze"),
+				"Release left Ember Eyes active");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void rendingAndTimberSeamsRespectLimits(GameTestHelper helper) {
 		var player = player(helper);
 		var target = subject(helper);

@@ -55,13 +55,13 @@ final class LightningStrikeImpactResolver {
 	}
 
 	/** Locates the initial lawful endpoint without loading a chunk. */
-	static StrikeSite initialSite(ServerLevel level, ServerPlayer caster, Vec3 requested) {
-		return locate(level, caster, requested);
+	static StrikeSite initialSite(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
+		return locate(level, caster, requested, bodyStrike);
 	}
 
 	/** Returns the current loaded warning endpoint without mutating entities. */
-	static StrikeSite previewSite(ServerLevel level, ServerPlayer caster, Vec3 requested) {
-		return locate(level, caster, requested);
+	static StrikeSite previewSite(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
+		return locate(level, caster, requested, bodyStrike);
 	}
 
 	/** Refuses a cast aimed directly at a body protected before payment commits. */
@@ -76,7 +76,7 @@ final class LightningStrikeImpactResolver {
 	/** Resolves one primary or Dominion verdict without harmful vanilla lightning. */
 	static ImpactResult resolve(ServerLevel level, ServerPlayer caster,
 			StormTribunal tribunal, Vec3 requested, LightningStrikeRules.Beat beat) {
-		StrikeSite site = locate(level, caster, requested);
+		StrikeSite site = locate(level, caster, requested, tribunal.trackedTarget != null);
 		if (site == null) {
 			Vec3 point = finite(requested) ? requested : caster.position();
 			return new ImpactResult(point, 0, LightningStrikeRules.Counterplay.UNLOADED);
@@ -105,7 +105,7 @@ final class LightningStrikeImpactResolver {
 	}
 
 	/** Finds a roof catch or supporting surface, then classifies the vertical sky path. */
-	private static StrikeSite locate(ServerLevel level, ServerPlayer caster, Vec3 requested) {
+	private static StrikeSite locate(ServerLevel level, ServerPlayer caster, Vec3 requested, boolean bodyStrike) {
 		if (!finite(requested)) return null;
 		BlockPos column = BlockPos.containing(requested);
 		if (!level.getWorldBorder().isWithinBounds(column)
@@ -115,21 +115,19 @@ final class LightningStrikeImpactResolver {
 				Math.min(level.getMaxY() - 1, column.getY()));
 		int highestBlockingY = level.getHeight(Heightmap.Types.MOTION_BLOCKING,
 				column.getX(), column.getZ()) - 1;
-		if (highestBlockingY < level.getMinY()
-				|| highestBlockingY >= level.getMaxY()) return null;
-		BlockPos support = new BlockPos(column.getX(), highestBlockingY, column.getZ());
+		boolean inAir = bodyStrike && requested.y > highestBlockingY + 1.1;
+		if (!inAir && (highestBlockingY < level.getMinY()
+				|| highestBlockingY >= level.getMaxY())) return null;
+		BlockPos support = inAir ? column : column.atY(highestBlockingY);
 		BlockState state = level.getBlockState(support);
-		if (state.getCollisionShape(level, support).isEmpty()
-				&& state.getFluidState().isEmpty()) return null;
 		boolean roof = LightningStrikeRules.roofCatch(highestBlockingY, requestedY);
-
-		double surface = 1.0;
-		if (state.getFluidState().isEmpty()) {
+		Vec3 point = requested;
+		if (!inAir) {
 			var shape = state.getCollisionShape(level, support);
-			if (!shape.isEmpty()) surface = shape.bounds().maxY;
+			if (shape.isEmpty() && state.getFluidState().isEmpty()) return null;
+			double surface = state.getFluidState().isEmpty() ? shape.bounds().maxY : 1.0;
+			point = new Vec3(requested.x, support.getY() + surface + 0.02, requested.z);
 		}
-		Vec3 point = new Vec3(requested.x,
-				support.getY() + surface + 0.02, requested.z);
 		double availableSky = level.getMaxY() - 0.1 - point.y;
 		Vec3 sky = point.add(0.0, Math.max(0.0,
 				Math.min(SKY_HEIGHT, availableSky)), 0.0);

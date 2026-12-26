@@ -7,12 +7,24 @@ import com.powers.network.NamedTargetRules;
 import com.powers.power.PowerTargeting;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
+import com.powers.util.BoundedEntityCandidates;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.monster.Monster;
+
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.Set;
 
 /** Resolves explicit commands against loaded identities. A failed name never falls back to a bystander. */
 record ShadowOrderTarget(LivingEntity target, String failure) {
+	private static final Set<String> MOB = Set.of("mob", "mobs", "creature", "thing", "entity");
+	private static final Set<String> HOSTILE = Set.of("hostile", "hostile mob", "monster", "monsters", "enemy", "enemies", "threat");
 	private static final java.util.regex.Pattern FOLLOW_UP = java.util.regex.Pattern.compile(
 			"(?i)\\b(?:him|her|them|it)(?=\\s+with\\b|(?:\\s+(?:please|now|off|out))?[!?.]*$)"
 					+ "|^(?:(?:do|cast|use) (?:that|it) |same )?(?:again|once more|one more time)[!?.]*$");
@@ -30,10 +42,8 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 		});
 	}
 
-	private static ShadowOrderTarget followUp(ServerPlayer owner, ShadowCompanionEntity shadow) {
-		var session = PrivateCompanionManager.session(owner.getUUID());
-		if (session == null || session.lastOrderTarget == null) return new ShadowOrderTarget(null, "no_target");
-		var entity = owner.level().getEntity(session.lastOrderTarget);
+	private static ShadowOrderTarget followUp(ServerPlayer owner, ShadowCompanionEntity shadow, java.util.UUID mark) {
+		var entity = owner.level().getEntity(mark);
 		return entity instanceof LivingEntity living && living.isAlive()
 				? checked(owner, shadow, living) : new ShadowOrderTarget(null, "lost_mark");
 	}
@@ -52,16 +62,13 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 			var attacker = ally.getLastAttacker();
 			return checked(owner, shadow, attacker == ally ? null : attacker);
 		}
-		if (FOLLOW_UP.matcher(request.original()).find()) return followUp(owner, shadow);
-		if (!request.subject().isBlank()) return named(owner, shadow, request.subject());
-		return checked(owner, shadow, aimed(owner, shadow));
+		return resolve(owner, shadow, request.subject(), request.original());
 	}
 
 	static ShadowOrderTarget cast(ServerPlayer owner, ShadowCompanionEntity shadow, ShadowRequest request) {
 		if (request.targetName().equals("me") && (request.subject().equals("forcefield")
 				|| request.subject().equals("powers:forcefield"))) return new ShadowOrderTarget(owner, null);
-		if (!request.targetName().isBlank() && FOLLOW_UP.matcher(request.original()).find()) return followUp(owner, shadow);
-		if (!request.targetName().isBlank()) return named(owner, shadow, request.targetName());
+		if (!request.targetName().isBlank()) return resolve(owner, shadow, request.targetName(), request.original());
 		LivingEntity target = shadow.getTarget();
 		if (ShadowSight.active(owner) || target == null || !target.isAlive()) target = aimed(owner, shadow);
 		return new ShadowOrderTarget(target, null);
@@ -72,12 +79,72 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 				: PowerTargeting.findLivingTarget(owner, 128.0);
 	}
 
-	private static ShadowOrderTarget named(ServerPlayer owner, ShadowCompanionEntity shadow, String name) {
-		var resolved = NamedLivingTargetIndex.resolve(owner.level().getServer(), name);
-		if (resolved.status() == NamedTargetRules.Status.AMBIGUOUS) {
-			return new ShadowOrderTarget(null, "ambiguous_target");
+	private static ShadowOrderTarget resolve(ServerPlayer owner, ShadowCompanionEntity shadow,
+			String description, String original) {
+		boolean pronoun = FOLLOW_UP.matcher(original).find();
+		if (pronoun) {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			if (session != null && session.lastOrderTarget != null) return followUp(owner, shadow, session.lastOrderTarget);
+			if (original.matches("(?i).*(?:again|once more|one more time)[!?.]*$")) return new ShadowOrderTarget(null, "lost_mark");
 		}
-		return checked(owner, shadow, resolved.target());
+		String query = description.toLowerCase(Locale.ROOT).replaceFirst("^(?:this|that|the|a|an|some|any) ", "");
+		if (query.equals("my attacker") || query.equals("your attacker")
+				|| query.matches("(?:(?:one|mob|thing|enemy) (?:that |who )?|who(?:ever)? |what(?:ever)? )(?:just )?(?:attacked|hit|hurt|shot|is attacking|attacking|is shooting) (?:me|you)")) {
+			LivingEntity attacker = ShadowCombatController.recentAttacker(query.endsWith("you")
+					|| query.startsWith("your ") ? shadow : owner);
+			return attacker == null ? new ShadowOrderTarget(null, "no_attacker") : checked(owner, shadow, attacker);
+		}
+		if (!pronoun && query.matches("this|that|one|my target|(?:what|who|whatever|whoever|one|mob|thing) (?:i'm|im|i am) (?:looking|aiming|pointing) at")) {
+			return checked(owner, shadow, aimed(owner, shadow));
+		}
+		boolean nearest = query.startsWith("nearest ") || query.startsWith("closest ");
+		String type = query.replaceFirst("^(?:nearest|closest|nearby) ", "").replaceFirst(" (?:nearby|near me|to me)$", "");
+		boolean general = query.isBlank() || pronoun;
+		boolean mob = MOB.contains(type);
+		boolean hostile = HOSTILE.contains(type);
+		boolean species = !general && !mob && !hostile;
+		if (species && !nearest) {
+			var resolved = NamedLivingTargetIndex.resolve(owner.level().getServer(), description);
+			if (resolved.status() == NamedTargetRules.Status.AMBIGUOUS) return new ShadowOrderTarget(null, "ambiguous_target");
+			if (resolved.target() != null) return checked(owner, shadow, resolved.target());
+		}
+		if (!nearest) {
+			LivingEntity sighted = aimed(owner, shadow);
+			if (sighted != null && sighted != shadow && sighted != owner
+					&& (general || mob && sighted instanceof Mob || hostile && sighted instanceof Monster
+					|| species && species(sighted, type))) return checked(owner, shadow, sighted);
+			// A generic order can refer to a real attacker, never to an arbitrary nearby player.
+			for (LivingEntity threat : new LivingEntity[]{ShadowCombatController.recentAttacker(owner),
+					ShadowCombatController.recentAttacker(shadow), shadow.getTarget()}) {
+				if (threat == null || !ShadowCombatController.canPursue(owner, shadow, threat)) continue;
+				if ((general || hostile || mob && threat instanceof Mob || species && species(threat, type))
+						&& (threat != shadow.getTarget() || threat instanceof Monster || shadow.followingAttackOrder()))
+					return checked(owner, shadow, threat);
+			}
+		}
+		int range = ShadowCombatController.PURSUIT_RANGE;
+		var observer = ShadowSight.active(owner) ? shadow : owner;
+		for (LivingEntity candidate : BoundedEntityCandidates.living(owner.level(), owner.getBoundingBox().inflate(range),
+				ShadowCombatController.MAX_TARGET_CANDIDATES,
+				e -> e != shadow && !(e instanceof ShadowCompanionEntity)
+						&& (species ? species(e, type) : e instanceof Monster)
+						&& !(e instanceof OwnableEntity pet && pet.getOwnerReference() != null)
+						&& !(e instanceof AbstractHorse horse && horse.isTamed()),
+				Comparator.comparingDouble(e -> observer.distanceToSqr(e)))) {
+			if (ShadowCombatController.opponent(owner, shadow, candidate)
+					&& ShadowCombatController.canPursue(owner, shadow, candidate)
+					&& ShadowSenses.observable(owner, candidate) && observer.hasLineOfSight(candidate))
+				return new ShadowOrderTarget(candidate, null);
+		}
+		return new ShadowOrderTarget(null, species ? "no_target" : "no_hostile");
+	}
+
+	private static boolean species(LivingEntity entity, String query) {
+		if (!(entity instanceof Mob)) return false;
+		String path = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
+		String name = path.replace('_', ' ');
+		return path.equals(query) || name.equals(query) || (name + "s").equals(query)
+				|| (name + "es").equals(query);
 	}
 
 	private static ShadowOrderTarget checked(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {

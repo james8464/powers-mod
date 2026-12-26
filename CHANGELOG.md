@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased · Eclipse
+## Unreleased · Zenith
+
+- Walk the bridges beside the Hollow Court to the Gloaming, a 2,657-block-wide Dark Realm city. Follow its red paving to the Black Basilica. New terrain appears in fresh chunks.
+- Click Catalogue or press Enter at the centre of either sword wheel. Releasing Shift there keeps the wheel open. Browse alphabetised columns of icons and names.
+- Aim Lightning Strike or the first star of Starfall at flying targets, including the Wither’s side heads. A quick fireball knocks a small hole in breakable terrain. Charged shots dig deeper.
+- Energy Beam and Ember Eyes draw paired rays from the caster’s eyes. Install the protocol 5 build on both client and server.
+- Revealed Shadow turns on his attacker, remembers who fired an arrow and follows orders such as “attack that mob”, “take down the skeleton” and “stand down”.
+
+### Eclipse
 
 - Open Catalogue on the Shadow Sword wheel for all 73 actions at first infection. Equip directly, rebind any of eight slots or right-click a wheel icon for a crouching cast. Spells and rites keep their original costs, cooldowns and targeting rules.
 - Event Horizon pulls the caster and eligible players even in crowds. Hidden Shadow stays out of combat physics. Shadow remembers opponents for follow-up orders and can raise a ward on request.

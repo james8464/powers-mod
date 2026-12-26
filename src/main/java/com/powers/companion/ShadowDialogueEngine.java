@@ -70,7 +70,7 @@ public final class ShadowDialogueEngine {
 			case "you failed", "you are useless", "you're useless", "you let me down", "you did nothing" ->
 					vary(memory, "I owe you better. Where did I lose you? Give me the order again.",
 							"That stings. Say “guard” and I’ll keep between you and trouble.",
-							"Tell me who got through. Give me a name and an attack order.");
+							"Point out the one who got through. I owe them a visit.");
 			case "do you care about me", "are we friends", "do you like me", "would you miss me" ->
 					vary(memory, "I’ve grown rather fond of you. If you repeat that in public I’ll deny every word.",
 							"I notice when you go quiet. I used to enjoy the silence.",
@@ -83,7 +83,7 @@ public final class ShadowDialogueEngine {
 					vary(memory, "Careful. I might get used to hearing that.", "Then let me earn it. What do you need?",
 							"You know, I had a very clever answer ready. I’ve forgotten it.");
 			case "what can you do", "help", "how do i command you" ->
-					"Say “shadow, guard” to keep me close, “shadow, attack” and a name to turn me loose. I can scout, fetch, cast or bring you home. Try “take me to the Overworld then watch my back”.";
+					"Say “shadow, guard” to keep me close. Point and say “attack that mob”, or send me after the nearest skeleton. I can scout, fetch, cast or bring you home. Try “take me to the Overworld then watch my back”.";
 			case "how do i see through your eyes", "how do i see what you see", "can i see what you see" ->
 					"Say “shadow, view” and borrow my eyes. Say “shadow, return my sight” when you’ve seen enough.";
 			case "can you find things", "what can you sense", "how do i find enemies" ->
@@ -193,6 +193,9 @@ public final class ShadowDialogueEngine {
 			case "gifted_ward" -> "I’m still wearing a borrowed ward. I can raise mine once it breaks.";
 			case "owner_warded" -> "Your ward still holds. I’ll save my strength.";
 			case "ward_unreachable" -> "Stay in sight, within sixteen blocks. Amethyst can spoil the ward.";
+			case "no_target" -> "I can’t see a target. Point one out and I’ll take it from there.";
+			case "no_attacker" -> "The trail’s cold. I won’t waste a strike on a guess.";
+			case "no_hostile" -> "Nothing hostile in sight. Point out a target if you want blood.";
 			case "lost_mark" -> "I’ve lost the trail. Give me a fresh target.";
 			case "countered_or_blocked" -> "Something stopped my spell. Give me a clear shot or break their defences.";
 			case "server_work_budget" -> "Too many spells at once. Give me a heartbeat.";

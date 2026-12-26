@@ -107,6 +107,7 @@ public final class LightningStrikeAbility extends Ability {
 
 		LivingEntity aimedTarget = hit instanceof EntityHitResult entityHit
 				&& entityHit.getEntity() instanceof LivingEntity living ? living : null;
+		if (aimedTarget != null) requested = SkyStrikeTarget.anchor(aimedTarget);
 		LightningStrikeRules.Counterplay bodyCounter =
 				LightningStrikeImpactResolver.initialBodyCounter(
 						level, player, aimedTarget);
@@ -116,7 +117,7 @@ public final class LightningStrikeAbility extends Ability {
 		}
 
 		LightningStrikeImpactResolver.StrikeSite site =
-				LightningStrikeImpactResolver.initialSite(level, player, requested);
+				LightningStrikeImpactResolver.initialSite(level, player, requested, aimedTarget != null);
 		if (site == null || !LightningStrikeRules.impactAllowed(site.counterplay())) {
 			PowerMessages.send(player, "ability.powers.lightning_strike.blocked", 4);
 			return false;
@@ -131,7 +132,7 @@ public final class LightningStrikeAbility extends Ability {
 		boolean afterimage = variants.contains("afterimage");
 		boolean ancientMastery = variants.contains("ancient_mastery");
 		long now = level.getServer().getTickCount();
-		UUID tracked = secondStep && aimedTarget != null
+		UUID tracked = aimedTarget != null
 				? aimedTarget.getUUID() : null;
 		double radius = Math.max(2.25,
 				Math.min(5.0, BASE_RADIUS * profile.rangeMultiplier()));
@@ -192,7 +193,7 @@ public final class LightningStrikeAbility extends Ability {
 						LightningStrikeRules.Beat.PRIMARY)) {
 					LightningStrikeImpactResolver.StrikeSite preview =
 							LightningStrikeImpactResolver.previewSite(
-									level, owner, tribunal.center);
+									level, owner, tribunal.center, tribunal.trackedTarget != null);
 					if (!lawful(preview)) {
 						PowerMessages.send(owner, "ability.powers.lightning_strike.interrupted", 3);
 						iterator.remove();
@@ -225,7 +226,7 @@ public final class LightningStrikeAbility extends Ability {
 				if (until >= 1 && until <= 3) {
 					LightningStrikeImpactResolver.StrikeSite preview =
 							LightningStrikeImpactResolver.previewSite(
-									level, owner, tribunal.center);
+									level, owner, tribunal.center, tribunal.trackedTarget != null);
 					if (!lawful(preview)) {
 						PowerMessages.send(owner, "ability.powers.lightning_strike.interrupted", 3);
 						iterator.remove();
@@ -268,7 +269,7 @@ public final class LightningStrikeAbility extends Ability {
 				|| !LoadedChunks.contains(level, target.blockPosition())) return;
 		Vec3 previous = tribunal.center;
 		tribunal.center = LightningStrikeRules.trackedCenter(previous,
-				target.position(), tribunal.origin, true,
+				SkyStrikeTarget.anchor(target), tribunal.origin, true,
 				TRACKING_LEASH, TRACKING_STEP);
 	}
 

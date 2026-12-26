@@ -62,13 +62,21 @@ public final class ArtifactCatalogueRules {
 				.sorted(Comparator.comparingInt(action -> ordered.indexOf(action.key()))).toList();
 	}
 
-	public static final int ROW_STEP = 22;
+	public static final int ROW_STEP = 19;
+	public static final int COLUMN_GAP = 4;
+	public static final int LIST_TOP = 48;
+	public static final int FOOTER = 52;
 
 	public static Layout layout(int screenWidth, int screenHeight) {
-		int panelWidth = Math.max(1, Math.min(720, screenWidth - 16));
-		int panelHeight = Math.max(1, Math.min(520, screenHeight - 16));
-		int columns = panelWidth >= 560 ? 2 : 1;
-		int rows = Math.max(1, (panelHeight - 135) / ROW_STEP);
+		return layout(screenWidth, screenHeight, Integer.MAX_VALUE);
+	}
+
+	public static Layout layout(int screenWidth, int screenHeight, int actionCount) {
+		int panelWidth = Math.max(1, Math.min(700, screenWidth - 16));
+		int columns = Math.clamp((panelWidth - 16) / 142, 1, 4);
+		int listHeight = Math.min(480, screenHeight - 16) - LIST_TOP - FOOTER;
+		int rows = Math.max(1, Math.min(Math.ceilDiv(actionCount, columns), listHeight / ROW_STEP));
+		int panelHeight = LIST_TOP + rows * ROW_STEP + FOOTER;
 		return new Layout((screenWidth - panelWidth) / 2, (screenHeight - panelHeight) / 2,
 				panelWidth, panelHeight, columns, rows);
 	}
@@ -80,6 +88,10 @@ public final class ArtifactCatalogueRules {
 
 	public record Layout(int panelX, int panelY, int panelWidth, int panelHeight,
 			int columns, int rows) {
+		public int columnWidth() {
+			return (panelWidth - 16 - COLUMN_GAP * (columns - 1)) / columns;
+		}
+
 		public int visibleCapacity() {
 			return columns * rows;
 		}

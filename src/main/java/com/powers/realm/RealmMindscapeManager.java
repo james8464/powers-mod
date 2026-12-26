@@ -63,7 +63,8 @@ public final class RealmMindscapeManager {
 	private static void enforceTether(ServerPlayer player, ServerLevel level, RealmKind kind) {
 		double dx = player.getX() - RealmLayout.ENTRY_X;
 		double dz = player.getZ() - RealmLayout.ENTRY_Z;
-		if (dx * dx + dz * dz <= RealmLayout.TETHER_RADIUS * RealmLayout.TETHER_RADIUS) return;
+		double radius = RealmLayout.tetherRadius(kind);
+		if (dx * dx + dz * dz <= radius * radius) return;
 		Vec3 from = player.position().add(0, 1, 0);
 		PowerFx.rune(level, from, 1.8, kind == RealmKind.LIGHT ? 0xFFFFFF : CastPalette.DARK, 20, 0);
 		player.teleportTo(level, RealmLayout.ENTRY_X,

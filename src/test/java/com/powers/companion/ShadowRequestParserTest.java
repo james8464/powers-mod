@@ -10,6 +10,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowRequestParserTest {
 	@Test
+	void combatReferencesSurviveCasualPhrasingWithoutExecutingQuestionsOrConditions() {
+		var memory = ShadowConversationMemory.empty();
+		for (String order : java.util.List.of("hit what attacked you", "fight back", "defend yourself",
+				"kill it", "hit the nearest zombie", "could you attack a mob?", "take down that skeleton",
+				"please strike whoever just hit me", "engage the one I'm looking at")) {
+			assertEquals(ShadowRequest.Kind.ATTACK, parse(order, memory).kind(), order);
+		}
+		assertEquals("your attacker", parse("fight back", memory).subject());
+		var cast = parse("strike the closest zombie with lightning", memory);
+		assertEquals(ShadowRequest.Kind.USE_POWER, cast.kind());
+		assertEquals("closest zombie", cast.targetName());
+		for (String line : java.util.List.of("don't attack that mob", "hit it if it moves", "should I attack it?",
+				"would you hit it if I asked?", "did you retaliate?")) {
+			assertEquals(ShadowRequest.Kind.CONVERSE, parse(line, memory).kind(), line);
+		}
+	}
+
+	@Test
 	void eyesAndSensingRequireExplicitAddress() {
 		var memory = ShadowConversationMemory.empty();
 		assertEquals(ShadowRequest.Kind.VIEW, parse("show me what you see", memory).kind());

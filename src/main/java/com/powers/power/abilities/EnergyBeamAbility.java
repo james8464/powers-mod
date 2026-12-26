@@ -77,8 +77,7 @@ public final class EnergyBeamAbility extends Ability {
 		// shield must never turn a friendly transfer into a damaging pulse.
 		channel.mending = player.isShiftKeyDown() && channel.castSource == CastSource.INNATE;
 		ACTIVE.put(owner, channel);
-		EnergyBeamFx.focus((ServerLevel) player.level(), channel.lastVisualPoint,
-				EnergyBeamRules.FOCUS_TICKS, channel.ancientMastery);
+		EnergyBeamFx.focus((ServerLevel) player.level(), player, 0, channel.mending);
 		PowerMessages.send(player, "ability.powers.energy_beam.cast", 4);
 		return true;
 	}
@@ -127,10 +126,8 @@ public final class EnergyBeamAbility extends Ability {
 						4, 0, true, false));
 			}
 			if (EnergyBeamRules.phase(channel.startedAt, now) == EnergyBeamRules.Phase.FOCUS) {
-				if ((age & 1L) == 0L) {
-					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.focus(level, owner.getEyePosition(),
-							EnergyBeamRules.focusRemaining(channel.startedAt, now),
-							channel.ancientMastery));
+				if (age > 0L && (age & 1L) == 0L) {
+					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.focus(level, owner, (int) age, channel.mending));
 				}
 				continue;
 			}
@@ -142,8 +139,8 @@ public final class EnergyBeamAbility extends Ability {
 			Vec3 origin = owner.getEyePosition();
 			var collision = MagicRayCollisionRuntime.publish(level, "energy_beam",
 					owner.getUUID(), origin, ray.endpoint(), now);
-			CastPalette.run(channel.corrupted, () -> EnergyBeamFx.ray(level, origin, collision.orElse(ray.endpoint()),
-					damageBeat, channel.ancientMastery));
+			CastPalette.run(channel.corrupted, () -> EnergyBeamFx.ray(level, owner, collision.orElse(ray.endpoint()),
+					(int) age, channel.mending));
 			channel.visualFrames++;
 			if (collision.isPresent()) {
 				resetStreak(channel);
@@ -184,7 +181,7 @@ public final class EnergyBeamAbility extends Ability {
 					&& EnergyBeamRayResolver.targetCounter(level, caster, ray.target(), caster.getEyePosition())
 					== EnergyBeamRules.Counterplay.FORCEFIELD) {
 				var shields = com.powers.power.state.MagicShieldManager.global();
-				if (shields.mend(ray.target().getUUID(), level.getServer().getTickCount(),
+				if (shields.mend(BodyProxyManager.mindIdentity(ray.target()), level.getServer().getTickCount(),
 						channel.corrupted, channel.baseDamage * 1.5f) > 0) {
 					com.powers.fx.PowerFx.burst(level, ray.endpoint(), net.minecraft.core.particles.ParticleTypes.WAX_ON,
 							5, .32, .06);

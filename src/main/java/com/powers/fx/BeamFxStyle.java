@@ -25,7 +25,8 @@ public enum BeamFxStyle {
 	ENCHANT,
 	CLOUD,
 	PORTAL,
-	COLORED;
+	COLORED,
+	HEAT_VISION;
 
 	public int networkId() {
 		return ordinal();

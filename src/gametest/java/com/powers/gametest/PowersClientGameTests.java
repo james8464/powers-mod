@@ -690,6 +690,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 			PlayerPowers.get(player).setDarknessLevel(player, 10);
 			return MagicRuntime.catalogue().snapshot().revision();
 		});
+		verifyLightWheel(context, revision);
         capture(context, "powers-shadow-combat-wheel",
 				() -> new ShadowSwordScreen(revision, "darkness", "innate/lightning_strike", 10,
                         SizeMorphRules.normalOption(), 100, favourites, snapshots),
@@ -710,6 +711,23 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		verifyVirtualCatalogue(context, singleplayer);
     }
 
+	private static void verifyLightWheel(ClientGameTestContext context, long revision) {
+		var actions = ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT);
+		var favourites = ArtifactFavouriteRules.defaults(actions, 1, "innate/lightning_strike");
+		context.setScreen(() -> new ShadowSwordScreen(revision, "light", "innate/lightning_strike",
+				1, SizeMorphRules.normalOption(), 100, favourites, List.of()));
+		context.waitForScreen(ShadowSwordScreen.class);
+		context.runOnClient(client -> ClientAcceptanceScreens.openCentre((ShadowSwordScreen) client.gui.screen(), true));
+		context.waitForScreen(ArtifactCatalogueScreen.class);
+		context.waitTick();
+		var all = context.computeOnClient(client ->
+				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
+		if (!"ALL".equals(all.selectedCategoryTab()) || all.results() != actions.size()) {
+			throw new AssertionError("Light catalogue did not show its full action list: " + all);
+		}
+		context.takeScreenshot("powers-light-library");
+	}
+
 	private static void scrollCatalogue(ClientGameTestContext context, double amount) {
 		// SDL mouse coordinates use window points, which can differ from Retina framebuffer pixels.
 		var center = context.computeOnClient(client -> new double[] {
@@ -721,8 +739,6 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 
 	private static void verifyVirtualCatalogue(ClientGameTestContext context,
 			TestSingleplayerContext singleplayer) {
-		context.runOnClient(client -> ClientAcceptanceScreens.searchInnate(
-				(ArtifactCatalogueScreen) client.gui.screen(), ""));
 		ClientAcceptanceScreens.CatalogueProbe before = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
 		if (before.widgets() <= 0 || before.widgets() != before.allocations()) {
@@ -735,8 +751,9 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		if (afterScroll.widgets() != before.widgets() || afterScroll.allocations() != before.allocations()) {
 			throw new AssertionError("Mouse-wheel scrolling reconstructed catalogue widgets: " + afterScroll);
 		}
-		if (afterScroll.firstVisibleIndex() <= before.firstVisibleIndex()) {
-			throw new AssertionError("Real mouse-wheel input did not advance the virtual window: " + afterScroll);
+		boolean moved = afterScroll.firstVisibleIndex() > before.firstVisibleIndex();
+		if (moved != (before.results() > before.widgets())) {
+			throw new AssertionError("Unexpected catalogue scrolling at this GUI scale: " + afterScroll);
 		}
 		singleplayer.getServer().waitFor(server -> {
 			List<String> serverFavourites = ArtifactSelectionState.favourites(

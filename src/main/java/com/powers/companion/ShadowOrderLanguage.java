@@ -77,12 +77,13 @@ final class ShadowOrderLanguage {
 			case "where are you get back here", "get back here", "back to me", "i need you here", "get to my side", "come back", "come here", "get over here", "i need you" -> "come";
 			case "come with me", "stick with me", "keep up", "on me" -> "follow me";
 			case "hold position", "hold your position", "stay put", "wait for me" -> "stay";
+			case "fight back", "hit back", "defend yourself", "protect yourself", "retaliate" -> "attack your attacker";
 			case "back off", "stand down", "stop attacking", "leave them alone", "cease fire", "call it off" -> "stop";
 			case "who else is here", "who's nearby", "who is nearby", "any players nearby" -> "sense players";
 			case "check for threats", "check our surroundings", "anything dangerous nearby", "any threats", "any threats nearby", "look for trouble" -> "sense danger";
 			case "see if the coast is clear", "check the path ahead", "check ahead", "go check ahead", "take a look ahead" -> "scout ahead";
 			case "show me your view", "let me see what you see" -> "show me what you see";
-			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out) ", "attack ")
+			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out|hit|strike|engage|eliminate|slay) ", "attack ")
 					.replaceFirst("^(?:use|cast) (?:a|an|your) ", "use ")
 					.replaceFirst("^protect ", "defend ");
 		};

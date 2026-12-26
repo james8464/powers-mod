@@ -13,6 +13,7 @@ import com.powers.power.AmethystDampening;
 import com.powers.protection.PowerProtection;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,20 +56,38 @@ public final class CombatTerrainImpact {
 
 	/** Max-rank entity-safe crater used by Shadow and boss-scale actors. */
 	public static int craterLiving(ServerLevel level, LivingEntity caster, Vec3 center, int rank) {
+		return excavate(level, caster, center, BlockPos.containing(center), null, rank,
+				CombatTerrainRules.craterBudget(rank));
+	}
+
+	/** Orient a fireball bowl into the actual struck face, even on walls and ceilings. */
+	static int fireball(ServerLevel level, ServerPlayer caster, Vec3 center, BlockPos origin,
+			Direction face, int rank, int charge) {
+		return excavate(level, caster, center, origin, face, rank,
+				CombatTerrainRules.fireballBudget(rank, charge));
+	}
+
+	private static int excavate(ServerLevel level, LivingEntity caster, Vec3 center, BlockPos origin,
+			Direction face, int rank, int requested) {
 		if (!ResolvedPowerPolicy.resolve(level).allowTerrainDamage()) return 0;
-		int budget = budget(CombatTerrainRules.craterBudget(rank));
+		int budget = budget(requested);
 		double radius = CombatTerrainRules.craterRadius(rank);
-		BlockPos origin = BlockPos.containing(center);
 		if (!LoadedChunks.contains(level, origin) || !PowerProtection.mayAffectBlock(caster, level, origin)) return 0;
 		int removed = 0;
 		int probes = Math.max(1, budget * 3);
 		for (var column : CombatTerrainRules.craterColumns(rank)) {
 			if (removed >= budget || probes-- <= 0) break;
-			BlockPos top = impactSurface(level, origin.offset(column.x(), 0, column.z()));
+			BlockPos top = face == null ? impactSurface(level, origin.offset(column.x(), 0, column.z()))
+					: switch (face.getAxis()) {
+						case X -> origin.offset(0, column.x(), column.z());
+						case Y -> origin.offset(column.x(), 0, column.z());
+						case Z -> origin.offset(column.x(), column.z(), 0);
+					};
 			if (top == null) continue;
 			// Never mine through a vetoed surface or tunnel under a chest.
 			for (int layer = 0; layer < column.depth() && removed < budget; layer++) {
-				if (!breakBlock(level, caster, top.below(layer), rank, false)) break;
+				BlockPos pos = face == null ? top.below(layer) : top.relative(face.getOpposite(), layer);
+				if (!breakBlock(level, caster, pos, rank, false)) break;
 				removed++;
 			}
 		}

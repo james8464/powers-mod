@@ -7,6 +7,7 @@ import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.MagicSignificance;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -29,9 +30,21 @@ public final class ClientAcceptanceScreens {
 	public static void openCentre(ShadowSwordScreen wheel, boolean release) {
 		int x = wheel.width / 2, y = wheel.height / 2;
 		wheel.mouseMoved(x, y);
-		boolean accepted = release ? wheel.keyReleased(new KeyEvent(InputConstants.KEY_LSHIFT, 0, 0, false))
-				: wheel.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
-		if (!accepted) throw new AssertionError("Wheel did not accept its centre control");
+		if (release) {
+			var use = new MouseButtonEvent(x, y, new MouseButtonInfo(1, 0));
+			wheel.mouseReleased(use);
+			wheel.keyReleased(new KeyEvent(InputConstants.KEY_LSHIFT, 0, 0, false));
+			wheel.keyReleased(new KeyEvent(InputConstants.KEY_RSHIFT, 0, 0, false));
+			wheel.mouseClicked(use, false);
+			wheel.mouseReleased(use);
+			wheel.mouseClicked(new MouseButtonEvent(x, y + 13, new MouseButtonInfo(0, 0)), false);
+			if (Minecraft.getInstance().gui.screen() != wheel) {
+				throw new AssertionError("A release, use button or click outside Catalogue left the sword wheel");
+			}
+		}
+		if (!wheel.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false)) {
+			throw new AssertionError("Wheel did not accept a deliberate centre click");
+		}
 	}
 
 	public static void selectResult(ArtifactCatalogueScreen screen, String query, String key) {

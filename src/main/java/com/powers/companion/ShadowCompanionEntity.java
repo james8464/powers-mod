@@ -1,6 +1,7 @@
 package com.powers.companion;
 
 import com.mojang.authlib.GameProfile;
+import com.powers.companion.combat.ShadowCombatController;
 import com.powers.entity.AbstractPlayerLikeMob;
 import com.powers.entity.PlayerLikeTarget;
 import net.minecraft.network.chat.Component;
@@ -38,12 +39,25 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 
 	private UUID ownerId;
 	private UUID orderedTarget;
+	private int stoodDownAt = -100;
 	private int energy = ShadowCompanionRules.MAX_ENERGY;
 
 	/** A combat order lasts only while this body retains that target. */
 	public void orderAttack(LivingEntity target) {
 		setTarget(target);
 		orderedTarget = target == null ? null : target.getUUID();
+		if (target != null) stoodDownAt = -100;
+	}
+
+	/** A stop has to survive the next AI pulse. A fresh hit can break the ceasefire. */
+	void standDown() {
+		orderAttack(null);
+		getNavigation().stop();
+		stoodDownAt = tickCount;
+	}
+
+	public boolean standingDown() {
+		return tickCount - stoodDownAt < 100;
 	}
 
 	public boolean followingAttackOrder() {
@@ -103,6 +117,11 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		getEntityData().set(REVEALED, revealed);
 		var presentation = ShadowCompanionRules.presentation(revealed);
 		if (!revealed) {
+			setLastHurtByMob(null);
+			if (!followingAttackOrder()) {
+				setTarget(null);
+				getNavigation().stop();
+			}
 			stopRiding();
 			ejectPassengers();
 			clearFire();
@@ -160,7 +179,19 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		if (revealed()) super.knockback(strength, x, z, source, damage, force);
 	}
 	@Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		return revealed() && super.hurtServer(level, source, amount);
+		if (!revealed() || !super.hurtServer(level, source, amount)) return false;
+		// A projectile’s causing entity is its shooter. Do not chase arrows or abandon a live order.
+		if (isAlive() && ownerId != null && source.getEntity() instanceof LivingEntity attacker
+				&& level.getEntity(ownerId) instanceof ServerPlayer owner
+				&& !ShadowWatch.busy(this) && !ShadowSenses.scouting(this)
+				&& !ShadowConjurationManager.active(ownerId)
+				&& !(followingAttackOrder() && ShadowCombatController.canPursue(owner, this, getTarget()))
+				&& ShadowCombatController.canPursue(owner, this, attacker)) {
+			stoodDownAt = -100;
+			setTarget(attacker);
+			getLookControl().setLookAt(attacker, 60, 60);
+		}
+		return true;
 	}
 	@Override public boolean isAffectedByPotions() { return revealed() && super.isAffectedByPotions(); }
 	@Override public boolean addEffect(MobEffectInstance effect, Entity source) {

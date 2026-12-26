@@ -99,15 +99,19 @@ final class FireballImpactResolver {
 		double radius = FireballRules.impactRadius(heart.tier, heart.empoweredImpact);
 		FireballFx.impact(level, point, radius, heart.tier, affected,
 				heart.empoweredImpact, heart.ancientMastery);
-		if (controller != null && heart.tier > 1) {
+		if (controller != null) {
 			BlockPos scarSupport = hit instanceof BlockHitResult blockHit
 					? blockHit.getBlockPos() : BlockPos.containing(point).below();
 			Direction scarFace = hit instanceof BlockHitResult blockHit
 					? blockHit.getDirection() : Direction.UP;
-			VisualScarService.request(level, controller, scarSupport, scarFace,
-					VisualScarRules.Impact.FIRE, heart.controller.hashCode() ^ heart.tier);
-			CombatTerrainImpact.crater(level, controller, point, heart.terrainTier);
-			scorchTerrain(level, controller, point, heart);
+			if (heart.tier > 1) {
+				VisualScarService.request(level, controller, scarSupport, scarFace,
+						VisualScarRules.Impact.FIRE, heart.controller.hashCode() ^ heart.tier);
+			}
+			CombatTerrainImpact.fireball(level, controller, point,
+					hit instanceof BlockHitResult ? scarSupport : BlockPos.containing(point),
+					hit instanceof BlockHitResult ? scarFace : null, heart.terrainTier, heart.tier);
+			if (heart.tier > 1) scorchTerrain(level, controller, point, heart);
 		}
 		FireballAbility.finishImpact(level, projectile, heart, point);
 	}
@@ -149,10 +153,10 @@ final class FireballImpactResolver {
 		double radius = FireballRules.impactRadius(heart.tier, heart.empoweredImpact);
 		AABB bounds = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
 		List<LivingEntity> candidates = BoundedEntityCandidates.living(level, bounds, 192,
-				entity -> entity.isAlive() && entity != controller
-						&& entity.position().distanceToSqr(center) <= radius * radius);
+				entity -> entity.isAlive() && entity != controller && !entity.isSpectator()
+						&& entity.getBoundingBox().distanceToSqr(center) <= radius * radius);
 		candidates.sort(Comparator.comparingDouble((LivingEntity entity) ->
-				entity.position().distanceToSqr(center)).thenComparing(
+				entity.getBoundingBox().distanceToSqr(center)).thenComparing(
 				entity -> entity.getStringUUID()));
 		int affected = 0;
 		int counterCues = 0;
@@ -160,7 +164,7 @@ final class FireballImpactResolver {
 		for (int index = 0; index < limit; index++) {
 			LivingEntity target = candidates.get(index);
 			double falloff = FireballRules.falloff(
-					Math.sqrt(target.position().distanceToSqr(center)), radius);
+					Math.sqrt(target.getBoundingBox().distanceToSqr(center)), radius);
 			FireballRules.ImpactDecision counter = targetCounter(level, controller, target);
 			if (counter != FireballRules.ImpactDecision.DETONATE) {
 				if (counter == FireballRules.ImpactDecision.FORCEFIELD) {

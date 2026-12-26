@@ -65,6 +65,10 @@ public final class RealmLandscape {
 		painter.set(x, y, z, block.defaultBlockState());
 	}
 
+	void state(int x, int y, int z, BlockState state) {
+		painter.set(x, y, z, state);
+	}
+
 	void fill(int x, int z, int lo, int hi, Block block) {
 		var state = block.defaultBlockState();
 		for (int y = lo; y <= hi; y++) painter.set(x, y, z, state);
@@ -94,6 +98,7 @@ public final class RealmLandscape {
 			BellwakeRoad.paving(this, x, z, seed);
 			return false;
 		}
+		if (realm == RealmAtlas.DARK && BlackCitadel.place(this, x, z)) return false;
 		if (CourtStone.place(this, x, z)) return false;
 		int top = height(x, z, district, edge, cross, along);
 		boolean water = top <= 57;

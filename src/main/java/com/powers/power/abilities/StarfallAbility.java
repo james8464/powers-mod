@@ -89,6 +89,7 @@ public final class StarfallAbility extends Ability {
 
 		LivingEntity aimedTarget = hit instanceof EntityHitResult entityHit
 				&& entityHit.getEntity() instanceof LivingEntity living ? living : null;
+		if (aimedTarget != null) requested = SkyStrikeTarget.anchor(aimedTarget);
 		StarfallRules.Counterplay bodyCounter = initialBodyCounter(level, player, aimedTarget);
 		if (bodyCounter != StarfallRules.Counterplay.STRIKE) {
 			Vec3 point = aimedTarget == null ? requested : bodyCenter(aimedTarget);
@@ -98,7 +99,7 @@ public final class StarfallAbility extends Ability {
 		}
 
 		StarfallImpactResolver.StrikeSite site =
-				StarfallImpactResolver.initialSite(level, player, requested);
+				StarfallImpactResolver.initialSite(level, player, requested, aimedTarget != null);
 		if (site == null || initialTerminal(site.counterplay())) {
 			StarfallRules.Counterplay counter = site == null
 					? StarfallRules.Counterplay.UNLOADED : site.counterplay();
@@ -118,7 +119,7 @@ public final class StarfallAbility extends Ability {
 		int strikes = StarfallRules.strikeCount(empoweredImpact, ancientMastery);
 		long now = level.getServer().getTickCount();
 		long expiry = now + StarfallRules.finishAge(strikes, ancientMastery);
-		UUID tracked = secondStep && aimedTarget != null ? aimedTarget.getUUID() : null;
+		UUID tracked = aimedTarget != null ? aimedTarget.getUUID() : null;
 		double stormRadius = Math.max(4.0,
 				Math.min(12.0, BASE_STORM_RADIUS * profile.rangeMultiplier()));
 		long seed = player.getUUID().getMostSignificantBits()
@@ -133,7 +134,7 @@ public final class StarfallAbility extends Ability {
 		ACTIVE.put(storm.owner, storm);
 		AstralSign.COMET.release(player, storm.center);
 		StarfallFx.open(level, storm.center, storm.stormRadius, storm.strikeCount,
-				tracked != null, storm.ancientMastery);
+				secondStep && tracked != null, storm.ancientMastery);
 		PowerMessages.send(player, "ability.powers.starfall.cast", 4);
 		return true;
 	}
@@ -227,11 +228,10 @@ public final class StarfallAbility extends Ability {
 	/** Resolves one regular strike and its optional bounded Communion mirror. */
 	private static void resolveRegular(ServerLevel level, ServerPlayer owner,
 			AstralConvergence storm, int index) {
-		Vec3 offset = StarfallRules.strikeOffset(
-				storm.seed, index, storm.strikeCount, storm.stormRadius);
+		Vec3 offset = strikeOffset(storm, index);
 		StarfallImpactResolver.StrikeResult primary = StarfallImpactResolver.resolve(
 				level, owner, storm, storm.center.add(offset), index, false, false);
-		if (!StarfallRules.echoAllowed(storm.soulEcho, index)) return;
+		if (offset == Vec3.ZERO || !StarfallRules.echoAllowed(storm.soulEcho, index)) return;
 		Vec3 echoOffset = StarfallRules.echoOffset(offset);
 		StarfallImpactResolver.StrikeResult echo = StarfallImpactResolver.resolve(
 				level, owner, storm, storm.center.add(echoOffset), index, false, true);
@@ -242,16 +242,20 @@ public final class StarfallAbility extends Ability {
 		}
 	}
 
+	private static Vec3 strikeOffset(AstralConvergence storm, int index) {
+		if (index == 0 && storm.trackedTarget != null) return Vec3.ZERO;
+		return StarfallRules.strikeOffset(storm.seed, index, storm.strikeCount, storm.stormRadius);
+	}
+
 	/** Shows the next regular or crown endpoint for its final three warning ticks. */
 	private static void telegraphNext(ServerLevel level, ServerPlayer owner,
 			AstralConvergence storm, int age) {
 		if (storm.nextStrike < storm.strikeCount) {
 			int until = StarfallRules.strikeAge(storm.nextStrike) - age;
 			if (until >= 1 && until <= 3) {
-				Vec3 offset = StarfallRules.strikeOffset(storm.seed, storm.nextStrike,
-						storm.strikeCount, storm.stormRadius);
+				Vec3 offset = strikeOffset(storm, storm.nextStrike);
 				Vec3 point = StarfallImpactResolver.previewPoint(
-						level, owner, storm.center.add(offset));
+						level, owner, storm.center.add(offset), storm.nextStrike == 0 && storm.trackedTarget != null);
 				StarfallFx.telegraph(level, point, until, storm.nextStrike, false);
 			}
 			return;
@@ -259,7 +263,7 @@ public final class StarfallAbility extends Ability {
 		if (storm.ancientMastery && !storm.crownResolved) {
 			long rawUntil = StarfallRules.crownAge(storm.strikeCount, true) - age;
 			if (rawUntil >= 1 && rawUntil <= 3) {
-				Vec3 point = StarfallImpactResolver.previewPoint(level, owner, storm.center);
+				Vec3 point = StarfallImpactResolver.previewPoint(level, owner, storm.center, storm.trackedTarget != null);
 				StarfallFx.telegraph(level, point, (int) rawUntil,
 						storm.strikeCount, true);
 			}
@@ -274,7 +278,7 @@ public final class StarfallAbility extends Ability {
 		if (!(entity instanceof LivingEntity target) || !target.isAlive()
 				|| target.isSpectator() || !LoadedChunks.contains(level, target.blockPosition())) return;
 		Vec3 previous = storm.center;
-		storm.center = StarfallRules.trackedCenter(previous, target.position(), storm.origin,
+		storm.center = StarfallRules.trackedCenter(previous, SkyStrikeTarget.anchor(target), storm.origin,
 				true, TRACKING_LEASH, TRACKING_STEP);
 		if ((age & 3) == 0) StarfallFx.tracking(level, previous, storm.center, age);
 	}

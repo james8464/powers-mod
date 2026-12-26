@@ -4,7 +4,7 @@
 
 Carry the sword as a Darkness player. At rank 1 you can select every action in the catalogue. Casting still needs energy, a ready cooldown, a valid target and permission to affect it.
 
-1. **Sneak and use the sword** to open the wheel. Click **Catalogue** in the centre or release Shift over it. **All** opens first. Search across schools or choose a tab. **Relics** includes both the sword and Partisan arts.
+1. **Sneak and use the sword** to open the wheel. Click **Catalogue** or press Enter in the centre. Releasing Shift there leaves the wheel open on both weapons. Scan the columns of icons and names. **All** opens first. Search across schools or choose a tab. **Relics** includes both the sword and Partisan arts.
 2. **Equip one action** by double-clicking it, or select the row and click **Equip action**. Press Enter on a focused result to equip it. Use the sword normally to cast. Equipping leaves your eight saved slots alone.
 3. **Change the wheel** by selecting a row and clicking a numbered slot below. With the row focused, the number keys work too. If the action already occupies another slot, the two swap. Press Escape to inspect the saved wheel. **Saved** shows the current order and **Recent** recalls previous selections.
 4. **In combat**, left-click a wheel icon or press 1–8 to equip. Right-click an icon to cast its crouching version immediately. Recast a held rite to end it. By default, releasing Shift over a power selects it. The optional release-to-cast control changes this to an immediate cast.
@@ -13,6 +13,12 @@ In a disposable PvP world, have both players run `/powers consent teleport allow
 
 For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Dispel, Last Thread** in that order. For a rescue, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom**. Keep the person you're rescuing clear of Inferno.
 
+## Give Shadow a target
+
+Say **shadow, come** and **shadow, reveal**. Aim at a mob and say **shadow, attack that mob**. Try **attack the closest zombie** while looking at a different one. Without a name or a sighted target, **attack a mob** favours a nearby hostile.
+
+A revealed Shadow fights back against a melee attacker or the shooter behind a projectile. A direct order takes priority. To switch, say **shadow, hit what attacked you**. Say **shadow, stand down** to break off, or **shadow, hide** to withdraw him from physical combat. A new hit can restart a fight.
+
 ## Innate powers
 
 Use **V**, **X** and **C** for your three innate slots. **B** opens progression. The same action can feel different through the sword. Rank and upgrades affect reach, capacity and duration.
@@ -20,12 +26,12 @@ Use **V**, **X** and **C** for your three innate slots. **B** opens progression.
 | Power | When to use it | Counter or limit |
 |---|---|---|
 | Forcefield | Raise it before a volley. Nearby allies get separate shells. Watch the impact ripple and return fire. | Keep landing hits until it breaks. The breaking hit is absorbed. Crouch to decline a shared shield. |
-| Lightning Strike | Hit a wet group or aim into Event Horizon with teammates. | Shelter under a roof. A rod grounds a chain. Spread out. |
-| Fireball | Shoot immediately, or crouch-cast to park a shot, cast standing to charge and crouch-cast again to launch. | Punch it back, raise a ward or move behind cover. |
+| Lightning Strike | Aim at a flier’s body or the Wither’s outer heads. Hit a wet group or strike Event Horizon with teammates. | Shelter under a roof. A rod grounds a chain. Spread out. |
+| Fireball | Chip a wall or floor with a quick shot, or crouch-cast to park a shot, cast standing to charge and crouch-cast again to launch. | Punch it back, raise a ward or move behind cover. |
 | Thunderclap | Turn into a charge and stun the group. Follow with a beam while the front line is exposed. | Flank the cone and keep a second attacker outside it. |
-| Energy Beam | Track one moving target to build scorch. Sweep a bridge after Ice slows the crossing. | Break sight between pulses or interpose a ward. |
+| Energy Beam | Keep the twin eye beams on one moving target to build heat. Sweep a bridge after Ice slows the crossing. | Break sight between pulses or interpose a ward. |
 | Void Beam | Line up several targets in a passage and deny the route with the scar. | Step sideways while it charges. Avoid walking back across the scar. |
-| Starfall | Mark the ground around a retreat or a clustered boss fight. | Leave the marked area while the constellation forms. A roof catches impacts. |
+| Starfall | Aim at a creature to land the first star at its height. The rest fall across the area. | Leave the marked area while the constellation forms. A roof catches impacts. |
 | Gravity Displacement | Pull targets into an attack, orbit them to buy time or repel them from a doorway. | Move clear of the centre. A movement ward can prevent forced travel. |
 | Telekinesis | Clear a ledge and send nearby hostile shots along your aim. | Bait the release with one shot and stagger the rest. |
 | Breezy Bash | Lift a group away from a teammate. Aim the follow-up where they come down. | Stay outside the initial capture and use movement protection. |

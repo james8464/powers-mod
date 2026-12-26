@@ -8,20 +8,12 @@ import org.joml.Vector3f;
 /** Local near-field accents. Lens-scaled origins keep the rays apart over the whole FOV range. */
 record CombatVision(Quaternionf rotation, float horizontal, float vertical) {
 	Vec3 point(double x, double y) {
-		float depth = .43f;
-		var p = new Vector3f((float) x * depth * horizontal, (float) y * depth * vertical, -depth).rotate(rotation);
-		return new Vec3(p.x, p.y, p.z);
+		return point(x, y, .43f);
 	}
 
-	void iris(VertexConsumer out, int side, double phase, int glow, int core, double alpha) {
-		for (int i = 0; i < 24; i++) {
-			double a = i * Math.PI / 12 + phase * .48;
-			double r = i % 3 == 0 ? .15 : .09;
-			var p = point(side * (.89 + .065 * Math.cos(a)), -.48 + .11 * Math.sin(a));
-			var q = point(side * (.89 + r * Math.cos(a + .3)), -.48 + r * 1.8 * Math.sin(a + .3));
-			CombatRenderer.line(out, p, q, .011, glow, .64 * alpha);
-			CombatRenderer.line(out, p, q, .005, core, .89 * alpha);
-		}
+	Vec3 point(double x, double y, float depth) {
+		var p = new Vector3f((float) x * depth * horizontal, (float) y * depth * vertical, -depth).rotate(rotation);
+		return new Vec3(p.x, p.y, p.z);
 	}
 
 	void descent(VertexConsumer out, double phase, double alpha, boolean dark, boolean reduced) {

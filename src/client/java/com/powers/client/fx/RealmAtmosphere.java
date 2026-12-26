@@ -100,8 +100,8 @@ public enum RealmAtmosphere {
 					strip(out, last, p, edge, body, strength * density, next * density, 0);
 				}
 				Vec3 line = axis.scale(width * 0.26);
-				double glint = this == DARK ? 155 : 90;
-				strip(out, last.add(line), p.add(line), axis.scale(this == DARK ? 0.095 : 0.046),
+				double glint = this == DARK ? 36 : 90;
+				strip(out, last.add(line), p.add(line), axis.scale(this == DARK ? 0.068 : 0.046),
 						rim, strength * glint, next * glint, 1);
 			}
 			strength = next;

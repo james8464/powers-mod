@@ -32,6 +32,7 @@ public final class ClientBeamRenderer {
 	/** Clears all handles on disconnect. */
 	public static void reset() {
 		ACTIVE.clear();
+		ClientHeatVision.reset();
 	}
 
 	private static void tick(Minecraft client) {
@@ -39,6 +40,7 @@ public final class ClientBeamRenderer {
 			reset();
 			return;
 		}
+		ClientHeatVision.tick(client);
 		if (ACTIVE.isEmpty()) return;
 		long now = client.level.getGameTime();
 		ACTIVE.removeIf(ray -> !client.level.dimension().equals(ray.dimension)
@@ -56,7 +58,7 @@ public final class ClientBeamRenderer {
 			var old = ACTIVE.get(i);
 			if (old.path.kind() != kind || !dimension.equals(old.dimension)) continue;
 			if (old.path.seed() == path.seed() && old.start == now) return true;
-			// Sunfire updates every tick. Discard its previous aim instead of painting a fan.
+			// Channeled beams update every tick. Discard its previous aim instead of painting a fan.
 			if ((kind == BeamPath.Kind.SOLAR || kind == BeamPath.Kind.CORRUPTED)
 					&& old.start < now && start.distanceToSqr(old.path.start()) < 0.25) {
 				ACTIVE.set(i, new Ray(path, dimension, now));
@@ -69,6 +71,7 @@ public final class ClientBeamRenderer {
 	}
 
 	private static void render(LevelSubmitContext context) {
+		ClientHeatVision.render(context);
 		if (ACTIVE.isEmpty()) return;
 		var client = Minecraft.getInstance();
 		if (client.level == null || client.player == null) return;
@@ -140,6 +143,10 @@ public final class ClientBeamRenderer {
 		// Collapse the edge at the viewer's eye so a self-cast never fills the screen.
 		double start = width * Math.min(1, a.lengthSqr() * 0.25);
 		double end = width * Math.min(1, b.lengthSqr() * 0.25);
+		strip(out, a, b, normal, start, end, argb);
+	}
+
+	static void strip(VertexConsumer out, Vec3 a, Vec3 b, Vec3 normal, double start, double end, int argb) {
 		vertex(out, a, normal, -start, argb);
 		vertex(out, a, normal, start, argb);
 		vertex(out, b, normal, end, argb);

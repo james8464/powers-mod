@@ -46,6 +46,13 @@ public final class CombatTerrainRules {
 		return 16 + clampRank(rank) * 8;
 	}
 
+	/** Quick shots chip a face. Each paid charge restores more of the full crater. */
+	static int fireballBudget(int rank, int charge) {
+		int extra = Math.clamp(charge, 1, 4) - 1;
+		int chip = 5 + clampRank(rank);
+		return chip + (craterBudget(rank) - chip) * extra / 3;
+	}
+
 	public static int thunderclapBudget(int rank) {
 		return 8 + clampRank(rank) * 4;
 	}

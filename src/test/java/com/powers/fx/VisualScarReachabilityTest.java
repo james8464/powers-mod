@@ -33,7 +33,7 @@ class VisualScarReachabilityTest {
 		assertTrue(fire.contains("ThermalWorldService.apply"));
 		assertTrue(source("thermal/ThermalWorldService.java")
 				.contains("Blocks.FIRE.defaultBlockState()"));
-		assertTrue(fire.indexOf(REQUEST) < fire.indexOf("CombatTerrainImpact.crater"));
+		assertTrue(fire.indexOf(REQUEST) < fire.indexOf("CombatTerrainImpact.fireball"));
 		String bash = source("power/abilities/BreezyBashAbility.java");
 		assertTrue(bash.indexOf(REQUEST) < bash.indexOf("CombatTerrainImpact.crater"));
 		String thunderclap = source("power/abilities/ThunderclapAbility.java");
