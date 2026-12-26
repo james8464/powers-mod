@@ -20,6 +20,48 @@ class CombatTerrainRulesTest {
 	}
 
 	@Test
+	void craterColumnsCoverTheDiskOnceAndStartAtTheDeepestPoint() {
+		int lastCoverage = 0;
+		for (int rank = 0; rank <= 10; rank++) {
+			var columns = CombatTerrainRules.craterColumns(rank);
+			assertEquals(0, columns.getFirst().distanceSquared());
+			double radius = CombatTerrainRules.craterRadius(rank);
+			int expected = 0;
+			for (int x = -6; x <= 6; x++) {
+				for (int z = -6; z <= 6; z++) {
+					if (x * x + z * z <= radius * radius) expected++;
+				}
+			}
+			assertEquals(expected, columns.size());
+			var unique = new java.util.HashSet<Integer>();
+			int distance = 0;
+			int depth = 3;
+			int budget = CombatTerrainRules.craterBudget(rank);
+			int coverage = 0;
+			for (var column : columns) {
+				assertTrue(unique.add(16 * column.x() + column.z()));
+				assertTrue(column.distanceSquared() >= distance && column.distanceSquared() <= radius * radius);
+				assertTrue(column.depth() >= 1 && column.depth() <= depth);
+				if (budget > 0) coverage++;
+				budget -= column.depth();
+				distance = column.distanceSquared();
+				depth = column.depth();
+			}
+			assertTrue(coverage >= lastCoverage);
+			lastCoverage = coverage;
+		}
+	}
+
+	@Test
+	void craterProfilesClampAndDeepenWithRank() {
+		assertEquals(CombatTerrainRules.craterColumns(0), CombatTerrainRules.craterColumns(-1));
+		assertEquals(CombatTerrainRules.craterColumns(10), CombatTerrainRules.craterColumns(11));
+		assertEquals(1, CombatTerrainRules.craterColumns(0).getFirst().depth());
+		assertEquals(2, CombatTerrainRules.craterColumns(5).getFirst().depth());
+		assertEquals(3, CombatTerrainRules.craterColumns(10).getFirst().depth());
+	}
+
+	@Test
 	void everyThunderclapRankHasAPositiveMonotonicHardBudget() {
 		int previous = 0;
 		for (int rank = 0; rank <= 10; rank++) {

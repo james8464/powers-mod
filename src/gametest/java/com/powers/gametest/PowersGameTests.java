@@ -2278,10 +2278,25 @@ public final class PowersGameTests {
 		for (int x = -6; x <= 6; x++) {
 			for (int z = -6; z <= 6; z++) helper.setBlock(center.offset(x, 0, z), Blocks.STONE);
 		}
+		BlockPos protectedColumn = center.offset(1, 0, 0);
+		helper.setBlock(protectedColumn, Blocks.CHEST);
+		helper.setBlock(protectedColumn.below(), Blocks.STONE);
+		helper.setBlock(center.below(), Blocks.STONE);
 		int rankTen = CombatTerrainImpact.crater(helper.getLevel(), caster, impact, 10);
+		helper.assertTrue(helper.getBlockState(center).isAir() && helper.getBlockState(center.below()).isAir(),
+				"A high-rank crater did not excavate its central column");
+		helper.assertTrue(helper.getBlockState(protectedColumn).is(Blocks.CHEST)
+						&& helper.getBlockState(protectedColumn.below()).is(Blocks.STONE),
+				"The crater excavated through a protected block entity");
 		helper.assertTrue(rankTen > rankZero, "Rank ten did not leave a visibly larger scar");
 		helper.assertTrue(rankTen <= com.powers.power.abilities.CombatTerrainRules.craterBudget(10),
 				"Combat crater exceeded its rank-ten work budget");
+		helper.setBlock(protectedColumn, Blocks.AIR);
+		helper.setBlock(center, Blocks.STONE);
+		int beam = CombatTerrainImpact.rayScar(helper.getLevel(), caster, impact.add(3, 0, 0),
+				impact.add(.5, 0, 0), 0, 0xFFD166);
+		helper.assertTrue(beam == 1 && helper.getBlockState(center).isAir(),
+				"A negative-direction ray missed its exact wall contact");
 		helper.succeed();
 	}
 

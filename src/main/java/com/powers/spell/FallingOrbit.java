@@ -46,6 +46,14 @@ final class FallingOrbit {
 	}
 
 	static SpellTarget acquire(ServerPlayer player, double range) {
+		if (player.getOffhandItem().is(Items.NETHER_STAR)) {
+			if (player.pick(range, 1.0F, false) instanceof BlockHitResult hit
+					&& hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP) {
+				var floor = SpellTarget.surface(hit);
+				return new SpellTarget(null, floor.blockPos(), floor.hitPoint(), null, true, true);
+			}
+			return SpellTarget.missing();
+		}
 		if (!player.getOffhandItem().is(Items.ENDER_PEARL)) {
 			return SpellTarget.entity(com.powers.power.PowerTargeting.findLivingTarget(player, range));
 		}

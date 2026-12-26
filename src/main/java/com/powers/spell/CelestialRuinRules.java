@@ -22,6 +22,15 @@ public final class CelestialRuinRules {
 	public record AftershockOffset(int x, int z) {
 	}
 
+	/** The original profile is retained for staged rituals in older worlds. */
+	public static int damageRadius(int rank) {
+		return DAMAGE_RADIUS + 300 * Math.clamp(rank, 0, 10);
+	}
+
+	public static int craterRadius(int rank) {
+		return BLAST_RADIUS + 8 * Math.clamp(rank, 0, 10);
+	}
+
 	private CelestialRuinRules() {
 	}
 

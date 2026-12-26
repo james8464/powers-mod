@@ -3,6 +3,7 @@ package com.powers.spell;
 import com.powers.util.BoundedSphereCursor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 /** Invokes the actual world mutation paths on one building column without staging a lethal ritual. */
 public final class HeavenfallTerrainFixture {
@@ -15,6 +16,12 @@ public final class HeavenfallTerrainFixture {
 				com.powers.config.ResolvedPowerPolicy.resolve(level));
 		if (terrain.bowl(0, 1) != 1) throw new AssertionError("Partial radial column");
 		return HeavenfallBowl.burns(floor.getX(), floor.getZ(), true);
+	}
+
+	/** Align the actual first charge sample with the isolated test column. */
+	public static void lift(ServerPlayer owner, BlockPos source, int remaining) {
+		BlockPos offset = HeavenfallInfall.sample(BlockPos.ZERO, remaining, 0, 0);
+		HeavenfallInfall.pull(owner, source.subtract(offset), remaining, 0, false);
 	}
 
 	public static void strike(ServerLevel level, BlockPos roof) {

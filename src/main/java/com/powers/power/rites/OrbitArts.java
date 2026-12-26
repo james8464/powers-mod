@@ -1,8 +1,13 @@
 package com.powers.power.rites;
 
-import com.powers.PowersParticles;
+import com.powers.config.ResolvedPowerPolicy;
+import com.powers.player.PlayerPowers;
+import com.powers.player.SkillSystem;
+import com.powers.power.abilities.VoidBeamRules;
+import com.powers.protection.ConsentKind;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
+import com.powers.fx.VisualLightning;
 import com.powers.magic.participant.MagicParticipants;
 import com.powers.power.MagicUseGate;
 import com.powers.power.PowerDamage;
@@ -13,12 +18,10 @@ import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.PowerMessages;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -38,58 +41,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** One well and one volley per bearer. No persistent entities, chunk tickets, AI or gravity flag changes. */
+/** One growing singularity per bearer. No chunk tickets, AI edits or permanent gravity flags. */
 public final class OrbitArts {
 	private static final Map<UUID, Field> WELLS = new HashMap<>();
-	private static final Map<UUID, Field> VOLLEYS = new HashMap<>();
+	private static final Map<UUID, Integer> LAST_HIT = new HashMap<>();
 	private static final int LIMIT = 32;
 	private static final double RANGE = 42;
 
 	private OrbitArts() {}
 
 	public static boolean active(ServerPlayer player, Rite rite) {
-		Field field = rite == Rite.HORIZON ? WELLS.get(player.getUUID())
-				: rite == Rite.CHOIR ? VOLLEYS.get(player.getUUID()) : null;
-		return field != null && field.player == player && field.level == player.level();
+		Field field = WELLS.get(player.getUUID());
+		return rite == Rite.HORIZON && field != null && field.owner == player && field.level == player.level();
 	}
 
 	public static boolean cast(ServerPlayer player, Rite rite, boolean dark) {
-		if ((rite != Rite.HORIZON && rite != Rite.CHOIR) || player.isSpectator()
-				|| !MagicUseGate.ongoingAllowed(player)) return false;
+		return rite == Rite.HORIZON && open(player, null, dark);
+	}
+
+	public static boolean castAt(ServerPlayer player, Vec3 ground, boolean dark) {
+		return ground != null && ground.distanceToSqr(player.position()) <= 256 * 256
+				&& open(player, ground.add(0, 1.25, 0), dark);
+	}
+
+	private static boolean open(ServerPlayer player, Vec3 lockedPoint, boolean dark) {
+		if (player.isSpectator() || !MagicUseGate.ongoingAllowed(player)
+				|| PowerProtection.isSafeZone(player.level(), player.position())) return false;
 		UUID id = player.getUUID();
-		Field well = WELLS.get(id);
-		if (well != null && (well.player != player || !well.valid())) {
-			WELLS.remove(id);
-			well.finish();
-			well = null;
-		}
-		if (well != null && rite == Rite.HORIZON) {
-			WELLS.remove(id);
-			well.release(true);
-			return true;
-		}
-		var fields = rite == Rite.HORIZON ? WELLS : VOLLEYS;
-		if (fields.containsKey(id) || fields.size() >= LIMIT) return false;
-		Vec3 center = well == null ? aim(player) : well.center;
-		if (center == null || !CometTrace.permitted(player.level(), player, center)
-				|| SpellFieldManager.firstHarmfulRayIntercept(player.level(), id, player.getEyePosition(), center).isPresent())
+		if (WELLS.containsKey(id)) {
+			PowerMessages.overlay(player, Component.literal("The singularity holds. Aim Lightning Strike at its core."));
 			return false;
-		if (rite == Rite.CHOIR && center.y + 54 >= player.level().getMaxY()) return false;
-		Field field = new Field(player, rite, center, dark);
-		fields.put(id, field);
-		OrbitCue.send(player, rite, center, dark, 0);
-		PowerFx.sound(field.level, center, rite == Rite.HORIZON ? PowersSounds.RIFT_OPEN : PowersSounds.HEAVENFALL_OMEN,
-				2.1f, dark ? .61f : .93f);
-		PowerMessages.overlay(player, Component.literal(rite == Rite.HORIZON
-				? "Recast to eject. Wait for collapse or call the Choir."
-				: well == null ? "Six voices descend." : "Six voices answer the well."));
+		}
+		if (WELLS.size() >= LIMIT) return false;
+		Vec3 center = lockedPoint == null ? aim(player) : lockedPoint;
+		if (center == null || !SingularityBounds.permitted(player.level(), player, center)
+				|| !visible(player, player.getEyePosition(), center)) return false;
+		center = lift(player, center);
+		var field = new Field(player, center, dark);
+		WELLS.put(id, field);
+		field.send(0);
+		PowerFx.sound(field.level, center, PowersSounds.RIFT_OPEN, 2.1f, dark ? .61f : .93f);
+		PowerMessages.overlay(player, Component.literal("The singularity grows. Aim Lightning Strike at its core."));
 		return true;
 	}
 
 	private static Vec3 aim(ServerPlayer player) {
 		Vec3 from = player.getEyePosition(), axis = player.getLookAngle();
 		double reach = RANGE;
-		while (reach > 2 && !CometTrace.loaded(player.level(), from, from.add(axis.scale(reach)))) reach -= 4;
+		while (reach > 2 && !SingularityBounds.loaded(player.level(), from, from.add(axis.scale(reach)))) reach -= 4;
 		if (reach <= 2) return null;
 		var hit = PowerTargeting.raycast(player, reach);
 		if (hit instanceof EntityHitResult body) return body.getEntity().getBoundingBox().getCenter().add(0, .55, 0);
@@ -98,145 +97,170 @@ public final class OrbitArts {
 		return from.add(axis.scale(Math.min(20, reach)));
 	}
 
-	public static void tick(MinecraftServer server) {
-		advance(server, WELLS);
-		advance(server, VOLLEYS);
+	/** Keep the disk clear of the ground without moving the focus through a roof or a ward. */
+	private static Vec3 lift(ServerPlayer player, Vec3 point) {
+		var level = player.level();
+		var raised = point.add(0, 2.5, 0);
+		if (!SingularityBounds.loaded(level, point, raised) || !SingularityBounds.permitted(level, player, raised)) return point;
+		for (Vec3 from : List.of(point, player.getEyePosition())) {
+			if (!SingularityBounds.loaded(level, from, raised)
+					|| SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(), from, raised).isPresent()
+					|| level.clip(new ClipContext(from, raised, ClipContext.Block.COLLIDER,
+							ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) return point;
+		}
+		return raised;
 	}
 
-	private static void advance(MinecraftServer server, Map<UUID, Field> fields) {
-		if (fields.isEmpty()) return;
-		for (var field : List.copyOf(fields.values())) {
-			UUID id = field.player.getUUID();
-			if (fields.get(id) != field) continue;
-			if (server.getPlayerList().getPlayer(id) != field.player || !field.valid()) {
-				fields.remove(id);
-				field.finish();
-				continue;
+	private static boolean visible(ServerPlayer source, Vec3 from, Vec3 to) {
+		var level = source.level();
+		return SingularityBounds.loaded(level, from, to)
+				&& SpellFieldManager.firstHarmfulRayIntercept(level, source.getUUID(), from, to).isEmpty()
+				&& level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+						ClipContext.Fluid.NONE, source)).getType() == HitResult.Type.MISS;
+	}
+
+	/** A lightning bolt may contribute once, to the nearest unobstructed horizon along its ray. */
+	public static boolean strike(ServerPlayer player, Vec3 origin, Vec3 direction, double reach) {
+		if (WELLS.isEmpty() || player.isSpectator() || !MagicUseGate.ongoingAllowed(player)
+				|| !Double.isFinite(reach) || reach <= 0 || !(direction.lengthSqr() > 1e-8)
+				|| PowerProtection.isSafeZone(player.level(), player.position())) return false;
+		Vec3 end = origin.add(direction.normalize().scale(Math.min(256, reach)));
+		Field nearest = null;
+		double best = Double.POSITIVE_INFINITY;
+		for (Field field : WELLS.values()) {
+			if (field.level != player.level()) continue;
+			Vec3 c = field.center;
+			double distance = VoidBeamRules.segmentSphereEntry(origin.x, origin.y, origin.z, end.x, end.y, end.z,
+					c.x, c.y, c.z, OrbitMotion.radius(field.age) + .85);
+			if (distance < best && field.enabled() && visible(player, origin, c)) {
+				nearest = field;
+				best = distance;
 			}
-			field.age++;
-			if (field.rite == Rite.HORIZON && field.age == OrbitMotion.WELL_TICKS) {
-				fields.remove(id);
-				field.release(false);
-				continue;
+		}
+		if (nearest == null) return false;
+		int tick = player.level().getServer().getTickCount();
+		Integer previous = LAST_HIT.get(player.getUUID());
+		if (previous != null && tick == previous) return true;
+		LAST_HIT.put(player.getUUID(), tick);
+		nearest.hit(player);
+		return true;
+	}
+
+	public static void tick(MinecraftServer server) {
+		if (WELLS.isEmpty()) return;
+		for (var field : List.copyOf(WELLS.values())) {
+			var p = field.owner;
+			if (WELLS.get(p.getUUID()) != field) continue;
+			if (server.getPlayerList().getPlayer(p.getUUID()) != p || !p.isAlive() || p.level() != field.level) {
+				clear(p.getUUID());
+			} else if (field.enabled()) {
+				field.advance();
 			}
-			if (field.rite == Rite.HORIZON) {
-				if (field.age % 2 == 1) field.pulse(Mode.PULL, field.center, OrbitMotion.PULL_RADIUS);
-			} else {
-				field.volley();
-				if (field.age == OrbitMotion.CHOIR_TICKS || field.finished == (1 << OrbitMotion.COUNT) - 1) {
-					fields.remove(id, field);
-					field.finish();
-					continue;
-				}
-			}
-			if (field.age % 20 == 0 && fields.get(id) == field)
-				OrbitCue.send(field.player, field.rite, field.center, field.dark, field.age);
 		}
 	}
 
-	private enum Mode { PULL, EJECT, CRUSH, STRIKE }
-
 	private static final class Field {
-		final ServerPlayer player;
+		final ServerPlayer owner;
 		final ServerLevel level;
-		final Rite rite;
 		final Vec3 center;
 		final boolean dark;
-		int age, finished;
+		int age, disruption, phase, units;
 
-		Field(ServerPlayer player, Rite rite, Vec3 center, boolean dark) {
-			this.player = player;
-			this.level = player.level();
-			this.rite = rite;
+		Field(ServerPlayer owner, Vec3 center, boolean dark) {
+			this.owner = owner;
+			this.level = owner.level();
 			this.center = center;
 			this.dark = dark;
 		}
 
-		boolean valid() {
-			return player.level() == level && !player.isSpectator() && MagicUseGate.ongoingAllowed(player)
-					&& player.distanceToSqr(center) <= 96 * 96 && !PowerProtection.isSafeZone(level, player.position())
-					&& CometTrace.permitted(level, player, center);
+		// Suspended during suppression or unload. Leaving the area never resets the disruption ledger.
+		boolean enabled() {
+			return owner.level() == level && !owner.isSpectator() && MagicUseGate.ongoingAllowed(owner)
+					&& !PowerProtection.isSafeZone(level, owner.position())
+					&& SingularityBounds.permitted(level, owner, center);
 		}
 
-		void finish() {
-			if (player.level() == level && !player.isRemoved()) OrbitCue.send(player, rite, center, dark, -1);
+		void send(int event) {
+			if (owner.level() == level && !owner.isRemoved())
+				OrbitCue.send(owner, Rite.HORIZON, center, dark, event);
 		}
 
-		void release(boolean eject) {
-			if (eject) pulse(Mode.EJECT, center, OrbitMotion.PULL_RADIUS);
-			else pulse(Mode.CRUSH, center, OrbitMotion.CRUSH_RADIUS);
-			PowerFx.sound(level, center, eject ? PowersSounds.RIFT_CLOSE : PowersSounds.BOSS_IMPACT_RING, 2.4f, .73f);
-			PowerFx.ring(level, center, eject ? 8 : 4, dark ? 0x101014 : 0x89e7ff, 48, 0);
-			finish();
-		}
-
-		void volley() {
-			for (int i = 0; i < OrbitMotion.COUNT; i++) {
-				if ((finished & (1 << i)) != 0 || age <= OrbitMotion.launchTick(i)) continue;
-				Vec3 from = OrbitMotion.comet(center, i, age - 1);
-				Vec3 to = OrbitMotion.comet(center, i, age);
-				var hit = CometTrace.trace(level, player, from, to, 18f);
-				if (hit == null && age < OrbitMotion.impactTick(i)) continue;
-				finished |= 1 << i;
-				Vec3 point = hit == null ? to : hit.point();
-				if (hit != null) OrbitCue.send(player, rite, point, dark, -2 - i);
-				if ((hit != null && hit.stopped()) || !CometTrace.permitted(level, player, point)) continue;
-				pulse(Mode.STRIKE, point, OrbitMotion.COMET_RADIUS);
-				PowerFx.sound(level, point, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, .62f + i * .13f);
-				PowerFx.sound(level, point, PowersSounds.CRYSTAL_RESONATE, 1.5f, .73f + i * .16f);
-				PowerFx.burst(level, point, dark ? PowersParticles.ECLIPSE : PowersParticles.SPARK, 14, .55, .18);
-				PowerFx.ring(level, point.add(0, .12, 0), OrbitMotion.COMET_RADIUS, dark ? 0x0c0d10 : 0xffd891, 36, age);
+		void hit(ServerPlayer source) {
+			int strength = OrbitMotion.disruption(SkillSystem.effectiveLevel(source));
+			int required = OrbitMotion.disruptionRequired(age);
+			int contribution = Math.min(required - disruption, strength);
+			disruption += contribution;
+			int left = required - disruption;
+			send(OrbitCue.HIT);
+			VisualLightning.spawn(level, center);
+			PowerMessages.overlay(source, Component.literal(left == 0 ? "Event Horizon collapsed"
+					: "Event Horizon  ·  " + ((left + strength - 1) / strength) + " more strikes at your power"));
+			if (left > 0) {
+				PowerFx.sound(level, center, PowersSounds.AMETHYST_FRACTURE, 2.1f, .7f + .8f * disruption / required);
+				return;
 			}
+			WELLS.remove(owner.getUUID(), this);
+			send(OrbitCue.IMPLODE);
+			PowerFx.sound(level, center, PowersSounds.BOSS_IMPACT_RING, 2.4f, .73f);
+			PowerFx.sound(level, center, PowersSounds.RIFT_CLOSE, 1.7f, .56f);
 		}
 
-		void pulse(Mode mode, Vec3 origin, double radius) {
+		void advance() {
+			int old = OrbitMotion.stage(age);
+			double power = OrbitMotion.growth(SkillSystem.effectiveLevel(owner));
+			units = Math.min(OrbitMotion.MAX_AGE * 20, units + (int) Math.round(20 * power));
+			age = units / 20;
+			phase = (phase + 1) % 120;
+			boolean changed = old != OrbitMotion.stage(age);
+			if (changed || phase % 20 == 0) send(age);
+			if (changed) {
+				PowerFx.sound(level, center, PowersSounds.HEAVENFALL_OMEN, 2.4f, 1.25f - .17f * OrbitMotion.stage(age));
+				PowerMessages.overlay(owner, Component.literal("Singularity stage " + (OrbitMotion.stage(age) + 1)
+						+ "  ·  " + (OrbitMotion.disruptionRequired(age) - disruption) + " resistance left"));
+			} else if (phase == 20) {
+				PowerFx.sound(level, center, dark ? PowersSounds.DARK_WHISPER : PowersSounds.RUNE_HUM,
+						1.7f, 1.1f - .12f * OrbitMotion.stage(age));
+			}
+			SingularityTerrain.consume(owner, center, age, dark);
+			if (phase % 2 == 1) pull(power);
+		}
+
+		void pull(double power) {
+			double radius = OrbitMotion.pullRadius(age);
+			double core = OrbitMotion.radius(age);
 			int count = 0;
-			var nearby = BoundedEntityCandidates.living(level, AABB.ofSize(origin, radius * 2, radius * 2, radius * 2),
-					64, t -> t.isAlive() && t != player && (mode == Mode.STRIKE || ordinary(t)),
-					Comparator.comparingDouble(t -> t.distanceToSqr(origin)));
+			var nearby = BoundedEntityCandidates.living(level, AABB.ofSize(center, radius * 2, radius * 2, radius * 2),
+					64, t -> t.isAlive() && t != owner && (t instanceof ServerPlayer || ordinary(t)),
+					Comparator.comparingDouble(t -> t.distanceToSqr(center)));
 			for (var t : nearby) {
-				if (!MagicUseGate.ongoingAllowed(player) || player.level() != level) return;
+				if (WELLS.get(owner.getUUID()) != this || !MagicUseGate.ongoingAllowed(owner) || owner.level() != level) return;
 				Vec3 point = t.getBoundingBox().getCenter();
-				Vec3 radial = point.subtract(origin);
-				if (radial.lengthSqr() > radius * radius || !CometTrace.loaded(level, origin, point)
-						|| !CombatImpact.allowed(player, t) || !visible(origin, point, t)) continue;
-				if (++count > 20) break;
-				if (mode == Mode.STRIKE || mode == Mode.CRUSH) {
-					double falloff = 1 - .58 * radial.length() / radius;
-					if (!t.hurtServer(level, PowerDamage.source(player),
-							(float) ((mode == Mode.STRIKE ? 18 : 36) * falloff)) || !t.isAlive()) continue;
-				}
-				if (mode == Mode.CRUSH || !ordinary(t)
+				Vec3 radial = point.subtract(center);
+				if (radial.lengthSqr() > radius * radius || !CombatImpact.allowed(owner, t)
+						|| !visible(owner, center, point)
 						|| ForcefieldAbility.wardOwner(t, level.getServer().getTickCount()) != null
-						|| SpellFieldManager.blocksForcedMovement(level, t, player.getUUID())
-						|| !PowerProtection.mayForceMove(player, t)) continue;
-				Vec3 motion = force(mode, radial, t);
-				if (!CometTrace.loaded(level, point, point.add(motion))
+						|| SpellFieldManager.blocksForcedMovement(level, t, owner.getUUID())
+						|| (t instanceof ServerPlayer p && !consents(p))
+						|| !PowerProtection.mayForceMove(owner, t)) continue;
+				if (++count > 20) break;
+				if (radial.lengthSqr() <= core * core && phase % 10 == 1) {
+					t.hurtServer(level, PowerDamage.source(owner), (float) (power * (8 + 8 * OrbitMotion.stage(age))));
+					if (!t.isAlive() || t.level() != level) continue;
+				}
+				Vec3 motion = OrbitMotion.pull(radial, age, dark).scale(power);
+				if (!SingularityBounds.loaded(level, t.getBoundingBox().expandTowards(motion).inflate(.01))
 						|| !level.noBlockCollision(t, t.getBoundingBox().move(motion))) continue;
 				t.setDeltaMovement(motion);
 				t.syncVelocity = true;
-				if (mode == Mode.PULL) t.resetFallDistance();
+				t.resetFallDistance();
 			}
 		}
 
-		boolean visible(Vec3 from, Vec3 to, LivingEntity target) {
-			return SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(), from, to).isEmpty()
-					&& level.clip(new ClipContext(from.lerp(to, .01), to, ClipContext.Block.COLLIDER,
-							ClipContext.Fluid.NONE, target)).getType() == HitResult.Type.MISS;
-		}
-
-		Vec3 force(Mode mode, Vec3 radial, LivingEntity target) {
-			Vec3 direction = radial.multiply(1, 0, 1).normalize();
-			if (direction.lengthSqr() < .01) {
-				double a = target.getId() * 2.399963229728653;
-				direction = new Vec3(Math.cos(a), 0, Math.sin(a));
-			}
-			if (mode == Mode.EJECT) return direction.scale(2.45).add(0, 1.25, 0);
-			if (mode == Mode.STRIKE) return direction.scale(.67).add(0, .49, 0);
-			double distance = radial.horizontalDistance();
-			double spin = dark ? -.28 : .28;
-			return direction.scale(Math.clamp((1.1 - distance) * .23, -.93, .25))
-					.add(-direction.z * spin, Math.clamp(.17 - radial.y * .22, -.4, .72), direction.x * spin);
+		// Never bill a consent override repeatedly for a continuous pull.
+		boolean consents(ServerPlayer target) {
+			var policy = ResolvedPowerPolicy.resolve(level);
+			return !policy.requireTeleportConsent() || policy.hostileForcedMovement()
+					|| PlayerPowers.get(target).allowsConsent(ConsentKind.TELEPORT);
 		}
 	}
 
@@ -251,14 +275,13 @@ public final class OrbitArts {
 	}
 
 	public static void clear(UUID id) {
-		var well = WELLS.remove(id);
-		if (well != null) well.finish();
-		var choir = VOLLEYS.remove(id);
-		if (choir != null) choir.finish();
+		LAST_HIT.remove(id);
+		var field = WELLS.remove(id);
+		if (field != null) field.send(-1);
 	}
 
 	public static void reset() {
 		WELLS.clear();
-		VOLLEYS.clear();
+		LAST_HIT.clear();
 	}
 }

@@ -6,15 +6,15 @@ import com.powers.fx.FxLodTier;
 public final class CelestialRuinPresentation {
 	public static final int BEAM_REFRESH_TICKS = 20;
 	public static final int BEAM_LEASE_TICKS = 35;
-	public static final int BEAM_VIEW_RADIUS = 6_000;
+	public static final int BEAM_VIEW_RADIUS = CelestialRuinRules.damageRadius(10);
 	public static final int BEAM_VERTICAL_SLICES = 12;
 	public static final int BEAM_PARTICLES_PER_SLICE = 8;
 	public static final int BEAM_BOUNDARY_PARTICLES = 24;
-	public static final int FLASH_TICKS = 400;
+	public static final int FLASH_TICKS = 42;
 	public static final int RINGING_TICKS = 500;
 	public static final int AFTERMATH_TICKS = 600;
 	public static final int MAX_AFTERMATH_EVENTS = 4;
-	private static final int OPAQUE_TICKS = 60;
+	private static final int OPAQUE_TICKS = 2;
 
 	private CelestialRuinPresentation() {
 	}

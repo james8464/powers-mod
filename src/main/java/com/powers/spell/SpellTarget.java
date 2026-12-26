@@ -8,7 +8,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /** Immutable target captured when a ritual begins, so channel completion cannot jump aim. */
-record SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available) {
+record SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available, boolean singularity) {
+	SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available) {
+		this(entityId, blockPos, hitPoint, field, available, false);
+	}
 	static SpellTarget none() {
 		return new SpellTarget(null, null, null, null, true);
 	}

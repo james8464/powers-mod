@@ -18,16 +18,17 @@ final class CelestialRuinTerrain {
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS
 			| Block.UPDATE_SKIP_ON_PLACE | Block.UPDATE_KNOWN_SHAPE;
 	static final int COLUMNS_PER_TICK = 768;
-	private static final int BOWL_WRITES = 32_768;
-	private static final long BOWL_NANOS = 12_000_000L;
+	private static final int BOWL_WRITES = 12_288;
+	private static final long BOWL_NANOS = 6_000_000L;
 	private static final int CORE_WRITES = 8_192;
-	private static final int FRONT_WRITES = 9_216;
-	private static final long SLICE_NANOS = 5_000_000L;
+	private static final int FRONT_WRITES = 4_608;
+	private static final long SLICE_NANOS = 3_000_000L;
 	private final ServerLevel level;
 	private final BlockPos center;
 	private final ResolvedPowerPolicy policy;
 	private final BlockPos.MutableBlockPos target = new BlockPos.MutableBlockPos();
 	private final boolean expanded;
+	private final int rank;
 	// One X slice revisits the same 16 Z chunks up to 241 times. Keep handles only
 	// for this batch. Read live states and still route every mutation through the world.
 	private final LevelChunk[] chunks = new LevelChunk[64];
@@ -35,6 +36,11 @@ final class CelestialRuinTerrain {
 	private int inspected;
 
 	CelestialRuinTerrain(ServerLevel level, BlockPos center, boolean expanded, ResolvedPowerPolicy policy) {
+		this(level, center, expanded, policy, 0);
+	}
+
+	CelestialRuinTerrain(ServerLevel level, BlockPos center, boolean expanded, ResolvedPowerPolicy policy, int rank) {
+		this.rank = rank;
 		this.level = level;
 		this.center = center;
 		this.expanded = expanded;
@@ -76,13 +82,18 @@ final class CelestialRuinTerrain {
 	}
 
 	void excavate(int dx, int dz) {
+		excavate(dx, dz, true);
+	}
+
+	private void excavate(int dx, int dz, boolean ticketed) {
 		int x = center.getX() + dx;
 		int z = center.getZ() + dz;
-		int depth = HeavenfallBowl.depth(dx, dz, x, z);
+		int depth = HeavenfallBowl.depth(dx, dz, x, z, rank);
 		if (depth <= 0) return;
 		target.set(x, center.getY(), z);
 		if (!level.getWorldBorder().isWithinBounds(target)) return;
-		var chunk = chunk(x, z, true);
+		var chunk = chunk(x, z, ticketed);
+		if (chunk == null) return;
 		int floor = Math.max(level.getMinY(), center.getY() - depth);
 		int ceiling = Math.min(level.getMaxY() - 1, center.getY() + depth);
 		// A flat test world may have just three layers above bedrock. Keep the
@@ -112,7 +123,12 @@ final class CelestialRuinTerrain {
 				int stop = CelestialRuinFront.start(step + 1);
 				// Lagging surface work must never dig away a finished floor.
 				for (int i = Math.max(bowlStep, CelestialRuinFront.start(step)); i < stop; i++) {
-					column(CelestialRuinFront.x(i), CelestialRuinFront.z(i), 0);
+					int dx = CelestialRuinFront.x(i), dz = CelestialRuinFront.z(i);
+					int radius = CelestialRuinRules.craterRadius(rank);
+					// Only the original core is ticketed. Sample larger rims in loaded chunks.
+					if (rank > 0 && i >= CelestialRuinFront.CORE_COLUMNS && dx * dx + dz * dz < radius * radius) {
+						excavate(dx, dz, false);
+					} else column(dx, dz, 0);
 				}
 			}
 			var ray = CelestialRuinRules.aftershockOffset(step);
@@ -121,17 +137,19 @@ final class CelestialRuinTerrain {
 			if (!expanded || distance > CelestialRuinRules.SURFACE_RADIUS) {
 				int depth = CelestialRuinRules.structuralScarDepth(distance, step * 31);
 				if (depth > 0) {
-					column(ray.x(), ray.z(), depth);
+					double scale = CelestialRuinRules.damageRadius(rank) / (double) CelestialRuinRules.DAMAGE_RADIUS;
+					int x = (int) Math.round(ray.x() * scale), z = (int) Math.round(ray.z() * scale);
+					column(x, z, depth + rank / 3);
 					if (expanded && distance < 2_400 && policy.celestialRuinTerrainDamage()) {
 						// Let the loaded outer streaks split into wider fractures.
 						int side = (step & 1) == 0 ? 1 : -1;
 						int dx = Math.abs(ray.z()) > Math.abs(ray.x()) ? side : 0;
-						column(ray.x() + dx, ray.z() + (dx == 0 ? side : 0), Math.max(1, depth - 1));
+						column(x + dx, z + (dx == 0 ? side : 0), Math.max(1, depth + rank / 3 - 1));
 					}
 				}
 			}
 			step++;
-			if ((step & 15) == 0 && System.nanoTime() - start >= SLICE_NANOS) break;
+			if ((step & 3) == 0 && System.nanoTime() - start >= SLICE_NANOS) break;
 		}
 		return step;
 	}

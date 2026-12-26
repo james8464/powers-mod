@@ -24,7 +24,15 @@ public final class CombatRenderer {
 	private static final List<Stroke> ACTIVE = new ArrayList<>();
 	private static ClientLevel world;
 
-	private record Stroke(CombatCue cue, long start, int life, Vec3 from, Vec3 to) {}
+	private record Stroke(CombatCue cue, long start, int life, Vec3 from, Vec3 to, VoidPrint print) {}
+
+	public static boolean erased(net.minecraft.world.entity.LivingEntity target) {
+		if (world == null || target.level() != world) return false;
+		for (var stroke : ACTIVE) {
+			if (stroke.print != null && stroke.cue.target() == target.getId() && world.getGameTime() - stroke.start < 40) return true;
+		}
+		return false;
+	}
 
 	private CombatRenderer() {}
 
@@ -68,12 +76,13 @@ public final class CombatRenderer {
 			for (int i = 0; i < ACTIVE.size(); i++) {
 				var prev = ACTIVE.get(i).cue;
 				if (prev.owner() != cue.owner() || prev.kind() != cue.kind()) continue;
-				ACTIVE.set(i, new Stroke(cue, tick, life, prev.from(), prev.to()));
+				ACTIVE.set(i, new Stroke(cue, tick, life, prev.from(), prev.to(), null));
 				return;
 			}
 		}
 		if (ACTIVE.size() >= 32) ACTIVE.removeFirst();
-		ACTIVE.add(new Stroke(cue, tick, life, cue.from(), cue.to()));
+		ACTIVE.add(new Stroke(cue, tick, life, cue.from(), cue.to(),
+				cue.kind() == CombatCue.Kind.BRAND ? new VoidPrint(client, cue) : null));
 	}
 
 	private static void render(LevelSubmitContext context) {
@@ -95,7 +104,7 @@ public final class CombatRenderer {
 		for (Stroke stroke : ACTIVE) {
 			var cue = stroke.cue;
 			if (cue.from().distanceToSqr(eye) > 96 * 96) continue;
-			if (cue.kind() == CombatCue.Kind.BRAND) {
+			if (stroke.print != null && cue.to().lengthSqr() > .5) {
 				var support = BlockPos.containing(cue.from().subtract(cue.to().scale(.025)));
 				if (!world.hasChunk(support.getX() >> 4, support.getZ() >> 4) || world.getBlockState(support).isAir()) continue;
 			}
@@ -130,7 +139,7 @@ public final class CombatRenderer {
 					case IMPACT -> new StormFilaments(out, cue.dark(), reduced || crowded, alpha).impact(b, (int) stroke.start, age);
 					case CRUSH -> CombatAsh.implode(out, cue, a, age / stroke.life, scale, reduced);
 					case REND, DUST -> CombatAsh.dust(out, cue, a, age / stroke.life, scale, reduced);
-					case BRAND -> CombatAsh.brand(out, cue, a, age / stroke.life, scale);
+					case BRAND -> stroke.print.draw(out, cue, eye, age, scale * Math.min(1, (stroke.life - age) / 52), reduced || crowded);
 				}
 			}
 		});

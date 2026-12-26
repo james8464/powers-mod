@@ -25,7 +25,21 @@ public final class CelestialRuinSavedData extends SavedData {
 			int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor,
 			int aftershockStep, String pendingPhase,
 			BoundedSphereCursor.Snapshot pendingCursor, int pendingAftershockEnd, boolean dark, boolean expanded,
-			int bowlStep, int pendingBowlEnd) {
+			int bowlStep, int pendingBowlEnd, int rank) {
+		public Snapshot(String dimension, int x, int y, int z, String caster,
+				int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor,
+				int aftershockStep, String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
+				int pendingAftershockEnd, boolean dark, boolean expanded, int bowlStep, int pendingBowlEnd) {
+			this(dimension, x, y, z, caster, countdownRemaining, detonated, cursor, aftershockStep, pendingPhase,
+					pendingCursor, pendingAftershockEnd, dark, expanded, bowlStep, pendingBowlEnd, 0);
+		}
+
+		Snapshot withRank(int value) {
+			return new Snapshot(dimension, x, y, z, caster, countdownRemaining, detonated, cursor, aftershockStep,
+					pendingPhase, pendingCursor, pendingAftershockEnd, dark, expanded, bowlStep, pendingBowlEnd,
+					Math.clamp(value, 0, 10));
+		}
+
 		public Snapshot(String dimension, int x, int y, int z, String caster,
 				int countdownRemaining, boolean detonated, BoundedSphereCursor.Snapshot cursor,
 				int aftershockStep, String pendingPhase, BoundedSphereCursor.Snapshot pendingCursor,
@@ -64,7 +78,7 @@ public final class CelestialRuinSavedData extends SavedData {
 		}
 	}
 
-	private static final Codec<Snapshot> SNAPSHOT_CODEC = RecordCodecBuilder.create(instance ->
+	private static final com.mojang.serialization.MapCodec<Snapshot> BASE = RecordCodecBuilder.mapCodec(instance ->
 				instance.group(
 						Codec.STRING.fieldOf("dimension").forGetter(Snapshot::dimension),
 						Codec.INT.fieldOf("x").forGetter(Snapshot::x),
@@ -86,6 +100,11 @@ public final class CelestialRuinSavedData extends SavedData {
 						Codec.INT.optionalFieldOf("bowl_step", -1).forGetter(Snapshot::bowlStep),
 						Codec.INT.optionalFieldOf("pending_bowl_end", 0).forGetter(Snapshot::pendingBowlEnd)
 				).apply(instance, Snapshot::new));
+
+	// RecordCodecBuilder supports at most sixteen fields. Keep the original on-disk keys.
+	private static final Codec<Snapshot> SNAPSHOT_CODEC = Codec.mapPair(BASE, Codec.INT.optionalFieldOf("rank", 0))
+			.xmap(pair -> pair.getFirst().withRank(pair.getSecond()),
+					s -> com.mojang.datafixers.util.Pair.of(s, s.rank())).codec();
 
 	public static final Codec<CelestialRuinSavedData> CODEC = SNAPSHOT_CODEC.listOf()
 			.optionalFieldOf("rituals", List.of())

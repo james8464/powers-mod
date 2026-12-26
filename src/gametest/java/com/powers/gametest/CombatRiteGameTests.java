@@ -1,5 +1,6 @@
 package com.powers.gametest;
 
+import com.powers.power.rites.CombatCue;
 import com.powers.power.rites.CombatRites;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.power.state.EntityFreezeController;
@@ -48,6 +49,7 @@ public final class CombatRiteGameTests {
 		} finally {
 			ward.remove(target.getUUID());
 		}
+		assertImprintGeometry(helper, player, target);
 		target.discard();
 		for (String rite : new String[]{"sunder", "effigy"}) {
 			var mob = subject(helper);
@@ -55,7 +57,34 @@ public final class CombatRiteGameTests {
 					rite + " did not leave the mob's death to the normal damage pipeline");
 			mob.discard();
 		}
+		for (boolean built : new boolean[]{true, false}) {
+			var golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(4, 3, 8));
+			golem.setNoAi(true);
+			golem.setPlayerCreated(built);
+			golem.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 3, 8))), 180f, 0f);
+			helper.assertTrue(CombatRites.cast(player, "effigy", false), "Void missed the golem");
+			helper.assertTrue(golem.isAlive() == built && golem.isInvisible() != built,
+					"Void failed to distinguish natural and player-built golems");
+			golem.discard();
+		}
 		helper.succeed();
+	}
+
+	private static void assertImprintGeometry(GameTestHelper helper, ServerPlayer player, LivingEntity target) {
+		Vec3 down = target.position().add(0, .05, 0).subtract(player.getEyePosition()).normalize();
+		var floor = CombatCue.imprint(player, target, down, true);
+		helper.assertTrue(floor.from().distanceTo(target.position().add(0, .012, 0)) < .001
+				&& floor.to().equals(new Vec3(0, 1, 0)), "Floor shadow was not anchored at the feet");
+		var support = new BlockPos(4, 4, 10);
+		helper.setBlock(support, Blocks.SMOOTH_SANDSTONE);
+		var wall = CombatCue.imprint(player, target, player.getLookAngle(), false);
+		var aimed = player.getEyePosition().add(0, 0, 7.5 - .012);
+		helper.assertTrue(wall.from().distanceTo(aimed) < .001 && wall.to().equals(new Vec3(0, 0, -1)),
+				"Wall shadow did not follow the crosshair or face the caster");
+		helper.assertTrue(wall.target() == target.getId() && wall.height() == target.getBbHeight()
+				&& wall.direction().distanceToSqr(player.getLookAngle()) < .00001,
+				"Projection lost the target ID, dimensions or view vector");
+		helper.assertBlockPresent(Blocks.SMOOTH_SANDSTONE, support);
 	}
 
 	@GameTest

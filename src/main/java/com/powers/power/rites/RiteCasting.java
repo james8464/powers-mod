@@ -98,7 +98,7 @@ public final class RiteCasting extends Ability {
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
 		return switch (rite) {
-			case HORIZON -> OrbitArts.active(player, rite);
+			case HORIZON -> false;
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.active(player, rite.key);
 			default -> CombatRites.active(player, rite.key);
 		};
@@ -114,7 +114,7 @@ public final class RiteCasting extends Ability {
 	public boolean activate(ServerPlayer p, PlayerPowers.PlayerPowersData data) {
 		boolean dark = darkAlignment(p);
 		boolean success = switch (rite) {
-			case HORIZON, CHOIR -> OrbitArts.cast(p, rite, dark);
+			case HORIZON -> OrbitArts.cast(p, rite, dark);
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.cast(p, rite.key, dark);
 			default -> CombatRites.cast(p, rite.key, dark);
 		};

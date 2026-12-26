@@ -57,6 +57,19 @@ public final class FallingOrbitGameTests {
 			SpellCastingManager.clear(caster);
 		}
 		helper.assertTrue(FallingOrbit.active(caster.getUUID()) == null, "Orbit leaked");
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.NETHER_STAR));
+		var locked = SpellEffects.acquireTarget(caster, spell);
+		helper.assertTrue(locked.singularity() && floor.equals(locked.blockPos()), "Star did not lock the floor");
+		helper.assertFalse(SpellEffects.execute(caster, spell, aim), "Substitution upgraded an orbit into a singularity");
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ENDER_PEARL));
+		helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Missing star allowed destructive cast");
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.NETHER_STAR));
+		try {
+			helper.assertTrue(SpellEffects.execute(caster, spell, locked), "Grimoire failed to open the singularity");
+			helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Duplicate star released the singularity");
+		} finally {
+			com.powers.power.rites.OrbitArts.clear(caster.getUUID());
+		}
 		helper.succeed();
 	}
 }

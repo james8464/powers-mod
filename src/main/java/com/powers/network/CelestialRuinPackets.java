@@ -7,7 +7,6 @@ import com.powers.fx.FxLodScope;
 import com.powers.fx.FxLodTier;
 import com.powers.fx.FxShapeFamily;
 import com.powers.spell.CelestialRuinRules;
-import com.powers.spell.CelestialRuinPresentation;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -77,15 +76,16 @@ public final class CelestialRuinPackets {
 		PayloadTypeRegistry.clientboundPlay().register(Payload.TYPE, Payload.STREAM_CODEC);
 	}
 
-	public static void broadcast(ServerLevel level, Vec3 center, Phase phase, int age, boolean dark) {
-		double range = phase == Phase.DETONATE
-				? CelestialRuinRules.DAMAGE_RADIUS : CelestialRuinPresentation.BEAM_VIEW_RADIUS;
+	public static void broadcast(ServerLevel level, Vec3 center, Phase phase, int age, boolean dark, int rank) {
+		double range = CelestialRuinRules.damageRadius(rank);
 		// A catastrophe can reach every connected player. Share immutable cues by tier.
 		Payload[] cues = new Payload[FxLodTier.values().length];
 		for (ServerPlayer player : level.players()) {
 			double distanceSquared = player.position().distanceToSqr(center);
 			if (distanceSquared > range * range || !ServerPlayNetworking.canSend(player, Payload.TYPE)) continue;
-			var lod = FxLodPolicy.decide(Math.sqrt(distanceSquared), 640,
+			// Inside this cast's expanded radius, retain the far tier beyond the default 6,000 blocks.
+			double distance = Math.min(Math.sqrt(distanceSquared), FxLodScope.CATASTROPHIC.maximumRange());
+			var lod = FxLodPolicy.decide(distance, 640,
 					FxLodScope.CATASTROPHIC, FxShapeFamily.COLUMN);
 			if (!lod.visible()) continue;
 			int index = lod.tier().ordinal();

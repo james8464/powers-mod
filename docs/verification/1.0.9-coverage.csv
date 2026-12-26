@@ -879,7 +879,6 @@ rank,light/ward_2,src/main/resources/data/powers/ranks/light.json,,Implemented b
 rank,light/worldsinger_8,src/main/resources/data/powers/ranks/light.json,,Implemented but partially verified (source),,Earn and verify perks across reload.
 realm,darkness_block,src/main/java/com/powers/magic/MagicActionCatalogue.java,darkness_block,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."
 realm,pure_light_block,src/main/java/com/powers/magic/MagicActionCatalogue.java,pure_light_block,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."
-rite,choir,src/main/java/com/powers/power/rites/Rite.java,starfall,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."
 rite,effigy,src/main/java/com/powers/power/rites/Rite.java,void_beam,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."
 rite,gaze,src/main/java/com/powers/power/rites/Rite.java,energy_beam,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."
 rite,grip,src/main/java/com/powers/power/rites/Rite.java,telekinesis,Implemented but partially verified (source),,"Verify costs, outcomes, ordered interactions and cleanup in play."

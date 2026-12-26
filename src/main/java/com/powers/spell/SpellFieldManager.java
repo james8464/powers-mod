@@ -2,6 +2,7 @@ package com.powers.spell;
 
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
+import com.powers.fx.VisualLightning;
 import com.powers.power.abilities.VoidBeamRules;
 import com.powers.power.state.PowerEntityState;
 import com.powers.magic.MagicActionId;
@@ -13,6 +14,7 @@ import com.powers.time.WorldTick;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.BoundedRoundRobinQueue;
 import com.powers.util.ChunkSpatialIndex;
+import com.powers.util.LoadedChunks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -24,8 +26,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -76,6 +81,7 @@ public final class SpellFieldManager {
 		private final int potencyTier;
 		private final MagicPresenceHandle presence;
 		private WorldTick nextPulseAt;
+		private int lightningDamage;
 
 		private Field(SpellFieldKind kind, ResourceKey<Level> dimension, Vec3 center,
 				UUID owner, long expiresAt, double radius, int potencyTier, WorldTick nextPulseAt,
@@ -182,6 +188,56 @@ public final class SpellFieldManager {
 			Vec3 point = start.add(end.subtract(start).scale(hit.distance() / segmentLength));
 			return new RayWardHit(point, hit.distance(), hit.counterplay());
 		});
+	}
+
+	/** Aimed Lightning Strike contributes to shared damage on the selected field.
+	 * Sanctuaries ground the bolt without surrendering protection. */
+	public static boolean counterWithLightning(ServerPlayer caster, double range) {
+		ServerLevel level = caster.level();
+		if (caster.isSpectator() || !caster.isAlive() || !com.powers.power.MagicUseGate.ongoingAllowed(caster)
+				|| com.powers.protection.PowerProtection.isSafeZone(level, caster.position())) return false;
+		if (!Double.isFinite(range) || range <= 0) return false;
+		range = Math.min(range, 128);
+		Vec3 start = caster.getEyePosition(), direction = caster.getLookAngle().normalize();
+		if (com.powers.power.rites.OrbitArts.strike(caster, start, direction, range)) return true;
+		if (FIELDS.isEmpty()) return false;
+		// Use the same server aim for selection, obstruction and impact. Entity.pick
+		// can still use the previous head rotation immediately after a turn.
+		Vec3 end = start.add(direction.scale(range));
+		Field nearest = null;
+		double best = range;
+		for (var field : rayCandidates(level, start, end)) {
+			if (field.owner.equals(caster.getUUID()) || field.expiresAt <= level.getGameTime()) continue;
+			Vec3 c = field.center.add(0, 1, 0);
+			double r = field.kind == SpellFieldKind.KINETIC_WARD || field.kind == SpellFieldKind.SANCTUARY
+					? field.radius : Math.min(2, field.radius);
+			double d = VoidBeamRules.segmentSphereEntry(start.x, start.y, start.z, end.x, end.y, end.z, c.x, c.y, c.z, r);
+			if (d < best || d == best && (nearest == null || field.kind == SpellFieldKind.SANCTUARY)) {
+				best = d;
+				nearest = field;
+			}
+		}
+		if (nearest == null || nearest.kind == SpellFieldKind.SANCTUARY) return false;
+		Vec3 hit = start.add(direction.scale(best));
+		// Traverse exactly the crossed cells, including corners that fixed steps miss.
+		boolean unloaded = BlockGetter.traverseBlocks(start, hit, level,
+				(world, pos) -> LoadedChunks.contains(world, pos) ? null : Boolean.TRUE, ignored -> Boolean.FALSE);
+		if (unloaded || level.clip(new ClipContext(start, hit, ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, caster)).getType() != HitResult.Type.MISS
+				|| !com.powers.protection.PowerProtection.mayRitual(caster, level, BlockPos.containing(nearest.center))) return false;
+		var owner = level.getServer().getPlayerList().getPlayer(nearest.owner);
+		if (owner == null || owner.level() != level || !caster.canHarmPlayer(owner) || caster.isAlliedTo(owner)
+				|| !com.powers.protection.PowerProtection.mayHarm(caster, owner)) return false;
+		int power = com.powers.power.rites.OrbitMotion.disruption(com.powers.player.SkillSystem.effectiveLevel(caster));
+		nearest.lightningDamage += power;
+		int left = Math.max(0, 65 + 15 * nearest.potencyTier - nearest.lightningDamage);
+		VisualLightning.spawn(level, hit);
+		if (left == 0) {
+			remove(new FieldKey(nearest.owner, nearest.kind));
+			PowerFx.cancelled(level, nearest.center, 0xaaddff);
+		}
+		caster.sendSystemMessage(Component.literal(left == 0 ? "Field shattered" : "Field integrity  " + left), true);
+		return true;
 	}
 
 	public static Optional<DispelTarget> nearestDispelTarget(ServerPlayer caster, double range) {

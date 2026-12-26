@@ -99,9 +99,13 @@ public final class PowerPolicyGameTests {
 	}
 
 	@GameTest(maxTicks = 20)
+	@SuppressWarnings("removal")
 	public void heavenfallHonorsBothTerrainSwitchesAndClaims(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var roof = helper.absolutePos(new BlockPos(2, 4, 2));
+		var owner = helper.makeMockServerPlayerInLevel();
+		var source = roof.atY(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+				roof.getX(), roof.getZ()) + 2);
 		for (boolean global : new boolean[]{false, true}) {
 			for (boolean ritual : new boolean[]{false, true}) {
 				String config = """
@@ -109,6 +113,27 @@ public final class PowerPolicyGameTests {
 						""".formatted(global, ritual);
 				AutoCloseable installed = PowersConfigLoader.installForGameTest(config);
 				try {
+					// Restrict the real spiral search to one column, outside any test enclosure.
+					level.setBlockAndUpdate(source, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+					var allow = new java.util.concurrent.atomic.AtomicBoolean();
+					helper.assertTrue(PowerProtectionAdapters.register("heavenfall_charge", 2_000,
+							q -> q.action() != ProtectionAction.TERRAIN || allow.get() && source.equals(q.position())),
+							"Missing charge claim fixture");
+					try {
+						HeavenfallTerrainFixture.lift(owner, source, 100);
+						helper.assertTrue(level.getBlockState(source).is(Blocks.SMOOTH_SANDSTONE), "Charge breached claim");
+						allow.set(true);
+						HeavenfallTerrainFixture.lift(owner, source, 101);
+						helper.assertTrue(level.getBlockState(source).is(Blocks.SMOOTH_SANDSTONE), "Charge modified terrain before lock");
+						HeavenfallTerrainFixture.lift(owner, source, 100);
+						helper.assertTrue(level.getBlockState(source).isAir() == (global && ritual), "Charge terrain policy mismatch");
+						level.setBlockAndUpdate(source, Blocks.CHEST.defaultBlockState());
+						HeavenfallTerrainFixture.lift(owner, source, 100);
+						helper.assertTrue(level.getBlockState(source).is(Blocks.CHEST), "Charge stole a block entity");
+					} finally {
+						PowerProtectionAdapters.unregister("heavenfall_charge");
+						level.setBlockAndUpdate(source, Blocks.AIR.defaultBlockState());
+					}
 					for (int i = 0; i < 4; i++) level.setBlockAndUpdate(roof.below(i), Blocks.BRICKS.defaultBlockState());
 					boolean registered = PowerProtectionAdapters.register("heavenfall_claim", 2_000,
 							query -> query.action() != ProtectionAction.TERRAIN || !roof.equals(query.position()));

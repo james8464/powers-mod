@@ -84,7 +84,11 @@ final class SpellEffects {
 			case VERDANT_TENDING -> verdantTending(caster, values);
 			case CELESTIAL_RUIN -> celestialRuin(caster, lockedTarget, values.targetRange());
 			case DIMENSIONAL_ANCHOR -> FallingOrbit.selected(spell, lockedTarget)
-					? blockTargetValid(caster, focus, lockedTarget.hitPoint(), values.targetRange()) && FallingOrbit.start(caster, focus)
+					? blockTargetValid(caster, focus, lockedTarget.hitPoint(), values.targetRange()) && (lockedTarget.singularity()
+							? caster.getOffhandItem().is(net.minecraft.world.item.Items.NETHER_STAR)
+							&& com.powers.power.rites.OrbitArts.castAt(caster, lockedTarget.hitPoint(),
+									com.powers.player.SkillSystem.hasDarknessTag(caster))
+							: FallingOrbit.start(caster, focus))
 					: com.powers.entity.PlayerLikeTarget.isCompatible(target)
 					&& PowerProtection.mayForceMove(caster, target)
 					&& DimensionalAnchorAbility.apply(caster, target);

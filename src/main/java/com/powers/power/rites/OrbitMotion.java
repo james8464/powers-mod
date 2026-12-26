@@ -2,32 +2,49 @@ package com.powers.power.rites;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Shared ephemeris. The server sweeps the same curved paths observers interpolate. */
+/** Common growth curve for gameplay, terrain and interpolated rendering. */
 public final class OrbitMotion {
-	public static final int WELL_TICKS = 140;
-	public static final int COUNT = 6;
-	public static final int INTERVAL = 10;
-	public static final int DESCENT_TICKS = 36;
-	public static final int CHOIR_TICKS = DESCENT_TICKS + (COUNT - 1) * INTERVAL;
-	public static final int PULL_RADIUS = 12;
-	public static final int CRUSH_RADIUS = 6;
-	public static final int COMET_RADIUS = 5;
+	public static final int MAX_AGE = 1200;
 
 	private OrbitMotion() {}
 
-	public static int launchTick(int index) { return index * INTERVAL; }
-	public static int impactTick(int index) { return launchTick(index) + DESCENT_TICKS; }
-
-	public static double progress(int index, double age) {
-		return Math.clamp((age - launchTick(index)) / DESCENT_TICKS, 0, 1);
+	public static int stage(int age) {
+		return age < 200 ? 0 : age < 500 ? 1 : age < 900 ? 2 : 3;
 	}
 
-	/** Six golden-angle arcs wind inwards. The final body lands exactly at the well. */
-	public static Vec3 comet(Vec3 center, int index, double age) {
-		double t = progress(index, age);
-		double remaining = 1 - t;
-		double angle = index * 2.399963229728653 - remaining * (3.5 + index * .21);
-		double radius = remaining * (13 + 1.4 * index) + (COUNT - 1 - index) * 1.24;
-		return center.add(Math.cos(angle) * radius, (44 + 2 * index) * (1 - t * t), Math.sin(angle) * radius);
+	public static double radius(double age) {
+		return .4 + 9.6 * Math.clamp(age / MAX_AGE, 0, 1);
+	}
+
+	public static double pullRadius(int age) {
+		return 6 + 26 * Math.clamp((double) age / MAX_AGE, 0, 1);
+	}
+
+	public static int disruptionRequired(int age) {
+		return switch (stage(age)) {
+			case 0 -> 480;
+			case 1 -> 960;
+			case 2 -> 1920;
+			default -> 3840;
+		};
+	}
+
+	public static double growth(int rank) {
+		return .5 + .05 * Math.clamp(rank, 0, 10);
+	}
+
+	public static int disruption(int rank) {
+		return 10 + Math.clamp(rank, 0, 10) * 3;
+	}
+
+	/** Tangential acceleration falls away at the horizon so nothing orbits there indefinitely. */
+	static Vec3 pull(Vec3 radial, int age, boolean dark) {
+		double size = radius(age);
+		double gap = Math.max(0, radial.length() - size);
+		double strength = .62 + .21 * stage(age);
+		Vec3 spin = new Vec3(-radial.z, 0, radial.x).normalize();
+		double swirl = Math.min(1, gap * .32) * (dark ? -.45 : .45);
+		return radial.normalize().scale(-Math.min(strength, radial.length() * .23))
+				.add(spin.scale(swirl)).add(0, .08, 0);
 	}
 }

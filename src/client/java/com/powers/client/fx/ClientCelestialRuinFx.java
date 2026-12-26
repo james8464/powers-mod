@@ -102,7 +102,7 @@ public final class ClientCelestialRuinFx {
 		float distance = (float) client.player.position().distanceTo(origin);
 		float volume = gain * (0.42F + 0.58F / (1 + distance / 700));
 		var sound = new SimpleSoundInstance(event.location(), SoundSource.PLAYERS, volume, pitch,
-				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, origin.x, origin.y, origin.z, false);
 		client.getSoundManager().play(sound);
 		return sound;
 	}
@@ -211,7 +211,7 @@ public final class ClientCelestialRuinFx {
 				continue;
 			}
 			if (client.player.position().distanceToSqr(aftermath.center)
-					> (double) CelestialRuinRules.DAMAGE_RADIUS * CelestialRuinRules.DAMAGE_RADIUS) continue;
+					> (double) CelestialRuinPresentation.BEAM_VIEW_RADIUS * CelestialRuinPresentation.BEAM_VIEW_RADIUS) continue;
 			spawnAftermath(client, aftermath);
 		}
 	}

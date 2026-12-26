@@ -22,8 +22,10 @@ public final class CelestialRuinPreviewService {
 	/** Inspects loaded entities, configured safe zones, borders, and destruction policy. */
 	public static CelestialRuinPreview preview(ServerLevel level, BlockPos center) {
 		Vec3 epicenter = Vec3.atCenterOf(center);
+		// A dry run has no caster. Report the largest possible footprint.
+		int extra = CelestialRuinRules.damageRadius(10) - CelestialRuinRules.DAMAGE_RADIUS;
 		List<LivingEntity> candidates = BoundedEntityCandidates.living(level,
-				CelestialRuinRules.damageBounds(epicenter, level.getMinY(), level.getMaxY()),
+				CelestialRuinRules.damageBounds(epicenter, level.getMinY(), level.getMaxY()).inflate(extra, 0, extra),
 				CelestialRuinRules.ENTITY_LIMIT, Entity::isAlive,
 				Comparator.comparingDouble(entity -> entity.distanceToSqr(epicenter)));
 		String dimension = level.dimension().identifier().toString();
@@ -32,15 +34,15 @@ public final class CelestialRuinPreviewService {
 			if (!dimension.equals(zone.dimension())) continue;
 			double dx = zone.x() - epicenter.x;
 			double dz = zone.z() - epicenter.z;
-			double reach = zone.radius() + CelestialRuinRules.DAMAGE_RADIUS;
+			double reach = zone.radius() + CelestialRuinRules.damageRadius(10);
 			if (dx * dx + dz * dz <= reach * reach) protectedRegions++;
 		}
 		ResolvedPowerPolicy policy = ResolvedPowerPolicy.resolve(level);
 		return new CelestialRuinPreview(dimension, center.immutable(),
-				CelestialRuinStagingRules.squareChunkFootprint(CelestialRuinRules.BLAST_RADIUS),
-				CelestialRuinStagingRules.squareChunkFootprint(CelestialRuinRules.DAMAGE_RADIUS),
+				CelestialRuinStagingRules.squareChunkFootprint(CelestialRuinRules.craterRadius(10)),
+				CelestialRuinStagingRules.squareChunkFootprint(CelestialRuinRules.damageRadius(10)),
 				candidates.size(), candidates.size() >= CelestialRuinRules.ENTITY_LIMIT,
-				protectedRegions, policy.celestialRuinTerrainDamage(),
+				protectedRegions, policy.allowTerrainDamage() && policy.celestialRuinTerrainDamage(),
 				policy.celestialRuinBlockEntityDamage(),
 				level.getWorldBorder().isWithinBounds(center)
 						&& !PowerProtection.isSafeZone(level, epicenter));

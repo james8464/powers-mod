@@ -4,9 +4,9 @@ import com.powers.PowersBlocks;
 import com.powers.fx.PowerFx;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.config.PowersConfigLoader;
+import com.powers.config.ResolvedPowerPolicy;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.runtime.CastSource;
-import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.progression.InnatePowerLevels;
 import com.powers.power.AmethystDampening;
@@ -55,19 +55,22 @@ public final class CombatTerrainImpact {
 
 	/** Max-rank entity-safe crater used by Shadow and boss-scale actors. */
 	public static int craterLiving(ServerLevel level, LivingEntity caster, Vec3 center, int rank) {
+		if (!ResolvedPowerPolicy.resolve(level).allowTerrainDamage()) return 0;
 		int budget = budget(CombatTerrainRules.craterBudget(rank));
 		double radius = CombatTerrainRules.craterRadius(rank);
 		BlockPos origin = BlockPos.containing(center);
+		if (!LoadedChunks.contains(level, origin) || !PowerProtection.mayAffectBlock(caster, level, origin)) return 0;
 		int removed = 0;
-		for (int index = 0; index < budget * 3 && removed < budget; index++) {
-			double radial = radius * Math.cbrt((index + 0.5) / (budget * 3.0));
-			double angle = index * 2.399963229728653;
-			int dx = (int) Math.round(Math.cos(angle) * radial);
-			int dz = (int) Math.round(Math.sin(angle) * radial);
-			int dy = -(index % Math.max(1, 1 + rank / 3));
-			BlockPos candidate = origin.offset(dx, dy, dz);
-			BlockPos block = solidNear(level, candidate, 2);
-			if (block != null && breakBlock(level, caster, block, rank, false)) removed++;
+		int probes = Math.max(1, budget * 3);
+		for (var column : CombatTerrainRules.craterColumns(rank)) {
+			if (removed >= budget || probes-- <= 0) break;
+			BlockPos top = impactSurface(level, origin.offset(column.x(), 0, column.z()));
+			if (top == null) continue;
+			// Never mine through a vetoed surface or tunnel under a chest.
+			for (int layer = 0; layer < column.depth() && removed < budget; layer++) {
+				if (!breakBlock(level, caster, top.below(layer), rank, false)) break;
+				removed++;
+			}
 		}
 		if (removed > 0) PowerFx.coloredBurst(level, center, 0x5D3928,
 				Math.min(18, 4 + removed / 6), Math.min(2.5, radius * 0.5));
@@ -107,8 +110,17 @@ public final class CombatTerrainImpact {
 			int rank, int color) {
 		Vec3 delta = to.subtract(from);
 		if (delta.lengthSqr() < 1.0E-8) return 0;
+		if (!ResolvedPowerPolicy.resolve(level).allowTerrainDamage()) return 0;
 		int budget = budget(CombatTerrainRules.rayBudget(rank));
 		int removed = 0;
+		// A hit exactly on a negative-facing plane floors to the air in front of it.
+		// Nudge inside the hit cell before looking for ground along the beam.
+		BlockPos contact = BlockPos.containing(to.add(delta.normalize().scale(.001)));
+		if (!LoadedChunks.contains(level, contact)) return 0;
+		if (!level.getBlockState(contact).isAir()) {
+			if (!breakBlock(level, caster, contact, rank, false)) return 0;
+			removed++;
+		}
 		for (int index = 0; index < budget * 3 && removed < budget; index++) {
 			double fraction = 1.0 - index / (double) Math.max(1, budget * 3);
 			BlockPos candidate = BlockPos.containing(from.add(delta.scale(fraction)));
@@ -118,6 +130,16 @@ public final class CombatTerrainImpact {
 		if (removed > 0) PowerFx.coloredBurst(level, to, color,
 				Math.min(12, 3 + removed), 0.65 + removed * 0.08);
 		return removed;
+	}
+
+	/** Prefer the contact cell and ground over incidental foliage or a ceiling above it. */
+	private static BlockPos impactSurface(ServerLevel level, BlockPos origin) {
+		if (!LoadedChunks.contains(level, origin)) return null;
+		for (int i = 0; i <= 2; i++) {
+			BlockPos pos = origin.below(i);
+			if (!level.getBlockState(pos).isAir()) return pos;
+		}
+		return null;
 	}
 
 	private static BlockPos solidNear(ServerLevel level, BlockPos origin, int verticalSearch) {
@@ -136,13 +158,16 @@ public final class CombatTerrainImpact {
 
 	private static boolean breakBlock(ServerLevel level, LivingEntity caster, BlockPos pos,
 			int rank, boolean thunderclap) {
+		if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY()
+				|| !level.getWorldBorder().isWithinBounds(pos) || !LoadedChunks.contains(level, pos)) return false;
 		BlockState state = level.getBlockState(pos);
+		if (state.isAir() || state.hasBlockEntity()) return false;
 		boolean forbidden = state.is(Blocks.BEDROCK) || state.is(Blocks.END_PORTAL_FRAME)
 				|| state.is(Blocks.END_PORTAL) || state.is(Blocks.NETHER_PORTAL)
 				|| state.is(PowersBlocks.DARKNESS) || state.is(PowersBlocks.PURE_LIGHT)
 				|| state.is(AmethystDampening.AMETHYST_BLOCKS)
 				|| !state.getFluidState().isEmpty();
-		if (state.isAir() || !PowerProtection.mayAffectBlock(caster, level, pos)) return false;
+		if (!PowerProtection.mayAffectBlock(caster, level, pos)) return false;
 		float hardness = state.getDestroySpeed(level, pos);
 		boolean breakable = thunderclap
 				? ThunderclapRules.mayBreakTerrain(state.is(THUNDERCLAP_FRAGILE), forbidden,

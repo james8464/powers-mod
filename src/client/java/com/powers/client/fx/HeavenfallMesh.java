@@ -21,7 +21,7 @@ final class HeavenfallMesh {
 	}
 
 	private final VertexConsumer out;
-	private final double x, y, z, projection, strength, time, distance;
+	private final double x, y, z, strength, time, distance;
 	private final int stride, core, edge, plasma, smoke;
 	private final boolean dark, reduced, impact;
 
@@ -41,13 +41,9 @@ final class HeavenfallMesh {
 		var pos = sky.origin();
 		distance = pos.length();
 		stride = reduced || distance > 1200 ? 3 : scale < 0.8 || distance > 540 ? 2 : 1;
-		// Project uniformly along camera rays. The angular position of the front
-		// remains exact around nearby players, including when it passes them.
-		double depth = Math.min(1, 126 / (distance + 290));
-		x = pos.x * depth;
-		y = pos.y * depth;
-		z = pos.z * depth;
-		projection = depth * Math.max(1, distance / 1250);
+		x = pos.x;
+		y = pos.y;
+		z = pos.z;
 	}
 
 	void draw() {
@@ -55,7 +51,9 @@ final class HeavenfallMesh {
 		if (impact) {
 			double height = 54 + 142 * (1 - Math.exp(-time / 26)) + 0.09 * time;
 			double hold = 1 - RitualSky.smooth((time - 156) / 310);
-			pillar(height, 9 + 27 * hold, 0.32 + 0.68 * hold);
+			// Pull the hot core back into the bowl so observers can see the excavation.
+			double recoil = 1 - RitualSky.smooth((time - 12) / 105);
+			pillar(height, 5 + 6 * hold + 25 * recoil, 0.16 + 0.22 * hold + 0.62 * recoil);
 			if (reduced) return;
 			fissures(height * 0.69, 0.95 - 0.58 * RitualSky.smooth(time / 315));
 			surface();
@@ -89,8 +87,7 @@ final class HeavenfallMesh {
 	}
 
 	private void point(double u, double v, double w, int argb) {
-		out.addVertex((float) (x + projection * u), (float) (y + projection * v),
-				(float) (z + projection * w)).setColor(argb);
+		RitualSkyMesh.worldVertex(out, x + u, y + v, z + w, argb);
 	}
 
 	private void ringPoint(int i, double r, double h, int argb) {
@@ -106,8 +103,12 @@ final class HeavenfallMesh {
 
 	/** Tapered fluted column. The upper filaments tear into the sky as the lower ones collapse. */
 	private void pillar(double height, double waist, double power) {
-		double close = 0.18 + 0.82 * RitualSky.smooth((distance - waist) / (2 * waist));
-		double alpha = close * power;
+		// Fade the shell when the observer crosses its walls, including overhead.
+		double clearance = Math.hypot(x, z) - 2.4 * waist;
+		double close = .06 + .94 * RitualSky.smooth(clearance / Math.max(10, waist * 2));
+		double alpha = close * power * (impact ? .68 : .84);
+		// Carry the root through the opening bowl. Solid terrain hides the buried end.
+		double root = impact ? -4 - 196 * RitualSky.smooth(time / 64) : -4;
 		int bands = reduced ? 12 : SIDES;
 		int step = SIDES / bands * stride;
 		double turn = time * (dark ? -0.022 : 0.022);
@@ -118,7 +119,7 @@ final class HeavenfallMesh {
 			int base = color(core, alpha * (0.55 + ray * 0.43));
 			int hot = color(ray > 0.89 ? edge : core, alpha * (0.46 + ripple * 0.49));
 			int side = color(plasma, 0.54 * alpha);
-			band(i, j, waist * 1.65, -4, base, waist * 0.62, height * 0.39, hot);
+			band(i, j, waist * 1.65, root, base, waist * 0.62, height * 0.39, hot);
 			band(i, j, waist * 0.62, height * 0.39, hot, waist * 1.8, height * 0.84, side);
 			if (reduced) continue;
 			double peak = height * (0.82 + 0.59 * ray + ripple * 0.21);
@@ -254,7 +255,7 @@ final class HeavenfallMesh {
 
 	/** A short-lived hemispherical fireball with a bright forward lip. */
 	private void flash(double hold) {
-		double flare = 1 - RitualSky.smooth(time / 85);
+		double flare = 1 - RitualSky.smooth(time / 38);
 		if (flare <= 0) return;
 		double r = 15 + 100 * (1 - Math.exp(-time / 21));
 		double alpha = hold * flare * (0.21 + 0.79 * RitualSky.smooth((distance - r) / 40));

@@ -41,41 +41,7 @@ final class CombatAsh {
 
 	private CombatAsh() {}
 
-	static void brand(VertexConsumer out, CombatCue cue, Vec3 center, double t, double scale) {
-		var normal = cue.to();
-		Vec3 up = Math.abs(normal.y) > .5 ? NORTH : UP;
-		Vec3 side = up.cross(normal);
-		String[] image = MASKS[cue.shape()];
-		double width = cue.width() * (cue.shape() == 3 ? 1.82 : 1.45);
-		if (up == UP) center = center.add(0, cue.height() * .21, 0);
-		double height = cue.height() * 1.06;
-		double fade = scale * Math.min(1, 6 * (1 - t));
-		// Burning edges stay close to the imprint. A fading outline of embers
-		// unravels from the outer contour without a permanent block or decal.
-		double burn = Math.exp(-12 * t);
-		for (int y = 0; y < image.length; y++) {
-			double row = (.5 - (y + .5) / image.length) * height;
-			for (int x = 0; x < 12; ) {
-				if (image[y].charAt(x) == '0') { x++; continue; }
-				int start = x++;
-				while (x < 12 && image[y].charAt(x) != '0') x++;
-				var point = center.add(up.scale(row)).add(side.scale((x + start - 12) * width / 24));
-				double rx = (x - start) * width / 24;
-				double ry = height / (2 * image.length);
-				if (t < .27 && (y + start) % 2 == 0) {
-					double lift = Math.clamp((t - y * .004) * 5, 0, 1);
-					double offset = (y % 4 < 2 ? -1 : 1) * (rx + .04 + lift * .27);
-					var ember = point.add(side.scale(offset)).add(up.scale(.89 * lift)).add(normal.scale(.015));
-					tile(out, ember, side, up, .023, .035, cue.dark() ? 0x16161a : 0xffb558, fade * (1 - lift));
-				}
-				tile(out, point, side, up, rx + .094, ry + .081,
-						cue.dark() ? 0x09090c : 0xf47124, .36 * fade * burn);
-				tile(out, point, side, up, rx + .034, ry + .028,
-						cue.dark() ? 0x292626 : 0xffa749, fade * (.12 + .85 * burn));
-				tile(out, point.add(normal.scale(.001)), side, up, rx, ry, 0x060505, .94 * fade);
-			}
-		}
-	}
+	static String[] mask(int shape) { return MASKS[shape]; }
 
 	static void implode(VertexConsumer out, CombatCue cue, Vec3 center, double t, double alpha, boolean reduced) {
 		double collapse = Math.max(0, 1 - 2.6 * t);

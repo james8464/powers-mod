@@ -234,7 +234,8 @@ public final class CombatRites {
 				}
 				c.fly();
 				if (age % 5 == 0) CombatImpact.channel(player, CombatCue.Kind.STORM, player.position(), player, c.dark);
-				if (age % 14 == 0) CombatImpact.discharge(player, c.dark, age);
+				if (age % 14 == 0)
+					CombatImpact.discharge(player, c.dark, age);
 			}
 		}
 	}

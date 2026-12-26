@@ -252,7 +252,7 @@ public final class AstrolabeScreen extends Screen {
 			g.text(font, line, cx - font.width(line) / 2, baseline, 0xffedf2f9, true);
 			baseline += 10;
 		}
-		String data = (active & RitePulse.bit(rite)) != 0 ? (rite == Rite.CHOIR ? "Stars descending" : "Active   /   Cast again") : "Rank " + rite.rank + "   /   " + rite.cost + " energy   /   " + rite.recovery + "s";
+		String data = (active & RitePulse.bit(rite)) != 0 ? (rite == Rite.HORIZON ? "Active   /   Strike with lightning" : "Active   /   Cast again") : "Rank " + rite.rank + "   /   " + rite.cost + " energy   /   " + rite.recovery + "s";
 		g.centeredText(font, data, cx, cy + radius + 22, gold);
 		var shortcut = PowersClient.directRites.get(rite);
 		String key = (shortcut.isUnbound() ? PowersClient.riteKey : shortcut).getTranslatedKeyMessage().getString();

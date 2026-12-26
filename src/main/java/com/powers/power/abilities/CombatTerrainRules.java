@@ -1,7 +1,44 @@
 package com.powers.power.abilities;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.IntStream;
+
 /** Pure rank-to-work budgets for persistent offensive terrain scars. */
 public final class CombatTerrainRules {
+	/** Precomputed center-out columns keep small server budgets centered on the impact. */
+	record Column(int x, int z, int depth) {
+		int distanceSquared() {
+			return x * x + z * z;
+		}
+	}
+
+	private static final List<List<Column>> BOWLS = IntStream.rangeClosed(0, 10)
+			.mapToObj(CombatTerrainRules::bowl).toList();
+
+	static List<Column> craterColumns(int rank) {
+		return BOWLS.get(clampRank(rank));
+	}
+
+	private static List<Column> bowl(int rank) {
+		double radius = craterRadius(rank);
+		int bound = (int) radius;
+		var columns = new ArrayList<Column>();
+		for (int x = -bound; x <= bound; x++) {
+			for (int z = -bound; z <= bound; z++) {
+				int distance = x * x + z * z;
+				if (distance > radius * radius) continue;
+				int depth = 1;
+				if (rank >= 3 && distance <= radius * radius * .12) depth++;
+				if (rank >= 7 && distance <= radius * radius * .028) depth++;
+				columns.add(new Column(x, z, depth));
+			}
+		}
+		columns.sort(Comparator.comparingInt(Column::distanceSquared));
+		return List.copyOf(columns);
+	}
+
 	private CombatTerrainRules() {
 	}
 

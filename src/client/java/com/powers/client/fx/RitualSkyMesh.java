@@ -20,8 +20,8 @@ final class RitualSkyMesh {
 	private final double x, y, z, radius, alpha, time;
 	private final int rim, core, haze, stride;
 	private final boolean reduced;
-	// Two orthogonal axes on the plane tangent to the visible face of the sun.
-	private final double ux, uy, uz, vy, vz, crownScale;
+	// A shared sloping plane in the world. A witness walking round the site can see its reverse.
+	private final double tilt, rise, crownScale;
 	private static final double HEIGHT = 0.61;
 
 	RitualSkyMesh(VertexConsumer out, RitualSky sky, double scale, boolean reduced) {
@@ -34,24 +34,13 @@ final class RitualSkyMesh {
 		double distance = p.length();
 		double span = sky.span(reduced);
 		stride = reduced || distance > 3 * span ? 3 : distance > span || scale < 0.8 ? 2 : 1;
-		// Project distant omens onto the visible sky without loading or sampling remote chunks.
-		// The world-space bearing is unchanged. At extreme ranges keep a readable solar disc.
-		double projection = Math.min(1, 100 / (distance + span));
-		x = p.x * projection;
-		z = p.z * projection;
-		radius = Math.max(span, distance * 0.19) * projection;
-		y = Math.max(-radius * 0.42, p.y * projection);
-		double altitude = y + radius * HEIGHT;
-		double length = Math.sqrt(x * x + z * z + altitude * altitude);
-		// Keep the crown within the caster’s vertical field of view. The horizon,
-		// release wave and Heavenfall eclipse still occupy the full world span.
-		crownScale = sky.sign() == AstralSign.COMET ? 1 : Math.clamp(.72 * length / radius, .38, 1);
-		double inv = 1 / (length * (length + altitude));
-		ux = 1 - x * x * inv;
-		uy = -x / length;
-		uz = -x * z * inv;
-		vy = -z / length;
-		vz = 1 - z * z * inv;
+		x = p.x;
+		y = p.y;
+		z = p.z;
+		radius = span;
+		crownScale = sky.sign() == AstralSign.COMET ? 1 : .74;
+		tilt = sky.sign() == AstralSign.COMET ? .31 : .58;
+		rise = Math.sqrt(1 - tilt * tilt);
 		rim = sky.dark() ? CastPalette.INK : sky.tint() & 0xFFFFFF;
 		core = sky.dark() ? 0x999999 : 0xFFFCEB;
 		haze = sky.dark() ? 0x090909 : switch (sky.sign()) {
@@ -88,9 +77,7 @@ final class RitualSkyMesh {
 		a *= crownScale;
 		b *= crownScale;
 		depth *= crownScale;
-		point(a * ux + b * uz - uy * depth,
-				HEIGHT + a * uy + b * vy + (ux + vz - 1) * depth,
-				a * uz + b * vz - vy * depth, color);
+		point(a, HEIGHT - b * tilt + depth * rise, b * rise + depth * tilt, color);
 	}
 
 	/**
@@ -220,12 +207,22 @@ final class RitualSkyMesh {
 		}
 	}
 
-	/** Use the same tangent plane as the corona. Only Heavenfall hides distant clouds. */
+	/** A fixed, solid eclipse seen from any side. Twelve meridians fit the old 72-quad disc budget. */
 	void occult() {
 		double r = 0.165 * 0.94 * RitualSky.smooth((alpha - 0.68) / 0.32);
-		for (int i = 0; i < SIDES; i += stride) {
-			sector(i, i + stride, 0, r, 0xFF010101, 0xFF070707);
+		for (int i = 0; i < SIDES; i += 6) {
+			for (int j = 0; j < SIDES / 2; j += 6) {
+				globe(i, j, r);
+				globe(i + 6, j, r);
+				globe(i + 6, j + 6, r);
+				globe(i, j + 6, r);
+			}
 		}
+	}
+
+	private void globe(int longitude, int latitude, double r) {
+		double band = r * SIN[latitude];
+		point(band * COS[longitude], HEIGHT + r * COS[latitude], band * SIN[longitude], 0xFF030303);
 	}
 
 	/** Augury opens an almond-shaped lid around a narrow pupil on the tangent plane. */
@@ -395,6 +392,21 @@ final class RitualSkyMesh {
 	}
 
 	void point(double dx, double dy, double dz, int argb) {
-		out.addVertex((float) (x + radius * dx), (float) (y + radius * dy), (float) (z + radius * dz)).setColor(argb);
+		worldVertex(out, x + radius * dx, y + radius * dy, z + radius * dz, argb);
+	}
+
+	/** Keep nearby vertices at true block depth. Beyond the local scene compress only
+	 * distance along the sightline, retaining the same angular size and bearing. */
+	static void worldVertex(VertexConsumer out, double x, double y, double z, int argb) {
+		double square = x * x + y * y + z * z;
+		if (square > 256 * 256) {
+			double distance = Math.sqrt(square);
+			double extra = distance - 256;
+			double factor = (256 + 128 * extra / (128 + extra)) / distance;
+			x *= factor;
+			y *= factor;
+			z *= factor;
+		}
+		out.addVertex((float) x, (float) y, (float) z).setColor(argb);
 	}
 }

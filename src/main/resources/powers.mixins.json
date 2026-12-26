@@ -34,7 +34,8 @@
 		"ShadowTintMixin",
 		"SuperSpeedCameraMixin",
 		"VesselCameraMixin",
-		"VesselControlUseMixin"
+		"VesselControlUseMixin",
+		"VoidPrintMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

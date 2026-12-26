@@ -13,9 +13,8 @@ public enum Rite {
 	GRIP("telekinesis", 2, 24, 8, 0xff5b68, "Red Grip", "Hold, scroll to move. Left crushes, right rends. Release to throw."),
 	GAZE("energy_beam", 3, 28, 10, 0xff8653, "Ember Eyes", "Hold to cut through enemies and trees. Release to stop."),
 	SUNDER("energy_drain", 4, 40, 18, 0xffdcab, "Unbinding", "Snap a creature into dust. Sneak to sweep a group."),
-	EFFIGY("void_beam", 6, 48, 24, 0xbaaeda, "Hollow Print", "Sever a creature from its shadow. Sneak to mark a group."),
-	HORIZON("gravity_displacement", 7, 65, 42, 0x69d7eb, "Event Horizon", "Pull creatures into a gravity well. Cast again to eject them."),
-	CHOIR("starfall", 8, 78, 54, 0xffcc86, "Meteor Choir", "Call six falling stars. A gravity well draws them to its heart.");
+	EFFIGY("void_beam", 6, 48, 24, 0xadacaa, "Hollow Print", "Burn a shadow onto a wall or floor. Sneak for a group."),
+	HORIZON("gravity_displacement", 7, 65, 42, 0x69d7eb, "Event Horizon", "Consumes terrain and creatures. Use repeated Lightning Strikes.");
 
 	public static final List<Rite> DIAL = List.of(values());
 	public final String key;

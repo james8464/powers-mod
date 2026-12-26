@@ -2,11 +2,14 @@
 
 ## Unreleased · The Astrolabe
 
-- Choose among 11 rites with H or hold Pick Block. Tap J to cast, hold to channel, or bind separate keys in Controls.
-- Combine Event Horizon and Meteor Choir to guide six comets into a gravity well. Neither rite excavates terrain.
+- Choose among 10 rites with H or hold Pick Block. Tap J to cast, hold to channel, or bind separate keys in Controls.
+- Event Horizon consumes terrain and creatures as it grows. Open it from the Astrolabe or channel Dimensional Anchor with a Nether Star. Only direct casts of Lightning Strike count, with 12 to 96 max-rank hits pooled across players. Repeated strikes can also break hostile kinetic wards, seals and anti-portal fields.
+- Spell geometry follows world depth. Debris picks up local light and block sounds. Heavenfall audio follows the impact point.
+- Heavenfall lifts only blocks removed by the server. Caster rank affects crater depth, radius and damage reach. Major direct hits also carve more cohesive craters.
+- Hollow Print projects a mob’s pose onto the wall or ground for 17 seconds. A short local flash replaces the death cloud. Drops and experience remain available.
 - Control Red Grip with the mouse, slice timber with Ember Eyes, mark groups with Hollow Print and dive through forked lightning with Stormheart.
 - Race through daylight, run through suspended projectiles, return nearby creatures to a time anchor and weave four local biomes. Use a spare world for biome and timber tests.
-- Added 11 server GameTests for the Astrolabe. Update clients and server together.
+- Added server GameTests for the Astrolabe. Update clients and server together.
 
 ## 1.0.9 - 2026-12-22
 

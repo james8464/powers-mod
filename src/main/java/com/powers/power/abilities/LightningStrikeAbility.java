@@ -97,6 +97,7 @@ public final class LightningStrikeAbility extends Ability {
 
 		ScaledMagicValues profile = scaling(player);
 		double range = Math.min(128.0, BASE_RANGE * profile.rangeMultiplier());
+		if (SpellFieldManager.counterWithLightning(player, range)) return true;
 		HitResult hit = PowerTargeting.raycast(player, range);
 		Vec3 requested = hit.getType() == HitResult.Type.MISS
 				? player.getEyePosition().add(player.getLookAngle().scale(range))

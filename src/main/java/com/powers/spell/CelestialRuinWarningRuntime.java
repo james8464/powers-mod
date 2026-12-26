@@ -19,13 +19,13 @@ final class CelestialRuinWarningRuntime {
 
 	/** Returns whether detonation must wait after refreshing any due warning beam. */
 	static boolean awaitingChunks(ServerLevel level, BlockPos center, int countdownRemaining,
-			boolean detonated, int radius, boolean dark) {
+			boolean detonated, int radius, boolean dark, int rank) {
 		if (chunksReady(level, center, radius)) return false;
 		if (CelestialRuinStagingRules.shouldSustainWarning(
 				countdownRemaining, detonated, false) && level.getGameTime() % 10 == 0) {
 			int holdAge = CelestialRuinRules.COUNTDOWN_TICKS + (int) (level.getGameTime() % 200L);
 			CastPalette.run(dark, () -> CelestialRuinFx.beam(
-					level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS, holdAge));
+					level, Vec3.atCenterOf(center), CelestialRuinRules.BEAM_RADIUS, holdAge, rank));
 		}
 		return true;
 	}

@@ -33,6 +33,13 @@ class HeavenfallBowlTest {
 		assertTrue(changed > 30_000);
 		assertTrue(writes > 2_700_000);
 		assertEquals(0, HeavenfallBowl.depth(121, 0, 121, 0));
+		assertTrue(HeavenfallBowl.depth(160, 0, 160, 0, 10) > 0);
+		assertEquals(0, HeavenfallBowl.depth(160, 0, 160, 0, 5));
+		assertEquals(0, HeavenfallBowl.depth(201, 0, 201, 0, 10));
+		assertEquals(9_000, CelestialRuinRules.damageRadius(10));
+		assertEquals(6_000, CelestialRuinRules.damageRadius(0));
+		assertTrue(!HeavenfallInfall.active(101) && HeavenfallInfall.active(100));
+		assertTrue(HeavenfallInfall.active(25) && !HeavenfallInfall.active(24));
 	}
 
 	@Test

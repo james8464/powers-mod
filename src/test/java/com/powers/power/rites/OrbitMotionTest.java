@@ -16,7 +16,7 @@ class OrbitMotionTest {
 	void retainedRitesMatchTheDialAndCommandTree() {
 		var root = RiteCasting.commands().build();
 		var keys = java.util.Set.of("quickening","rewind","rewrite","stillstride","stormheart","grip",
-				"gaze","sunder","effigy","horizon","choir");
+				"gaze","sunder","effigy","horizon");
 		assertEquals(keys, Rite.DIAL.stream().map(r -> r.key).collect(java.util.stream.Collectors.toSet()));
 		var expected = new java.util.HashSet<>(keys);
 		expected.addAll(java.util.List.of("release","near","far","crush","rend"));
@@ -24,31 +24,37 @@ class OrbitMotionTest {
 	}
 
 	@Test
-	void sixStarsSpiralToSeparateImpactsAndFinishAtTheWell() {
-		var center = new Vec3(-19, 64, 47);
-		for (int i = 0; i < OrbitMotion.COUNT; i++) {
-			int start = OrbitMotion.launchTick(i);
-			int end = OrbitMotion.impactTick(i);
-			assertEquals(0.0, OrbitMotion.progress(i, start - 1));
-			assertEquals(1.0, OrbitMotion.progress(i, end + 1));
-			var from = OrbitMotion.comet(center, i, start);
-			for (int age = start + 1; age <= end; age++) {
-				var to = OrbitMotion.comet(center, i, age);
-				assertTrue(from.y > to.y && from.distanceTo(to) < 4);
-				from = to;
-			}
-			assertEquals(center.y, from.y);
-			assertEquals((OrbitMotion.COUNT - 1 - i) * 1.24, from.distanceTo(center), .00001);
+	void growthIsContinuousBoundedAndRankDependent() {
+		assertEquals(.4, OrbitMotion.radius(0));
+		assertTrue(OrbitMotion.growth(10) > OrbitMotion.growth(1));
+		assertEquals(1, OrbitMotion.growth(10));
+		for (int i = 1; i <= OrbitMotion.MAX_AGE; i++) {
+			assertTrue(OrbitMotion.radius(i) > OrbitMotion.radius(i - 1));
+			assertTrue(OrbitMotion.pullRadius(i) > OrbitMotion.radius(i));
 		}
-		assertEquals(OrbitMotion.CHOIR_TICKS, OrbitMotion.impactTick(OrbitMotion.COUNT - 1));
+		assertEquals(10, OrbitMotion.radius(5000));
+		assertEquals(32, OrbitMotion.pullRadius(5000));
+		assertTrue(OrbitMotion.pull(new Vec3(2, 1, 0), 800, false).x < 0);
 	}
 
 	@Test
-	void palettesAndBroadsidesSurviveTheWire() {
+	void everyStageRequiresMoreLightningAndStrongCastersDoMore() {
+		int i = 0;
+		for (int age : new int[]{0, 200, 500, 900}) {
+			assertEquals(i, OrbitMotion.stage(age));
+			int required = OrbitMotion.disruptionRequired(age);
+			assertEquals(new int[]{12,24,48,96}[i++], (int) Math.ceil(required / (double) OrbitMotion.disruption(10)));
+			assertTrue(OrbitMotion.disruption(10) > OrbitMotion.disruption(1));
+		}
+	}
+
+	@Test
+	void flightSnapshotsEncodeTheRealSourceOnlyWhenPresent() {
 		var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
 		try {
-			for (int age : new int[]{-7,-2,-1,0,140}) for (int mask = 0; mask < 4; mask++) {
-				var cue = new OrbitCue(8256, (mask & 1) != 0, new Vec3(25000001.75, -10, -24.25), (mask & 2) != 0, age);
+			for (int age : new int[]{-5,-4,-3,-2,-1,0,140,1200}) {
+				var from = age <= OrbitCue.DEBRIS ? new net.minecraft.core.BlockPos(12, 105, -67) : null;
+				var cue = new OrbitCue(8256, new Vec3(25000001.75, -10, -24.25), true, age, from, from == null ? 0 : 827);
 				OrbitCue.CODEC.encode(buffer, cue);
 				assertTrue(buffer.readableBytes() <= 42);
 				assertEquals(cue, OrbitCue.CODEC.decode(buffer));
@@ -57,12 +63,8 @@ class OrbitMotionTest {
 		} finally {
 			buffer.release();
 		}
-	}
-
-	@Test
-	void badAgesAndPositionsAreRejected() {
-		for (int age : new int[]{-8,161}) assertThrows(IllegalArgumentException.class,
-				() -> new OrbitCue(7, true, Vec3.ZERO, false, age));
-		assertThrows(IllegalArgumentException.class, () -> new OrbitCue(7, true, new Vec3(Double.NaN, 0, 0), false, 0));
+		for (int age : new int[]{-6,-4,1201}) assertThrows(IllegalArgumentException.class,
+				() -> new OrbitCue(7, Vec3.ZERO, false, age, null, 0));
+		assertThrows(IllegalArgumentException.class, () -> new OrbitCue(7, new Vec3(Double.NaN, 0, 0), false, 0, null, 0));
 	}
 }

@@ -282,6 +282,7 @@ public final class SpellCastingManager {
 	}
 
 	private static Component castName(SpellDefinition spell, SpellTarget target) {
+		if (target != null && target.singularity()) return Component.literal("Event Horizon");
 		return FallingOrbit.selected(spell, target) ? Component.translatable("spell.powers.falling_orbit") : spellName(spell);
 	}
 

@@ -18,10 +18,10 @@ class CelestialComfortTest {
 			previous = alpha;
 		}
 		assertEquals(0, previous);
-		assertEquals(255, CelestialComfort.afterglow(400, 1, false));
-		assertEquals(255, CelestialComfort.afterglow(341, 1, false));
-		assertTrue(CelestialComfort.afterglow(200, 1, false) < 40);
-		assertEquals(128, CelestialComfort.afterglow(400, 0.5, false));
+		assertEquals(255, CelestialComfort.afterglow(42, 1, false));
+		assertEquals(255, CelestialComfort.afterglow(41, 1, false));
+		assertTrue(CelestialComfort.afterglow(22, 1, false) < 25);
+		assertEquals(128, CelestialComfort.afterglow(42, 0.5, false));
 	}
 
 	@Test

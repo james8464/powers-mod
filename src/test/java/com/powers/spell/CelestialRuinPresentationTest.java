@@ -36,11 +36,11 @@ class CelestialRuinPresentationTest {
 	}
 
 	@Test
-	void detonationFlashHoldsThenFadesAcrossTwentySeconds() {
-		assertEquals(400, CelestialRuinPresentation.FLASH_TICKS);
-		assertEquals(255, CelestialRuinPresentation.flashAlpha(400));
-		assertEquals(255, CelestialRuinPresentation.flashAlpha(341));
-		assertTrue(CelestialRuinPresentation.flashAlpha(200) < 255);
+	void detonationFlashRevealsTheWorldAfterTwoTicks() {
+		assertEquals(42, CelestialRuinPresentation.FLASH_TICKS);
+		assertEquals(255, CelestialRuinPresentation.flashAlpha(42));
+		assertEquals(255, CelestialRuinPresentation.flashAlpha(41));
+		assertTrue(CelestialRuinPresentation.flashAlpha(39) < 255);
 		assertEquals(0, CelestialRuinPresentation.flashAlpha(0));
 	}
 

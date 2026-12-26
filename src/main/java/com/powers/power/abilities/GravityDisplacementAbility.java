@@ -99,7 +99,8 @@ public final class GravityDisplacementAbility extends Ability {
 				SELECTED_MODES.getOrDefault(owner, GravityDisplacementRules.Mode.ORBIT),
 				GravityDisplacementRules.targetLimit(empoweredImpact, ancientMastery),
 				empoweredImpact, ancientMastery, scaledPotency(player, 4.0F),
-				Math.min(1.5, 1.05 * scaling(player).potencyMultiplier()));
+				Math.min(1.5, 1.05 * scaling(player).potencyMultiplier()),
+				CombatTerrainImpact.tier(player, CastScalingContext.currentSource(), "gravity_displacement"));
 		ACTIVE.put(owner, field);
 		player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,
 				duration + RELEASE_SLOW_FALL_TICKS, 0, true, true));
@@ -318,6 +319,7 @@ public final class GravityDisplacementAbility extends Ability {
 	private static void collapse(ServerLevel level, ServerPlayer owner, GravityField field,
 			boolean naturalExpiry, boolean interrupted) {
 		boolean empowered = naturalExpiry && field.empoweredImpact && owner != null;
+		boolean struck = false;
 		for (UUID id : new ArrayList<>(field.captured)) {
 			Entity entity = level.getEntity(id);
 			if (!(entity instanceof LivingEntity target) || !target.isAlive()) continue;
@@ -341,8 +343,12 @@ public final class GravityDisplacementAbility extends Ability {
 			if (empowered && PowerProtection.mayHarm(owner, target)
 					&& !MagicShieldManager.global().active(
 							target.getUUID(), level.getServer().getTickCount())) {
-				target.hurtServer(level, PowerDamage.source(owner), field.impactDamage);
+				if (target.hurtServer(level, PowerDamage.source(owner), field.impactDamage)) struck = true;
 			}
+		}
+		// One impact for the whole field. Dispel, empty release and blocked hits leave no scar.
+		if (struck && field.terrainTier > 0 && owner != null && owner.isAlive() && owner.level() == level) {
+			CombatTerrainImpact.crater(level, owner, field.center, field.terrainTier);
 		}
 		field.captured.clear();
 		TARGET_OWNERS.entrySet().removeIf(entry -> entry.getValue().equals(field.owner));
@@ -414,13 +420,14 @@ public final class GravityDisplacementAbility extends Ability {
 		private final boolean ancientMastery;
 		private final float impactDamage;
 		private final double collapseForce;
+		private final int terrainTier;
 		private final Set<UUID> captured = new LinkedHashSet<>();
 		private final Map<UUID, Long> resistanceCues = new HashMap<>();
 		private final Map<UUID, GravityDisplacementRules.CaptureDecision> resistanceSnapshots = new HashMap<>();
 		private GravityField(UUID owner, ResourceKey<Level> dimension, CastSource castSource, Vec3 center,
 				long openedAt, long expiresAt, double radius, GravityDisplacementRules.Mode mode, int targetLimit,
 				boolean empoweredImpact, boolean ancientMastery, float impactDamage,
-				double collapseForce) {
+				double collapseForce, int terrainTier) {
 			this.owner = owner;
 			this.dimension = dimension;
 			this.castSource = castSource;
@@ -434,6 +441,7 @@ public final class GravityDisplacementAbility extends Ability {
 			this.ancientMastery = ancientMastery;
 			this.impactDamage = impactDamage;
 			this.collapseForce = collapseForce;
+			this.terrainTier = terrainTier;
 		}
 	}
 }
