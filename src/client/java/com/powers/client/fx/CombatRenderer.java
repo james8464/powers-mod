@@ -209,11 +209,30 @@ public final class CombatRenderer {
 	}
 
 	static void line(VertexConsumer out, Vec3 a, Vec3 b, double width, int color, double alpha) {
-		var n = a.cross(b).normalize();
-		if (n.lengthSqr() < .5) n = EAST;
-		var da = n.scale(width * Math.min(1, a.lengthSqr()));
-		var db = n.scale(width * Math.min(1, b.lengthSqr()));
-		quad(out, a.subtract(da), a.add(da), b.add(db), b.subtract(db), color, alpha);
+		int opacity = Math.clamp((int) (alpha * 255), 0, 255);
+		if (opacity == 0 || width == 0) return;
+		// Hot path shared by spell filaments, wakes and orbit trails. Expand
+		// directly into the vertex buffer instead of building four corner Vec3s.
+		double nx = a.y * b.z - a.z * b.y;
+		double ny = a.z * b.x - a.x * b.z;
+		double nz = a.x * b.y - a.y * b.x;
+		double length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+		if (length < 1e-4) {
+			nx = 1; ny = 0; nz = 0;
+		} else {
+			width /= length;
+		}
+		double da = width * Math.min(1, a.lengthSqr());
+		double db = width * Math.min(1, b.lengthSqr());
+		int tint = (opacity << 24) | color;
+		offset(out, a, nx, ny, nz, -da, tint);
+		offset(out, a, nx, ny, nz, da, tint);
+		offset(out, b, nx, ny, nz, db, tint);
+		offset(out, b, nx, ny, nz, -db, tint);
+	}
+
+	private static void offset(VertexConsumer out, Vec3 p, double x, double y, double z, double scale, int tint) {
+		out.addVertex((float) (p.x + x * scale), (float) (p.y + y * scale), (float) (p.z + z * scale)).setColor(tint);
 	}
 
 	static void quad(VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, double alpha) {

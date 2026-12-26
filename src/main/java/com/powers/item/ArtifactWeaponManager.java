@@ -156,30 +156,30 @@ public final class ArtifactWeaponManager {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		List<Action> menuActions = actions(alignment);
 		boolean free = TestingOverrides.energyDisabled(player.getUUID());
+		boolean focus = ArtifactEnergyModifiers.carries(player, ArtifactRole.DESTRUCTIVE_FOCUS);
+		int rank = rank(player, alignment);
+		int sizeOption = data.getSizeMorphOption();
+		int gravityOption = com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(player.getUUID());
 		List<ArtifactActionSnapshot> snapshots = menuActions.stream().map(action -> {
 			int authoredCost = CastScalingContext.withSource(CastSource.ARTIFACT,
 					() -> PowerEnergy.costBeforeArtifact(player, action.ability()));
-			ArtifactEnergyModifiers.Quote quote = ArtifactEnergyModifiers.quote(
-					ArtifactEnergyModifiers.carries(player, ArtifactRole.DESTRUCTIVE_FOCUS),
+			ArtifactEnergyModifiers.Quote quote = ArtifactEnergyModifiers.quote(focus,
 					action.ability().id().getPath(), authoredCost);
 			boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
-			int maximum = dismissing || action.ability().isToggle() ? 0 : cooldown(player, alignment, action);
+			int maximum = dismissing || action.ability().isToggle() ? 0 : cooldown(player, alignment, action, rank);
 			int remaining = maximum <= 0 ? 0 : Math.min(maximum,
 					ActivationCooldowns.remainingTicks(player, action.ability()));
 			boolean active = dismissing || action.ability().isToggle() && data.isToggleActive(toggleKey(action));
-			boolean locked = !ArtifactSelectionRules.maySelect(action.definition(), alignment,
-					rank(player, alignment));
+			boolean locked = !ArtifactSelectionRules.maySelect(action.definition(), alignment, rank);
 			int variant = action.ability() instanceof com.powers.power.crystals.SizeShiftAbility
 					? com.powers.power.crystals.SizeShiftAbility.selectedOption(player)
 					: com.powers.item.artifact.ArtifactMenuRules.selectionVariant(
-					action.ability().id().getPath(), data.getSizeMorphOption(),
-					com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(
-							player.getUUID()));
+					action.ability().id().getPath(), sizeOption, gravityOption);
 			return new ArtifactActionSnapshot(action.definition().key(), action.definition().category(),
 					free || dismissing ? 0 : quote.cost(), free || dismissing ? 0 : quote.saved(), remaining, maximum, active, locked, variant);
 		}).toList();
 		ShadowSwordPackets.openMenu(player, alignment, ArtifactSelectionState.selected(player, alignment),
-				rank(player, alignment), data.getSizeMorphOption(), data.energy(),
+				rank, sizeOption, data.energy(),
 				ArtifactSelectionState.favourites(player, alignment),
 				ArtifactSelectionState.recents(player, alignment), snapshots);
 	}
@@ -226,9 +226,13 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static int cooldown(ServerPlayer player, ArtifactAlignment alignment, Action action) {
+		return cooldown(player, alignment, action, rank(player, alignment));
+	}
+
+	private static int cooldown(ServerPlayer player, ArtifactAlignment alignment, Action action, int rank) {
 		if (TestingOverrides.cooldownsDisabled(player.getUUID())) return 0;
 		return CastScalingContext.withSource(CastSource.ARTIFACT,
-				() -> ArtifactCooldownRules.cooldownTicks(alignment, rank(player, alignment),
+				() -> ArtifactCooldownRules.cooldownTicks(alignment, rank,
 						action.ability().cooldownTicksFor(player, PlayerPowers.get(player))));
 	}
 

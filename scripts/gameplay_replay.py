@@ -65,7 +65,7 @@ def live_menus(script, home, role):
             tick += 50
         if action in ("GRIMOIRE", "CRYSTAL") or (action == "ARTIFACT" and not has_revision):
             output += [f"{tick}\tKEY\tsneak on", f"{tick+8}\tUSE\tmain",
-                       f"{tick+22}\tSCREENSHOT\tmenu-{tick}"]
+                       f"{tick+20}\tCLEAN\tui", f"{tick+22}\tSCREENSHOT\tmenu-{tick}"]
             if action == "ARTIFACT":
                 output.append(f"{tick+24}\tCLOSE\tscreen")
             output.append(f"{tick+26}\tKEY\tsneak off")
@@ -76,9 +76,13 @@ def live_menus(script, home, role):
             output.append(f"{tick}\tBIND\t{arg}")
             # Binding opens a new server-authored wheel. Allow its round trip
             # before capturing the selection and submitting the original action.
+            output.append(f"{tick+44}\tCLEAN\tui")
             output.append(f"{tick+46}\tSCREENSHOT\tbinding-{tick}")
             shift += 50
             tick += 50
+        # The item gallery records only the held model. Keep diagnostics in the logs.
+        if action == "SCREENSHOT" and home.name == "items":
+            output.append(f"{tick}\tCLEAN\tui")
         output.append(f"{tick}\t{action}\t{arg}")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")

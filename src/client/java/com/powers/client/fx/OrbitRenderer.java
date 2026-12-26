@@ -20,7 +20,31 @@ import java.util.Map;
 
 /** Interpolate between authoritative growth samples. Stop on lost ownership or stale snapshots. */
 public final class OrbitRenderer {
-	private record Track(OrbitCue cue, long born, long sample, double speed) {}
+	// Stage changes send extra snapshots between normal heartbeats. Blend small
+	// prediction errors away instead of snapping the disk backward on arrival.
+	record Track(OrbitCue cue, long sample, double start, double speed) {
+		static Track update(Track old, OrbitCue cue, long now) {
+			if (old == null || cue.age() == 0 || !old.cue.point().equals(cue.point())) {
+				return new Track(cue, now, cue.age(), 1);
+			}
+			long elapsed = now - old.sample;
+			double rate = elapsed <= 0 ? old.speed
+					: Math.clamp((cue.age() - old.cue.age()) / (double) elapsed, .5, 1);
+			double previous = old.at(now);
+			if (cue.age() == OrbitMotion.MAX_AGE) {
+				// Keep the current spin phase when growth reaches the cap, even
+				// if the owner needed more than MAX_AGE ticks to grow the field.
+				return new Track(cue, now, Math.max(previous, cue.age()), 1);
+			}
+			return new Track(cue, now, Math.clamp(previous, cue.age() - 10, cue.age() + 10), rate);
+		}
+
+		double at(double time) {
+			double elapsed = Math.max(0, time - sample);
+			double correction = cue.age() == OrbitMotion.MAX_AGE ? 0 : (cue.age() - start) * Math.min(1, elapsed / 20);
+			return start + elapsed * speed + correction;
+		}
+	}
 	private record View(Vec3 p, double time, boolean dark) {}
 	private record Echo(OrbitCue cue, long start, double size) {}
 	private static final ArrayList<Echo> ECHOES = new ArrayList<>();
@@ -56,9 +80,7 @@ public final class OrbitRenderer {
 		if (world != level) { reset(); world = level; }
 		long now = level.getGameTime();
 		if (cue.source() != null) {
-			var well = TRACKS.get(cue.owner());
-			double radius = well == null || cue.age() == OrbitCue.HEAVENFALL ? 0 : OrbitMotion.radius(well.cue.age());
-			InfallBlocks.accept(cue, now, radius);
+			InfallBlocks.accept(cue, now);
 			return;
 		}
 		Track old = TRACKS.get(cue.owner());
@@ -69,10 +91,16 @@ public final class OrbitRenderer {
 			ECHOES.add(new Echo(cue, now, old == null ? 1 : OrbitMotion.radius(old.cue.age())));
 			return;
 		}
-		boolean keep = old != null && cue.age() > 0 && old.cue.point().equals(cue.point());
-		double speed = keep ? Math.clamp((cue.age() - old.cue.age()) / 20.0, .5, 1) : 1;
 		if (old == null && TRACKS.size() >= 32) TRACKS.remove(TRACKS.keySet().iterator().next());
-		TRACKS.put(cue.owner(), new Track(cue, keep ? old.born : now - cue.age(), now, speed));
+		TRACKS.put(cue.owner(), Track.update(old, cue, now));
+	}
+
+	static double debrisRadius(OrbitCue cue, double time) {
+		if (cue.age() != OrbitCue.DEBRIS) return 0;
+		Track field = TRACKS.get(cue.owner());
+		// A collapse or a stale track must not uncover swallowed blocks.
+		if (field == null || !field.cue.point().equals(cue.point())) return Double.POSITIVE_INFINITY;
+		return OrbitMotion.radius(field.at(time));
 	}
 
 	private static void render(LevelSubmitContext context) {
@@ -89,7 +117,7 @@ public final class OrbitRenderer {
 		for (var track : TRACKS.values()) {
 			var c = track.cue;
 			if (c.point().distanceToSqr(eye) > 144 * 144) continue;
-			double age = c.age() == OrbitMotion.MAX_AGE ? now - track.born : c.age() + (now - track.sample) * track.speed;
+			double age = track.at(now);
 			views.add(new View(c.point().subtract(eye), age, c.dark()));
 		}
 		views.sort(Comparator.comparingDouble(v -> v.p.lengthSqr()));

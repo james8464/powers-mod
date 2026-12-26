@@ -198,12 +198,12 @@ public final class PlayerPowers {
 			target.setAttached(PlayerConsentAttachments.type(kind), allowed);
 		}
 		public List<String> getSlotIds() {
+			return List.copyOf(validatedSlots());
+		}
+
+		private List<String> validatedSlots() {
 			List<String> slots = target.getAttachedOrElse(POWER_SLOTS, List.of());
-			if (slots.isEmpty()) return List.of();
-			boolean canonical = slots.size() == SLOT_COUNT
-					&& slots.stream().distinct().count() == SLOT_COUNT
-					&& slots.stream().allMatch(PowerRegistry::contains);
-			if (canonical) return List.copyOf(slots);
+			if (slots.isEmpty() || SaveMigrationRules.hasDistinctPowers(slots)) return slots;
 			if (!(target instanceof ServerPlayer player)) return List.of();
 			List<String> migrated = SaveMigrationRules.canonicalPowerSlots(
 					slots, PlayerPowerAffinity.allegiance(player));
@@ -350,7 +350,7 @@ public final class PlayerPowers {
 		}
 
 		public Power getPower(int slot) {
-			List<String> slots = getSlotIds();
+			List<String> slots = validatedSlots();
 			if (slot < 0 || slot >= slots.size()) {
 				return null;
 			}
@@ -360,7 +360,7 @@ public final class PlayerPowers {
 		}
 
 		public boolean hasAssigned() {
-			return getSlotIds().size() == SLOT_COUNT;
+			return validatedSlots().size() == SLOT_COUNT;
 		}
 
 		/**

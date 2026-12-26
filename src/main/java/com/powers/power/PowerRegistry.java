@@ -30,6 +30,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,12 +43,15 @@ import java.util.Random;
 public final class PowerRegistry {
 	// LinkedHashMap keeps registration order so the power list is stable
 	private static final Map<Identifier, Power> POWERS = new LinkedHashMap<>();
+	// Slot and command lookups use both spellings, including on every active toggle tick.
+	private static final Map<String, Power> BY_NAME = new HashMap<>();
 
 	private PowerRegistry() {
 	}
 
 	public static void initialize() {
 		POWERS.clear();
+		BY_NAME.clear();
 		register("size_shift", 0xFFD600, new SizeMorphAbility());
 		register("time_shift", 0xFFD700, new TeleportAbility());
 		register("flight", 0xFFFFFF, new FlightAbility());
@@ -85,6 +89,8 @@ public final class PowerRegistry {
 
 	private static void register(Power power) {
 		POWERS.put(power.id(), power);
+		BY_NAME.put(power.id().toString(), power);
+		BY_NAME.put(power.id().getPath(), power);
 	}
 
 	public static List<Power> getAll() {
@@ -108,13 +114,7 @@ public final class PowerRegistry {
 	}
 
 	public static Power get(String idString) {
-		if (idString == null || idString.isBlank()) {
-			return null;
-		}
-		// Normalize bare names so commands and saved names share one canonical identity.
-		String normalized = idString.indexOf(':') < 0 ? PowersMod.MOD_ID + ":" + idString : idString;
-		Identifier id = Identifier.tryParse(normalized);
-		return id != null ? get(id) : null;
+		return BY_NAME.get(idString);
 	}
 
 	public static boolean contains(String idString) {

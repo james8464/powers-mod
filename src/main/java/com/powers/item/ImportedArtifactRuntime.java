@@ -1,7 +1,6 @@
 package com.powers.item;
 
 import com.powers.PowerStatusEffects;
-import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -16,8 +15,9 @@ public final class ImportedArtifactRuntime {
 	private ImportedArtifactRuntime() {
 	}
 
-	public static void tickPlayer(ServerPlayer player, int tick) {
-		if (tick % 20 != 0) return;
+	/** Returns whether the player's final HUD snapshot needs an energy update. */
+	public static boolean tickPlayer(ServerPlayer player, int tick) {
+		if (tick % 20 != 0) return false;
 		List<String> attunementTextures = new ArrayList<>();
 		ImportedArtifactRules.HeartSpecialization strongestHeart =
 				ImportedArtifactRules.HeartSpecialization.NONE;
@@ -38,6 +38,8 @@ public final class ImportedArtifactRuntime {
 			}
 			celestialFocus |= relic.role() == ArtifactRole.CELESTIAL_FOCUS;
 		}
+		if (attunementTextures.isEmpty() && !celestialFocus
+				&& strongestHeart == ImportedArtifactRules.HeartSpecialization.NONE) return false;
 		Map<ImportedArtifactRules.AttunementSchool, ImportedArtifactRules.AttunementProfile> attunements =
 				ImportedArtifactRules.strongestAttunements(attunementTextures);
 		PlayerPowers.PlayerPowersData powers = PlayerPowers.get(player);
@@ -46,7 +48,7 @@ public final class ImportedArtifactRuntime {
 		int energy = ImportedArtifactRules.cappedPassiveEnergy(
 				attunementEnergy, celestialFocus,
 				strongestHeart == ImportedArtifactRules.HeartSpecialization.GHOUL);
-		if (energy > 0 && powers.regenerateEnergy(energy)) PowersPackets.syncTo(player);
+		boolean changed = energy > 0 && powers.regenerateEnergy(energy);
 		boolean wounded = ImportedArtifactRules.wounded(player.getHealth(), player.getMaxHealth());
 		ImportedArtifactRules.AttunementProfile warding = attunements.get(
 				ImportedArtifactRules.AttunementSchool.WARDING);
@@ -67,5 +69,6 @@ public final class ImportedArtifactRuntime {
 					MobEffects.RESISTANCE, 40, 0, true, true));
 			case GHOUL, NONE -> { }
 		}
+		return changed;
 	}
 }

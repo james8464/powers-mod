@@ -10,7 +10,7 @@ This branch targets Minecraft 26.4.1. The 26.2 build remains on the finalise-sta
 
 The sky over Bellwake fell low enough to scrape the weathervane. By morning the town had gone and twenty-three stars had appeared. Mara recorded twenty-two names.
 
-Use an innate power to see its constellation in first person. The first successful use adds a memory to your private journal. A kite, a ladder and a ferryman’s lantern each have a witness. Fireballs and lightning keep their familiar attacks.
+Use an innate power to see its constellation in first person. The first successful use adds a memory to your private journal. Hover over its Bellwake message to read it or click to open the full page. A kite, a ladder and a ferryman’s lantern each have a witness. Fireballs and lightning keep their familiar attacks.
 
 - Open `/powers bellwake` for your progress. Pages 1–6 compare matching landmarks in the Light and Dark realms. For example, `/powers bellwake 4` shows the settlement. Missing entries give coordinates.
 - Pages 7–10 collect the twenty-three stories. You can finish the mystery with any one innate power. Your existing realm discoveries count.
@@ -126,7 +126,7 @@ Focused rites require the same rank as their Astrolabe versions and use the book
 
 One travelling fault or bound block per player. Use its Astrolabe rite again to release it. Breaking the anchor, leaving its dimension or moving over 64 blocks away also ends it. Lightning Strike charges a bell by 24 points. Two to five hits break a magnetic or silence field. A broken field leaves the block intact.
 
-Reclamation remembers up to 8,192 recent cells per dimension for two minutes in the current session. It can mend Sundering, combat craters, beam scars and lifted natural blocks. It cannot rebuild entire Heavenfall craters, containers or ore veins. Datapacks can customise the powers:restorable_earth block tag.
+Reclamation travels outwards from the caster and fills each column from the bottom up. New blocks and living creatures in its path are left alone. It remembers up to 8,192 recent cells per dimension for two minutes in the current session. It can mend Sundering, combat craters, beam scars and lifted natural blocks. It cannot rebuild entire Heavenfall craters, containers or ore veins. Datapacks can customise the powers:restorable_earth block tag.
 
 ### Working together
 

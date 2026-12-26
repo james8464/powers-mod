@@ -71,6 +71,8 @@ public final class CastingPoseGameTests {
 			cast.invoke(guardian, helper.getLevel(), target);
 			assertPose(helper, guardian, CastingPose.PROJECT, CastingStyle.DARKNESS,
 					"Dark guardian lightning");
+			helper.assertTrue(target.getLastDamageSource() instanceof com.powers.power.PowerDamage.Lightning,
+					"Guardian lightning lost its strike identity and could not ground on a ward");
 			helper.succeed();
 		} catch (ReflectiveOperationException | java.util.NoSuchElementException failure) {
 			helper.fail("Dark guardian production pose seam missing: " + failure.getMessage());

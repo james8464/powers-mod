@@ -22,6 +22,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +32,7 @@ import java.util.UUID;
 /** A physical focus is the duration, line-of-sight and counterplay boundary. */
 final class AnchoredRite extends EarthRites.Working {
 	private final Vec3 center;
+	private final AABB area;
 	private final int radius;
 	private final boolean dark;
 	private int supply, age;
@@ -40,6 +42,7 @@ final class AnchoredRite extends EarthRites.Working {
 		this.dark = dark;
 		center = Vec3.atCenterOf(origin);
 		radius = (rite == Rite.SILENCE ? 7 : 6) + rank;
+		area = new AABB(origin).inflate(radius);
 		supply = rite == Rite.REFUGE ? 32 + 8 * rank : 2 + rank / 3;
 	}
 
@@ -67,8 +70,10 @@ final class AnchoredRite extends EarthRites.Working {
 		if (!matches(level, origin, rite) || PowerProtection.isSafeZone(level, center)
 				|| !PowerProtection.mayRitual(owner, level, origin) || owner.distanceToSqr(center) > 64 * 64
 				|| rite != Rite.SILENCE && AmethystDampening.isDampenedAt(level, origin)) return false;
-		if (age == 0) PowerFx.sound(level, center, rite == Rite.REFUGE ? SoundEvents.BELL_RESONATE
-				: SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, rite == Rite.SILENCE ? .5f : 1.15f);
+		if (age == 0) {
+			if (rite == Rite.REFUGE) ring(owner);
+			else PowerFx.sound(level, center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, rite == Rite.SILENCE ? .5f : 1.15f);
+		}
 		if (age % 10 == 0) PowerFx.burst(level, center.add(0, .65, 0),
 				rite == Rite.REFUGE ? ParticleTypes.WAX_ON : rite == Rite.LODESTONE ? ParticleTypes.ELECTRIC_SPARK
 						: ParticleTypes.SCULK_SOUL, 4, .34, .04);
@@ -76,6 +81,12 @@ final class AnchoredRite extends EarthRites.Working {
 		if (rite == Rite.LODESTONE && age % 2 == 0) deflect(owner);
 		age++;
 		return true;
+	}
+
+	private void ring(ServerPlayer player) {
+		if (level.getBlockState(origin).getBlock() instanceof BellBlock bell)
+			bell.attemptToRing(player, level, origin, player.getDirection());
+		PowerFx.burst(level, center.add(0, .35, 0), dark ? ParticleTypes.SMOKE : ParticleTypes.WAX_ON, 12, .45, .15);
 	}
 
 	boolean spent() { return supply <= 0 && rite != Rite.REFUGE; }
@@ -87,6 +98,7 @@ final class AnchoredRite extends EarthRites.Working {
 						player.getEyePosition(), center).isPresent()) return false;
 		if (rite == Rite.REFUGE) {
 			supply = Math.min(32 + 8 * rank, supply + 24);
+			ring(player);
 			PowerFx.sound(level, center, SoundEvents.BELL_RESONATE, 1.6f, 1.3f);
 		} else {
 			if (player != owner && (player.isAlliedTo(owner) || !player.canHarmPlayer(owner)
@@ -115,9 +127,10 @@ final class AnchoredRite extends EarthRites.Working {
 
 	private void shelter(ServerPlayer owner) {
 		if (supply <= 0) return;
+		int links = 0;
 		var shields = MagicShieldManager.global();
 		int tick = level.getServer().getTickCount();
-		for (var target : BoundedEntityCandidates.living(level, new AABB(origin).inflate(radius), 48,
+		for (var target : BoundedEntityCandidates.living(level, area, 48,
 				t -> t.isAlive() && !t.isSpectator() && t.distanceToSqr(center) <= radius * radius
 						&& (t instanceof Villager || t instanceof ServerPlayer && !t.isShiftKeyDown()))) {
 			if (PowerProtection.isSafeZone(level, target.position()) || !PowerProtection.mayRitual(owner, level, target.blockPosition())
@@ -130,14 +143,22 @@ final class AnchoredRite extends EarthRites.Working {
 			} else spent = shields.mend(id, tick, dark, Math.min(supply, 2 + rank / 3));
 			if (spent <= 0) continue;
 			supply -= (int) Math.ceil(spent);
-			PowerFx.burst(level, target.getEyePosition(), ParticleTypes.WAX_ON, 4, .45, .02);
+			if (!target.isInvisible()) {
+				PowerFx.burst(level, target.getEyePosition(), dark ? ParticleTypes.SMOKE : ParticleTypes.WAX_ON, 4, .45, .02);
+				if (links < 4 && target.distanceToSqr(center) > 1) {
+					// One beam packet replaces five separate viewer searches.
+					PowerFx.beam(level, center, target.getBoundingBox().getCenter(),
+							PowerFx.dust(dark ? 0x171717 : 0xffd87a, .74f), 10);
+					links++;
+				}
+			}
 			if (supply <= 0) break;
 		}
 	}
 
 	private void deflect(ServerPlayer owner) {
 		if (GlobalTimeStopManager.isStopped(level.getServer())) return;
-		for (var arrow : BoundedEntityCandidates.ofClass(level, Arrow.class, new AABB(origin).inflate(radius), 32,
+		for (var arrow : BoundedEntityCandidates.ofClass(level, Arrow.class, area, 32,
 				a -> a.isAlive() && !a.isNoPhysics() && !EntityFreezeController.isFrozen(a)
 						&& a.getDeltaMovement().lengthSqr() > .01
 						&& a.distanceToSqr(center) <= radius * radius)) {

@@ -9,6 +9,7 @@ import java.util.List;
 import static com.powers.force.LivingForceKind.DARKNESS;
 import static com.powers.force.LivingForceKind.PURE_LIGHT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LivingForceIndexTest {
@@ -106,6 +107,46 @@ class LivingForceIndexTest {
 		assertEquals(List.of(darkness), sample.positions());
 		assertEquals(1, sample.inspectedEntries());
 		assertTrue(!sample.truncated());
+	}
+
+	@Test
+	void crowdedAuraPulsesResumeAfterTheLastVisitedPlayer() {
+		var index = new LivingForceIndex();
+		for (int i = 0; i < 260; i++) assertEquals(i % 130, index.nextAuraAnchor(130));
+		assertEquals(0, index.nextAuraAnchor(3));
+		assertEquals(1, index.nextAuraAnchor(3));
+		assertEquals(0, index.nextAuraAnchor(1));
+		index.clear();
+		assertEquals(0, index.nextAuraAnchor(130));
+	}
+
+	@Test
+	void aurasStopAtFirstLiveCellAndSkipOpposingChunks() {
+		var index = new LivingForceIndex();
+		for (int y = 0; y < 128; y++) {
+			index.add(BlockPos.asLong(1, y, 1), PURE_LIGHT);
+			index.add(BlockPos.asLong(17, y, 1), DARKNESS);
+		}
+		assertTrue(index.anyWithin(16.5, 64.5, 1.5, 80, DARKNESS, 32,
+				ignored -> LivingForceIndex.Presence.PRESENT));
+		assertEquals(1, index.diagnostics().candidates());
+	}
+
+	@Test
+	void aurasPruneStaleCellsButRetainUnloadedOnesAndRespectProbeLimit() {
+		var index = new LivingForceIndex();
+		long unloaded = BlockPos.asLong(1, 64, 1);
+		index.add(unloaded, DARKNESS);
+		for (int x = 16; x < 22; x++) index.add(BlockPos.asLong(x, 64, 1), DARKNESS);
+		assertFalse(index.anyWithin(16.5, 64.5, 1.5, 24, DARKNESS, 3, pos ->
+				pos == unloaded ? LivingForceIndex.Presence.UNLOADED : LivingForceIndex.Presence.STALE));
+		assertEquals(3, index.diagnostics().candidates());
+		assertEquals(2, index.diagnostics().staleRemovals());
+		assertEquals(5, index.size());
+		assertFalse(index.anyWithin(16.5, 64.5, 1.5, 24, DARKNESS, 32, pos ->
+				pos == unloaded ? LivingForceIndex.Presence.UNLOADED : LivingForceIndex.Presence.STALE));
+		assertEquals(1, index.diagnostics().chunks());
+		assertEquals(List.of(unloaded), index.within(16.5, 64.5, 1.5, 24, DARKNESS));
 	}
 
 	@Test

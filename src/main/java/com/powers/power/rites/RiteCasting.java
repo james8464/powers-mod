@@ -132,6 +132,7 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void tick(MinecraftServer server) {
+		ScarMemory.tick(server);
 		EarthRites.tick(server);
 		TemporalRites.tick(server);
 		CombatRites.tick(server);
@@ -140,6 +141,7 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void clear(UUID player) {
+		ScarMemory.clear(player);
 		EarthRites.clear(player);
 		TemporalRites.clear(player);
 		CombatRites.clear(player);

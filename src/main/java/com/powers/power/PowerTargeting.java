@@ -24,12 +24,14 @@ public final class PowerTargeting {
 	 * or a miss when nothing is in range
 	 */
 	public static HitResult raycast(ServerPlayer player, double range) {
-		HitResult block = player.pick(range, 0.0F, false);
+		// Sample both intersections at the current server pose, including after a rapid turn.
+		HitResult block = player.pick(range, 1.0F, false);
 		Vec3 start = player.getEyePosition();
-		Vec3 end = start.add(player.getLookAngle().scale(range));
+		Vec3 ray = player.getLookAngle().scale(range);
+		Vec3 end = start.add(ray);
 		EntityHitResult entity = ProjectileUtil.getEntityHitResult(
 				player, start, end,
-				player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0),
+				player.getBoundingBox().expandTowards(ray).inflate(1.0),
 				e -> e.isAlive() && e.isPickable() && !e.isSpectator() && e != player,
 				maxDistanceSquared(range));
 		double blockDistance = block.getType() == HitResult.Type.MISS

@@ -38,13 +38,20 @@ public final class LivingForceFrontierSavedData extends SavedData {
 
 	LivingForceFrontierSavedData(List<String> encoded) {
 		for (String row : encoded == null ? List.<String>of() : encoded) {
-			decodeEntry(row).ifPresent(entry -> chunks.put(
+			decodeEntry(row).filter(entry -> !entry.positions().isEmpty()).ifPresent(entry -> chunks.put(
 					new Key(entry.dimension(), entry.chunk()), new LinkedHashMap<>(entry.positions())));
 		}
 	}
 
 	public boolean hasChunk(String dimension, long chunk) {
 		return chunks.containsKey(new Key(dimension, chunk));
+	}
+
+	/** Empty markers authorize live mutations only while the fully scanned chunk is loaded. */
+	void forgetEmptyChunk(String dimension, long chunk) {
+		Key key = new Key(dimension, chunk);
+		Map<Long, LivingForceKind> frontier = chunks.get(key);
+		if (frontier != null && frontier.isEmpty()) chunks.remove(key);
 	}
 
 	public Map<Long, LivingForceKind> frontier(String dimension, long chunk) {
@@ -55,13 +62,14 @@ public final class LivingForceFrontierSavedData extends SavedData {
 	public void replaceChunk(String dimension, long chunk, Map<Long, LivingForceKind> positions) {
 		Key key = new Key(dimension, chunk);
 		Map<Long, LivingForceKind> replacement = new LinkedHashMap<>();
-		if (positions != null) positions.entrySet().stream()
+		if (positions != null && !positions.isEmpty()) positions.entrySet().stream()
 				.filter(entry -> entry.getKey() != null && entry.getValue() != null)
 				.sorted(Map.Entry.comparingByKey())
 				.forEach(entry -> replacement.put(entry.getKey(), entry.getValue()));
-		if (replacement.equals(chunks.get(key))) return;
+		Map<Long, LivingForceKind> previous = chunks.get(key);
+		if (replacement.equals(previous)) return;
 		chunks.put(key, replacement);
-		setDirty();
+		if (previous != null || !replacement.isEmpty()) setDirty();
 	}
 
 	public void update(String dimension, long chunk, long position, LivingForceKind kind) {
@@ -74,8 +82,9 @@ public final class LivingForceFrontierSavedData extends SavedData {
 		if (previous != kind) setDirty();
 	}
 
-	private List<String> snapshot() {
+	List<String> snapshot() {
 		return chunks.entrySet().stream()
+				.filter(entry -> !entry.getValue().isEmpty())
 				.sorted(Comparator.comparing((Map.Entry<Key, ?> entry) -> entry.getKey().dimension())
 						.thenComparingLong(entry -> entry.getKey().chunk()))
 				.map(entry -> encodeEntry(entry.getKey().dimension(), entry.getKey().chunk(), entry.getValue()))

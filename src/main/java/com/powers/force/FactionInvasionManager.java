@@ -51,7 +51,7 @@ public final class FactionInvasionManager {
 			ServerLevel level = (ServerLevel) player.level();
 			if (PowerProtection.isSafeZone(level, player.position())) return true;
 			LivingForceKind force = opposingForce(level, player);
-			if (force != null && nearbyInvaders(level, player) < FactionInvasionRules.NEARBY_INVADER_CAP) {
+			if (force != null && hasPatrolRoom(level, player)) {
 				spawn(level, player, force, server.getTickCount());
 			}
 			return ACTIVE.size() < FactionInvasionRules.GLOBAL_INVADER_CAP;
@@ -66,7 +66,7 @@ public final class FactionInvasionManager {
 			if (PowerProtection.isSafeZone((ServerLevel) player.level(), player.position())) continue;
 			ServerLevel level = (ServerLevel) player.level();
 			LivingForceKind force = opposingForce(level, player);
-			if (force == null || nearbyInvaders(level, player) >= FactionInvasionRules.NEARBY_INVADER_CAP) {
+			if (force == null || !hasPatrolRoom(level, player)) {
 				continue;
 			}
 			spawn(level, player, force, server.getTickCount());
@@ -79,6 +79,7 @@ public final class FactionInvasionManager {
 
 	/** Queues only players already within a newly registered force's local radius for the next pulse. */
 	static void nearbyForceRegistered(ServerLevel level, BlockPos position) {
+		if (level.players().isEmpty() || com.powers.realm.worldgen.RealmAtlas.of(level) != null) return;
 		for (ServerPlayer player : level.players()) {
 			if (player.blockPosition().distSqr(position) <= 12 * 12) {
 				PENDING_NEARBY_FORCES.put(player.getUUID(), level.dimension());
@@ -87,7 +88,7 @@ public final class FactionInvasionManager {
 	}
 
 	private static LivingForceKind opposingForce(ServerLevel level, ServerPlayer player) {
-		if (player.isSpectator() || com.powers.realm.worldgen.RealmAtlas.of(level) != null) return null;
+		if (!player.isAlive() || player.isSpectator() || com.powers.realm.worldgen.RealmAtlas.of(level) != null) return null;
 		boolean darkness = SkillSystem.hasDarknessTag(player);
 		for (LivingForceKind kind : LivingForceKind.values()) {
 			if (FactionInvasionRules.shouldInvade(kind, darkness)
@@ -96,11 +97,15 @@ public final class FactionInvasionManager {
 		return null;
 	}
 
-	private static int nearbyInvaders(ServerLevel level, ServerPlayer player) {
+	private static boolean hasPatrolRoom(ServerLevel level, ServerPlayer player) {
 		AABB bounds = player.getBoundingBox().inflate(32.0);
-		return BoundedEntityCandidates.ofClass(level, AbstractPlayerLikeMob.class, bounds,
-				FactionInvasionRules.NEARBY_INVADER_CAP, guardian -> guardian.isAlive()
-						&& guardian.temporaryGuardian() && guardian.guardianOwner() == null).size();
+		// The inspection cap applies before filtering. Three unrelated guardians must not
+		// hide an entire patrol from the local population limit.
+		var nearby = BoundedEntityCandidates.collectBatch(level,
+				net.minecraft.world.level.entity.EntityTypeTest.forClass(AbstractPlayerLikeMob.class), bounds,
+				FactionInvasionRules.GLOBAL_INVADER_CAP, guardian -> guardian.isAlive()
+						&& guardian.temporaryGuardian() && guardian.guardianOwner() == null);
+		return FactionInvasionRules.hasPatrolRoom(nearby.inspected(), nearby.candidates().size());
 	}
 
 	private static void spawn(ServerLevel level, ServerPlayer target, LivingForceKind force, int tick) {
@@ -138,8 +143,11 @@ public final class FactionInvasionManager {
 			if (!LoadedChunks.contains(level, probe)) continue;
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 			BlockPos candidate = new BlockPos(x, y, z);
-			if (LoadedChunks.contains(level, candidate) && level.getBlockState(candidate).isAir()
-					&& level.getBlockState(candidate.above()).isAir()) return candidate;
+			if (y <= level.getMinY() || level.isOutsideBuildHeight(candidate.above())
+					|| !level.getWorldBorder().isWithinBounds(candidate)
+					|| PowerProtection.isSafeZone(level, Vec3.atCenterOf(candidate))) continue;
+			if (level.getBlockState(candidate).isAir() && level.getBlockState(candidate.above()).isAir()
+					&& level.getFluidState(candidate.below()).isEmpty()) return candidate;
 		}
 		return null;
 	}

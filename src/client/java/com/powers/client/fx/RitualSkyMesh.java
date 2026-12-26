@@ -8,7 +8,12 @@ import com.powers.fx.CastPalette;
 final class RitualSkyMesh {
 	private static final int SIDES = 72;
 	private static final double[] COS = new double[SIDES + 1], SIN = new double[SIDES + 1];
+	private static final double[] LANE_X = new double[SIDES], LANE_Z = new double[SIDES];
 	static {
+		for (int i = 0; i < SIDES; i++) {
+			LANE_X[i] = Math.cos(2.399963 * i);
+			LANE_Z[i] = Math.sin(2.399963 * i);
+		}
 		for (int i = 0; i <= SIDES; i++) {
 			COS[i] = Math.cos(i * Math.TAU / SIDES);
 			SIN[i] = Math.sin(i * Math.TAU / SIDES);
@@ -317,8 +322,8 @@ final class RitualSkyMesh {
 			case SPROUT, HEARTH -> 5;
 			default -> 3;
 		};
-		int bright = color(core, 0.63), edge = color(rim, 0.82), body = color(rim, 0.37);
 		for (int arm = 0; arm < arms; arm++) {
+			int lastBody = rim, lastBright = core, lastEdge = rim;
 			double px = 0, py = 0, pz = 0, height = 0;
 			for (int j = 0; j <= SIDES; j += step) {
 				double f = (double) j / SIDES;
@@ -326,20 +331,27 @@ final class RitualSkyMesh {
 				double r = 0.15 + f * 0.91;
 				if (sky.sign() == AstralSign.HOURGLASS) r = 0.13 + Math.abs(f - 0.5) * 1.32;
 				double fx = Math.cos(angle) * r, fz = Math.sin(angle) * r;
+				double fold = Math.sin(31 * f + spin * 8 + arm * 2.17);
 				double fy = HEIGHT - 0.48 * f + 0.05 * Math.sin(5 * angle + spin);
-				double h = (0.21 + 0.12 * Math.sin(31 * f + spin * 8) + 0.07 * Math.sin(j * 2.7))
-						* Math.sin(Math.PI * f);
+				double h = (0.21 + 0.12 * fold + 0.06 * Math.sin(j * .83 + arm)) * Math.sin(Math.PI * f);
+				// Light travels through each fold. Taper the ends of the sheet so
+				// its lower edge does not read as a rigid line across the sky.
+				double glow = (.75 + .25 * fold) * RitualSky.smooth((1 - f) * 6);
+				int bright = color(core, .67 * glow), edge = color(rim, .84 * glow), body = color(rim, .4 * glow);
 				if (j > 0) {
-					point(px, py, pz, body);
+					point(px, py, pz, lastBody);
 					point(fx, fy, fz, body);
 					point(fx, fy + h, fz, haze);
 					point(px, py + height, pz, haze);
-					point(px, py, pz, bright);
+					point(px, py, pz, lastBright);
 					point(fx, fy, fz, bright);
 					point(fx, fy - 0.009, fz, edge);
-					point(px, py - 0.009, pz, edge);
-					if (j % 6 == 0) star(fx, fy, fz, 0.01, bright);
+					point(px, py - 0.009, pz, lastEdge);
+					if (j % 6 == 0 && glow > .02) star(fx, fy, fz, .006 + .006 * glow, bright);
 				}
+				lastBody = body;
+				lastBright = bright;
+				lastEdge = edge;
 				px = fx;
 				py = fy;
 				pz = fz;
@@ -353,18 +365,19 @@ final class RitualSkyMesh {
 		boolean falling = sky.sign() == AstralSign.COMET || sky.sign() == AstralSign.BREACH;
 		boolean inward = sky.sign() == AstralSign.UNBIND || sky.stage() == RitualSky.Stage.GATHER;
 		double speed = sky.stage() == RitualSky.Stage.WARNING ? 0.011 : 0.022;
-		int count = sky.stage() == RitualSky.Stage.GATHER ? 24 : 72;
+		int count = sky.stage() == RitualSky.Stage.GATHER ? 24 : SIDES;
 		for (int i = 0; i < count; i += stride) {
-			double angle = 2.399963 * i;
-			double progress = time * speed + i * 0.618034;
+			double dx = LANE_X[i], dz = LANE_Z[i];
+			double progress = time * speed * (1 + .14 * dx) + i * 0.618034;
 			double f = progress - Math.floor(progress);
 			double fade = Math.sin(Math.PI * f);
 			double d = 0.45 + (i % 7) * 0.07;
 			double r = inward ? d * (1 - f) : d;
-			double dx = Math.cos(angle), dz = Math.sin(angle);
 			double height = 0.012 + 0.74 * (falling ? 1 - f : f);
-			double shear = falling ? 0.26 : 0.03;
+			double shear = falling ? 0.22 + .09 * dz : 0.03;
 			double sx = r * dx + (f - 0.5) * shear, sz = r * dz;
+			double u = x + sx * radius, v = y + height * radius, w0 = z + sz * radius;
+			fade *= RitualSky.smooth((u * u + v * v + w0 * w0) / 144);
 			double w = (i % 5 == 0 ? 0.006 : 0.002) * fade;
 			int tip = color(core, 0.98 * fade), line = color(rim, 0.78 * fade);
 			double trail = (falling ? 0.27 : -0.18) * fade;

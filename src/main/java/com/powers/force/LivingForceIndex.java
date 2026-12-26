@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongFunction;
 
 /** Chunk-bucketed in-memory index of loaded darkness and pure-light blocks. */
 final class LivingForceIndex {
@@ -42,6 +43,7 @@ final class LivingForceIndex {
 
 	private final Map<Long, ChunkBucket> chunks = new HashMap<>();
 	private int size;
+	private int nextAuraAnchor;
 	private long queries;
 	private long candidates;
 	private long misses;
@@ -85,41 +87,63 @@ final class LivingForceIndex {
 
 	/** Range query that stops collecting once the caller's fixed work allowance is full. */
 	List<Long> within(double x, double y, double z, double radius, LivingForceKind kind, int limit) {
-		if (radius < 0.0 || !Double.isFinite(radius) || limit <= 0) return List.of();
+		return sampleWithin(x, y, z, radius, kind, limit, Integer.MAX_VALUE).positions();
+	}
+
+	enum Presence { PRESENT, UNLOADED, STALE }
+
+	/** Probe live cells only until the first match, pruning stale entries during iteration. */
+	boolean anyWithin(double x, double y, double z, double radius, LivingForceKind kind,
+			int limit, LongFunction<Presence> probe) {
+		if (radius < 0.0 || !Double.isFinite(radius) || limit <= 0
+				|| !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return false;
 		queries++;
 		int minChunkX = ((int) Math.floor(x - radius)) >> 4;
 		int maxChunkX = ((int) Math.floor(x + radius)) >> 4;
 		int minChunkZ = ((int) Math.floor(z - radius)) >> 4;
 		int maxChunkZ = ((int) Math.floor(z + radius)) >> 4;
 		double radiusSquared = radius * radius;
-		List<Long> result = new ArrayList<>();
+		int checked = 0;
 		for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
 			for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-				ChunkBucket bucket = chunks.get(ChunkPos.pack(chunkX, chunkZ));
-				Map<Long, LivingForceKind> entries = bucket == null ? null : bucket.entries;
-				if (entries == null) continue;
-				for (Map.Entry<Long, LivingForceKind> entry : entries.entrySet()) {
+				long chunk = ChunkPos.pack(chunkX, chunkZ);
+				ChunkBucket bucket = chunks.get(chunk);
+				if (bucket == null || !bucket.has(kind)) continue;
+				var entries = bucket.entries.entrySet().iterator();
+				while (entries.hasNext()) {
+					var entry = entries.next();
 					candidates++;
 					if (entry.getValue() != kind) continue;
 					long position = entry.getKey();
 					double dx = BlockPos.getX(position) + 0.5 - x;
 					double dy = BlockPos.getY(position) + 0.5 - y;
 					double dz = BlockPos.getZ(position) + 0.5 - z;
-					if (dx * dx + dy * dy + dz * dz <= radiusSquared) {
-						result.add(position);
-						if (result.size() >= limit) return List.copyOf(result);
+					if (dx * dx + dy * dy + dz * dz > radiusSquared) continue;
+					Presence presence = probe.apply(position);
+					if (presence == Presence.PRESENT) return true;
+					if (presence == Presence.STALE) {
+						entries.remove();
+						bucket.adjust(kind, -1);
+						size--;
+						staleRemovals++;
+						if (bucket.entries.isEmpty()) chunks.remove(chunk);
+					}
+					if (++checked >= limit) {
+						misses++;
+						return false;
 					}
 				}
 			}
 		}
-		if (result.isEmpty()) misses++;
-		return List.copyOf(result);
+		misses++;
+		return false;
 	}
 
 	/** Range sample bounded by both returned matches and every inspected typed entry. */
 	Sample sampleWithin(double x, double y, double z, double radius, LivingForceKind kind,
 			int resultLimit, int inspectionLimit) {
 		if (radius < 0.0 || !Double.isFinite(radius)
+				|| !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
 				|| resultLimit <= 0 || inspectionLimit <= 0) {
 			return new Sample(List.of(), 0, false);
 		}
@@ -171,6 +195,12 @@ final class LivingForceIndex {
 		return size;
 	}
 
+	/** Continue from the last examined player when a crowded area consumed the pulse budget. */
+	int nextAuraAnchor(int players) {
+		if (nextAuraAnchor >= players) nextAuraAnchor = 0;
+		return nextAuraAnchor++;
+	}
+
 	Diagnostics diagnostics() {
 		return new Diagnostics(queries, candidates, misses, staleRemovals,
 				size, chunks.size(), chunks.size() * 96L + size * 48L);
@@ -179,6 +209,7 @@ final class LivingForceIndex {
 	void clear() {
 		chunks.clear();
 		size = 0;
+		nextAuraAnchor = 0;
 		queries = candidates = misses = staleRemovals = 0L;
 	}
 }

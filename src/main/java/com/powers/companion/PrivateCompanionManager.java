@@ -43,9 +43,7 @@ public final class PrivateCompanionManager {
 			return;
 		}
 		if (!eligible(player)) {
-			REQUESTED.remove(ownerId);
-			REVEALED.remove(ownerId);
-			despawn(player);
+			dismiss(player);
 			return;
 		}
 		ShadowCompanionData data = ShadowCompanionStore.get(player);
@@ -118,10 +116,8 @@ public final class PrivateCompanionManager {
 
 	/** Item/body/death eligibility is reconciled even while the global clock is frozen. */
 	public static void reconcileEligibility(ServerPlayer player) {
-		if (eligible(player)) return;
-		REQUESTED.remove(player.getUUID());
-		REVEALED.remove(player.getUUID());
-		despawn(player);
+		if (!REQUESTED.contains(player.getUUID()) || eligible(player)) return;
+		dismiss(player);
 	}
 
 	/** Consumes explicit Shadow-addressed chat and leaves unrelated signed chat untouched. */
@@ -161,9 +157,7 @@ public final class PrivateCompanionManager {
 		if (request == -3L) ShadowSight.close(owner, session(owner.getUUID()));
 		else if (request == -1L) summon(owner);
 		else if (request == -2L) {
-			REQUESTED.remove(owner.getUUID());
-			REVEALED.remove(owner.getUUID());
-			despawn(owner);
+			dismiss(owner);
 			ShadowCompanionMessaging.replyPrivate(owner, "I return to the blade.");
 		}
 	}
@@ -278,7 +272,9 @@ public final class PrivateCompanionManager {
 	public static boolean afterDeath(LivingEntity entity) {
 		if (!(entity instanceof ShadowCompanionEntity body)) return false;
 		UUID ownerId = BODY_OWNERS.getOrDefault(body.getUUID(), body.ownerId());
-		if (ownerId == null) return false;
+		PrivateCompanionSession session = SESSIONS.get(ownerId);
+		// A delayed death from a replaced body must never dismiss the owner's live Shadow.
+		if (session == null || session.body != body) return false;
 		if (MagicLifecycleRules.resolve(MagicLifecycleRules.Form.SHADOW_REVEALED,
 				MagicLifecycleRules.Source.SHADOW_SWORD,
 				MagicLifecycleRules.Event.AVATAR_FATAL).outcome()
@@ -286,14 +282,14 @@ public final class PrivateCompanionManager {
 		BODY_OWNERS.remove(body.getUUID());
 		ShadowCombatController.clearBody(body.getUUID());
 		ShadowConjurationManager.abandon(ownerId);
-		PrivateCompanionSession session = SESSIONS.remove(ownerId);
-		if (session != null) session.releaseRealmParticipation();
+		SESSIONS.remove(ownerId);
+		session.releaseRealmParticipation();
 		REQUESTED.remove(ownerId);
 		REVEALED.remove(ownerId);
 		ServerPlayer owner = entity.level().getServer().getPlayerList().getPlayer(ownerId);
 		if (owner != null) {
 			ShadowSight.close(owner, session);
-			if (session != null) PrivateCompanionSession.removeClientViewers(owner, session);
+			PrivateCompanionSession.removeClientViewers(owner, session);
 			ShadowPowerRuntime.clearOwner(owner, body);
 			ShadowCompanionStore.set(owner, ShadowManifestationRules.afterDeath(
 					ShadowCompanionStore.get(owner), owner.level().getGameTime()));
@@ -311,9 +307,11 @@ public final class PrivateCompanionManager {
 		ShadowSight.close(owner, session);
 		session.releaseRealmParticipation();
 		PrivateCompanionSession.removeClientViewers(owner, session);
-		if (session.body != null) BODY_OWNERS.remove(session.body.getUUID());
-		if (session.body != null) ShadowCombatController.clearBody(session.body.getUUID());
-		if (session.body != null) ShadowPowerRuntime.clearOwner(owner, session.body);
+		if (session.body != null) {
+			BODY_OWNERS.remove(session.body.getUUID());
+			ShadowCombatController.clearBody(session.body.getUUID());
+			ShadowPowerRuntime.clearOwner(owner, session.body);
+		}
 		ShadowConjurationManager.abandon(owner.getUUID());
 		ShadowCompanionStore.set(owner, ShadowManifestationRules.afterDeath(
 				ShadowCompanionStore.get(owner), owner.level().getGameTime()));
@@ -382,9 +380,7 @@ public final class PrivateCompanionManager {
 	}
 
 	public static void forget(ServerPlayer player) {
-		REQUESTED.remove(player.getUUID());
-		REVEALED.remove(player.getUUID());
-		despawn(player);
+		dismiss(player);
 		com.powers.knowledge.KnowledgeRemoteProviderRuntime.forget(player.getUUID());
 		com.powers.knowledge.MagicAttemptJournal.global().forget(player.getUUID());
 		ShadowChatContext.forget(player.getUUID());

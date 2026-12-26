@@ -7,12 +7,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +30,8 @@ public final class CelestialLocatorScreen extends Screen {
 	private PlayerList playerList;
 	private EditBox targetNameField;
 	private boolean empty;
+	private List<FormattedCharSequence> worldHelp = List.of();
+	private List<FormattedCharSequence> examples = List.of();
 	private List<String> acceptancePlayers = List.of();
 
 	public CelestialLocatorScreen(CelestialSearchMode mode, UUID nonce) {
@@ -65,9 +69,12 @@ public final class CelestialLocatorScreen extends Screen {
 			playerList = new PlayerList(Minecraft.getInstance(), 200, 104, top + 68, 24);
 			playerList.setX(left + 20);
 			for (PlayerInfo info : players) {
-				playerList.add(new PlayerEntry(info.getProfile().name()));
+				playerList.add(new PlayerEntry(info));
 			}
 			addRenderableWidget(playerList);
+		} else {
+			worldHelp = font.split(Component.translatable("screen.powers.locator.world_help_1"), PANEL_WIDTH - 40);
+			examples = font.split(Component.translatable("screen.powers.locator.world_help_2"), PANEL_WIDTH - 40);
 		}
 		addRenderableWidget(Button.builder(Component.translatable("screen.powers.locator.cancel"),
 				button -> onClose()).bounds(left + 60, top + 184, 120, 20).build());
@@ -107,6 +114,11 @@ public final class CelestialLocatorScreen extends Screen {
 			chooseTyped();
 			return true;
 		}
+		if (playerList != null && getFocused() == playerList && playerList.getSelected() != null
+				&& PowersMenuChrome.enter(event)) {
+			choose(playerList.getSelected().name);
+			return true;
+		}
 		return super.keyPressed(event);
 	}
 
@@ -123,17 +135,13 @@ public final class CelestialLocatorScreen extends Screen {
 		if (empty) graphics.centeredText(font, Component.translatable("screen.powers.locator.empty"),
 				width / 2, panelY() + 118, 0xFFC6C6C6);
 		if (mode == CelestialSearchMode.WORLD) {
-			int y = drawWrappedCentered(graphics,
-					Component.translatable("screen.powers.locator.world_help_1"),
-					panelY() + 76, 0xFFFFFFFF);
-			drawWrappedCentered(graphics,
-					Component.translatable("screen.powers.locator.world_help_2"),
-					y + 4, 0xFFC6C6C6);
+			int y = drawWrappedCentered(graphics, worldHelp, panelY() + 76, 0xFFFFFFFF);
+			drawWrappedCentered(graphics, examples, y + 4, 0xFFC6C6C6);
 		}
 	}
 
-	private int drawWrappedCentered(GuiGraphicsExtractor graphics, Component text, int y, int color) {
-		for (var line : font.split(text, PANEL_WIDTH - 40)) {
+	private int drawWrappedCentered(GuiGraphicsExtractor graphics, List<FormattedCharSequence> lines, int y, int color) {
+		for (var line : lines) {
 			graphics.centeredText(font, line, width / 2, y, color);
 			y += 10;
 		}
@@ -160,26 +168,27 @@ public final class CelestialLocatorScreen extends Screen {
 		@Override
 		protected void extractListBackground(GuiGraphicsExtractor graphics) {
 			graphics.fill(getX() - 2, getY() - 2, getX() + getWidth() + 2,
-					getY() + getHeight() + 2, 0xB5070911);
-			graphics.outline(getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4, 0xAA665C99);
+					getY() + getHeight() + 2, 0xB5080808);
+			graphics.outline(getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4, 0xAA777777);
 		}
 	}
 
 	private final class PlayerEntry extends ObjectSelectionList.Entry<PlayerEntry> {
 		private final String name;
+		private final PlayerInfo player;
 
-		private PlayerEntry(String name) {
-			this.name = name;
+		private PlayerEntry(PlayerInfo player) {
+			this.player = player;
+			this.name = player.getProfile().name();
 		}
 
 		@Override
 		public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
 			int y = getContentY();
 			int center = getContentXMiddle();
-			if (hovered) graphics.fill(center - 94, y + 1, center + 94, y + 23, 0x553E2C61);
-			drawDiamond(graphics, center - 82, y + 12, 3, hovered ? 0xFFD6B7FF : 0xFF7455A8);
-			graphics.text(font, name, center - 72, y + 8,
-					hovered ? 0xFFFFFFFF : 0xFFFFFFFF, false);
+			if (hovered) graphics.fill(center - 94, y, center + 94, y + 20, 0x40FFFFFF);
+			PlayerFaceExtractor.extractRenderState(graphics, player.getSkin(), center - 90, y + 2, 16);
+			graphics.text(font, name, center - 68, y + 6, 0xFFFFFFFF, false);
 		}
 
 		@Override
@@ -194,15 +203,6 @@ public final class CelestialLocatorScreen extends Screen {
 		@Override
 		public Component getNarration() {
 			return Component.literal(name);
-		}
-	}
-
-	private static void drawDiamond(GuiGraphicsExtractor graphics, int centerX, int centerY,
-			int radius, int color) {
-		for (int dy = -radius; dy <= radius; dy++) {
-			int half = radius - Math.abs(dy);
-			graphics.fill(centerX - half, centerY + dy,
-					centerX + half + 1, centerY + dy + 1, color);
 		}
 	}
 }

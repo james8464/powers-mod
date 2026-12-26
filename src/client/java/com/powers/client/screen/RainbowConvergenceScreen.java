@@ -54,7 +54,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 
 	@Override protected int color(int slot) {
 		if (options != null) return selected(slot) ? 0xFFFFFFFF : accent();
-		return discovered.contains(modes.get(slot)) ? HUES[slot % HUES.length] : 0xFFB0A8B0;
+		return discovered.contains(modes.get(page * 8 + slot)) ? HUES[(page * 8 + slot) % HUES.length] : 0xFFB0A8B0;
 	}
 
 	@Override protected boolean selected(int slot) { return page * 8 + slot == selected; }
@@ -65,8 +65,20 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	}
 
 	@Override protected void center() {
-		if (modes.size() > 8) page = (page + 1) % ((modes.size() + 7) / 8);
-		else onClose();
+		if (modes.size() <= 8) onClose();
+		else turnPage(1);
+	}
+
+	private void turnPage(int delta) {
+		page = Math.floorMod(page + delta, (modes.size() + 7) / 8);
+		rebuildWidgets();
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+		if (vertical == 0 || modes.size() <= 8) return super.mouseScrolled(x, y, horizontal, vertical);
+		turnPage(vertical > 0 ? -1 : 1);
+		return true;
 	}
 
 	@Override protected Component hint() {
@@ -89,10 +101,10 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 
 	@Override protected void drawGlyph(GuiGraphicsExtractor graphics, int slot, int x, int y, int tint) {
 		if (!planIcons.isEmpty()) {
-			graphics.item(planIcons.get(page * 8 + slot), x - 8, y - 9);
+			graphics.item(planIcons.get(page * 8 + slot), x - 8, y - 8);
 		} else if (options != null) {
 			// Relative silhouettes show the size order, even when reading through the wheel quickly.
-			int height = 5 + slot * 2;
+			int height = 5 + (slot * 11 + 3) / 7;
 			int top = y + 8 - height;
 			int half = Math.max(1, height / 5);
 			graphics.fill(x - half, top, x + half, top + half * 2, tint);
@@ -104,14 +116,14 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 
 	@Override protected String glyph(int slot) {
 		if (options != null) return options.action();
-		String abilityId = modes.get(slot);
+		String abilityId = modes.get(page * 8 + slot);
 		return discovered.contains(abilityId) ? abilityId : "unknown";
 	}
 
 	@Override protected Component name(int slot) {
 		if (options != null) return Component.literal(options.names().get(page * 8 + slot));
-		String id = modes.get(slot);
-		if (!discovered.contains(id)) return Component.translatable("screen.powers.crystal_selector.unknown", slot + 1);
+		String id = modes.get(page * 8 + slot);
+		if (!discovered.contains(id)) return Component.translatable("screen.powers.crystal_selector.unknown", page * 8 + slot + 1);
 		return Component.translatableWithFallback("ability.powers." + id, id);
 	}
 

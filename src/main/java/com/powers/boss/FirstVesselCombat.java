@@ -50,7 +50,7 @@ public final class FirstVesselCombat {
 			case "starfall" -> area(level, boss, target.position(), 10.0, 72.0F, true);
 			case "void_beam" -> beam(level, boss, target, 82.0F, 0x6D32A8);
 			case "fireball" -> projectile(level, boss, target, 62.0F, 0x8A1F14);
-			case "lightning_strike" -> lightning(level, boss, target);
+			case "lightning_strike" -> lightning(level, boss, target, beforeWard);
 			case "thunderclap" -> thunderclap(level, boss);
 			case "telekinesis", "breezy_bash" -> throwTarget(level, boss, target);
 			case "energy_beam" -> {
@@ -132,8 +132,9 @@ public final class FirstVesselCombat {
 				com.powers.animation.CastingStyle.FIRST_VESSEL, CastingHand.BOTH, 20);
 	}
 
-	private static boolean lightning(ServerLevel level, FirstVessel boss, LivingEntity target) {
-		if (!harm(level, boss, target, 70.0F, new PowerDamage.Lightning(boss))) return false;
+	private static boolean lightning(ServerLevel level, FirstVessel boss, LivingEntity target, float beforeWard) {
+		if (!harm(level, boss, target, 70.0F, new PowerDamage.Lightning(boss))
+				&& (beforeWard <= 0 || CombatCombinations.wardIntegrity(level, target) >= beforeWard)) return false;
 		VisualLightning.spawn(level, target.position());
 		PowerFx.beam(level, target.position().add(0, 18, 0), target.getEyePosition(),
 				ParticleTypes.ELECTRIC_SPARK, 22);

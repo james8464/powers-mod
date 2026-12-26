@@ -1,6 +1,7 @@
 package com.powers.entity;
 
 import com.powers.fx.PowerFx;
+import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
 import com.powers.power.abilities.ControlResistance;
 import com.powers.power.state.MagicShieldManager;
@@ -19,7 +20,7 @@ public final class CombatCombinations {
 	/** Ward expenditure counts as a cast, even when no health damage passes through. */
 	public static float wardIntegrity(ServerLevel level, LivingEntity target) {
 		if (target == null || MagicShieldManager.global().isEmpty()) return 0;
-		return MagicShieldManager.global().snapshot(target.getUUID(), level.getServer().getTickCount())
+		return MagicShieldManager.global().snapshot(BodyProxyManager.mindIdentity(target), level.getServer().getTickCount())
 				.map(MagicShieldManager.ShieldSnapshot::integrity).orElse(0.0F);
 	}
 

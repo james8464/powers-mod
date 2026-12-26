@@ -100,6 +100,8 @@ public final class AstrolabeScreen extends Screen {
 		if (client.player != null && !client.player.isAlive()) active = 0;
 		if (client.player == null || client.getConnection() == null) bound = null;
 		if (client.player == null || client.gui.screen() != null || !client.player.isAlive()) {
+			if (held != null && heldTicks >= 5 && client.player != null && client.player.isAlive()
+					&& client.getConnection() != null) send(client, "release " + held.key);
 			held = null;
 			pickTicks = 0;
 			return;
@@ -200,11 +202,12 @@ public final class AstrolabeScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		switch (event.key()) {
-			case InputConstants.KEY_TAB, InputConstants.KEY_RIGHT -> focus++;
+			case InputConstants.KEY_TAB -> focus += event.hasShiftDown() ? -1 : 1;
+			case InputConstants.KEY_RIGHT -> focus++;
 			case InputConstants.KEY_DOWN -> focus += 4;
 			case InputConstants.KEY_LEFT -> focus--;
 			case InputConstants.KEY_UP -> focus -= 4;
-			case InputConstants.KEY_RETURN, InputConstants.KEY_SPACE -> { select(focus); return true; }
+			case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_SPACE -> { select(focus); return true; }
 			default -> { return super.keyPressed(event); }
 		}
 		mouse = false;
@@ -230,14 +233,25 @@ public final class AstrolabeScreen extends Screen {
 		var rite = Rite.DIAL.get(focus);
 		PowersMenuChrome.frame(g, left, top, WIDTH, HEIGHT);
 		g.text(font, "The Astrolabe", left + 12, top + 10, 0xffffffff, true);
+		int rank = minecraft.player != null && minecraft.player.isCreative() ? 10 : ClientPowerState.rankDepth();
+		boolean live = (active & RitePulse.bit(rite)) != 0;
+		boolean locked = !live && rank < rite.rank;
+		String status = live ? "Active" : locked ? "Needs rank " + rite.rank : rite == bound ? "Selected" : "";
+		g.text(font, status, left + WIDTH - 12 - font.width(status), top + 10,
+				live ? 0xffb9ef88 : locked ? 0xffffb6a1 : GOLD, true);
 		for (int i = 0; i < Rite.DIAL.size(); i++) {
 			var item = Rite.DIAL.get(i);
 			int x = x(i), y = y(i);
 			if (focus == i) g.fill(x - 3, y - 3, x + 19, y + 19, 0xfffafafa);
 			PowersMenuChrome.slot(g, x, y);
 			g.item(icon(item), x, y);
-			if (item == bound || (active & RitePulse.bit(item)) != 0)
-				g.fill(x, y + 16, x + 16, y + 18, item == bound ? GOLD : item.color);
+			boolean running = (active & RitePulse.bit(item)) != 0;
+			if (!running && rank < item.rank) g.fill(x, y, x + 16, y + 16, 0x880b0c11);
+			if (item == bound) g.fill(x, y + 16, x + 16, y + 18, GOLD);
+			if (running) {
+				g.fill(x + 11, y - 1, x + 17, y + 5, 0xff27361b);
+				g.fill(x + 12, y, x + 16, y + 4, 0xffb9ef88);
+			}
 		}
 		int details = left + 119;
 		g.fill(details - 5, top + 23, left + WIDTH - 10, top + 117, 0x99000000);
@@ -251,9 +265,8 @@ public final class AstrolabeScreen extends Screen {
 		}
 		var shortcut = PowersClient.directRites.get(rite);
 		String key = (shortcut.isUnbound() ? PowersClient.riteKey : shortcut).getTranslatedKeyMessage().getString();
-		boolean live = (active & RitePulse.bit(rite)) != 0;
 		String help = live && rite == Rite.HORIZON ? "Aim Lightning Strike at the core"
-				: "Click or Enter to select    " + key + (live ? " to recast" : " to cast");
+				: "Click or Enter to select    " + key + (live ? " to recast" : rite.channelled() ? " to hold" : " to cast");
 		PowersMenuChrome.title(g, font, Component.literal(help), width / 2, top + 130, WIDTH - 20);
 	}
 }

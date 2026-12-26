@@ -10,10 +10,16 @@ import net.minecraft.network.chat.Component;
 /** Exact server-authored reservoir balances with direction-only transfer controls. */
 public final class ReservoirTransferScreen extends Screen {
 	private final RelicPackets.OpenReservoirPayload state;
+	private final Component main;
+	private final Component auxiliary;
+	private final Component pending;
 
 	public ReservoirTransferScreen(RelicPackets.OpenReservoirPayload state) {
 		super(Component.translatable("screen.powers.reservoir.title"));
 		this.state = state;
+		this.main = Component.translatable("screen.powers.reservoir.main", state.mainEnergy(), state.mainCapacity());
+		this.auxiliary = Component.translatable("screen.powers.reservoir.auxiliary", state.auxiliaryEnergy(), state.auxiliaryCapacity());
+		this.pending = Component.translatable("screen.powers.reservoir.pending", state.pendingCost(), state.pendingShortfall());
 	}
 
 	@Override
@@ -55,13 +61,10 @@ public final class ReservoirTransferScreen extends Screen {
 		int top = height / 2 - 70;
 		PowersMenuChrome.meter(graphics, center, top + 33, state.mainEnergy(), state.mainCapacity(), 0xFF65D7EA);
 		PowersMenuChrome.meter(graphics, center, top + 57, state.auxiliaryEnergy(), state.auxiliaryCapacity(), 0xFFBE91FF);
-		graphics.centeredText(font, title, center, top, 0xFFD7A7FF);
-		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.main",
-				state.mainEnergy(), state.mainCapacity()), center, top + 22, 0xFFFFFFFF);
-		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.auxiliary",
-				state.auxiliaryEnergy(), state.auxiliaryCapacity()), center, top + 46, 0xFFFFFFFF);
-		graphics.centeredText(font, Component.translatable("screen.powers.reservoir.pending",
-				state.pendingCost(), state.pendingShortfall()), center, top + 74,
+		graphics.centeredText(font, title, center, top, 0xFFFFFFFF);
+		graphics.centeredText(font, main, center, top + 22, 0xFFFFFFFF);
+		graphics.centeredText(font, auxiliary, center, top + 46, 0xFFFFFFFF);
+		graphics.centeredText(font, pending, center, top + 74,
 				state.pendingShortfall() == 0 ? 0xFF9CFFBE : 0xFFFF8C8C);
 	}
 }

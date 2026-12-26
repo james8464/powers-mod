@@ -6,6 +6,7 @@ import com.powers.item.artifact.ArtifactActionCategory;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactActionSnapshot;
 import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.power.abilities.SizeMorphRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -52,7 +53,25 @@ public record ArtifactMenuState(
 
 	public ArtifactActionDefinition action(String key) {
 		if (key == null) return null;
-		return actions.stream().filter(action -> action.key().equals(key)).findFirst().orElse(null);
+		for (var action : actions) if (action.key().equals(key)) return action;
+		return null;
+	}
+
+	/** Keep a single cooldown timeline when switching between the wheel and the catalogue. */
+	ArtifactMenuState advanced(int elapsedTicks) {
+		if (elapsedTicks <= 0 || snapshots.stream().noneMatch(value -> value.cooldownTicks() > 0)) return this;
+		var advanced = snapshots.stream().map(value -> value.cooldownTicks() == 0 ? value
+				: new ArtifactActionSnapshot(value.key(), value.category(), value.cost(), value.energySaved(),
+						ArtifactWheelRules.remainingCooldown(value.cooldownTicks(), elapsedTicks),
+						value.cooldownMaximumTicks(), value.active(), value.locked(), value.variant())).toList();
+		return new ArtifactMenuState(revision, alignment, selectedKey, rank, sizeMorphOption,
+				energy, favourites, recents, actions, advanced);
+	}
+
+	ArtifactActionSnapshot status(ArtifactActionDefinition action) {
+		var snapshot = snapshot(action);
+		return snapshot != null ? snapshot : new ArtifactActionSnapshot(action.key(), action.category(),
+				action.energyCost(), 0, 0, action.baseCooldownTicks(), false, rank < action.requiredRank(), -1);
 	}
 
 	public int cost(ArtifactActionDefinition action) {
@@ -99,24 +118,43 @@ public record ArtifactMenuState(
 		};
 	}
 
-	public Component actionName(ArtifactActionDefinition action) {
+	static Component plainName(ArtifactActionDefinition action) {
 		String key = action.category() == ArtifactActionCategory.ROUTED_POWER
 				? "power.powers." + action.abilityId() : "ability.powers." + action.abilityId();
-		return Component.translatableWithFallback(key, humanize(action.abilityId())).copy()
-				.withStyle(locked(action) ? ChatFormatting.DARK_GRAY
+		return Component.translatableWithFallback(key, humanize(action.abilityId()));
+	}
+
+	public Component actionName(ArtifactActionDefinition action) {
+		return plainName(action).copy().withStyle(locked(action) ? ChatFormatting.DARK_GRAY
 						: action.category() == ArtifactActionCategory.DOMINION
 								? alignment == ArtifactAlignment.DARKNESS
 										? ChatFormatting.WHITE : ChatFormatting.GOLD
 								: ChatFormatting.GRAY);
 	}
 
+	Component rowLabel(ArtifactActionDefinition action, ArtifactActionSnapshot status, int remaining) {
+		String stateText = status.locked()
+				? Component.translatable("screen.powers.artifact.row.locked", action.requiredRank()).getString()
+				: status.active() ? Component.translatable("screen.powers.artifact.row.active").getString()
+				: remaining > 0 ? Component.translatable("screen.powers.artifact.row.cooldown",
+						CooldownPresentation.wholeSeconds(remaining)).getString()
+				: Component.translatable("screen.powers.artifact.row.ready").getString();
+		return Component.empty().append("    ").append(actionName(action)).append("  ")
+				.append(Component.translatable("screen.powers.artifact.row.cost", status.cost()))
+				.append("  ").append(stateText);
+	}
+
 	public Component tooltip(ArtifactActionDefinition action) {
+		return tooltip(action, cooldown(action));
+	}
+
+	Component tooltip(ArtifactActionDefinition action, int remaining) {
 		String descriptionKey = (action.category() == ArtifactActionCategory.ROUTED_POWER
 				? "power.powers." : "ability.powers.") + action.abilityId() + ".description";
 		Component description = Component.translatableWithFallback(descriptionKey,
 				humanize(action.abilityId()) + " invocation");
 		Component live = Component.translatable("screen.powers.artifact.tooltip.live",
-				cost(action), energy, action.requiredRank(), CooldownPresentation.tenths(cooldown(action)),
+				cost(action), energy, action.requiredRank(), CooldownPresentation.tenths(remaining),
 				CooldownPresentation.tenths(cooldownMaximum(action)));
 		if (energySaved(action) > 0) live = live.copy().append("\n").append(
 				Component.translatable("screen.powers.artifact.tooltip.malignember",
@@ -142,6 +180,7 @@ public record ArtifactMenuState(
 	}
 
 	private ArtifactActionSnapshot snapshot(ArtifactActionDefinition action) {
-		return snapshots.stream().filter(value -> value.key().equals(action.key())).findFirst().orElse(null);
+		for (var value : snapshots) if (value.key().equals(action.key())) return value;
+		return null;
 	}
 }

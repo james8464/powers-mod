@@ -3,11 +3,30 @@ package com.powers.client.fx;
 import com.powers.fx.BeamFxStyle;
 import com.powers.magic.fx.FxBeat;
 import com.powers.magic.fx.FxMotif;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class SpellMotionTest {
+	@Test
+	void groundRingsFollowStepsAndGapsAndLeaveAirborneCastsAlone() {
+		int[] queries = {0};
+		RingSurface.Column terrain = (x, z) -> {
+			queries[0]++;
+			return x < -1 ? Double.NaN : x == -1 ? 62 : z == 1 ? 64.5 : 64;
+		};
+		var ring = RingSurface.resolve(new Vec3(.2, 65, .2), terrain);
+		assertNotNull(ring);
+		assertEquals(64, ring.height(.7, .4));
+		assertEquals(64.5, ring.height(.7, 1.1));
+		assertEquals(62, ring.height(-.2, .1));
+		assertEquals(62, ring.height(-.9, .8));
+		assertTrue(Double.isNaN(ring.height(-1.1, .8)));
+		assertEquals(4, queries[0]);
+		assertNull(RingSurface.resolve(new Vec3(.2, 70, .2), terrain));
+	}
+
 	@Test
 	void allWireCountsKeepTheHitPointAndRespectReducedMotion() {
 		for (BeamFxStyle style : BeamFxStyle.values()) {

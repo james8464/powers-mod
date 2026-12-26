@@ -30,6 +30,7 @@ public final class ClientPowerState {
 	private static String rankFocus = "";
 	private static int rankDepth;
 	private static int doubleHealthPulseTicks;
+	private static int sinceSnapshot;
 	public static int markingSlot = -1;
 	public static int markingTicks;
 
@@ -41,6 +42,7 @@ public final class ClientPowerState {
 		powerIds = payload.powerIds();
 		activeToggles = payload.activeToggles();
 		if (!wasDoubleHealth && activeToggles.contains("powers:double_health")) doubleHealthPulseTicks = 20;
+		sinceSnapshot = 0;
 		cooldownTicks = payload.cooldownTicks();
 		cooldownMaximums = payload.cooldownMaximums();
 		reactivationTicks = payload.reactivationTicks();
@@ -85,7 +87,7 @@ public final class ClientPowerState {
 		rankNodes = List.of();
 		rankFocus = "";
 		rankDepth = 0;
-		doubleHealthPulseTicks = 0;
+		doubleHealthPulseTicks = sinceSnapshot = 0;
 		markingSlot = -1;
 		markingTicks = 0;
 	}
@@ -105,7 +107,7 @@ public final class ClientPowerState {
 	}
 
 	public static int cooldownTicks(int slot) {
-		return slot >= 0 && slot < cooldownTicks.size() ? Math.max(0, cooldownTicks.get(slot)) : 0;
+		return slot >= 0 && slot < cooldownTicks.size() ? Math.max(0, cooldownTicks.get(slot) - sinceSnapshot) : 0;
 	}
 
 	/** Returns the rank-adjusted cooldown that armed the displayed ring. */
@@ -116,20 +118,13 @@ public final class ClientPowerState {
 	/** Remaining server-authorized follow-up time for a slot, or zero. */
 	public static int reactivationTicks(int slot) {
 		return slot >= 0 && slot < reactivationTicks.size()
-				? Math.max(0, reactivationTicks.get(slot)) : 0;
+				? Math.max(0, reactivationTicks.get(slot) - sinceSnapshot) : 0;
 	}
 
 	public static void tickCooldowns() {
 		if (doubleHealthPulseTicks > 0) doubleHealthPulseTicks--;
-		if (cooldownTicks.isEmpty()) return;
-		java.util.ArrayList<Integer> updated = new java.util.ArrayList<>(cooldownTicks.size());
-		for (int ticks : cooldownTicks) updated.add(Math.max(0, ticks - 1));
-		cooldownTicks = List.copyOf(updated);
-		if (!reactivationTicks.isEmpty()) {
-			java.util.ArrayList<Integer> reactivations = new java.util.ArrayList<>(reactivationTicks.size());
-			for (int ticks : reactivationTicks) reactivations.add(Math.max(0, ticks - 1));
-			reactivationTicks = List.copyOf(reactivations);
-		}
+		// Keep the immutable packet lists. No per-tick copying or boxing for idle slots.
+		if (sinceSnapshot < Integer.MAX_VALUE) sinceSnapshot++;
 	}
 
 	public static int doubleHealthPulseTicks() { return doubleHealthPulseTicks; }

@@ -57,6 +57,13 @@ class FactionInvasionRulesTest {
 	}
 
 	@Test
+	void mixedCrowdsRespectTheLocalCapAndSaturatedQueriesDeferSpawning() {
+		assertTrue(FactionInvasionRules.hasPatrolRoom(5, 2));
+		assertFalse(FactionInvasionRules.hasPatrolRoom(6, 3));
+		assertFalse(FactionInvasionRules.hasPatrolRoom(FactionInvasionRules.GLOBAL_INVADER_CAP, 1));
+	}
+
+	@Test
 	void playerAnchorWindowsVisitEveryIndexWithoutExceedingThePerPulseCap() {
 		assertCompleteRoundRobinCoverage(65);
 		assertCompleteRoundRobinCoverage(100);

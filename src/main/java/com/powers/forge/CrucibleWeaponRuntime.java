@@ -1,5 +1,6 @@
 package com.powers.forge;
 
+import com.powers.entity.CombatCombinations;
 import com.powers.fx.CastPalette;
 
 import com.powers.fx.VisualLightning;
@@ -72,9 +73,11 @@ public final class CrucibleWeaponRuntime {
 		boolean targetDark = target.entityTags().contains(SkillSystem.DARKNESS_TAG);
 		boolean opposed = weapon.alignment() == ArtifactAlignment.DARKNESS ? !targetDark : targetDark;
 		float damage = CrucibleLightningRules.damage(weapon.level(), opposed, target instanceof Player);
-		boolean damaged = ServerMagicCasts.execute(magic,
-				() -> target.hurtServer(level, PowerDamage.source(player), damage));
-		if (!damaged) {
+		float ward = CombatCombinations.wardIntegrity(level, target);
+		boolean hit = ServerMagicCasts.execute(magic,
+				() -> target.hurtServer(level, new PowerDamage.Lightning(player), damage));
+		// A grounded bolt spends integrity even though the damage hook cancels health loss.
+		if (!hit && (ward <= 0 || CombatCombinations.wardIntegrity(level, target) >= ward)) {
 			powers.refundEnergy(energy);
 			PowersPackets.syncTo(player);
 			return false;

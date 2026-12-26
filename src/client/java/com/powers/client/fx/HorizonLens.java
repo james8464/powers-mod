@@ -11,6 +11,7 @@ final class HorizonLens {
 	private static final Vec3 EAST = new Vec3(1, -.21, 0).normalize();
 	private static final Vec3 SOUTH = EAST.cross(AXIS);
 	private static final Vec3[][] SURFACE = sphere();
+	private static final OrbitPoint[] DISK = ring(88), DISTANT_DISK = ring(30);
 	private final Vec3 center, limb, tangent, vertical;
 	private final double radius, spin, opacity, maturity, edgeOn;
 	private final boolean low;
@@ -83,7 +84,8 @@ final class HorizonLens {
 		for (int row = 0; row < SURFACE.length; row++) {
 			Vec3 left = null, lower = null;
 			for (int i = 0; i < previous.length; i++) {
-				Vec3 next = p.add(SURFACE[row][i].scale(r));
+				Vec3 v = SURFACE[row][i];
+				Vec3 next = new Vec3(p.x + v.x * r, p.y + v.y * r, p.z + v.z * r);
 				if (i > 0 && row > 0) CombatRenderer.quad(out, lower, left, next, previous[i], 0, 1);
 				lower = previous[i];
 				previous[i] = left = next;
@@ -98,7 +100,9 @@ final class HorizonLens {
 	}
 
 	private Vec3 optical(double x, double y) {
-		return limb.add(tangent.scale(x)).add(vertical.scale(y));
+		return new Vec3(limb.x + tangent.x * x + vertical.x * y,
+				limb.y + tangent.y * x + vertical.y * y,
+				limb.z + tangent.z * x + vertical.z * y);
 	}
 
 	private void stream(Vec3 a, Vec3 b, double width, int color, double intensity) {
@@ -137,51 +141,114 @@ final class HorizonLens {
 		}
 	}
 
+	private record OrbitPoint(double angle, double side, double near, Vec3 direction) {}
+
+	private static OrbitPoint[] ring(int steps) {
+		var result = new OrbitPoint[steps + 1];
+		for (int i = 0; i < steps; i++) {
+			double angle = Math.TAU * i / steps;
+			double side = Math.cos(angle), near = Math.sin(angle);
+			result[i] = new OrbitPoint(angle, side, near, SOUTH.scale(side).subtract(EAST.scale(near)));
+		}
+		result[steps] = result[0];
+		return result;
+	}
+
+	// The two ends of adjacent strips share a cross section. Independent billboard
+	// segments leave sawtooth gaps on the near side of the disk and its reflection.
+	private static final class Section {
+		double x, y, z, dx, dy, dz;
+		int tint;
+
+		void set(Vec3 p, Vec3 direction, double width, int rgb, double alpha, double fadeRange) {
+			x = p.x;
+			y = p.y;
+			z = p.z;
+			double nx = y * direction.z - z * direction.y;
+			double ny = z * direction.x - x * direction.z;
+			double nz = x * direction.y - y * direction.x;
+			// Let the strip taper away when viewed precisely along its tangent.
+			double length = p.lengthSqr();
+			double fade = Math.clamp((length - .36) / fadeRange, 0, 1);
+			double scale = fade * width / Math.sqrt(nx * nx + ny * ny + nz * nz + length * .001 + 1e-9);
+			dx = nx * scale;
+			dy = ny * scale;
+			dz = nz * scale;
+			tint = rgb | (Math.clamp((int) (255 * fade * alpha), 0, 255) << 24);
+		}
+
+		void vertex(VertexConsumer out, int side, int color) {
+			out.addVertex((float) (x + side * dx), (float) (y + side * dy), (float) (z + side * dz)).setColor(color);
+		}
+
+		void join(VertexConsumer out, Section next, boolean feather) {
+			if (((tint | next.tint) >>> 24) == 0) return;
+			if (feather) {
+				vertex(out, -1, tint & 0xffffff);
+				vertex(out, 0, tint);
+				next.vertex(out, 0, next.tint);
+				next.vertex(out, -1, next.tint & 0xffffff);
+			}
+			vertex(out, feather ? 0 : -1, tint);
+			vertex(out, 1, feather ? tint & 0xffffff : tint);
+			next.vertex(out, 1, feather ? next.tint & 0xffffff : next.tint);
+			next.vertex(out, feather ? 0 : -1, next.tint);
+		}
+	}
+
 	// Gas follows the same tilted orbital plane for every observer.
 	private void disk() {
-		int count = low ? 30 : 88;
+		var samples = low ? DISTANT_DISK : DISK;
+		var prev = new Section();
+		var next = new Section();
+		double fadeRange = 1 + radius * radius * .08;
 		for (int k = 0; k < (low ? 3 : 9); k++) {
 			double extent = k == 0 ? 2.46 : k == 1 ? 2.18 : k == 2 ? 2.03 : 1.54 + .245 * (k - 3);
-			double width = k == 0 ? .34 : k == 1 ? .165 : k == 2 ? .058 : .017 + .009 * (k % 3);
+			double width = k == 0 ? (low ? .34 : .51) : k == 1 ? .165 : k == 2 ? .058 : .017 + .009 * (k % 3);
 			int color = k == 0 ? ash : k == 1 || k == 7 ? ember : k == 2 || k == 5 ? white : hot;
-			Vec3 previous = null;
-			for (int i = 0; i <= count; i++) {
-				double a = Math.TAU * i / count;
-				double side = Math.cos(a), near = Math.sin(a);
-				double drift = (4 + k % 3) * a - spin * (2.8 - .19 * k);
+			for (int i = 0; i < samples.length; i++) {
+				var s = samples[i];
+				double drift = (4 + k % 3) * s.angle - spin * (2.8 - .19 * k);
 				double wave = Math.sin(drift + k) + .48 * Math.sin(3 * drift + k + spin);
 				double rough = (.012 + .007 * maturity) * wave;
 				double r = extent + rough * (k < 3 ? .5 : 1.75);
-				double ripple = .047 * Math.sin(3 * a - spin * .6) + rough;
-				Vec3 next = point(side * r, ripple, near * r);
-				if (previous != null) {
-					double intensity = k == 0 ? .42 : k < 3 ? .92 : .59 + .34 * wave;
-					double doppler = .78 + .36 * side + maturity * .077;
-					// Dim the receding gas and spread the light into a soft sheath.
-					double w = width * (.95 + .18 * wave + .08 * maturity);
-					stream(previous, next, w, color, intensity * doppler);
-				}
-				previous = next;
+				double ripple = .047 * Math.sin(3 * s.angle - spin * .6) + rough;
+				double intensity = k == 0 ? (low ? .42 : .59) : k < 3 ? .92 : .59 + .34 * wave;
+				double doppler = .78 + .36 * s.side + maturity * .077;
+				double w = width * (.95 + .18 * wave + .08 * maturity);
+				next.set(point(s.side * r, ripple, s.near * r), s.direction, w * radius,
+						color, intensity * doppler * opacity, fadeRange);
+				if (i != 0) prev.join(out, next, k == 0 && !low);
+				Section swap = prev;
+				prev = next;
+				next = swap;
 			}
 		}
 	}
 
 	// Only the image of the far gas bends around the limb. It fades at the poles.
 	private void echo() {
+		var prev = new Section();
+		var next = new Section();
 		for (int k = 0; k < 5; k++) {
 			int sign = k < 3 ? 1 : -1;
-			Vec3 previous = null;
+			double span = 2.14 - .09 * k, rise = sign * (1.47 - .079 * k);
 			for (int i = 0; i <= 32; i++) {
 				double a = Math.PI * i / 32;
-				double x = Math.cos(a) * (2.14 - .09 * k);
-				double y = sign * Math.sin(a) * (1.47 - .079 * k) / Math.sqrt(1 + .53 * x * x);
-				Vec3 next = optical(x, y);
-				if (previous != null) {
-					double glow = edgeOn * Math.sin(a) * (.76 + .20 * Math.cos(a * 7 - spin));
-					stream(previous, next, .18 / (1 + k), k == 0 ? ember : k == 2 ? white : hot,
-							(sign < 0 ? .53 : .86) * glow);
-				}
-				previous = next;
+				double sin = Math.sin(a), cos = Math.cos(a);
+				double x = cos * span, curve = 1 + .53 * x * x;
+				double y = rise * sin / Math.sqrt(curve);
+				double dx = -span * sin;
+				double dy = rise * cos / Math.sqrt(curve) - .53 * x * dx * y / curve;
+				Vec3 direction = tangent.scale(dx).add(vertical.scale(dy));
+				double glow = edgeOn * sin * (.76 + .20 * Math.cos(a * 7 - spin));
+				next.set(optical(x, y), direction, .18 * radius / (1 + k),
+						k == 0 ? ember : k == 2 ? white : hot,
+						(sign < 0 ? .53 : .86) * glow * opacity, 1 + radius * radius * .08);
+				if (i != 0) prev.join(out, next, false);
+				Section swap = prev;
+				prev = next;
+				next = swap;
 			}
 		}
 	}

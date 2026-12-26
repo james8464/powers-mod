@@ -26,6 +26,11 @@ public final class FactionInvasionRules {
 		return SCAR_OFFSETS;
 	}
 
+	/** A saturated query cannot prove the area has space for another invader. */
+	static boolean hasPatrolRoom(int inspected, int invaders) {
+		return inspected < GLOBAL_INVADER_CAP && invaders < NEARBY_INVADER_CAP;
+	}
+
 	/** Remove before spawning because a scar can enqueue its own player again. */
 	static <K, V> void drainPending(LinkedHashMap<K, V> pending, BiPredicate<K, V> visit) {
 		int limit = Math.min(PLAYER_ANCHOR_CAP, pending.size());

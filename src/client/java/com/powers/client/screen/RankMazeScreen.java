@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,6 +40,9 @@ public final class RankMazeScreen extends Screen {
 	private RankNode selected;
 	private int pageStart = -1;
 	private int maximum;
+	private Component rangeLabel;
+	private String selectedTitle;
+	private String selectedSummary;
 	private Button earlier;
 	private Button later;
 	private final Map<String, RankNodeButton> buttons = new HashMap<>();
@@ -88,6 +90,7 @@ public final class RankMazeScreen extends Screen {
 
 	private void showPage(int start) {
 		pageStart = Math.clamp(start, 0, Math.max(0, maximum - 3));
+		rangeLabel = Component.translatable("screen.powers.rank.range", pageStart, Math.min(pageStart + 3, maximum));
 		earlier.active = pageStart > 0;
 		later.active = pageStart + 3 < maximum;
 		for (RankNodeButton button : buttons.values()) {
@@ -101,6 +104,9 @@ public final class RankMazeScreen extends Screen {
 					.min(java.util.Comparator.comparingInt(RankNode::depth).thenComparing(RankNode::id)).orElseThrow();
 		}
 		select(selected);
+		if (getFocused() instanceof RankNodeButton button && !button.isVisible()) {
+			setFocused(buttons.get(selected.id()));
+		}
 	}
 
 	private RankNode focusedNode() {
@@ -112,6 +118,11 @@ public final class RankMazeScreen extends Screen {
 
 	private void select(RankNode node) {
 		selected = node;
+		String status = node.id().equals(ClientPowerState.rankFocus()) ? "focused"
+				: completed.contains(node.id()) ? "unlocked"
+				: unlockable.contains(node.id()) ? "available" : "locked";
+		selectedTitle = node.title() + " · " + Component.translatable("screen.powers.rank." + status).getString();
+		selectedSummary = perkSummary(node);
 		if (unlockButton == null) return;
 		unlockButton.active = unlockable.contains(node.id());
 		focusButton.active = completed.contains(node.id()) && !node.id().equals(ClientPowerState.rankFocus());
@@ -155,20 +166,12 @@ public final class RankMazeScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		PowersMenuChrome.heading(graphics, font, title, width / 2, panelY() + 9, PANEL_WIDTH - 24);
-		PowersMenuChrome.heading(graphics, font, Component.translatable("screen.powers.rank.range",
-				pageStart, Math.min(pageStart + 3, maximum)), width / 2, panelY() + 32, 148);
+		PowersMenuChrome.heading(graphics, font, rangeLabel, width / 2, panelY() + 32, 148);
 		if (selected != null) {
-			String status = selected.id().equals(ClientPowerState.rankFocus())
-					? Component.translatable("screen.powers.rank.focused").getString()
-					: completed.contains(selected.id())
-							? Component.translatable("screen.powers.rank.unlocked").getString()
-							: unlockable.contains(selected.id())
-									? Component.translatable("screen.powers.rank.available").getString()
-									: Component.translatable("screen.powers.rank.locked").getString();
 			graphics.fill(panelX() + 7, panelY() + 177, panelX() + PANEL_WIDTH - 7, panelY() + 203, 0xF0101010);
-			drawScaledCentered(graphics, selected.title() + " · " + status,
+			drawScaledCentered(graphics, selectedTitle,
 					width / 2, panelY() + 180, PANEL_WIDTH - 18, 0xFFFFFFFF);
-			drawScaledCentered(graphics, perkSummary(selected), width / 2,
+			drawScaledCentered(graphics, selectedSummary, width / 2,
 					panelY() + 191, PANEL_WIDTH - 18, 0xFFC7C7C7);
 		}
 	}
@@ -180,7 +183,7 @@ public final class RankMazeScreen extends Screen {
 		pose.pushMatrix();
 		pose.translate(centerX, y);
 		pose.scale(scale, scale);
-		graphics.centeredText(font, Component.literal(text), 0, 0, color);
+		graphics.centeredText(font, text, 0, 0, color);
 		pose.popMatrix();
 	}
 
@@ -196,13 +199,12 @@ public final class RankMazeScreen extends Screen {
 		return Math.max(4, (height - PANEL_HEIGHT) / 2);
 	}
 
+	/** Stepped advancement connectors. Keep each branch in the gap between adjacent rows. */
 	private static void drawLine(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2, int color) {
-		int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
-		for (int step = 0; step <= steps; step++) {
-			int x = x1 + (x2 - x1) * step / Math.max(1, steps);
-			int y = y1 + (y2 - y1) * step / Math.max(1, steps);
-			graphics.fill(x, y, x + 1, y + 1, color);
-		}
+		int middle = (y1 + y2) / 2;
+		graphics.fill(x1, y1 + 9, x1 + 1, middle, color);
+		graphics.fill(Math.min(x1, x2), middle, Math.max(x1, x2) + 1, middle + 1, color);
+		graphics.fill(x2, middle + 1, x2 + 1, y2 - 9, color);
 	}
 
 	/** Rune node button with status conveyed through both border shape and colour. */

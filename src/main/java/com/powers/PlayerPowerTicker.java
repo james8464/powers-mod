@@ -6,7 +6,6 @@ import com.powers.companion.PrivateCompanionManager;
 import com.powers.fx.GodlyPunishment;
 import com.powers.item.ArtifactInventoryRuntime;
 import com.powers.item.ImportedArtifactRuntime;
-import com.powers.mind.BodyProxyManager;
 import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.player.PlayerTickCadence;
@@ -18,40 +17,39 @@ import com.powers.power.PowerEnergy;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.progression.PowerScalingService;
 import com.powers.realm.LegacyRealmGamemodeRules;
+import com.powers.testing.TestingOverrides;
 import com.powers.util.PowerMessages;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /** Owns the single bounded per-player gameplay pass and its session-only state. */
 final class PlayerPowerTicker {
-	private static final Map<UUID, Boolean> WAS_SLEEPING = new HashMap<>();
+	private static final Set<UUID> WAS_SLEEPING = new HashSet<>();
 
 	private PlayerPowerTicker() {
 	}
 
 	static void tick(ServerPlayer player, int tick, PlayerTickCadence cadence) {
-		migrateLegacyRealmGamemode(player);
 		// The server-end callback still runs while Minecraft's global tick is frozen.
 		if (!GlobalTimeStopManager.mayAct(player)) {
 			ArtifactInventoryRuntime.reconcileOwnership(player);
 			PrivateCompanionManager.reconcileEligibility(player);
 			return;
 		}
-		if (cadence.passiveRefresh()) PowersPackets.syncTo(player);
-		ArtifactInventoryRuntime.tickPlayer(player, tick);
-		ImportedArtifactRuntime.tickPlayer(player, tick);
+		// Publish after all regeneration and upkeep so the HUD shows the spendable balance.
+		boolean sync = cadence.passiveRefresh();
+		sync |= ArtifactInventoryRuntime.tickPlayer(player, tick);
+		sync |= ImportedArtifactRuntime.tickPlayer(player, tick);
 		PrivateCompanionManager.tickPlayer(player, tick);
-		tickToggles(player, tick);
-
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+		tickToggles(player, tick, data);
 		boolean sleeping = player.isSleeping();
-		boolean wasSleeping = WAS_SLEEPING.getOrDefault(player.getUUID(), false);
-		WAS_SLEEPING.put(player.getUUID(), sleeping);
+		if (sleeping) WAS_SLEEPING.add(player.getUUID());
 		if (cadence.passiveRefresh()) {
 			SkillSystem.syncPathVisibility(player);
 			SkillSystem.refresh(player);
@@ -61,9 +59,9 @@ final class PlayerPowerTicker {
 				&& SkillSystem.hasDarknessTag(player)) {
 			com.powers.fx.PowerFx.darknessAura(player.level(), player);
 		}
-		if (wasSleeping && !sleeping) {
+		if (!sleeping && WAS_SLEEPING.remove(player.getUUID())) {
 			data.restoreEnergy();
-			PowersPackets.syncTo(player);
+			sync = true;
 		} else if (cadence.second()) {
 			int regen = 1;
 			if (SkillSystem.hasDarknessTag(player)) {
@@ -72,16 +70,15 @@ final class PlayerPowerTicker {
 				boolean night = timeOfDay >= 13_000L || timeOfDay < 2_300L;
 				regen = PowerEnergy.darknessRegen(inDarkRealm || night);
 			}
-			if (data.regenerateEnergy(PowerScalingService.regeneration(player, regen))) {
-				PowersPackets.syncTo(player);
-			}
+			sync |= data.regenerateEnergy(PowerScalingService.regeneration(player, regen));
 		}
 		if (cadence.fiveTick()) {
 			RealmSoundscape.tick(player);
 			if (cadence.second()) AmethystDampening.update(player);
-			drainExhaustionEnergy(player);
+			sync |= drainExhaustionEnergy(player, data);
 		}
-		if (cadence.second()) drainToggleEnergy(player);
+		if (cadence.second()) sync |= drainToggleEnergy(player, data);
+		if (sync) PowersPackets.syncTo(player);
 	}
 
 	static void forget(UUID playerId) {
@@ -102,8 +99,7 @@ final class PlayerPowerTicker {
 		if (decision.restore() != null) player.setGameMode(decision.restore());
 	}
 
-	private static void tickToggles(ServerPlayer player, int serverTick) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+	private static void tickToggles(ServerPlayer player, int serverTick, PlayerPowers.PlayerPowersData data) {
 		if (data.getActiveToggles().isEmpty()) return;
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
@@ -116,35 +112,34 @@ final class PlayerPowerTicker {
 		}
 	}
 
-	private static void drainToggleEnergy(ServerPlayer player) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+	private static boolean drainToggleEnergy(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
+		if (data.getActiveToggles().isEmpty() || TestingOverrides.energyDisabled(player.getUUID())) return false;
+		boolean changed = false;
 		boolean drainedOut = false;
-		if (data.getActiveToggles().isEmpty()) return;
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
 			if (power == null || power.ability() == null || !power.ability().isToggle()
 					|| !data.isToggleActive(power.id().toString())) continue;
 			int cost = PowerEnergy.ongoingCost(player, power.ability());
-			if (cost > 0 && !data.consumeEnergy(cost)) {
+			if (cost <= 0) continue;
+			changed = true;
+			if (!data.consumeEnergy(cost)) {
 				power.ability().activateToggleOff(player, data);
 				data.setToggleActive(player, power.id().toString(), false);
 				drainedOut = true;
 			}
 		}
-		if (drainedOut) {
-			energyBacklash(player);
-			PowersPackets.syncTo(player);
-		}
+		if (drainedOut) energyBacklash(player);
+		return changed;
 	}
 
-	private static void drainExhaustionEnergy(ServerPlayer player) {
+	private static boolean drainExhaustionEnergy(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		MobEffectInstance exhaustion = player.getEffect(PowersEffects.EXHAUSTION);
-		if (exhaustion == null) return;
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
+		if (exhaustion == null) return false;
 		int drain = Math.max(1, data.energyCapacity() / 20) * (1 + exhaustion.getAmplifier());
 		int before = data.energy();
 		data.drainEnergy(drain);
-		if (data.energy() != before) PowersPackets.syncTo(player);
+		return data.energy() != before;
 	}
 
 	private static void energyBacklash(ServerPlayer player) {

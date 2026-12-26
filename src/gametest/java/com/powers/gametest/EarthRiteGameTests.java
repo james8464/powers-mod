@@ -5,6 +5,7 @@ import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.abilities.ThunderclapAbility;
 import com.powers.power.rites.EarthRites;
 import com.powers.power.rites.Rite;
+import com.powers.power.rites.ScarMemory;
 import com.powers.power.rites.RiteCasting;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.testing.TestingOverrides;
@@ -34,6 +35,34 @@ public final class EarthRiteGameTests {
 		RiteCasting.clear(p.getUUID());
 		TestingOverrides.clear(p.getUUID());
 		MagicShieldManager.global().remove(p.getUUID());
+	}
+
+	@GameTest(padding = 48)
+	public void mendingWaveRechecksTheGroundAndTheCaster(GameTestHelper h) {
+		var p = caster(h);
+		var level = p.level();
+		var ground = p.blockPosition().below();
+		var soil = Blocks.DIRT.defaultBlockState();
+		try {
+			for (int z = 1; z <= 9; z++) {
+				var pos = ground.south(z);
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+				ScarMemory.record(level, pos, soil);
+			}
+			h.assertTrue(RiteCasting.cast(p, Rite.RECLAIM), "No initial step");
+			h.assertTrue(level.getBlockState(ground.south()).is(Blocks.DIRT)
+					&& level.getBlockState(ground.south(4)).isAir(), "Restored distant ground instantly");
+			level.setBlockAndUpdate(ground.south(3), Blocks.CHEST.defaultBlockState());
+			ScarMemory.record(level, ground.south(4), Blocks.STONE.defaultBlockState());
+			for (int i = 0; i < 4; i++) RiteCasting.tick(level.getServer());
+			h.assertTrue(level.getBlockState(ground.south(3)).is(Blocks.CHEST)
+					&& level.getBlockState(ground.south(4)).isAir(), "Stale wave overwrote new work");
+			h.assertTrue(level.getBlockState(ground.south(5)).is(Blocks.DIRT), "Wave stalled");
+			RiteCasting.clear(p.getUUID());
+			for (int i = 0; i < 12; i++) RiteCasting.tick(level.getServer());
+			h.assertTrue(level.getBlockState(ground.south(9)).isAir(), "Orphaned wave survived cleanup");
+		} finally { finish(p); }
+		h.succeed();
 	}
 
 	@GameTest(padding = 48)
@@ -95,8 +124,17 @@ public final class EarthRiteGameTests {
 			h.assertTrue(RiteCasting.cast(p, Rite.RECLAIM), "Reclamation failed");
 			h.assertTrue(world.getBlockState(ground.south()).is(Blocks.DIRT), "Original soil lost");
 			h.assertTrue(world.getBlockState(intervening).is(Blocks.CHEST), "Container overwritten");
+			for (int i = 0; i < 12; i++) RiteCasting.tick(world.getServer());
 			world.setBlockAndUpdate(intervening, Blocks.AIR.defaultBlockState());
 			h.assertFalse(RiteCasting.cast(p, Rite.RECLAIM), "Replayed consumed history");
+			RiteCasting.clear(p.getUUID());
+			p.setYRot(45);
+			world.setBlockAndUpdate(ground.west(), Blocks.DIRT.defaultBlockState());
+			world.setBlockAndUpdate(ground.south().west(), Blocks.STONE_BRICKS.defaultBlockState());
+			h.assertTrue(RiteCasting.cast(p, Rite.SUNDERING), "Diagonal excavation was not charged");
+			RiteCasting.tick(world.getServer());
+			h.assertTrue(world.getBlockState(ground.south().west()).is(Blocks.STONE_BRICKS),
+					"Diagonal excavation breached masonry");
 		} finally { finish(p); }
 		h.succeed();
 	}

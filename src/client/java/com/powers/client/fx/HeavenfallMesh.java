@@ -119,19 +119,33 @@ final class HeavenfallMesh {
 			int base = color(core, alpha * (0.55 + ray * 0.43));
 			int hot = color(ray > 0.89 ? edge : core, alpha * (0.46 + ripple * 0.49));
 			int side = color(plasma, 0.54 * alpha);
-			band(i, j, waist * 1.65, root, base, waist * 0.62, height * 0.39, hot);
+			// The buried end fades below the contact flare. Even at low terrain
+			// render distances the warning no longer ends in a hard horizontal cut.
+			if (!impact && !reduced) {
+				band(i, j, waist * 2.15, -12, smoke, waist * 1.65, .5, base);
+				double reach = waist * (3.4 + 1.1 * ripple + ray);
+				band(i, j, waist * 1.65, .5, hot, reach, 1.5 + ray * 2, plasma);
+			}
+			band(i, j, waist * 1.65, impact || reduced ? root : .5, base, waist * 0.62, height * 0.39, hot);
 			band(i, j, waist * 0.62, height * 0.39, hot, waist * 1.8, height * 0.84, side);
 			if (reduced) continue;
 			double peak = height * (0.82 + 0.59 * ray + ripple * 0.21);
 			double radius = waist * (1.9 + 1.7 * ray);
 			band(i, j, waist * 1.8, height * 0.84, side, radius, peak, smoke);
-			// Wide beams with bright knife edges extending beyond the body.
-			double floor = waist * (1.95 + 1.35 * ray);
-			int flame = color(ray > 0.77 ? edge : plasma, alpha * 0.74);
-			point(X[i] * floor, -4, Z[i] * floor, flame);
-			point(X[j] * floor, -4, Z[j] * floor, side);
-			point(X[j] * waist * 0.76, peak, Z[j] * waist * 0.76, smoke);
-			point(X[i] * waist * 0.76, peak, Z[i] * waist * 0.76, plasma);
+			// Licks of light bend into the throat, with a bright knee where
+			// incoming stone joins the updraft. Their roots follow the cavity.
+			double floor = waist * (1.85 + 1.1 * ray + .45 * ripple);
+			double knee = (.07 + .15 * ray + .04 * ripple) * height;
+			double pinch = waist * (1.25 + .5 * ripple);
+			int flame = color(ray > .77 ? edge : plasma, alpha * (.56 + .33 * ripple));
+			int tail = (i + (dark ? SIDES - 3 : 3)) % SIDES;
+			int tip = (tail + step) % SIDES;
+			if (!impact) band(i, j, floor, root - 5 * ray, smoke, pinch, knee, flame);
+			else knee = root;
+			ringPoint(i, impact ? floor : pinch, knee, flame);
+			ringPoint(j, impact ? floor : pinch, knee, impact ? side : flame);
+			ringPoint(tip, waist * .76, peak, smoke);
+			ringPoint(tail, waist * .76, peak, plasma);
 		}
 	}
 
@@ -223,6 +237,7 @@ final class HeavenfallMesh {
 		int crest = color(edge, 0.96 * earth);
 		int wall = color(core, 0.89 * earth);
 		int dust = color(smoke, 0.63 * earth);
+		double h = crestHeight(0);
 		for (int i = 0; i < SIDES; i += stride) {
 			int j = i + stride;
 			if (pressure > 0) {
@@ -232,8 +247,7 @@ final class HeavenfallMesh {
 			}
 			double u = radius + 4 * ROUGH[i];
 			double v = radius + 4 * ROUGH[j];
-			double h = 8 + 19 * ROUGH[i] + 3 * Math.sin(time * 0.17 + i);
-			double k = 8 + 19 * ROUGH[j] + 3 * Math.sin(time * 0.17 + j);
+			double k = crestHeight(j % SIDES);
 			ringPoint(i, u, -3, wall);
 			ringPoint(j, v, -3, wall);
 			ringPoint(j, v, 2, crest);
@@ -246,7 +260,13 @@ final class HeavenfallMesh {
 			ringPoint(j, v - 5, k * 0.57, dust);
 			ringPoint(j, v - 14, k, smoke);
 			ringPoint(i, u - 14, h, smoke);
+			h = k;
 		}
+	}
+
+	private double crestHeight(int i) {
+		double a = Math.TAU * i / SIDES;
+		return 13 + 9 * ROUGH[i] + 5 * Math.sin(5 * a - time * .08) + 3 * Math.sin(11 * a + time * .15);
 	}
 
 	static double frontRadius(double ticks) {
@@ -332,7 +352,7 @@ final class HeavenfallMesh {
 			double r = range * progress, h = height(progress, top);
 			double opacity = Math.min(1, progress * 10) * eruption;
 			int tip = color(i % 4 == 0 ? edge : core, opacity);
-			double width = spread * Math.min(1, 2 * progress);
+			double width = spread * Math.min(.36, 2 * progress);
 			// The trail follows the same parabola as the head, including the turn at its apex.
 			int steps = stride == 1 ? 8 : 4;
 			double tail = Math.min(progress, 0.44);
@@ -341,7 +361,7 @@ final class HeavenfallMesh {
 				double t = progress - tail * f;
 				double tr = t * range, th = height(t, top);
 				int next = color(s == 1 ? core : plasma, opacity * (1 - f));
-				double w = spread * (1 - f) * (0.48 + 0.7 * Math.sin(f * Math.PI));
+				double w = spread * (1 - f) * (.32 + .95 * Math.sin(f * Math.PI));
 				point(dx * r + dz * width, h, dz * r - dx * width, tip);
 				point(dx * r - dz * width, h, dz * r + dx * width, tip);
 				point(dx * tr - dz * w, th, dz * tr + dx * w, next);

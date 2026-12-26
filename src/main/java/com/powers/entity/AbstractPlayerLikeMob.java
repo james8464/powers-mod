@@ -191,7 +191,7 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 			return;
 		}
 		VisualLightning.spawn(level, target.position());
-		target.hurtServer(level, PowerDamage.source(this), 28.0F);
+		target.hurtServer(level, new PowerDamage.Lightning(this), 28.0F);
 		PowerFx.beam(level, getEyePosition(), target.getEyePosition(),
 				radiantCombat() ? ParticleTypes.ELECTRIC_SPARK : com.powers.PowersParticles.ECLIPSE, 16);
 		PowerFx.rune(level, target.position().add(0.0, 0.08, 0.0), 1.5, color, 20, 0.0);

@@ -826,6 +826,9 @@ public final class PowersGameTests {
 		boolean nestedCarried = ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS);
 		helper.assertFalse(nestedCarried,
 				"A mythic artifact nested in a container granted ghost ownership");
+		helper.assertTrue(com.powers.item.artifact.ArtifactOwnershipPolicy.carriedAlignments(
+				player.getInventory(), ArtifactWeaponManager::alignment).isEmpty(),
+				"Tick scan looked through a container into its nested artifact");
 		helper.assertFalse(com.powers.item.artifact.ArtifactAuthorizationRules.mayOwn(
 				nestedCarried, ArtifactWeaponManager.authorized(player, ArtifactAlignment.DARKNESS)),
 				"Alignment alone authorized a nested mythic artifact");
@@ -834,6 +837,11 @@ public final class PowersGameTests {
 		player.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		helper.assertTrue(ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS),
 				"A direct top-level mythic artifact did not grant ownership");
+		player.setItemInHand(InteractionHand.OFF_HAND, PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
+		helper.assertTrue(com.powers.item.artifact.ArtifactOwnershipPolicy.carriedAlignments(
+				player.getInventory(), ArtifactWeaponManager::alignment).equals(
+				java.util.EnumSet.of(ArtifactAlignment.DARKNESS, ArtifactAlignment.LIGHT)),
+				"Tick scan missed a second alignment in the offhand");
 		helper.succeed();
 	}
 
@@ -933,6 +941,15 @@ public final class PowersGameTests {
 			helper.assertTrue(worldBody instanceof ShadowCompanionEntity,
 					"Revealed Shadow body identity was absent from the live world");
 			ShadowCompanionEntity body = (ShadowCompanionEntity) worldBody;
+			var stale = PowersEntities.SHADOW_COMPANION.create(helper.getLevel(),
+					net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+			helper.assertTrue(stale != null, "Could not construct a stale Shadow body");
+			stale.configure(player, ShadowCompanionStore.get(player));
+			helper.assertFalse(PrivateCompanionManager.afterDeath(stale),
+					"Death of an old vessel claimed the replacement's active session");
+			helper.assertTrue(PrivateCompanionManager.body(player.getUUID()).orElseThrow() == body,
+					"An old vessel dismissed the owner's live Shadow");
+			stale.discard();
 			var before = player.position();
 			PrivateCompanionManager.handleChat(player, "shadow, show me what you see");
 			helper.assertTrue(com.powers.companion.ShadowSight.active(player) && before.equals(player.position())
@@ -1429,6 +1446,12 @@ public final class PowersGameTests {
 		helper.assertTrue(flight.ability().activateToggleOn(player,
 				com.powers.player.PlayerPowers.get(player)), "Artifact flight setup failed");
 		com.powers.player.PlayerPowers.get(player).setToggleActive(player, key, true);
+		var data = PlayerPowers.get(player);
+		data.forceRestoreEnergy();
+		int balance = data.energy();
+		helper.assertTrue(com.powers.item.ArtifactInventoryRuntime.tickPlayer(player, 20)
+				&& data.energy() < balance && data.isToggleActive(key),
+				"Successful artifact upkeep did not request a HUD update from full energy");
 		player.getInventory().clearContent();
 		com.powers.item.ArtifactInventoryRuntime.reconcileOwnership(player);
 		helper.assertFalse(com.powers.player.PlayerPowers.get(player).isToggleActive(key),
@@ -1735,8 +1758,41 @@ public final class PowersGameTests {
 			helper.assertTrue(remaining == (strike == 0 ? 5F : 0F),
 					"Successive flashes of one bolt must drain the ward only once");
 		}
+		assertGroundedStarStrike(helper, caster, tick);
 		MagicShieldManager.global().clear();
 		helper.succeed();
+	}
+
+	private static void assertGroundedStarStrike(GameTestHelper helper, ServerPlayer caster, long tick) {
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(4, 3, 5));
+		target.setNoAi(true);
+		caster.setPos(target.position().add(0, 0, -3));
+		caster.setXRot(0);
+		caster.setYRot(90);
+		caster.setOldPosAndRot();
+		caster.setYRot(0);
+		var wall = BlockPos.containing(caster.getEyePosition().add(0, 0, 1.5));
+		var level = helper.getLevel();
+		var original = level.getBlockState(wall);
+		try {
+			level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+			helper.assertTrue(com.powers.power.PowerTargeting.findLivingTarget(caster, 8) == null,
+					"Rapid turn aimed through a wall by testing the previous block ray");
+		} finally {
+			level.setBlockAndUpdate(wall, original);
+		}
+		MagicShieldManager.global().raise(target.getUUID(), 100, tick + 20);
+		var data = PlayerPowers.get(caster);
+		data.forceRestoreEnergy();
+		int before = data.energy();
+		float health = target.getHealth();
+		var weapon = CrucibleWeaponData.create(com.powers.PowersMod.id("nocturne"),
+				ArtifactAlignment.DARKNESS, true, 0);
+		helper.assertTrue(com.powers.forge.CrucibleWeaponRuntime.cast(caster, weapon)
+				&& data.energy() == before - com.powers.forge.CrucibleLightningRules.energyCost(weapon.level())
+				&& target.getHealth() == health && com.powers.entity.CombatCombinations.wardIntegrity(level, target) < 100,
+				"Star-bound lightning refunded a grounded hit or damaged the warded target");
+		com.powers.forge.CrucibleWeaponRuntime.forget(caster.getUUID());
 	}
 
 	@GameTest

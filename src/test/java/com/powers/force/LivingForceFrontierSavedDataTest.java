@@ -39,6 +39,24 @@ class LivingForceFrontierSavedDataTest {
 	}
 
 	@Test
+	void emptyExplorationChunksAreTransientButLiveChangesStillPersist() {
+		String dimension = "minecraft:overworld";
+		var data = new LivingForceFrontierSavedData();
+		for (int i = 0; i < 100; i++) data.replaceChunk(dimension, i, Map.of());
+		assertTrue(data.snapshot().isEmpty());
+		data.update(dimension, 8L, 9L, LivingForceKind.DARKNESS);
+		data.forgetEmptyChunk(dimension, 8L);
+		data.forgetEmptyChunk(dimension, 9L);
+		assertTrue(data.hasChunk(dimension, 8L));
+		assertFalse(data.hasChunk(dimension, 9L));
+		assertEquals(1, data.snapshot().size());
+		var restored = new LivingForceFrontierSavedData(data.snapshot());
+		assertEquals(Map.of(9L, LivingForceKind.DARKNESS), restored.frontier(dimension, 8L));
+		restored.update(dimension, 8L, 9L, null);
+		assertTrue(restored.snapshot().isEmpty());
+	}
+
+	@Test
 	void updatesKeepOneCanonicalKindPerPosition() {
 		LivingForceFrontierSavedData data = new LivingForceFrontierSavedData();
 		data.replaceChunk("minecraft:overworld", 1L, Map.of());

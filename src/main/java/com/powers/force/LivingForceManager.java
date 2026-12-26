@@ -67,6 +67,8 @@ public final class LivingForceManager {
 	private static final int MAX_AURA_PLAYERS_PER_LEVEL = 128;
 	private static final double ACTIVE_ENTITY_SCAN_RADIUS = 128.0;
 	private static final UUID WORLD_MAGIC_OWNER = new UUID(0L, 0L);
+	private static final Direction[] FACES = Direction.values();
+	private static final LivingForceKind[] KINDS = LivingForceKind.values();
 
 	private LivingForceManager() {
 	}
@@ -76,8 +78,11 @@ public final class LivingForceManager {
 		ForceGrowth.initialize();
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, newlyGenerated) ->
 				loadFrontier(level, chunk));
-		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) ->
-				index(level).removeChunk(chunk.getPos().pack()));
+		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+			long key = chunk.getPos().pack();
+			index(level).removeChunk(key);
+			frontierData(level.getServer()).forgetEmptyChunk(dimensionId(level), key);
+		});
 	}
 
 	static void register(ServerLevel level, BlockPos pos, LivingForceKind kind) {
@@ -88,11 +93,10 @@ public final class LivingForceManager {
 	static void unregister(ServerLevel level, BlockPos pos) {
 		ForceGrowth.forget(level, pos);
 		refreshFrontier(level, pos);
-		for (Direction direction : Direction.values()) refreshFrontier(level, pos.relative(direction));
 	}
 
 	static void checkForClash(ServerLevel level, BlockPos source, LivingForceKind kind) {
-		for (Direction direction : Direction.values()) {
+		for (Direction direction : FACES) {
 			BlockPos neighbor = source.relative(direction);
 			if (!LoadedChunks.contains(level, neighbor)) continue;
 			LivingForceKind other = LivingForceKind.from(level.getBlockState(neighbor));
@@ -260,36 +264,30 @@ public final class LivingForceManager {
 
 	private static void refreshFrontier(ServerLevel level, BlockPos position) {
 		if (!LoadedChunks.contains(level, position)) return;
-		LivingForceKind kind = LivingForceKind.from(level.getBlockState(position));
-		boolean frontier = kind != null && isFrontier(level, position, kind);
-		if (frontier) index(level).add(position.asLong(), kind);
-		else index(level).remove(position.asLong());
 		LivingForceFrontierSavedData saved = frontierData(level.getServer());
-		saved.update(dimensionId(level),
-				net.minecraft.world.level.ChunkPos.pack(position.getX() >> 4, position.getZ() >> 4),
-				position.asLong(), frontier ? kind : null);
-		if (frontier) {
-			for (Direction direction : Direction.values()) {
-				BlockPos neighbor = position.relative(direction);
-				if (LoadedChunks.contains(level, neighbor)) refreshNeighbor(level, neighbor, saved);
-			}
+		String dimension = dimensionId(level);
+		refreshCell(level, position, saved, dimension, true);
+		// Filling a cavity can bury all six neighbours even when the new cell is itself interior.
+		for (Direction direction : FACES) {
+			BlockPos neighbor = position.relative(direction);
+			if (LoadedChunks.contains(level, neighbor)) refreshCell(level, neighbor, saved, dimension, false);
 		}
 	}
 
-	private static void refreshNeighbor(ServerLevel level, BlockPos position,
-			LivingForceFrontierSavedData saved) {
+	private static void refreshCell(ServerLevel level, BlockPos position,
+			LivingForceFrontierSavedData saved, String dimension, boolean changed) {
 		LivingForceKind kind = LivingForceKind.from(level.getBlockState(position));
-		if (kind == null) return;
-		boolean frontier = isFrontier(level, position, kind);
+		if (!changed && kind == null) return;
+		boolean frontier = kind != null && isFrontier(level, position, kind);
 		if (frontier) index(level).add(position.asLong(), kind);
 		else index(level).remove(position.asLong());
-		saved.update(dimensionId(level),
+		saved.update(dimension,
 				net.minecraft.world.level.ChunkPos.pack(position.getX() >> 4, position.getZ() >> 4),
 				position.asLong(), frontier ? kind : null);
 	}
 
 	private static boolean isFrontier(ServerLevel level, BlockPos position, LivingForceKind kind) {
-		for (Direction direction : Direction.values()) {
+		for (Direction direction : FACES) {
 			BlockPos neighbor = position.relative(direction);
 			if (!LoadedChunks.contains(level, neighbor)
 					|| LivingForceKind.from(level.getBlockState(neighbor)) != kind) return true;
@@ -341,15 +339,14 @@ public final class LivingForceManager {
 		PowersConfig.LivingForces policy = PowersConfigLoader.get().livingForces();
 		for (ServerLevel level : server.getAllLevels()) {
 			LivingForceIndex index = INDEXES.get(level);
-			if (index == null || index.size() == 0) continue;
+			if (index == null || index.size() == 0 || level.players().isEmpty()) continue;
 			Set<UUID> visited = new HashSet<>();
 			ForceAuraWorkBudget budget = new ForceAuraWorkBudget(
 					MAX_AURA_CANDIDATES_PER_LEVEL, MAX_AURA_CANDIDATES_PER_PLAYER);
-			List<ServerPlayer> anchors = level.players().stream()
-					.sorted(Comparator.comparing(player -> player.getStringUUID()))
-					.limit(MAX_AURA_PLAYERS_PER_LEVEL).toList();
-			for (ServerPlayer anchor : anchors) {
-				if (!budget.hasWork()) break;
+			List<ServerPlayer> anchors = List.copyOf(level.players());
+			int limit = Math.min(MAX_AURA_PLAYERS_PER_LEVEL, anchors.size());
+			for (int visitedAnchors = 0; visitedAnchors < limit && budget.hasWork(); visitedAnchors++) {
+				ServerPlayer anchor = anchors.get(index.nextAuraAnchor(anchors.size()));
 				int allowance = budget.allowanceForPlayer();
 				AABB bounds = anchor.getBoundingBox().inflate(ACTIVE_ENTITY_SCAN_RADIUS,
 						Math.max(32.0, level.getMaxY() - level.getMinY()),
@@ -361,8 +358,9 @@ public final class LivingForceManager {
 				budget.recordInspections(batch.inspected());
 				for (LivingEntity living : batch.candidates()) {
 					if (!visited.add(living.getUUID())) continue;
-					for (LivingForceKind kind : LivingForceKind.values()) {
-						if (isNearValidForce(level, index, living, policy.auraRadius(), kind)) {
+					Vec3 center = living.position().add(0.0, living.getBbHeight() * 0.5, 0.0);
+					for (LivingForceKind kind : KINDS) {
+						if (isNearValidForce(level, index, center, policy.auraRadius(), kind)) {
 							applyForceAffinity(level, living, policy, kind);
 						}
 					}
@@ -372,20 +370,14 @@ public final class LivingForceManager {
 	}
 
 	private static boolean isNearValidForce(ServerLevel level, LivingForceIndex index,
-			LivingEntity entity, int radius, LivingForceKind kind) {
-		Vec3 center = entity.position().add(0.0, entity.getBbHeight() * 0.5, 0.0);
-		return isNearValidForce(level, index, center, radius, kind);
-	}
-
-	private static boolean isNearValidForce(ServerLevel level, LivingForceIndex index,
 			Vec3 center, int radius, LivingForceKind kind) {
-		for (long packed : index.within(center.x, center.y, center.z, radius, kind, 32)) {
+		return index.anyWithin(center.x, center.y, center.z, radius, kind, 32, packed -> {
 			BlockPos pos = BlockPos.of(packed);
-			if (!LoadedChunks.contains(level, pos)) continue;
-			if (level.getBlockState(pos).is(kind.block())) return true;
-			index.removeStale(packed);
-		}
-		return false;
+			var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+			if (chunk == null) return LivingForceIndex.Presence.UNLOADED;
+			return chunk.getBlockState(pos).is(kind.block())
+					? LivingForceIndex.Presence.PRESENT : LivingForceIndex.Presence.STALE;
+		});
 	}
 
 	private static void applyForceAffinity(ServerLevel level, LivingEntity entity,

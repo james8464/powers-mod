@@ -28,7 +28,8 @@ import java.util.IdentityHashMap;
 final class InfallBlocks {
 	private static final BlockDisplayContext DISPLAY = BlockDisplayContext.create();
 	private static final ArrayDeque<Flight> ACTIVE = new ArrayDeque<>();
-	private record Flight(OrbitCue cue, long born, BlockState state, int duration, double radius) {}
+	private record Flight(OrbitCue cue, long born, BlockState state, int duration, Vec3 delta,
+			double turn, double spin, double lift) {}
 
 	private InfallBlocks() {}
 
@@ -38,15 +39,23 @@ final class InfallBlocks {
 		if (!ACTIVE.isEmpty()) ACTIVE.removeIf(f -> now - f.born >= f.duration);
 	}
 
-	static void accept(OrbitCue cue, long now, double radius) {
+	static void accept(OrbitCue cue, long now) {
 		var state = Block.stateById(cue.stateId());
 		if (state.isAir() || state.hasBlockEntity()) return;
 		if (ACTIVE.size() == 320) ACTIVE.removeFirst();
-		ACTIVE.addLast(new Flight(cue, now, state, cue.age() == OrbitCue.HEAVENFALL ? 24 : 30, radius));
+		Vec3 point = Vec3.atCenterOf(cue.source());
+		Vec3 radial = point.subtract(cue.point());
+		boolean orbit = cue.age() == OrbitCue.DEBRIS;
+		// The low bits of a packed position are only its Y coordinate. Mix all
+		// three axes so a flat roof does not lift and tumble as a single sheet.
+		long seed = cue.source().asLong() * 0x9E3779B97F4A7C15L;
+		double turn = (2.2 + 2.17 * (seed >>> 48) / 65535.0) * (cue.dark() ? -1 : 1);
+		double spin = (4 + 7 * ((seed >>> 32) & 255) / 255.0) * ((seed & (1L << 43)) == 0 ? -1 : 1);
+		double lift = Math.min(radial.length() * .38, orbit ? 1.5 : 4.5);
+		ACTIVE.addLast(new Flight(cue, now, state, orbit ? 30 : 24, radial, turn, spin, lift));
 		if (now < nextFracture) return;
 		var client = Minecraft.getInstance();
 		if (client.player == null || client.level == null) return;
-		Vec3 point = Vec3.atCenterOf(cue.source());
 		Vec3 ear = client.player.getEyePosition();
 		Vec3 delta = point.subtract(ear);
 		if (delta.lengthSqr() > 128 * 128 || !client.level.hasChunk(cue.source().getX() >> 4, cue.source().getZ() >> 4)) return;
@@ -78,33 +87,35 @@ final class InfallBlocks {
 			if (t < 0 || t >= 1 || !client.level.hasChunk(source.getX() >> 4, source.getZ() >> 4)
 					|| client.level.getBlockState(source) == f.state) continue;
 			double pull = t * (.32 + .68 * t);
-			double yaw = (cue.dark() ? -1 : 1) * pull * (2.2 + (source.asLong() & 7) * .31);
-			Vec3 delta = Vec3.atCenterOf(source).subtract(cue.point());
-			Vec3 path = delta.yRot((float) yaw).scale(1 - pull);
-			boolean orbit = cue.age() == OrbitCue.DEBRIS;
-			if (orbit) {
-				double plane = -.21 * path.x - .16 * path.z;
-				path = path.add(0, (plane - path.y) * Math.sin(Math.PI * t * .5), 0);
+			double yaw = f.turn * pull;
+			double cos = Math.cos(yaw) * (1 - pull), sin = Math.sin(yaw) * (1 - pull);
+			double x = f.delta.x * cos - f.delta.z * sin;
+			double z = f.delta.z * cos + f.delta.x * sin;
+			double y = f.delta.y * (1 - pull);
+			if (cue.age() == OrbitCue.DEBRIS) {
+				double plane = -.21 * x - .16 * z;
+				y += (plane - y) * Math.sin(Math.PI * t * .5);
 			}
-			Vec3 p = cue.point().subtract(camera).add(path)
-					.add(0, Math.sin(Math.PI * t) * Math.min(delta.length() * .38, orbit ? 1.5 : 4.5), 0);
-			if (p.lengthSqr() < 2 || p.lengthSqr() > 232 * 232) continue;
+			y += Math.sin(Math.PI * t) * f.lift;
+			double clearance = Math.sqrt(x * x + y * y + z * z) - OrbitRenderer.debrisRadius(cue, time);
+			if (clearance <= 0) continue;
+			Vec3 p = cue.point().add(x, y, z);
+			double distance = p.distanceToSqr(camera);
+			if (distance < 2 || distance > 232 * 232) continue;
 			var model = models.computeIfAbsent(f.state, state -> {
 				var result = new BlockModelRenderState();
 				resolver.update(result, state, DISPLAY);
 				return result;
 			});
 			if (model.isEmpty()) continue;
-			double clearance = p.distanceTo(cue.point().subtract(camera)) - f.radius;
-			if (clearance <= 0) continue;
 			float size = (float) Math.min(1, Math.min(clearance, 4 * (1 - t)));
 			pose.pushPose();
-			pose.translate(p.x, p.y, p.z);
-			pose.rotate(Axis.YP, (float) yaw);
-			pose.rotate(Axis.XP, (float) (t * (4 + (source.getX() & 7))));
+			pose.translate(p.x - camera.x, p.y - camera.y, p.z - camera.z);
+			pose.rotate(Axis.YP, (float) -yaw);
+			pose.rotate(Axis.XP, (float) (t * f.spin));
 			pose.scale(size, size, size);
 			pose.translate(-.5, -.5, -.5);
-			var cell = BlockPos.containing(p.add(camera));
+			var cell = BlockPos.containing(p);
 			int block = client.level.getBrightness(LightLayer.BLOCK, cell);
 			int sky = client.level.getBrightness(LightLayer.SKY, cell);
 			int glow = cue.dark() ? 0 : (int) (15 * pull);

@@ -5,9 +5,10 @@ import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.artifact.ArtifactEnergyRules;
+import com.powers.item.artifact.ArtifactOwnershipPolicy;
 import com.powers.magic.runtime.CastScalingContext;
 import com.powers.magic.runtime.CastSource;
-import com.powers.network.PowersPackets;
+import com.powers.testing.TestingOverrides;
 import com.powers.player.PlayerPowers;
 import com.powers.power.PowerEnergy;
 import com.powers.power.artifact.ArtifactDeathWardManager;
@@ -30,11 +31,12 @@ import java.util.UUID;
 
 /** Consolidates artifact auras, curses, regeneration, toggles, and lifecycle cleanup. */
 public final class ArtifactInventoryRuntime {
+	private static final ArtifactAlignment[] ALIGNMENTS = ArtifactAlignment.values();
 	private static final Map<ArtifactAlignment, Map<UUID, Long>> LAST_GUARDIAN =
 			new EnumMap<>(ArtifactAlignment.class);
 
 	static {
-		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
+		for (ArtifactAlignment alignment : ALIGNMENTS) {
 			LAST_GUARDIAN.put(alignment, new HashMap<>());
 		}
 	}
@@ -42,9 +44,12 @@ public final class ArtifactInventoryRuntime {
 	private ArtifactInventoryRuntime() {
 	}
 
-	public static void tickPlayer(ServerPlayer player, int serverTick) {
-		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
-			boolean carries = ArtifactWeaponManager.carries(player, alignment);
+	/** Returns whether the player's final HUD snapshot needs an energy update. */
+	public static boolean tickPlayer(ServerPlayer player, int serverTick) {
+		var carried = ArtifactOwnershipPolicy.carriedAlignments(player.getInventory(), ArtifactWeaponManager::alignment);
+		boolean changed = false;
+		for (ArtifactAlignment alignment : ALIGNMENTS) {
+			boolean carries = carried.contains(alignment);
 			if (!carries || !ArtifactWeaponManager.authorized(player, alignment)) {
 				stopToggles(player, alignment);
 				if (carries) tickUnauthorized(player, alignment, serverTick);
@@ -52,8 +57,9 @@ public final class ArtifactInventoryRuntime {
 				continue;
 			}
 			LAST_GUARDIAN.get(alignment).remove(player.getUUID());
-			tickAuthorized(player, alignment, serverTick);
+			changed |= tickAuthorized(player, alignment, serverTick);
 		}
+		return changed;
 	}
 
 	/**
@@ -61,9 +67,10 @@ public final class ArtifactInventoryRuntime {
 	 * removal must not preserve an artifact-routed flight or invisibility toggle.
 	 */
 	public static void reconcileOwnership(ServerPlayer player) {
-		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
+		var carried = ArtifactOwnershipPolicy.carriedAlignments(player.getInventory(), ArtifactWeaponManager::alignment);
+		for (ArtifactAlignment alignment : ALIGNMENTS) {
 			boolean owns = com.powers.item.artifact.ArtifactAuthorizationRules.mayOwn(
-					ArtifactWeaponManager.carries(player, alignment),
+					carried.contains(alignment),
 					ArtifactWeaponManager.authorized(player, alignment));
 			if (!owns) {
 				stopToggles(player, alignment);
@@ -72,7 +79,7 @@ public final class ArtifactInventoryRuntime {
 		}
 	}
 
-	private static void tickAuthorized(ServerPlayer player, ArtifactAlignment alignment, int tick) {
+	private static boolean tickAuthorized(ServerPlayer player, ArtifactAlignment alignment, int tick) {
 		tickToggles(player, alignment, tick);
 		// Authorized Shadow Sword carriers already have the persistent Darkness aura.
 		if (alignment == ArtifactAlignment.LIGHT && tick % 10 == 0) {
@@ -81,13 +88,12 @@ public final class ArtifactInventoryRuntime {
 					com.powers.PowersParticles.GLYPH,
 					ArtifactWeaponManager.rank(player, alignment) >= 10 ? 2 : 1, 0.25, 0.01);
 		}
-		if (tick % 20 != 0) return;
+		if (tick % 20 != 0) return false;
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		int rank = ArtifactWeaponManager.rank(player, alignment);
 		int regeneration = ArtifactEnergyRules.regenerationPerSecond(alignment, rank);
 		boolean changed = data.regenerateEnergy(regeneration);
-		changed |= drainToggles(player, alignment, data);
-		if (changed) PowersPackets.syncTo(player);
+		return changed | drainToggles(player, alignment, data);
 	}
 
 	private static void tickUnauthorized(ServerPlayer player, ArtifactAlignment alignment, int tick) {
@@ -125,17 +131,18 @@ public final class ArtifactInventoryRuntime {
 
 	private static boolean drainToggles(ServerPlayer player, ArtifactAlignment alignment,
 			PlayerPowers.PlayerPowersData data) {
-		if (data.getActiveToggles().isEmpty()) return false;
+		if (data.getActiveToggles().isEmpty() || TestingOverrides.energyDisabled(player.getUUID())) return false;
 		boolean changed = false;
 		for (var action : ArtifactWeaponManager.toggles(alignment)) {
 			String key = action.key();
 			if (!data.isToggleActive(key)) continue;
 			int cost = CastScalingContext.withSource(CastSource.ARTIFACT,
 					() -> PowerEnergy.ongoingCost(player, action.ability()));
-			if (cost > 0 && !data.consumeEnergy(cost)) {
+			if (cost <= 0) continue;
+			changed = true;
+			if (!data.consumeEnergy(cost)) {
 				action.ability().activateToggleOff(player, data);
 				data.setToggleActive(player, key, false);
-				changed = true;
 			}
 		}
 		return changed;
@@ -154,7 +161,7 @@ public final class ArtifactInventoryRuntime {
 
 	/** Death ends both artifacts' routed toggles while ordinary reconnects remain persistent. */
 	public static void stopAllToggles(ServerPlayer player) {
-		for (ArtifactAlignment alignment : ArtifactAlignment.values()) stopToggles(player, alignment);
+		for (ArtifactAlignment alignment : ALIGNMENTS) stopToggles(player, alignment);
 	}
 
 	public static void tickServer(MinecraftServer server) {

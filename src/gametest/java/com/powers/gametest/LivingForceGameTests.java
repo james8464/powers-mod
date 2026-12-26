@@ -2,6 +2,8 @@ package com.powers.gametest;
 
 import com.powers.PowersBlocks;
 import com.powers.force.ForceGrowth;
+import com.powers.force.LivingForceKind;
+import com.powers.force.LivingForceManager;
 import com.powers.spell.PurificationService;
 import com.powers.spell.PurificationModeRules;
 import net.minecraft.core.Direction;
@@ -38,8 +40,28 @@ public final class LivingForceGameTests {
 					.filter(direction -> helper.getBlockState(center.relative(direction)).is(PowersBlocks.DARKNESS))
 					.count();
 			helper.assertTrue(spread > 0, "Darkness did not spread during repeated random ticks");
+			assertCavityFrontier(helper);
 			helper.succeed();
 		});
+	}
+
+	private static void assertCavityFrontier(GameTestHelper helper) {
+		BlockPos cavity = new BlockPos(2, 2, 2);
+		BlockPos face = cavity.east();
+		helper.setBlock(cavity, Blocks.AIR);
+		for (Direction direction : Direction.values()) {
+			helper.setBlock(cavity.relative(direction), PowersBlocks.DARKNESS);
+			if (direction != Direction.WEST) helper.setBlock(face.relative(direction), PowersBlocks.DARKNESS);
+		}
+		BlockPos worldFace = helper.absolutePos(face);
+		helper.assertTrue(LivingForceManager.isNearForce(helper.getLevel(), worldFace, 0, LivingForceKind.DARKNESS),
+				"Exposed face was missing from the Darkness frontier");
+		helper.setBlock(cavity, PowersBlocks.DARKNESS);
+		helper.assertFalse(LivingForceManager.isNearForce(helper.getLevel(), worldFace, 0, LivingForceKind.DARKNESS),
+				"Filling a sealed cavity left an interior cell on the frontier");
+		helper.setBlock(cavity, Blocks.AIR);
+		helper.assertTrue(LivingForceManager.isNearForce(helper.getLevel(), worldFace, 0, LivingForceKind.DARKNESS),
+				"Opening a sealed cavity failed to expose its neighbouring cell");
 	}
 
 	@GameTest(maxTicks = 40)

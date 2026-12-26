@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased · Earthbound
+## Unreleased · Hearthlight
+
+- Sundering follows a connected, uneven path through natural ground. Reclamation mends it in an outward wave. Last Sanctuary rings the village bell and shows which wards receive energy.
+- Grounded waves follow the surface. Event Horizon has a continuous accretion disk and Heavenfall fades into the point of impact.
+- Grimoire pages show ritual items. The Astrolabe marks active and locked rites, and wheel captions respond to clicks. Hover over a new Bellwake memory to read it.
+- Fixed duplicate slot costs, delayed energy readings, lost cooldowns between menus, a stale Shadow body ending its replacement, and ward hits that refunded lightning. Tightened patrol spawning and reduced repeated scans of living Darkness and Light.
+
+## Earthbound
 
 - Added Sundering, Reclamation, Tremorsense, Magnetism, Last Sanctuary and Great Silence. The Astrolabe now uses inventory slots and item models.
 - Bind spells to bells, amethyst and lodestones. Mend another player’s ward, share energy, shatter frozen targets or harvest a storm charge.

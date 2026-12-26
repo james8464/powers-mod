@@ -21,6 +21,14 @@ public final class PowerHudRenderer {
 	private static final Identifier ACTIVE_SLOT = PowersMod.id("textures/gui/power_slot_active.png");
 	private static final int SIZE = HudLayout.POWER_SLOT_SIZE;
 	private static final int COOLDOWN_RUNES = 12;
+	private static final int[] DX = new int[COOLDOWN_RUNES], DY = new int[COOLDOWN_RUNES];
+	static {
+		for (int i = 0; i < COOLDOWN_RUNES; i++) {
+			double angle = -Math.PI / 2.0 + i * Math.PI * 2.0 / COOLDOWN_RUNES;
+			DX[i] = (int) Math.round(Math.cos(angle) * 12.0);
+			DY[i] = (int) Math.round(Math.sin(angle) * 12.0);
+		}
+	}
 
 	private PowerHudRenderer() {
 	}
@@ -30,7 +38,9 @@ public final class PowerHudRenderer {
 		if (client.player == null || client.player.isSpectator()) return;
 		// The horizontal rail would cover wheel choices and the edge of the crucible.
 		var screen = client.gui.screen();
-		if (screen instanceof ShadowSwordScreen || screen instanceof RainbowConvergenceScreen
+		if (screen instanceof com.powers.client.screen.AstrolabeScreen
+				|| screen instanceof com.powers.client.screen.GrimoireIndexScreen
+				|| screen instanceof ShadowSwordScreen || screen instanceof RainbowConvergenceScreen
 				|| screen instanceof ArcaneCrucibleScreen) {
 			drawHealthRowPulse(graphics, client);
 			return;
@@ -77,13 +87,12 @@ public final class PowerHudRenderer {
 		int reactivation = ClientPowerState.reactivationTicks(slot);
 		int maximum = Math.max(1, ClientPowerState.cooldownMaximum(slot));
 		int blockedRunes = HudMath.cooldownSegments(remaining, maximum, COOLDOWN_RUNES);
-		for (int rune = 0; rune < COOLDOWN_RUNES; rune++) {
-			double angle = -Math.PI / 2.0 + rune * Math.PI * 2.0 / COOLDOWN_RUNES;
-			int runeX = centerX + (int) Math.round(Math.cos(angle) * 12.0);
-			int runeY = centerY + (int) Math.round(Math.sin(angle) * 12.0);
+		// The frame already marks a ready slot. The clock only appears while it has work to show.
+		if (remaining > 0 || reactivation > 0 || activeToggle) for (int rune = 0; rune < COOLDOWN_RUNES; rune++) {
+			int runeX = centerX + DX[rune], runeY = centerY + DY[rune];
 			int runeColor = reactivation > 0 ? HudMath.secondStepRuneColor(rune, tick)
 					: rune < blockedRunes ? 0xDD424752 : activeToggle ? 0xFFFFFFFF : color;
-			graphics.fill(runeX - 1, runeY - 1, runeX + 2, runeY + 2, runeColor);
+			graphics.fill(runeX - 1, runeY - 1, runeX + 1, runeY + 1, runeColor);
 		}
 		if (reactivation > 0) {
 			AbilityGlyphRenderer.diamond(graphics, centerX - 3, centerY, 2, 0xFFD7F8FF);
@@ -95,7 +104,8 @@ public final class PowerHudRenderer {
 			String label = font.plainSubstrByWidth(key, 51);
 			graphics.text(font, label, centerX - font.width(label) / 2, centerY + 17, 0xFFFFFFFF, true);
 		} else {
-			graphics.text(font, key, centerX - SIZE / 2 - font.width(key) - 3,
+			String label = font.plainSubstrByWidth(key, 51);
+			graphics.text(font, label, centerX - SIZE / 2 - font.width(label) - 3,
 					centerY - 4, 0xFFFFFFFF, true);
 		}
 		if (reactivation > 0) {

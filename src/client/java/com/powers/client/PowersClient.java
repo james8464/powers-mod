@@ -288,6 +288,7 @@ public class PowersClient implements ClientModInitializer {
 						ClientVisualScarRenderer.recreateResources();
 						ClientRankTenSilhouetteRenderer.closeResources();
 						ClientRankTenSilhouetteRenderer.recreateResources();
+						EnergyHudRenderer.reload(manager);
 						ClientLayeredAudioMixer.reload();
 					}
 				});

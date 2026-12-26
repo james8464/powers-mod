@@ -10,6 +10,8 @@ import com.powers.power.PowerRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -57,12 +59,20 @@ public final class Bellwake {
 		BellwakeCampaign.cast(player);
 		var data = PlayerPowers.get(player);
 		String id = power.id().getPath();
-		if (data.discoverRealmMemory(STAR + id)) {
-			player.sendSystemMessage(Component.translatable("bellwake.first", power.name(), star(id))
-					.withStyle(ChatFormatting.AQUA));
-		}
-		if (SkillSystem.hasDarknessTag(player) && data.discoverRealmMemory(ECHO + id)) {
-			player.sendSystemMessage(echo(id));
+		boolean first = data.discoverRealmMemory(STAR + id);
+		boolean infected = SkillSystem.hasDarknessTag(player) && data.discoverRealmMemory(ECHO + id);
+		if (first || infected) {
+			int page = 7 + PowerRegistry.getAll().indexOf(power) / 6;
+			var inscription = first ? star(id).copy().withStyle(ChatFormatting.GOLD) : Component.empty();
+			if (infected) {
+				if (first) inscription.append("\n\n");
+				inscription.append(echo(id));
+			}
+			var line = Component.translatable("bellwake.first", power.name(), page);
+			player.sendSystemMessage(line.withStyle(style -> style
+					.withColor(infected ? ChatFormatting.GRAY : ChatFormatting.GOLD)
+					.withHoverEvent(new HoverEvent.ShowText(inscription))
+					.withClickEvent(new ClickEvent.RunCommand("/powers bellwake " + page))));
 		}
 		boolean bell = player.getOffhandItem().is(Items.BELL);
 		if (!bell) return;

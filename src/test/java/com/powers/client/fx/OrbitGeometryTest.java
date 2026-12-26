@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,6 +22,47 @@ class OrbitGeometryTest {
 				}
 				return proxy;
 			});
+
+	@Test
+	void innerAndOuterEdgesOfTheGasSheathStayJoined() {
+		var vertices = new ArrayList<Vec3>();
+		var sheath = new ArrayList<Vec3>();
+		var probe = (VertexConsumer) Proxy.newProxyInstance(VertexConsumer.class.getClassLoader(),
+				new Class<?>[]{VertexConsumer.class}, (proxy, method, args) -> {
+					if (method.getName().equals("addVertex")) {
+						vertices.add(new Vec3((float) args[0], (float) args[1], (float) args[2]));
+					} else if (method.getName().equals("setColor") && args.length == 1
+							&& ((int) args[0] & 0xffffff) == 0x811e0c) {
+						sheath.add(vertices.getLast());
+					}
+					return proxy;
+				});
+		HorizonLens.draw(probe, new Vec3(3, 1, 50), 325.5, false, 1, false);
+		assertFalse(sheath.isEmpty());
+		assertEquals(0, sheath.size() % 8);
+		for (int i = 0; i < sheath.size(); i += 8) {
+			int next = (i + 8) % sheath.size();
+			assertEquals(sheath.get(i + 3), sheath.get(next));
+			assertEquals(sheath.get(i + 2), sheath.get(next + 1));
+			assertEquals(sheath.get(i + 6), sheath.get(next + 5));
+		}
+	}
+
+	@Test
+	void growthInterpolatesShortStagePacketsAndPreservesSpinAcrossTheCap() {
+		Vec3 p = new Vec3(0, 12, 0);
+		var first = OrbitRenderer.Track.update(null, new OrbitCue(8, p, false, 194, null, 0), 500);
+		var second = OrbitRenderer.Track.update(first, new OrbitCue(8, p, false, 200, null, 0), 508);
+		assertEquals(.75, second.speed());
+		assertEquals(first.at(508), second.at(508));
+		assertEquals(215, second.at(528));
+		var last = OrbitRenderer.Track.update(null, new OrbitCue(8, p, false, 1190, null, 0), 2480);
+		var max = new OrbitCue(8, p, false, OrbitMotion.MAX_AGE, null, 0);
+		var capped = OrbitRenderer.Track.update(last, max, 2500);
+		assertEquals(last.at(2500), capped.at(2500));
+		assertEquals(capped.at(2520), OrbitRenderer.Track.update(capped, max, 2520).at(2520));
+		assertEquals(0, OrbitRenderer.Track.update(capped, new OrbitCue(8, p, false, 0, null, 0), 2520).at(2520));
+	}
 
 	@Test
 	void lensStaysFiniteOverheadAndWhileGrowthSaturates() {

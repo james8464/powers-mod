@@ -6,6 +6,7 @@ import com.powers.fx.FxGeometry;
 import com.powers.magic.fx.FxChoreography;
 import com.powers.magic.fx.FxFrame;
 import com.powers.magic.fx.FxMotif;
+import com.powers.magic.fx.FxOrientation;
 import com.powers.network.MagicFxPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -51,13 +52,14 @@ public final class ClientMagicFx {
 			PENDING.clear();
 			return;
 		}
+		if (PENDING.isEmpty()) return;
+		boolean reducedMotion = FxAccessibility.reducedMotion(client);
 		for (Iterator<PendingFx> iterator = PENDING.iterator(); iterator.hasNext();) {
 			PendingFx pending = iterator.next();
 			if (!pending.dimension().equals(client.level.dimension())) {
 				iterator.remove();
 				continue;
 			}
-			boolean reducedMotion = FxAccessibility.reducedMotion(client);
 			FxChoreography.frame(pending.payload().kind(), pending.age(),
 					pending.payload().genericBeatCount(), reducedMotion)
 					.ifPresent(frame -> spawn(client, pending.payload(), frame, reducedMotion));
@@ -75,7 +77,11 @@ public final class ClientMagicFx {
 		int budget = FxGeometry.budget(distance, payload.intensity(), scale);
 		FxMotif requested = frame.motifOverride().orElseGet(() -> FxMotif.fromCue(payload.motif()));
 		FxMotif motif = FxGeometry.accessibleMotif(requested, reducedMotion);
-		var orientation = frame.orientation().resolve(motif);
+		if (budget == 0) return;
+		// RING already lives in the XZ plane. GROUND rotates vertical glyphs
+		// onto the floor and would stand a native ring on its edge.
+		var orientation = motif == FxMotif.RING ? FxOrientation.NATIVE : frame.orientation().resolve(motif);
+		var ring = motif == FxMotif.RING ? RingSurface.near(client.level, origin) : null;
 		Vec3 viewer = client.player.position();
 		double billboardAngle = Math.atan2(-(viewer.x - origin.x), viewer.z - origin.z);
 		var points = FxGeometry.points(motif, payload.glyphSeed(), payload.intensity(), budget);
@@ -86,16 +92,28 @@ public final class ClientMagicFx {
 		var flow = SpellMotion.flow(frame.beat(), motif, reducedMotion);
 		var primary = new DustParticleOptions(payload.primaryColor() & 0xFFFFFF, 1.05F);
 		var secondary = new DustParticleOptions(payload.secondaryColor() & 0xFFFFFF, 0.78F);
-		for (int index = 0; index < points.size(); index++) {
+		// A closed ring's final point is identical to its first.
+		int count = motif == FxMotif.RING ? Math.max(1, points.size() - 1) : points.size();
+		for (int index = 0; index < count; index++) {
 			transformed.apply(points.get(index));
-			double x = origin.x + transformed.x();
-			double y = origin.y + frame.verticalOffset() + transformed.y();
-			double z = origin.z + transformed.z();
-			double dx = transformed.x(), dz = transformed.z();
+			int seed = Integer.rotateLeft(payload.glyphSeed() ^ index * 0x9e3779b9, 11);
+			double spread = ring == null ? 1 : .91 + .18 * (seed & 255) / 255.0;
+			double dx = transformed.x() * spread, dz = transformed.z() * spread;
+			double x = origin.x + dx, z = origin.z + dz;
+			double y = ring == null ? origin.y + frame.verticalOffset() + transformed.y() : ring.height(x, z) + .065;
+			if (!Double.isFinite(y)) continue;
 			double speed = frame.velocityScale() / Math.max(1, Math.sqrt(dx * dx + dz * dz));
 			double vx = (dx * flow.radial() - dz * flow.tangent()) * speed;
 			double vz = (dz * flow.radial() + dx * flow.tangent()) * speed;
 			double vy = flow.rise() * frame.velocityScale() * (0.7 + (index % 5) * 0.15);
+			if (ring != null) {
+				// Keep the spray close to its support instead of gliding across a trench.
+				// Break up the bright dotted outline with fine grains in the cast colour.
+				ParticleOptions grain = sprite != PowersParticles.MOTE || (seed & 0x300) == 0
+						? sprite : (seed & 0x400) == 0 ? primary : secondary;
+				add(client, payload, grain, x, y, z, vx * .21, vy * .4, vz * .21);
+				continue;
+			}
 			add(client, payload, sprite, x, y, z, vx, vy, vz);
 			if (index % 4 == 0) {
 				add(client, payload, index % 8 == 0 ? primary : secondary, x, y, z,
