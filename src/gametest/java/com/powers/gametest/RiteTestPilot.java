@@ -12,10 +12,10 @@ import net.minecraft.world.level.GameType;
 import java.util.UUID;
 
 /** GameTest's creative mock cannot exercise lethal damage or real flight grants. */
-final class RiteTestPilot {
+public final class RiteTestPilot {
 	private RiteTestPilot() {}
 
-	static ServerPlayer survival(GameTestHelper helper) {
+	public static ServerPlayer survival(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var profile = new GameProfile(UUID.randomUUID(), "pilot-" + UUID.randomUUID().toString().substring(0, 8));
 		var cookie = CommonListenerCookie.createInitial(profile, false);

@@ -1,6 +1,9 @@
 package com.powers.spell;
 
 import com.powers.power.state.MagicShieldManager;
+import com.powers.power.rites.Rite;
+import com.powers.power.rites.RiteCasting;
+import com.powers.power.rites.ScarMemory;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,8 +19,7 @@ import net.minecraft.world.phys.Vec3;
 public final class FallingOrbitGameTests {
 	@GameTest
 	public void anchorRejectsCatalystSwitchesAndRetargeting(GameTestHelper helper) {
-		var caster = helper.makeMockServerPlayerInLevel();
-		caster.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		var caster = com.powers.gametest.RiteTestPilot.survival(helper);
 		var pos = new BlockPos(3, 1, 3);
 		helper.setBlock(pos, Blocks.LODESTONE);
 		helper.setBlock(pos.east(), Blocks.LODESTONE);
@@ -26,7 +28,7 @@ public final class FallingOrbitGameTests {
 		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.COMPASS));
 		var spell = SpellRegistry.defaults().forTexture("book_grimoire_deep").spells().getFirst();
 		var locked = SpellEffects.acquireTarget(caster, spell);
-		helper.assertTrue(locked.focus() == com.powers.power.rites.Rite.LODESTONE, "Wrong focus");
+		helper.assertTrue(locked.focus() == Rite.LODESTONE, "Wrong focus");
 		helper.assertFalse(locked.unlocked(caster), "Focus bypassed the rank gate");
 		caster.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		helper.assertTrue(SpellEffects.maintainsFocus(caster, spell, locked), "Initial focus was lost");
@@ -41,7 +43,40 @@ public final class FallingOrbitGameTests {
 		try {
 			helper.assertTrue(SpellEffects.execute(caster, spell, locked), "Magnetism failed");
 		} finally {
-			com.powers.power.rites.RiteCasting.clear(caster.getUUID());
+			RiteCasting.clear(caster.getUUID());
+		}
+		var wild = SpellRegistry.defaults().forTexture("book_grimoire_wild").spells();
+		try {
+			caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BELL));
+			var hearth = wild.getLast();
+			var wrong = SpellEffects.acquireTarget(caster, hearth);
+			helper.assertFalse(SpellEffects.maintainsFocus(caster, hearth, wrong), "A lodestone became a bell");
+			helper.setBlock(pos.below(), Blocks.STONE);
+			helper.setBlock(pos, Blocks.BELL);
+			var bell = SpellEffects.acquireTarget(caster, hearth);
+			helper.assertTrue(bell.focus() == Rite.REFUGE && SpellEffects.maintainsFocus(caster, hearth, bell)
+					&& SpellEffects.execute(caster, hearth, bell), "Bell focus failed");
+			RiteCasting.clear(caster.getUUID());
+			caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ECHO_SHARD));
+			// Cast above the test structure so its barrier roof cannot intercept the ray.
+			var amethyst = helper.absolutePos(pos).atY(104);
+			caster.level().setBlockAndUpdate(amethyst, Blocks.AMETHYST_BLOCK.defaultBlockState());
+			caster.setPos(Vec3.atCenterOf(amethyst).add(0, 9, 0));
+			var echo = SpellEffects.acquireTarget(caster, spell);
+			helper.assertTrue(echo.focus() == Rite.SILENCE && amethyst.equals(echo.blockPos()), "Wrong site " + echo);
+			helper.assertTrue(SpellEffects.maintainsFocus(caster, spell, echo), "Echo shard lost its lock");
+			helper.assertTrue(SpellEffects.execute(caster, spell, echo), "Echo shard focus failed");
+			RiteCasting.clear(caster.getUUID());
+			caster.setPos(start);
+			caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.MOSS_BLOCK));
+			helper.setBlock(pos, Blocks.AIR);
+			ScarMemory.record(caster.level(), helper.absolutePos(pos), Blocks.DIRT.defaultBlockState());
+			var tending = wild.get(1);
+			var moss = SpellEffects.acquireTarget(caster, tending);
+			helper.assertTrue(moss.focus() == Rite.RECLAIM && SpellEffects.execute(caster, tending, moss)
+					&& helper.getBlockState(pos).is(Blocks.DIRT), "Moss did not restore the soil");
+		} finally {
+			RiteCasting.clear(caster.getUUID());
 		}
 		helper.succeed();
 	}

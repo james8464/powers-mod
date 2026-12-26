@@ -91,12 +91,12 @@ public final class SpellCastingManager {
 		}
 		if (!commonChecks(player, spell, true)) return;
 		SpellTarget target = SpellEffects.acquireTarget(player, spell);
-		if (!target.available()) {
+		if (!target.available() || !SpellEffects.maintainsFocus(player, spell, target)) {
 			MagicAttemptReporter.failure(player, spell.id(), MagicFailureReason.NO_TARGET);
 			failed(player, "spell.powers.no_target");
 			return;
 		}
-		if (!target.unlocked(player) || !SpellEffects.maintainsFocus(player, spell, target)) return;
+		if (!target.unlocked(player)) return;
 		PreparedMagicCast magic = ServerMagicCasts.prepare(player, spell.id(), CastSource.SPELL);
 		if (!magic.allowed()) return;
 		int energyCost = spellEnergyCost(player, spell);
