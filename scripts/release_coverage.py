@@ -166,7 +166,19 @@ def main():
     args = parser.parse_args()
     features = inventory()
     ids, matrix = validate_matrix(features)
-    content = report(features, ids)
+    # A rite reuses the school's resolver. Count each school only once in the pair matrix.
+    schools = ids.copy()
+    rites = JAVA / "power/rites/Rite.java"
+    entries = re.findall(r'^\s*([A-Z_]+)\("(\w+)",', read(rites), re.M)
+    if not entries:
+        raise ValueError(f"No rites in {rites}")
+    for name, school in entries:
+        key = "rite", name.lower()
+        if school not in ids.values() or key in features:
+            raise ValueError(f"Invalid rite mapping {name} -> {school}")
+        features[key] = rites
+        schools[key] = school
+    content = report(features, schools)
     target = VERIFY / "1.0.9-coverage.csv"
     if args.check:
         if read(target) != content:
