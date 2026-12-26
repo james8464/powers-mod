@@ -189,9 +189,8 @@ final class ShadowCommandRuntime {
 
 	private static void setStance(ServerPlayer owner, ShadowStance stance, ShadowRequest request) {
 		PrivateCompanionManager.request(owner);
-		if (stance == ShadowStance.STAY || stance == ShadowStance.GUARD) {
-			PrivateCompanionManager.body(owner.getUUID()).ifPresent(body -> body.getNavigation().stop());
-		}
+		PrivateCompanionManager.body(owner.getUUID()).ifPresent(body ->
+				body.endHunt(request.kind() == ShadowRequest.Kind.GUARD));
 		ShadowCompanionStore.update(owner, state -> state.withStance(stance));
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), DIALOGUE.accepted(request));
 	}
@@ -201,7 +200,8 @@ final class ShadowCommandRuntime {
 		if (session != null) {
 			ShadowSight.close(owner, session);
 			session.tasks.cancel("owner_stop");
-			session.body.standDown();
+			session.body.endHunt(false);
+			session.lastOrderTarget = null;
 			if (ShadowConjurationManager.active(owner.getUUID())) {
 				ShadowConjurationManager.interrupt(owner, session.body, "owner_stop");
 			}
@@ -228,7 +228,8 @@ final class ShadowCommandRuntime {
 					owner, request.original(), DIALOGUE.failure(result.reason()));
 			return;
 		}
-		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.TASK)
+		ShadowCompanionStore.update(owner, state -> state.withStance(
+				state.stance() == ShadowStance.STAY ? ShadowStance.STAY : ShadowStance.TASK)
 				.withMemory(rememberReferent(state.memory(), request)));
 		// Power orders resolve in this call. Give one truthful answer after the attempt.
 		if (request.kind() != ShadowRequest.Kind.USE_POWER && request.kind() != ShadowRequest.Kind.STOP_POWER
@@ -359,7 +360,8 @@ final class ShadowCommandRuntime {
 			boolean success, String reason, ShadowRequest power) {
 		if (!success) session.orders = null;
 		ShadowTask.Result result = success ? session.tasks.complete(reason) : session.tasks.fail(reason);
-		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW)
+		ShadowCompanionStore.update(owner, state -> state.withStance(
+				state.stance() == ShadowStance.STAY ? ShadowStance.STAY : ShadowStance.FOLLOW)
 				.withMemory(success ? state.memory() : state.memory().rememberFailure(reason)));
 		if (power != null) {
 			String id = localId(power.subject());

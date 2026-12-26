@@ -22,6 +22,7 @@ import com.powers.thermal.MagicFluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -95,7 +96,10 @@ final class FireballImpactResolver {
 			return;
 		}
 
-		int affected = resolveArea(level, heart, controller, point, false);
+		// Clip splash from the exposed side before digging the crater.
+		Vec3 blast = hit instanceof BlockHitResult contact
+				? point.add(Vec3.atLowerCornerOf(contact.getDirection().getUnitVec3i()).scale(0.01)) : point;
+		int affected = resolveArea(level, heart, controller, blast, false);
 		double radius = FireballRules.impactRadius(heart.tier, heart.empoweredImpact);
 		FireballFx.impact(level, point, radius, heart.tier, affected,
 				heart.empoweredImpact, heart.ancientMastery);
@@ -163,6 +167,9 @@ final class FireballImpactResolver {
 		int limit = Math.min(FireballRules.targetLimit(heart.ancientMastery), candidates.size());
 		for (int index = 0; index < limit; index++) {
 			LivingEntity target = candidates.get(index);
+			if (level.clip(new ClipContext(center, target.getBoundingBox().getCenter(),
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, controller)).getType()
+					!= HitResult.Type.MISS) continue;
 			double falloff = FireballRules.falloff(
 					Math.sqrt(target.getBoundingBox().distanceToSqr(center)), radius);
 			FireballRules.ImpactDecision counter = targetCounter(level, controller, target);

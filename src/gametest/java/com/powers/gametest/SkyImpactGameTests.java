@@ -92,8 +92,17 @@ public final class SkyImpactGameTests {
 			helper.setBlock(hit.offset(x,y,0), Blocks.STONE);
 		helper.setBlock(hit.east(), Blocks.BEDROCK);
 		helper.setBlock(hit.west(), Blocks.BARREL);
+		var sheltered = helper.spawn(EntityTypes.PIG, hit.below().south());
+		var exposed = helper.spawn(EntityTypes.PIG, hit.below().north().east());
+		for (var pig : java.util.List.of(sheltered, exposed)) {
+			pig.setNoAi(true);
+			pig.setNoGravity(true);
+		}
 		cast(helper, player, "fireball");
 		helper.runAfterDelay(24, () -> {
+			helper.assertTrue(sheltered.getHealth() == sheltered.getMaxHealth() && !sheltered.isOnFire(),
+					"Splash leaked through the wall before excavation");
+			helper.assertTrue(exposed.getHealth() < exposed.getMaxHealth(), "Impact skipped the exposed side");
 			helper.assertTrue(helper.getBlockState(hit).isAir(), "Ordinary fireball left the wall intact");
 			helper.assertTrue(helper.getBlockState(hit.east()).is(Blocks.BEDROCK), "Destroyed bedrock");
 			helper.assertTrue(helper.getBlockState(hit.west()).is(Blocks.BARREL), "Destroyed barrel");

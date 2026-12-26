@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -161,7 +161,7 @@ public final class PerceptionSnapshotService {
 		var attackDamage = entity.getAttribute(Attributes.ATTACK_DAMAGE);
 		return new PerceptionObservation(entity.getUUID(), entity.position(), entity.getEyePosition(),
 				entity.isAlive(),
-				entity.entityTags().contains(SkillSystem.DARKNESS_TAG), entity instanceof Monster,
+				entity.entityTags().contains(SkillSystem.DARKNESS_TAG), entity instanceof Enemy,
 				entity instanceof RangedAttackMob, entity.getMaxHealth(),
 				attackDamage == null ? 0.0 : attackDamage.getValue(), entity instanceof com.powers.entity.FirstVessel);
 	}

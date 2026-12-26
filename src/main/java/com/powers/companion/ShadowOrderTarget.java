@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 
 import java.util.Comparator;
 import java.util.Locale;
@@ -111,23 +111,26 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 		if (!nearest) {
 			LivingEntity sighted = aimed(owner, shadow);
 			if (sighted != null && sighted != shadow && sighted != owner
-					&& (general || mob && sighted instanceof Mob || hostile && sighted instanceof Monster
+					&& (general || mob && sighted instanceof Mob || hostile && sighted instanceof Enemy
 					|| species && species(sighted, type))) return checked(owner, shadow, sighted);
 			// A generic order can refer to a real attacker, never to an arbitrary nearby player.
+			LivingEntity current = shadow.getTarget();
+			if (!(current instanceof Enemy) && !shadow.followingAttackOrder()) current = null;
+			// Neutral mobs and players count when they actually attacked, even if already targeted.
 			for (LivingEntity threat : new LivingEntity[]{ShadowCombatController.recentAttacker(owner),
-					ShadowCombatController.recentAttacker(shadow), shadow.getTarget()}) {
-				if (threat == null || !ShadowCombatController.canPursue(owner, shadow, threat)) continue;
-				if ((general || hostile || mob && threat instanceof Mob || species && species(threat, type))
-						&& (threat != shadow.getTarget() || threat instanceof Monster || shadow.followingAttackOrder()))
-					return checked(owner, shadow, threat);
+					ShadowCombatController.recentAttacker(shadow), current}) {
+				if (threat != null && (general || hostile || mob && threat instanceof Mob || species && species(threat, type))
+						&& ShadowCombatController.canPursue(owner, shadow, threat)) return checked(owner, shadow, threat);
 			}
+			// After a stop, "it" needs a real referent. Never substitute a random bystander.
+			if (pronoun) return new ShadowOrderTarget(null, "no_target");
 		}
 		int range = ShadowCombatController.PURSUIT_RANGE;
 		var observer = ShadowSight.active(owner) ? shadow : owner;
 		for (LivingEntity candidate : BoundedEntityCandidates.living(owner.level(), owner.getBoundingBox().inflate(range),
 				ShadowCombatController.MAX_TARGET_CANDIDATES,
 				e -> e != shadow && !(e instanceof ShadowCompanionEntity)
-						&& (species ? species(e, type) : e instanceof Monster)
+						&& (species ? species(e, type) : e instanceof Enemy)
 						&& !(e instanceof OwnableEntity pet && pet.getOwnerReference() != null)
 						&& !(e instanceof AbstractHorse horse && horse.isTamed()),
 				Comparator.comparingDouble(e -> observer.distanceToSqr(e)))) {

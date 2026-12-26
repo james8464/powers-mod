@@ -70,15 +70,37 @@ public final class ShadowWatchGameTests {
 			PrivateCompanionManager.handleChat(owner, "shadow, stop");
 			PrivateCompanionManager.handleChat(owner, "shadow, attack a mob");
 			helper.assertTrue(body.getTarget() == near, "Generic order needed a name or picked a bystander");
+			var phantom = helper.spawn(EntityTypes.PHANTOM, new BlockPos(2, 2, 4));
+			PrivateCompanionManager.handleChat(owner, "shadow, attack the nearest enemy");
+			helper.assertTrue(body.getTarget() == phantom, "A flying hostile outside the Monster subclass was ignored");
+			PrivateCompanionManager.handleChat(owner, "shadow, stay here");
+			int tick = owner.level().getServer().getTickCount();
+			ShadowCombatController.tick(owner.level(), body, owner, tick, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(!body.followingAttackOrder() && body.getTarget() == null && body.getNavigation().isDone(),
+					"A new stay order left a live hunt");
+			PrivateCompanionManager.handleChat(owner, "shadow, attack the phantom");
+			PrivateCompanionManager.handleChat(owner, "shadow, follow me");
+			helper.assertTrue(body.getTarget() == null && !body.followingAttackOrder(), "Follow left a pursuit running");
+			PrivateCompanionManager.handleChat(owner, "shadow, attack the phantom");
+			PrivateCompanionManager.handleChat(owner, "shadow, guard me");
+			helper.assertTrue(body.getTarget() == null && !body.followingAttackOrder(), "Guard kept chasing an old mark");
+			phantom.discard();
 			var skeleton = helper.spawn(EntityTypes.SKELETON, new BlockPos(8, 1, 5));
 			PrivateCompanionManager.handleChat(owner, "shadow, take down the skeleton");
 			helper.assertTrue(body.getTarget() == skeleton, "Unnamed species was never selected");
 			skeleton.discard();
+			owner.setXRot(0);
+			PrivateCompanionManager.handleChat(owner, "shadow, kill it");
+			helper.assertTrue(body.getTarget() != far, "Immediate follow-up silently switched to a sighted bystander");
 			PrivateCompanionManager.handleChat(owner, "shadow, stop");
+			owner.setXRot(-90);
 			PrivateCompanionManager.handleChat(owner, "shadow, kill it");
 			helper.assertTrue(body.getTarget() == null, "A lost mark redirected to another victim");
 			PrivateCompanionManager.handleChat(owner, "shadow, kill SomeoneAbsent");
 			helper.assertTrue(body.getTarget() == null, "An unknown name redirected to a bystander");
+			owner.setXRot(0);
+			PrivateCompanionManager.handleChat(owner, "shadow, kill it");
+			helper.assertTrue(body.getTarget() == far && body.followingAttackOrder(), "A stopped hunt blocked a fresh aimed order");
 			PrivateCompanionManager.handleChat(owner, "shadow, strike the nearest zombie with lightning");
 			helper.assertTrue(near.getHealth() < near.getMaxHealth() && sheep.getHealth() == sheep.getMaxHealth(),
 					"A named spell could not use the same nearest-mob selector");
@@ -123,6 +145,21 @@ public final class ShadowWatchGameTests {
 			helper.assertTrue(body.getTarget() == zombie, "Melee retaliation failed, body HP " + body.getHealth()
 					+ ", target HP " + zombie.getHealth() + ", can pursue " + ShadowCombatController.canPursue(owner, body, zombie)
 					+ ", ordered " + body.followingAttackOrder());
+			var golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 4));
+			body.damageCooldownTime = 0;
+			helper.assertTrue(body.hurtServer(level, body.damageSources().mobAttack(golem), 2)
+					&& body.getTarget() == golem, "Fresh neutral attacker ignored");
+			owner.setXRot(-90);
+			PrivateCompanionManager.handleChat(owner, "shadow, attack a mob");
+			helper.assertTrue(body.getTarget() == golem && body.followingAttackOrder(),
+					"Generic attack dropped a verified neutral attacker in favour of an unrelated monster");
+			PrivateCompanionManager.handleChat(owner, "shadow, stay here");
+			body.damageCooldownTime = 0;
+			helper.assertTrue(body.hurtServer(level, body.damageSources().mobAttack(golem), 2), "Post hit rejected");
+			var fromPost = ShadowCombatController.tick(level, body, owner, tick + 40, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(fromPost.acted() && golem.getHealth() < golem.getMaxHealth()
+					&& body.getTarget() == null && body.getNavigation().isDone(),
+					"Shadow failed to fight back from a held position: " + fromPost.decision());
 			PrivateCompanionManager.handleChat(owner, "shadow, hide");
 			body.damageCooldownTime = 0;
 			helper.assertTrue(!body.hurtServer(level, body.damageSources().mobAttack(zombie), 4)

@@ -213,8 +213,7 @@ final class ShadowOrders {
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		if (session == null) return false;
 		interrupt(owner, session);
-		session.body.orderAttack(null);
-		session.body.getNavigation().stop();
+		session.body.endHunt(false);
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW));
 		var point = PrivateCompanionRules.followPoint(owner.position(), owner.getLookAngle());
 		var box = session.body.getBoundingBox().move(point.subtract(session.body.position()));

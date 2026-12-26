@@ -50,10 +50,10 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 	}
 
 	/** A stop has to survive the next AI pulse. A fresh hit can break the ceasefire. */
-	void standDown() {
+	void endHunt(boolean guardOwner) {
 		orderAttack(null);
 		getNavigation().stop();
-		stoodDownAt = tickCount;
+		stoodDownAt = guardOwner ? -100 : tickCount;
 	}
 
 	public boolean standingDown() {
@@ -188,7 +188,8 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 				&& !(followingAttackOrder() && ShadowCombatController.canPursue(owner, this, getTarget()))
 				&& ShadowCombatController.canPursue(owner, this, attacker)) {
 			stoodDownAt = -100;
-			setTarget(attacker);
+			// Holding position allows ranged retaliation without waking the vanilla melee chase.
+			if (ShadowCompanionStore.get(owner).stance() != ShadowStance.STAY) setTarget(attacker);
 			getLookControl().setLookAt(attacker, 60, 60);
 		}
 		return true;

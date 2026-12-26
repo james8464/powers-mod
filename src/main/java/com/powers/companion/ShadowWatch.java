@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -211,7 +211,7 @@ final class ShadowWatch {
 			}
 		}
 		var threats = BoundedEntityCandidates.living(owner.level(), AABB.ofSize(post, 24, 20, 24), 32,
-				e -> e instanceof Monster && !(e instanceof PlayerLikeTarget) && e.distanceToSqr(post) <= 144
+				e -> e instanceof Enemy && !(e instanceof PlayerLikeTarget) && e.distanceToSqr(post) <= 144
 						&& ShadowCombatController.opponent(owner, shadow, e) && ShadowSenses.observable(owner, e)
 						&& ShadowSenses.loaded(owner.level(), shadow.position(), e.position()) && shadow.hasLineOfSight(e),
 				Comparator.comparingDouble(e -> e.distanceToSqr(post)));

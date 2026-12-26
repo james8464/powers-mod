@@ -4,6 +4,8 @@ import com.powers.ai.PerceptionQueryProfile;
 import com.powers.ai.PerceptionSnapshotRules;
 import com.powers.ai.PerceptionSnapshotService;
 import com.powers.companion.ShadowCompanionEntity;
+import com.powers.companion.ShadowCompanionStore;
+import com.powers.companion.ShadowStance;
 import com.powers.player.SkillSystem;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
@@ -67,12 +69,13 @@ public final class ShadowCombatController {
 		RuntimeState state = STATES.computeIfAbsent(shadow.getUUID(), ignored ->
 				new RuntimeState(encodedLearning));
 		String updated = completeCredit(level, owner, shadow, state, serverTick);
-		LivingEntity target = chooseTarget(level, owner, shadow);
+		boolean holding = ShadowCompanionStore.get(owner).stance() == ShadowStance.STAY && !shadow.followingAttackOrder();
+		LivingEntity target = chooseTarget(level, owner, shadow, holding);
 		if (target == null) {
 			if (shadow.getTarget() != null) {
 				shadow.setTarget(null);
 				shadow.getNavigation().stop();
-				shadow.getNavigation().moveTo(owner, 1.2);
+				if (!holding) shadow.getNavigation().moveTo(owner, 1.2);
 				state.lastRole = ShadowEncounterRole.DISENGAGE;
 				return new TickResult(false, updated, new ShadowTacticalPlanner.Decision(
 						state.lastRole, ShadowEngagementMode.RECOVER, null,
@@ -80,7 +83,7 @@ public final class ShadowCombatController {
 			}
 			return new TickResult(false, updated, null);
 		}
-		shadow.setTarget(target);
+		if (!holding) shadow.setTarget(target);
 		shadow.getLookControl().setLookAt(target, 45, 45);
 
 		// Spend this cast protecting the owner. Never refresh or overwrite another ward.
@@ -90,7 +93,7 @@ public final class ShadowCombatController {
 			state.rescueReadyAt = serverTick + 600L;
 			state.lastCastAt = serverTick;
 			state.lastRole = ShadowEncounterRole.RESCUE;
-			move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
+			if (!holding) move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
 			return new TickResult(true, updated, new ShadowTacticalPlanner.Decision(state.lastRole,
 					ShadowEngagementMode.RESCUE, ShadowPowerCatalogue.find("forcefield"),
 					ShadowTacticalPlanner.Movement.INTERPOSE, 1, 1, 0));
@@ -102,6 +105,7 @@ public final class ShadowCombatController {
 		List<ShadowPowerAction> legal = new ArrayList<>(26);
 		boolean ownerWarded = MagicShieldManager.global().active(owner.getUUID(), serverTick);
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {
+			if (holding && action.intent() == ShadowPowerAction.Intent.MOBILITY) continue;
 			if (!visible && ShadowPowerExecutor.requiresTarget(action.id())) continue;
 			if (action.toggle() && ShadowPowerRuntime.active(owner.getUUID(), action.id())) continue;
 			if (ownerWarded && facts.ownerHealthRatio() < .3
@@ -125,7 +129,7 @@ public final class ShadowCombatController {
 		state.lastRole = decision.role();
 		boolean reposition = (ordered || defending) && !clear && decision.role() != ShadowEncounterRole.DISENGAGE
 				&& decision.role() != ShadowEncounterRole.RESCUE;
-		move(shadow, owner, target, reposition ? ShadowTacticalPlanner.Movement.ORBIT : decision.movement());
+		if (!holding) move(shadow, owner, target, reposition ? ShadowTacticalPlanner.Movement.ORBIT : decision.movement());
 		if (decision.action() == null || serverTick - state.lastCastAt < CAST_INTERVAL) {
 			return new TickResult(false, updated, decision);
 		}
@@ -220,13 +224,17 @@ public final class ShadowCombatController {
 	}
 
 	private static LivingEntity chooseTarget(ServerLevel level, ServerPlayer owner,
-			ShadowCompanionEntity shadow) {
+			ShadowCompanionEntity shadow, boolean holding) {
 		if (shadow.followingAttackOrder()) {
 			if (canPursue(owner, shadow, shadow.getTarget())) return shadow.getTarget();
 			shadow.orderAttack(null);
 			shadow.getNavigation().stop();
 		}
 		if (shadow.standingDown()) return null;
+		if (holding) {
+			var attacker = shadow.revealed() ? recentAttacker(shadow) : null;
+			return canPursue(owner, shadow, attacker) ? attacker : null;
+		}
 		LivingEntity[] preferredTargets = {
 				recentAttacker(owner), shadow.revealed() ? recentAttacker(shadow) : null, shadow.getTarget(),
 				owner.tickCount - owner.getLastHurtMobTimestamp() < 100 ? owner.getLastHurtMob() : null};

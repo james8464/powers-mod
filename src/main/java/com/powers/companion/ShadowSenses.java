@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -178,7 +178,7 @@ public final class ShadowSenses {
 	private static boolean matches(ServerPlayer owner, ShadowCompanionEntity shadow, String query, LivingEntity e) {
 		return switch (query) {
 			case "", "danger", "threats", "enemies", "monsters", "hostiles" ->
-					e instanceof Monster || e instanceof Mob mob && (mob.getTarget() == owner || mob.getTarget() == shadow)
+					e instanceof Enemy || e instanceof Mob mob && (mob.getTarget() == owner || mob.getTarget() == shadow)
 							|| e == owner.getLastAttacker() || e == shadow.getTarget();
 			case "life", "creatures", "mobs", "nearby", "everything" -> true;
 			case "players", "player", "people" -> e instanceof ServerPlayer;
