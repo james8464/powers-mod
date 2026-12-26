@@ -1,5 +1,7 @@
 package com.powers.power.abilities;
 
+import com.powers.companion.ShadowCalloutRuntime;
+import com.powers.companion.ShadowGuard;
 import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.magic.runtime.CastScalingContext;
@@ -15,7 +17,6 @@ import com.powers.power.Ability;
 import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
 import com.powers.power.PowerTargeting;
-import com.powers.power.Power;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelKind;
 import com.powers.protection.PowerProtection;
@@ -32,7 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -46,9 +47,12 @@ public class VesselPossessionAbility extends Ability {
 	private static final int POSSESS_TICKS = 200;
 	private record Possession(UUID sessionId, ServerPlayer owner, LivingEntity target,
 			boolean targetOriginallyNoAi, PossessionRules.SessionKind kind,
-			CastSource castSource, boolean dark, long endsAt) {}
+			CastSource castSource, boolean dark, long endsAt,
+			UUID overrideRecipient, VesselCombat.State combat, VesselStrain strain) {}
 	// one possession per owner uuid, cleaned up on disconnect and server stop so it can't leak
-	private static final Map<UUID, Possession> POSSESSING = new HashMap<>();
+	private static final Map<UUID, Possession> POSSESSING = new ConcurrentHashMap<>();
+	// Index by host for input suppression, damage checks and emergency returns.
+	private static final Map<UUID, Possession> HOSTS = new ConcurrentHashMap<>();
 
 	public VesselPossessionAbility() {
 		super(POWER_ID,
@@ -75,29 +79,20 @@ public class VesselPossessionAbility extends Ability {
 		// Amethyst and consent remain player-only protections; mobs are still
 		// subject to safe zones through the entity overload below.
 		if (AmethystDampening.isDampened(target)) {
+			if (target instanceof ServerPlayer host) ShadowCalloutRuntime.dreamAttempt(host);
 			com.powers.knowledge.MagicAttemptReporter.failure(player, "vessel_possession",
 					com.powers.knowledge.MagicFailureReason.AMETHYST);
 			PowerMessages.send(player, "amethyst.powers.target_protected", 4);
 			return false;
 		}
 		if (!rankAllowsControl(player, target, PossessionRules.SessionKind.POSSESSION)) {
+			if (target instanceof ServerPlayer host) ShadowCalloutRuntime.dreamAttempt(host);
 			com.powers.knowledge.MagicAttemptReporter.failure(player, "vessel_possession",
 					com.powers.knowledge.MagicFailureReason.RANK_LOCK,
 					java.util.Map.of("current_rank", (long) SkillSystem.effectiveLevel(player),
 							"required_rank", target instanceof ServerPlayer targetPlayer
 									? (long) SkillSystem.effectiveLevel(targetPlayer) + 1L : 0L));
 			PowerMessages.overlay(player, Component.translatable("ability.powers.possession_higher_rank"));
-			return false;
-		}
-		if (!mayControl(player, target, PossessionRules.SessionKind.POSSESSION)) {
-			com.powers.knowledge.MagicAttemptReporter.failure(player, "vessel_possession",
-					target instanceof ServerPlayer
-							? com.powers.knowledge.MagicFailureReason.CONSENT
-							: com.powers.knowledge.MagicFailureReason.SAFE_ZONE);
-			if (target instanceof ServerPlayer targetPlayer) {
-				PowerMessages.sendImportant(player, "powers.packet.consent_denied", 1,
-						targetPlayer.getName().getString());
-			}
 			return false;
 		}
 		return beginControlledSession(player, target, scaledDuration(player, POSSESS_TICKS),
@@ -114,14 +109,27 @@ public class VesselPossessionAbility extends Ability {
 	private static boolean beginControlledSession(ServerPlayer player, LivingEntity target,
 			int durationTicks, PossessionRules.SessionKind kind, CastSource castSource) {
 		if (player == null || target == null || kind == null || castSource == null
-				|| POSSESSING.containsKey(player.getUUID())) return false;
+				|| player.isSpectator() || target.isSpectator() || !player.isAlive() || player.isRemoved()
+				|| HOSTS.containsKey(target.getUUID()) || POSSESSING.containsKey(player.getUUID())) return false;
 		PossessionRules.TargetKind targetKind = target instanceof ServerPlayer
 				? PossessionRules.TargetKind.PLAYER
 				: target instanceof Mob ? PossessionRules.TargetKind.MOB : PossessionRules.TargetKind.OTHER;
 		if (!PossessionRules.isSuitable(targetKind, target == player, target.isAlive(),
 				target.isRemoved(), BodyProxyManager.isProxy(target))
 				|| AmethystDampening.isDampened(target)
-				|| !rankAllowsControl(player, target, kind) || !mayControl(player, target, kind)) return false;
+				|| !rankAllowsControl(player, target, kind)) return false;
+		if (!mayControl(player, target, kind)) {
+			if (target instanceof ServerPlayer host) ShadowCalloutRuntime.dreamAttempt(host);
+			com.powers.knowledge.MagicAttemptReporter.failure(player, kind == PossessionRules.SessionKind.DREAMWALK ? "dreamwalking" : "vessel_possession",
+					target instanceof ServerPlayer
+							? com.powers.knowledge.MagicFailureReason.CONSENT
+							: com.powers.knowledge.MagicFailureReason.SAFE_ZONE);
+			if (target instanceof ServerPlayer targetPlayer) {
+				PowerMessages.sendImportant(player, "powers.packet.consent_denied", 1,
+						targetPlayer.getName().getString());
+			}
+			return false;
+		}
 
 		ServerLevel sourceLevel = (ServerLevel) player.level();
 		ServerLevel targetLevel = (ServerLevel) target.level();
@@ -136,6 +144,8 @@ public class VesselPossessionAbility extends Ability {
 		Vec3 bodyPosition = player.position();
 		MindSessionManager.Kind sessionKind = kind == PossessionRules.SessionKind.DREAMWALK
 				? MindSessionManager.Kind.DREAMWALK : MindSessionManager.Kind.POSSESSION;
+		if (ShadowGuard.intercept(player, target, kind == PossessionRules.SessionKind.DREAMWALK
+				? ShadowGuard.Threat.DREAMWALK : ShadowGuard.Threat.POSSESSION)) return false;
 		MindSessionManager.Admission admission = MindSessionManager.acquire(sessionId, sessionKind,
 				player.getUUID(), java.util.List.of(
 						new MindSessionManager.Participant(player.getUUID(), MindSessionManager.Role.OWNER),
@@ -166,13 +176,20 @@ public class VesselPossessionAbility extends Ability {
 		MinecraftServer server = targetLevel.getServer();
 		boolean targetOriginallyNoAi = target instanceof Mob mob && mob.isNoAi();
 		if (target instanceof Mob mob) mob.setNoAi(true);
-		POSSESSING.put(player.getUUID(), new Possession(sessionId, player, target,
+		long now = server.getTickCount();
+		Possession possession = new Possession(sessionId, player, target,
 				targetOriginallyNoAi, kind, castSource, CastPalette.corrupted(),
-				server.getTickCount() + ControlResistance.adjustDuration(
-						PossessionRules.durationTicks(durationTicks), ControlResistance.outcome(target))));
+				now + ControlResistance.adjustDuration(
+						PossessionRules.durationTicks(durationTicks), ControlResistance.outcome(target)),
+				PowerProtection.paidControlOverride(player, target, kind == PossessionRules.SessionKind.DREAMWALK),
+				new VesselCombat.State(target), new VesselStrain(now));
+		POSSESSING.put(player.getUUID(), possession);
+		HOSTS.put(target.getUUID(), possession);
+		player.setShiftKeyDown(false);
+		player.setLastClientInput(net.minecraft.world.entity.player.Input.EMPTY);
 		player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 		player.setCamera(target);
-		VesselControlPackets.sendState(player, true);
+		VesselControlPackets.sendState(player, sessionId, target);
 		com.powers.fx.PowerFx.beam(targetLevel, player.getEyePosition(), target.getEyePosition(),
 				com.powers.fx.PowerFx.dust(kind == PossessionRules.SessionKind.DREAMWALK
 						? 0x7986CB : 0xBCA7FF, 0.9F), 14);
@@ -187,51 +204,87 @@ public class VesselPossessionAbility extends Ability {
 
 	public static void tickAll(MinecraftServer server) {
 		long now = server.getTickCount();
-		for (var it = POSSESSING.entrySet().iterator(); it.hasNext();) {
-			var entry = it.next();
-			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
-			Possession possession = entry.getValue();
-			boolean ownerIsCurrent = owner != null && owner == possession.owner();
-			boolean targetAvailable = !possession.target().isRemoved()
-					&& (!(possession.target() instanceof ServerPlayer targetPlayer)
-					|| server.getPlayerList().getPlayer(targetPlayer.getUUID()) == targetPlayer);
-			boolean sameDimension = owner != null && owner.level() == possession.target().level();
-			boolean protectionValid = !AmethystDampening.isDampened(possession.target())
-					&& rankAllowsControl(possession.owner(), possession.target(), possession.kind())
-					&& mayControl(possession.owner(), possession.target(), possession.kind());
-			boolean sourceValid = ServerCastLifecycle.mayContinue(
-					owner, possession.castSource(), ownsPower(owner));
-			PossessionEndRules.Reason reason = PossessionEndRules.reason(
-					possession.target().isAlive(), targetAvailable,
-					MagicUseGate.ongoingAllowed(owner),
-					PossessionRules.sessionLocationValid(ownerIsCurrent, sameDimension),
-					protectionValid, sourceValid, now < possession.endsAt());
+		for (Possession possession : POSSESSING.values()) {
+			ServerPlayer owner = possession.owner();
+			LivingEntity host = possession.target();
+			PossessionEndRules.Reason reason = check(possession, server, now);
 			if (reason != PossessionEndRules.Reason.NONE) {
-				end(possession, owner, reason);
-				it.remove();
-			} else if (now % 20 == 0 && owner.level() == possession.target().level()) {
+				end(possession, reason);
+				continue;
+			}
+			VesselCombat.tick(host, possession.combat(), now);
+			possession.strain().tick(owner, host, possession.sessionId(), now);
+			// Fatal feedback can synchronously return the owner and remove the session.
+			if (HOSTS.get(host.getUUID()) != possession) continue;
+			if (now % 5 == 0 && host instanceof ServerPlayer controlled) {
+				VesselControlPackets.syncLoadout(owner, controlled);
+			}
+			if (now % 20 == 0) {
 				com.powers.fx.PowerFx.clash((ServerLevel) owner.level(), owner.getEyePosition(),
-						possession.target().getEyePosition(), possession.dark() ? CastPalette.DARK : 0xC27CFF,
+						host.getEyePosition(), possession.dark() ? CastPalette.DARK : 0xC27CFF,
 						possession.dark() ? CastPalette.THORN : 0x8FE9FF);
 			}
 		}
 	}
 
-	/** Ends any possession by the given player and resets their camera, used on disconnect. */
-	public static void clear(ServerPlayer owner) {
-		Possession possession = POSSESSING.remove(owner.getUUID());
-		if (possession != null) end(possession, owner, PossessionEndRules.Reason.OWNER_INVALID);
+	private static PossessionEndRules.Reason check(Possession possession, MinecraftServer server, long now) {
+		ServerPlayer owner = possession.owner();
+		LivingEntity target = possession.target();
+		if (target.isDeadOrDying() || target.getRemovalReason() == Entity.RemovalReason.KILLED)
+			return PossessionEndRules.Reason.VESSEL_FATAL;
+		if (!target.isAlive() || target.isRemoved() || target.isSpectator()
+				|| target instanceof ServerPlayer player && server.getPlayerList().getPlayer(player.getUUID()) != player)
+			return PossessionEndRules.Reason.TARGET_UNAVAILABLE;
+		if (server.getPlayerList().getPlayer(owner.getUUID()) != owner
+				|| owner.gameMode.getGameModeForPlayer() != net.minecraft.world.level.GameType.SPECTATOR
+				|| !MagicUseGate.ongoingAllowed(owner) || owner.getCamera() != target)
+			return PossessionEndRules.Reason.OWNER_INVALID;
+		if (owner.level() != target.level()) return PossessionEndRules.Reason.LOCATION_INVALID;
+		if (now >= possession.endsAt()) return PossessionEndRules.Reason.EXPIRED;
+		if (!ServerCastLifecycle.mayContinue(owner, possession.castSource(), POWER_ID))
+			return PossessionEndRules.Reason.SOURCE_LOST;
+		if (MindSessionManager.activeFor(target.getUUID())
+				.filter(s -> s.id().equals(possession.sessionId())).isEmpty()
+				|| !BodyProxyManager.hasSession(owner, possession.kind() == PossessionRules.SessionKind.DREAMWALK
+						? BodyProxyKind.DREAMWALK : BodyProxyKind.POSSESSION)
+				|| AmethystDampening.isDampened(target) || !rankAllowsControl(owner, target, possession.kind())
+				|| !PowerProtection.mayContinueControl(owner, target,
+						possession.kind() == PossessionRules.SessionKind.DREAMWALK, possession.overrideRecipient()))
+			return PossessionEndRules.Reason.PROTECTION_LOST;
+		return PossessionEndRules.Reason.NONE;
 	}
 
-	private static void end(Possession possession, ServerPlayer owner,
-			PossessionEndRules.Reason reason) {
+	/** Ends only sessions attached to this exact entity, even during a same-UUID reconnect. */
+	public static void clear(ServerPlayer player) {
+		Possession owned = POSSESSING.get(player.getUUID());
+		if (owned != null && owned.owner() == player) end(owned, PossessionEndRules.Reason.OWNER_INVALID);
+		Possession hosted = HOSTS.get(player.getUUID());
+		if (hosted != null && hosted.target() == player) end(hosted, player.isDeadOrDying()
+				? PossessionEndRules.Reason.VESSEL_FATAL : PossessionEndRules.Reason.TARGET_UNAVAILABLE);
+	}
+
+	/** Retires input and equipment when another path already returned the physical body. */
+	public static void bodyReturned(UUID ownerId, UUID sessionId) {
+		Possession p = POSSESSING.get(ownerId);
+		if (p != null && p.sessionId().equals(sessionId)) detach(p);
+	}
+
+	private static boolean detach(Possession possession) {
+		ServerPlayer owner = possession.owner();
+		if (!POSSESSING.remove(owner.getUUID(), possession)) return false;
+		HOSTS.remove(possession.target().getUUID(), possession);
 		MindSessionManager.release(possession.sessionId());
-		if (possession.target() instanceof Mob mob) {
-			mob.setNoAi(possession.targetOriginallyNoAi());
-		}
-		if (owner == null) return;
-		VesselControlPackets.sendState(owner, false);
-		owner.setCamera(null);
+		VesselCombat.end(possession.target(), possession.combat());
+		if (possession.target() instanceof Mob mob) mob.setNoAi(possession.targetOriginallyNoAi());
+		VesselControlPackets.clearState(owner);
+		if (!owner.isRemoved()) owner.setCamera(null);
+		return true;
+	}
+
+	private static void end(Possession possession, PossessionEndRules.Reason reason) {
+		if (!detach(possession)) return;
+		ServerPlayer owner = possession.owner();
+		if (owner.isRemoved()) return;
 		if (reason == PossessionEndRules.Reason.VESSEL_FATAL) {
 			BodyProxyManager.returnAfterVesselDeath(owner);
 		} else {
@@ -241,12 +294,19 @@ public class VesselPossessionAbility extends Ability {
 
 	/** True only for the remote player whose vanilla input must be suppressed. */
 	public static boolean isControlledPlayer(UUID playerId) {
-		if (playerId == null) return false;
-		for (Possession possession : POSSESSING.values()) {
-			if (possession.target() instanceof ServerPlayer target
-					&& target.getUUID().equals(playerId)) return true;
-		}
-		return false;
+		Possession p = playerId == null ? null : HOSTS.get(playerId);
+		return p != null && p.target() instanceof ServerPlayer;
+	}
+
+	public static UUID controllerId(UUID host) {
+		Possession p = host == null ? null : HOSTS.get(host);
+		return p == null ? null : p.owner().getUUID();
+	}
+
+	/** Authoritative controller for damage attribution and participant return. */
+	public static ServerPlayer controllerOf(LivingEntity host) {
+		Possession p = host == null ? null : HOSTS.get(host.getUUID());
+		return p != null && p.target() == host ? p.owner() : null;
 	}
 
 	/** True only while the player owns a Blue Crystal control session. */
@@ -258,49 +318,57 @@ public class VesselPossessionAbility extends Ability {
 	/** Ends a Blue Crystal control session without disturbing ordinary possession. */
 	public static boolean stopDreamwalking(ServerPlayer owner) {
 		Possession possession = owner == null ? null : POSSESSING.get(owner.getUUID());
-		if (possession == null || possession.kind() != PossessionRules.SessionKind.DREAMWALK) return false;
-		POSSESSING.remove(owner.getUUID());
-		end(possession, owner, PossessionEndRules.Reason.NONE);
+		if (possession == null || possession.owner() != owner
+				|| possession.kind() != PossessionRules.SessionKind.DREAMWALK) return false;
+		end(possession, PossessionEndRules.Reason.NONE);
 		return true;
 	}
 
 	/** Ends any remote-control session when its authenticated owner requests an emergency return. */
 	public static boolean releaseControlledSession(ServerPlayer owner) {
-		Possession possession = owner == null ? null : POSSESSING.remove(owner.getUUID());
+		Possession possession = owner == null ? null : POSSESSING.get(owner.getUUID());
 		if (possession == null || possession.owner() != owner) return false;
-		end(possession, owner, PossessionEndRules.Reason.NONE);
+		end(possession, PossessionEndRules.Reason.NONE);
 		return true;
 	}
 
 	/** Applies one rate-limited input frame to the exact server-owned host. */
 	public static void applyControl(ServerPlayer owner, VesselControlPackets.InputPayload input) {
 		Possession possession = owner == null ? null : POSSESSING.get(owner.getUUID());
-		if (possession == null || input == null || possession.owner() != owner) return;
+		if (possession == null || input == null || possession.owner() != owner
+				|| !possession.sessionId().equals(input.sessionId())) return;
+		MinecraftServer server = owner.level().getServer();
+		PossessionEndRules.Reason reason = check(possession, server, server.getTickCount());
+		if (reason != PossessionEndRules.Reason.NONE) {
+			end(possession, reason);
+			return;
+		}
 		LivingEntity host = possession.target();
-		if (!host.isAlive() || host.isRemoved() || host.level() != owner.level()
-				|| !Float.isFinite(input.yaw()) || !Float.isFinite(input.pitch())) return;
+		if (!Float.isFinite(input.yaw()) || !Float.isFinite(input.pitch())
+				|| !Float.isFinite(input.forward()) || !Float.isFinite(input.strafe())
+				|| com.powers.power.state.EntityFreezeController.isFrozen(host)
+				|| host instanceof ServerPlayer player && MagicUseGate.timeLocked(player)) return;
 
 		float yaw = net.minecraft.util.Mth.wrapDegrees(input.yaw());
 		float pitch = Math.clamp(input.pitch(), -90.0F, 90.0F);
+		boolean turned = yaw != host.getYRot() || pitch != host.getXRot();
 		host.setYRot(yaw);
 		host.setYHeadRot(yaw);
 		host.setXRot(pitch);
 		VesselControlRules.Movement movement = VesselControlRules.movement(
 				yaw, input.forward(), input.strafe(), input.jump(), input.crouch());
-		host.move(MoverType.SELF, new Vec3(movement.x(), movement.y(), movement.z()));
-
-		if (host instanceof ServerPlayer playerHost) {
-			playerHost.getInventory().setSelectedSlot(
-					VesselControlRules.hotbarSlot(input.hotbarSlot()));
+		Vec3 step = new Vec3(movement.x(), movement.y(), movement.z());
+		if (step.lengthSqr() > 0) {
+			if (!PowerProtection.maySteer(owner, host, host.position().add(step))) return;
+			host.move(MoverType.SELF, step);
 		}
-		if (input.attackEntityId() < 0) return;
-		Entity victim = host.level().getEntity(input.attackEntityId());
-		if (!(victim instanceof LivingEntity living)
-				|| !VesselControlRules.mayAttack(host.distanceToSqr(victim), victim.isAlive(), victim == host)
-				|| BodyProxyManager.isProxy(living) || !PowerProtection.mayHarm(owner, living)) return;
-		host.swing(net.minecraft.world.InteractionHand.MAIN_HAND, host.getMainHandItem().getAttackAnimation(), true);
-		if (host instanceof ServerPlayer playerHost) playerHost.attack(victim);
-		else host.doHurtTarget((ServerLevel) host.level(), victim);
+		if (host instanceof ServerPlayer controlled && (turned || step.lengthSqr() > 0)) {
+			// Move packets from the host are suppressed. Send its own client the authoritative pose.
+			controlled.connection.teleport(net.minecraft.world.entity.PositionMoveRotation.of(host), java.util.Set.of());
+		}
+		if (HOSTS.get(host.getUUID()) != possession || !host.isAlive() || host.level() != owner.level()
+				|| step.lengthSqr() > 0 && AmethystDampening.isDampened(host)) return;
+		VesselCombat.apply(owner, host, input, possession.combat());
 	}
 
 	private static boolean mayControl(ServerPlayer owner, LivingEntity target,
@@ -327,20 +395,11 @@ public class VesselPossessionAbility extends Ability {
 						SkillSystem.effectiveLevel(owner), SkillSystem.effectiveLevel(playerTarget));
 	}
 
-	private static boolean ownsPower(ServerPlayer player) {
-		if (player == null) return false;
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
-			Power power = data.getPower(slot);
-			if (power != null && POWER_ID.equals(power.id())) return true;
-		}
-		return false;
-	}
-
 	public static void clearAll() {
 		for (Possession possession : POSSESSING.values()) {
-			end(possession, possession.owner(), PossessionEndRules.Reason.OWNER_INVALID);
+			end(possession, PossessionEndRules.Reason.OWNER_INVALID);
 		}
 		POSSESSING.clear();
+		HOSTS.clear();
 	}
 }

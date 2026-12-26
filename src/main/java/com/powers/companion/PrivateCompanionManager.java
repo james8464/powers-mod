@@ -1,8 +1,6 @@
 package com.powers.companion;
 import com.powers.testing.TestingOverrides;
 import com.powers.PowersEntities;
-import com.powers.PowersSounds;
-import com.powers.fx.PowerFx;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.runtime.MagicLifecycleRules;
@@ -11,14 +9,11 @@ import com.powers.player.SkillSystem;
 import com.powers.companion.combat.ShadowPowerRuntime;
 import com.powers.companion.combat.ShadowCombatController;
 import com.powers.companion.combat.ShadowLearningState;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -153,7 +148,11 @@ public final class PrivateCompanionManager {
 
 	/** G-key compatibility: summon or dismiss without creating a chat message. */
 	public static void interact(ServerPlayer owner, long request) {
-		if (!eligible(owner)) return;
+		if (!eligible(owner)) {
+			reconcileEligibility(owner);
+			if (request == -1L) ShadowCompanionMessaging.explainLock(owner);
+			return;
+		}
 		if (request == -3L) ShadowSight.close(owner, session(owner.getUUID()));
 		else if (request == -1L) summon(owner);
 		else if (request == -2L) {
@@ -321,10 +320,10 @@ public final class PrivateCompanionManager {
 	}
 
 	static boolean eligible(ServerPlayer player) {
-		if (TestingOverrides.unrestricted(player.getUUID())) return player.isAlive() && !player.isRemoved();
-		return PrivateCompanionRules.eligible(
-				SkillSystem.hasDarknessTag(player),
-				ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS),
+		if (!SkillSystem.hasDarknessTag(player)) return false;
+		return PrivateCompanionRules.eligible(true, SkillSystem.effectiveLevel(player),
+				TestingOverrides.unrestricted(player.getUUID())
+						|| ArtifactWeaponManager.carries(player, ArtifactAlignment.DARKNESS),
 				player.isAlive() && !player.isRemoved(),
 				PlayerPowers.get(player).mindBody() != null, true);
 	}

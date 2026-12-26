@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.PowersMod;
 import com.powers.companion.PrivateCompanionManager;
 import com.powers.companion.ShadowCompanionEntity;
@@ -31,7 +32,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -111,8 +111,7 @@ public abstract class MindscapeCrystalAbility extends Ability {
 
 		ServerLevel sourceLevel = (ServerLevel) caster.level();
 		TravelCohort.Snapshot cohort = TravelCohort.capture(sourceLevel, caster, caster);
-		List<LivingEntity> subjects = travellers(cohort);
-		return beginJourney(caster, subjects, sourceLevel, destinationLevel, data,
+		return beginJourney(caster, cohort.travellers(), sourceLevel, destinationLevel, data,
 				CastScalingContext.currentSource());
 	}
 
@@ -310,9 +309,14 @@ public abstract class MindscapeCrystalAbility extends Ability {
 			ServerLevel sourceLevel, ServerLevel destinationLevel,
 			CastSource castSource, UUID mindSessionId) {
 		List<Journey> eligible = new ArrayList<>(subjects.size());
+		Set<UUID> guarded = new HashSet<>();
 		for (int index = 0; index < subjects.size(); index++) {
 			String failure = eligibilityFailure(caster, subjects.get(index), sourceOrigin, sourceLevel,
 					destinationLevel, arrivals.get(index), castSource);
+			if (failure == null && ShadowGuard.intercept(caster, subjects.get(index), ShadowGuard.Threat.PASSAGE)) {
+				guarded.add(subjects.get(index).getUUID());
+				failure = "shadow_guard";
+			}
 			if (failure != null) {
 				PowersMod.LOGGER.info("Mindscape companion skipped: caster={}, subject={}, reason={}",
 						caster.getUUID(), subjects.get(index).getUUID(), failure);
@@ -322,6 +326,12 @@ public abstract class MindscapeCrystalAbility extends Ability {
 			}
 			eligible.add(new Journey(subjects.get(index), arrivals.get(index)));
 		}
+		if (!guarded.isEmpty()) eligible.removeIf(journey -> {
+			if (!(journey.subject() instanceof ShadowCompanionEntity shadow)
+					|| !guarded.contains(shadow.ownerId())) return false;
+			MindSessionManager.removeParticipant(mindSessionId, BodyProxyManager.mindIdentity(shadow));
+			return true;
+		});
 		return List.copyOf(eligible);
 	}
 
@@ -394,13 +404,6 @@ public abstract class MindscapeCrystalAbility extends Ability {
 
 	public static void clearAll(MinecraftServer server) {
 		for (UUID ownerId : new ArrayList<>(PENDING.keySet())) cancel(server, ownerId);
-	}
-
-	private static List<LivingEntity> travellers(TravelCohort.Snapshot cohort) {
-		List<LivingEntity> travellers = new ArrayList<>(cohort.companions().size() + 1);
-		travellers.add(cohort.principal());
-		for (TravelCohort.Member member : cohort.companions()) travellers.add(member.entity());
-		return List.copyOf(travellers);
 	}
 
 	private static List<Vec3> findArrivals(List<LivingEntity> subjects, ServerLevel level,

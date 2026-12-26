@@ -124,6 +124,8 @@ public final class AcceptanceClientScript {
 						|| !(values[0].equals("forward") || values[0].equals("back")
 						|| values[0].equals("left") || values[0].equals("right")
 						|| values[0].equals("jump") || values[0].equals("sneak")
+						|| values[0].equals("attack") || values[0].equals("use")
+						|| values[0].matches("slot[1-3]|hotbar[1-9]")
 						|| values[0].equals("sprint") || values[0].equals("advancements")
 						|| values[0].equals("rank_maze") || values[0].equals("astrolabe") || values[0].equals("rite") || values[0].equals("confirm_rite"))) {
 					throw malformed(lineNumber, "key needs a supported name and on/off state");

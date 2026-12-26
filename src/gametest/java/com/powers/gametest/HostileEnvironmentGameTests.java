@@ -78,6 +78,7 @@ public final class HostileEnvironmentGameTests {
 		helper.getLevel().addFreshEntity(host);
 		int guardiansBefore = ArtifactGuardianSummons.indexedGuardianCount();
 		player.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		data.setDarknessLevel(player, 8);
 		player.getInventory().add(com.powers.PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		helper.assertTrue(com.powers.companion.PrivateCompanionManager.handleChat(
 				player, "shadow, reveal yourself"), "Claim fixture could not reveal the real Shadow body");

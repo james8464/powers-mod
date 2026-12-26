@@ -7,9 +7,7 @@ import com.powers.companion.combat.ShadowPowerRuntime;
 import com.powers.companion.combat.ShadowRequestRange;
 import com.powers.power.Power;
 import com.powers.power.PowerRegistry;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,9 +29,8 @@ final class ShadowCommandRuntime {
 		ShadowRequest request = ShadowRequestParser.parse(rawMessage, stored.memory(), names());
 		if (!request.addressed()) return false;
 		if (!PrivateCompanionManager.eligible(owner)) {
-			owner.sendSystemMessage(Component.literal(
-					"Shadow is silent. Darkness and the Shadow Sword must both recognise you.")
-					.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+			PrivateCompanionManager.reconcileEligibility(owner);
+			ShadowCompanionMessaging.explainLock(owner);
 			return true;
 		}
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());

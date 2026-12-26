@@ -12,13 +12,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PrivateCompanionRulesTest {
 	@Test
+	void onlyTheLastThreeDarknessRanksAnswer() {
+		for (int rank = -1; rank <= 11; rank++) {
+			assertEquals(rank >= 8 && rank <= 10, PrivateCompanionRules.eligible(true, rank, true, true, false, true));
+			assertFalse(PrivateCompanionRules.eligible(false, rank, true, true, false, true));
+		}
+	}
+
+	@Test
 	void eligibilityRequiresEveryShadowCondition() {
-		assertTrue(PrivateCompanionRules.eligible(true, true, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, true, true, false, false));
-		assertFalse(PrivateCompanionRules.eligible(false, true, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, false, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, true, false, false, true));
-		assertTrue(PrivateCompanionRules.eligible(true, true, true, true, true));
+		assertTrue(PrivateCompanionRules.eligible(true, 8, true, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, true, true, false, false));
+		assertFalse(PrivateCompanionRules.eligible(false, 8, true, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, false, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, true, false, false, true));
+		assertTrue(PrivateCompanionRules.eligible(true, 8, true, true, true, true));
 	}
 
 	@Test

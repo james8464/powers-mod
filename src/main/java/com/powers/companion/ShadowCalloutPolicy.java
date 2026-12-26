@@ -7,7 +7,8 @@ public final class ShadowCalloutPolicy {
 	public static final int VERBOSE_CHATTER_TICKS = 80;
 
 	public enum Kind {
-		ARRIVAL(true), DREAM(true), WATCHED(true), OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
+		ARRIVAL(true), DREAM(true), ANCHOR(true), GUARD_DOWN(true), WATCHED(true),
+		OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
 
 		private final boolean critical;
 
@@ -16,7 +17,7 @@ public final class ShadowCalloutPolicy {
 		}
 
 		public boolean privateOnly() {
-			return this == ARRIVAL || this == DREAM || this == WATCHED;
+			return this == ARRIVAL || this == DREAM || this == ANCHOR || this == GUARD_DOWN || this == WATCHED;
 		}
 
 		public boolean critical() { return critical; }
@@ -37,6 +38,8 @@ public final class ShadowCalloutPolicy {
 		return switch (kind) {
 			case ARRIVAL -> "Someone’s teleporting in. Let’s give them a welcome.";
 			case DREAM -> "A trespasser at the door of your dreams. Stay sharp.";
+			case ANCHOR -> "Someone tried to bind you to this realm. Their spell failed.";
+			case GUARD_DOWN -> "Someone’s reaching for you. I can’t hold them back.";
 			case WATCHED -> "We’re being watched. How brave of them.";
 			case OWNER_DANGER -> "Fall back now. I won’t lose you here.";
 			case INTRUSION -> "Enemy close. Draw your blade.";
@@ -50,6 +53,8 @@ public final class ShadowCalloutPolicy {
 		return switch (kind) {
 			case ARRIVAL -> "SHADOW: INCOMING TELEPORT";
 			case DREAM -> "SHADOW: DREAMWALK ATTEMPT";
+			case ANCHOR -> "SHADOW: BINDING ATTEMPT";
+			case GUARD_DOWN -> "SHADOW: GUARD UNAVAILABLE";
 			case WATCHED -> "SHADOW: UNSEEN OBSERVER";
 			case OWNER_DANGER -> "SHADOW WARNING: OWNER IN DANGER";
 			case INTRUSION -> "SHADOW WARNING: HOSTILE CLOSE";

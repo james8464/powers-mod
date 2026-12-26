@@ -123,6 +123,7 @@ public final class TemporalShadowGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
 		owner.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		helper.assertTrue(PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself"), "Shadow manifestation failed");
 		PrivateCompanionManager.tickPlayer(owner, helper.getLevel().getServer().getTickCount());

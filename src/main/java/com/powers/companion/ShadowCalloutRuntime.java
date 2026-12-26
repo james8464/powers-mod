@@ -43,6 +43,11 @@ public final class ShadowCalloutRuntime {
 		alert(host, ShadowCalloutPolicy.Kind.DREAM);
 	}
 
+	/** A blocked cast still exposes the intent, without spending the owner's guard. */
+	public static void anchorAttempt(ServerPlayer host) {
+		alert(host, ShadowCalloutPolicy.Kind.ANCHOR);
+	}
+
 	static void observe(ServerPlayer owner, ShadowCompanionEntity shadow, long tick,
 			boolean combatActive) {
 		State state = STATES.computeIfAbsent(owner.getUUID(), ignored -> new State());
@@ -81,7 +86,8 @@ public final class ShadowCalloutRuntime {
 
 	static void alert(ServerPlayer owner, ShadowCalloutPolicy.Kind kind) {
 		var body = PrivateCompanionManager.body(owner.getUUID()).orElse(null);
-		if (body == null || !body.isAlive() || body.level() != owner.level() || !owner.isAlive()) return;
+		if (body == null || !body.isAlive() || body.level() != owner.level()
+				|| !PrivateCompanionManager.eligible(owner)) return;
 		State state = STATES.computeIfAbsent(owner.getUUID(), ignored -> new State());
 		emit(owner, state, ShadowCompanionStore.get(owner).preferredCalloutMode(),
 				kind, owner.level().getServer().getTickCount());

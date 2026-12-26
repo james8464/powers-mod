@@ -1,5 +1,6 @@
 package com.powers.companion.combat;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.fx.VisualLightning;
 import com.powers.entity.CombatCombinations;
 import com.powers.PowerStatusEffects;
@@ -120,9 +121,9 @@ public final class ShadowPowerExecutor {
 			case AREA -> area(level, shadow, target, action.id(), context);
 			case CONTROL -> control(level, shadow, target, action.id(), context);
 			case DEFENSE -> defense(level, shadow, action.id());
-			case RECOVERY -> recovery(level, shadow, target, action.id());
+			case RECOVERY -> recovery(level, shadow, target, action.id(), context.owner());
 			case TOGGLE -> toggle(level, shadow, action.id(), context);
-			case MIND -> mind(level, shadow, target, action.id());
+			case MIND -> mind(level, shadow, target, action.id(), context.owner());
 			case SUMMON -> summon(shadow, target, context.owner());
 			case TERRAIN -> terrain(level, shadow, context.allowTerrain());
 			case APOTHEOSIS -> apotheosis(level, shadow, context);
@@ -219,7 +220,8 @@ public final class ShadowPowerExecutor {
 	private static boolean control(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id, ExecutionContext context) {
 		if (id.equals("time_freeze")) return GlobalTimeStopManager.startShadow(context.owner(), shadow);
-		if (!mayControl(level, shadow, target) || !PowerProtection.mayForceMove(context.owner(), target)) return false;
+		if (!mayControl(level, shadow, target) || !PowerProtection.mayForceMove(context.owner(), target)
+				|| !id.equals("breezy_bash") && ShadowGuard.intercept(context.owner(), target, ShadowGuard.Threat.GRIP)) return false;
 		Vec3 delta = target.position().subtract(shadow.position());
 		if (id.equals("gravity_displacement")) {
 			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO
@@ -262,13 +264,14 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean recovery(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id) {
+			LivingEntity target, String id, ServerPlayer caster) {
 		if (id.equals("plant_healing_acceleration")) {
 			shadow.heal(Math.max(30.0F, shadow.getMaxHealth() * 0.65F));
 			shadow.removeEffect(MobEffects.WITHER);
 			return true;
 		}
-		if (target == null || !target.isAlive()) return false;
+		if (target == null || !target.isAlive()
+				|| ShadowGuard.intercept(caster, target, ShadowGuard.Threat.DRAIN)) return false;
 		int drained = MagicParticipants.resolve(target).map(participant -> {
 			int before = participant.energy();
 			participant.consume(Math.min(160, before));
@@ -294,8 +297,10 @@ public final class ShadowPowerExecutor {
 	}
 
 	private static boolean mind(ServerLevel level, ShadowCompanionEntity shadow,
-			LivingEntity target, String id) {
-		if (!mayControl(level, shadow, target)) return false;
+			LivingEntity target, String id, ServerPlayer caster) {
+		if (!mayControl(level, shadow, target)
+				|| ShadowGuard.intercept(caster, target, id.equals("vessel_possession")
+						? ShadowGuard.Threat.POSSESSION : ShadowGuard.Threat.DREAMWALK)) return false;
 		Vec3 destination = id.equals("vessel_possession") ? target.position()
 				: target.position().subtract(target.getLookAngle().scale(3.0));
 		boolean moved = shadow.randomTeleport(destination.x, destination.y, destination.z, true, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);

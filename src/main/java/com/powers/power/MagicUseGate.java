@@ -22,7 +22,8 @@ public final class MagicUseGate {
 	/** Suppression gate with an authoritative action ID for Shadow diagnostics. */
 	public static boolean passes(ServerPlayer player, boolean punishAmethyst, String actionId) {
 		if (player == null) return false;
-		if (MindSessionManager.blocksOrdinaryMagic(player.getUUID())) {
+		if (MindSessionManager.blocksOrdinaryMagic(player.getUUID())
+				&& !com.powers.power.abilities.VesselCombat.castingAs(player)) {
 			MagicAttemptReporter.failure(player, actionId, MagicFailureReason.MIND_SESSION_ACTIVE);
 			MindSessionManager.activeFor(player.getUUID()).ifPresent(session ->
 					com.powers.util.PowerMessages.overlay(player,

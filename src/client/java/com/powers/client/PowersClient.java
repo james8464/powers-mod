@@ -175,7 +175,7 @@ public class PowersClient implements ClientModInitializer {
 						PrivateCompanionClient.handleStatus(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(VesselControlPackets.StatePayload.TYPE,
 				(payload, context) -> context.client().execute(() ->
-						VesselControlClient.setActive(payload.active())));
+						VesselControlClient.handle(payload)));
 		// the celestial grimoire summons its target picker when the server vouches for the cast
 		ClientPlayNetworking.registerGlobalReceiver(PowersPackets.OpenLocatorScreenPayload.TYPE,
 				(payload, context) -> context.client().execute(() ->
@@ -240,7 +240,7 @@ public class PowersClient implements ClientModInitializer {
 			com.powers.client.fx.ClientBeamRenderer.reset();
 			ClientBodySnapshots.clear();
 			PrivateCompanionClient.clear();
-			VesselControlClient.setActive(false);
+			VesselControlClient.handle(VesselControlPackets.StatePayload.OFF);
 			ClientCelestialRuinFx.reset();
 			ClientLayeredAudioMixer.resetConnectionEpoch();
 		});
@@ -308,6 +308,7 @@ public class PowersClient implements ClientModInitializer {
 				energyHud,
 				PowersMod.id("power_hud"),
 				PowersClient::renderHud);
+		HudElementRegistry.addLast(PowersMod.id("vessel_hud"), VesselHudRenderer::render);
 		// The flash covers the whole view, independent of survival HUD visibility.
 		HudElementRegistry.addLast(PowersMod.id("celestial_ruin_flash"), ClientCelestialRuinFx::renderFlash);
 		HudElementRegistry.attachElementAfter(

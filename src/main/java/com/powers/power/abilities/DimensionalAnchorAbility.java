@@ -1,5 +1,7 @@
 package com.powers.power.abilities;
 
+import com.powers.companion.ShadowCalloutRuntime;
+import com.powers.companion.ShadowGuard;
 import com.powers.PowersMod;
 import com.powers.entity.PlayerLikeTarget;
 import com.powers.entity.TestActorPowerState;
@@ -111,6 +113,7 @@ public class DimensionalAnchorAbility extends Ability {
 	public static boolean apply(ServerPlayer player, LivingEntity target) {
 		if (!anchorable(target) || AmethystDampening.isDampened(target)
 				|| !com.powers.protection.PowerProtection.mayForceMove(player, target)) {
+			if (target instanceof ServerPlayer host && host != player) ShadowCalloutRuntime.anchorAttempt(host);
 			PowerMessages.send(player, "amethyst.powers.target_protected", 4);
 			return false;
 		}
@@ -119,7 +122,7 @@ public class DimensionalAnchorAbility extends Ability {
 		String dimName = dim.identifier().getPath();
 		int duration = ControlResistance.adjustDuration(
 				PowerScalingService.duration(player, "dimensional_anchor", ANCHOR_TICKS), control);
-		if (duration <= 0) return false;
+		if (duration <= 0 || ShadowGuard.intercept(player, target, ShadowGuard.Threat.ANCHOR)) return false;
 		long now = target.level().getGameTime();
 		long currentDeadline = target instanceof ServerPlayer targetPlayer
 				&& PlayerPowers.get(targetPlayer).dimensionalAnchor() != null
@@ -164,7 +167,9 @@ public class DimensionalAnchorAbility extends Ability {
 		for (LivingEntity ally : BoundedEntityCandidates.living(targetLevel, circle, 16,
 				candidate -> candidate != target && candidate.isAlive() && target.isAlliedTo(candidate)
 						&& anchorable(candidate))) {
-			if (!com.powers.protection.PowerProtection.mayForceMove(player, ally)) continue;
+			if (!com.powers.protection.PowerProtection.mayForceMove(player, ally)
+					|| AmethystDampening.isDampened(ally)
+					|| ShadowGuard.intercept(player, ally, ShadowGuard.Threat.ANCHOR)) continue;
 			if (ally instanceof ServerPlayer allyPlayer) {
 				PlayerPowers.AnchorState existing = PlayerPowers.get(allyPlayer).dimensionalAnchor();
 				long allyDeadline = renewedDeadline(now,

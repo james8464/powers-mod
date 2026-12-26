@@ -24,6 +24,7 @@ final class PrivateCompanionSession {
 	int dimensionTransferFailures;
 	ShadowSenses.Scout scout;
 	long nextSense;
+	long nextGuardNotice;
 	String powerFailure;
 	long failureDeadline;
 

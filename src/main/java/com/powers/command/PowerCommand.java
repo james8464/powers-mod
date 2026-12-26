@@ -173,6 +173,11 @@ public final class PowerCommand {
 	}
 	private static int returnToBody(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
+		ServerPlayer controller = com.powers.power.abilities.VesselPossessionAbility.controllerOf(player);
+		if (controller != null && com.powers.power.abilities.VesselPossessionAbility.releaseControlledSession(controller)) {
+			context.getSource().sendSuccess(() -> Component.literal("You broke the link and regained control."), false);
+			return 1;
+		}
 		boolean returned = com.powers.power.abilities.AstralProjectionAbility.isActive(player.getUUID())
 				? com.powers.power.abilities.AstralProjectionAbility.recall(player)
 				: BodyProxyManager.returnToBody(player);

@@ -29,6 +29,11 @@ public abstract class ArtifactScrollMixin {
 			CallbackInfo callback) {
 		Minecraft client = Minecraft.getInstance();
 		if (window != client.getWindow().handle() || client.player == null) return;
+		if (client.gui.screen() == null && client.gui.overlay() == null
+				&& com.powers.client.VesselControlClient.scroll(vertical)) {
+			callback.cancel();
+			return;
+		}
 		if (vertical != 0 && AstrolabeScreen.gripInput(client, vertical > 0 ? "far" : "near", true)) {
 			callback.cancel();
 			return;

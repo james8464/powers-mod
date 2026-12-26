@@ -45,6 +45,19 @@ class AcceptanceClientScriptTest {
 	}
 
 	@Test
+	void acceptsOnlyValidVesselButtonsAndSlotNumbers() {
+		for (String name : List.of("attack", "use", "slot1", "slot2", "slot3", "hotbar1", "hotbar9")) {
+			var steps = AcceptanceClientScript.parse(List.of("20\tkey\t" + name + " on", "22\tkey\t" + name + " off"));
+			assertEquals(name + " on", steps.getFirst().argument());
+			assertEquals(name + " off", steps.getLast().argument());
+		}
+		for (String name : List.of("slot0", "slot4", "hotbar0", "hotbar10")) {
+			assertThrows(IllegalArgumentException.class,
+					() -> AcceptanceClientScript.parse(List.of("20\tkey\t" + name + " on")));
+		}
+	}
+
+	@Test
 	void rejectsMalformedUnsafeOrOutOfOrderSteps() {
 		assertThrows(IllegalArgumentException.class,
 				() -> AcceptanceClientScript.parse(List.of("20\tunknown\tvalue")));
@@ -84,7 +97,7 @@ class AcceptanceClientScriptTest {
 		assertThrows(IllegalArgumentException.class,
 				() -> AcceptanceClientScript.parse(List.of("20\tclose\twindow")));
 		assertThrows(IllegalArgumentException.class,
-				() -> AcceptanceClientScript.parse(List.of("20\tkey\tattack on")));
+				() -> AcceptanceClientScript.parse(List.of("20\tkey\tdrop on")));
 		assertThrows(IllegalArgumentException.class,
 				() -> AcceptanceClientScript.parse(List.of("20\tkey\tforward maybe")));
 		assertThrows(IllegalArgumentException.class,

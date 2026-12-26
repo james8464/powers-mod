@@ -1,5 +1,6 @@
 package com.powers.spell;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.power.rites.Rite;
 import com.powers.power.rites.EarthRites;
 
@@ -133,7 +134,6 @@ final class SpellEffects {
 									com.powers.player.SkillSystem.hasDarknessTag(caster))
 							: FallingOrbit.start(caster, focus))
 					: com.powers.entity.PlayerLikeTarget.isCompatible(target)
-					&& PowerProtection.mayForceMove(caster, target)
 					&& DimensionalAnchorAbility.apply(caster, target);
 			case PURIFICATION_CIRCLE -> purification(caster, values.purificationRadius(), values.potencyTier());
 			case WARD_BREAKING_RITUAL -> breakWard(caster, values, lockedTarget.blockPos());
@@ -242,6 +242,7 @@ final class SpellEffects {
 					com.powers.knowledge.MagicFailureReason.CONSENT);
 			return false;
 		}
+		if (ShadowGuard.intercept(caster, target, ShadowGuard.Threat.SCRY)) return false;
 		BloodReadingReport report = BloodReadingReport.create(target);
 		caster.sendSystemMessage(Component.translatable("spell.powers.blood_reading.vitals",
 				target.getDisplayName(), report.health(), report.maximumHealth(), report.healthPercent()));

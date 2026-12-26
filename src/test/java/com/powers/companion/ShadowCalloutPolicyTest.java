@@ -19,6 +19,16 @@ class ShadowCalloutPolicyTest {
 	}
 
 	@Test
+	void blockedAttemptsAndGuardFailureArePrivateAndThrottled() {
+		for (var kind : new ShadowCalloutPolicy.Kind[]{ShadowCalloutPolicy.Kind.DREAM,
+				ShadowCalloutPolicy.Kind.ANCHOR, ShadowCalloutPolicy.Kind.GUARD_DOWN}) {
+			assertTrue(kind.privateOnly());
+			assertFalse(ShadowCalloutPolicy.shouldEmit(kind, ShadowCalloutMode.NORMAL, 1_099, 1_000, 0));
+			assertTrue(ShadowCalloutPolicy.shouldEmit(kind, ShadowCalloutMode.CRITICAL_ONLY, 1_100, 1_000, 0));
+		}
+	}
+
+	@Test
 	void normalAndVerboseChatterUseDifferentGlobalFrequencyCaps() {
 		assertFalse(ShadowCalloutPolicy.shouldEmit(ShadowCalloutPolicy.Kind.ENGAGE,
 				ShadowCalloutMode.NORMAL, 1_100, 0, 1_000));

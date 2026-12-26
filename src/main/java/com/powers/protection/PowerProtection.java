@@ -4,7 +4,6 @@ import com.powers.config.PowersConfig;
 import com.powers.config.PowersConfigLoader;
 import com.powers.config.ResolvedPowerPolicy;
 import com.powers.player.PlayerPowers;
-import com.powers.magic.participant.MagicConsentAuthority;
 import com.powers.magic.participant.MagicParticipants;
 import com.powers.power.abilities.ControlResistance;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.UUID;
 
 /** Central server-authoritative policy for safe zones, consent, and terrain mutation. */
 public final class PowerProtection {
@@ -162,28 +163,20 @@ public final class PowerProtection {
 	}
 
 	public static boolean mayLocate(ServerPlayer caster, ServerPlayer target) {
-		ServerLevel level = (ServerLevel) target.level();
-		if (isSafeZone(level, target.position())
-				|| !adaptersAllow(ProtectionAction.OBSERVE, caster, target,
-						level, target.blockPosition())) return false;
-		boolean ordinary = !ResolvedPowerPolicy.resolve(level).requireLocatorConsent()
-				|| PlayerPowers.get(target).allowsConsent(ConsentKind.LOCATOR);
-		return ConsentOverrideRuntime.authorize(caster, target, ConsentKind.LOCATOR, ordinary);
+		return mayLocate(caster, (LivingEntity) target);
 	}
 
 	/** Applies observation protection to named mobs as well as consent-aware players. */
 	public static boolean mayLocate(ServerPlayer caster, LivingEntity target) {
-		if (target instanceof ServerPlayer player) return mayLocate(caster, player);
-		ServerLevel level = (ServerLevel) target.level();
-		if (caster == target || isSafeZone(level, target.position())
-				|| !adaptersAllow(ProtectionAction.OBSERVE, caster, target,
-						level, target.blockPosition())) return false;
-		var participant = MagicParticipants.resolve(target);
-		if (participant.isEmpty() || participant.get().consentAuthority().permitsAutomatedTarget()) {
-			return true;
-		}
-		return participant.get().consentOwner()
-				.map(owner -> owner == caster || mayLocate(caster, owner)).orElse(false);
+		return mindAccess(caster, target, ConsentKind.LOCATOR, false, null);
+	}
+
+	public static UUID paidLocatorOverride(ServerPlayer caster, LivingEntity target) {
+		return paidOverride(caster, target, ConsentKind.LOCATOR);
+	}
+
+	public static boolean mayContinueLocate(ServerPlayer caster, LivingEntity target, UUID overrideRecipient) {
+		return mindAccess(caster, target, ConsentKind.LOCATOR, true, overrideRecipient);
 	}
 
 	public static boolean mayBringCompanion(ServerPlayer caster, ServerPlayer target) {
@@ -197,49 +190,91 @@ public final class PowerProtection {
 	}
 
 	public static boolean mayDreamwalk(ServerPlayer caster, ServerPlayer target) {
-		ServerLevel level = (ServerLevel) target.level();
-		if (isSafeZone(level, target.position())
-				|| !adaptersAllow(ProtectionAction.OBSERVE, caster, target,
-						level, target.blockPosition())) return false;
-		boolean ordinary = !ResolvedPowerPolicy.resolve(level).requireDreamwalkConsent()
-				|| PlayerPowers.get(target).allowsConsent(ConsentKind.DREAMWALK);
-		return ConsentOverrideRuntime.authorize(caster, target, ConsentKind.DREAMWALK, ordinary);
+		return mayDreamwalk(caster, (LivingEntity) target);
 	}
 
-	/** Keeps player consent while allowing named or aimed mobs outside safe zones. */
 	public static boolean mayDreamwalk(ServerPlayer caster, LivingEntity target) {
-		if (target instanceof ServerPlayer player) return mayDreamwalk(caster, player);
-		ServerLevel level = (ServerLevel) target.level();
-		if (caster == target || isSafeZone(level, target.position())
-				|| !adaptersAllow(ProtectionAction.OBSERVE, caster, target,
-						level, target.blockPosition())) return false;
-		var participant = MagicParticipants.resolve(target);
-		if (participant.isEmpty() || participant.get().consentAuthority().permitsAutomatedTarget()) return true;
-		return participant.get().consentOwner().map(owner -> mayDreamwalk(caster, owner)).orElse(false);
+		return mindAccess(caster, target, ConsentKind.DREAMWALK, false, null);
+	}
+
+	/** Permission to steer the host across a claim boundary is independent of permission to observe. */
+	public static boolean maySteer(ServerPlayer controller, LivingEntity host, Vec3 destination) {
+		ServerLevel level = (ServerLevel) host.level();
+		BlockPos at = BlockPos.containing(destination);
+		return level.getWorldBorder().isWithinBounds(at) && !isSafeZone(level, destination)
+				&& adaptersAllow(ProtectionAction.MOVEMENT, controller, host, level, at);
 	}
 
 	public static boolean mayPossess(ServerPlayer caster, ServerPlayer target) {
-		if (isSafeZone((ServerLevel) target.level(), target.position())) return false;
-		if (!adaptersAllow(ProtectionAction.MOVEMENT, caster, target,
-				(ServerLevel) target.level(), target.blockPosition())) return false;
-		boolean ordinary = !ResolvedPowerPolicy.resolve((ServerLevel) target.level())
-				.requirePossessionConsent()
-				|| PlayerPowers.get(target).allowsConsent(ConsentKind.POSSESSION);
-		return ConsentOverrideRuntime.authorize(caster, target, ConsentKind.POSSESSION, ordinary)
-				&& controlAllowed(caster, target);
+		return mayPossess(caster, (LivingEntity) target);
 	}
 
-	/** Keeps player consent intact while allowing suitable mobs outside safe zones. */
 	public static boolean mayPossess(ServerPlayer caster, LivingEntity target) {
-		if (target instanceof ServerPlayer player) return mayPossess(caster, player);
-		if (caster == target) return false;
-		if (isSafeZone((ServerLevel) target.level(), target.position())) return false;
-		if (!adaptersAllow(ProtectionAction.MOVEMENT, caster, target,
-				(ServerLevel) target.level(), target.blockPosition())) return false;
-		var participant = MagicParticipants.resolve(target);
-		boolean consent = participant.isEmpty()
-				|| participant.get().consentAuthority().permitsAutomatedTarget()
-				|| participant.get().consentOwner().map(owner -> mayPossess(caster, owner)).orElse(false);
-		return consent && controlAllowed(caster, target);
+		return mindAccess(caster, target, ConsentKind.POSSESSION, false, null);
+	}
+
+	/** Store the exact consent owner covered by a paid override, including a delegated Shadow body. */
+	public static UUID paidControlOverride(ServerPlayer caster, LivingEntity target, boolean dreamwalk) {
+		return paidOverride(caster, target, dreamwalk ? ConsentKind.DREAMWALK : ConsentKind.POSSESSION);
+	}
+
+	private static UUID paidOverride(ServerPlayer caster, LivingEntity target, ConsentKind kind) {
+		ServerPlayer recipient = target instanceof ServerPlayer player ? player
+				: MagicParticipants.resolve(target).flatMap(p -> p.consentOwner()).orElse(null);
+		return recipient != null && ConsentOverrideRuntime.paidAtAdmission(caster, recipient, kind)
+				? recipient.getUUID() : null;
+	}
+
+	/** Recheck claims, consent and immunity without repaying an entry cost or replaying impact effects. */
+	public static boolean mayContinueControl(ServerPlayer caster, LivingEntity target, boolean dreamwalk,
+			UUID overrideRecipient) {
+		if (!dreamwalk) return mindAccess(caster, target, ConsentKind.POSSESSION, true, overrideRecipient);
+		return mayContinueView(caster, target, overrideRecipient) && stillControllable(target);
+	}
+
+	/** A view-only camera carries no control rights and does not require control resistance checks. */
+	public static boolean mayContinueView(ServerPlayer caster, LivingEntity target, UUID overrideRecipient) {
+		return mindAccess(caster, target, ConsentKind.DREAMWALK, true, overrideRecipient);
+	}
+
+	private static boolean stillControllable(LivingEntity target) {
+		var resistance = ControlResistance.outcome(target);
+		return resistance == ControlResistance.Outcome.FULL || resistance == ControlResistance.Outcome.RESISTED;
+	}
+
+	private static boolean mindAccess(ServerPlayer caster, LivingEntity target, ConsentKind kind,
+			boolean ongoing, UUID overrideRecipient) {
+		boolean possession = kind == ConsentKind.POSSESSION;
+		ServerLevel level = (ServerLevel) target.level();
+		ProtectionAction action = possession ? ProtectionAction.MOVEMENT : ProtectionAction.OBSERVE;
+		if (isSafeZone(level, target.position())
+				|| !adaptersAllow(action, caster, target, level, target.blockPosition())) return false;
+
+		if (target instanceof ServerPlayer player) {
+			var policy = ResolvedPowerPolicy.resolve(level);
+			boolean required = switch (kind) {
+				case LOCATOR -> policy.requireLocatorConsent();
+				case DREAMWALK -> policy.requireDreamwalkConsent();
+				case POSSESSION -> policy.requirePossessionConsent();
+				default -> throw new IllegalArgumentException("Unsupported mind permission " + kind);
+			};
+			boolean ordinary = !required || PlayerPowers.get(player).allowsConsent(kind);
+			if (ongoing) {
+				if (!ordinary && caster != player && !(player.getUUID().equals(overrideRecipient)
+						&& ConsentOverrideRuntime.carriesEmpyreanJewel(caster))) return false;
+			} else if (!ConsentOverrideRuntime.authorize(caster, player, kind, ordinary)) return false;
+		} else {
+			var participant = MagicParticipants.resolve(target);
+			if (participant.isPresent() && !participant.get().consentAuthority().permitsAutomatedTarget()) {
+				var recipient = participant.get().consentOwner();
+				if (recipient.isEmpty()) return false;
+				if (kind == ConsentKind.LOCATOR && recipient.get() == caster) return true;
+				if (!mindAccess(caster, recipient.get(), kind, ongoing, overrideRecipient))
+					return false;
+			}
+		}
+
+		// Entry to a view-only dream does not imply permission to take control.
+		return !possession || (ongoing ? stillControllable(target) : controlAllowed(caster, target));
 	}
 }

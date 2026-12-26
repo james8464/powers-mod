@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased · Zenith
+## Unreleased · Undertow
+
+- Possess a player to fight with their hotbar, charged weapons, equipped artifact and three slotted powers. Sneak and use to return. Either player can run `/powers return`.
+- Darkness now injures the controller’s physical body during Possession and Dreamwalking. A stronger infection causes more damage. A ward can take the hit.
+- Shadow answers Darkness ranks 8–10. He can interrupt hostile control and realm binding, spend energy to protect you while hidden, and pursue an attacker when revealed.
+- Update both ends to protocol 6. Control inputs and emergency releases belong to a single session. Revoking consent releases the host under normal consent rules.
+
+### Zenith
 
 - Walk the bridges beside the Hollow Court to the Gloaming, a 2,657-block-wide Dark Realm city. Follow its red paving to the Black Basilica. New terrain appears in fresh chunks.
 - Click Catalogue or press Enter at the centre of either sword wheel. Releasing Shift there keeps the wheel open. Browse alphabetised columns of icons and names.
 - Aim Lightning Strike or the first star of Starfall at flying targets, including the Wither’s side heads. A quick fireball knocks a small hole in breakable terrain. Charged shots dig deeper.
-- Energy Beam and Ember Eyes draw paired rays from the caster’s eyes. Install the protocol 5 build on both client and server.
+- Energy Beam and Ember Eyes draw paired rays from the caster’s eyes.
 - Revealed Shadow turns on his attacker, remembers who fired an arrow and follows orders such as “attack that mob”, “take down the skeleton” and “stand down”.
 
 ### Eclipse

@@ -187,6 +187,7 @@ public final class MultiplayerInteractionGameTests {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		owner.snapTo(origin, 0.0F, 0.0F);
 		owner.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		try {
 			helper.assertTrue(PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself"),
@@ -499,6 +500,7 @@ public final class MultiplayerInteractionGameTests {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		owner.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(localPosition)), 0.0F, 0.0F);
 		owner.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		return owner;
 	}

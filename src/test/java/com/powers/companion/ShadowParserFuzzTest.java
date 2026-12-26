@@ -79,10 +79,10 @@ class ShadowParserFuzzTest {
 
 	@Test
 	void noParserResultCanAuthorizeWithoutEveryOwnerFact() {
-		assertTrue(PrivateCompanionRules.eligible(true, true, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(false, true, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, false, true, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, true, false, false, true));
-		assertFalse(PrivateCompanionRules.eligible(true, true, true, false, false));
+		assertTrue(PrivateCompanionRules.eligible(true, 8, true, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(false, 8, true, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, false, true, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, true, false, false, true));
+		assertFalse(PrivateCompanionRules.eligible(true, 8, true, true, false, false));
 	}
 }

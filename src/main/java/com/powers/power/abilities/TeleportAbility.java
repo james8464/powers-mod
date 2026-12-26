@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 import com.powers.PowersMod;
+import com.powers.companion.ShadowGuard;
 import com.powers.config.PowersConfigLoader;
 import com.powers.fx.PowerFx;
 import com.powers.magic.runtime.CastScalingContext;
@@ -15,7 +16,6 @@ import com.powers.power.Ability;
 import com.powers.power.AsyncAbilityTransaction;
 import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
-import com.powers.power.Power;
 import com.powers.power.travel.DestinationFailure;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelCohort;
@@ -93,7 +93,7 @@ public class TeleportAbility extends Ability {
 		if (state == null || state.slot() != slot) return;
 		MARKING.remove(player.getUUID());
 		if (!MagicUseGate.ongoingAllowed(player) || !ServerCastLifecycle.mayContinue(
-				player, state.castSource(), ownsPower(player))) {
+				player, state.castSource(), POWER_ID)) {
 			restore(player, state);
 			return;
 		}
@@ -150,7 +150,7 @@ public class TeleportAbility extends Ability {
 		if (pending == null || current == null || level == null || originalLevel == null
 				|| !BodyProxyManager.hasSession(current, BodyProxyKind.MARKING)
 				|| current.level() != level || !MagicUseGate.ongoingAllowed(current)
-				|| !ServerCastLifecycle.mayContinue(current, pending.state().castSource(), ownsPower(current))
+				|| !ServerCastLifecycle.mayContinue(current, pending.state().castSource(), POWER_ID)
 				|| !SafeDestinationResolver.validateExact(current, level, pending.position(),
 						TravelKind.POWER).allowed()) {
 			ACTIVE_STORMS.finish(ownerId);
@@ -232,7 +232,7 @@ public class TeleportAbility extends Ability {
 			boolean expired = server.getTickCount() >= state.deadline();
 			boolean interrupted = !MagicUseGate.ongoingAllowed(player)
 					|| !ServerCastLifecycle.mayContinue(
-							player, state.castSource(), ownsPower(player));
+							player, state.castSource(), POWER_ID);
 			if (expired || interrupted) {
 				restore(player, state);
 				PowerMessages.overlay(player, expired
@@ -294,7 +294,7 @@ public class TeleportAbility extends Ability {
 			return;
 		}
 		if (!MagicUseGate.ongoingAllowed(caster) || !subjectMayContinue(player)
-				|| !ServerCastLifecycle.mayContinue(caster, pending.castSource(), ownsPower(caster))
+				|| !ServerCastLifecycle.mayContinue(caster, pending.castSource(), POWER_ID)
 				|| !player.isAlive() || player.level() != originLevel || !pending.intact(player)) {
 			abortStorm(server, pending, caster, player);
 			return;
@@ -304,6 +304,10 @@ public class TeleportAbility extends Ability {
 		if (!destination.allowed()) {
 			abortStorm(server, pending, caster, player);
 			TravelFailurePresenter.report(caster, player, pending.target(), destination.failure());
+			return;
+		}
+		if (ShadowGuard.intercept(caster, player, ShadowGuard.Threat.TELEPORT)) {
+			abortStorm(server, pending, caster, player);
 			return;
 		}
 		boolean bodyStarted = !pending.returning() && player instanceof ServerPlayer subject
@@ -345,7 +349,7 @@ public class TeleportAbility extends Ability {
 				caster.level() == origin, traveller.level() == origin,
 				AmethystDampening.isDampened(caster), AmethystDampening.isDampened(traveller))
 				|| !MagicUseGate.ongoingAllowed(caster) || !subjectMayContinue(traveller)
-				|| !ServerCastLifecycle.mayContinue(caster, pending.castSource(), ownsPower(caster))) {
+				|| !ServerCastLifecycle.mayContinue(caster, pending.castSource(), POWER_ID)) {
 			abortStorm(server, pending, caster, traveller);
 			return;
 		}
@@ -354,6 +358,11 @@ public class TeleportAbility extends Ability {
 		if (!revalidated.allowed()) {
 			abortStorm(server, pending, caster, traveller);
 			TravelFailurePresenter.report(caster, traveller, pending.target(), revalidated.failure());
+			return;
+		}
+		// A defender may have appeared while the gate was opening.
+		if (ShadowGuard.intercept(caster, traveller, ShadowGuard.Threat.TELEPORT)) {
+			abortStorm(server, pending, caster, traveller);
 			return;
 		}
 		TravelCohort.Snapshot cohort = TravelCohort.capture(origin, caster, traveller);
@@ -423,15 +432,6 @@ public class TeleportAbility extends Ability {
 		}
 		PENDING_TELEPORTS.clear();
 		ACTIVE_STORMS.clear();
-	}
-
-	private static boolean ownsPower(ServerPlayer player) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
-			Power power = data.getPower(slot);
-			if (power != null && POWER_ID.equals(power.id())) return true;
-		}
-		return false;
 	}
 
 	private static boolean subjectMayContinue(LivingEntity subject) {

@@ -1,5 +1,6 @@
 package com.powers.power.artifact;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
@@ -42,7 +43,8 @@ public final class ArtifactChainManager {
 				|| SpellFieldManager.isSanctuaryProtected(level, target)
 				|| SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID())
 				|| !PowerProtection.mayHarm(owner, target)
-				|| !PowerProtection.mayForceMove(owner, target)) return false;
+				|| !PowerProtection.mayForceMove(owner, target)
+				|| ShadowGuard.intercept(owner, target, ShadowGuard.Threat.CHAIN)) return false;
 		CHAINS.put(owner.getUUID(), new Chain(target.getUUID(), target.level().dimension(),
 				alignment, owner.level().getServer().getTickCount() + DURATION_TICKS));
 		return true;

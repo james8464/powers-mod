@@ -1,5 +1,6 @@
 package com.powers.power.travel;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.companion.PrivateCompanionManager;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.mind.BodyProxyManager;
@@ -27,8 +28,15 @@ public final class TravelCohort {
 	public record Member(LivingEntity entity, Vec3 offset) {
 	}
 
-	public record Snapshot(ServerLevel originLevel, Vec3 origin, LivingEntity principal,
+	public record Snapshot(ServerLevel originLevel, Vec3 origin, ServerPlayer caster, LivingEntity principal,
 			List<Member> companions) {
+		/** Keeps the principal first for group sessions and arrival reservations. */
+		public List<LivingEntity> travellers() {
+			List<LivingEntity> result = new ArrayList<>(companions.size() + 1);
+			result.add(principal);
+			for (Member member : companions) result.add(member.entity());
+			return List.copyOf(result);
+		}
 	}
 
 	private TravelCohort() {
@@ -57,7 +65,7 @@ public final class TravelCohort {
 			companions.add(new Member(entity, entity.position().subtract(origin)));
 			captured.add(entity.getUUID());
 		}
-		return new Snapshot(level, origin, principal, List.copyOf(companions));
+		return new Snapshot(level, origin, caster, principal, List.copyOf(companions));
 	}
 
 	/** Gives an already-connected riding graph priority without exceeding the cohort cap. */
@@ -86,6 +94,7 @@ public final class TravelCohort {
 	/** Moves still-near companions. A single rejected companion never cancels the principal. */
 	public static int move(Snapshot cohort, ServerLevel targetLevel, Vec3 target) {
 		List<Member> travelling = new ArrayList<>(cohort.companions().size());
+		Set<UUID> guarded = new HashSet<>();
 		for (Member member : cohort.companions()) {
 			LivingEntity entity = member.entity();
 			if (!TravelCohortRules.mayCommit(entity.isAlive() && !entity.isRemoved(),
@@ -96,8 +105,14 @@ public final class TravelCohort {
 			if (!(entity instanceof ShadowCompanionEntity)
 					&& !SafeDestinationResolver.validateExact(entity, targetLevel, destination,
 							TravelKind.COMPANION).allowed()) continue;
+			if (ShadowGuard.intercept(cohort.caster(), entity, ShadowGuard.Threat.PASSAGE)) {
+				guarded.add(entity.getUUID());
+				continue;
+			}
 			travelling.add(member);
 		}
+		if (!guarded.isEmpty()) travelling.removeIf(member ->
+				member.entity() instanceof ShadowCompanionEntity shadow && guarded.contains(shadow.ownerId()));
 		// Vanilla teleport detachment depends on which member of a nested riding graph
 		// moves first. Make the documented cohort policy deterministic before any move.
 		for (Member member : travelling) {

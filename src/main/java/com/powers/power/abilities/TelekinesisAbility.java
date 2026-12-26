@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.PowersParticles;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
@@ -52,7 +53,7 @@ public class TelekinesisAbility extends Ability {
 			fling = ControlResistance.adjustImpulse(fling, ControlResistance.outcome(target));
 			// Right on top of the player the radial direction is undefined, so the
 			// target remains available for a later cast after either entity moves.
-			if (fling.lengthSqr() == 0.0) continue;
+			if (fling.lengthSqr() == 0.0 || ShadowGuard.intercept(player, target, ShadowGuard.Threat.GRIP)) continue;
 			target.setDeltaMovement(target.getDeltaMovement().add(fling));
 			// flag the velocity change so the client replays it and the throw looks instant
 			target.syncVelocity = true;

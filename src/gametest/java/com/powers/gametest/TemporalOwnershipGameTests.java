@@ -318,6 +318,7 @@ public final class TemporalOwnershipGameTests {
 		owner.removeEffect(PowersEffects.AMETHYST_POISONING);
 
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		helper.assertTrue(PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself"),
 				"Shadow-loss fixture did not accept its manifestation command");

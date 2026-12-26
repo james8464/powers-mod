@@ -3,13 +3,17 @@ package com.powers.entity;
 import com.powers.magic.runtime.PhysicalMagicPresences;
 import com.powers.network.NamedLivingTargetIndex;
 import com.powers.power.abilities.ForcefieldAbility;
+import com.powers.power.abilities.VesselPossessionAbility;
 import com.powers.power.artifact.ArtifactGuardianSummons;
+import com.powers.power.state.PowerEntityState;
 import com.powers.realm.ArchivistLifecycle;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,6 +41,11 @@ public final class EntityRuntimeLifecycle {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> retire(handler.getPlayer()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ECHOES.clear());
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Projectile shot && shot.getOwner() instanceof LivingEntity host) {
+				ServerPlayer owner = VesselPossessionAbility.controllerOf(host);
+				if (owner != null) PowerEntityState.markControlledShot(shot,
+						new PowerEntityState.ControlledShot(owner.getUUID(), host.getUUID()));
+			}
 			ArchivistLifecycle.loaded(entity, level);
 			NamedLivingTargetIndex.track(entity);
 			if (entity instanceof EchoClone echo && echo.ownerId() != null) {

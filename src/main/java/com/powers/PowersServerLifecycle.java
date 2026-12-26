@@ -226,6 +226,7 @@ final class PowersServerLifecycle {
 
 	private static void tick(MinecraftServer server) {
 		int tick = server.getTickCount();
+		com.powers.network.VesselControlPackets.flushPending(server);
 		com.powers.testing.network.PacketFaultController.tick(server);
 		com.powers.testing.QuestTelemetryCampaignScenario.tick(server);
 		if (com.powers.time.TemporalClocks.worldAdvances(server,

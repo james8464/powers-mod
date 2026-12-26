@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.fx.CastPalette;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
@@ -47,7 +48,7 @@ public class DreamwalkingAbility extends Ability {
 	private static final Map<UUID, Dream> ACTIVE = new HashMap<>();
 
 	private record Dream(UUID sessionId, UUID hostId, ResourceKey<Level> dimension,
-			CastSource castSource, int color, long endsAt) {}
+			CastSource castSource, int color, long endsAt, UUID overrideRecipient) {}
 
 	public DreamwalkingAbility() {
 		super(PowersMod.id("dreamwalking"), Component.translatable("ability.powers.dreamwalking"),
@@ -72,20 +73,11 @@ public class DreamwalkingAbility extends Ability {
 			PowerMessages.send(player, "ability.powers.no_living_target", 4);
 			return false;
 		}
-		if (target instanceof ServerPlayer host) com.powers.companion.ShadowCalloutRuntime.dreamAttempt(host);
 		if (AmethystDampening.isDampened(target)) {
+			if (target instanceof ServerPlayer host) com.powers.companion.ShadowCalloutRuntime.dreamAttempt(host);
 			com.powers.knowledge.MagicAttemptReporter.failure(player, "dreamwalking",
 					com.powers.knowledge.MagicFailureReason.AMETHYST);
 			PowerMessages.send(player, "amethyst.powers.target_protected", 4);
-			return false;
-		}
-		if (!PowerProtection.mayDreamwalk(player, target)) {
-			com.powers.knowledge.MagicAttemptReporter.failure(player, "dreamwalking",
-					target instanceof ServerPlayer
-							? com.powers.knowledge.MagicFailureReason.CONSENT
-							: com.powers.knowledge.MagicFailureReason.SAFE_ZONE);
-			if (target instanceof ServerPlayer host) PowerMessages.sendImportant(player,
-					"powers.packet.consent_denied", 1, host.getName().getString());
 			return false;
 		}
 		return VesselPossessionAbility.beginDreamwalk(
@@ -149,7 +141,8 @@ public class DreamwalkingAbility extends Ability {
 							.filter(session -> session.id().equals(sessionId)).isPresent();
 			if (!attached) return false;
 		}
-		if (!BodyProxyManager.startAttached(player, BodyProxyKind.DREAMWALK, sessionId, true)) {
+		if (ShadowGuard.intercept(player, host, ShadowGuard.Threat.VIEW)
+				|| !BodyProxyManager.startAttached(player, BodyProxyKind.DREAMWALK, sessionId, true)) {
 			MindSessionManager.release(sessionId);
 			return false;
 		}
@@ -157,7 +150,8 @@ public class DreamwalkingAbility extends Ability {
 		Vec3 bodyPosition = player.position();
 		Dream dream = new Dream(sessionId, host.getUUID(), host.level().dimension(), castSource,
 				CastPalette.corrupted() ? CastPalette.DARK : 0x7986CB,
-				server.getTickCount() + Math.clamp(durationTicks, 20, DURATION));
+				server.getTickCount() + Math.clamp(durationTicks, 20, DURATION),
+				PowerProtection.paidControlOverride(player, host, true));
 		player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
 		if (crossDimension) {
 			player.teleport(new TeleportTransition(hostLevel, host.position(), Vec3.ZERO,
@@ -199,7 +193,7 @@ public class DreamwalkingAbility extends Ability {
 			// Revalidate consent and amethyst so entry cannot grant lasting control authority.
 			if (!invalid) {
 				invalid = AmethystDampening.isDampened(dreamer) || AmethystDampening.isDampened(host)
-						|| !PowerProtection.mayDreamwalk(dreamer, host);
+						|| !PowerProtection.mayContinueView(dreamer, host, dream.overrideRecipient());
 			}
 			if (invalid) {
 				end(dream, dreamer);

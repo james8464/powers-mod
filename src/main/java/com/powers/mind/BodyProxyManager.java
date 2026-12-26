@@ -117,7 +117,7 @@ public final class BodyProxyManager {
 
 		MindBodyState state = new MindBodyState(level.dimension().identifier().toString(),
 				player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(),
-				player.gameMode().getName(), kind.serializedName());
+				player.gameMode.getGameModeForPlayer().getName(), kind.serializedName());
 		data.setMindBody(state);
 		ChunkPos bodyChunk = ChunkPos.containing(player.blockPosition());
 		level.getChunkSource().addTicketWithRadius(BODY_TICKET, bodyChunk,
@@ -196,6 +196,16 @@ public final class BodyProxyManager {
 		if (active == null) return true;
 		active.body().setHealth(active.body().getMaxHealth());
 		return false;
+	}
+
+	/** Internal tether damage uses the same policy, ward and fatal-return path as a physical hit. */
+	public static void strain(ServerPlayer owner, UUID sessionId, float amount) {
+		if (!Float.isFinite(amount) || amount <= 0) return;
+		Active active = BY_OWNER.get(owner.getUUID());
+		if (active == null || !active.mindSessionId().equals(sessionId)
+				|| active.body().isRemoved() || !owner.isAlive()) return;
+		DamageSource source = PowerDamage.source(owner);
+		if (allowsDamage(active.body(), source, amount)) afterDamage(active.body(), source, amount);
 	}
 
 	public static void afterDamage(LivingEntity entity, DamageSource source, float damageTaken) {
@@ -412,6 +422,8 @@ public final class BodyProxyManager {
 	}
 
 	private static void releaseParticipantAuthority(Active active) {
+		// A recall, body death or recovery command can retire the tether before its own next tick.
+		com.powers.power.abilities.VesselPossessionAbility.bodyReturned(active.ownerId(), active.mindSessionId());
 		boolean realm = MindSessionManager.session(active.mindSessionId())
 				.map(session -> session.kind() == MindSessionManager.Kind.REALM).orElse(false);
 		if (realm) {

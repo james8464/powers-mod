@@ -1,5 +1,6 @@
 package com.powers.network;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.testing.TestingOverrides;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersMod;
@@ -60,7 +61,7 @@ final class LocatorSpellPackets {
 	private static final CastNonceTracker NONCES = new CastNonceTracker(NONCE_LIFETIME_TICKS);
 	private record Request(CelestialSearchMode mode, boolean blade) { }
 	private static final Map<UUID, Request> MODES = new HashMap<>();
-	private record TargetRef(UUID id, ResourceKey<Level> dimension) { }
+	private record TargetRef(UUID id, ResourceKey<Level> dimension, UUID overrideRecipient) { }
 
 	private LocatorSpellPackets() {
 	}
@@ -175,8 +176,10 @@ final class LocatorSpellPackets {
 					admission, List.of(player, target));
 			return;
 		}
+		// A successful defense must release the host now, before the charge-up locks their magic.
 		if (SpellCastingManager.commitSoulCompass(player, () -> MindSessionManager.acquire(sessionId,
-				MindSessionManager.Kind.SOUL_COMPASS, player.getUUID(), participants).accepted())) {
+				MindSessionManager.Kind.SOUL_COMPASS, player.getUUID(), participants).accepted())
+				&& !ShadowGuard.intercept(player, target, ShadowGuard.Threat.SCRY)) {
 			cast(player, level, castPosition, target, piercedWithTrueSight, sessionId);
 		} else {
 			MindSessionManager.release(sessionId);
@@ -291,7 +294,8 @@ final class LocatorSpellPackets {
 		PowersMod.scheduleDelayed(server, 32, ownerId, ritualDimension, ownerId,
 				"locator_heavens", (current, task) -> openHeavens(current, task.subjectId(),
 						ritualDimension, position));
-		TargetRef targetRef = new TargetRef(target.getUUID(), target.level().dimension());
+		TargetRef targetRef = new TargetRef(target.getUUID(), target.level().dimension(),
+				PowerProtection.paidLocatorOverride(player, target));
 		PowersMod.scheduleDelayed(server, 48, ownerId, ritualDimension, ownerId,
 				"locator_reveal", (current, task) -> revealTarget(current, task.subjectId(),
 						ritualDimension, position, targetRef, trueSight, mindSessionId));
@@ -330,7 +334,13 @@ final class LocatorSpellPackets {
 		ServerLevel targetLevel = server.getLevel(targetRef.dimension());
 		LivingEntity target = targetLevel == null ? null
 				: targetLevel.getEntity(targetRef.id()) instanceof LivingEntity living ? living : null;
-		if (target == null || !target.isAlive()) {
+		// Recheck the exact lease before disclosing a position or spending a newly summoned guard.
+		if (target == null || !target.isAlive()
+				|| MindSessionManager.activeFor(BodyProxyManager.mindIdentity(target))
+						.filter(session -> session.id().equals(mindSessionId) && session.ownerId().equals(ownerId)
+								&& session.kind() == MindSessionManager.Kind.SOUL_COMPASS).isEmpty()
+				|| !PowerProtection.mayContinueLocate(player, target, targetRef.overrideRecipient())
+				|| ShadowGuard.intercept(player, target, ShadowGuard.Threat.SCRY)) {
 			MindSessionManager.release(mindSessionId);
 			PowerMessages.overlay(player, Component.translatable("grimoire.celestial.view_lost"));
 			return;

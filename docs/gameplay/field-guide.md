@@ -15,7 +15,26 @@ For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulat
 
 For a stationary armoured target, stand where it should appear and run `/powers testing actor spawn profile 10,darkness,false,true,false,fireball`. The six fields are rank, alignment, consent, armour, mobility and action. Set mobility to `true` for an opponent that can fight back. Use `/powers testing actor spawn Sparring` for a named opponent with the default settings.
 
+## Borrow a body
+
+Aim at a mob or a player of equal or lower rank. Cast **Vessel Possession** or use **Dreamwalking** on the Blue Crystal. A willing player can use `/powers consent possession allow` or `/powers consent dreamwalk allow`. A summoned Shadow can break a hostile link even when the server permits it.
+
+| Control | What happens |
+|---|---|
+| Move, turn and jump | Steer the host. Your own body stays where you cast. |
+| Left click | Strike a visible target within the host’s reach. |
+| 1–9 or scroll | Select a slot on a player’s hotbar. Their previous slot returns when the link ends. |
+| Use | Block, draw and release a bow, operate a crossbow, ready a spear or trident, use a combat crystal in its current mode, or cast the equipped sword or Partisan action. On a mob, this ends control. |
+| V, X, C | Cast a player’s three equipped powers with your usual keybinds. Watch the host’s energy and cooldowns in the overlay. |
+| Sneak + use | Return from a player. Either participant can also run `/powers return`. |
+
+The host pays for casts, ammunition and durability. The link grants combat actions only. You cannot move inventory items, eat the host’s supplies, open another mind link, stop global time, start a catastrophe or fill in a destination menu. Returning cancels unfinished charges and switches off sustained powers you started when safe. If you leave a shrunken host under a low ceiling, they can restore their size in open space. A slain host sends you back under Divine Wrath.
+
+**Darkness bites back.** Damage hits your abandoned body on the first occupied tick and once per second, even if you stand still. A player costs 2.5% of your maximum health plus 0.5% per Darkness rank. An infected mob costs 5%, the Dark Herald or a revealed Shadow 10%, and the First Vessel 15%. A forcefield can absorb this at the cost of integrity. A broken ward leaves the next pulse exposed. Looking through a view-only camera causes no backlash.
+
 ## Give Shadow a target
+
+At Darkness ranks **8–10**, carry the Shadow Sword and call Shadow. Dropping below rank 8 dismisses him. A hidden Shadow can stop an attack on your mind. Keep a revealed Shadow within 24 blocks. After he spends 600 energy on a save, he can stop follow-up attempts for one second. Count eight seconds from the first save before trusting him to do it again. Listen for his warning if he is too weak or suppressed.
 
 Say **shadow, come** and **shadow, reveal**. Aim at a mob and say **shadow, attack that mob**. Try **attack the closest zombie** while looking at a different one. Without a name or a sighted target, **attack a mob** favours a nearby hostile.
 
@@ -63,7 +82,7 @@ Use the crystal in hand. Sneak-use Orange or Blue to change modes. Sneak-use Yel
 | Yellow · Size Shift | Take a small form for speed and jumping or a giant form for strength and knockback resistance. | Dismount first. Leave enough room for the full body and its path. The change is temporary. |
 | Green · Life Bloom | Rally wounded players for healing, regeneration and absorption. | Recent attackers and rival teams miss the blessing. Exhaustion and Amethyst Poisoning persist. |
 | Blue · Chrono Stop | Halt the world to escape a swarm or regroup before a volley resumes. | Recast to release early. It lasts at most a minute and cannot stack with another time stop. |
-| Blue · Dreamwalking | Steer an eligible host from its perspective. Recast to leave. | A guarded or amethyst-protected host can deny entry. Guard your own body too. |
+| Blue · Dreamwalking | Steer a host and use its equipment. Sneak and use to leave a player, or use to leave a mob. | A guarded or amethyst-protected host can deny entry. Guard your own body too. |
 | Indigo · Middleworld Gateway | Bring nearby companions to the realm between for exploration. | Agree on the meeting point before leaving. Use the crystal again to return. |
 | Violet · Soul Link | Catch at least two foes together and hit the easiest one. The largest fresh wound spreads to the others. | Spread out before the link forms or use Soul Dust with Purification Circle to sever it. |
 | Rainbow · Sevenfold Convergence | Carry Inferno, Cloning, Size Shift, Life Bloom, Chrono Stop, Soul Link and Middleworld in one item. | Orange's building plans and Blue's Dreamwalking need their own crystals. Changing modes cannot erase a cooldown. |

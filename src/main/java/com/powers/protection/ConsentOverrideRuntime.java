@@ -80,6 +80,12 @@ public final class ConsentOverrideRuntime {
 		return jewel != null && player.getInventory().contains(stack -> stack.is(jewel));
 	}
 
+	/** Capture the entry payment once, before the tick-scoped ledger rotates. */
+	static boolean paidAtAdmission(ServerPlayer caster, ServerPlayer recipient, ConsentKind kind) {
+		return !PAYMENTS.requiresPayment(caster.level().getServer().getTickCount(),
+				caster.getUUID(), recipient.getUUID(), kind);
+	}
+
 	public static void clear() {
 		PAYMENTS.clear();
 		DENIED_AUDIT.clear();

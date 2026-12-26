@@ -277,6 +277,13 @@ public final class AcceptanceClientAgent {
 			case "jump" -> client.options.keyJump;
 			case "sneak" -> client.options.keyShift;
 			case "sprint" -> client.options.keySprint;
+			case "attack" -> client.options.keyAttack;
+			case "use" -> client.options.keyUse;
+			case "slot1" -> com.powers.client.PowersClient.slotKey1;
+			case "slot2" -> com.powers.client.PowersClient.slotKey2;
+			case "slot3" -> com.powers.client.PowersClient.slotKey3;
+			case "hotbar1", "hotbar2", "hotbar3", "hotbar4", "hotbar5", "hotbar6",
+					"hotbar7", "hotbar8", "hotbar9" -> client.options.keyHotbarSlots[values[0].charAt(6) - '1'];
 			case "advancements" -> client.options.keyAdvancements;
 			case "astrolabe" -> com.powers.client.PowersClient.astrolabeKey;
 			case "rite" -> com.powers.client.PowersClient.riteKey;

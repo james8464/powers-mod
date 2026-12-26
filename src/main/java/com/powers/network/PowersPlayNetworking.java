@@ -33,15 +33,28 @@ public final class PowersPlayNetworking {
 			return;
 		}
 		PacketFaultFamily family = PacketFaultFamilies.classify(type);
+		// Keep chat, consent, emergency return and companion requests available to the host.
+		// A local keypress must not change a borrowed weapon or toggle off a borrowed ward.
+		boolean controlInput = switch (family) {
+			case ABILITY_ACTIVATION, ABILITY_SELECTION, TELEPORT_REQUEST,
+					ARTIFACT_SELECTION, ARTIFACT_CYCLE, ARTIFACT_BINDING, ARTIFACT_CAST,
+					GRIMOIRE_SELECTION, CRYSTAL_SELECTION, RELIC_TRANSFER, LOCATOR_REQUEST -> true;
+			default -> false;
+		};
 		ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) ->
 				ServerPlayCallback.execute(context, player -> {
+					if (controlInput && VesselPossessionAbility.isControlledPlayer(player.getUUID())) return;
 					if (!PacketFaultController.enabled(context.server())) {
 						handler.receive(payload, player);
 						return;
 					}
 					PacketFaultController.receive(player, family, PacketFaultStreams.key(payload), payload,
-							(current, value) -> handler.receive(value, current),
-							() -> failClosed(context.server(), player.getUUID(), family));
+							(current, value) -> {
+								if (!controlInput || !VesselPossessionAbility.isControlledPlayer(current.getUUID())) {
+									handler.receive(value, current);
+								}
+							},
+							() -> failClosed(context.server(), player.getUUID(), family, payload));
 				}));
 	}
 
@@ -114,7 +127,7 @@ public final class PowersPlayNetworking {
 	}
 
 	private static void failClosed(net.minecraft.server.MinecraftServer server,
-			java.util.UUID owner, PacketFaultFamily family) {
+			java.util.UUID owner, PacketFaultFamily family, CustomPacketPayload payload) {
 		ServerPlayer player = server.getPlayerList().getPlayer(owner);
 		if (player == null) return;
 		switch (family) {
@@ -122,7 +135,11 @@ public final class PowersPlayNetworking {
 					ActionSubmissionService.refreshCritical(player, "artifact");
 			case GRIMOIRE_SELECTION -> ActionSubmissionService.refreshCritical(player, "grimoire");
 			case CRYSTAL_SELECTION -> ActionSubmissionService.refreshCritical(player, "crystal");
-			case VESSEL_RELEASE -> VesselPossessionAbility.releaseControlledSession(player);
+			case VESSEL_RELEASE -> {
+				if (payload instanceof VesselControlPackets.ReleasePayload release) {
+					VesselControlPackets.release(player, release);
+				}
+			}
 			default -> { }
 		}
 	}

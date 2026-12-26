@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.companion.ShadowGuard;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersEffects;
@@ -114,7 +115,9 @@ public class EnergyDrainAbility extends Ability {
 			PowerMessages.overlay(receiver, Component.literal("Receiving energy. Stand to stop."));
 			return true;
 		}
-		if (!PowerProtection.mayHarm(caster, target)) return false;
+		if (!PowerProtection.mayHarm(caster, target)
+				|| SpellFieldManager.isSanctuaryProtected((ServerLevel) target.level(), target)
+				|| ShadowGuard.intercept(caster, target, ShadowGuard.Threat.DRAIN)) return false;
 
 		long endsAt = caster.level().getServer().getTickCount() + scaledDuration(caster, RITUAL_TICKS);
 		double maximumRange = scaledRange(caster, Math.sqrt(MAX_RANGE_SQ));
@@ -267,6 +270,11 @@ public class EnergyDrainAbility extends Ability {
 
 	public static void clearAll() {
 		RITUALS.clear();
+	}
+
+	/** Release a borrowed channel without canceling other casters targeting the host. */
+	static void cancelSource(UUID caster) {
+		RITUALS.remove(caster);
 	}
 
 	public static void clear(UUID player) {

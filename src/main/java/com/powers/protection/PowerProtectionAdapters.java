@@ -1,6 +1,7 @@
 package com.powers.protection;
 
 import com.powers.PowersMod;
+import com.powers.power.abilities.VesselPossessionAbility;
 
 import java.util.Comparator;
 import java.util.List;
@@ -28,9 +29,14 @@ public final class PowerProtectionAdapters {
 	/** Requires unanimous provider approval and fails closed on adapter faults. */
 	public static boolean allows(ProtectionQuery query) {
 		if (query == null) return false;
+		if (ENTRIES.isEmpty()) return true;
+		var owner = VesselPossessionAbility.controllerId(query.actor());
+		var controllerQuery = owner == null ? null : new ProtectionQuery(
+				query.action(), query.level(), query.position(), owner, query.target());
 		for (Entry entry : ENTRIES) {
 			try {
 				if (!entry.adapter().allows(query)) return false;
+				if (controllerQuery != null && !entry.adapter().allows(controllerQuery)) return false;
 			} catch (RuntimeException | LinkageError failure) {
 				PowersMod.LOGGER.error("Protection adapter {} failed closed for {}",
 						entry.id(), query.action(), failure);

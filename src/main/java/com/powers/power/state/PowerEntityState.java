@@ -1,12 +1,36 @@
 package com.powers.power.state;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.powers.PowersMod;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.UUIDUtil;
 
-/** Runtime-only ownership flags for temporary entities spawned by powers. */
+import java.util.UUID;
+
+/** Ownership of projectiles and runtime flags for temporary entities spawned by powers. */
 public final class PowerEntityState {
+	/** A delayed arrow still needs both actors' permissions after release or chunk reload. */
+	public record ControlledShot(UUID owner, UUID host) {
+		private static final Codec<ControlledShot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				UUIDUtil.CODEC.fieldOf("owner").forGetter(ControlledShot::owner),
+				UUIDUtil.CODEC.fieldOf("host").forGetter(ControlledShot::host)
+		).apply(instance, ControlledShot::new));
+	}
+
+	private static final AttachmentType<ControlledShot> CONTROLLED_SHOT = AttachmentRegistry.create(
+			PowersMod.id("controlled_shot"), builder -> builder.persistent(ControlledShot.CODEC));
+
+	public static void markControlledShot(AttachmentTarget projectile, ControlledShot origin) {
+		if (controlledShot(projectile) == null) projectile.setAttached(CONTROLLED_SHOT, origin);
+	}
+
+	public static ControlledShot controlledShot(AttachmentTarget projectile) {
+		return projectile.getAttached(CONTROLLED_SHOT);
+	}
+
 	private static final AttachmentType<Boolean> EPHEMERAL = AttachmentRegistry.create(
 			PowersMod.id("ephemeral_summon"), builder -> builder.initializer(() -> Boolean.FALSE));
 	private static final AttachmentType<Boolean> POWER_PROJECTILE = AttachmentRegistry.create(

@@ -27,7 +27,7 @@ final class PacketFaultStreamsTest {
 				second, 7L, true, false, "minecraft:overworld", 0, 0, 0, 0)));
 		assertNotEquals(PacketFaultStreams.key(new CompanionPackets.StatusPayload(
 				first, true, 1, 100, "follow", false, false, 0)),
-				PacketFaultStreams.key(new VesselControlPackets.StatePayload(true)));
+				PacketFaultStreams.key(VesselControlPackets.StatePayload.OFF));
 		assertNotEquals(PacketFaultStreams.key(new CelestialRuinPackets.Payload(
 				CelestialRuinPackets.Phase.BEGIN, 0, 64, 0, 0, FxLodTier.NEAR)),
 				PacketFaultStreams.key(new CelestialRuinPackets.Payload(

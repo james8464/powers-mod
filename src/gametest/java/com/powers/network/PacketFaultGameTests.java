@@ -538,19 +538,20 @@ public final class PacketFaultGameTests {
 		double before = host.getZ();
 		helper.assertTrue(VesselPossessionAbility.beginDreamwalk(player, host, 600, CastSource.CRYSTAL),
 				"Dreamwalking fixture could not start");
+		UUID original = controlId(player);
 		PacketRateLimiter.clearGlobal();
 		PacketFaultController.configureScoped(helper.getLevel().getServer(),
 				PacketFaultProfile.named("reorder", 62L), player);
 		receive(player, new VesselControlPackets.InputPayload(1L, -1.0F, 0.0F,
-				false, false, 0.0F, 0.0F, 0, -1));
+				false, false, 0.0F, 0.0F, 0, -1, controlId(player)));
 		receive(player, new VesselControlPackets.InputPayload(2L, 1.0F, 0.0F,
-				false, false, 0.0F, 0.0F, 0, -1));
+				false, false, 0.0F, 0.0F, 0, -1, controlId(player)));
 		helper.runAfterDelay(5, () -> {
 			helper.assertTrue(host.getZ() > before, "Stale vessel input overwrote the newest frame");
 			PacketRateLimiter.clearGlobal();
 			PacketFaultController.configureScoped(helper.getLevel().getServer(),
 					PacketFaultProfile.named("delay300", 63L), player);
-			receive(player, new VesselControlPackets.ReleasePayload());
+			receive(player, new VesselControlPackets.ReleasePayload(controlId(player)));
 			helper.runAfterDelay(3, () -> helper.assertTrue(
 					VesselPossessionAbility.isDreamwalking(player.getUUID()), "Delayed release arrived early"));
 			helper.runAfterDelay(7, () -> {
@@ -558,6 +559,13 @@ public final class PacketFaultGameTests {
 						"Registered delayed release did not return the owner");
 				helper.assertTrue(VesselPossessionAbility.beginDreamwalk(player, host, 600, CastSource.CRYSTAL),
 						"Second Dreamwalking fixture could not start");
+				helper.assertFalse(VesselControlPackets.release(player, new VesselControlPackets.ReleasePayload(original)),
+						"A stale release ended a different control session");
+				helper.assertFalse(VesselControlPackets.release(player,
+						new VesselControlPackets.ReleasePayload(VesselControlPackets.NO_SESSION)),
+						"An astral recall ended an unrelated control session");
+				helper.assertTrue(VesselPossessionAbility.isDreamwalking(player.getUUID()),
+						"The replacement lease did not survive a stale release");
 				host.discard();
 				helper.runAfterDelay(2, () -> {
 					helper.assertFalse(VesselPossessionAbility.isDreamwalking(player.getUUID()),
@@ -570,7 +578,7 @@ public final class PacketFaultGameTests {
 					PacketRateLimiter.clearGlobal();
 					PacketFaultController.configureScoped(helper.getLevel().getServer(),
 							PacketFaultProfile.named("delay300", 64L), player);
-					receive(player, new VesselControlPackets.ReleasePayload());
+					receive(player, new VesselControlPackets.ReleasePayload(controlId(player)));
 					var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
 					helper.assertTrue(nether != null, "Nether fixture was unavailable");
 					var teleported = player.teleport(new TeleportTransition(nether, player.position(), Vec3.ZERO,
@@ -592,7 +600,7 @@ public final class PacketFaultGameTests {
 						PacketRateLimiter.clearGlobal();
 						PacketFaultController.configureScoped(helper.getLevel().getServer(),
 								PacketFaultProfile.named("delay300", 65L), deadOwner);
-						receive(deadOwner, new VesselControlPackets.ReleasePayload());
+						receive(deadOwner, new VesselControlPackets.ReleasePayload(controlId(deadOwner)));
 						deadOwner.setHealth(0.0F);
 						helper.runAfterDelay(2, () -> {
 							helper.assertFalse(deadOwner.isAlive(), "Death fixture remained alive");
@@ -615,7 +623,7 @@ public final class PacketFaultGameTests {
 		PacketRateLimiter.clearGlobal();
 		PacketFaultController.configureScoped(helper.getLevel().getServer(),
 				PacketFaultProfile.named("delay300", 66L), owner);
-		receive(owner, new VesselControlPackets.ReleasePayload());
+		receive(owner, new VesselControlPackets.ReleasePayload(controlId(owner)));
 		UUID ownerId = owner.getUUID();
 		owner.connection.onDisconnect(new net.minecraft.network.DisconnectionDetails(
 				Component.literal("QA-009 disconnect lifecycle")));
@@ -687,7 +695,7 @@ public final class PacketFaultGameTests {
 				true, false, "minecraft:overworld", 0, 0, 0, 0));
 		PowersPlayNetworking.send(player, new CompanionPackets.StatusPayload(player.getUUID(), true,
 				100, 100, "follow", false, false, 0));
-		PowersPlayNetworking.send(player, new VesselControlPackets.StatePayload(true));
+		PowersPlayNetworking.send(player, VesselControlPackets.StatePayload.OFF);
 		PowersPlayNetworking.send(player, new PowerStatePayload(List.of(), List.of(), List.of(), List.of(),
 				List.of(), 100, 100, false, false, false, 0, List.of(), "", 0));
 		MagicFxPackets.MagicFxPayload magic = new MagicFxPackets.MagicFxPayload(MagicFxKind.CAST,
@@ -811,6 +819,10 @@ public final class PacketFaultGameTests {
 		return new LayeredAudioPackets.Payload(eventId, cue,
 				player.level().dimension().identifier(), player.getX(), player.getY(), player.getZ(),
 				gain, 1.0F, player.level().getGameTime());
+	}
+
+	private static UUID controlId(ServerPlayer owner) {
+		return com.powers.mind.MindSessionManager.activeFor(owner.getUUID()).orElseThrow().id();
 	}
 
 	private static void receive(ServerPlayer player,

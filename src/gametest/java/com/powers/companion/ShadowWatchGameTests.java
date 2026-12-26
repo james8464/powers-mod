@@ -37,6 +37,7 @@ public final class ShadowWatchGameTests {
 		owner.setYRot(-90);
 		owner.setYHeadRot(-90);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
 		PrivateCompanionManager.tickPlayer(owner, helper.getLevel().getServer().getTickCount());
@@ -290,6 +291,7 @@ public final class ShadowWatchGameTests {
 			var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 1, 6)));
 			owner.setPos(center);
 			owner.addTag(SkillSystem.DARKNESS_TAG);
+			com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 			owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 			seen.setPos(center.add(-4, 0, 0));
 			PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");

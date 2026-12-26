@@ -32,6 +32,8 @@ class ProtocolHandshakeRulesTest {
 	@Test
 	void refusesOlderBeamAndArtifactPacketsEvenWhenTheVersionLabelMatches() {
 		int current = ProtocolHandshakeRules.CURRENT_PROTOCOL;
+		assertFalse(ProtocolHandshakeRules.validate(current, 5, "1.0.9").accepted());
+		assertFalse(ProtocolHandshakeRules.validate(5, current, "1.0.9").accepted());
 		assertFalse(ProtocolHandshakeRules.validate(current, 4, "1.0.9").accepted());
 		assertFalse(ProtocolHandshakeRules.validate(4, current, "1.0.9").accepted());
 		assertFalse(ProtocolHandshakeRules.validate(current, 3, "1.0.9").accepted());

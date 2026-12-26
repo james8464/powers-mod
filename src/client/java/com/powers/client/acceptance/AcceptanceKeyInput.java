@@ -8,7 +8,7 @@ final class AcceptanceKeyInput {
 	}
 
 	static void apply(KeyMapping key, String name, boolean down) {
-		if (down && (name.equals("advancements") || name.equals("rank_maze") || name.equals("astrolabe") || name.equals("rite"))) {
+		if (down && (name.startsWith("hotbar") || name.equals("advancements") || name.equals("rank_maze") || name.equals("astrolabe") || name.equals("rite"))) {
 			KeyMapping.click(key.getDefaultKey());
 		}
 		key.setDown(down);

@@ -61,7 +61,8 @@ public final class BossControlResponseGameTests {
 						"Control immunity incorrectly blocked permitted observation");
 				var before = host.position();
 				com.powers.power.abilities.VesselPossessionAbility.applyControl(owner,
-						new com.powers.network.VesselControlPackets.InputPayload(0L, 1F, 0F, false, false, 0F, 0F, 0, -1));
+						new com.powers.network.VesselControlPackets.InputPayload(0L, 1F, 0F, false, false, 0F, 0F, 0, -1,
+								com.powers.mind.MindSessionManager.activeFor(owner.getUUID()).orElseThrow().id()));
 				helper.assertTrue(host.position().equals(before)
 						&& !com.powers.power.abilities.VesselPossessionAbility.isDreamwalking(owner.getUUID()),
 						"View-only camera admitted host movement");
@@ -190,6 +191,10 @@ public final class BossControlResponseGameTests {
 		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		var data = PlayerPowers.get(caster);
 		data.setSlots(caster, List.of("powers:vessel_possession", "powers:flight", "powers:forcefield"));
+		// Measure the resistance lease independently of lethal Darkness feedback.
+		if (type == PowersEntities.FIRST_VESSEL && expectedTicks > 120) {
+			com.powers.power.abilities.ForcefieldAbility.raiseSpellWard(helper.getLevel(), caster, 100.0F);
+		}
 		boolean dreamwalk = route.equals("blue") || route.equals("artifact_dreamwalk");
 		var bodyKind = dreamwalk ? com.powers.mind.BodyProxyKind.DREAMWALK : com.powers.mind.BodyProxyKind.POSSESSION;
 		if (route.startsWith("artifact")) {

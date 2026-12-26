@@ -15,6 +15,13 @@ final class ShadowCompanionMessaging {
 	private ShadowCompanionMessaging() {
 	}
 
+	static void explainLock(ServerPlayer owner) {
+		owner.sendSystemMessage(Component.literal(
+				"Shadow answers at Darkness rank " + PrivateCompanionRules.FIRST_SHADOW_RANK
+						+ " or higher while you carry the Shadow Sword.")
+				.withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+	}
+
 	static void answer(ServerPlayer owner, String question) {
 		UUID ownerId = owner.getUUID();
 		if (question.strip().equalsIgnoreCase("mind status")) {

@@ -918,6 +918,7 @@ public final class PowersGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		player.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(player).setDarknessLevel(player, 8);
 		player.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		com.powers.knowledge.MagicAttemptReporter.failure(player, "fireball",
 				com.powers.knowledge.MagicFailureReason.INSUFFICIENT_ENERGY,
@@ -1038,6 +1039,7 @@ public final class PowersGameTests {
 	public void shadowAgendaAdvancesPersistentlyWithoutRewritingCommandFacts(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(player).setDarknessLevel(player, 8);
 		player.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		for (int turn = 0; turn < 18; turn++) {
 			helper.assertTrue(PrivateCompanionManager.handleChat(player,
@@ -1066,6 +1068,7 @@ public final class PowersGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		owner.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		helper.assertTrue(PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself"),
 				"Shadow summon chat was not consumed");
@@ -1127,6 +1130,7 @@ public final class PowersGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(4, 1, 4));
 		owner.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
 		PrivateCompanionManager.tickPlayer(owner, 0);
@@ -1211,6 +1215,7 @@ public final class PowersGameTests {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		owner.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		ServerPlayer other = helper.makeMockServerPlayerInLevel();
 		other.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(12, 1, 12))));
@@ -1271,6 +1276,7 @@ public final class PowersGameTests {
 		Vec3 camp = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2)));
 		owner.setPos(camp);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		ServerPlayer other = helper.makeMockServerPlayerInLevel();
 		other.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(12, 1, 12))));
@@ -1324,6 +1330,7 @@ public final class PowersGameTests {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		owner.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		PrivateCompanionManager.handleChat(owner, "shadow, come");
 		PrivateCompanionManager.tickPlayer(owner, 0);
@@ -3202,12 +3209,15 @@ public final class PowersGameTests {
 		PowerTestActor host = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 1, 6));
 		host.setNoAi(false);
 		double before = host.getZ();
+		com.powers.player.PlayerPowers.get(caster).setSlots(caster, java.util.List.of(
+				"powers:vessel_possession", "powers:flight", "powers:double_health"));
 
 		helper.assertTrue(new VesselPossessionAbility().activate(caster,
 				com.powers.player.PlayerPowers.get(caster)), "Vessel Possession rejected a living mob");
 		helper.assertTrue(host.isNoAi(), "Possessed mob retained autonomous AI");
 		VesselPossessionAbility.applyControl(caster, new VesselControlPackets.InputPayload(
-				0L, 1.0F, 0.0F, false, false, 0.0F, 0.0F, 0, -1));
+				0L, 1.0F, 0.0F, false, false, 0.0F, 0.0F, 0, -1,
+				com.powers.mind.MindSessionManager.activeFor(caster.getUUID()).orElseThrow().id()));
 		helper.assertTrue(host.getZ() > before, "Authenticated forward input did not move the host");
 		VesselPossessionAbility.clear(caster);
 		helper.assertFalse(host.isNoAi(), "Mob AI was not restored after possession");
@@ -3231,11 +3241,13 @@ public final class PowersGameTests {
 		helper.assertTrue(VesselPossessionAbility.isDreamwalking(caster.getUUID()),
 				"Dreamwalking did not own the shared control session");
 		VesselPossessionAbility.applyControl(caster, new VesselControlPackets.InputPayload(
-				0L, 1.0F, 0.0F, false, false, 0.0F, 0.0F, 0, -1));
+				0L, 1.0F, 0.0F, false, false, 0.0F, 0.0F, 0, -1,
+				com.powers.mind.MindSessionManager.activeFor(caster.getUUID()).orElseThrow().id()));
 		helper.assertTrue(host.getZ() > before, "Dreamwalking remained camera-only");
 		double initialX = host.getX();
 		VesselPossessionAbility.applyControl(caster, new VesselControlPackets.InputPayload(
-				1L, 1.0F, 0.0F, false, false, 450.0F, -38.0F, 0, -1));
+				1L, 1.0F, 0.0F, false, false, 450.0F, -38.0F, 0, -1,
+				com.powers.mind.MindSessionManager.activeFor(caster.getUUID()).orElseThrow().id()));
 		helper.assertTrue(host.getYRot() == 90 && host.getYHeadRot() == 90 && host.getXRot() == -38
 				&& host.getX() < initialX, "Turning must redirect the host's view and movement together");
 		helper.assertTrue(VesselPossessionAbility.stopDreamwalking(caster),
@@ -3247,8 +3259,7 @@ public final class PowersGameTests {
 	@GameTest
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void dreamwalkingReleasePacketReturnsTheSpectatingOwner(GameTestHelper helper) {
-		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		caster.setGameMode(GameType.SURVIVAL);
+		ServerPlayer caster = RiteTestPilot.survival(helper);
 		for (int x = 0; x <= 6; x++) for (int z = 0; z <= 8; z++) {
 			helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
 		}
@@ -3485,6 +3496,7 @@ public final class PowersGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		caster.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(caster).setDarknessLevel(caster, 8);
 		caster.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		PrivateCompanionManager.handleChat(caster, "shadow, reveal yourself");
 		PrivateCompanionManager.tickPlayer(caster, 0);
@@ -3691,6 +3703,7 @@ public final class PowersGameTests {
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		owner.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
 		owner.addTag(SkillSystem.DARKNESS_TAG);
+		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
 		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		PrivateCompanionManager.handleChat(owner, "shadow, reveal yourself");
 		PrivateCompanionManager.tickPlayer(owner, 0);

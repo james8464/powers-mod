@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 import com.powers.PowerStatusEffects;
+import com.powers.companion.ShadowGuard;
 import com.powers.PowersMod;
 import com.powers.fx.CastPalette;
 import com.powers.fx.GravityFx;
@@ -11,7 +12,6 @@ import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
 import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
-import com.powers.power.Power;
 import com.powers.power.PowerDamage;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.MagicShieldManager;
@@ -121,7 +121,7 @@ public final class GravityDisplacementAbility extends Ability {
 			boolean dampened = owner != null && AmethystDampening.isDampened(owner);
 			boolean frozen = MagicUseGate.timeLocked(owner);
 			boolean ownsCast = owner != null && ServerCastLifecycle.mayContinue(
-					owner, field.castSource, ownsPower(owner));
+					owner, field.castSource, POWER_ID);
 			if (level == null || !GravityDisplacementRules.fieldContinues(owner != null,
 					sameDimension, owner != null && owner.isAlive(), dampened, frozen,
 					ownsCast, now, field.expiresAt)) {
@@ -147,6 +147,11 @@ public final class GravityDisplacementAbility extends Ability {
 	}
 	public static void clear(MinecraftServer server, UUID owner) {
 		SELECTED_MODES.remove(owner);
+		cancelField(server, owner);
+	}
+
+	/** End an active field without erasing the player's selected gravity mode. */
+	static void cancelField(MinecraftServer server, UUID owner) {
 		GravityField field = ACTIVE.remove(owner);
 		if (field == null || server == null) return;
 		ServerLevel level = server.getLevel(field.dimension);
@@ -180,11 +185,19 @@ public final class GravityDisplacementAbility extends Ability {
 		int cues = 0;
 		for (int index = 0; index < Math.min(MAX_SCAN_CANDIDATES, candidates.size()); index++) {
 			LivingEntity target = candidates.get(index);
+			if (field.guarded.contains(target.getUUID())) continue;
 			GravityDisplacementRules.CaptureDecision decision = captureDecision(
 					level, owner, target, now);
 			if (decision == GravityDisplacementRules.CaptureDecision.CAPTURE
 					&& retained.size() < field.targetLimit) {
 				if (claimTarget(level, target, field)) {
+					// One successful defense breaks this field's claim, including later scans.
+					if (!field.captured.contains(target.getUUID())
+							&& ShadowGuard.intercept(owner, target, ShadowGuard.Threat.GRIP)) {
+						releaseClaim(field, target.getUUID());
+						field.guarded.add(target.getUUID());
+						continue;
+					}
 					field.resistanceSnapshots.remove(target.getUUID());
 					retained.add(target.getUUID());
 					if (field.captured.add(target.getUUID())) {
@@ -224,15 +237,11 @@ public final class GravityDisplacementAbility extends Ability {
 	}
 	private static GravityDisplacementRules.CaptureDecision captureDecision(
 			ServerLevel level, ServerPlayer owner, LivingEntity target, long now) {
-		boolean movementAllowed = PowerProtection.mayForceMove(owner, target);
-		boolean dampened = AmethystDampening.isDampened(target);
-		boolean anchoredBody = BodyProxyManager.isProxy(target);
-		boolean forcefield = MagicShieldManager.global().active(target.getUUID(), now);
-		boolean spellWard = SpellFieldManager.blocksForcedMovement(
-				level, target, owner.getUUID());
-		boolean frozen = EntityFreezeController.isFrozen(target);
-		return GravityDisplacementRules.captureDecision(
-				movementAllowed, dampened, anchoredBody, forcefield, spellWard, frozen);
+		return GravityDisplacementRules.captureDecision(PowerProtection.mayForceMove(owner, target),
+				AmethystDampening.isDampened(target), BodyProxyManager.isProxy(target),
+				MagicShieldManager.global().active(target.getUUID(), now),
+				SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID()),
+				EntityFreezeController.isFrozen(target));
 	}
 	private static void steerCaptured(ServerLevel level, GravityField field, long now) {
 		int age = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, now - field.openedAt));
@@ -369,11 +378,8 @@ public final class GravityDisplacementAbility extends Ability {
 	private static boolean claimTarget(ServerLevel level, LivingEntity target, GravityField candidate) {
 		UUID targetId = target.getUUID();
 		UUID currentOwner = TARGET_OWNERS.get(targetId);
-		if (currentOwner == null || currentOwner.equals(candidate.owner)) {
-			TARGET_OWNERS.put(targetId, candidate.owner);
-			return true;
-		}
-		GravityField current = ACTIVE.get(currentOwner);
+		if (candidate.owner.equals(currentOwner)) return true;
+		GravityField current = currentOwner == null ? null : ACTIVE.get(currentOwner);
 		if (current == null || !current.dimension.equals(candidate.dimension)) {
 			TARGET_OWNERS.put(targetId, candidate.owner);
 			return true;
@@ -390,14 +396,6 @@ public final class GravityDisplacementAbility extends Ability {
 	}
 	private static void releaseClaim(GravityField field, UUID target) {
 		TARGET_OWNERS.remove(target, field.owner);
-	}
-	private static boolean ownsPower(ServerPlayer player) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
-			Power power = data.getPower(slot);
-			if (power != null && POWER_ID.equals(power.id())) return true;
-		}
-		return false;
 	}
 	public static List<FieldSnapshot> snapshots() {
 		return ACTIVE.values().stream().map(field -> new FieldSnapshot(field.owner,
@@ -422,6 +420,7 @@ public final class GravityDisplacementAbility extends Ability {
 		private final double collapseForce;
 		private final int terrainTier;
 		private final Set<UUID> captured = new LinkedHashSet<>();
+		private final Set<UUID> guarded = new LinkedHashSet<>();
 		private final Map<UUID, Long> resistanceCues = new HashMap<>();
 		private final Map<UUID, GravityDisplacementRules.CaptureDecision> resistanceSnapshots = new HashMap<>();
 		private GravityField(UUID owner, ResourceKey<Level> dimension, CastSource castSource, Vec3 center,
