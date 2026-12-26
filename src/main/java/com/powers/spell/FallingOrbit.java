@@ -1,5 +1,6 @@
 package com.powers.spell;
 
+import com.powers.power.PowerTargeting;
 import com.powers.fx.AstralSign;
 import com.powers.fx.PowerFx;
 import com.powers.player.SkillSystem;
@@ -47,7 +48,7 @@ final class FallingOrbit {
 
 	static SpellTarget acquire(ServerPlayer player, double range) {
 		if (player.getOffhandItem().is(Items.NETHER_STAR)) {
-			if (player.pick(range, 1.0F, false) instanceof BlockHitResult hit
+			if (PowerTargeting.blockRay(player, range) instanceof BlockHitResult hit
 					&& hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP) {
 				var floor = SpellTarget.surface(hit);
 				return new SpellTarget(null, floor.blockPos(), floor.hitPoint(), null, true, true);
@@ -57,7 +58,7 @@ final class FallingOrbit {
 		if (!player.getOffhandItem().is(Items.ENDER_PEARL)) {
 			return SpellTarget.entity(com.powers.power.PowerTargeting.findLivingTarget(player, range));
 		}
-		return player.pick(range, 1.0F, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+		return PowerTargeting.blockRay(player, range) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
 				&& hit.getDirection() == Direction.UP ? SpellTarget.surface(hit) : SpellTarget.missing();
 	}
 

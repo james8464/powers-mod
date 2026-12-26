@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,11 +25,10 @@ public final class PowerTargeting {
 	 * or a miss when nothing is in range
 	 */
 	public static HitResult raycast(ServerPlayer player, double range) {
-		// Sample both intersections at the current server pose, including after a rapid turn.
-		HitResult block = player.pick(range, 1.0F, false);
 		Vec3 start = player.getEyePosition();
 		Vec3 ray = player.getLookAngle().scale(range);
 		Vec3 end = start.add(ray);
+		HitResult block = blockRay(player, start, end);
 		EntityHitResult entity = ProjectileUtil.getEntityHitResult(
 				player, start, end,
 				player.getBoundingBox().expandTowards(ray).inflate(1.0),
@@ -43,6 +43,16 @@ public final class PowerTargeting {
 			case ENTITY -> entity;
 			case MISS -> block;
 		};
+	}
+
+	/** Entity.pick uses animated head yaw, which can trail the player's aim during a turn. */
+	public static HitResult blockRay(ServerPlayer player, double range) {
+		Vec3 start = player.getEyePosition();
+		return blockRay(player, start, start.add(player.getLookAngle().scale(range)));
+	}
+
+	private static HitResult blockRay(ServerPlayer player, Vec3 start, Vec3 end) {
+		return player.level().clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
 	}
 
 	static double maxDistanceSquared(double range) {

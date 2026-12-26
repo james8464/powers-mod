@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.power.PowerTargeting;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
@@ -155,7 +156,7 @@ public final class VoidBeamAbility extends Ability {
 		Vec3 direction = player.getLookAngle();
 		if (!finiteDirection(direction)) return;
 		direction = direction.normalize();
-		HitResult picked = player.pick(charge.range(), 0.0F, false);
+		HitResult picked = PowerTargeting.blockRay(player, charge.range());
 		double blockDistance = picked.getType() == HitResult.Type.MISS
 				? charge.range() : Math.min(charge.range(), origin.distanceTo(picked.getLocation()));
 		Vec3 blockEnd = origin.add(direction.scale(blockDistance));

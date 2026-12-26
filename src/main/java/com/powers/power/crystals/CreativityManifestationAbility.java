@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.power.PowerTargeting;
 import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
@@ -37,7 +38,7 @@ public class CreativityManifestationAbility extends Ability {
 			return true;
 		}
 		ServerLevel level = (ServerLevel) player.level();
-		HitResult hit = player.pick(scaledRange(player, BASE_REACH), 1.0f, false);
+		HitResult hit = PowerTargeting.blockRay(player, scaledRange(player, BASE_REACH));
 		if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return false;
 		BlockPos center = blockHit.getBlockPos().relative(blockHit.getDirection());
 		String selectedId = CreationBlueprintSelectionStore.selected(player, registry.ids());

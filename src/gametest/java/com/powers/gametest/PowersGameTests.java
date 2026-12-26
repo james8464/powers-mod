@@ -1766,9 +1766,9 @@ public final class PowersGameTests {
 	private static void assertGroundedStarStrike(GameTestHelper helper, ServerPlayer caster, long tick) {
 		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(4, 3, 5));
 		target.setNoAi(true);
-		caster.setPos(target.position().add(0, 0, -3));
-		caster.setXRot(0);
-		caster.setYRot(90);
+		var base = helper.absolutePos(new BlockPos(4, 12, 4));
+		target.snapTo(Vec3.atBottomCenterOf(base.south(4)), 180, 0);
+		caster.snapTo(Vec3.atBottomCenterOf(base), 90, 0);
 		caster.setOldPosAndRot();
 		caster.setYRot(0);
 		var wall = BlockPos.containing(caster.getEyePosition().add(0, 0, 1.5));
@@ -1788,10 +1788,15 @@ public final class PowersGameTests {
 		float health = target.getHealth();
 		var weapon = CrucibleWeaponData.create(com.powers.PowersMod.id("nocturne"),
 				ArtifactAlignment.DARKNESS, true, 0);
-		helper.assertTrue(com.powers.forge.CrucibleWeaponRuntime.cast(caster, weapon)
-				&& data.energy() == before - com.powers.forge.CrucibleLightningRules.energyCost(weapon.level())
-				&& target.getHealth() == health && com.powers.entity.CombatCombinations.wardIntegrity(level, target) < 100,
-				"Star-bound lightning refunded a grounded hit or damaged the warded target");
+		helper.assertTrue(com.powers.power.PowerTargeting.findLivingTarget(caster, 96) == target,
+				"Quick turn did not find the target after removing the wall");
+		boolean cast = com.powers.forge.CrucibleWeaponRuntime.cast(caster, weapon);
+		float left = com.powers.entity.CombatCombinations.wardIntegrity(level, target);
+		helper.assertTrue(cast, "Grounded cast failed with " + left + " ward and " + data.energy() + " energy");
+		helper.assertTrue(data.energy() == before - com.powers.forge.CrucibleLightningRules.energyCost(weapon.level()),
+				"Star-bound lightning cost mismatch, before " + before + ", after " + data.energy());
+		helper.assertTrue(target.getHealth() == health && left < 100,
+				"Star-bound lightning damaged the warded target or ignored its ward");
 		com.powers.forge.CrucibleWeaponRuntime.forget(caster.getUUID());
 	}
 

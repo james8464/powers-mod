@@ -1,5 +1,6 @@
 package com.powers.knowledge;
 
+import com.powers.power.PowerTargeting;
 import com.powers.player.PlayerPowers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -113,8 +114,8 @@ public final class KnowledgeService {
 		if (held != null && !player.getMainHandItem().isEmpty()) values.add("held=" + held);
 		player.level().getBiome(player.blockPosition()).unwrapKey()
 				.ifPresent(key -> values.add("biome=" + key.identifier()));
-		HitResult hit = player.pick(8.0, 0.0F, false);
-		if (hit instanceof BlockHitResult blockHit) {
+		HitResult hit = PowerTargeting.blockRay(player, 8.0);
+		if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
 			Identifier block = BuiltInRegistries.BLOCK.getKey(
 					player.level().getBlockState(blockHit.getBlockPos()).getBlock());
 			if (block != null) values.add("target_block=" + block);

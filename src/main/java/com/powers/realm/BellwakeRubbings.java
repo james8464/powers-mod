@@ -1,5 +1,6 @@
 package com.powers.realm;
 
+import com.powers.power.PowerTargeting;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.worldgen.BellwakeRoad;
@@ -63,7 +64,7 @@ final class BellwakeRubbings {
 
 	static void brush(ServerPlayer player, BellwakeStory story) {
 		if (!player.getUseItem().is(Items.BRUSH) || player.getTicksUsingItem() < 16) return;
-		if (!(player.pick(4.5, 1, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+		if (!(PowerTargeting.blockRay(player, 4.5) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 		BlockPos pos = hit.getBlockPos();
 		if (pos.getY() != 64 || !BellwakeRoad.isPlate(story.realm, player.level().getBlockState(pos))) return;
 		for (int i = 0; i < story.scenes.size(); i++) {

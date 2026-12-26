@@ -361,7 +361,7 @@ final class SpellEffects {
 	}
 
 	private static SpellTarget celestialTarget(ServerPlayer caster, double range) {
-		HitResult hit = caster.pick(range, 0.0F, false);
+		HitResult hit = PowerTargeting.blockRay(caster, range);
 		if (!(hit instanceof BlockHitResult blockHit)) {
 			return SpellTarget.missing();
 		}
@@ -391,7 +391,7 @@ final class SpellEffects {
 	}
 
 	private static BlockPos wardTarget(ServerPlayer caster, double range) {
-		HitResult hit = caster.pick(range, 0.0f, false);
+		HitResult hit = PowerTargeting.blockRay(caster, range);
 		if (!(hit instanceof BlockHitResult blockHit)) return null;
 		BlockPos pos = blockHit.getBlockPos();
 		return caster.level().getBlockState(pos).is(com.powers.PowersBlocks.AMETHYST_WARD)

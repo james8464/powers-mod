@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import com.powers.power.PowerTargeting;
 import com.powers.PowersMod;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
@@ -27,8 +28,8 @@ public class PlantHealingAbility extends Ability {
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		ServerLevel level = (ServerLevel) player.level();
 		if (player.isCrouching()) return healNearbyPlayers(level, player);
-		HitResult hit = player.pick(scaledRange(player, 12.0), 0.0f, false);
-		if (!(hit instanceof BlockHitResult blockHit)) return false;
+		HitResult hit = PowerTargeting.blockRay(player, scaledRange(player, 12.0));
+		if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) return false;
 		// bonemeal the plant that was actually hit, not the empty block beyond it
 		var pos = blockHit.getBlockPos();
 		var plan = ThermalWorldService.plan(level, pos, ThermalInfluence.GROWTH);

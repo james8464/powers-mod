@@ -9,10 +9,12 @@ import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.ActivationCooldowns;
 import com.powers.power.PowerRegistry;
+import com.powers.power.PowerTargeting;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -178,12 +180,14 @@ public final class BossControlResponseGameTests {
 		for (int x = 0; x <= 8; x++) for (int z = 0; z <= 8; z++) {
 			helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
 		}
+		// All thirteen routes use a real targeting ray. Keep the entire lane clear of the test enclosure.
+		for (int z = 2; z <= 6; z++) for (int y = 1; y <= 3; y++) {
+			helper.setBlock(new BlockPos(4, y, z), net.minecraft.world.level.block.Blocks.AIR);
+		}
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
 		caster.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		var origin = helper.absolutePos(new BlockPos(4, 1, 2));
 		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
-		caster.setYRot(0);
-		caster.setXRot(0);
 		var data = PlayerPowers.get(caster);
 		data.setSlots(caster, List.of("powers:vessel_possession", "powers:flight", "powers:forcefield"));
 		boolean dreamwalk = route.equals("blue") || route.equals("artifact_dreamwalk");
@@ -211,6 +215,11 @@ public final class BossControlResponseGameTests {
 		var boss = helper.spawn(type, new BlockPos(4, 1, 6));
 		boss.setNoAi(true);
 		boss.setNoGravity(true);
+		caster.lookAt(EntityAnchorArgument.Anchor.EYES, boss.getBoundingBox().getCenter());
+		caster.setOldPosAndRot();
+		var aimed = PowerTargeting.findLivingTarget(caster, 32);
+		helper.assertTrue(aimed == boss, "Control fixture missed " + type + " via " + route
+				+ " from " + caster.getEyePosition() + " toward " + boss.getBoundingBox() + ", hit " + aimed);
 		var messages = capture(caster);
 		var ability = dreamwalk ? com.powers.power.crystals.CrystalPowerRegistry.getAbility("dreamwalking")
 				: PowerRegistry.get("vessel_possession").ability();
