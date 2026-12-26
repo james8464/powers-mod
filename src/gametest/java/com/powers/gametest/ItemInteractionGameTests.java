@@ -1,5 +1,6 @@
 package com.powers.gametest;
 
+import com.powers.ImportedItemRules;
 import com.powers.PowersMod;
 import com.powers.PowersWeapons;
 import com.powers.item.RuneItem;
@@ -130,6 +131,11 @@ public final class ItemInteractionGameTests {
 		}
 		player.setShiftKeyDown(true);
 		var result = stack.use(level, player, HAND);
+		if (path.equals("imported_artifact_blackpearl")) {
+			return ImportedItemRules.isHiddenCompatibilityItem(path)
+					&& result == net.minecraft.world.InteractionResult.PASS && stack.getCount() == 1
+					? "retired, preserved" : "failed retired item contract";
+		}
 		if (result.consumesAction()) return "use accepted";
 		boolean legacy = path.equals("infected_rainbow_crystal")
 				|| path.equals("imported_device_miniportal_active")

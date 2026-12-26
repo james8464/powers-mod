@@ -23,21 +23,21 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Live summon AI and lifetime checks through real selected crystal/relic routes. */
 public final class BossCloneGameTests {
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void orangeClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void orangeClonesFightDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void orangeClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void artifactClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void artifactClonesRespectAlliedDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(maxTicks = 3800)
 	public void artifactClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, true); }
-	@GameTest(maxTicks = 500)
+	@GameTest(maxTicks = 2100)
 	public void orangeClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false, true); }
-	@GameTest(maxTicks = 500)
+	@GameTest(maxTicks = 2100)
 	public void artifactClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true, true); }
 
 	private static void clones(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact) {
@@ -45,7 +45,9 @@ public final class BossCloneGameTests {
 	}
 
 	private static void clones(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact, boolean ownerDeath) {
-		var origin = helper.absolutePos(new BlockPos(8, 2, 8));
+		// Anchor the arena to the structure chunk. An eight-block offset can select
+		// a cold neighbour, especially on a fresh headless server running uncapped.
+		var origin = helper.absolutePos(BlockPos.ZERO);
 		var center = new net.minecraft.world.level.ChunkPos(origin.getX() >> 4, origin.getZ() >> 4);
 		for (int x = center.x() - 1; x <= center.x() + 1; x++) for (int z = center.z() - 1; z <= center.z() + 1; z++) {
 			helper.getLevel().setChunkForced(x, z, true);

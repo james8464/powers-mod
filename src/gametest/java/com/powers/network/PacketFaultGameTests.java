@@ -273,16 +273,26 @@ public final class PacketFaultGameTests {
 
 	@GameTest(environment = "powers:packet_fault_matrix_isolated", maxTicks = 40)
 	public void sixProfilesConvergeThroughRegisteredProductionBoundaries(GameTestHelper helper) {
+		// Let the initial join attributes and rank heartbeat settle before injecting
+		// faults. A later real HUD snapshot correctly supersedes our synthetic one.
+		List<ServerPlayer> players = new ArrayList<>();
+		for (String ignored : MATRIX_PROFILES) {
+			ServerPlayer player = helper.makeMockServerPlayerInLevel();
+			PlayerPowers.get(player).setSlots(player, List.of());
+			players.add(player);
+		}
+		helper.runAfterDelay(10, () -> runMatrix(helper, players));
+	}
+
+	private static void runMatrix(GameTestHelper helper, List<ServerPlayer> players) {
 		PacketRateLimiter.clearGlobal();
 		List<MatrixFixture> fixtures = new ArrayList<>();
 		for (String profile : MATRIX_PROFILES) {
-			ServerPlayer player = helper.makeMockServerPlayerInLevel();
+			ServerPlayer player = players.get(fixtures.size());
 			var definition = SpellCastingManager.registry().forTexture("book_grimoire_celestial");
 			List<String> spells = definition.spells().stream().map(spell -> spell.id()).toList();
 			player.setItemInHand(InteractionHand.MAIN_HAND,
 					ImportedPackItems.item("imported_book_grimoire_celestial").getDefaultInstance());
-			// A random join passive can supersede the test stream with a real power sync.
-			PlayerPowers.get(player).setSlots(player, List.of());
 			// Prime the actual HUD cache before fault injection. Otherwise the first
 			// passive sync can legitimately supersede a delayed matrix snapshot.
 			PowersPackets.syncTo(player);

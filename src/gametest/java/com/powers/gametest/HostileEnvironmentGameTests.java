@@ -11,6 +11,7 @@ import com.powers.power.AbilityActivationService;
 import com.powers.power.ActivationCooldowns;
 import com.powers.power.abilities.IceManipulationAbility;
 import com.powers.power.abilities.FlightAbility;
+import com.powers.power.abilities.InvisibilityToggleAbility;
 import com.powers.power.abilities.AstralProjectionAbility;
 import com.powers.power.abilities.SizeMorphAbility;
 import com.powers.power.abilities.TeleportAbility;
@@ -790,7 +791,7 @@ public final class HostileEnvironmentGameTests {
 					level.getChunkAt(BlockPos.containing(destination));
 					TestingOverrides.setAll(player.getUUID(), true);
 					PlayerPowers.get(player).setSlots(player,
-							java.util.List.of("powers:time_shift", "powers:flight"));
+							java.util.List.of("powers:time_shift", "powers:flight", "powers:invisibility"));
 					helper.assertTrue(AbilityActivationService.activateTeleport(player, player,
 							new TeleportAbility(), SYNTHETIC_DIMENSION, destination.x, destination.y,
 							destination.z, true) == AbilityActivationService.Result.ACTIVATED,
@@ -806,11 +807,17 @@ public final class HostileEnvironmentGameTests {
 					if (exactArrivalObserved.get() && foreignPhaseStarted.compareAndSet(false, true)) {
 						helper.assertTrue(com.powers.config.ResolvedPowerPolicy.resolve(level) != null,
 								"Policy resolution switched on a foreign namespace");
-						var beforeFx = com.powers.fx.PowerFx.lodSnapshot(level.getServer());
+						// Flight grants vanilla controls silently. Exercise a second toggle with a real smoke burst.
 						helper.assertTrue(AbilityActivationService.activate(player, flight, "powers:flight", true)
+								== AbilityActivationService.Result.ACTIVATED && player.getAbilities().mayfly,
+								"Flight failed to grant vanilla controls in a foreign dimension");
+						var veil = new InvisibilityToggleAbility();
+						var beforeFx = com.powers.fx.PowerFx.lodSnapshot(level.getServer());
+						helper.assertTrue(AbilityActivationService.activate(player, veil, "powers:invisibility", true)
 								== AbilityActivationService.Result.ACTIVATED,
 								"Action/FX production entrypoint rejected a foreign dimension");
 						var afterFx = com.powers.fx.PowerFx.lodSnapshot(level.getServer());
+						AbilityActivationService.activate(player, veil, "powers:invisibility", true);
 						helper.assertTrue(fxDeliveries(afterFx) > fxDeliveries(beforeFx),
 								"Synthetic-dimension action emitted no observable authoritative FX delivery");
 						AbilityActivationService.activate(player, flight, "powers:flight", true);
