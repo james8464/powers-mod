@@ -8,7 +8,7 @@ def verify(log):
     chat = "\n".join(row for row in log.splitlines() if "[CHAT]" in row)
     health = [float(n) for n in re.findall(r"FireTarget has the following entity data: ([\d.]+)f", chat)]
     print("FireTarget health", health)
-    failures = [marker for marker in ("VERIFIED_DROP", "VERIFIED_SHELL_BLAST", "VERIFIED_WARD", "VERIFIED_BROKEN",
+    failures = [marker for marker in ("VERIFIED_DROP", "VERIFIED_SHELL_BLAST", "VERIFIED_WARD", "VERIFIED_BROKEN", "VERIFIED_REFLECT",
                                      "VERIFIED_GROWTH", "VERIFIED_LAMP", "VERIFIED_FRAME",
                                      "VERIFIED_COPPER", "VERIFIED_ROD", "VERIFIED_STORM_TERRAIN", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
                 if not any(row.endswith("] " + marker) for row in chat.splitlines())]
@@ -22,7 +22,7 @@ def verify(log):
     print("QuickTarget health", quick)
     if len(quick) != 2 or quick[0] != 100 or not 0 < quick[1] < quick[0]:
         failures.append("single-cast fireball damage")
-    # Same 5-by-3 offset in both trials, beyond the ordinary blast but within six blocks.
+    # At rank 10 the relay must clear the delayed 7.375-block blast yet stay inside the 7.5-block chain.
     for target in ("CopperSource", "CopperRelay", "GroundSource", "GroundRelay"):
         samples = [float(n) for n in re.findall(
             rf"{target} has the following entity data: ([\d.]+)f", chat)]
