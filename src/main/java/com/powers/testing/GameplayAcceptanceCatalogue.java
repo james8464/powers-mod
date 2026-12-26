@@ -89,7 +89,7 @@ public final class GameplayAcceptanceCatalogue {
 				"BossActionResponseMatrixGameTests#everyPlayerActionHasALiveBossResponseContract ("
 						+ BossActionResponseMatrix.generated().size() + " generated entries)"));
 		entries.add(system("magic_collisions", Proof.UNIT_RULES,
-				"MagicInteractionResolverTest exhaustive 2,080-pair matrix"));
+				"MagicInteractionResolverTest exhaustive unordered pair matrix"));
 		entries.add(system("multiplayer_soak", Proof.SOAK, "SyntheticMultiplayerSoakTest"));
 		return List.copyOf(entries);
 	}

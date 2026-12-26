@@ -54,6 +54,8 @@ import java.util.Map;
 public final class MultiplayerInteractionGameTests {
 	private static final int ADAPTER_CASES_PER_TICK = 2;
 	private static final int PHYSICAL_CASES_PER_TICK = 1;
+	// 36 fields × 28 non-field bodies, 131 pairs with force blocks, 3 beam pairs and 3 projectile pairs.
+	private static final int SUPPORTED_PHYSICAL_PAIRS = 36 * 28 + 131 + 3 + 3;
 	private static final Map<InteractionOutcome, Integer> REVIEWED_OUTCOME_TOTALS = Map.of(
 			InteractionOutcome.COEXIST, 923,
 			InteractionOutcome.RESONATE, 578,
@@ -156,8 +158,8 @@ public final class MultiplayerInteractionGameTests {
 				}
 			}
 			if (firstIndex[0] >= definitions.size()) {
-				helper.assertTrue(scenarios[0] == 1_069,
-						"Physical live matrix covered " + scenarios[0] + " of 1,069 supported pairs");
+				helper.assertTrue(scenarios[0] == SUPPORTED_PHYSICAL_PAIRS,
+						"Physical live matrix covered " + scenarios[0] + " of " + SUPPORTED_PHYSICAL_PAIRS + " supported pairs");
 				MagicRuntime.global().clearOwner(firstOwner.getUUID());
 				MagicRuntime.global().clearOwner(secondOwner.getUUID());
 				helper.succeed();

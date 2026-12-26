@@ -4,8 +4,8 @@ This document inventories the gameplay state that can meet at runtime and points
 
 ## Exhaustive evidence
 
-- [`action-catalogue.md`](action-catalogue.md) defines all 64 server-authoritative magical actions: 23 innate powers, 12 spells, 11 crystals, 13 artifact actions, three amethyst counterforces, and two living realm forces.
-- [`interaction-matrix.csv`](interaction-matrix.csv) resolves all 2,080 unordered action pairs, including same-action resonance. Every row owns mechanics, potency, duration, range, a visual motif, a semantic sound, and blocking state.
+- [`action-catalogue.md`](action-catalogue.md) defines all 66 server-authoritative magical actions, including 23 innate powers, 12 spells, 11 crystals, 15 artifact actions, three amethyst counterforces, and two living realm forces.
+- [`interaction-matrix.csv`](interaction-matrix.csv) resolves all 2,211 unordered action pairs, including same-action resonance. Every row owns mechanics, potency, duration, range, a visual motif, a semantic sound, and blocking state.
 - [`lifecycle-matrix.csv`](lifecycle-matrix.csv) resolves all 672 combinations of eight forms, six cast sources, and fourteen termination events.
 - [`interaction-rules.md`](interaction-rules.md) explains exceptional physical and policy families in readable form.
 
@@ -46,7 +46,7 @@ Destinations pass world-border, collision, support, hazard, ward, dimensional-an
 
 ## Physical magic
 
-Persistent fields, projectiles, beams, force blocks, wards and realm matter publish spatially indexed presences. Ordinary casts resolve the 2,080-pair policy before payment and commit residue only after gameplay success.
+Persistent fields, projectiles, beams, force blocks, wards and realm matter publish spatially indexed presences. Ordinary casts resolve the 2,211-pair policy before payment and commit residue only after gameplay success.
 
 - Crossing Sunfire Energy Beam and Void Beam ray capsules terminate at their first intersection. A no-grief pressure blast damages nearby admitted bodies, visual lightning marks both casters, and a short celestial ring plays once under a per-tick collision cap and pair cooldown.
 - Projectiles, fields and bodies independently check safe zones, consent, amethyst, powered wards, personal forcefields, time locks and solid geometry. One protection cannot be bypassed by chaining through another entity.
@@ -60,7 +60,7 @@ Living-force spread, auras, Eclipse Scars, Whiteout/Dark Eclipse events, invasio
 
 The Shadow Sword exposes routed innate/crystal actions plus exactly three unique invocations: Call the Hollowed, Blight Ground and Nightfall Dominion. The Heavenly Partisan uses its curated Light roster. Artifact attunements, soulstones, ritual implements, vitality relics, transmutation, travel relics, the flute, archaeological reagents and ordinary weapons have their purpose/acquisition status in the main README; deliberately deferred crystal recipes remain absent.
 
-Shadow itself is a full magic participant with a separate 1,850-point Darkness pool. It may use all 23 innate actions and the three Shadow Sword uniques but no crystal action. Its server-only planner evaluates at most 26 already-legal actions once per ten ticks, uses at most 64 hostile candidates and 16 firing-lane candidates, and casts at most once per twenty ticks. Owner-local contextual credit changes utility by at most ±25%, explores only within a 5% safe bound, stores at most 64 contexts/32 archetypes, and never bypasses energy, protection, suppression, terrain or workload policy.
+Shadow itself is a full magic participant with a separate 1,850-point Darkness pool. It may use all 23 innate actions and three Shadow Sword attacks. Conversion and crystal actions remain player-only. Its server-only planner evaluates at most 26 already-legal actions once per ten ticks, uses at most 64 hostile candidates and 16 firing-lane candidates, and casts at most once per twenty ticks. Owner-local contextual credit changes utility by at most ±25%, explores only within a 5% safe bound, stores at most 64 contexts/32 archetypes, and never bypasses energy, protection, suppression, terrain or workload policy.
 
 ## Resolution order for compound situations
 
