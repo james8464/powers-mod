@@ -39,6 +39,15 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 		this.favourites = state.favourites();
 	}
 
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (com.powers.client.PowersClient.astrolabeKey.matches(event)) {
+			minecraft.gui.setScreen(new AstrolabeScreen());
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
 	@Override protected int slots() { return favourites.size(); }
 	@Override protected boolean quickCast() { return true; }
 

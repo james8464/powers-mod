@@ -17,7 +17,7 @@ class VisualScarReachabilityTest {
 	private static final String REQUEST = "VisualScarService.request(";
 
 	@Test
-	void exactlyFiveCallersRequestAndFireGameplayRemains() throws IOException {
+	void exactlySixCallersRequestAndFireGameplayRemains() throws IOException {
 		List<String> requesters = new ArrayList<>();
 		try (var files = Files.walk(ROOT)) {
 			for (Path file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
@@ -28,7 +28,7 @@ class VisualScarReachabilityTest {
 				"power/abilities/EnergyBeamAbility.java",
 				"power/abilities/FireballImpactResolver.java",
 				"power/abilities/IceManipulationAbility.java",
-				"power/abilities/ThunderclapAbility.java"), requesters.stream().sorted().toList());
+				"power/abilities/ThunderclapAbility.java", "power/rites/CombatImpact.java"), requesters.stream().sorted().toList());
 		String fire = source("power/abilities/FireballImpactResolver.java");
 		assertTrue(fire.contains("ThermalWorldService.apply"));
 		assertTrue(source("thermal/ThermalWorldService.java")

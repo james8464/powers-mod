@@ -44,6 +44,7 @@ public final class PowerEnergy {
 
 	/** one-time energy cost to fire the ability, with a default of 20 for anything unlisted */
 	public static int cost(Ability ability) {
+		if (ability instanceof com.powers.power.rites.RiteCasting cast) return cast.rite.cost;
 		return baseCost(ability.id().getPath());
 	}
 

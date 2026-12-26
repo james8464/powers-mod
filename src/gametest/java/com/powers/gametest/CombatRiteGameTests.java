@@ -1,0 +1,100 @@
+package com.powers.gametest;
+
+import com.powers.power.rites.CombatRites;
+import com.powers.power.state.MagicShieldManager;
+import com.powers.power.state.EntityFreezeController;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Exercise the live aim, damage events, shield and temporary movement grants with real Survival players. */
+public final class CombatRiteGameTests {
+	private static ServerPlayer player(GameTestHelper helper) {
+		for (int z = 2; z <= 10; z++) {
+			helper.setBlock(new BlockPos(4, 2, z), Blocks.STONE);
+			for (int y = 3; y <= 6; y++) helper.setBlock(new BlockPos(4, y, z), Blocks.AIR);
+		}
+		var player = RiteTestPilot.survival(helper);
+		helper.runBeforeTestEnd(() -> CombatRites.clear(player.getUUID()));
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 3, 2))), 0f, 0f);
+		return player;
+	}
+
+	private static LivingEntity subject(GameTestHelper helper) {
+		var target = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 3, 8));
+		target.setNoAi(true);
+		target.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 3, 8))), 180f, 0f);
+		return target;
+	}
+
+	@GameTest
+	public void shieldStopsGripAndTakesTheSeveringHit(GameTestHelper helper) {
+		var player = player(helper);
+		var target = subject(helper);
+		var ward = MagicShieldManager.global();
+		ward.raise(target.getUUID(), 60f, Long.MAX_VALUE);
+		try {
+			helper.assertFalse(CombatRites.cast(player, "grip", false), "Grip crossed the ward");
+			float before = target.getHealth();
+			helper.assertTrue(CombatRites.cast(player, "effigy", true), "Ward impact was not resolved");
+			helper.assertTrue(target.getHealth() == before && !target.isInvisible(), "A protected target was erased");
+			helper.assertTrue(ward.snapshot(target.getUUID(), helper.getLevel().getServer().getTickCount())
+					.orElseThrow().integrity() < 60, "No shield integrity was spent");
+		} finally {
+			ward.remove(target.getUUID());
+		}
+		target.discard();
+		for (String rite : new String[]{"sunder", "effigy"}) {
+			var mob = subject(helper);
+			helper.assertTrue(CombatRites.cast(player, rite, true) && !mob.isAlive() && mob.isInvisible(),
+					rite + " did not leave the mob's death to the normal damage pipeline");
+			mob.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void combatChannelsFollowAimAndRestoreFlight(GameTestHelper helper) {
+		var player = player(helper);
+		var server = helper.getLevel().getServer();
+		var target = subject(helper);
+		helper.assertTrue(CombatRites.cast(player, "grip", false), "Grip failed");
+		CombatRites.tick(server);
+		helper.assertTrue(target.getDeltaMovement().z < 0, "Grip did not reel the target closer");
+		helper.assertTrue(CombatRites.cast(player, "grip", false) && target.getDeltaMovement().z > 1,
+				"Throw did not follow aim");
+		helper.assertTrue(CombatRites.cast(player, "gaze", false), "Heat vision failed");
+		CombatRites.tick(server);
+		helper.assertTrue(target.getHealth() < target.getMaxHealth() && target.getRemainingFireTicks() > 0,
+				"The first heat beam missed or failed to ignite");
+		helper.assertTrue(CombatRites.cast(player, "stormheart", false) && !CombatRites.active(player, "gaze"),
+				"Storm failed to replace the eye channel");
+		var flags = player.getAbilities();
+		helper.assertTrue(flags.mayfly && flags.flying && !flags.invulnerable, "Storm flight grant is incorrect");
+		helper.assertTrue(CombatRites.cast(player, "stormheart", false) && player.getDeltaMovement().y < -1,
+				"Storm dive did not descend");
+		player.setOnGround(true);
+		CombatRites.tick(server);
+		helper.assertFalse(flags.mayfly || CombatRites.active(player, "stormheart"), "Landing leaked flight");
+		CombatRites.cast(player, "stormheart", true);
+		var stasis = java.util.UUID.randomUUID();
+		EntityFreezeController.claim(player, stasis);
+		try {
+			CombatRites.tick(server);
+			helper.assertFalse(flags.mayfly || CombatRites.active(player, "stormheart")
+					|| CombatRites.cast(player, "gaze", true), "Stasis left a combat channel usable");
+		} finally {
+			EntityFreezeController.release(stasis, java.util.List.of(player.getUUID()));
+		}
+		flags.mayfly = true;
+		CombatRites.cast(player, "stormheart", true);
+		CombatRites.clear(player.getUUID());
+		helper.assertTrue(flags.mayfly, "Storm revoked a pre-existing flight grant");
+		helper.succeed();
+	}
+}

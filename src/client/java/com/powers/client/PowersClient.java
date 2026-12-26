@@ -80,6 +80,8 @@ public class PowersClient implements ClientModInitializer {
 	public static KeyMapping slotKey3;
 	public static KeyMapping rankMazeKey;
 	public static KeyMapping companionKey;
+	public static KeyMapping astrolabeKey;
+	public static KeyMapping riteKey;
 	public static KeyMapping releaseCastToggleKey;
 
 	@Override
@@ -102,6 +104,10 @@ public class PowersClient implements ClientModInitializer {
 				"key.powers.slot3", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, CATEGORY));
 		rankMazeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.powers.rank_maze", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY));
+		astrolabeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.powers.astrolabe", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY));
+		riteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.powers.rite", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
 		companionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.powers.companion", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, CATEGORY));
 		releaseCastToggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -109,6 +115,9 @@ public class PowersClient implements ClientModInitializer {
 				InputConstants.UNKNOWN.getValue(), CATEGORY));
 		ClientPlayNetworking.registerGlobalReceiver(PowerStatePayload.TYPE,
 				(payload, context) -> context.client().execute(() -> ClientPowerState.update(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(com.powers.power.rites.RitePulse.TYPE,
+				(payload, context) -> context.client().execute(() ->
+						com.powers.client.screen.AstrolabeScreen.receive(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(SuperSpeedComfortPackets.Payload.TYPE,
 				(payload, context) -> context.client().execute(() ->
 						ClientSuperSpeedComfort.handle(payload)));
@@ -230,6 +239,7 @@ public class PowersClient implements ClientModInitializer {
 			ClientRankTenSilhouetteRenderer.closeResources();
 			ClientPowerState.reset();
 			ClientSuperSpeedComfort.clear();
+			com.powers.client.screen.AstrolabeScreen.reset();
 			ClientActionRegistry.reset();
 			ClientMagicFx.reset();
 			com.powers.client.fx.InvocationRenderer.reset();
@@ -247,6 +257,8 @@ public class PowersClient implements ClientModInitializer {
 			ClientRankTenSilhouetteRenderer.recreateResources();
 		});
 		ClientVisualScarRenderer.initialize();
+		com.powers.client.fx.CelestialRiteRenderer.initialize();
+		com.powers.client.fx.CombatRenderer.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();
 		com.powers.client.fx.HeavenfallInfall.initialize();
@@ -343,6 +355,7 @@ public class PowersClient implements ClientModInitializer {
 				ClientPowerState.markingSlot = -1;
 			}
 		}
+		com.powers.client.screen.AstrolabeScreen.handleKeys(client);
 		while (slotKey1.consumeClick()) {
 			handleSlotKey(client, 0);
 		}
@@ -418,6 +431,8 @@ public class PowersClient implements ClientModInitializer {
 		if (Minecraft.getInstance().player == null) {
 			return;
 		}
+		if (Minecraft.getInstance().gui.screen() instanceof com.powers.client.screen.AstrolabeScreen) return;
 		PowerHudRenderer.render(graphics, graphics.deltaTracker());
+		com.powers.client.screen.AstrolabeScreen.hud(graphics, Minecraft.getInstance());
 	}
 }

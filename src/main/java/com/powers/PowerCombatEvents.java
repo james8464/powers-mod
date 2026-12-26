@@ -74,6 +74,8 @@ final class PowerCombatEvents {
 			if (!BodyProxyManager.allowsDeath(entity)) return false;
 			if (entity instanceof ServerPlayer player
 					&& !BodyProxyManager.allowsAvatarDeath(player, source)) return false;
+			if (entity instanceof ServerPlayer player
+					&& com.powers.power.rites.TemporalRites.preventDeath(player, source)) return false;
 			return !(entity instanceof ServerPlayer player)
 					|| !ArtifactDeathWardManager.preventDeath(player, source);
 		});
@@ -83,7 +85,10 @@ final class PowerCombatEvents {
 			PrivateCompanionManager.afterDeath(entity);
 			MindscapeMobReturnTracker.forget(entity);
 			MindSessionManager.participantUnavailable(BodyProxyManager.mindIdentity(entity));
-			if (entity instanceof ServerPlayer player) PlayerPowers.get(player).recordDeath(player);
+			if (entity instanceof ServerPlayer player) {
+				com.powers.power.rites.RiteCasting.clear(player.getUUID());
+				PlayerPowers.get(player).recordDeath(player);
+			}
 			if (entity instanceof PlayerLikeTarget) {
 				TestActorPowerState.clear(entity.getUUID());
 				ForcefieldAbility.clear(entity.getUUID());

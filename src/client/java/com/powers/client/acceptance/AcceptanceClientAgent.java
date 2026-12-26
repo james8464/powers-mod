@@ -259,6 +259,15 @@ public final class AcceptanceClientAgent {
 
 	private static void setAcceptanceKey(Minecraft client, String argument) {
 		String[] values = argument.split(" ");
+		if (values[0].equals("confirm_rite")) {
+			if (values[1].equals("off")) return;
+			if (!(client.gui.screen() instanceof com.powers.client.screen.AstrolabeScreen screen)
+					|| !screen.keyPressed(new net.minecraft.client.input.KeyEvent(
+							com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false))) {
+				throw new AssertionError("Astrolabe did not accept a selection");
+			}
+			return;
+		}
 		var key = switch (values[0]) {
 			case "forward" -> client.options.keyUp;
 			case "back" -> client.options.keyDown;
@@ -268,6 +277,8 @@ public final class AcceptanceClientAgent {
 			case "sneak" -> client.options.keyShift;
 			case "sprint" -> client.options.keySprint;
 			case "advancements" -> client.options.keyAdvancements;
+			case "astrolabe" -> com.powers.client.PowersClient.astrolabeKey;
+			case "rite" -> com.powers.client.PowersClient.riteKey;
 			case "rank_maze" -> com.powers.client.PowersClient.rankMazeKey;
 			default -> throw new IllegalArgumentException("Unsupported acceptance key");
 		};

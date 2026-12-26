@@ -59,6 +59,12 @@ public final class PlayerGuide {
 						.append(Component.keybind("key.powers.rank_maze"))
 						.append(". Hover over a locked title to see both routes to your next rank, "
 								+ "then awaken connected titles. Rank strengthens innate powers.")),
+				Filterable.passThrough(Component.literal("THE ASTROLABE\n\nPress ")
+						.append(Component.keybind("key.powers.astrolabe"))
+						.append(" to choose a rite. Press ")
+						.append(Component.keybind("key.powers.rite"))
+						.append(" to cast. Cast again to hurl a sun, throw a captive or retrace your last thread. "
+								+ "Only the first cast costs energy.")),
 				page("BOOKS & CRYSTALS\n\nSneak-use a grimoire to turn its page; use normally to cast. "
 						+ "Sneak-use multi-form crystals to change mode. Amethyst suppresses and poisons magic."),
 				page("MIND & REALMS\n\nRealm travel, projection, possession, and distant marking leave a vulnerable "

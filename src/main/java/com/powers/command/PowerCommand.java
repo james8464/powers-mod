@@ -59,6 +59,7 @@ public final class PowerCommand {
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("powers")
+				.then(com.powers.power.rites.RiteCasting.commands())
 				.then(Commands.literal("bellwake")
 						.then(Commands.literal("journey").executes(ctx -> com.powers.realm.BellwakeCampaign.journal(ctx.getSource().getPlayerOrException())))
 						.then(Commands.literal("read").executes(ctx -> com.powers.realm.BellwakeCampaign.read(ctx.getSource().getPlayerOrException())))

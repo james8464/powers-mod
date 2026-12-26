@@ -35,16 +35,17 @@ public final class PacketFaultFamilies {
 			case "open_shadow_sword", "open_shadow_teleport", "open_grimoire_index",
 					"open_crystal_selector", "open_crystal_options", "open_reservoir", "open_locator", "action_refresh" ->
 					PacketFaultFamily.MENU_SNAPSHOT;
+			case "rite_pulse" -> PacketFaultFamily.MENU_SNAPSHOT;
 			case "power_state" -> PacketFaultFamily.POWER_STATE;
 			case "body_snapshot" -> PacketFaultFamily.BODY_SNAPSHOT;
 			case "companion_state", "companion_status", "vessel_control_state" ->
 					PacketFaultFamily.COMPANION_SNAPSHOT;
-			case "magic_fx", "invocation_cue" -> PacketFaultFamily.MAGIC_FX;
+			case "magic_fx", "invocation_cue", "combat_rite_fx" -> PacketFaultFamily.MAGIC_FX;
 			case "scar_fx", "scar_resync" -> PacketFaultFamily.SCAR_FX;
 			case "beam_fx" -> PacketFaultFamily.BEAM_FX;
 			case "shape_fx" -> PacketFaultFamily.SHAPE_FX;
 			case "semantic_fx_batch" -> PacketFaultFamily.SEMANTIC_BATCH;
-			case "celestial_ruin_fx" -> PacketFaultFamily.CELESTIAL_RUIN;
+			case "celestial_ruin_fx", "celestial_rite_fx" -> PacketFaultFamily.CELESTIAL_RUIN;
 			case "layered_audio" -> PacketFaultFamily.EVENT_AUDIO;
 			default -> PacketFaultFamily.OTHER;
 		};

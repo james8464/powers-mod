@@ -1,6 +1,6 @@
 # POWERS
 
-POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4.1. It adds 23 innate powers, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
+POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4.1. It adds 23 innate powers, 11 Astrolabe rites, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
 
 Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
 
@@ -86,11 +86,34 @@ Each persistent player receives three distinct allegiance-compatible innate powe
 | `B` | Open the alignment-specific Rank Maze. |
 | `G` | Manifest or interact with an available Shadow. |
 | Right-click artifact | Cast its selected invocation. |
+| H / J | Choose an Astrolabe rite / cast or follow up. |
 | Crouch-right-click artifact | Open the non-pausing eight-slot combat wheel. |
 | Crouch-scroll artifact | Cycle favourites without opening a screen. |
 | Crouch-use grimoire/crystal | Change the selected spell or supported crystal mode. |
 
 The HUD places three rune medallions at the right edge and ten separate nine-pixel energy symbols directly above and aligned to vanilla hunger. Full, half, and empty symbols have normal, Darkness, amethyst-poisoned, and projected-body palettes. Vanilla extra hearts, armour, air, mount health, hunger, and GUI scale move the row rather than overlap it.
+
+## The Astrolabe
+
+Open the Astrolabe with H. Click a glyph or use the arrows and Enter. Press J to cast and J again for a follow-up, even during recovery. Only the opening cast costs energy. Both keys can be rebound. Either rank path unlocks rites automatically. Use /powers rite to list them or /powers rite moon to cast by name. Use /powers testing on for free casting at any rank.
+
+| Rite | Command suffix | Rank | Energy | Recovery | Use |
+| --- | --- | --- | --- | --- | --- |
+| Sunfall | sun | 9 | 100 | 90s | Raise a sun and cast again to hurl it. Ignites targets and tears a crater. |
+| Moonfall | moon | 8 | 80 | 75s | Hurl the moon on the second cast. Frost and knockback spread from impact. |
+| Hour Tide | quickening | 5 | 35 | 35s | Advance Overworld daylight by half a day over 12s. Recast to stop. |
+| Last Thread | rewind | 7 | 60 | 90s | Mark your body for 60s. Recast or take a lethal hit to return in the same world. No inventory or XP rewind. Void and /kill bypass it. |
+| Worldweave | rewrite | 6 | 55 | 45s | Paint a local Cherry Grove or, in Darkness, a Pale Garden. Recast within 60s with the area loaded to undo. |
+| Stillstride | stillstride | 5 | 36 | 25s | Move fast for 10s while nearby ordinary mobs and projectiles hang in place. Other players keep moving. Recast to end. |
+| Stormheart | stormheart | 7 | 64 | 40s | Fly for 15s amid lightning. Recast to dive or sneak and recast to land. |
+| Red Grip | grip | 2 | 24 | 8s | Aim at a mob within 30 blocks. Guide it with your view for up to 6s. Recast to throw or sneak and recast to crush. |
+| Ember Eyes | gaze | 3 | 28 | 10s | Sweep twin rays through enemies, logs and leaves for 6s. Recast to stop. |
+| Unbinding | sunder | 4 | 40 | 18s | Unravel a creature into drifting ash on a fatal hit. |
+| Hollow Print | effigy | 6 | 48 | 24s | Aim at a creature near a wall. A lethal strike can leave its shadow on the surface. |
+
+Use a spare world. Sunfall and Moonfall damage terrain where permitted. Try /powers rite restore in the same dimension before death or disconnect to mend your last crater. Occupied or protected positions are skipped. Worldweave changes real biome data and persists unless you reverse it. Ember Eyes can cut wood in buildings. Red Grip, Ember Eyes and Stormheart replace each other.
+
+Inspired by the mechanics of [Hand of God by ONIKOOX](https://www.curseforge.com/minecraft/mc-mods/hand-of-god) and its [gallery](https://www.curseforge.com/minecraft/mc-mods/hand-of-god/gallery). POWERS uses its own code, artwork, effects and progression.
 
 ## Authoritative casting rules
 

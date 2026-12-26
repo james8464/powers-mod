@@ -35,6 +35,7 @@ abstract class LightRealmSkyMixin {
 	private void powers$extractWhiteLightRealmSky(ClientLevel level, float partialTick,
 			Camera camera, SkyRenderState state, CallbackInfo info) {
 		boolean lightRealm = level.dimension().identifier().equals(PowersMod.id("light_realm"));
+		if (!lightRealm) com.powers.client.fx.CelestialRiteRenderer.eclipse(level, partialTick, state);
 		if (lightRealm) {
 			state.skybox = DimensionType.Skybox.OVERWORLD;
 			state.skyColor = new org.joml.Vector3f(1.0F);

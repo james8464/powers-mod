@@ -8,6 +8,9 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.powers.gametest.PowersGameTests",
+			"com.powers.gametest.AstrolabeGameTests",
+			"com.powers.gametest.TemporalRitesGameTests",
+			"com.powers.gametest.CombatRiteGameTests",
 			"com.powers.spell.GiftWardGameTests",
 			"com.powers.spell.FallingOrbitGameTests",
 			"com.powers.gametest.RealmTemplateGameTests",

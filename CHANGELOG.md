@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · The Astrolabe
+
+- Choose one of 11 rank-unlocked rites with H. Use J for the opening cast and free follow-ups.
+- Raise and throw celestial bodies, cut trees with twin beams, leave silhouettes, suspend projectiles, rewrite biomes and anchor your life. Use a spare world for terrain tests.
+- Added an animated selection dial, alignment effects, speed trails, active rite cues and nine server GameTests. Update clients and server together.
+
 ## 1.0.9 - 2026-12-22
 
 - Press Forcefield again to dismiss your own shell, even during cooldown. Independent wards keep their remaining integrity until dismissed or broken during play.

@@ -37,6 +37,9 @@ public final class PowersMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PowersBootstrap.initialize();
+		com.powers.power.rites.CelestialRite.initialize();
+		com.powers.power.rites.CombatCue.initialize();
+		com.powers.power.rites.RitePulse.initialize();
 		com.powers.realm.worldgen.RealmGenerator.register();
 		RankTenSilhouettePackets.initialize();
 		CastingPosePackets.initialize();

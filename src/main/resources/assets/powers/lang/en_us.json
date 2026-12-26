@@ -94,6 +94,8 @@
 	"crystal.powers.soul_link.status": "Soul Link: %s targets",
 	"crystal.powers.soul_link.target": "%s [%s]",
 	"key.categories.powers": "POWERS",
+	"key.powers.astrolabe": "Open the Astrolabe",
+	"key.powers.rite": "Cast selected rite",
 	"key.powers.slot1": "Power 1",
 	"key.powers.slot2": "Power 2",
 	"key.powers.slot3": "Power 3",

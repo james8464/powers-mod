@@ -18,6 +18,7 @@
 		"RealmPortalMixin",
 		"ServerTickRateManagerMixin",
 		"ServerPlayerRankDisplayMixin",
+		"StillstrideMixin",
 		"WardArrowMixin",
 		"WardFireballMixin",
 		"WardLightningMixin"

@@ -72,6 +72,7 @@ final class PowersServerLifecycle {
 		// tracked entities. LEAVE runs at PlayerList.remove before the save, so the
 		// physical body and Shadow are retired on the owning server thread.
 		ServerPlayerEvents.LEAVE.register(player -> onDisconnect(player.level().getServer(), player));
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> com.powers.power.rites.RiteCasting.reset());
 		ServerLifecycleEvents.SERVER_STOPPING.register(BodyProxyManager::returnAll);
 		ServerLifecycleEvents.SERVER_STOPPING.register(com.powers.util.ServerCallbackGate::clear);
 		ServerLifecycleEvents.SERVER_STOPPING.register(GlobalTimeStopManager::onServerStopping);
@@ -143,6 +144,7 @@ final class PowersServerLifecycle {
 	}
 
 	private static void onDisconnect(MinecraftServer server, ServerPlayer player) {
+		com.powers.power.rites.RiteCasting.clear(player.getUUID());
 		VisualScarService.disconnect(player);
 		com.powers.testing.network.PacketFaultController.disconnected(server, player.getUUID());
 		PowersMod.cancelDelayedTasks(player.getUUID());
@@ -228,6 +230,7 @@ final class PowersServerLifecycle {
 				com.powers.time.TemporalSubsystem.MAGIC_PRESENCES)) {
 			long worldTick = com.powers.time.TemporalClocks.world(server.overworld()).value();
 			MagicRuntime.global().tick(worldTick);
+			com.powers.power.rites.RiteCasting.tick(server);
 			PhysicalMagicPresences.tick(com.powers.time.WorldTick.at(worldTick));
 		}
 		PlayerTickCoordinator.tick(server, tick);
