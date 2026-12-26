@@ -59,7 +59,8 @@ public final class ShadowCalloutRuntime {
 			emit(owner, state, mode, ShadowCalloutPolicy.Kind.WATCHED, tick);
 		}
 		state.combatActive = combatActive;
-		if (transition) emit(owner, state, mode, combatActive
+		// A directed attack already has an immediate, target-specific acknowledgement.
+		if (transition && !(combatActive && shadow.followingAttackOrder())) emit(owner, state, mode, combatActive
 				? ShadowCalloutPolicy.Kind.ENGAGE : ShadowCalloutPolicy.Kind.DISENGAGE, tick);
 	}
 

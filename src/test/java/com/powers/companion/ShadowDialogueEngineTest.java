@@ -15,6 +15,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowDialogueEngineTest {
 	@Test
+	void changingAirborneTargetsKeepsTheOwnersDialogueHistory() {
+		var dialogue = new ShadowDialogueEngine();
+		var memory = ShadowConversationMemory.empty();
+		var heard = new HashSet<String>();
+		for (String target : List.of("Ghast", "Phantom", "Wither")) {
+			String line = dialogue.engage(target, false, false, true, true, false, memory);
+			assertTrue(line.contains(target));
+			assertTrue(heard.add(line.replace(target, "")));
+			memory = memory.remember("attack that mob", line);
+		}
+		assertTrue(dialogue.engage("Finch", false, true, true, true, true, memory).contains("ward"));
+		assertTrue(dialogue.engage("Finch", false, false, false, true, true, memory).contains("sight"));
+	}
+
+	@Test
 	void asksForRecentFailureWithoutMistakingGeneralQuestionsForAnAttempt() {
 		assertTrue(ShadowDialogueEngine.failureQuestion("Why didn’t that work?"));
 		assertTrue(ShadowDialogueEngine.failureQuestion("why did it fail"));

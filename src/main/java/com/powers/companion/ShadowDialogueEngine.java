@@ -111,12 +111,17 @@ public final class ShadowDialogueEngine {
 		return a <= b && a <= c ? first : b <= c ? second : third;
 	}
 
-	String engage(String name, boolean defend, boolean ward, boolean visible, ShadowConversationMemory memory) {
+	/** Vary the acknowledgement before appending a name. A new target is still the same listener. */
+	String engage(String name, boolean defend, boolean ward, boolean visible, boolean high,
+			boolean wounded, ShadowConversationMemory memory) {
 		if (!visible) return name + " slipped out of sight. I’ll find an angle.";
 		if (ward) return name + " has a ward. Let’s see what breaks first.";
 		if (defend) return name + " picked the wrong fight. Get behind me.";
-		return vary(memory, "I have " + name + ". Keep the exit clear. I want them to run.",
-				name + " is mine. Save your arrows.", "Leave " + name + " to me. I’m owed a little fun.");
+		if (wounded) return vary(memory, "Already bleeding? How kind. Leave me ", "I’ll finish ",
+				"Almost dead. Don’t waste another strike on ") + name + ".";
+		if (high) return vary(memory, "Eyes up. I’ve got ", "Save your arrows. I’ll bring down ",
+				"Nothing hides in my sky. Not even ") + name + ".";
+		return vary(memory, "I have ", "Leave me ", "My turn. I want ") + name + ".";
 	}
 
 	public String accepted(ShadowRequest request) {

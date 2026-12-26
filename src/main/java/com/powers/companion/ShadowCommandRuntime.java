@@ -279,7 +279,8 @@ final class ShadowCommandRuntime {
 		session.tasks.complete("combat_order_accepted");
 		String line = DIALOGUE.engage(targetName, request.kind() == ShadowRequest.Kind.DEFEND,
 				com.powers.entity.CombatCombinations.wardIntegrity(owner.level(), target) > 0,
-				session.body.hasLineOfSight(target), ShadowCompanionStore.get(owner).memory());
+				session.body.hasLineOfSight(target), target.getY() > session.body.getEyeY() + 1,
+				target.getHealth() <= target.getMaxHealth() * 0.25f, ShadowCompanionStore.get(owner).memory());
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), line);
 	}
 
