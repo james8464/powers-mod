@@ -13,12 +13,16 @@ public final class PrivateCompanionRules {
 
 	public static final int FIRST_SHADOW_RANK = com.powers.player.SkillSystem.DARKNESS_MAX_LEVEL - 2;
 
+	static boolean hasShadowSelf(boolean darknessTagged, int darknessLevel) {
+		return darknessTagged && darknessLevel >= FIRST_SHADOW_RANK
+				&& darknessLevel <= com.powers.player.SkillSystem.DARKNESS_MAX_LEVEL;
+	}
+
 	public static boolean eligible(boolean darknessTagged, int darknessLevel, boolean carriesShadowSword,
 			boolean alive, boolean bodySession, boolean explicitlyRequested) {
 		// A mindscape/body-proxy session does not revoke the sword-bound companion;
 		// realm travel is enforced separately by the owner's authoritative route.
-		return darknessTagged && darknessLevel >= FIRST_SHADOW_RANK
-				&& darknessLevel <= com.powers.player.SkillSystem.DARKNESS_MAX_LEVEL
+		return hasShadowSelf(darknessTagged, darknessLevel)
 				&& carriesShadowSword && alive && explicitlyRequested;
 	}
 

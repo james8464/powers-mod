@@ -1004,8 +1004,8 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void generatedShadowKnowledgeLoadsAndAnswersEveryRequiredDomain(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		helper.assertTrue(KnowledgeService.entryCount() == 449,
-				"Shadow did not load fourteen authored plus 435 generated knowledge entries");
+		helper.assertTrue(KnowledgeService.entryCount() == 451,
+				"Shadow did not load fourteen authored plus 437 generated knowledge entries");
 		var item = KnowledgeService.answer(player,
 				"How do I get powers:imported_food_wisdomfruit?");
 		var action = KnowledgeService.answer(player,
@@ -3325,6 +3325,11 @@ public final class PowersGameTests {
 		com.powers.PowersMod.LOGGER.info("Realm travel fixture: realm=dark_realm, destinationInitiallyLoaded={}",
 				darkRealm.getChunkSource().getChunkNow(0, 0) != null);
 
+		player.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		var guest = RiteTestPilot.survival(helper);
+		helper.setBlock(new BlockPos(3, 0, 2), Blocks.STONE);
+		guest.snapTo(origin.getX() + 1.5, origin.getY(), origin.getZ() + 0.5, 0, 0);
+		guest.setNoGravity(true);
 		helper.assertTrue(CrystalPowerRegistry.tryActivate(player, PowersItems.DARK_CRYSTAL),
 				"Dark Crystal activation pipeline rejected its caster");
 		helper.runAfterDelay(150, () -> {
@@ -3332,6 +3337,10 @@ public final class PowersGameTests {
 					.equals("powers:dark_realm"), "Dark Crystal never entered the Dark Realm");
 			helper.assertTrue(BodyProxyManager.hasSession(player, BodyProxyKind.REALM),
 					"Dark Crystal did not leave a vulnerable physical body");
+			helper.assertTrue(guest.level() == darkRealm && BodyProxyManager.hasSession(guest, BodyProxyKind.REALM)
+					&& !com.powers.player.SkillSystem.hasDarknessTag(guest), "Uninfected guest lost their realm journey");
+			helper.assertTrue(BodyProxyManager.returnToBody(guest) && guest.level() == helper.getLevel(),
+					"Guest could not leave the realm without a crystal");
 			TestingOverrides.clear(player.getUUID());
 			BodyProxyManager.finish(player);
 			helper.succeed();
@@ -4366,8 +4375,8 @@ public final class PowersGameTests {
 							.allMatch(action -> action.ability() != null),
 					"An artifact route failed to resolve for " + alignment);
 		}
-		helper.assertTrue(MagicRuntime.catalogue().definitions().size() == 65
-				&& MagicRuntime.global().interactionCount() == 2_145,
+		helper.assertTrue(MagicRuntime.catalogue().definitions().size() == 67
+				&& MagicRuntime.global().interactionCount() == 2_278,
 				"The exhaustive live magic-collision kernel was incomplete");
 		helper.succeed();
 	}

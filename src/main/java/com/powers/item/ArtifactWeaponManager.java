@@ -32,6 +32,7 @@ import com.powers.power.MagicUseGate;
 import com.powers.power.Power;
 import com.powers.power.PowerRegistry;
 import com.powers.power.artifact.AlignedArtifactAbility;
+import com.powers.power.artifact.ConversionRiteAbility;
 import com.powers.power.artifact.NightfallDominionAbility;
 import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.util.PowerMessages;
@@ -312,6 +313,7 @@ public final class ArtifactWeaponManager {
 		}
 		return switch (definition.abilityId()) {
 			case "nightfall_dominion" -> new NightfallDominionAbility();
+			case "darkness_infusion", "purification" -> new ConversionRiteAbility(definition.alignment());
 			default -> new AlignedArtifactAbility(definition);
 		};
 	}

@@ -62,6 +62,7 @@ public final class PowerEnergy {
 			case "plant_healing_acceleration", "double_health" -> 24;
 			case "energy_drain" -> 30;
 			case "time_shift" -> 18;
+			case "darkness_infusion", "purification" -> 12;
 			case "call_hollowed", "call_radiant" -> 18;
 			case "blight_ground", "consecrate_ground" -> 20;
 			case "covenant_chain" -> 25;

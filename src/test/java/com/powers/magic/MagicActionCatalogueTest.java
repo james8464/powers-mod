@@ -14,7 +14,7 @@ class MagicActionCatalogueTest {
 	private static final Map<MagicOrigin, Integer> EXPECTED_ORIGIN_COUNTS = Map.of(
 			MagicOrigin.INNATE, 23,
 			MagicOrigin.CRYSTAL, 11,
-			MagicOrigin.ARTIFACT, 13,
+			MagicOrigin.ARTIFACT, 15,
 			MagicOrigin.SPELL, 12,
 			MagicOrigin.AMETHYST, 3,
 			MagicOrigin.REALM, 2);
@@ -26,8 +26,8 @@ class MagicActionCatalogueTest {
 		catalogue.definitions().forEach(definition ->
 				actualCounts.merge(definition.origin(), 1, Integer::sum));
 
-		assertEquals(64, catalogue.definitions().size());
-		assertEquals(64, catalogue.definitions().stream()
+		assertEquals(66, catalogue.definitions().size());
+		assertEquals(66, catalogue.definitions().stream()
 				.map(MagicActionDefinition::id).distinct().count());
 		assertEquals(EXPECTED_ORIGIN_COUNTS, actualCounts);
 		assertTrue(catalogue.definitions().stream().allMatch(MagicActionDefinition::isComplete));
@@ -49,7 +49,7 @@ class MagicActionCatalogueTest {
 				"inferno", "clone_swarm", "creativity_manifestation", "size_shift", "life_bloom",
 				"chrono_stop", "dreamwalking", "middleworld",
 				"soul_link", "light_crystal", "dark_crystal",
-				"call_hollowed", "blight_ground", "nightfall_dominion",
+				"call_hollowed", "blight_ground", "nightfall_dominion", "darkness_infusion", "purification",
 				"soul_compass", "augury", "cartographers_star", "celestial_ruin", "dimensional_anchor",
 				"blood_reading", "grave_recall", "purification_circle", "verdant_tending",
 				"hearth_sanctuary", "ward_breaking_ritual", "dispel",
@@ -103,7 +103,7 @@ class MagicActionCatalogueTest {
 	@Test
 	void everyRegisteredActionDeclaresAnEntityTargetContract() {
 		MagicActionCatalogue catalogue = MagicActionCatalogue.defaults();
-		assertEquals(64, catalogue.definitions().stream()
+		assertEquals(66, catalogue.definitions().stream()
 				.filter(definition -> definition.targetContract() != null).count());
 		assertEquals(ActionTargetContract.PLAYER_OR_MOB_FALLBACK,
 				catalogue.definition(new MagicActionId("energy_drain")).targetContract());

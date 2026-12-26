@@ -25,6 +25,7 @@
 	],
 	"client": [
 		"ArtifactScrollMixin",
+		"ConversionClickMixin",
 		"AvatarRendererMixin",
 		"CastingFireOverlayMixin",
 		"FlightModelMixin",

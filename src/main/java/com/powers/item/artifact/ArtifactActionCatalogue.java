@@ -65,6 +65,11 @@ public final class ArtifactActionCatalogue {
 					ArtifactActionCategory.ROUTED_CRYSTAL)));
 			if (alignment == ArtifactAlignment.DARKNESS) addDarkness(actions);
 			addPartisan(actions, alignment);
+			// Append the opposed rites after all existing actions to preserve menu order and bindings.
+			boolean dark = alignment == ArtifactAlignment.DARKNESS;
+			String rite = dark ? "darkness_infusion" : "purification";
+			add(actions, alignment, (dark ? "unique/" : "dominion/") + rite, rite,
+					8, PowerEnergy.baseCost(rite), 6, MagicSignificance.MINIMAL);
 			result.put(alignment, List.copyOf(actions));
 		}
 		return Map.copyOf(result);

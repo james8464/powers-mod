@@ -1,7 +1,7 @@
 {
   "title": "Heavenly Partisan",
   "keywords": ["empyrean testament", "partisan powers", "pure light artifact", "radiant sentinels"],
-  "answer": "The Heavenly Partisan is the opposed Light artifact. It routes aligned invocations, rejects Darkness bearers, calls Radiant Sentinels to defend its covenant, and stores a persistent eight-slot invocation wheel. Its casts use explicit artifact rules and never inherit a player's innate rank scaling by accident.",
-  "sources": ["ArtifactActionCatalogue", "ArtifactInventoryRuntime", "ArtifactGuardianSummons"],
+  "answer": "The Heavenly Partisan rejects Darkness bearers. Shift-use opens its eight-slot wheel. Call Radiant Sentinels to defend your position. At Light rank 8, choose Purification and land 30 bolts on a still, infected player. A single step breaks the rite. A Shadow self can stop it outright if the target carries the Shadow Sword.",
+  "sources": ["ArtifactActionCatalogue", "ArtifactInventoryRuntime", "ArtifactGuardianSummons", "ConversionRiteAbility", "ShadowGuard"],
   "reveal_rank": 1
 }

@@ -206,6 +206,12 @@ public final class RealmSoundscape {
 		return false;
 	}
 
+	/** Mark an exposure milestone with a heartbeat heard only by the affected player. */
+	public static void exposurePulse(ServerPlayer player, float progress) {
+		Beat pulse = new Beat(0, Cue.PULSE, 0, 0, 0, .33f + .22f * progress, .72f + .32f * progress);
+		send(player, player.getEyePosition(), pulse, SoundEvents.WARDEN_HEARTBEAT);
+	}
+
 	private static void send(ServerPlayer player, Vec3 point, Beat beat, SoundEvent sound) {
 		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
 				SoundSource.AMBIENT, point.x, point.y, point.z, beat.gain, beat.pitch, player.getRandom().nextLong()));

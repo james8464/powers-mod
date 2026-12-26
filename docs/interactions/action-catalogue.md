@@ -2,6 +2,8 @@
 
 This is the server-authoritative set of every innate power, crystal action, grimoire spell, artifact rite, amethyst counterforce, and persistent realm force that may collide. Rank scaling creates separate values and never mutates these baselines.
 
+Range is the interaction radius in blocks. Darkness Infusion and Purification can target a player up to 24 blocks away. Their energy and cooldown (ticks) apply to each bolt.
+
 | ID | Origin | Aspects | Delivery | Intent | Significance | Generic beats | Potency | Range | Duration | Energy | Cooldown | Residue | Priority | Motif | Sound | Colours |
 |---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|
 | `amethyst_block` | AMETHYST | PROTECTION, SUPPRESSION | FIELD | DEFENCE | NONE | 0 | 7 | 12.000 | 200 | 0 | 0 | 100 | 25 | `suppression` | `amethyst_suppression` | `#B36BFF / #58C7FF` |
@@ -23,6 +25,7 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `creativity_manifestation` | CRYSTAL | CREATION, LIGHT | INSTANT | WORLD_INTERACTION | STANDARD | 2 | 13 | 16.000 | 20 | 55 | 1200 | 30 | 20 | `creation` | `crystal_creation` | `#FF9D42 / #FFF2B0` |
 | `dark_crystal` | CRYSTAL | DARKNESS, MIND | PROJECTION | MOVEMENT | STANDARD | 2 | 13 | 48.000 | 600 | 55 | 1200 | 100 | 20 | `darkness` | `crystal_darkness` | `#121212 / #C27CFF` |
 | `darkness_block` | REALM | DARKNESS | FIELD | WORLD_INTERACTION | NONE | 0 | 25 | 12.000 | 200 | 0 | 0 | 100 | 30 | `darkness` | `realm_darkness` | `#121212 / #121212` |
+| `darkness_infusion` | ARTIFACT | DARKNESS, SOUL, STORM | INSTANT | CONTROL | MINIMAL | 0 | 22 | 16.000 | 20 | 12 | 6 | 30 | 22 | `darkness` | `artifact_darkness` | `#121212 / #FFF59D` |
 | `daybreak_wave` | ARTIFACT | FORCE, LIFE, LIGHT | FIELD | SUPPORT | RITUAL | 4 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #78E06B` |
 | `dimensional_anchor` | SPELL | SPACE, SUPPRESSION | CHANNEL | CONTROL | RITUAL | 4 | 11 | 20.000 | 80 | 28 | 600 | 60 | 15 | `space` | `spell_space` | `#5267D8 / #B36BFF` |
 | `dispel` | SPELL | LIGHT, SUPPRESSION | INSTANT | SUPPORT | RITUAL | 4 | 10 | 16.000 | 20 | 20 | 600 | 30 | 15 | `suppression` | `spell_suppression` | `#B36BFF / #FFF2B0` |
@@ -48,6 +51,7 @@ This is the server-authoritative set of every innate power, crystal action, grim
 | `nightfall_dominion` | ARTIFACT | DARKNESS, PROTECTION, SOUL | AURA | DEFENCE | COSMIC | 6 | 21 | 8.000 | 200 | 40 | 800 | 100 | 22 | `darkness` | `artifact_darkness` | `#121212 / #8FE9FF` |
 | `plant_healing_acceleration` | INNATE | LIFE | FIELD | SUPPORT | STANDARD | 0 | 7 | 12.000 | 200 | 18 | 200 | 100 | 10 | `life` | `innate_life` | `#78E06B / #78E06B` |
 | `pure_light_block` | REALM | LIGHT | FIELD | WORLD_INTERACTION | NONE | 0 | 25 | 12.000 | 200 | 0 | 0 | 100 | 30 | `light` | `realm_light` | `#FFF2B0 / #FFF2B0` |
+| `purification` | ARTIFACT | LIGHT, SOUL, STORM | INSTANT | CONTROL | MINIMAL | 0 | 22 | 16.000 | 20 | 12 | 6 | 30 | 22 | `light` | `artifact_light` | `#FFF2B0 / #FFF59D` |
 | `purification_circle` | SPELL | LIFE, LIGHT, SUPPRESSION | FIELD | SUPPORT | RITUAL | 4 | 10 | 12.000 | 200 | 20 | 600 | 100 | 15 | `life` | `spell_life` | `#78E06B / #FFF2B0` |
 | `second_dawn` | ARTIFACT | LIFE, LIGHT, PROTECTION | AURA | DEFENCE | RITUAL | 4 | 21 | 8.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #78E06B` |
 | `size_morph` | INNATE | CREATION, GRAVITY | TOGGLE | CONTROL | STANDARD | 0 | 8 | 8.000 | 600 | 26 | 0 | 100 | 10 | `creation` | `innate_creation` | `#FF9D42 / #8C66FF` |

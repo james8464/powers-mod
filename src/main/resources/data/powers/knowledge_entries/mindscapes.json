@@ -1,7 +1,7 @@
 {
   "title": "Light and Dark Mindscapes",
   "keywords": ["light realm", "dark realm", "mindscape", "frozen body", "realm exit", "memory site", "herald", "archive", "labyrinth", "whiteout", "dark eclipse"],
-  "answer": "The Light and Dark realms are vulnerable mind-projections, not ordinary physical worlds. Each grows a First Archive, Labyrinth, Shrine, remembered settlement, hazardous Force Font and Herald Court under a fixed server work budget. The Hollow Court and Luminous Concord periodically manifest Dark Eclipse or Whiteout: Force Pressure intensifies with distance from the first thought, empowering aligned minds and draining intruders. Defeating a realm Herald is the non-circular survival path to its mythic artifact. Entry leaves a skin-matched body behind; damage mirrors and can kill the traveller. Leaving Darkness requires its tag and level 5; leaving Light requires level 5 in either ladder. Ordinary travel cannot bypass that gate.",
-  "sources": ["BodyProxyManager", "RealmLandmarkConstruction", "RealmEventManager", "RealmHeraldManager", "SafeDestinationResolver"],
+  "answer": "The Light and Dark realms leave a body behind that can bleed and die. Guard it before you cross. Only a Darkness bearer can lead you into the Dark Realm. Stand within two blocks when they use the Dark Crystal. Leave before three Minecraft days pass if you want to stay free of Darkness. Use your crystal again to return to your body.",
+  "sources": ["BodyProxyManager", "RealmLandmarkConstruction", "RealmEventManager", "RealmHeraldManager", "SafeDestinationResolver", "DarkCrystalAbility", "DarkRealmExposure", "RealmReturn"],
   "reveal_rank": 0
 }

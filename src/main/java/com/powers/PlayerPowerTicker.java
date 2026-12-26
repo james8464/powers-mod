@@ -43,6 +43,7 @@ final class PlayerPowerTicker {
 		}
 		// Publish after all regeneration and upkeep so the HUD shows the spendable balance.
 		boolean sync = cadence.passiveRefresh();
+		com.powers.player.DarkRealmExposure.tick(player);
 		sync |= ArtifactInventoryRuntime.tickPlayer(player, tick);
 		sync |= ImportedArtifactRuntime.tickPlayer(player, tick);
 		PrivateCompanionManager.tickPlayer(player, tick);

@@ -29,12 +29,12 @@ import java.util.StringJoiner;
  * acceptance tests separately exercise individual item and ability entrypoints.
  */
 public final class OrderedMultiplayerGameTests {
-	private static final int WIDTH = 64;
+	private static final int WIDTH = 66;
 	private static final int ORDERS_PER_TICK = 4;
 	private static final Map<InteractionOutcome, Integer> EXPECTED = Map.of(
-			InteractionOutcome.COEXIST, 1768, InteractionOutcome.RESONATE, 1002,
-			InteractionOutcome.DAMPEN, 522, InteractionOutcome.CONTEST, 288,
-			InteractionOutcome.CANCEL, 278, InteractionOutcome.CONSUME, 188,
+			InteractionOutcome.COEXIST, 1846, InteractionOutcome.RESONATE, 1090,
+			InteractionOutcome.DAMPEN, 540, InteractionOutcome.CONTEST, 330,
+			InteractionOutcome.CANCEL, 288, InteractionOutcome.CONSUME, 212,
 			InteractionOutcome.DESTABILIZE, 32, InteractionOutcome.AMPLIFY, 12,
 			InteractionOutcome.TRANSFORM, 6);
 
@@ -82,7 +82,7 @@ public final class OrderedMultiplayerGameTests {
 		}
 
 		void batch() {
-			// Each row spans 16 ticks. A pair and its reverse never share the cue deduplication window.
+			// Each row spans at least 16 ticks. A pair and its reverse never share the cue deduplication window.
 			for (int i = 0; i < ORDERS_PER_TICK; i++) {
 				var first = actions.get(cursor / WIDTH);
 				var second = actions.get(cursor % WIDTH);
@@ -105,7 +105,7 @@ public final class OrderedMultiplayerGameTests {
 			}
 			if (cursor == WIDTH * WIDTH) {
 				helper.assertTrue(totals.equals(EXPECTED), "Ordered outcome totals changed " + totals);
-				helper.assertTrue(blocked == 235 && fractures == 6,
+				helper.assertTrue(blocked == 252 && fractures == 6,
 						"Changed blocked casts or ward impacts " + blocked + "/" + fractures);
 				helper.succeed();
 			}

@@ -16,6 +16,8 @@ class PlayerAttachmentPersistenceTest {
 		String source = Files.readString(Path.of(System.getProperty("user.dir"),
 				"src/main/java/com/powers/player/PlayerPowerAttachments.java"));
 
+		assertTrue(source.contains("PowersMod.id(\"dark_exposure\"), builder -> builder.persistent(Codec.INT));"));
+		assertTrue(source.contains("DARK_EXPOSURE_TICK = sessionInt(\"dark_exposure_tick\", -1)"));
 		assertTrue(source.contains("ACTIVE_TOGGLES = sessionStringList(\"active_toggles\")"));
 		assertTrue(source.contains("FLIGHT_SNAPSHOT = persistentInt(\"flight_snapshot\", -1)"));
 		assertFalse(source.contains("ACTIVE_TOGGLES = persistentStringList"));

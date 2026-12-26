@@ -9,7 +9,7 @@
     "realm",
     "dimension"
   ],
-  "answer": "Dark Realm is the Darkness mindscape. Travel uses a vulnerable body proxy and an exact safe return route; living Darkness and its landmarks inhabit the realm.",
+  "answer": "Only a Darkness bearer can open the Dark Realm. Stand within two blocks of your guide as they use the Dark Crystal. Guard the bodies you leave behind. Stay for three Minecraft days and the Darkness takes you. Leaving the realm breaks the count.",
   "sources": [
     "docs/interactions/system-catalogue.md",
     "data/powers/dimension/dark_realm.json"

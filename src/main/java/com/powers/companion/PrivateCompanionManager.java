@@ -382,18 +382,19 @@ public final class PrivateCompanionManager {
 		dismiss(player);
 		com.powers.knowledge.KnowledgeRemoteProviderRuntime.forget(player.getUUID());
 		com.powers.knowledge.MagicAttemptJournal.global().forget(player.getUUID());
+		ShadowCalloutRuntime.clearOwner(player.getUUID());
 		ShadowChatContext.forget(player.getUUID());
 	}
 
 	private static void despawn(ServerPlayer owner) {
 		ShadowLocalDialogue.forget(owner.getUUID());
-		ShadowCalloutRuntime.clearOwner(owner.getUUID());
 		PrivateCompanionSession removed = SESSIONS.remove(owner.getUUID());
 		if (removed == null) {
 			ShadowCompanionStore.clearBody(owner);
 			ShadowStatusSync.inactive(owner);
 			return;
 		}
+		ShadowCalloutRuntime.bodyGone(owner.getUUID());
 		ShadowSight.close(owner, removed);
 		removed.releaseRealmParticipation();
 		PrivateCompanionSession.removeClientViewers(owner, removed);

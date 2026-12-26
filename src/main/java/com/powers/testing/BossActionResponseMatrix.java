@@ -133,6 +133,8 @@ public final class BossActionResponseMatrix {
 		}
 		if (actionId.equals("artifact/light/dominion/covenant_chain")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/light/dominion/heaven_gate")) return Response.EFFECTIVE;
+		if (actionId.equals("artifact/darkness/unique/darkness_infusion")
+				|| actionId.equals("artifact/light/dominion/purification")) return Response.DELIBERATELY_IMMUNE;
 		if (actionId.equals("artifact/darkness/unique/nightfall_dominion")) {
 			return boss == Boss.DARK_HERALD ? Response.SETUP_EFFECTIVE : Response.EFFECTIVE;
 		}

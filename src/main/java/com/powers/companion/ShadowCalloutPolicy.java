@@ -8,6 +8,7 @@ public final class ShadowCalloutPolicy {
 
 	public enum Kind {
 		ARRIVAL(true), DREAM(true), ANCHOR(true), GUARD_DOWN(true), WATCHED(true),
+		PURIFICATION_BLOCKED(true), PURIFICATION_EXPOSED(true),
 		OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
 
 		private final boolean critical;
@@ -17,7 +18,11 @@ public final class ShadowCalloutPolicy {
 		}
 
 		public boolean privateOnly() {
-			return this == ARRIVAL || this == DREAM || this == ANCHOR || this == GUARD_DOWN || this == WATCHED;
+			return purification() || this == ARRIVAL || this == DREAM || this == ANCHOR || this == GUARD_DOWN || this == WATCHED;
+		}
+
+		boolean purification() {
+			return this == PURIFICATION_BLOCKED || this == PURIFICATION_EXPOSED;
 		}
 
 		public boolean critical() { return critical; }
@@ -27,6 +32,8 @@ public final class ShadowCalloutPolicy {
 
 	public static boolean shouldEmit(Kind kind, ShadowCalloutMode mode, long now,
 			long lastKindAt, long lastChatterAt) {
+		// Thirty strikes can arrive in less than ten seconds. Announce each change of fortune once.
+		if (kind.purification()) return elapsed(now, lastKindAt) >= 20 * 20;
 		if (kind.critical()) return elapsed(now, lastKindAt) >= CRITICAL_REPEAT_TICKS;
 		if (mode == ShadowCalloutMode.CRITICAL_ONLY) return false;
 		long cooldown = mode == ShadowCalloutMode.VERBOSE
@@ -37,6 +44,8 @@ public final class ShadowCalloutPolicy {
 	public static String spoken(Kind kind) {
 		return switch (kind) {
 			case ARRIVAL -> "Someone’s teleporting in. Let’s give them a welcome.";
+			case PURIFICATION_BLOCKED -> "They tried to burn me out of you. Let them strike again. The blade is ours.";
+			case PURIFICATION_EXPOSED -> "I’m fighting the Light, but I can’t reach enough Darkness without the Shadow Sword. Move!";
 			case DREAM -> "A trespasser at the door of your dreams. Stay sharp.";
 			case ANCHOR -> "Someone tried to bind you to this realm. Their spell failed.";
 			case GUARD_DOWN -> "Someone’s reaching for you. I can’t hold them back.";
@@ -52,6 +61,8 @@ public final class ShadowCalloutPolicy {
 	public static String visual(Kind kind) {
 		return switch (kind) {
 			case ARRIVAL -> "SHADOW: INCOMING TELEPORT";
+			case PURIFICATION_BLOCKED -> "SHADOW: PURIFICATION BLOCKED";
+			case PURIFICATION_EXPOSED -> "SHADOW: MOVE OR RECOVER THE SWORD";
 			case DREAM -> "SHADOW: DREAMWALK ATTEMPT";
 			case ANCHOR -> "SHADOW: BINDING ATTEMPT";
 			case GUARD_DOWN -> "SHADOW: GUARD UNAVAILABLE";

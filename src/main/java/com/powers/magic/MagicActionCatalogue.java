@@ -1,8 +1,8 @@
 package com.powers.magic;
 
 import com.powers.fx.CastPalette;
-
 import com.powers.item.artifact.ArtifactActionCatalogue;
+import com.powers.item.artifact.ArtifactAlignment;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -23,6 +23,7 @@ public final class MagicActionCatalogue {
 	private static final Map<String, MagicSignificance> SIGNIFICANCE = significanceAssignments();
 	private static final Set<String> BESPOKE_PRESENTATION = Set.of(
 			"fireball", "lightning_strike", "starbound_dark_lightning", "starbound_light_lightning",
+			"darkness_infusion", "purification",
 			"size_morph", "size_shift", "time_shift", "flight", "speed_burst", "super_speed",
 			"telekinesis", "invisibility", "double_health", "energy_beam", "forcefield",
 			"plant_healing_acceleration", "breezy_bash");
@@ -166,6 +167,11 @@ public final class MagicActionCatalogue {
 		add(actions, "starbound_light_lightning", MagicOrigin.ARTIFACT, MagicDelivery.INSTANT,
 				MagicIntent.HARM, MagicAspect.STORM, MagicAspect.LIGHT);
 
+		add(actions, "darkness_infusion", MagicOrigin.ARTIFACT, MagicDelivery.INSTANT,
+				MagicIntent.CONTROL, MagicAspect.DARKNESS, MagicAspect.STORM, MagicAspect.SOUL);
+		add(actions, "purification", MagicOrigin.ARTIFACT, MagicDelivery.INSTANT,
+				MagicIntent.CONTROL, MagicAspect.LIGHT, MagicAspect.STORM, MagicAspect.SOUL);
+
 		// Match SpellRegistry identities so selections and cooldown ownership cannot diverge.
 		add(actions, "soul_compass", MagicOrigin.SPELL, MagicDelivery.INSTANT, MagicIntent.INFORMATION,
 				MagicAspect.SOUL, MagicAspect.MIND);
@@ -284,22 +290,29 @@ public final class MagicActionCatalogue {
 			MagicDelivery delivery, MagicIntent intent, MagicAspect first, MagicAspect... remaining) {
 		EnumSet<MagicAspect> aspects = EnumSet.of(first, remaining);
 		int primary = COLORS.get(first);
-		MagicAspect secondaryAspect = remaining.length == 0 ? first : remaining[0];
-		int secondary = COLORS.get(secondaryAspect);
+		int secondary = COLORS.get(remaining.length == 0 ? first : remaining[0]);
 		MagicSignificance significance = SIGNIFICANCE.get(id);
 		if (significance == null) {
 			throw new IllegalStateException("Magic action lacks explicit significance: " + id);
 		}
+		// Each paid conversion strike has its own short cooldown.
+		var strike = switch (id) {
+			case "darkness_infusion" -> ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, "unique/" + id);
+			case "purification" -> ArtifactActionCatalogue.find(ArtifactAlignment.LIGHT, "dominion/" + id);
+			default -> null;
+		};
 		actions.add(new MagicActionDefinition(new MagicActionId(id), origin, aspects, delivery, intent,
-				basePotency(origin, intent), baseRange(delivery), baseDuration(delivery), baseEnergy(origin, intent),
-				baseCooldown(origin, delivery), residueTicks(delivery), basePriority(origin),
+				basePotency(origin, intent), baseRange(delivery), baseDuration(delivery),
+				strike == null ? baseEnergy(origin, intent) : strike.energyCost(),
+				strike == null ? baseCooldown(origin, delivery) : strike.baseCooldownTicks(),
+				residueTicks(delivery), basePriority(origin),
 				new MagicSignature(primary, secondary, id.hashCode(), motif(first), sound(origin, first)),
 				significance, significance != MagicSignificance.NONE && !BESPOKE_PRESENTATION.contains(id),
 				targetContract(id)));
 	}
 
 	private static ActionTargetContract targetContract(String id) {
-		if (Set.of("soul_link", "light_crystal", "dark_crystal").contains(id)) {
+		if (Set.of("soul_link", "light_crystal", "dark_crystal", "darkness_infusion", "purification").contains(id)) {
 			return ActionTargetContract.PLAYER_PARTICIPANT;
 		}
 		if (id.equals("energy_drain")) return ActionTargetContract.PLAYER_OR_MOB_FALLBACK;
@@ -320,7 +333,7 @@ public final class MagicActionCatalogue {
 				"amethyst_item", "amethyst_block", "amethyst_ward",
 				"darkness_block", "pure_light_block");
 		assign(values, MagicSignificance.MINIMAL,
-				"fireball", "lightning_strike",
+				"fireball", "lightning_strike", "darkness_infusion", "purification",
 				"starbound_dark_lightning", "starbound_light_lightning");
 		assign(values, MagicSignificance.COSMIC,
 				"time_freeze", "chrono_stop", "celestial_ruin", "nightfall_dominion",
@@ -430,7 +443,6 @@ public final class MagicActionCatalogue {
 	}
 
 	private static String sound(MagicOrigin origin, MagicAspect aspect) {
-		return origin.name().toLowerCase(java.util.Locale.ROOT) + "_"
-				+ aspect.name().toLowerCase(java.util.Locale.ROOT);
+		return origin.name().toLowerCase(java.util.Locale.ROOT) + "_" + motif(aspect);
 	}
 }

@@ -36,5 +36,5 @@ class ContinuousPartyTests(unittest.TestCase):
             self.assertIn("shadow, view", roster["Ally"].read_text())
 
     def test_partial_resolver_is_not_a_full_run(self):
-        with self.assertRaisesRegex(ValueError, "4,096"):
+        with self.assertRaisesRegex(ValueError, "4,356"):
             verify_multiplayer_matrix.verify(io.StringIO("first,second\na,b\n"), io.StringIO(), io.StringIO())

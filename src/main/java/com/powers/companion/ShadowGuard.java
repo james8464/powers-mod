@@ -1,7 +1,10 @@
 package com.powers.companion;
 
 import com.powers.companion.combat.ShadowCombatController;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.mind.BodyProxyManager;
+import com.powers.player.SkillSystem;
 import com.powers.player.PlayerPowers;
 import com.powers.power.AmethystDampening;
 import com.powers.power.state.GlobalTimeStopManager;
@@ -41,6 +44,16 @@ public final class ShadowGuard {
 	}
 
 	private ShadowGuard() { }
+
+	/** The sword anchors its owner's Shadow even when dismissed. This never summons or spends the combat guard. */
+	public static boolean resistsPurification(ServerPlayer target) {
+		if (target == null || !target.isAlive() || target.isRemoved() || target.isSpectator()
+				|| !PrivateCompanionRules.hasShadowSelf(SkillSystem.hasDarknessTag(target),
+						SkillSystem.effectiveLevel(target))) return false;
+		boolean protectedByBlade = ArtifactWeaponManager.carries(target, ArtifactAlignment.DARKNESS);
+		ShadowCalloutRuntime.purification(target, protectedByBlade);
+		return protectedByBlade;
+	}
 
 	/** Call once at an authorized hostile commit boundary. This spends energy and must never run in a preview. */
 	public static boolean intercept(ServerPlayer caster, LivingEntity target, Threat threat) {

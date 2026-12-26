@@ -623,6 +623,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
             var player = server.getPlayerList().getPlayers().getFirst();
             TestingOverrides.setEnergyDisabled(player.getUUID(), true);
             TestingOverrides.setCooldownsDisabled(player.getUUID(), true);
+            if (crystal == PowersItems.DARK_CRYSTAL) player.addTag(SkillSystem.DARKNESS_TAG);
             if (!CrystalPowerRegistry.tryActivate(player, crystal)) {
                 throw new AssertionError("Crystal activation rejected travel to " + dimension);
             }
@@ -642,6 +643,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
             if (!BodyProxyManager.recoverToBody(player)) {
                 throw new AssertionError("Administrative body recovery rejected from " + dimension);
             }
+            if (crystal == PowersItems.DARK_CRYSTAL) player.removeTag(SkillSystem.DARKNESS_TAG);
         });
         singleplayer.getServer().waitFor(server -> server.getPlayerList().getPlayers().getFirst()
                 .level().dimension().identifier().toString().equals("minecraft:overworld"));

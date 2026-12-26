@@ -16,6 +16,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class BossActionResponseMatrixTest {
 	@Test
+	void conversionRitesOnlyAffectPlayers() {
+		for (var boss : BossActionResponseMatrix.Boss.values()) {
+			for (var route : java.util.List.of("artifact/darkness/unique/darkness_infusion", "artifact/light/dominion/purification"))
+				assertEquals(BossActionResponseMatrix.Response.DELIBERATELY_IMMUNE,
+						BossActionResponseMatrix.responseFor(route, boss));
+		}
+	}
+
+	@Test
 	void heavenGateTransportsEveryBossWithinTheCohort() {
 		for (var boss : BossActionResponseMatrix.Boss.values()) {
 			assertEquals(BossActionResponseMatrix.Response.EFFECTIVE,

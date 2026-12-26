@@ -27,11 +27,16 @@ public final class ShadowSwordGameTests {
 	public void bladeCanEquipAndRebindEveryEntry(GameTestHelper h) {
 		var p = wielder(h);
 		var entries = ArtifactWeaponManager.actions(DARK);
-		h.assertTrue(entries.size() == 73, "Missing a sword route");
+		h.assertTrue(entries.size() == 74, "Missing a sword route");
 		int index = 0;
 		for (var entry : entries) {
 			String key = entry.definition().key();
 			int slot = index++ % 8;
+			if (key.equals("unique/darkness_infusion")) {
+				h.assertFalse(ArtifactWeaponManager.select(p, DARK, key, -1), "New infection could convert others");
+				h.assertFalse(ArtifactSelectionState.bindFavourite(p, DARK, slot, key), "Bound a locked conversion");
+				PlayerPowers.get(p).setDarknessLevel(p, 8);
+			}
 			h.assertTrue(ArtifactWeaponManager.select(p, DARK, key, -1)
 					&& ArtifactWeaponManager.selected(p, DARK) == entry, "Wrong selection " + key);
 			h.assertTrue(ArtifactSelectionState.bindFavourite(p, DARK, slot, key)
@@ -44,6 +49,39 @@ public final class ShadowSwordGameTests {
 		h.assertTrue(bindings.equals(ArtifactSelectionState.favourites(p, DARK)), "Re-equipping reset slots");
 		h.assertFalse(ArtifactWeaponManager.select(p, DARK, "rite/fireball", -1), "Unknown route");
 		h.assertFalse(ArtifactWeaponManager.select(p, ArtifactAlignment.LIGHT, "spell/augury", -1), "Wrong alignment");
+		h.succeed();
+	}
+
+	@GameTest
+	public void conversionRequiresTheMatchingBladeAndRank(GameTestHelper h) {
+		for (var alignment : ArtifactAlignment.values()) {
+			boolean dark = alignment == DARK;
+			var caster = dark ? wielder(h) : RiteTestPilot.survival(h);
+			if (!dark) caster.setItemInHand(InteractionHand.MAIN_HAND,
+					PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
+			var data = PlayerPowers.get(caster);
+			String key = dark ? "unique/darkness_infusion" : "dominion/purification";
+			String opposite = dark ? "dominion/purification" : "unique/darkness_infusion";
+			for (int rank : new int[]{7, 8, 9, 10}) {
+				if (dark) data.setDarknessLevel(caster, rank);
+				else data.setSkillLevel(caster, rank);
+				h.assertFalse(ArtifactWeaponManager.select(caster, alignment, opposite, -1), "Wrong conversion " + alignment);
+				h.assertTrue(ArtifactWeaponManager.select(caster, alignment, key, -1) == (rank >= 8),
+						"Wrong selection gate for " + key + " at rank " + rank);
+				h.assertTrue(ArtifactSelectionState.bindFavourite(caster, alignment, 3, key) == (rank >= 8),
+						"Wrong binding gate for " + key + " at rank " + rank);
+			}
+			ArtifactWeaponManager.openMenu(caster, alignment);
+			var action = ArtifactWeaponManager.selected(caster, alignment);
+			h.assertTrue(action == ArtifactWeaponManager.action(alignment, key)
+					&& action.ability() instanceof com.powers.power.artifact.ConversionRiteAbility
+					&& ArtifactSelectionState.favourites(caster, alignment).get(3).equals(key),
+					"Menu refresh changed conversion or wheel slot");
+			if (dark) data.setDarknessLevel(caster, 7);
+			else data.setSkillLevel(caster, 7);
+			h.assertTrue(ArtifactWeaponManager.activateSelected(caster, alignment) == AbilityActivationService.Result.FAILED,
+					"Previously equipped rite survived loss of rank");
+		}
 		h.succeed();
 	}
 

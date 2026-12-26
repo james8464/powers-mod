@@ -59,7 +59,7 @@ class MagicInteractionResolverTest {
 					+ value.cue().intensity() + "|" + value.mechanics() + "\n";
 			digest.update(row.getBytes(StandardCharsets.UTF_8));
 		}
-		assertEquals("d691e6c69fa538bdc98ea989e13506ee69d65767934ec8e02be9e45b4ebaaff7",
+		assertEquals("5c6c82e85761277280ae2d015013590d323b6529ef601993d2741350878336a5",
 				HexFormat.of().formatHex(digest.digest()));
 	}
 

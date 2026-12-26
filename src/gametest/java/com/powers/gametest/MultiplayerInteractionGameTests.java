@@ -55,12 +55,12 @@ public final class MultiplayerInteractionGameTests {
 	private static final int ADAPTER_CASES_PER_TICK = 2;
 	private static final int PHYSICAL_CASES_PER_TICK = 1;
 	private static final Map<InteractionOutcome, Integer> REVIEWED_OUTCOME_TOTALS = Map.of(
-			InteractionOutcome.COEXIST, 884,
-			InteractionOutcome.RESONATE, 533,
-			InteractionOutcome.DAMPEN, 261,
-			InteractionOutcome.CONTEST, 144,
-			InteractionOutcome.CANCEL, 139,
-			InteractionOutcome.CONSUME, 94,
+			InteractionOutcome.COEXIST, 923,
+			InteractionOutcome.RESONATE, 578,
+			InteractionOutcome.DAMPEN, 270,
+			InteractionOutcome.CONTEST, 165,
+			InteractionOutcome.CANCEL, 144,
+			InteractionOutcome.CONSUME, 106,
 			InteractionOutcome.DESTABILIZE, 16,
 			InteractionOutcome.AMPLIFY, 6,
 			InteractionOutcome.TRANSFORM, 3);
@@ -530,11 +530,11 @@ public final class MultiplayerInteractionGameTests {
 	private static void assertAdapterTotals(GameTestHelper helper,
 			EnumMap<InteractionOutcome, Integer> outcomes, int scenarios, int invocations,
 			int blocked) {
-		helper.assertTrue(scenarios == 2_080,
-				"Production adapter covered " + scenarios + " of 2,080 action pairs");
-		helper.assertTrue(invocations == 4_096,
-				"Production adapter covered " + invocations + " of 4,096 cast orientations");
-		helper.assertTrue(blocked == 179,
+		helper.assertTrue(scenarios == 2_211,
+				"Production adapter covered " + scenarios + " of 2,211 action pairs");
+		helper.assertTrue(invocations == 4_356,
+				"Production adapter covered " + invocations + " of 4,356 cast orientations");
+		helper.assertTrue(blocked == 188,
 				"Caller-order blocking total drifted from the reviewed matrix: " + blocked);
 		for (var expected : REVIEWED_OUTCOME_TOTALS.entrySet()) {
 			helper.assertTrue(outcomes.getOrDefault(expected.getKey(), 0).equals(expected.getValue()),

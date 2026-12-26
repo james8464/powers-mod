@@ -33,15 +33,15 @@ class ArtifactActionCatalogueTest {
 	}
 
 	@Test
-	void darknessRetainsThreeOriginalsAndGrantsEveryPartisanAction() {
+	void darknessRetainsItsOriginalsAndSharesTheEightOrdinaryPartisanActions() {
 		Set<String> keys = ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS).stream()
 				.filter(action -> action.category() == ArtifactActionCategory.DOMINION)
 				.map(ArtifactActionDefinition::key).collect(java.util.stream.Collectors.toSet());
 
 		var expected = new HashSet<>(Set.of("unique/call_hollowed", "unique/blight_ground",
-				"unique/nightfall_dominion"));
+				"unique/nightfall_dominion", "unique/darkness_infusion"));
 		ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT).stream()
-				.filter(a -> a.category() == ArtifactActionCategory.DOMINION)
+				.filter(a -> a.category() == ArtifactActionCategory.DOMINION && !a.abilityId().equals("purification"))
 				.forEach(a -> expected.add(a.key()));
 		assertEquals(expected, keys);
 	}
@@ -68,13 +68,13 @@ class ArtifactActionCatalogueTest {
 	}
 
 	@Test
-	void lightKeepsEightCuratedPartisanRites() {
+	void lightKeepsEightCuratedPartisanRitesAndPurification() {
 		Set<String> ids = ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT).stream()
 				.filter(action -> action.category() == ArtifactActionCategory.DOMINION)
 				.map(ArtifactActionDefinition::abilityId).collect(java.util.stream.Collectors.toSet());
 		assertEquals(Set.of("call_radiant", "consecrate_ground", "covenant_chain",
 				"daybreak_wave", "heaven_gate",
-				"solar_firmament", "second_dawn", "host_heaven"), ids);
+				"solar_firmament", "second_dawn", "host_heaven", "purification"), ids);
 	}
 
 	@Test

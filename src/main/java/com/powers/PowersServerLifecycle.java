@@ -57,6 +57,7 @@ final class PowersServerLifecycle {
 	}
 
 	static void initialize() {
+		com.powers.player.DarkRealmExposure.initialize();
 		ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, parameters) -> {
 			String content = message.signedContent();
 			if (!PrivateCompanionManager.handleChat(sender, content)) {
@@ -114,6 +115,7 @@ final class PowersServerLifecycle {
 	}
 
 	private static void afterRespawn(ServerPlayer oldPlayer, ServerPlayer newPlayer, boolean alive) {
+		com.powers.power.artifact.ConversionRiteAbility.forget(oldPlayer.getUUID());
 		com.powers.testing.network.PacketFaultController.disconnected(
 				newPlayer.level().getServer(), oldPlayer.getUUID());
 		com.powers.testing.network.PacketFaultController.joined(newPlayer);
@@ -146,6 +148,7 @@ final class PowersServerLifecycle {
 	}
 
 	private static void onDisconnect(MinecraftServer server, ServerPlayer player) {
+		com.powers.power.artifact.ConversionRiteAbility.forget(player.getUUID());
 		com.powers.power.rites.RiteCasting.clear(player.getUUID());
 		VisualScarService.disconnect(player);
 		com.powers.testing.network.PacketFaultController.disconnected(server, player.getUUID());
@@ -174,6 +177,7 @@ final class PowersServerLifecycle {
 	}
 
 	private static void onServerStopped(MinecraftServer server) {
+		com.powers.power.artifact.ConversionRiteAbility.clear();
 		VisualScarService.clear(server);
 		com.powers.testing.network.PacketFaultController.clear(server);
 		com.powers.magic.ActionRegistryReloadListener.serverStopped();
@@ -237,6 +241,7 @@ final class PowersServerLifecycle {
 			PhysicalMagicPresences.tick(com.powers.time.WorldTick.at(worldTick));
 		}
 		PlayerTickCoordinator.tick(server, tick);
+		com.powers.power.artifact.ConversionRiteAbility.tick(server);
 		ArtifactInventoryRuntime.tickServer(server);
 		PowerAbilityRuntime.tick(server);
 		CrystalPowerRegistry.tick(server);

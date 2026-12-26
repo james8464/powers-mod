@@ -15,7 +15,7 @@ GENERATED_DIRECTORY = Path("src/main/resources/data/powers/knowledge_entries/gen
 COVERAGE_REPORT = Path("docs/gameplay/knowledge-coverage.md")
 EXPECTED_COUNTS = {
     "items": 260,
-    "actions": 64,
+    "actions": 66,
     "ranks": 56,
     "realms": 3,
     "interaction_rules": 52,
@@ -111,7 +111,7 @@ def realm_entries(root: Path) -> list[dict]:
     del root
     source = "docs/interactions/system-catalogue.md"
     definitions = {
-        "dark_realm": "Dark Realm is the Darkness mindscape. Travel uses a vulnerable body proxy and an exact safe return route; living Darkness and its landmarks inhabit the realm.",
+        "dark_realm": "Only a Darkness bearer can open the Dark Realm. Stand within two blocks of your guide as they use the Dark Crystal. Guard the bodies you leave behind. Stay for three Minecraft days and the Darkness takes you. Leaving the realm breaks the count.",
         "light_realm": "Light Realm is the radiant mindscape. Travel uses a vulnerable body proxy and an exact safe return route; Pure Light and its landmarks inhabit the realm.",
         "middleworld": "Middleworld is the Indigo cohort-travel realm. The caster and admitted nearby passengers retain exact origins and return through owned travel state.",
     }

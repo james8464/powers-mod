@@ -136,6 +136,12 @@ To give energy, both players crouch within 12 blocks. The recipient holds redsto
 
 At rank 8 or higher, equip Lightning Strike and crouch within eight blocks of a visible lightning rod holding a copper ingot. A real storm strike gives the nearest eligible player 16, 20 or 24 energy, once a minute. Player bolts cannot charge the rod this way.
 
+### Taking or losing Darkness
+
+An infected guide can bring an uninfected guest through the Dark Crystal. Spend three Minecraft days there to become infected, or leave with `/powers return` to clear your exposure. Only time spent alive and present counts. A forced logout pauses the timer.
+
+At ranks 8–10, choose **Darkness Infusion** on the Shadow Sword or **Purification** on the Heavenly Partisan. Click 30 times at a still player within 24 blocks. A step, a grounded bolt or a four-second lapse can break the rite. Shadow can stop Purification through a carried Shadow Sword at Darkness ranks 8–10. Without the blade, he warns his owner to move. See [the field guide](docs/gameplay/field-guide.md#infection-and-purification) for counterplay and the two paths’ progression.
+
 ### Following the infection
 
 Darkness advances faster under cover. Light favours open sky. Place a powered amethyst ward to protect a boundary, break a branch close to its source, then watch for the disconnected growth to retreat. Use Purification Circle with blood dust or a dark runestone to restore ground taken by Darkness. Old realm matter and placed blocks remain.
@@ -273,7 +279,7 @@ There are ten usable crystal items exposing 11 distinct actions. Multi-mode crys
 | Violet | **Soul Link:** binds two to eight nearby souls for ten seconds, renders its topology, and mirrors later wounds under an independently visible remaining-damage cap per target without recursive or forcefield double-counting. |
 | Rainbow | Sneak-use opens the same wheel as the sword. The seven forces clockwise from the top are Inferno, Clone Swarm, Size Shift, Life Bloom, Chrono Stop, Soul Link and Middleworld. Release Shift over a glyph, click, or press 1 to 7. Size Shift opens the Yellow form wheel. A Darkness holder receives the same item's corrupted model; the legacy infected item is a hidden inert save alias. |
 | Light | Vulnerable group travel to the Light Realm for the caster and up to 15 living players, mobs, or Shadow bodies within two blocks. No consent or special group mode is required; each player receives an independent vulnerable body session and ordinary mobs retain a bounded return origin. |
-| Dark | Equivalent automatic vulnerable group travel to the Dark Realm under corrupted presentation. |
+| Dark | A Darkness bearer can take nearby guests to the Dark Realm. A three-day stay infects an unmarked guest. |
 
 Realm authority retires with each member's independent body or return lifecycle. Death, disconnect,
 and owner-first return do not unlock surviving detached travellers; the bounded cohort authority
@@ -281,7 +287,7 @@ transfers deterministically until its final member leaves.
 
 ## Mythic artifacts and combat UI
 
-Crouch and right-click the Shadow Sword or Heavenly Partisan to open its eight-slot wheel. Click Catalogue or press Enter at the centre. Releasing Shift there keeps the wheel open. Scan the columns of icons and names, or type to filter. The Shadow Sword lists 73 actions across All, Innate, Rites, Spells, Crystals and Relics. Search by name, then double-click a result or choose Equip action. Use the sword normally to cast it. To change a favourite, click the result once and then its numbered slot. Choosing a power already on the wheel swaps the slots. Escape returns to the wheel. Saved and Recent show your loadout and selection history.
+Crouch and right-click the Shadow Sword or Heavenly Partisan to open its eight-slot wheel. Click Catalogue or press Enter at the centre. Releasing Shift there keeps the wheel open. Scan the columns of icons and names, or type to filter. The Shadow Sword lists 74 actions across All, Innate, Rites, Spells, Crystals and Relics. Search by name, then double-click a result or choose Equip action. Use the sword normally to cast it. To change a favourite, click the result once and then its numbered slot. Choosing a power already on the wheel swaps the slots. Escape returns to the wheel. Saved and Recent show your loadout and selection history.
 
 On the wheel, click a power or press 1–8 to equip. Right-click an icon to cast the crouching variant. Recast a held rite to finish it. Crouch-scroll to cycle between unlocked favourites. Releasing Shift selects by default. Release-to-cast is optional. Each player saves separate wheels for the two weapons.
 
@@ -474,7 +480,7 @@ The generated [lifecycle matrix](docs/interactions/lifecycle-matrix.csv) covers 
 
 ## Magic interactions and presentation
 
-The canonical registry contains 64 actions: 23 innate, 12 spells, 11 crystal, 13 artifact, three amethyst, and two living-force actions. The generated [action catalogue](docs/interactions/action-catalogue.md) documents every action; the [2,080-row matrix](docs/interactions/interaction-matrix.csv) covers every unordered pair including same-action resonance.
+The canonical registry contains 66 actions across 23 innate powers, 12 spells, 11 crystal actions, 15 artifact actions, three amethyst actions and two living forces. The generated [action catalogue](docs/interactions/action-catalogue.md) documents every action; the [2,211-row matrix](docs/interactions/interaction-matrix.csv) covers every unordered pair including same-action resonance.
 
 Server datapacks may add bounded retired-key aliases under `data/<namespace>/powers_actions/*.json`. A reload validates the complete alias graph before atomically publishing one monotonic action revision; failed reloads retain the prior snapshot. Artifact, grimoire, and Rainbow menus carry that revision and canonical action keys, reject stale or mismatched submissions without payment or mutation, and return one current snapshot. Active casts retain their captured definition and revision. See the [reload and network contract](docs/development/action-registry-reload.md).
 
@@ -633,7 +639,7 @@ Back up a world before enabling or testing Celestial Ruin terrain/block-entity d
 
 Run `python3 -B scripts/continuous_party.py --name party01` from the repository root to keep two graphical clients and one dedicated loopback server connected through a single campaign. Use a fresh run name each time. The process uses a disposable world, grants both test players operator access and turns off ability costs and cooldowns. Keep port 25565 free. Add `--short` for the first two minutes of combat and a one-minute profile. Full runs include Shadow, all 23 innate and 11 crystal actions, 12 spells, realm transitions and a player-to-player shield test. The development server records action results in `build/continuous/party01/campaign`. An input without a matching success cannot satisfy the action-count check. This verifies activation separately from effect-specific assertions.
 
-The isolated server suite also exercises the collision lifecycle for all 4,096 ordered combinations with three embedded players. After `./gradlew orderedInteractions`, use `python3 scripts/verify_multiplayer_matrix.py build/ordered-interactions.csv SERVER_LOG build/multiplayer-orders.csv` with the isolated OrderedMultiplayerGameTests log. The first column identifies the incoming cast and the second identifies the existing effect. Physical projectile collisions, screen rendering and the effects of individual powers need separate tests.
+The isolated server suite also exercises the collision lifecycle for all 4,356 ordered combinations with three embedded players. After `./gradlew orderedInteractions`, use `python3 scripts/verify_multiplayer_matrix.py build/ordered-interactions.csv SERVER_LOG build/multiplayer-orders.csv` with the isolated OrderedMultiplayerGameTests log. The first column identifies the incoming cast and the second identifies the existing effect. Physical projectile collisions, screen rendering and the effects of individual powers need separate tests.
 
 The separately attributed CI soak exercises 10/50/100 simulated players and asserts packet, particle, scan, field, queue, forced-chunk, tactical-decision, and Java-25 per-thread allocation budgets. `./test.sh restart-soak` runs an isolated 24-hour repeated-restart harness by default and writes `build/restart-soak/restart-soak-report.json`; it never opens the ordinary `run/world`. The opt-in connected-bot GameTest profiles 10, 50, and 100 embedded connections for 30 minutes each and publishes JFR/JSON evidence. Pass `-PpowersProfilePopulation=10`, `50`, or `100` to run one population in an isolated exact-build archive; omitting it retains the sequential three-population run. The accepted exact-build embedded and ten-rendered-client results are recorded in [the PERF-001 evidence report](docs/verification/evidence/2026-08-14-perf-001/README.md).
 
@@ -661,7 +667,7 @@ The exact generated appendices are:
 - [Rank catalogue](docs/gameplay/rank-catalogue.md): all 56 Light/Dark maze nodes and exact costs, depths, branches, prerequisites, and titles.
 - [Innate levels](docs/gameplay/innate-levels.md): every rank profile and transformation.
 - [Action catalogue](docs/interactions/action-catalogue.md): all 64 canonical magic actions.
-- [Interaction matrix](docs/interactions/interaction-matrix.csv): all 2,080 unordered action pairs.
+- [Interaction matrix](docs/interactions/interaction-matrix.csv): all 2,211 unordered action pairs.
 - [Lifecycle matrix](docs/interactions/lifecycle-matrix.csv): all 924 form/source/termination outcomes.
 - [System catalogue](docs/interactions/system-catalogue.md): collision and runtime systems.
 - [Requirement matrix](docs/verification/final-requirement-matrix.md): prompt-to-evidence coverage without claiming hashes prove semantic review.
@@ -670,7 +676,7 @@ The exact generated appendices are:
 
 See the [26.4 candidate checks and outstanding release gates](docs/verification/2026-12-13-minecraft-26.4.md) for this branch. Earlier results are recorded in [the 2026-08-11 verification report](docs/verification/2026-08-11-release.md), [bounded P2 ledger](docs/verification/2026-08-11-bounded-p2-acceptance.md), [Queue 1 ledger](docs/verification/2026-08-11-queue-1-acceptance.md), [connected-player profile bundle](docs/verification/evidence/2026-08-14-perf-001/README.md), [quest telemetry bundle](docs/verification/evidence/2026-08-14-prg-001-751b3bc/README.md), [semantic-FX coalescing bundle](docs/verification/evidence/2026-08-14-perf-005-b2bff00/README.md), and [FX allocation bundle](docs/verification/evidence/2026-08-14-perf-006-9d2d31a/README.md), not inferred from documentation hashes. The 24-hour restart soak remains an explicit elapsed-time gate and is not represented as complete.
 
-The accepted [VFX-011 exact visual-audit successor](docs/verification/evidence/2026-08-24-vfx-011/README.md) binds the exact implementation/JAR to the 970-asset audit, all 90 inspected pixel pages, a fresh 971-frame gallery with every raw PNG and original emitted metadata retained, 2,080 explicit digest-bound decisions, and passing literal aggregates. Contact sheets and non-opened raw captures remain explicitly limited rather than inferred PASS. The historical provisional bundle is preserved independently.
+The accepted [VFX-011 exact visual-audit successor](docs/verification/evidence/2026-08-24-vfx-011/README.md) binds the exact implementation/JAR to the 970-asset audit, all 90 inspected pixel pages, a fresh 971-frame gallery with every raw PNG and original emitted metadata retained, 2,211 explicit digest-bound decisions, and passing literal aggregates. Contact sheets and non-opened raw captures remain explicitly limited rather than inferred PASS. The historical provisional bundle is preserved independently.
 
 The accepted [VFX-009 Light Realm sky evidence](docs/verification/evidence/2026-08-25-vfx-009/README.md) binds full implementation/evidence commit `e78bf8f01fc79d6e05838c083685d348c214502c` and POWERS JAR SHA-256 `80147beb0793e37bc19d49133d11bde57b4c9c07dfff5b80c32bce25ce15d074` to Java 25 Fabric and pinned Sodium 0.9.1+mc26.2 nine-row normal/reduced/fallback galleries, raw PNG digests, and 18 full-resolution visual decisions. The deterministic upward camera makes the large warm-white/gold radial rune/halo visible in normal mode; reduced motion keeps two large static lower-contrast silhouettes; closing the enhancement leaves the pure-white `STATIC_WHITE` fallback with no enhanced silhouettes. The gallery covers distances 4/12/24, a resource reload, and a rain-command row. That command succeeded, but Light Realm has no skylight and the client observed `weather=clear`, so this is not a rendered-rain claim. The pinned Sodium JAR remains outside Git in the immutable compatibility cache; evidence retains its name, version, size, SHA-256, source URL, loaded-mod log, config, and options receipts. No third-party resource-pack live matrix was captured: the untextured built-in pipeline and source/architecture checks support resource-pack independence, but are not visual proof.
 

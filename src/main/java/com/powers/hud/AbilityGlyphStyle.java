@@ -26,6 +26,7 @@ public enum AbilityGlyphStyle {
 		if (abilityId.endsWith("call_hollowed") || abilityId.endsWith("call_radiant")) return SUMMON;
 		if (abilityId.endsWith("blight_ground") || abilityId.endsWith("consecrate_ground")) return GROUND;
 		if (abilityId.endsWith("nightfall_dominion") || abilityId.endsWith("host_heaven")) return CROWN;
+		if (abilityId.endsWith("purification")) return HEALING;
 		if (abilityId.endsWith("starfall")) return STAR;
 		if (abilityId.endsWith("energy_beam")) return BEAM;
 		if (abilityId.endsWith("size_shift") || abilityId.endsWith("size_morph")) return SIZE;

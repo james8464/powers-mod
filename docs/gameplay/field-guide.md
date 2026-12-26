@@ -2,7 +2,7 @@
 
 ## Set up the Shadow Sword
 
-Carry the sword as a Darkness player. At rank 1 you can select every action in the catalogue. Casting still needs energy, a ready cooldown, a valid target and permission to affect it.
+Carry the sword as a Darkness player. Rank 1 opens the original catalogue. Darkness Infusion requires rank 8. Casting still needs energy, a ready cooldown, a valid target and permission to affect it.
 
 1. **Sneak and use the sword** to open the wheel. Click **Catalogue** or press Enter in the centre. Releasing Shift there leaves the wheel open on both weapons. Scan the columns of icons and names. **All** opens first. Search across schools or choose a tab. **Relics** includes both the sword and Partisan arts.
 2. **Equip one action** by double-clicking it, or select the row and click **Equip action**. Press Enter on a focused result to equip it. Use the sword normally to cast. Equipping leaves your eight saved slots alone.
@@ -14,6 +14,24 @@ In a disposable PvP world, have both players run `/powers consent teleport allow
 For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Dispel, Last Thread** in that order. For a rescue, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom**. Keep the person you're rescuing clear of Inferno.
 
 For a stationary armoured target, stand where it should appear and run `/powers testing actor spawn profile 10,darkness,false,true,false,fireball`. The six fields are rank, alignment, consent, armour, mobility and action. Set mobility to `true` for an opponent that can fight back. Use `/powers testing actor spawn Sparring` for a named opponent with the default settings.
+
+## Infection and purification
+
+**Stay in the Dark Realm.** Stand within two blocks of a Darkness player when they use the Dark Crystal. Your body stays behind. After three lived Minecraft days in the mindscape (72,000 ticks, about an hour at 20 TPS), Darkness takes root. Listen for a second heartbeat after each day and a warning with one minute left. Sleeping, changing the time and logging out add no time. A disconnect preserves your progress until your next visit. Leave voluntarily with `/powers return` to clear it. You need no crystal to leave.
+
+**Use the blades.** Each rite needs rank 8, 9 or 10 on the matching path. Sneak and use the weapon, open Catalogue, search for the name below and equip it.
+
+| Weapon | Action | Target |
+|---|---|---|
+| Shadow Sword | Darkness Infusion | A player without Darkness |
+| Heavenly Partisan | Purification | A player with Darkness |
+
+1. Aim at the player from within 24 blocks. Use once per bolt. The wheel’s cast option counts as the first bolt. Holding use does not repeat. A pulse normally costs 12 energy with a six-tick base cooldown.
+2. Land 30 bolts on the same player. Keep the same action and weapon ready. Each wielder builds their own charge. A gap longer than four seconds breaks the rite. The target can turn or look up. Stepping off the mark breaks it even if they step back.
+3. A forcefield takes the hit and clears the charge. Even the strike that breaks a ward cannot count toward conversion. Walls, protected ground and amethyst can prevent a strike. Ordinary lightning, weather and other powers add no charge. Ritual lightning neither ignites nor damages the target.
+4. At Darkness ranks 8–10 the target’s Shadow can cancel Purification through a carried Shadow Sword, even when dismissed. Without the sword he warns the player privately to move. Returning the sword before the last bolt can still save them.
+
+A first infection wakes Darkness rank 1. Purification restores your Light path. Both paths keep their earned ranks and their own energy pools. Check your power slots again after a change. On a fresh test server, an operator can seed the first carrier with `/tag @s add darkness`. To test a rite without rank or energy limits use `/powers testing on`. Testing still requires 30 separate strikes.
 
 ## Borrow a body
 

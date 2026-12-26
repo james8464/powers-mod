@@ -13,6 +13,7 @@ import com.powers.power.PowerTargeting;
 import com.powers.power.crystals.ChronoStopAbility;
 import com.powers.power.crystals.CreativityManifestationAbility;
 import com.powers.power.crystals.CrystalPowerRegistry;
+import com.powers.power.artifact.ConversionRiteAbility;
 import com.powers.power.crystals.DreamwalkingAbility;
 import com.powers.power.crystals.InfernoAbility;
 import com.powers.power.crystals.MindscapeCrystalAbility;
@@ -167,6 +168,7 @@ public final class VesselCombat {
 			default -> false;
 		};
 		return ability != null && !ability.requiresInput() && !(ability instanceof VesselPossessionAbility)
+				&& !(ability instanceof ConversionRiteAbility)
 				&& !(ability instanceof AstralProjectionAbility) && !(ability instanceof DreamwalkingAbility)
 				&& !(ability instanceof MindscapeCrystalAbility) && !(ability instanceof SoulLinkAbility)
 				&& !(ability instanceof TimeFreezeToggleAbility) && !(ability instanceof ChronoStopAbility)

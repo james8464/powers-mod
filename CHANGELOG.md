@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased · Undertow
+## Unreleased · Threshold
+
+- Spend three Minecraft days as a guest in the Dark Realm to become infected. Leaving voluntarily clears exposure. Forced disconnects preserve progress.
+- Rank 8–10 sword wielders can infuse or purify a stationary player with 30 lightning strikes. A step, a forcefield or a long pause breaks the charge.
+- An awakened Shadow can repel Purification while his owner carries the Shadow Sword. Without the blade he privately warns the owner to move.
+- Sustained chains and gravity fields now charge the Empyrean Jewel once per authorized target. Losing permission interrupts the effect.
+
+### Undertow
 
 - Possess a player to fight with their hotbar, charged weapons, equipped artifact and three slotted powers. Sneak and use to return. Either player can run `/powers return`.
 - Darkness now injures the controller’s physical body during Possession and Dreamwalking. A stronger infection causes more damage. A ward can take the hit.

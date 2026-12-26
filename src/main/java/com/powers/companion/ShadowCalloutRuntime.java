@@ -84,6 +84,14 @@ public final class ShadowCalloutRuntime {
 		return false;
 	}
 
+	/** An awakened Shadow can still warn its owner after the blade, and its body, are gone. */
+	static void purification(ServerPlayer owner, boolean blocked) {
+		State state = STATES.computeIfAbsent(owner.getUUID(), ignored -> new State());
+		emit(owner, state, ShadowCalloutMode.CRITICAL_ONLY, blocked
+				? ShadowCalloutPolicy.Kind.PURIFICATION_BLOCKED : ShadowCalloutPolicy.Kind.PURIFICATION_EXPOSED,
+				owner.level().getServer().getTickCount());
+	}
+
 	static void alert(ServerPlayer owner, ShadowCalloutPolicy.Kind kind) {
 		var body = PrivateCompanionManager.body(owner.getUUID()).orElse(null);
 		if (body == null || !body.isAlive() || body.level() != owner.level()
@@ -146,6 +154,15 @@ public final class ShadowCalloutRuntime {
 		ShadowCompanionMessaging.callout(owner, voice,
 				ShadowCalloutPolicy.visual(kind), kind.critical());
 		return true;
+	}
+
+	static void bodyGone(UUID owner) {
+		State state = STATES.get(owner);
+		if (state == null) return;
+		state.ongoing = null;
+		state.combatActive = false;
+		state.lastByKind.keySet().removeIf(kind -> !kind.purification());
+		if (state.lastByKind.isEmpty()) STATES.remove(owner);
 	}
 
 	static void clearOwner(UUID owner) { STATES.remove(owner); }

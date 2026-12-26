@@ -28,7 +28,7 @@ public final class ArtifactChainManager {
 	private static final Map<UUID, Chain> CHAINS = new HashMap<>();
 
 	private record Chain(UUID targetId, ResourceKey<Level> dimension,
-			ArtifactAlignment alignment, long expiresAt) {
+			ArtifactAlignment alignment, UUID overrideRecipient, long expiresAt) {
 	}
 
 	private ArtifactChainManager() {
@@ -46,7 +46,8 @@ public final class ArtifactChainManager {
 				|| !PowerProtection.mayForceMove(owner, target)
 				|| ShadowGuard.intercept(owner, target, ShadowGuard.Threat.CHAIN)) return false;
 		CHAINS.put(owner.getUUID(), new Chain(target.getUUID(), target.level().dimension(),
-				alignment, owner.level().getServer().getTickCount() + DURATION_TICKS));
+				alignment, PowerProtection.paidMovementOverride(owner, target),
+				owner.level().getServer().getTickCount() + DURATION_TICKS));
 		return true;
 	}
 
@@ -67,7 +68,7 @@ public final class ArtifactChainManager {
 							|| AmethystDampening.isDampened(target),
 					SpellFieldManager.isSanctuaryProtected(level, target),
 					!PowerProtection.mayHarm(owner, target)
-							|| !PowerProtection.mayForceMove(owner, target)
+							|| !PowerProtection.mayContinueForceMove(owner, target, chain.overrideRecipient())
 							|| SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID()));
 			if (!valid) {
 				iterator.remove();

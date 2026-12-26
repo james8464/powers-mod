@@ -1,6 +1,6 @@
 # Ask Shadow about magic
 
-These are the short answers Shadow gives when a question matches one of the 64 magic actions. They use the default game rules. See the [action catalogue](../interactions/action-catalogue.md) for the underlying interaction values.
+These are the short answers Shadow gives when a question matches one of the 66 magic actions. They use the default game rules. See the [action catalogue](../interactions/action-catalogue.md) for the underlying interaction values.
 
 | Action | Shadow’s advice |
 |---|---|
@@ -48,7 +48,7 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | soul_link | The Violet Crystal binds up to eight nearby souls for ten seconds. Watch the threads. Wounds can travel between them. |
 | middleworld | The Indigo Crystal takes nearby minds into the Between. Keep your bodies safe and use the crystal again to return. |
 | dreamwalking | Aim Blue at a mob or a willing host and use Dreamwalking. Your eyes and feet guide theirs. Use again to return before someone finds your body. |
-| dark_crystal | Anyone within two blocks can cross with you. Protect the bodies you leave behind. Use the Dark Crystal again without sneaking to return. |
+| dark_crystal | Only a Darkness bearer can lead you in. Stand within two blocks of your guide and guard the bodies left behind. Stay three Minecraft days and the Darkness takes you. Use the crystal again to return. |
 | light_crystal | The Light Crystal carries nearby minds with you. Use it again without sneaking to go home. If you see a road name, look down or release sneak. |
 | call_hollowed | Use the Shadow Sword to call the Hollowed. Lightning marks where your reinforcements arrive. |
 | call_radiant | The Heavenly Partisan calls Radiant Sentinels. Leave them room to land beside you. |
@@ -56,6 +56,8 @@ These are the short answers Shadow gives when a question matches one of the 64 m
 | consecrate_ground | The Heavenly Partisan seeds Pure Light. Keep it away from Darkness unless you mean to cause an eclipse. |
 | nightfall_dominion | At the tenth Darkness rank the sword can sustain a dominion around you. Enemies within twenty-four blocks face its withering pressure. |
 | covenant_chain | Bind an ally to share protection or turn the chain on an enemy. The covenant lasts thirty seconds. |
+| darkness_infusion | At Darkness rank 8, select Darkness Infusion on the Shadow Sword. Aim at a still player within 24 blocks. Click once per bolt. Land 30 before they move, with no more than four seconds between hits. |
+| purification | At Light rank 8, select Purification on the Heavenly Partisan. Aim at a still, infected player within 24 blocks. Click for each of 30 bolts. If they carry the Shadow Sword and have a Shadow self, I can stop you. |
 | daybreak_wave | Send the wave through a fight. It burns Darkness, heals others and sweeps away exposed projectiles. |
 | heaven_gate | Place a pair of gates for your own passage. Your companions will need another way through. |
 | solar_firmament | Stay inside the field for eight seconds of shelter. It pushes hostiles and projectiles away and heals those aligned with Light. |

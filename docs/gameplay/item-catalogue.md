@@ -61,7 +61,7 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:gloomsteel_katana` | Gloomsteel Katana | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:gloomsteel_knife` | Gloomsteel Knife | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:grand_claymore` | Grand Claymore | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
-| `powers:heavenly_partisan` | Heavenly Partisan | Mythic Light artifact | Curated radiant dominions and routed powers | Creative or operator command only |
+| `powers:heavenly_partisan` | Heavenly Partisan | Mythic Light artifact | Routes radiant powers and offers Purification from Light rank 8 | Creative or operator command only |
 | `powers:iron_battle_axe` | Iron Battle Axe | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:iron_broadsword` | Iron Broadsword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:iron_dagger` | Iron Dagger | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
@@ -71,7 +71,7 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:iron_mace` | Iron Mace | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:iron_polearm` | Iron Polearm | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:iron_sai` | Iron Sai | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
-| `powers:lycanbane` | Shadow Sword | Mythic Darkness artifact | All routed powers plus exactly three Shadow rites | Creative or operator command only |
+| `powers:lycanbane` | Shadow Sword | Mythic Darkness artifact | Routes powers and offers Darkness Infusion from Darkness rank 8 | Creative or operator command only |
 | `powers:moonlight` | Moonlight | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:nature_sword` | Nature Sword | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |
 | `powers:nocturne` | Nocturne | Fantasy weapon | Weapon design with no automatic magic effect | Choose the model in an Arcane Crucible with a netherite sword and no catalyst, or find the weapon in themed loot |

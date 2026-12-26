@@ -26,6 +26,10 @@ final class PlayerPowerAttachments {
 			persistentInt("darkness_energy", PowerEnergy.darknessMaxCapacity(0));
 	static final AttachmentType<Integer> SKILL_LEVEL = persistentInt("skill_level", 0);
 	static final AttachmentType<Integer> DARKNESS_LEVEL = persistentInt("darkness_level", 0);
+	// Keep time across logout and saves, but a new body must begin a fresh stay.
+	static final AttachmentType<Integer> DARK_EXPOSURE = AttachmentRegistry.create(
+			PowersMod.id("dark_exposure"), builder -> builder.persistent(Codec.INT));
+	static final AttachmentType<Integer> DARK_EXPOSURE_TICK = sessionInt("dark_exposure_tick", -1);
 	static final AttachmentType<List<String>> RANK_NODES = persistentStringList("rank_nodes");
 	static final AttachmentType<List<String>> DARK_RANK_NODES = persistentStringList("dark_rank_nodes");
 	static final AttachmentType<List<String>> REALM_MEMORIES = persistentStringList("realm_memories");

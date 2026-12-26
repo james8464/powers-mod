@@ -1,0 +1,20 @@
+{
+  "title": "Purification",
+  "keywords": [
+    "knowledge_lookup_deec6d29f0e0de31",
+    "powers:generated/actions/purification",
+    "magic action purification",
+    "purification",
+    "Purification",
+    "ARTIFACT",
+    "LIGHT, SOUL, STORM",
+    "INSTANT",
+    "CONTROL"
+  ],
+  "answer": "At Light rank 8, select Purification on the Heavenly Partisan. Aim at a still, infected player within 24 blocks. Click for each of 30 bolts. If they carry the Shadow Sword and have a Shadow self, I can stop you.",
+  "sources": [
+    "docs/gameplay/shadow-advice.md",
+    "docs/interactions/action-catalogue.md"
+  ],
+  "reveal_rank": 0
+}

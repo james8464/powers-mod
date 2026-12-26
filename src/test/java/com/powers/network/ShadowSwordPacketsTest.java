@@ -61,7 +61,7 @@ class ShadowSwordPacketsTest {
 					.stream().map(action -> new com.powers.item.artifact.ArtifactActionSnapshot(action.key(),
 							action.category(), action.energyCost(), 0, 0, action.baseCooldownTicks(), false, false, -1))
 					.toList();
-			assertEquals(73, actions.size());
+			assertEquals(74, actions.size());
 			var menu = new ShadowSwordPackets.OpenMenuPayload(21L, "darkness", "spell/augury", 1, 3, 200,
 					actions.stream().limit(8).map(a -> a.key()).toList(), List.of("spell/augury"), actions, true);
 			var cast = new ShadowSwordPackets.CommitPayload(21L, "darkness", "rite/sundering", -1, true);

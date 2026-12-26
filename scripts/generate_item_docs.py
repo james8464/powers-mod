@@ -129,10 +129,10 @@ def render() -> str:
         name = LANG.get(f"item.powers.{weapon}", weapon.replace("_", " ").title())
         if weapon == "lycanbane":
             rows.append(row("powers:lycanbane", name, "Mythic Darkness artifact",
-                            "All routed powers plus exactly three Shadow rites", "Creative or operator command only"))
+                            "Routes powers and offers Darkness Infusion from Darkness rank 8", "Creative or operator command only"))
         elif weapon == "heavenly_partisan":
             rows.append(row("powers:heavenly_partisan", name, "Mythic Light artifact",
-                            "Curated radiant dominions and routed powers", "Creative or operator command only"))
+                            "Routes radiant powers and offers Purification from Light rank 8", "Creative or operator command only"))
         else:
             rows.append(row(f"powers:{weapon}", name, "Fantasy weapon",
                             "Weapon design with no automatic magic effect",

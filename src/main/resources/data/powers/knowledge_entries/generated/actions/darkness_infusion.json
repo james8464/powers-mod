@@ -1,0 +1,21 @@
+{
+  "title": "Darkness Infusion",
+  "keywords": [
+    "knowledge_lookup_1ec25be24084686b",
+    "powers:generated/actions/darkness_infusion",
+    "magic action darkness infusion",
+    "darkness_infusion",
+    "darkness infusion",
+    "Darkness Infusion",
+    "ARTIFACT",
+    "DARKNESS, SOUL, STORM",
+    "INSTANT",
+    "CONTROL"
+  ],
+  "answer": "At Darkness rank 8, select Darkness Infusion on the Shadow Sword. Aim at a still player within 24 blocks. Click once per bolt. Land 30 before they move, with no more than four seconds between hits.",
+  "sources": [
+    "docs/gameplay/shadow-advice.md",
+    "docs/interactions/action-catalogue.md"
+  ],
+  "reveal_rank": 0
+}

@@ -32,7 +32,8 @@ class MagicCastPresentationTest {
 		MagicActionCatalogue catalogue = MagicActionCatalogue.defaults();
 
 		assertEquals(0, profile(catalogue, "darkness_block").genericBeatCount());
-		var lightning = Set.of("lightning_strike", "starbound_dark_lightning", "starbound_light_lightning");
+		var lightning = Set.of("lightning_strike", "starbound_dark_lightning", "starbound_light_lightning",
+				"darkness_infusion", "purification");
 		for (var action : catalogue.definitions()) {
 			String key = action.id().value();
 			assertEquals(lightning.contains(key), MagicCastPresentation.vanillaLightning(key), key);

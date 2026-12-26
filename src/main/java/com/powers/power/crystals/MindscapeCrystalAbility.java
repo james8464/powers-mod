@@ -102,6 +102,10 @@ public abstract class MindscapeCrystalAbility extends Ability {
 	public final boolean activate(ServerPlayer caster, PlayerPowers.PlayerPowersData data) {
 		if (BodyProxyManager.hasSession(caster, BodyProxyKind.REALM)) return returnNearby(caster);
 		if (caster.level().dimension().equals(destination)) return RealmReturn.returnHome(caster);
+		if (!DarkCrystalAbility.mayOpen(caster, destination)) {
+			caster.sendSystemMessage(Component.translatable("realm.powers.dark_guide"));
+			return false;
+		}
 		ServerLevel destinationLevel = ((ServerLevel) caster.level()).getServer().getLevel(destination);
 		if (destinationLevel == null) {
 			PowerMessages.sendImportant(caster, "ability.powers.realm_unavailable", 3,
@@ -340,6 +344,7 @@ public abstract class MindscapeCrystalAbility extends Ability {
 			CastSource castSource) {
 		if (subject.isRemoved() || caster.isRemoved() || !subject.isAlive() || !caster.isAlive()
 				|| !MagicUseGate.ongoingAllowed(caster)
+				|| !DarkCrystalAbility.mayOpen(caster, destinationLevel.dimension())
 				|| !ServerCastLifecycle.mayContinue(caster, castSource, false)
 				|| subject.level() != sourceLevel || caster.level() != sourceLevel
 				|| AmethystDampening.isDampened(caster)) return "caster_or_source_invalid";

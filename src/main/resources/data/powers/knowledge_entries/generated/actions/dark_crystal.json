@@ -12,7 +12,7 @@
     "PROJECTION",
     "MOVEMENT"
   ],
-  "answer": "Anyone within two blocks can cross with you. Protect the bodies you leave behind. Use the Dark Crystal again without sneaking to return.",
+  "answer": "Only a Darkness bearer can lead you in. Stand within two blocks of your guide and guard the bodies left behind. Stay three Minecraft days and the Darkness takes you. Use the crystal again to return.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

@@ -158,13 +158,7 @@ public final class GravityDisplacementAbility extends Ability {
 		if (level != null) collapse(level, null, field, false, true);
 	}
 	public static void clearAll(MinecraftServer server) {
-		if (server != null) {
-			for (GravityField field : new ArrayList<>(ACTIVE.values())) {
-				ServerLevel level = server.getLevel(field.dimension);
-				if (level != null) collapse(level, null, field, false, true);
-			}
-		}
-		ACTIVE.clear();
+		for (UUID owner : List.copyOf(ACTIVE.keySet())) cancelField(server, owner);
 		TARGET_OWNERS.clear();
 		SELECTED_MODES.clear();
 	}
@@ -183,13 +177,11 @@ public final class GravityDisplacementAbility extends Ability {
 				.thenComparing(entity -> entity.getStringUUID()));
 		Set<UUID> retained = new LinkedHashSet<>();
 		int cues = 0;
-		for (int index = 0; index < Math.min(MAX_SCAN_CANDIDATES, candidates.size()); index++) {
-			LivingEntity target = candidates.get(index);
+		for (LivingEntity target : candidates) {
+			if (retained.size() >= field.targetLimit) break;
 			if (field.guarded.contains(target.getUUID())) continue;
-			GravityDisplacementRules.CaptureDecision decision = captureDecision(
-					level, owner, target, now);
-			if (decision == GravityDisplacementRules.CaptureDecision.CAPTURE
-					&& retained.size() < field.targetLimit) {
+			var decision = captureDecision(level, owner, target, field, now);
+			if (decision == GravityDisplacementRules.CaptureDecision.CAPTURE) {
 				if (claimTarget(level, target, field)) {
 					// One successful defense breaks this field's claim, including later scans.
 					if (!field.captured.contains(target.getUUID())
@@ -236,12 +228,20 @@ public final class GravityDisplacementAbility extends Ability {
 		field.resistanceCues.entrySet().removeIf(entry -> now - entry.getValue() > 100L);
 	}
 	private static GravityDisplacementRules.CaptureDecision captureDecision(
-			ServerLevel level, ServerPlayer owner, LivingEntity target, long now) {
-		return GravityDisplacementRules.captureDecision(PowerProtection.mayForceMove(owner, target),
+			ServerLevel level, ServerPlayer owner, LivingEntity target, GravityField field, long now) {
+		var counter = GravityDisplacementRules.captureDecision(true,
 				AmethystDampening.isDampened(target), BodyProxyManager.isProxy(target),
 				MagicShieldManager.global().active(target.getUUID(), now),
 				SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID()),
 				EntityFreezeController.isFrozen(target));
+		var id = target.getUUID();
+		if (counter == GravityDisplacementRules.CaptureDecision.CAPTURE && !field.admissions.containsKey(id)) {
+			if (!PowerProtection.mayForceMove(owner, target)) return GravityDisplacementRules.CaptureDecision.PROTECTED;
+			field.admissions.put(id, PowerProtection.paidMovementOverride(owner, target));
+			return counter;
+		}
+		return PowerProtection.mayContinueForceMove(owner, target, field.admissions.get(id))
+				? counter : GravityDisplacementRules.CaptureDecision.PROTECTED;
 	}
 	private static void steerCaptured(ServerLevel level, GravityField field, long now) {
 		int age = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, now - field.openedAt));
@@ -335,7 +335,7 @@ public final class GravityDisplacementAbility extends Ability {
 			safeRelease(target);
 			boolean frozen = EntityFreezeController.isFrozen(target);
 			if (frozen) EntityFreezeController.neutralizeReleaseMotion(target);
-			if (owner == null || !PowerProtection.mayForceMove(owner, target)
+			if (owner == null || !PowerProtection.mayContinueForceMove(owner, target, field.admissions.get(id))
 					|| AmethystDampening.isDampened(target)
 					|| SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID())
 					|| frozen) continue;
@@ -420,6 +420,8 @@ public final class GravityDisplacementAbility extends Ability {
 		private final double collapseForce;
 		private final int terrainTier;
 		private final Set<UUID> captured = new LinkedHashSet<>();
+		// A null recipient records ordinary consent. Re-entering the field cannot repurchase it.
+		private final Map<UUID, UUID> admissions = new HashMap<>();
 		private final Set<UUID> guarded = new LinkedHashSet<>();
 		private final Map<UUID, Long> resistanceCues = new HashMap<>();
 		private final Map<UUID, GravityDisplacementRules.CaptureDecision> resistanceSnapshots = new HashMap<>();

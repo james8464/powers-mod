@@ -48,7 +48,10 @@ public final class GameplayAcceptanceCatalogue {
 		ArtifactActionCatalogue.all().forEach(action -> {
 			String key = action.alignment().serializedName() + "/" + action.key();
 			// Keep route acceptance separate from each underlying action's cast/effect proof.
-			if (action.alignment() == com.powers.item.artifact.ArtifactAlignment.DARKNESS) {
+			if (action.abilityId().equals("darkness_infusion") || action.abilityId().equals("purification")) {
+				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_BEHAVIOR,
+						"ShadowSwordGameTests#conversionRequiresTheMatchingBladeAndRank (rank, selection and binding)"));
+			} else if (action.alignment() == com.powers.item.artifact.ArtifactAlignment.DARKNESS) {
 				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_BEHAVIOR,
 						"ShadowSwordGameTests#bladeCanEquipAndRebindEveryEntry (equip and wheel binding)"));
 			} else {

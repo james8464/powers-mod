@@ -28,6 +28,8 @@ public final class MagicDocumentation {
 
 				This is the server-authoritative set of every innate power, crystal action, grimoire spell, artifact rite, amethyst counterforce, and persistent realm force that may collide. Rank scaling creates separate values and never mutates these baselines.
 
+				Range is the interaction radius in blocks. Darkness Infusion and Purification can target a player up to 24 blocks away. Their energy and cooldown (ticks) apply to each bolt.
+
 				| ID | Origin | Aspects | Delivery | Intent | Significance | Generic beats | Potency | Range | Duration | Energy | Cooldown | Residue | Priority | Motif | Sound | Colours |
 				|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---|
 				""");
