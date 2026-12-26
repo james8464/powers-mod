@@ -97,4 +97,60 @@ public final class CombatRiteGameTests {
 		helper.assertTrue(flags.mayfly, "Storm revoked a pre-existing flight grant");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void rendingAndTimberSeamsRespectLimits(GameTestHelper helper) {
+		var player = player(helper);
+		var target = subject(helper);
+		helper.assertTrue(CombatRites.cast(player, "grip", true), "Grip did not find a target");
+		helper.assertFalse(CombatRites.adjustGrip(player, 50), "Accepted an arbitrary reach packet");
+		for (int i = 0; i < 15; i++) CombatRites.adjustGrip(player, 1);
+		CombatRites.tick(helper.getLevel().getServer());
+		helper.assertTrue(target.getDeltaMovement().z > 0, "Wheel did not move the mob out");
+		for (int i = 0; i < 15; i++) CombatRites.adjustGrip(player, -1);
+		CombatRites.tick(helper.getLevel().getServer());
+		helper.assertTrue(target.getDeltaMovement().z < 0, "Wheel did not move the mob in");
+		player.setSprinting(true);
+		helper.assertTrue(CombatRites.cast(player, "grip", true) && !target.isAlive() && target.isInvisible(),
+				"Sprinting recast did not rend an ordinary mob");
+		helper.assertFalse(CombatRites.active(player, "grip"), "Grip remained active after rending");
+		target.discard();
+		player.setSprinting(false);
+
+		var stem = new BlockPos(4, 4, 8);
+		helper.setBlock(stem.below(), Blocks.OAK_LOG);
+		helper.setBlock(stem, Blocks.OAK_LOG);
+		helper.setBlock(stem.above(), Blocks.STONE);
+		helper.setBlock(stem.above(2), Blocks.OAK_LOG);
+		helper.assertTrue(CombatRites.cast(player, "gaze", false), "Gaze did not open");
+		CombatRites.tick(helper.getLevel().getServer());
+		helper.assertBlockPresent(Blocks.AIR, stem);
+		helper.assertBlockPresent(Blocks.AIR, stem.below());
+		helper.assertBlockPresent(Blocks.STONE, stem.above());
+		helper.assertBlockPresent(Blocks.OAK_LOG, stem.above(2));
+		CombatRites.clear(player.getUUID());
+		helper.assertFalse(CombatRites.finishGrip(player, true), "A stale input caused damage");
+		for (boolean rend : new boolean[]{true, false}) {
+			var held = subject(helper);
+			helper.assertTrue(CombatRites.cast(player, "grip", false) && CombatRites.finishGrip(player, rend)
+					&& !held.isAlive(), "Grip finisher did not reach the paid target");
+			held.discard();
+		}
+		player.setShiftKeyDown(true);
+		for (String rite : new String[]{"sunder", "effigy"}) {
+			var exposed = subject(helper);
+			var protectedMob = subject(helper);
+			var ward = MagicShieldManager.global();
+			ward.raise(protectedMob.getUUID(), 60f, Long.MAX_VALUE);
+			try {
+				helper.assertTrue(CombatRites.cast(player, rite, false) && !exposed.isAlive()
+						&& protectedMob.getHealth() == protectedMob.getMaxHealth(), "Area cast ignored a ward or failed");
+			} finally {
+				ward.remove(protectedMob.getUUID());
+				protectedMob.discard();
+				exposed.discard();
+			}
+		}
+		helper.succeed();
+	}
 }

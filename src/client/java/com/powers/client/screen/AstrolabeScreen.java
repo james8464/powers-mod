@@ -7,6 +7,7 @@ import com.powers.power.rites.Rite;
 import com.powers.power.rites.RitePulse;
 import com.powers.client.fx.FxAccessibility;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -17,7 +18,9 @@ import net.minecraft.network.chat.Component;
 public final class AstrolabeScreen extends Screen {
 	private static final int GOLD = 0xffe9c88a;
 	private static final int INK = 0xff0c111d;
-	private static Rite bound;
+	private static Rite bound, held;
+	private static KeyMapping heldKey;
+	private static int heldTicks, pickTicks, lastWheel;
 	private static int active;
 	private static int ttl;
 	private static boolean dark;
@@ -40,7 +43,8 @@ public final class AstrolabeScreen extends Screen {
 
 	public static void reset() {
 		active = ttl = showBound = 0;
-		bound = null;
+		bound = held = null;
+		heldTicks = pickTicks = lastWheel = 0;
 		dark = false;
 	}
 
@@ -73,14 +77,64 @@ public final class AstrolabeScreen extends Screen {
 		if (showBound > 0) showBound--;
 		if (client.player != null && !client.player.isAlive()) active = 0;
 		if (client.player == null || client.getConnection() == null) bound = null;
+		if (client.player == null || client.gui.screen() != null || !client.player.isAlive()) {
+			held = null;
+			pickTicks = 0;
+			return;
+		}
+		// Keep vanilla pick-block on tap. Holding it opens the dial.
+		if (!client.options.keyPickItem.isDown()) pickTicks = 0;
+		else if (++pickTicks == 7) client.gui.setScreen(new AstrolabeScreen());
 		while (PowersClient.astrolabeKey.consumeClick()) {
-			if (client.player != null && client.gui.screen() == null) client.gui.setScreen(new AstrolabeScreen());
+			if (client.gui.screen() == null) client.gui.setScreen(new AstrolabeScreen());
 		}
 		while (PowersClient.riteKey.consumeClick()) {
-			if (client.player == null || client.gui.screen() != null) continue;
+			if (client.gui.screen() != null || held != null) continue;
 			if (bound == null) client.gui.setScreen(new AstrolabeScreen());
-			else client.player.connection.sendCommand("powers rite " + bound.key);
+			else begin(client, bound, PowersClient.riteKey);
 		}
+		for (var rite : Rite.DIAL) {
+			var shortcut = PowersClient.directRites.get(rite);
+			while (shortcut.consumeClick()) {
+				if (client.gui.screen() == null && held == null) begin(client, rite, shortcut);
+			}
+		}
+		if (held == null) return;
+		if (heldKey.isDown()) {
+			heldTicks++;
+		} else {
+			if (heldTicks >= 5) {
+				send(client, "release " + held.key);
+			}
+			held = null;
+		}
+	}
+
+	private static void begin(Minecraft client, Rite rite, KeyMapping key) {
+		boolean live = (active & RitePulse.bit(rite)) != 0;
+		if (!live && rite.channelled()) {
+			heldKey = key;
+			held = rite;
+			heldTicks = 0;
+		}
+		send(client, rite.key);
+	}
+
+	private static void send(Minecraft client, String action) {
+		client.player.connection.sendCommand("powers rite " + action);
+	}
+
+	/** Only capture mouse controls while the server acknowledges the held grip. */
+	public static boolean gripInput(Minecraft client, String action, boolean wheel) {
+		if (client.player == null || client.gui.screen() != null || client.gui.overlay() != null
+				|| held != Rite.GRIP || (active & RitePulse.bit(Rite.GRIP)) == 0) return false;
+		int tick = client.player.tickCount;
+		if (wheel) {
+			if (lastWheel <= tick && tick - lastWheel < 4) return true;
+			lastWheel = tick;
+		} else held = null;
+		send(client, action);
+		return true;
 	}
 
 	@Override public boolean isPauseScreen() { return false; }
@@ -198,9 +252,10 @@ public final class AstrolabeScreen extends Screen {
 			g.text(font, line, cx - font.width(line) / 2, baseline, 0xffedf2f9, true);
 			baseline += 10;
 		}
-		String data = (active & RitePulse.bit(rite)) != 0 ? "Active   /   Cast again" : "Rank " + rite.rank + "   /   " + rite.cost + " energy   /   " + rite.recovery + "s";
+		String data = (active & RitePulse.bit(rite)) != 0 ? (rite == Rite.CHOIR ? "Stars descending" : "Active   /   Cast again") : "Rank " + rite.rank + "   /   " + rite.cost + " energy   /   " + rite.recovery + "s";
 		g.centeredText(font, data, cx, cy + radius + 22, gold);
-		String key = PowersClient.riteKey.getTranslatedKeyMessage().getString();
+		var shortcut = PowersClient.directRites.get(rite);
+		String key = (shortcut.isUnbound() ? PowersClient.riteKey : shortcut).getTranslatedKeyMessage().getString();
 		g.centeredText(font, "Click or arrows + Enter to bind   ·   " + key + " to cast", cx, height - 11, 0xffc6d2df);
 	}
 

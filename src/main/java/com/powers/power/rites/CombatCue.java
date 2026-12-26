@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /** The server supplies exact endpoints. Dust, grip strands and the projected brand are reconstructed locally. */
 public record CombatCue(Kind kind, int owner, boolean dark, Vec3 from, Vec3 to,
 		float width, float height, int shape) implements CustomPacketPayload {
-	public enum Kind { GAZE, GRIP, STORM, DUST, BRAND }
+	public enum Kind { GAZE, GRIP, STORM, DUST, BRAND, REND, CRUSH, SKY, ARC, DIVE, IMPACT }
 
 	public static final Type<CombatCue> TYPE = new Type<>(PowersMod.id("combat_rite_fx"));
 	private static final StreamCodec<RegistryFriendlyByteBuf, CombatCue> CODEC = StreamCodec.of(
@@ -30,7 +30,7 @@ public record CombatCue(Kind kind, int owner, boolean dark, Vec3 from, Vec3 to,
 	public CombatCue {
 		if (kind == null || !(from.lengthSqr() < 2E15) || !(to.lengthSqr() < 2E15)
 				|| !(width > 0 && width <= 5 && height > 0 && height <= 5)
-				|| shape < 0 || shape > 3) throw new IllegalArgumentException("Invalid combat cue");
+				|| shape < 0 || shape > 7) throw new IllegalArgumentException("Invalid combat cue");
 	}
 
 	public static void initialize() {
@@ -56,7 +56,8 @@ public record CombatCue(Kind kind, int owner, boolean dark, Vec3 from, Vec3 to,
 	}
 
 	void send(ServerPlayer caster) {
-		boolean channel = kind == Kind.GAZE || kind == Kind.GRIP || kind == Kind.STORM;
+		boolean channel = kind == Kind.GAZE || kind == Kind.GRIP || kind == Kind.STORM
+				|| kind == Kind.DIVE || kind == Kind.ARC;
 		for (ServerPlayer viewer : ((ServerLevel) caster.level()).players()) {
 			if (viewer != caster && (caster.isInvisible() && channel
 					|| viewer.position().distanceToSqr(from) > 96 * 96)) continue;

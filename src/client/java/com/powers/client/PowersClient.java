@@ -2,6 +2,7 @@ package com.powers.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.powers.PowersMod;
+import com.powers.power.rites.Rite;
 import com.powers.client.screen.CelestialLocatorScreen;
 import com.powers.client.screen.PowerSelectionScreen;
 import com.powers.client.screen.TeleportInputScreen;
@@ -82,6 +83,7 @@ public class PowersClient implements ClientModInitializer {
 	public static KeyMapping companionKey;
 	public static KeyMapping astrolabeKey;
 	public static KeyMapping riteKey;
+	public static final java.util.EnumMap<Rite, KeyMapping> directRites = new java.util.EnumMap<>(Rite.class);
 	public static KeyMapping releaseCastToggleKey;
 
 	@Override
@@ -106,6 +108,10 @@ public class PowersClient implements ClientModInitializer {
 				"key.powers.rank_maze", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY));
 		astrolabeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.powers.astrolabe", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY));
+		for (Rite rite : Rite.DIAL) {
+			directRites.put(rite, KeyMappingHelper.registerKeyMapping(new KeyMapping(
+					"key.powers.rite." + rite.key, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY)));
+		}
 		riteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.powers.rite", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, CATEGORY));
 		companionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -257,8 +263,8 @@ public class PowersClient implements ClientModInitializer {
 			ClientRankTenSilhouetteRenderer.recreateResources();
 		});
 		ClientVisualScarRenderer.initialize();
-		com.powers.client.fx.CelestialRiteRenderer.initialize();
 		com.powers.client.fx.CombatRenderer.initialize();
+		com.powers.client.fx.OrbitRenderer.initialize();
 		com.powers.client.fx.TimeLens.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();

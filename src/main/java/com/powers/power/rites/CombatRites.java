@@ -40,6 +40,7 @@ public final class CombatRites {
 		final UUID target;
 		final int life;
 		int age, dive, cuts;
+		double reach = 4.5;
 		boolean borrowed;
 
 		Channel(ServerPlayer owner, String id, boolean dark, LivingEntity target, int life) {
@@ -83,6 +84,42 @@ public final class CombatRites {
 		return channel != null && channel.id.equals(id) && channel.player == player;
 	}
 
+	/** The client never names a target. Both mouse controls operate on the paid server channel. */
+	private static Channel grip(ServerPlayer player) {
+		if (!active(player, "grip")) return null;
+		var channel = CHANNELS.get(player.getUUID());
+		if (channel.valid() && MagicUseGate.passes(player, false, "telekinesis")) return channel;
+		clear(player.getUUID());
+		return null;
+	}
+
+	public static boolean adjustGrip(ServerPlayer player, int delta) {
+		if (delta != 1 && delta != -1) return false;
+		var channel = grip(player);
+		if (channel == null) return false;
+		if (channel.held() == null) {
+			clear(player.getUUID());
+			return false;
+		}
+		channel.reach = Math.clamp(channel.reach + delta, 2, 12);
+		return true;
+	}
+
+	public static boolean finishGrip(ServerPlayer player, boolean rend) {
+		var channel = grip(player);
+		if (channel == null) return false;
+		return releaseGrip(channel, rend ? CombatImpact.Finish.REND : CombatImpact.Finish.CRUSH);
+	}
+
+	private static boolean releaseGrip(Channel channel, CombatImpact.Finish finish) {
+		ServerPlayer player = channel.player;
+		LivingEntity held = channel.held();
+		clear(player.getUUID());
+		if (held == null || !PowerProtection.mayForceMove(player, held)) return false;
+		CastPalette.run(channel.dark, () -> CombatImpact.release(player, held, channel.dark, finish));
+		return true;
+	}
+
 	public static boolean cast(ServerPlayer player, String id, boolean dark) {
 		if (!MagicUseGate.ongoingAllowed(player) || player.isSpectator()) return false;
 		if (active(player, id)) {
@@ -96,15 +133,13 @@ public final class CombatRites {
 				channel.dive = 1;
 				player.getAbilities().flying = false;
 				player.onUpdateAbilities();
+				CombatImpact.channel(player, CombatCue.Kind.DIVE, player.position(), player, channel.dark);
 				dive(player);
 				return true;
 			}
+			if (id.equals("grip")) return releaseGrip(channel, player.isShiftKeyDown() ? CombatImpact.Finish.CRUSH
+					: player.isSprinting() ? CombatImpact.Finish.REND : CombatImpact.Finish.THROW);
 			clear(player.getUUID());
-			if (id.equals("grip")) {
-				LivingEntity held = channel.held();
-				if (held == null || !PowerProtection.mayForceMove(player, held)) return false;
-				CombatImpact.release(player, held, channel.dark);
-			}
 			return true;
 		}
 		if (id.equals("sunder") || id.equals("effigy")) {
@@ -130,6 +165,7 @@ public final class CombatRites {
 		CHANNELS.put(player.getUUID(), channel);
 		if (id.equals("stormheart")) {
 			channel.fly();
+			CombatImpact.channel(player, CombatCue.Kind.SKY, player.position(), player, dark);
 			player.getAbilities().flying = true;
 			player.onUpdateAbilities();
 			PowerFx.sound(channel.level, player.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 0.7f, 1.55f);
@@ -166,7 +202,7 @@ public final class CombatRites {
 		int age = c.age++;
 		switch (c.id) {
 			case "gaze" -> {
-				if (age % 2 == 0 && CombatImpact.gaze(player, c.dark, age, c.cuts)) c.cuts++;
+				if (age % 2 == 0) c.cuts += CombatImpact.gaze(player, c.dark, age, c.cuts);
 			}
 			case "grip" -> {
 				LivingEntity held = c.held();
@@ -174,7 +210,7 @@ public final class CombatRites {
 					clear(player.getUUID());
 					return;
 				}
-				var grip = player.getEyePosition().add(player.getLookAngle().scale(4.5));
+				var grip = player.getEyePosition().add(player.getLookAngle().scale(c.reach));
 				var center = held.getBoundingBox().getCenter();
 				Vec3 pull = grip.subtract(center).scale(.38);
 				if (pull.lengthSqr() > 2.25) pull = pull.normalize().scale(1.5);
@@ -190,12 +226,15 @@ public final class CombatRites {
 						clear(player.getUUID());
 						CombatImpact.land(player, c.dark);
 					} else if (c.dive++ > 45) clear(player.getUUID());
-					else dive(player);
+					else {
+						if (c.dive % 2 == 0) CombatImpact.channel(player, CombatCue.Kind.DIVE, player.position(), player, c.dark);
+						dive(player);
+					}
 					return;
 				}
 				c.fly();
 				if (age % 5 == 0) CombatImpact.channel(player, CombatCue.Kind.STORM, player.position(), player, c.dark);
-				if (age % 16 == 0) CombatImpact.discharge(player, c.dark);
+				if (age % 14 == 0) CombatImpact.discharge(player, c.dark, age);
 			}
 		}
 	}

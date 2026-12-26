@@ -2,9 +2,11 @@
 
 ## Unreleased · The Astrolabe
 
-- Choose one of 11 rank-unlocked rites with H. Use J for the opening cast and free follow-ups.
-- Raise and throw celestial bodies, cut trees with twin beams, leave silhouettes, suspend projectiles, rewrite biomes and anchor your life. Use a spare world for terrain tests.
-- Added an animated selection dial, alignment effects, speed trails, active rite cues and nine server GameTests. Update clients and server together.
+- Choose among 11 rites with H or hold Pick Block. Tap J to cast, hold to channel, or bind separate keys in Controls.
+- Combine Event Horizon and Meteor Choir to guide six comets into a gravity well. Neither rite excavates terrain.
+- Control Red Grip with the mouse, slice timber with Ember Eyes, mark groups with Hollow Print and dive through forked lightning with Stormheart.
+- Race through daylight, run through suspended projectiles, return nearby creatures to a time anchor and weave four local biomes. Use a spare world for biome and timber tests.
+- Added 11 server GameTests for the Astrolabe. Update clients and server together.
 
 ## 1.0.9 - 2026-12-22
 

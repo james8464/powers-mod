@@ -69,11 +69,11 @@ public final class TemporalRites {
 				return;
 			}
 			int elapsed = 240 - quickening;
-			// Five updates per second. Never replace the world's configured clock rate
-			// or tick speed, even if another mod or the operator stops time mid-cast.
+			// Sample cumulative displacement. The moving sky gains exactly one day
+			// per full channel, with no persistent rate override or world tick change.
+			level.clockManager().addTicks(clock, displacement(elapsed + 1) - displacement(elapsed));
 			if (elapsed % 4 == 0) {
 				double t = (elapsed + 2) * Math.PI / 240;
-				level.clockManager().addTicks(clock, (int) Math.round(400 * Math.sin(t) * Math.sin(t)));
 				Vec3 base = player.position().add(0, 0.14, 0);
 				double a = elapsed * 0.09;
 				double r = 2.2 + Math.sin(t);
@@ -88,6 +88,11 @@ public final class TemporalRites {
 			}
 			if (--quickening == 0) stopClock();
 		}
+	}
+
+	private static int displacement(int tick) {
+		double t = tick / 240.0;
+		return (int) Math.round(24000 * (t - .65 * Math.sin(Math.TAU * t) / Math.TAU));
 	}
 
 	private static Holder<WorldClock> clock(ServerLevel level) {

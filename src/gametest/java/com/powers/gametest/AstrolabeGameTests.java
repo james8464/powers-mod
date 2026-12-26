@@ -1,8 +1,9 @@
 package com.powers.gametest;
 
 import com.powers.player.PlayerPowers;
-import com.powers.power.rites.CelestialRite;
 import com.powers.power.rites.CombatRites;
+import com.powers.power.rites.OrbitArts;
+import com.powers.power.rites.OrbitMotion;
 import com.powers.power.rites.Rite;
 import com.powers.power.rites.RiteCasting;
 import com.powers.power.state.MagicShieldManager;
@@ -11,6 +12,8 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -30,48 +33,92 @@ public final class AstrolabeGameTests {
 	}
 
 	@GameTest(padding = 48)
-	public void sunRespectsRankAndChargesOnlyOnce(GameTestHelper helper) {
+	public void wellRespectsRankAndChargesOnlyOnce(GameTestHelper helper) {
 		var p = player(helper, 3);
 		var data = PlayerPowers.get(p);
 		int energy = data.energy();
 		try {
 			data.setSkillLevel(p, 1);
-			helper.assertFalse(RiteCasting.cast(p, Rite.SUN), "Unlearned sun cast");
+			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Unlearned well cast");
 			data.setSkillLevel(p, 9);
-			helper.assertTrue(RiteCasting.cast(p, Rite.SUN) && CelestialRite.active(p), "Draw failed");
-			helper.assertFalse(RiteCasting.cast(p, Rite.MOON), "Wrong body released");
-			helper.assertTrue(RiteCasting.cast(p, Rite.SUN), "Cooldown blocked release");
-			helper.assertFalse(RiteCasting.cast(p, Rite.SUN), "Duplicate release");
-			helper.assertTrue(energy - data.energy() == Rite.SUN.cost, "Incorrect cost");
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON) && OrbitArts.active(p, Rite.HORIZON), "Well failed");
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON), "Cooldown blocked release");
+			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Duplicate release");
+			helper.assertTrue(energy - data.energy() == Rite.HORIZON.cost, "Incorrect cost");
 			RiteCasting.clear(p.getUUID());
-			helper.assertFalse(RiteCasting.cast(p, Rite.SUN), "Recovery lost on interrupted throw");
+			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Recovery lost on ejection");
 		} finally {
 			RiteCasting.clear(p.getUUID());
 		}
 		helper.succeed();
 	}
 
+	private static Mob gravityTarget(GameTestHelper helper, ServerPlayer caster, int offset) {
+		var mob = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 3, 3));
+		mob.setNoAi(true);
+		mob.snapTo(caster.position().add(offset, 0, 5), 180, 0);
+		mob.setDeltaMovement(Vec3.ZERO);
+		return mob;
+	}
+
 	@GameTest(padding = 48)
-	public void wardInterceptsMoonBeforeItReachesTheGround(GameTestHelper helper) {
+	public void horizonPullAndEjectionRespectWards(GameTestHelper helper) {
 		var p = player(helper, 3);
-		var target = player(helper, 10);
-		var shields = MagicShieldManager.global();
-		var server = helper.getLevel().getServer();
-		shields.raise(target.getUUID(), 150, Long.MAX_VALUE);
+		var level = helper.getLevel();
+		var ward = MagicShieldManager.global();
+		var free = gravityTarget(helper, p, 1);
+		var sheltered = gravityTarget(helper, p, -1);
+		ward.raise(sheltered.getUUID(), 100, Long.MAX_VALUE);
 		try {
 			TestingOverrides.setUnrestricted(p.getUUID(), true);
-			int before = PlayerPowers.get(p).energy();
-			helper.assertTrue(RiteCasting.cast(p, Rite.MOON) && RiteCasting.cast(p, Rite.MOON), "Moon cast failed");
-			for (int tick = 0; tick < 40; tick++) CelestialRite.tick(server);
-			var ward = shields.snapshot(target.getUUID(), server.getTickCount()).orElseThrow();
-			helper.assertTrue(ward.integrity() < ward.maximum(), "Orb failed to hit shield");
-			helper.assertTrue(target.getHealth() == target.getMaxHealth(), "Moon bypassed ward");
-			helper.assertTrue(before == PlayerPowers.get(p).energy(), "Test cast cost energy");
-			helper.assertTrue(RiteCasting.cast(p, Rite.MOON), "Testing recovery refused");
+			level.setBlockAndUpdate(p.blockPosition().offset(0, 1, 9), Blocks.STONE.defaultBlockState());
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON), "Gravity well did not form");
+			OrbitArts.tick(level.getServer());
+			helper.assertTrue(free.getDeltaMovement().z > 0, "Well failed to draw the mob toward the aim point");
+			helper.assertTrue(sheltered.getDeltaMovement().lengthSqr() == 0, "Well pierced a ward");
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON), "Early release failed");
+			helper.assertTrue(!OrbitArts.active(p, Rite.HORIZON) && free.getDeltaMovement().z < -1,
+					"Recast failed to invert the pull");
+			helper.assertTrue(sheltered.getDeltaMovement().lengthSqr() == 0, "Release pierced a ward");
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON), "Could not reform well");
+			for (int tick = 1; tick < OrbitMotion.WELL_TICKS; tick++) OrbitArts.tick(level.getServer());
+			helper.assertTrue(free.getHealth() == free.getMaxHealth(), "Well collapsed too early");
+			OrbitArts.tick(level.getServer());
+			helper.assertTrue(!OrbitArts.active(p, Rite.HORIZON) && free.getHealth() < free.getMaxHealth(),
+					"Well did not collapse at seven seconds");
+			helper.assertTrue(sheltered.getHealth() == sheltered.getMaxHealth(), "Collapse penetrated a shield");
 		} finally {
-			com.powers.power.abilities.ForcefieldAbility.clear(target.getUUID());
+			ward.remove(sheltered.getUUID());
 			RiteCasting.clear(p.getUUID());
 			TestingOverrides.clear(p.getUUID());
+			free.discard();
+			sheltered.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void meteorChoirFollowsTheWellEvenAfterTheCasterTurns(GameTestHelper helper) {
+		var p = player(helper, 3);
+		var level = helper.getLevel();
+		var victim = gravityTarget(helper, p, 1);
+		try {
+			TestingOverrides.setUnrestricted(p.getUUID(), true);
+			level.setBlockAndUpdate(p.blockPosition().offset(0, 1, 9), Blocks.STONE.defaultBlockState());
+			helper.assertTrue(RiteCasting.cast(p, Rite.HORIZON), "Well failed");
+			p.snapTo(p.position(), 180, 0);
+			helper.assertTrue(RiteCasting.cast(p, Rite.CHOIR), "Choir failed");
+			helper.assertFalse(RiteCasting.cast(p, Rite.CHOIR), "Duplicate volley opened");
+			for (int tick = 0; tick < 16; tick++) OrbitArts.tick(level.getServer());
+			helper.assertTrue(victim.getHealth() == victim.getMaxHealth(), "Choir struck before descending");
+			for (int tick = 16; tick < OrbitMotion.CHOIR_TICKS; tick++) OrbitArts.tick(level.getServer());
+			helper.assertTrue(!OrbitArts.active(p, Rite.CHOIR) && OrbitArts.active(p, Rite.HORIZON),
+					"The volley and well lost their independent lifetimes");
+			helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), "Choir ignored the well");
+		} finally {
+			RiteCasting.clear(p.getUUID());
+			TestingOverrides.clear(p.getUUID());
+			victim.discard();
 		}
 		helper.succeed();
 	}

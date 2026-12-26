@@ -10,6 +10,7 @@ import com.powers.fx.VisualScarService;
 import com.powers.magic.runtime.MagicRayCollisionRuntime;
 import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
+import com.powers.power.MagicUseGate;
 import com.powers.power.PowerDamage;
 import com.powers.power.PowerTargeting;
 import com.powers.power.abilities.ControlResistance;
@@ -28,7 +29,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -69,35 +74,67 @@ final class CombatImpact {
 	}
 
 	static boolean unmake(ServerPlayer player, boolean brand, boolean dark) {
-		var target = aim(player, 42);
-		if (target == null) return false;
+		var kind = brand ? CombatCue.Kind.BRAND : CombatCue.Kind.DUST;
+		if (!player.isShiftKeyDown()) {
+			var target = aim(player, 42);
+			return target != null && unravel(player, target, dark, kind, false);
+		}
+
+		var level = (ServerLevel) player.level();
+		int hit = 0;
+		for (var target : BoundedEntityCandidates.living(level, player.getBoundingBox().inflate(8), 48,
+				e -> e instanceof Mob && e.isAlive() && e.distanceToSqr(player) <= 64
+						&& !e.hasCustomName() && !e.isInvisible() && !e.isPassenger() && !e.isVehicle()
+						&& !(e instanceof OwnableEntity pet && pet.getOwnerReference() != null)
+						&& !(e instanceof TamableAnimal animal && animal.isTame())
+						&& !(e instanceof AbstractHorse horse && horse.isTamed())
+						&& e.getType() != EntityTypes.VILLAGER && !(e instanceof ShadowCompanionEntity),
+				Comparator.comparingDouble((LivingEntity e) -> e.distanceToSqr(player)))) {
+			if (!MagicUseGate.ongoingAllowed(player) || player.level() != level) break;
+			if (!ordinary(target) || !allowed(player, target) || !player.hasLineOfSight(target)
+					|| ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null) continue;
+			if (unravel(player, target, dark, kind, true) && ++hit == 8) break;
+		}
+		if (hit == 0) return false;
+		PowerFx.ring(level, player.position().add(0, .25, 0), 8, dark || brand ? CastPalette.INK : 0xffc765, 54, .2);
+		PowerFx.sound(level, player.position(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 1.1f, brand ? .54f : 1.2f);
+		return true;
+	}
+
+	private static boolean ordinary(LivingEntity target) {
+		return !(target instanceof ServerPlayer) && target.getMaxHealth() <= 60
+				&& ControlResistance.outcome(target) == ControlResistance.Outcome.FULL;
+	}
+
+	private static boolean unravel(ServerPlayer player, LivingEntity target, boolean dark, CombatCue.Kind kind, boolean area) {
+		boolean brand = kind == CombatCue.Kind.BRAND;
 		var level = (ServerLevel) player.level();
 		var point = target.getBoundingBox().getCenter();
 		var shield = ForcefieldAbility.wardOwner(target, level.getServer().getTickCount());
-		boolean ordinary = !(target instanceof ServerPlayer) && target.getMaxHealth() <= 60
-				&& ControlResistance.outcome(target) == ControlResistance.Outcome.FULL;
+		boolean ordinary = ordinary(target);
 		float damage = ordinary && shield == null ? Math.max(32f, target.getMaxHealth() * 1.7f) : 14;
-		var dust = cue(player, CombatCue.Kind.DUST, point, player.getLookAngle(), target, dark || brand);
+		var direction = area ? point.subtract(player.getEyePosition()).normalize() : player.getLookAngle();
+		var dust = cue(player, brand ? CombatCue.Kind.DUST : kind, point, direction, target, dark || brand);
 		boolean hit = target.hurtServer(level, PowerDamage.source(player), damage);
 		if (!hit && shield == null) return false;
 
 		PowerFx.beam(level, player.getEyePosition(), point, dark || brand ? PowersParticles.ECLIPSE : PowersParticles.FRACTURE, 18);
 		if (!hit) return true;
-		PowerFx.sound(level, point, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), .85f, brand ? .58f : 1.55f);
-		PowerFx.burst(level, point, ParticleTypes.ASH, 22, .45, .1);
+		if (!area) PowerFx.sound(level, point, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), .85f, brand ? .58f : 1.55f);
+		PowerFx.burst(level, point, ParticleTypes.ASH, area ? 7 : 22, .45, .1);
 		if (!target.isAlive() && ordinary) {
 			// Hide just the vanilla death pose. Keep death callbacks, drops and XP intact.
 			target.setInvisible(true);
 			dust.send(player);
-			PowerFx.sound(level, point, SoundEvents.SCULK_CATALYST_BLOOM, 1f, .66f);
-			if (brand) project(player, point, target, dark);
+			if (!area) PowerFx.sound(level, point, SoundEvents.SCULK_CATALYST_BLOOM, 1f, .66f);
+			if (brand) project(player, point, target, dark, direction);
 		}
 		return true;
 	}
 
-	private static void project(ServerPlayer player, Vec3 center, LivingEntity target, boolean dark) {
+	private static void project(ServerPlayer player, Vec3 center, LivingEntity target, boolean dark, Vec3 direction) {
 		ServerLevel level = (ServerLevel) player.level();
-		for (Vec3 ray : new Vec3[]{player.getLookAngle().scale(6), new Vec3(0, -6, 0)}) {
+		for (Vec3 ray : new Vec3[]{direction.scale(6), new Vec3(0, -6, 0)}) {
 			if (!LoadedChunks.contains(level, BlockPos.containing(center.add(ray)))) continue;
 			var hit = level.clip(new ClipContext(center, center.add(ray), ClipContext.Block.COLLIDER,
 					ClipContext.Fluid.NONE, player));
@@ -110,14 +147,20 @@ final class CombatImpact {
 		}
 	}
 
-	static void release(ServerPlayer player, LivingEntity target, boolean dark) {
+	enum Finish { THROW, CRUSH, REND }
+
+	static void release(ServerPlayer player, LivingEntity target, boolean dark, Finish finish) {
 		var level = (ServerLevel) player.level();
 		var center = target.getBoundingBox().getCenter();
-		if (player.isShiftKeyDown()) {
+		if (finish == Finish.CRUSH) {
+			cue(player, CombatCue.Kind.CRUSH, center, player.getLookAngle(), target, dark).send(player);
 			PowerFx.wardImpact(level, center, player.getLookAngle().reverse(), dark ? CastPalette.INK : 0xCD182F, true);
 			PowerFx.burst(level, center, PowersParticles.FRACTURE, 26, .4, .14);
 			PowerFx.sound(level, center, SoundEvents.WARDEN_SONIC_BOOM, .78f, 1.25f);
 			target.hurtServer(level, PowerDamage.source(player), target instanceof ServerPlayer ? 10f : 24f);
+		} else if (finish == Finish.REND) {
+			if (unravel(player, target, dark, CombatCue.Kind.REND, false))
+				PowerFx.sound(level, center, SoundEvents.WARDEN_SONIC_BOOM, .74f, 1.74f);
 		} else {
 			var impulse = ControlResistance.adjustImpulse(player.getLookAngle().scale(2.75).add(0, .35, 0),
 					ControlResistance.outcome(target));
@@ -128,7 +171,7 @@ final class CombatImpact {
 		}
 	}
 
-	static boolean gaze(ServerPlayer player, boolean dark, int age, int cuts) {
+	static int gaze(ServerPlayer player, boolean dark, int age, int cuts) {
 		var level = (ServerLevel) player.level();
 		Vec3 origin = player.getEyePosition();
 		var hit = PowerTargeting.raycast(player, loadedRange(player, 56));
@@ -140,7 +183,7 @@ final class CombatImpact {
 		end = reaction.orElse(end);
 		channel(player, CombatCue.Kind.GAZE, end, player, dark);
 		if (age % 22 == 0) PowerFx.sound(level, origin, SoundEvents.BEACON_AMBIENT, .55f, 1.9f);
-		if (shield.isPresent() || reaction.isPresent()) return false;
+		if (shield.isPresent() || reaction.isPresent()) return 0;
 
 		if (hit instanceof EntityHitResult body && body.getEntity() instanceof LivingEntity target) {
 			if (age % 10 == 0 && allowed(player, target)
@@ -150,28 +193,69 @@ final class CombatImpact {
 			}
 		} else if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && age % 4 == 0) {
 			BlockPos pos = block.getBlockPos();
-			if (!LoadedChunks.contains(level, pos)) return false;
+			if (!LoadedChunks.contains(level, pos)) return 0;
 			PowerFx.burst(level, end, ParticleTypes.SMOKE, 3, .07, .02);
-			var state = level.getBlockState(pos);
-			if (cuts < Math.min(24, PowersConfigLoader.get().terrainScars().maxBlocksPerCast())
-					&& (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES))
-					&& !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0
-					&& !AmethystDampening.isDampenedAt(level, pos) && PowerProtection.mayAffectBlock(player, level, pos)) {
-				return level.destroyBlock(pos, true, player);
+			int budget = Math.min(48, PowersConfigLoader.get().terrainScars().maxBlocksPerCast()) - cuts;
+			if (budget > 0 && cut(player, level, pos)) {
+				// A short vertical seam makes sweeping across a canopy meaningful. Stop on either
+				// side at the first gap, protected cell, tool-resistant block or non-wood.
+				int count = 1;
+				for (int sign = 1; sign >= -1; sign -= 2) {
+					for (int i = 1; i <= 3 && count < budget; i++) {
+						var next = pos.offset(0, i * sign, 0);
+						if (!cut(player, level, next)) break;
+						count++;
+					}
+				}
+				PowerFx.burst(level, end, ParticleTypes.FLAME, 8, .18, .07);
+				PowerFx.sound(level, end, SoundEvents.BLAZE_SHOOT.value(), .46f, 1.81f);
+				return count;
 			}
 			if (age % 12 == 0) VisualScarService.request(level, player, pos, block.getDirection(),
 					VisualScarRules.Impact.FIRE, player.getId() ^ age);
 		}
-		return false;
+		return 0;
 	}
 
-	static void discharge(ServerPlayer player, boolean dark) {
-		var target = aim(player, 32);
-		if (target != null && !target.isInvisible()) {
-			strike(player, target, 9, dark, true);
+	private static boolean cut(ServerPlayer player, ServerLevel level, BlockPos pos) {
+		if (!level.getWorldBorder().isWithinBounds(pos) || !LoadedChunks.contains(level, pos)) return false;
+		var state = level.getBlockState(pos);
+		return (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES))
+				&& !state.hasBlockEntity() && state.getDestroySpeed(level, pos) >= 0
+				&& !AmethystDampening.isDampenedAt(level, pos) && PowerProtection.mayAffectBlock(player, level, pos)
+				&& level.destroyBlock(pos, true, player);
+	}
+
+	static void discharge(ServerPlayer player, boolean dark, int age) {
+		var level = (ServerLevel) player.level();
+		if (PowerProtection.isSafeZone(level, player.position())) return;
+		var hit = PowerTargeting.raycast(player, loadedRange(player, 42));
+		if (hit instanceof EntityHitResult body) {
+			if (body.getEntity() instanceof LivingEntity living && !living.isInvisible() && allowed(player, living))
+				strike(player, living, 11, dark, true);
 			return;
 		}
-		pulse(player, 8, 3, 5, dark);
+
+		// Looking out into open sky projects a path down from the reticle. A single
+		// vertical clip stays in the same loaded chunk. No vanilla lightning or fire.
+		var focus = hit.getLocation();
+		if (hit.getType() == HitResult.Type.MISS) {
+			focus = player.getEyePosition().lerp(focus, .44);
+			if (!LoadedChunks.contains(level, BlockPos.containing(focus))) return;
+			var floor = level.clip(new ClipContext(focus, focus.add(0, -52, 0),
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+			if (floor.getType() != HitResult.Type.MISS) focus = floor.getLocation();
+		}
+		if (!PowerProtection.isSafeZone(level, focus) && LoadedChunks.contains(level, BlockPos.containing(focus))
+				&& level.getWorldBorder().isWithinBounds(BlockPos.containing(focus))
+				&& !AmethystDampening.isDampenedAt(level, BlockPos.containing(focus))
+				&& SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(), player.getEyePosition(), focus).isEmpty()) {
+			channel(player, CombatCue.Kind.SKY, focus, player, dark);
+			PowerFx.burst(level, focus, ParticleTypes.ELECTRIC_SPARK, 9, .31, .18);
+			if (age % 42 == 0) PowerFx.sound(level, focus, SoundEvents.LIGHTNING_BOLT_THUNDER, .52f, 1.63f);
+			pulse(player, focus, 5, 3, 9, dark);
+		}
+		pulse(player, player.position(), 9, 3, 5, dark);
 	}
 
 	static void land(ServerPlayer player, boolean dark) {
@@ -182,15 +266,16 @@ final class CombatImpact {
 		PowerFx.burst(level, feet, PowersParticles.FRACTURE, 36, 2.25, .2);
 		PowerFx.sound(level, feet, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.5f, .76f);
 		PowerFx.sound(level, feet, SoundEvents.WARDEN_SONIC_BOOM, .72f, 1.3f);
-		pulse(player, 11, 10, 24, dark);
+		channel(player, CombatCue.Kind.IMPACT, feet, player, dark);
+		pulse(player, feet, 14, 10, 26, dark);
 	}
 
-	private static void pulse(ServerPlayer player, int radius, int limit, float damage, boolean dark) {
+	private static void pulse(ServerPlayer player, Vec3 center, int radius, int limit, float damage, boolean dark) {
 		var level = (ServerLevel) player.level();
-		for (var target : BoundedEntityCandidates.living(level, player.getBoundingBox().inflate(radius), 48,
+		for (var target : BoundedEntityCandidates.living(level, new net.minecraft.world.phys.AABB(center, center).inflate(radius), 48,
 				e -> e.getType().getCategory() == MobCategory.MONSTER && !e.isInvisible() && e.isAlive()
-						&& e.distanceToSqr(player) <= radius * radius,
-				Comparator.comparingDouble((LivingEntity e) -> e.distanceToSqr(player)))) {
+						&& e.position().distanceToSqr(center) <= radius * radius,
+				Comparator.comparingDouble((LivingEntity e) -> e.position().distanceToSqr(center)))) {
 			if (!allowed(player, target) || !player.hasLineOfSight(target)) continue;
 			strike(player, target, damage, dark, false);
 			if (--limit == 0) break;
@@ -201,6 +286,7 @@ final class CombatImpact {
 		var level = (ServerLevel) player.level();
 		var point = target.getBoundingBox().getCenter();
 		var origin = sky ? point.add(0, 28, 0) : player.getEyePosition();
+		channel(player, sky ? CombatCue.Kind.SKY : CombatCue.Kind.ARC, point, target, dark);
 		PowerFx.beam(level, origin, point, ParticleTypes.ELECTRIC_SPARK, 30);
 		PowerFx.coloredBurst(level, point, dark ? CastPalette.INK : 0xBBEEFF, 9, .28);
 		if (sky) PowerFx.sound(level, point, SoundEvents.LIGHTNING_BOLT_THUNDER, .7f, 1.8f);
@@ -215,7 +301,10 @@ final class CombatImpact {
 		var box = target.getBoundingBox();
 		float width = (float) Math.clamp(box.maxX - box.minX, .15, 5);
 		float height = Math.clamp(target.getBbHeight(), .18f, 5f);
-		int shape = target.getType() == EntityTypes.CREEPER ? 1 : width > height ? 2 : width > height * .55 ? 3 : 0;
+		var type = target.getType();
+		int shape = type == EntityTypes.CREEPER ? 1 : type == EntityTypes.SPIDER || type == EntityTypes.CAVE_SPIDER ? 2
+				: type == EntityTypes.SKELETON || type == EntityTypes.STRAY ? 4 : type == EntityTypes.VILLAGER ? 5
+				: type == EntityTypes.CHICKEN ? 6 : type == EntityTypes.ENDERMAN ? 7 : width > height * .55 ? 3 : 0;
 		return new CombatCue(kind, player.getId(), dark, start, end, width, height, shape);
 	}
 }

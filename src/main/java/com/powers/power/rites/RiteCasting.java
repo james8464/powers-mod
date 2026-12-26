@@ -45,11 +45,30 @@ public final class RiteCasting extends Ability {
 		});
 		for (var rite : Rite.DIAL) root.then(Commands.literal(rite.key).executes(ctx ->
 				cast(ctx.getSource().getPlayerOrException(), rite) ? 1 : 0));
-		return root.then(Commands.literal("restore").executes(ctx -> {
-			var p = ctx.getSource().getPlayerOrException();
-			if (!mayRequest(p) || !MagicUseGate.passes(p, true)) return 0;
-			return CelestialRite.undo(p) ? 1 : 0;
-		}));
+		// A stale key-up can only finish an existing channel. Never start or pay for a new one.
+		var release = Commands.literal("release");
+		for (var rite : Rite.DIAL) {
+			if (!rite.channelled()) continue;
+			release.then(Commands.literal(rite.key).executes(ctx -> {
+				var p = ctx.getSource().getPlayerOrException();
+				if (!CASTS.get(rite).isSelectionAction(p)) return 0;
+				return cast(p, rite) ? 1 : 0;
+			}));
+		}
+		root.then(release);
+		for (String gesture : new String[]{"near", "far", "crush", "rend"}) {
+			root.then(Commands.literal(gesture).executes(ctx -> {
+				var p = ctx.getSource().getPlayerOrException();
+				if (!mayRequest(p) || !CombatRites.active(p, "grip") || !MagicUseGate.ongoingAllowed(p)) return 0;
+				boolean result = switch (gesture) {
+					case "near", "far" -> CombatRites.adjustGrip(p, gesture.equals("near") ? -1 : 1);
+					default -> CombatRites.finishGrip(p, gesture.equals("rend"));
+				};
+				if (result) RitePulse.sync(p);
+				return result ? 1 : 0;
+			}));
+		}
+		return root;
 	}
 
 	private static boolean mayRequest(ServerPlayer p) {
@@ -79,7 +98,7 @@ public final class RiteCasting extends Ability {
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
 		return switch (rite) {
-			case SUN, MOON -> CelestialRite.active(player);
+			case HORIZON -> OrbitArts.active(player, rite);
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.active(player, rite.key);
 			default -> CombatRites.active(player, rite.key);
 		};
@@ -95,7 +114,7 @@ public final class RiteCasting extends Ability {
 	public boolean activate(ServerPlayer p, PlayerPowers.PlayerPowersData data) {
 		boolean dark = darkAlignment(p);
 		boolean success = switch (rite) {
-			case SUN, MOON -> CelestialRite.cast(p, rite == Rite.MOON, dark);
+			case HORIZON, CHOIR -> OrbitArts.cast(p, rite, dark);
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.cast(p, rite.key, dark);
 			default -> CombatRites.cast(p, rite.key, dark);
 		};
@@ -108,23 +127,23 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void tick(MinecraftServer server) {
-		CelestialRite.tick(server);
 		TemporalRites.tick(server);
 		CombatRites.tick(server);
+		OrbitArts.tick(server);
 		RitePulse.tick(server);
 	}
 
 	public static void clear(UUID player) {
-		CelestialRite.clear(player);
 		TemporalRites.clear(player);
 		CombatRites.clear(player);
+		OrbitArts.clear(player);
 		RitePulse.clear(player);
 	}
 
 	public static void reset() {
-		CelestialRite.reset();
 		TemporalRites.reset();
 		CombatRites.reset();
+		OrbitArts.reset();
 		RitePulse.reset();
 	}
 }

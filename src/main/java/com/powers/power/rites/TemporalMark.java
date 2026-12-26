@@ -14,13 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Replays one body's history. Inventory, XP, energy, potion durations and world edits never roll back. */
+/** Replays the caster and eligible nearby creatures. Inventory, XP, energy, potion durations and world edits never roll back. */
 final class TemporalMark {
 	private static final int LIMIT = 1200;
 	private static final int INTERVAL = 4;
 	private static final int REPLAY_TICKS = 16;
 	private final List<Vec3> trail = new ArrayList<>();
 	private final Vec3 anchor;
+	private final List<MobMoment> witnesses;
 	private final Vec3 velocity;
 	private final float yaw;
 	private final float pitch;
@@ -48,6 +49,7 @@ final class TemporalMark {
 		air = player.getAirSupply();
 		fire = player.getRemainingFireTicks();
 		trail.add(anchor);
+		witnesses = MobMoment.capture(player);
 		PowerFx.eventRune(player.level(), anchor, 2.4, ink, 42, 0);
 		PowerFx.sound(player.level(), anchor, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.55f, 1.5f);
 		TemporalRites.note(player, "Moment bound for 60 seconds. Cast again to rewind.");
@@ -58,6 +60,7 @@ final class TemporalMark {
 			if (replay == 0) TemporalRites.note(player, "Your mark is blocked or too far away.");
 			return false;
 		}
+		if (player.position().distanceToSqr(trail.getLast()) > .05) trail.add(player.position());
 		replay = Math.min(REPLAY_TICKS, trail.size());
 		cursor = trail.size();
 		PowerFx.sound(player.level(), player.position(), SoundEvents.BEACON_DEACTIVATE, 0.75f, 1.65f);
@@ -73,7 +76,12 @@ final class TemporalMark {
 				return false;
 			}
 			Vec3 sample = trail.get(cursor);
-			// Falling, sealed or unloaded samples are visual echoes only.
+			// Echoes show the path even over unsupported ground. Only teleport to valid, loaded samples.
+			if ((replay & 1) == 0 && LoadedChunks.contains(player.level(), BlockPos.containing(sample))) {
+				Vec3 spark = sample.add(0, 1, 0);
+				PowerFx.spiral(player.level(), sample, .44, 1.74, dark ? 0x151516 : 0x8EFFF2, 15, replay * .52);
+				PowerFx.burst(player.level(), spark, dark ? PowersParticles.ECLIPSE : PowersParticles.RIBBON, 8, .36, .04);
+			}
 			if (safe(player, sample)) step(player, sample, player.getYRot(), player.getXRot());
 			return true;
 		}
@@ -88,6 +96,9 @@ final class TemporalMark {
 			double phase = -age * Math.PI / 120;
 			Vec3 center = anchor.add(0, 0.1, 0);
 			PowerFx.rune(player.level(), center, 1.35, ink, 24, phase / 6);
+			if (age % 20 == 0) {
+				PowerFx.spiral(player.level(), center, .58, 2.15, dark ? 0x0D0E0F : 0x89FEE3, 22, phase);
+			}
 			PowerFx.beam(player.level(), center, center.add(Math.sin(phase), 0, Math.cos(phase)),
 					PowerFx.dust(dark ? 0x494949 : 0xF4FFFF, 0.7f), 7);
 		}
@@ -126,6 +137,7 @@ final class TemporalMark {
 		player.setDeltaMovement(velocity);
 		player.syncVelocity = true;
 		player.setInvulnerableTime(20);
+		for (var witness : witnesses) witness.rewind(player, ink);
 		PowerFx.eventSpiral(player.level(), anchor, 1.65, 2.6, ink, 42, Math.PI);
 		PowerFx.eventRune(player.level(), anchor, 2.6, ink, 42, Math.PI);
 		PowerFx.sound(player.level(), anchor, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 0.7f, 1.8f);

@@ -31,6 +31,7 @@ import java.util.UUID;
 final class TemporalStride {
 	private static final Identifier SPEED = PowersMod.id("stillstride");
 	private static final int LIMIT = 32;
+	private static final int RADIUS = 15;
 	private static int runners;
 	private final Map<UUID, Entity> held = new HashMap<>();
 	private final ServerPlayer owner;
@@ -46,7 +47,7 @@ final class TemporalStride {
 	static TemporalStride start(ServerPlayer player, boolean dark) {
 		var movement = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (movement == null || movement.hasModifier(SPEED) || player.isPassenger()) return null;
-		movement.addTransientModifier(new AttributeModifier(SPEED, 2.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		movement.addTransientModifier(new AttributeModifier(SPEED, 3.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		return new TemporalStride(player, dark);
 	}
 
@@ -83,14 +84,14 @@ final class TemporalStride {
 			previous = now;
 		}
 		if (age % 12 == 0) {
-			PowerFx.ring(level, owner.position().add(0, 0.08, 0), 10, TemporalRites.tint(dark), 42, -age * 0.05);
+			PowerFx.ring(level, owner.position().add(0, 0.08, 0), RADIUS, TemporalRites.tint(dark), 42, -age * 0.05);
 		}
 		return true;
 	}
 
 	private boolean eligible(Mob mob) {
 		var level = owner.level();
-		return mob.isAlive() && !mob.isPassenger() && !mob.isVehicle() && mob.distanceToSqr(owner) <= 100
+		return mob.isAlive() && !mob.isPassenger() && !mob.isVehicle() && mob.distanceToSqr(owner) <= RADIUS * RADIUS
 				&& !BodyProxyManager.isProxy(mob) && ControlResistance.outcome(mob) == ControlResistance.Outcome.FULL
 				&& !MagicShieldManager.global().active(mob.getUUID(), level.getServer().getTickCount())
 				&& !AmethystDampening.isDampened(mob)
@@ -100,11 +101,11 @@ final class TemporalStride {
 
 	private void scan() {
 		var level = owner.level();
-		var area = owner.getBoundingBox().inflate(10);
+		var area = owner.getBoundingBox().inflate(RADIUS);
 		Set<UUID> found = new HashSet<>();
 		for (var shot : BoundedEntityCandidates.ofClass(level, Projectile.class, area, LIMIT,
 				p -> p.isAlive() && p.getOwner() != owner && !p.isPassenger() && !p.isVehicle()
-						&& p.distanceToSqr(owner) <= 100 && !PowerProtection.isSafeZone(level, p.position()))) {
+						&& p.distanceToSqr(owner) <= RADIUS * RADIUS && !PowerProtection.isSafeZone(level, p.position()))) {
 			freeze(shot, found);
 		}
 		if (found.size() < LIMIT) {
@@ -113,9 +114,11 @@ final class TemporalStride {
 				freeze(mob, found);
 			}
 		}
-		var departed = new HashSet<>(held.keySet());
-		departed.removeAll(found);
-		thaw(departed);
+		if (held.size() != found.size()) {
+			var departed = new HashSet<>(held.keySet());
+			departed.removeAll(found);
+			thaw(departed);
+		}
 	}
 
 	private void freeze(Entity entity, Set<UUID> found) {
@@ -132,6 +135,13 @@ final class TemporalStride {
 		}
 		found.add(id);
 		entity.setDeltaMovement(Vec3.ZERO);
+		if (age % 12 == 0 && found.size() <= 5 && !entity.isInvisible()) {
+			double phase = age * .04 + entity.getId();
+			Vec3 pivot = entity.getBoundingBox().getCenter();
+			Vec3 side = new Vec3(Math.cos(phase), .25, Math.sin(phase)).scale(entity.getBbWidth() * .8 + .28);
+			PowerFx.beam(owner.level(), pivot.subtract(side), pivot.add(side),
+					PowerFx.dust(dark ? 0x0D0D0D : 0x80F8FF, .57f), 6);
+		}
 		if (entity instanceof Projectile && age % 4 == 0) {
 			// Correct client prediction without writing a persistent no-gravity flag.
 			entity.syncVelocity = true;

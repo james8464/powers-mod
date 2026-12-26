@@ -58,7 +58,11 @@ public final class CombatRenderer {
 			case GRIP -> 6;
 			case STORM -> 9;
 			case BRAND -> 340;
-			case DUST -> 52;
+			case DUST, REND -> 52;
+			case CRUSH, SKY -> 18;
+			case ARC -> 11;
+			case DIVE -> 5;
+			case IMPACT -> 32;
 		};
 		if (life < 10) {
 			for (int i = 0; i < ACTIVE.size(); i++) {
@@ -98,6 +102,7 @@ public final class CombatRenderer {
 			visible.add(stroke);
 		}
 		if (visible.isEmpty()) return;
+		boolean crowded = visible.size() > 13;
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(), (ignored, out) -> {
 			for (Stroke stroke : visible) {
 				double age = time - stroke.start;
@@ -116,7 +121,15 @@ public final class CombatRenderer {
 						if (self) view.branches(out, phase, alpha, cue.dark(), reduced);
 						else mantle(out, cue, b, phase, alpha, reduced);
 					}
-					case DUST -> CombatAsh.dust(out, cue, a, age / stroke.life, scale, reduced);
+					case SKY -> new StormFilaments(out, cue.dark(), reduced || crowded, alpha).sky(b, (int) stroke.start, age);
+					case ARC -> new StormFilaments(out, cue.dark(), reduced || crowded, alpha).arc(a, b, (int) stroke.start, age);
+					case DIVE -> {
+						if (self) view.descent(out, phase, alpha, cue.dark(), reduced);
+						else new StormFilaments(out, cue.dark(), reduced || crowded, alpha).arc(a.add(0, 14, 0), b, (int) stroke.start, age);
+					}
+					case IMPACT -> new StormFilaments(out, cue.dark(), reduced || crowded, alpha).impact(b, (int) stroke.start, age);
+					case CRUSH -> CombatAsh.implode(out, cue, a, age / stroke.life, scale, reduced);
+					case REND, DUST -> CombatAsh.dust(out, cue, a, age / stroke.life, scale, reduced);
 					case BRAND -> CombatAsh.brand(out, cue, a, age / stroke.life, scale);
 				}
 			}

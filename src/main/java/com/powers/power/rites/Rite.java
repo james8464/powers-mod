@@ -3,19 +3,19 @@ package com.powers.power.rites;
 import java.util.List;
 import java.util.Locale;
 
-/** The eleven glyphs on the astrolabe. Each draws on an existing school of magic. */
+/** The glyphs on the astrolabe. Each draws on an existing school of magic. */
 public enum Rite {
-	SUN("starfall", 9, 100, 90, 0xffbb51, "Sunfall", "Raise a sun. Aim and cast again to hurl it. Burns a crater."),
-	MOON("gravity_displacement", 8, 80, 75, 0xabdaff, "Moonfall", "Draw down the moon. Cast again to launch it. Tears out a crater."),
-	QUICKENING("time_freeze", 5, 35, 35, 0xffdb8b, "Hour Tide", "Rush daylight forward. Cast again to halt the tide."),
+	QUICKENING("time_freeze", 5, 35, 35, 0xffdb8b, "Hour Tide", "Hold to race through a day. Release to stop."),
 	REWIND("time_shift", 7, 60, 90, 0x62e1cb, "Last Thread", "Anchor your life for 60s. Recast or take lethal damage to return."),
-	REWRITE("plant_healing_acceleration", 6, 55, 45, 0x99db82, "Worldweave", "Change the local biome. Cast again within 60s to undo."),
+	REWRITE("plant_healing_acceleration", 6, 55, 45, 0x99db82, "Worldweave", "Sneak for a second biome. Recast within 60s to undo."),
 	STILLSTRIDE("super_speed", 5, 36, 25, 0x89f1fc, "Stillstride", "Outrun nearby mobs and projectiles. Recast to stop."),
 	STORMHEART("lightning_strike", 7, 64, 40, 0x8daeff, "Stormheart", "Take flight in a storm. Recast to dive. Sneak and recast to land."),
-	GRIP("telekinesis", 2, 24, 8, 0xff5b68, "Red Grip", "Seize a mob. Recast to throw. Sneak and recast to crush."),
-	GAZE("energy_beam", 3, 28, 10, 0xff8653, "Ember Eyes", "Sweep twin rays through enemies and trees. Recast to stop."),
-	SUNDER("energy_drain", 4, 40, 18, 0xffdcab, "Unbinding", "Unravel a creature into a cloud of dust."),
-	EFFIGY("void_beam", 6, 48, 24, 0xbaaeda, "Hollow Print", "Sever a creature from its shadow. A fatal hit leaves an imprint.");
+	GRIP("telekinesis", 2, 24, 8, 0xff5b68, "Red Grip", "Hold, scroll to move. Left crushes, right rends. Release to throw."),
+	GAZE("energy_beam", 3, 28, 10, 0xff8653, "Ember Eyes", "Hold to cut through enemies and trees. Release to stop."),
+	SUNDER("energy_drain", 4, 40, 18, 0xffdcab, "Unbinding", "Snap a creature into dust. Sneak to sweep a group."),
+	EFFIGY("void_beam", 6, 48, 24, 0xbaaeda, "Hollow Print", "Sever a creature from its shadow. Sneak to mark a group."),
+	HORIZON("gravity_displacement", 7, 65, 42, 0x69d7eb, "Event Horizon", "Pull creatures into a gravity well. Cast again to eject them."),
+	CHOIR("starfall", 8, 78, 54, 0xffcc86, "Meteor Choir", "Call six falling stars. A gravity well draws them to its heart.");
 
 	public static final List<Rite> DIAL = List.of(values());
 	public final String key;
@@ -38,5 +38,8 @@ public enum Rite {
 		this.hint = hint;
 	}
 
-	public boolean celestial() { return this == SUN || this == MOON; }
+	public boolean channelled() {
+		return this == QUICKENING || this == GAZE || this == GRIP;
+	}
+
 }

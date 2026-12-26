@@ -37,10 +37,22 @@ public final class TemporalRitesGameTests {
 	@GameTest(maxTicks = 40, padding = 48)
 	public void threadReturnsOnceWithoutRollingBackInventory(GameTestHelper helper) {
 		var player = position(helper, RiteTestPilot.survival(helper), 0);
+		var cow = helper.spawn(EntityTypes.COW, new BlockPos(1, 2, 1));
+		var sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(1, 2, 2));
 		try {
 			Vec3 anchor = player.position();
 			float health = player.getHealth();
+			Vec3 pasture = anchor.add(0, 0, 3);
+			Vec3 blocked = anchor.add(3, 0, 3);
+			helper.getLevel().setBlockAndUpdate(BlockPos.containing(pasture).below(), Blocks.STONE.defaultBlockState());
+			helper.getLevel().setBlockAndUpdate(BlockPos.containing(blocked).below(), Blocks.STONE.defaultBlockState());
+			cow.snapTo(pasture, 0, 0);
+			sheep.snapTo(blocked, 0, 0);
 			helper.assertTrue(TemporalRites.cast(player, "rewind", false), "Mark refused");
+			cow.snapTo(pasture.add(0, 0, 2), 0, 0);
+			cow.setHealth(2);
+			sheep.snapTo(blocked.add(0, 0, 2), 0, 0);
+			helper.getLevel().setBlockAndUpdate(BlockPos.containing(blocked), Blocks.STONE.defaultBlockState());
 			player.snapTo(anchor.add(3, 0, 0), 0, 0);
 			player.setHealth(3);
 			player.giveExperienceLevels(4);
@@ -50,6 +62,10 @@ public final class TemporalRitesGameTests {
 			advance(helper, 17);
 			helper.assertTrue(player.position().distanceToSqr(anchor) < 0.001 && player.getHealth() == health
 					&& player.experienceLevel == levels && !TemporalRites.active(player, "rewind"), "Rewind state mismatch");
+			helper.assertTrue(cow.position().distanceToSqr(pasture) < .001 && cow.getHealth() == 2,
+					"Nearby mob did not return to its mark or regained health");
+			helper.assertTrue(sheep.position().distanceToSqr(blocked) > 1,
+					"Rewind forced a mob into a newly occupied block");
 			helper.assertTrue(TemporalRites.cast(player, "rewind", true), "Dark mark refused");
 			player.snapTo(anchor.add(2, 0, 0), 0, 0);
 			helper.assertFalse(TemporalRites.preventDeath(player, player.damageSources().genericKill()), "Operator kill intercepted");
@@ -64,6 +80,8 @@ public final class TemporalRitesGameTests {
 							+ " mark=" + TemporalRites.active(player, "rewind") + " position=" + player.position());
 		} finally {
 			TemporalRites.clear(player.getUUID());
+			cow.discard();
+			sheep.discard();
 		}
 		helper.succeed();
 	}
@@ -77,7 +95,8 @@ public final class TemporalRitesGameTests {
 		Vec3 velocity = new Vec3(0.2, 0.1, -0.5);
 		target.setDeltaMovement(velocity);
 		var arrow = helper.spawn(EntityTypes.ARROW, new BlockPos(1, 2, 2));
-		arrow.snapTo(first.position().add(1.5, 1.4, 2), 0, 0);
+		// The outer field now catches shots before they enter the old ten-block radius.
+		arrow.snapTo(first.position().add(1.5, 1.4, 12), 0, 0);
 		arrow.setDeltaMovement(velocity);
 		double baseline = first.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		try {
@@ -90,7 +109,7 @@ public final class TemporalRitesGameTests {
 			helper.assertTrue(TemporalRites.suspended(arrow) && arrow.tickCount == shotAge
 					&& arrow.getDeltaMovement().lengthSqr() == 0, "Arrow advanced inside the shutter");
 			helper.assertTrue(TemporalRites.suspended(target) && target.tickCount == age
-					&& !TemporalRites.suspended(second) && first.getAttributeValue(Attributes.MOVEMENT_SPEED) > baseline,
+					&& !TemporalRites.suspended(second) && first.getAttributeValue(Attributes.MOVEMENT_SPEED) > baseline * 4,
 					"Stillstride did not freeze only the mob");
 			TemporalRites.clear(first.getUUID());
 			helper.assertTrue(TemporalRites.suspended(target) && first.getAttributeValue(Attributes.MOVEMENT_SPEED) == baseline,
@@ -128,6 +147,15 @@ public final class TemporalRitesGameTests {
 			advance(helper, 20);
 			helper.assertTrue(manager.getInstance(clock).totalTicks() == accelerated
 					&& manager.getInstance(clock).rate() == rate, "Time kept advancing or changed rate");
+			helper.assertTrue(TemporalRites.cast(player, "quickening", true), "Dark quickening refused");
+			advance(helper, 240);
+			helper.assertTrue(manager.getInstance(clock).totalTicks() == accelerated + 24000
+					&& !TemporalRites.active(player, "quickening"), "Hour Tide did not complete exactly one day");
+			helper.assertTrue(TemporalRites.cast(player, "quickening", false), "Repeat channel refused");
+			manager.setPaused(clock, true);
+			advance(helper, 1);
+			helper.assertTrue(!TemporalRites.active(player, "quickening")
+					&& manager.getInstance(clock).totalTicks() == accelerated + 24000, "Ignored a pause during the channel");
 		} finally {
 			TemporalRites.clear(player.getUUID());
 			manager.setTotalTicks(clock, ticks);
@@ -152,6 +180,16 @@ public final class TemporalRitesGameTests {
 			advance(helper, 40);
 			helper.assertTrue(level.getBiome(origin).equals(original) && !TemporalRites.active(player, "rewrite"),
 					"Biome restoration did not finish");
+			player.setShiftKeyDown(true);
+			boolean desert = original.is(Biomes.SNOWY_PLAINS);
+			helper.assertTrue(TemporalRites.cast(player, "rewrite", desert), "Seasonal weave refused");
+			player.setShiftKeyDown(false);
+			advance(helper, 40);
+			helper.assertTrue(level.getBiome(origin).is(desert ? Biomes.DESERT : Biomes.SNOWY_PLAINS)
+					&& level.getBlockState(origin.below()).is(Blocks.STONE), "Seasonal weave rewrote a block or lost alignment");
+			helper.assertTrue(TemporalRites.cast(player, "rewrite", !desert), "Seasonal mend refused");
+			advance(helper, 40);
+			helper.assertTrue(level.getBiome(origin).equals(original), "Seasonal restoration failed");
 		} finally {
 			TemporalRites.clear(player.getUUID());
 		}

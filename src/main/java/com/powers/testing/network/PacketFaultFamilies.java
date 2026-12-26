@@ -45,7 +45,7 @@ public final class PacketFaultFamilies {
 			case "beam_fx" -> PacketFaultFamily.BEAM_FX;
 			case "shape_fx" -> PacketFaultFamily.SHAPE_FX;
 			case "semantic_fx_batch" -> PacketFaultFamily.SEMANTIC_BATCH;
-			case "celestial_ruin_fx", "celestial_rite_fx" -> PacketFaultFamily.CELESTIAL_RUIN;
+			case "celestial_ruin_fx", "orbit_arts_fx" -> PacketFaultFamily.CELESTIAL_RUIN;
 			case "layered_audio" -> PacketFaultFamily.EVENT_AUDIO;
 			default -> PacketFaultFamily.OTHER;
 		};

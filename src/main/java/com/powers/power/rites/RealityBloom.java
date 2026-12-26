@@ -28,6 +28,7 @@ final class RealityBloom {
 	private final Holder<Biome> replacement;
 	private final BlockPos center;
 	private final boolean dark;
+	private final boolean seasonal;
 	private int undoTicks;
 	private int age;
 	private boolean reverting;
@@ -50,10 +51,12 @@ final class RealityBloom {
 		if (!PowerProtection.mayAffectBlock(player, level, center)
 				|| !PowerProtection.mayRitual(player, level, center)) return null;
 		var registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
-		var key = dark ? Biomes.PALE_GARDEN : Biomes.CHERRY_GROVE;
+		boolean seasonal = player.isShiftKeyDown();
+		var key = seasonal ? (dark ? Biomes.DESERT : Biomes.SNOWY_PLAINS)
+				: (dark ? Biomes.PALE_GARDEN : Biomes.CHERRY_GROVE);
 		if (!registry.containsKey(key)) return null;
-		TemporalRites.note(player, dark ? "Pale Garden · Cast again within 60s to mend." :
-				"Cherry Grove · Cast again within 60s to mend.");
+		String biome = seasonal ? (dark ? "Desert" : "Snowy Plains") : (dark ? "Pale Garden" : "Cherry Grove");
+		TemporalRites.note(player, biome + " · Cast again within 60s to mend.");
 		PowerFx.sound(level, player.position(), SoundEvents.BEACON_ACTIVATE, 0.68f, dark ? 0.55f : 1.6f);
 		return new RealityBloom(player, center, dark, registry.getOrThrow(key));
 	}
@@ -61,6 +64,7 @@ final class RealityBloom {
 	private RealityBloom(ServerPlayer player, BlockPos center, boolean dark, Holder<Biome> replacement) {
 		this.center = center;
 		this.dark = dark;
+		this.seasonal = player.isShiftKeyDown();
 		this.replacement = replacement;
 		var level = player.level();
 		List<Section> parts = new ArrayList<>();
@@ -139,13 +143,15 @@ final class RealityBloom {
 		double radius = 0.7 + (RADIUS - 0.7) * Math.sin(t * Math.PI / 2);
 		Vec3 origin = Vec3.atBottomCenterOf(center);
 		var level = player.level();
-		int ink = dark ? 0x141414 : 0xFFA6C7;
+		int ink = seasonal ? (dark ? 0x2C241C : 0x95EBFF) : (dark ? 0x141414 : 0xFFA6C7);
+		var flakes = seasonal ? (dark ? ParticleTypes.ASH : ParticleTypes.SNOWFLAKE)
+				: (dark ? ParticleTypes.PALE_OAK_LEAVES : ParticleTypes.CHERRY_LEAVES);
 		PowerFx.ring(level, origin.add(0, 0.15, 0), radius, ink, 42, t * Math.PI);
 		for (int n = 0; n < 4; n++) {
 			double a = t * Math.PI + n * Math.PI * 0.5;
 			double lift = Math.sin(t * Math.PI) * 2.8;
 			Vec3 point = origin.add(radius * Math.sin(a), 0.5 + lift, radius * Math.cos(a));
-			PowerFx.burst(level, point, dark ? ParticleTypes.PALE_OAK_LEAVES : ParticleTypes.CHERRY_LEAVES, 7, 1.15, 0.05);
+			PowerFx.burst(level, point, flakes, 7, 1.15, 0.05);
 			if (tick % 6 == 0) PowerFx.spiral(level, point.add(0, -lift, 0), 0.8, lift + 2, ink, 18, a);
 		}
 		if (tick % 8 == 0) PowerFx.sound(level, origin, dark ? SoundEvents.PALE_HANGING_MOSS_IDLE :
