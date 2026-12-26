@@ -58,7 +58,7 @@ public final class CombatRenderer {
 			case GRIP -> 6;
 			case STORM -> 9;
 			case BRAND -> 340;
-			case DUST -> 38;
+			case DUST -> 52;
 		};
 		if (life < 10) {
 			for (int i = 0; i < ACTIVE.size(); i++) {

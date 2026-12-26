@@ -259,6 +259,7 @@ public class PowersClient implements ClientModInitializer {
 		ClientVisualScarRenderer.initialize();
 		com.powers.client.fx.CelestialRiteRenderer.initialize();
 		com.powers.client.fx.CombatRenderer.initialize();
+		com.powers.client.fx.TimeLens.initialize();
 		com.powers.client.fx.ClientImpactFront.initialize();
 		com.powers.client.fx.ClientWardRenderer.initialize();
 		com.powers.client.fx.HeavenfallInfall.initialize();

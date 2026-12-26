@@ -44,10 +44,12 @@ public final class AstrolabeScreen extends Screen {
 		dark = false;
 	}
 
+	public static int activeRites() { return active; }
+	public static boolean darkLens() { return active == 0 ? ClientPowerState.darkness() : dark; }
+
 	/** Active casts survive switching the dial. Mark only those available for a second tap. */
 	public static void hud(GuiGraphicsExtractor g, Minecraft mc) {
 		if (mc.gui.screen() != null || mc.player.isSpectator()) return;
-		TimeLens.render(g, mc, active, dark || ClientPowerState.darkness());
 		if (active == 0 && showBound <= 0) return;
 		int y = mc.getWindow().getGuiScaledHeight() / 2;
 		int x = 17;

@@ -31,7 +31,8 @@ final class CombatAsh {
 		Vec3 up = Math.abs(normal.y) > .5 ? NORTH : UP;
 		Vec3 side = up.cross(normal);
 		String[] image = MASKS[cue.shape()];
-		double width = cue.width() * 1.45;
+		double width = cue.width() * (cue.shape() == 3 ? 1.82 : 1.45);
+		if (up == UP) center = center.add(0, cue.height() * .21, 0);
 		double height = cue.height() * 1.06;
 		double fade = scale * Math.min(1, 6 * (1 - t));
 		for (int y = 0; y < image.length; y++) {
@@ -43,8 +44,11 @@ final class CombatAsh {
 				var point = center.add(up.scale(row)).add(side.scale((x + start - 12) * width / 24));
 				double rx = (x - start) * width / 24;
 				double ry = height / (2 * image.length);
-				tile(out, point, side, up, rx + .027, ry + .024,
-						cue.dark() ? 0x791218 : 0x9F522B, fade * (.12 + .65 * Math.exp(-18 * t)));
+				double burn = Math.exp(-12 * t);
+				tile(out, point, side, up, rx + .094, ry + .081,
+						cue.dark() ? 0x09090c : 0xf47124, .36 * fade * burn);
+				tile(out, point, side, up, rx + .034, ry + .028,
+						cue.dark() ? 0x292626 : 0xffa749, fade * (.12 + .85 * burn));
 				tile(out, point.add(normal.scale(.001)), side, up, rx, ry, 0x060505, .94 * fade);
 			}
 		}
@@ -60,14 +64,25 @@ final class CombatAsh {
 				if (image[y].charAt(x) == '0') continue;
 				int seed = (y * 12 + x + cue.owner() * 31) * 0x9E3779B9;
 				double drift = (((seed ^ (seed >>> 16)) & 255) - 128) / 128.0;
-				double p = Math.clamp((t - row * .29) * 1.45, 0, 1);
-				var point = center.add(side.scale((x - 5.5) * cue.width() * .10 + drift * p))
-						.add(0, (.5 - row) * cue.height() + p * p * (1.9 + drift), 0)
+				double p = Math.clamp((t - row * .24) * 1.34, 0, 1);
+				if (p >= 1) continue;
+				double heat = Math.sin(p * Math.PI);
+				double wind = Math.sin(5 * p + row * 4) * .57 + drift * 1.54;
+				double rise = p * (1.85 + drift) + heat * ((seed >>> 10 & 255) / 255.0);
+				var point = center.add(side.scale((x - 5.5) * cue.width() * .13 + wind * p))
+						.add(0, (.5 - row) * cue.height() + rise, 0)
 						.add(cue.to().scale(p * (1.3 + drift)));
-				double r = (.041 + .014 * drift) * (1 - p * .7);
-				int rgb = cue.dark() ? (seed % 6 == 0 ? 0x761918 : 0x050409)
-						: p < .15 ? 0xFFF0B5 : seed % 4 == 0 ? 0xFFAA41 : 0x45352A;
-				tile(out, point, side, UP, r, r, rgb, Math.min(1, (1 - p) * 3) * scale);
+				double r = (.070 + .022 * drift) * (1 - p * .66);
+				boolean ember = seed % 3 == 0;
+				int rgb = cue.dark() ? (ember ? 0x292526 : 0x050409)
+						: p < .12 ? 0xFFF0B5 : ember ? 0xFFAC42 : 0x45352A;
+				double alpha = Math.min(1, (1 - p) * 3) * scale;
+				if (ember && !reduced) {
+					tile(out, point, side, UP, r * 2.4, r * 2.4, cue.dark() ? 0x020202 : 0xff8127, .31 * alpha);
+					var trail = point.add(side.scale(-wind * .095 * heat)).add(0, -.27 * heat, 0);
+					CombatRenderer.line(out, point, trail, r * .35, rgb, .62 * alpha);
+				}
+				tile(out, point, side, UP, r, r, rgb, alpha);
 			}
 		}
 	}
