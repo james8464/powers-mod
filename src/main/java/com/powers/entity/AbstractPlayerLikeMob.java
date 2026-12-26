@@ -45,6 +45,9 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	private static final double ELITE_GUARDIAN_ARMOR = 22.0;
 	private static final double ELITE_GUARDIAN_DAMAGE = 34.0;
 	private @Nullable LongLivedSummonRecord summonRecord;
+	private @Nullable UUID volleyTarget;
+	private int volleyAt;
+	private PlayerLikeMobRules.Cast opener = PlayerLikeMobRules.Cast.NONE;
 
 	protected AbstractPlayerLikeMob(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
@@ -64,6 +67,8 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	@Override
 	protected final void registerGoals() {
 		goalSelector.addGoal(1, new FloatGoal(this));
+		if (this instanceof FirstVessel || this instanceof RealmHerald || usesSharedRangedCombat())
+			goalSelector.addGoal(2, new CombatFlankGoal(this));
 		goalSelector.addGoal(2, new GuardianTacticalGoal(this));
 		goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
 		goalSelector.addGoal(6, new RandomStrollGoal(this, 0.9));
@@ -154,16 +159,28 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 					: com.powers.item.artifact.ArtifactAlignment.DARKNESS);
 		}
 		if (!usesSharedRangedCombat()) return;
+		// Keep one follow-up tied to the same opponent, even if the first hit broke a ward.
 		var cast = PlayerLikeMobRules.castAt(tickCount);
-		if (cast == PlayerLikeMobRules.Cast.NONE) return;
-		LivingEntity target = getTarget();
-		if (target == null || !target.isAlive() || distanceToSqr(target) > 32.0 * 32.0
-				|| !getSensing().hasLineOfSight(target)
-				|| PowerProtection.isSafeZone(level, target.position())) {
-			return;
-		}
+		boolean followUp = volleyTarget != null && tickCount >= volleyAt;
+		if (!followUp && cast == PlayerLikeMobRules.Cast.NONE) return;
+		var target = getTarget();
+		UUID previous = volleyTarget;
+		volleyTarget = null;
+		if (target == null || !target.isAlive() || !canAttack(target)
+				|| followUp && !target.getUUID().equals(previous)
+				|| distanceToSqr(target) > 32 * 32 || !getSensing().hasLineOfSight(target)
+				|| PowerProtection.isSafeZone(level, target.position())
+				|| SpellFieldManager.isSanctuaryProtected(level, target)
+				|| AmethystDampening.isDampened(target) || AmethystDampening.isDampened(this)) return;
+		cast = PlayerLikeMobRules.volley(followUp ? opener : cast, followUp,
+				CombatCombinations.wardIntegrity(level, target) > 0, distanceToSqr(target));
 		if (cast == PlayerLikeMobRules.Cast.LIGHTNING) castLightning(level, target);
 		else if (cast == PlayerLikeMobRules.Cast.FIREBALL) castFireball(level, target);
+		if (!followUp && target.isAlive()) {
+			opener = cast;
+			volleyTarget = target.getUUID();
+			volleyAt = tickCount + (eliteGuardian() ? 15 : 24);
+		}
 	}
 
 	private void castLightning(ServerLevel level, LivingEntity target) {
@@ -183,7 +200,8 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 	}
 
 	private void castFireball(ServerLevel level, LivingEntity target) {
-		Vec3 direction = target.getEyePosition().subtract(getEyePosition()).normalize();
+		Vec3 direction = PlayerLikeMobRules.lead(target.getEyePosition().subtract(getEyePosition()),
+				target.getKnownMovement());
 		DarknessFireballProjectile fireball = new DarknessFireballProjectile(
 				level, this, direction, radiantCombat());
 		fireball.setPos(getEyePosition().add(direction.scale(1.2)));

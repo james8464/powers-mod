@@ -86,6 +86,8 @@ public final class SingularityTerrain {
 				|| !PowerProtection.mayAffectBlock(owner, level, pos)
 				|| SpellFieldManager.firstHarmfulRayIntercept(level, owner.getUUID(), center, Vec3.atCenterOf(pos)).isPresent()
 				|| level.getBlockState(pos) != state) return null;
-		return level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS) ? state : null;
+		if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS)) return null;
+		ScarMemory.record(level, pos, state);
+		return state;
 	}
 }

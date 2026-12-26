@@ -19,6 +19,8 @@ final class ShadowOrderLanguage {
 	static String direct(String input, ShadowConversationMemory memory) {
 		String line = REQUEST.matcher(input.strip().replaceAll("\\s+", " ").replace('’', '\'').replaceFirst("[.?!]+$", "")).replaceFirst("")
 				.replaceFirst("(?:,? please|,? now|,? for me|,? right now|,? thanks|,? if you (?:can|could)|,? would you)+$", "");
+		if (line.matches("what are you doing|how is it going|where are you|report in|status report|are you there yet|what are your orders"))
+			return "sense watch report";
 		if (line.equals("don't do that") || line.equals("do not do that")) return line;
 		if (line.matches("am i safe|is it safe here|is anyone else here|tell me who is around"))
 			return line.contains("safe") ? "sense danger" : "sense players";
@@ -34,6 +36,13 @@ final class ShadowOrderLanguage {
 		}
 		if (line.equals("don't let anything hurt me")) return "guard me";
 		if (line.matches("(?:don't|dont) wander off")) return "follow me";
+		if (line.matches("(?:stop|cancel|end) (?:the |your )?(?:watch|patrol|pursuit|tracking|guard duty|guarding|following|scouting|orders?)"))
+			return "stop";
+		if (line.equals("keep an eye on me")) return "guard me";
+		line = line.replaceFirst("^(?:protect|defend|watch over|keep watch over|guard) (here|there|this (?:place|spot|village|area|position)|our position)(?: while i(?:'m| am) (?:away|gone))?$", "guard $1")
+				.replaceFirst("^(?:stand guard|keep watch) (?:at |over )?", "guard ")
+				.replaceFirst("^(?:track|tail|follow|keep an eye on|watch) (?:the player )?([a-z0-9_]{1,16})(?: and (?:let me know|tell me) (?:if|when) they move| and report back)?$", "track $1");
+		if (line.equals("track me")) return "follow me";
 		if (INDIRECT.matcher(line).find()) return "";
 		line = line.replaceFirst("^(?:i(?:'d| would) like (?:you to )?|do me a favou?r and |go on and |be good and )", "")
 				.replaceFirst("^(?:just |quickly |go ahead and |go and |be a dear and )+", "");

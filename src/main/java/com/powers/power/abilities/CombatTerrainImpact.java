@@ -174,8 +174,9 @@ public final class CombatTerrainImpact {
 						hardness, rank)
 				: !forbidden && Float.isFinite(hardness) && hardness >= 0.0F
 						&& hardness <= CombatTerrainRules.maximumHardness(rank);
-		return breakable
-				&& level.destroyBlock(pos, false, caster);
+		if (!breakable || !level.destroyBlock(pos, false, caster)) return false;
+		com.powers.power.rites.ScarMemory.record(level, pos, state);
+		return true;
 	}
 
 	/** Converts a capped disc into living Darkness without bypassing protection or loaded chunks. */
@@ -188,14 +189,7 @@ public final class CombatTerrainImpact {
 			BlockPos sample = origin.offset((int) Math.round(Math.cos(angle) * radial), 0,
 					(int) Math.round(Math.sin(angle) * radial));
 			BlockPos ground = solidNear(level, sample, 3);
-			if (ground == null || !PowerProtection.mayAffectBlock(caster, level, ground)) continue;
-			BlockState state = level.getBlockState(ground);
-			if (!com.powers.force.LivingForceRules.mayReplace(state.isAir(),
-					!state.getFluidState().isEmpty(), false,
-					state.is(com.powers.force.LivingForceManager.FORCE_SPREAD_IMMUNE),
-					state.getDestroySpeed(level, ground))) continue;
-			level.setBlock(ground, PowersBlocks.DARKNESS.defaultBlockState(), 3);
-			converted++;
+			if (ground != null && com.powers.force.ForceGrowth.blight(level, caster, ground)) converted++;
 		}
 		return converted;
 	}

@@ -8,10 +8,20 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /** Immutable target captured when a ritual begins, so channel completion cannot jump aim. */
-record SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available, boolean singularity) {
+record SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available,
+		boolean singularity, com.powers.power.rites.Rite focus) {
+	SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field,
+			boolean available, boolean singularity) {
+		this(entityId, blockPos, hitPoint, field, available, singularity, null);
+	}
 	SpellTarget(UUID entityId, BlockPos blockPos, Vec3 hitPoint, SpellFieldManager.DispelTarget field, boolean available) {
 		this(entityId, blockPos, hitPoint, field, available, false);
 	}
+	boolean unlocked(net.minecraft.server.level.ServerPlayer player) {
+		var rite = singularity ? com.powers.power.rites.Rite.HORIZON : focus;
+		return rite == null || com.powers.power.rites.RiteCasting.unlocked(player, rite);
+	}
+
 	static SpellTarget none() {
 		return new SpellTarget(null, null, null, null, true);
 	}

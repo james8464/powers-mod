@@ -9,6 +9,8 @@ public enum ThermalOutcome {
 	FREEZE,
 	SOLIDIFY,
 	MELT,
+	VITRIFY,
+	FIRE_CLAY,
 	EVAPORATE,
 	SCORCH,
 	GROW

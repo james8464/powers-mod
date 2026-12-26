@@ -25,6 +25,9 @@ public final class PurificationService {
 		PurificationModeRules.Mode selected = mode == null
 				? PurificationModeRules.Mode.CLEANSE : mode;
 		applyOne(level, caster, selected, potencyTier);
+		if (selected == PurificationModeRules.Mode.CORRUPTION_RELIEF) {
+			com.powers.force.ForceGrowth.purify(caster, radius, potencyTier);
+		}
 		for (LivingEntity ally : BoundedEntityCandidates.living(level,
 				AABB.ofSize(caster.position(), radius * 2, radius * 2, radius * 2),
 				255, LivingEntity::isAlive)) {

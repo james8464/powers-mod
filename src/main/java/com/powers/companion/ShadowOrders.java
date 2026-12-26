@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 /** Private per-session sequence. Resolve pronouns after each result and never run generated commands. */
 final class ShadowOrders {
 	private static final Pattern SEPARATOR = Pattern.compile(
-			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:remember|mark|save|come|watch|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
+			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:remember|mark|save|come|watch|track|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
 	private static final Pattern XP = Pattern.compile(
 			"^(give|grant|add|set|raise|increase|boost|conjure|make|award|get|i need|i want) (?:me |my |myself )?(?:(?:xp |experience )?levels? (?:to |by )?|(?:xp|experience) (?:to |by )?)?(\\d{1,6})(?: (?:xp|experience|levels?|points?|of|more|extra|to me)){0,4}$");
 	private static final Pattern HOME = Pattern.compile(
@@ -71,7 +71,7 @@ final class ShadowOrders {
 		var memory = ShadowCompanionStore.get(owner).memory();
 		List<String> parts = steps(request.original());
 		if (parts.size() == 1 && action(parts.getFirst(), memory).isEmpty()) {
-			if (session != null && direct(request)) session.orders = null;
+			if (session != null && direct(request) && request.kind() != ShadowRequest.Kind.SENSE) session.orders = null;
 			return false;
 		}
 		if (parts.size() > 4) {
@@ -131,7 +131,8 @@ final class ShadowOrders {
 			session.orders = null;
 			return false;
 		}
-		if (session.tasks.active().isPresent() || ShadowSenses.scouting(session.body)) return false;
+		if (session.tasks.active().isPresent() || ShadowSenses.scouting(session.body)
+				|| session.watch != null && session.watch.walking()) return false;
 		String part = remaining.removeFirst();
 		next = now + 5;
 		var memory = ShadowCompanionStore.get(owner).memory();
@@ -194,6 +195,7 @@ final class ShadowOrders {
 
 	private static void interrupt(ServerPlayer owner, PrivateCompanionSession session) {
 		ShadowSenses.cancel(owner);
+		ShadowWatch.cancel(session);
 		if (session.tasks.active().isPresent()) {
 			session.tasks.cancel("new_order");
 			session.body.getNavigation().stop();

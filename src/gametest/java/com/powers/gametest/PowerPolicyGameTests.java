@@ -1,6 +1,8 @@
 package com.powers.config;
 
 import com.powers.spell.HeavenfallTerrainFixture;
+import com.powers.thermal.ThermalWorldService;
+import com.powers.thermal.ThermalInfluence;
 import com.powers.protection.PowerProtection;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionDecision;
@@ -182,6 +184,45 @@ public final class PowerPolicyGameTests {
 					}
 				}
 			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	@SuppressWarnings("removal")
+	public void heatFusesExposedSedimentWithoutIgnitionOrClaimBypass(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+		var caster = helper.makeMockServerPlayerInLevel();
+		var allow = new java.util.concurrent.atomic.AtomicBoolean();
+		helper.assertTrue(PowerProtectionAdapters.register("heat_fixture", 2_000,
+				q -> q.action() != ProtectionAction.TERRAIN || allow.get() && pos.equals(q.position())),
+				"Could not install claim");
+		try {
+			level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+			for (var original : java.util.List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.CLAY)) {
+				var product = original == Blocks.CLAY ? Blocks.TERRACOTTA : Blocks.GLASS;
+				for (var cause : new ThermalInfluence[]{ThermalInfluence.FIREBALL, ThermalInfluence.INFERNO}) {
+					level.setBlockAndUpdate(pos, original.defaultBlockState());
+					allow.set(false);
+					helper.assertFalse(ThermalWorldService.applySurface(caster, level, pos.above(), cause), "Claim bypass");
+					HeavenfallTerrainFixture.bowl(level, pos);
+					helper.assertTrue(level.getBlockState(pos).is(original), "Claimed sediment changed");
+					allow.set(true);
+					helper.assertTrue(ThermalWorldService.applySurface(caster, level, pos.above(), cause), "Heat ignored sediment");
+					helper.assertTrue(level.getBlockState(pos).is(product), "Wrong product");
+				}
+				level.setBlockAndUpdate(pos, original.defaultBlockState());
+				HeavenfallTerrainFixture.bowl(level, pos);
+				helper.assertTrue(level.getBlockState(pos).is(product) && level.getBlockState(pos.above()).isAir(),
+						"Vitrified floor was replaced or ignited");
+			}
+			level.setBlockAndUpdate(pos, Blocks.BARRIER.defaultBlockState());
+			HeavenfallTerrainFixture.bowl(level, pos);
+			helper.assertTrue(level.getBlockState(pos).is(Blocks.BARRIER), "Unbreakable terrain was fused");
+		} finally {
+			PowerProtectionAdapters.unregister("heat_fixture");
 		}
 		helper.succeed();
 	}

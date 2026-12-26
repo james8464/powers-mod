@@ -76,14 +76,17 @@ public final class RiteCasting extends Ability {
 				&& PacketRateLimiter.allow(p, PacketRateLimiter.Lane.RITUAL);
 	}
 
+	public static boolean unlocked(ServerPlayer p, Rite rite) {
+		if (TestingOverrides.unrestricted(p.getUUID()) || p.gameMode().isCreative()
+				|| SkillSystem.effectiveLevel(p) >= rite.rank) return true;
+		PowerMessages.overlay(p, Component.literal(rite.title + " opens at rank " + rite.rank + "."));
+		return false;
+	}
+
 	public static boolean cast(ServerPlayer p, Rite rite) {
 		if (!mayRequest(p)) return false;
 		var ability = CASTS.get(rite);
-		if (!ability.isSelectionAction(p) && !TestingOverrides.unrestricted(p.getUUID())
-				&& !p.gameMode().isCreative() && SkillSystem.effectiveLevel(p) < rite.rank) {
-			PowerMessages.overlay(p, Component.literal(rite.title + " opens at rank " + rite.rank + "."));
-			return false;
-		}
+		if (!ability.isSelectionAction(p) && !unlocked(p, rite)) return false;
 		boolean success = AbilityActivationService.activate(p, ability, ability.id().toString())
 				== AbilityActivationService.Result.ACTIVATED;
 		if (success) RitePulse.sync(p);
@@ -99,6 +102,7 @@ public final class RiteCasting extends Ability {
 	public boolean isSelectionAction(ServerPlayer player) {
 		return switch (rite) {
 			case HORIZON -> false;
+			case SUNDERING, LODESTONE, REFUGE, SILENCE -> EarthRites.active(player, rite);
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.active(player, rite.key);
 			default -> CombatRites.active(player, rite.key);
 		};
@@ -115,6 +119,7 @@ public final class RiteCasting extends Ability {
 		boolean dark = darkAlignment(p);
 		boolean success = switch (rite) {
 			case HORIZON -> OrbitArts.cast(p, rite, dark);
+			case SUNDERING, RECLAIM, TREMOR, LODESTONE, REFUGE, SILENCE -> EarthRites.cast(p, rite, dark);
 			case QUICKENING, REWIND, STILLSTRIDE, REWRITE -> TemporalRites.cast(p, rite.key, dark);
 			default -> CombatRites.cast(p, rite.key, dark);
 		};
@@ -127,6 +132,7 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void tick(MinecraftServer server) {
+		EarthRites.tick(server);
 		TemporalRites.tick(server);
 		CombatRites.tick(server);
 		OrbitArts.tick(server);
@@ -134,6 +140,7 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void clear(UUID player) {
+		EarthRites.clear(player);
 		TemporalRites.clear(player);
 		CombatRites.clear(player);
 		OrbitArts.clear(player);
@@ -141,6 +148,7 @@ public final class RiteCasting extends Ability {
 	}
 
 	public static void reset() {
+		EarthRites.reset();
 		TemporalRites.reset();
 		CombatRites.reset();
 		OrbitArts.reset();

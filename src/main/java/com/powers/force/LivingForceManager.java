@@ -73,6 +73,7 @@ public final class LivingForceManager {
 
 	/** Registers chunk lifecycle hooks that rebuild and evict the spatial index. */
 	public static void initialize() {
+		ForceGrowth.initialize();
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, newlyGenerated) ->
 				loadFrontier(level, chunk));
 		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) ->
@@ -85,6 +86,7 @@ public final class LivingForceManager {
 	}
 
 	static void unregister(ServerLevel level, BlockPos pos) {
+		ForceGrowth.forget(level, pos);
 		refreshFrontier(level, pos);
 		for (Direction direction : Direction.values()) refreshFrontier(level, pos.relative(direction));
 	}
@@ -103,33 +105,35 @@ public final class LivingForceManager {
 
 	/** Makes a few face-adjacent conversion attempts when vanilla selects a force block for a random tick. */
 	static void spread(ServerLevel level, BlockPos source, LivingForceKind kind, RandomSource random) {
-		register(level, source, kind);
+		if (GlobalTimeStopManager.isStopped(level.getServer())) return;
 		// Opposition remains active even when an administrator pauses conversion.
 		checkForClash(level, source, kind);
 		PowersConfig.LivingForces policy = PowersConfigLoader.get().livingForces();
 		if (!policy.spreadingEnabled() || !PowerProtection.mayAffectBlock(level, source)) return;
+		int depth = ForceGrowth.depthOrRetreat(level, source, kind);
+		if (depth < 0 || depth >= ForceGrowth.MAX_STEPS || AmethystDampening.findPoweredWard(level, source).isPresent()) return;
+		int visited = 0;
 		for (int attempt = 0; attempt < policy.spreadAttempts(); attempt++) {
-			BlockPos target = source.relative(Direction.getRandom(random));
-			if (!LoadedChunks.contains(level, target)
-					|| !PowerProtection.mayAffectBlock(level, target)) continue;
+			Direction direction = Direction.getRandom(random);
+			int bit = 1 << direction.ordinal();
+			if ((visited & bit) != 0) continue;
+			visited |= bit;
+			BlockPos target = source.relative(direction);
+			if (!LoadedChunks.contains(level, target)) continue;
 			BlockState state = level.getBlockState(target);
-			LivingForceKind targetKind = LivingForceKind.from(state);
-			if (targetKind != null) {
-				if (LivingForceRules.opposes(kind, targetKind)) requestClash(level, source);
-				continue;
-			}
-			float destroySpeed = state.getDestroySpeed(level, target);
-			if (!LivingForceRules.mayReplace(state.isAir(), !state.getFluidState().isEmpty(),
-					level.getBlockEntity(target) != null, state.is(FORCE_SPREAD_IMMUNE), destroySpeed)) continue;
-			level.setBlock(target, kind.block().defaultBlockState(), Block.UPDATE_ALL);
-			register(level, target, kind);
+			if (state.isAir() || LivingForceKind.from(state) != null) continue;
+			Direction surface = ForceGrowth.exposedFace(level, target);
+			int odds = LivingForceRules.spreadOdds(kind, state.getDestroySpeed(level, target),
+					surface != null, level.canSeeSky(target.above()));
+			if (odds > 1 && random.nextInt(odds) != 0) continue;
+			if (!ForceGrowth.convert(level, null, target, kind, direction.getOpposite(), depth + 1)) continue;
 			PhysicalMagicPresences.registerFixed(new MagicActionId(
 					kind == LivingForceKind.DARKNESS ? "darkness_block" : "pure_light_block"),
 					WORLD_MAGIC_OWNER, level, Vec3.atCenterOf(target), 1.5,
 					com.powers.magic.runtime.MagicPresenceDeadline.after(
 							com.powers.time.TemporalClocks.world(level), 200L),
 					MagicPresenceHandle.Kind.FORCE_BLOCK);
-			LivingForcePresentation.emitSpreadCue(level, source, target, kind, random);
+			if (surface != null) LivingForcePresentation.emitSpreadCue(level, target, surface, kind, state, random);
 		}
 	}
 
@@ -137,11 +141,22 @@ public final class LivingForceManager {
 	public static void tick(MinecraftServer server) {
 		if (!LivingForceRules.mayAdvance(GlobalTimeStopManager.isStopped(server))) return;
 		if (server.getTickCount() % 20 == 0) tickAuras(server);
-		PowersConfig.LivingForces policy = PowersConfigLoader.get().livingForces();
+		if (ACTIVE_CLASHES.isEmpty()) return;
+		// Share one inspection budget across dimensions, even when several
+		// eclipses start together. Rotate the remainder so every wave progresses.
+		int count = 0;
+		for (var level : server.getAllLevels()) count += ACTIVE_CLASHES.getOrDefault(level, List.of()).size();
+		if (count == 0) return;
+		int budget = PowersConfigLoader.get().livingForces().clashChecksPerTick();
+		int slot = Math.floorMod(server.getTickCount(), count);
 		for (ServerLevel level : server.getAllLevels()) {
 			List<ForceClashWave> waves = ACTIVE_CLASHES.get(level);
 			if (waves == null) continue;
-			waves.removeIf(wave -> wave.tick(policy.clashChecksPerTick()));
+			for (var wave : List.copyOf(waves)) {
+				int allowance = budget / count + (slot < budget % count ? 1 : 0);
+				slot = (slot + 1) % count;
+				if (allowance > 0 && wave.tick(allowance)) waves.remove(wave);
+			}
 			if (waves.isEmpty()) ACTIVE_CLASHES.remove(level);
 		}
 	}

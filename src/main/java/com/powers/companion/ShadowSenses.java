@@ -90,7 +90,7 @@ public final class ShadowSenses {
 	}
 
 	// A diagonal ray can graze chunks outside both endpoints.
-	private static boolean loaded(ServerLevel level, Vec3 a, Vec3 b) {
+	static boolean loaded(ServerLevel level, Vec3 a, Vec3 b) {
 		var first = BlockPos.containing(a);
 		var last = BlockPos.containing(b);
 		for (int x = Math.min(first.getX(), last.getX()) >> 4; x <= Math.max(first.getX(), last.getX()) >> 4; x++) {
@@ -109,6 +109,12 @@ public final class ShadowSenses {
 		if (ShadowMagicState.actionsSuppressed(shadow)) return "Amethyst has blinded the dark. Lead me away.";
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		long tick = owner.level().getServer().getTickCount();
+		if (query.equals("watch report")) {
+			if (session != null && session.watch != null) return session.watch.status(owner, session);
+			if (scouting(shadow)) return "I’m still scouting. I’ll tell you what I find.";
+			if (session != null && session.tasks.active().isPresent()) return "I’m working on your last order.";
+			return "No watch set. I’m at " + shadow.blockPosition().toShortString() + ".";
+		}
 		if (session != null) {
 			if (tick < session.nextSense) return "Patience. My last whisper still echoes.";
 			session.nextSense = tick + 5;
@@ -278,12 +284,14 @@ public final class ShadowSenses {
 		if (session == null || session.scout == null) return;
 		var route = session.scout;
 		if (!bound(owner, shadow) || !route.body().equals(shadow.getUUID()) || owner.distanceToSqr(shadow) > 48 * 48) {
+			session.orders = null;
 			cancel(owner);
 			return;
 		}
 		boolean arrived = shadow.distanceToSqr(route.destination()) <= 4;
 		if (!arrived && tick < route.expires() && !shadow.getNavigation().isDone()) return;
 		cancel(owner);
+		if (!arrived || ShadowMagicState.actionsSuppressed(shadow)) session.orders = null;
 		String report = ShadowMagicState.actionsSuppressed(shadow) ? "Amethyst stole my sight."
 				: hunt(owner, shadow, "danger");
 		ShadowCompanionMessaging.replyPrivate(owner, (arrived ? "I reached the mark. " : "I got as far as ")

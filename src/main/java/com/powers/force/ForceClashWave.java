@@ -1,6 +1,7 @@
 package com.powers.force;
 
 import com.powers.fx.PowerFx;
+import com.powers.protection.PowerProtection;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -37,9 +38,9 @@ final class ForceClashWave {
 			target.set(center.getX() + offset.x(), center.getY() + offset.y(), center.getZ() + offset.z());
 			if (!LoadedChunks.contains(level, target)) continue;
 			BlockState state = level.getBlockState(target);
-			if (LivingForceKind.from(state) == null) continue;
-			level.setBlock(target, Blocks.AIR.defaultBlockState(), REMOVAL_FLAGS);
-			LivingForceManager.unregister(level, target);
+			if (LivingForceKind.from(state) == null || !PowerProtection.mayAffectBlock(level, target)) continue;
+			if (level.setBlock(target, Blocks.AIR.defaultBlockState(), REMOVAL_FLAGS))
+				LivingForceManager.unregister(level, target);
 		}
 		double visualRadius = Math.min(radius, Math.max(1.5, cursor.frontierRadius() + 0.5));
 		PowerFx.forceClashWave(level, Vec3.atCenterOf(center), visualRadius, age);

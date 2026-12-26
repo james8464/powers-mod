@@ -5,7 +5,8 @@ import com.powers.client.ClientPowerState;
 import com.powers.client.PowersClient;
 import com.powers.power.rites.Rite;
 import com.powers.power.rites.RitePulse;
-import com.powers.client.fx.FxAccessibility;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,10 +15,31 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** An unpaused star chart. Looking at a glyph never fires a destructive cast. */
+/** An unpaused instrument case. Looking at a glyph never fires a destructive cast. */
 public final class AstrolabeScreen extends Screen {
 	private static final int GOLD = 0xffe9c88a;
-	private static final int INK = 0xff0c111d;
+	// Real inventory models follow resource packs, the time of day and the player's dimension.
+	private static final java.util.EnumMap<Rite, ItemStack> ICONS = new java.util.EnumMap<>(Rite.class);
+	private static ItemStack icon(Rite rite) {
+		return ICONS.computeIfAbsent(rite, r -> new ItemStack(switch (r) {
+			case QUICKENING -> Items.CLOCK;
+			case REWIND -> Items.RECOVERY_COMPASS;
+			case REWRITE -> Items.CHERRY_SAPLING;
+			case STILLSTRIDE -> Items.FEATHER;
+			case STORMHEART -> Items.TRIDENT;
+			case GRIP -> Items.LEAD;
+			case GAZE -> Items.BLAZE_POWDER;
+			case SUNDER -> Items.GUNPOWDER;
+			case EFFIGY -> Items.INK_SAC;
+			case HORIZON -> Items.NETHER_STAR;
+			case SUNDERING -> Items.POINTED_DRIPSTONE;
+			case RECLAIM -> Items.GRASS_BLOCK;
+			case TREMOR -> Items.SCULK_SENSOR;
+			case LODESTONE -> Items.LODESTONE;
+			case REFUGE -> Items.BELL;
+			case SILENCE -> Items.AMETHYST_BLOCK;
+		}));
+	}
 	private static Rite bound, held;
 	private static KeyMapping heldKey;
 	private static int heldTicks, pickTicks, lastWheel;
@@ -26,8 +48,7 @@ public final class AstrolabeScreen extends Screen {
 	private static boolean dark;
 	private static int showBound;
 	private int focus = bound == null ? 0 : bound.ordinal();
-	private int age;
-	private int cx, cy, radius;
+	private int left, top;
 	private int lastX = Integer.MIN_VALUE, lastY;
 	private boolean mouse;
 
@@ -43,6 +64,7 @@ public final class AstrolabeScreen extends Screen {
 
 	public static void reset() {
 		active = ttl = showBound = 0;
+		ICONS.clear();
 		bound = held = null;
 		heldTicks = pickTicks = lastWheel = 0;
 		dark = false;
@@ -60,9 +82,9 @@ public final class AstrolabeScreen extends Screen {
 		for (var rite : Rite.DIAL) {
 			boolean live = (active & RitePulse.bit(rite)) != 0;
 			if (!live && !(showBound > 0 && rite == bound)) continue;
-			seal(g, x, y, 11, live ? rite.color : 0xff938a80);
-			seal(g, x, y, 10, INK);
-			RiteGlyph.draw(g, rite, x, y, rite.color);
+			g.fill(x - 10, y - 10, x + 10, y + 10, 0x99000000);
+			g.fill(x - 9, y + 9, x + 9, y + 10, live ? rite.color : 0xff938a80);
+			g.item(icon(rite), x - 8, y - 8);
 			if (bound == rite) g.centeredText(mc.font, PowersClient.riteKey.getTranslatedKeyMessage(), x, y + 12, GOLD);
 			y += 34;
 			if (y > mc.getWindow().getGuiScaledHeight() - 26) {
@@ -138,28 +160,21 @@ public final class AstrolabeScreen extends Screen {
 	}
 
 	@Override public boolean isPauseScreen() { return false; }
-	@Override public void tick() { age++; }
+	private static final int WIDTH = 278, HEIGHT = 152, STEP = 24;
 
-	@Override
-	protected void init() {
-		cx = width / 2;
-		cy = height / 2 - 2;
-		radius = Math.clamp(Math.min((height - 88) / 2, (width - 60) / 2), 65, 117);
+	@Override protected void init() {
+		left = (width - WIDTH) / 2;
+		top = (height - HEIGHT) / 2;
 	}
 
-	private static double angle(int i) { return Math.TAU * i / Rite.DIAL.size(); }
-	private int x(int i) { return cx + (int) Math.round(radius * Math.sin(angle(i))); }
-	private int y(int i) { return cy - (int) Math.round(radius * Math.cos(angle(i))); }
+	private int x(int i) { return left + 14 + i % 4 * STEP; }
+	private int y(int i) { return top + 27 + i / 4 * STEP; }
 
 	private int slot(double mx, double my) {
-		int best = -1;
-		double distance = 18 * 18;
 		for (int i = 0; i < Rite.DIAL.size(); i++) {
-			double dx = mx - x(i), dy = my - y(i);
-			double d = dx * dx + dy * dy;
-			if (d < distance) { best = i; distance = d; }
+			if (mx >= x(i)-3 && mx < x(i)+19 && my >= y(i)-3 && my < y(i)+19) return i;
 		}
-		return best;
+		return -1;
 	}
 
 	private void select(int slot) {
@@ -185,8 +200,10 @@ public final class AstrolabeScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		switch (event.key()) {
-			case InputConstants.KEY_TAB, InputConstants.KEY_RIGHT, InputConstants.KEY_DOWN -> focus++;
-			case InputConstants.KEY_LEFT, InputConstants.KEY_UP -> focus--;
+			case InputConstants.KEY_TAB, InputConstants.KEY_RIGHT -> focus++;
+			case InputConstants.KEY_DOWN -> focus += 4;
+			case InputConstants.KEY_LEFT -> focus--;
+			case InputConstants.KEY_UP -> focus -= 4;
 			case InputConstants.KEY_RETURN, InputConstants.KEY_SPACE -> { select(focus); return true; }
 			default -> { return super.keyPressed(event); }
 		}
@@ -199,7 +216,7 @@ public final class AstrolabeScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g) {
-		g.fill(0, 0, width, height, 0xe5060a12);
+		g.fill(0, 0, width, height, 0x73000000);
 	}
 
 	@Override
@@ -211,67 +228,32 @@ public final class AstrolabeScreen extends Screen {
 		int hover = mouse ? slot(mx, my) : -1;
 		if (hover >= 0) focus = hover;
 		var rite = Rite.DIAL.get(focus);
-		int gold = ClientPowerState.darkness() ? 0xffc1bfba : GOLD;
-		int accent = rite.color;
-		double time = FxAccessibility.reducedMotion(minecraft) ? 0 : age * 0.034;
-		int n = Rite.DIAL.size();
-
-		// Two independently precessing bands. The astrolabe itself never moves under the pointer.
-		for (int i = 0; i < 144; i++) {
-			double a = Math.TAU * i / 144;
-			dot(g, a + time * 0.15, radius + 19, i % 6 == 0 ? gold : 0x606e859e, i % 12 == 0 ? 2 : 1);
-			if (i % 3 == 0) dot(g, a - time * 0.32, radius - 19, 0x99748397, 1);
-			if (i % 8 == 0) dot(g, a + time * 0.08, radius + 23, 0x886b8194, 1);
-		}
-		for (int i = 0; i < n; i++) {
-			RiteGlyph.line(g, x(i), y(i), x(i+1), y(i+1), 0xff84714d);
-			RiteGlyph.line(g, x(i), y(i), x(i+3), y(i+3), 0x304c7796);
-		}
-		for (int i = 0; i < n; i++) {
+		PowersMenuChrome.frame(g, left, top, WIDTH, HEIGHT);
+		g.text(font, "The Astrolabe", left + 12, top + 10, 0xffffffff, true);
+		for (int i = 0; i < Rite.DIAL.size(); i++) {
 			var item = Rite.DIAL.get(i);
 			int x = x(i), y = y(i);
-			boolean selected = i == focus;
-			int tint = selected ? item.color : item == bound ? gold : 0xff596578;
-			int r = selected ? 16 : 13;
-			if (selected) seal(g, x, y, r + 3, item.color & 0xffffff | 0x38000000);
-			seal(g, x, y, r, tint);
-			seal(g, x, y, r - 1, INK);
-			if (selected) seal(g, x, y, r - 2, item.color & 0xffffff | 0x28000000);
-			RiteGlyph.draw(g, item, x, y, selected ? 0xffffffff : item.color);
-			if ((active & RitePulse.bit(item)) != 0) {
-				g.fill(x - 2, y - r - 2, x + 3, y - r + 1, item.color);
-			}
-			if (bound == item) g.fill(x - 2, y + 9, x + 3, y + 10, gold);
+			if (focus == i) g.fill(x - 3, y - 3, x + 19, y + 19, 0xfffafafa);
+			PowersMenuChrome.slot(g, x, y);
+			g.item(icon(item), x, y);
+			if (item == bound || (active & RitePulse.bit(item)) != 0)
+				g.fill(x, y + 16, x + 16, y + 18, item == bound ? GOLD : item.color);
 		}
-		g.centeredText(font, "T H E   A S T R O L A B E", cx, Math.max(2, cy - radius - 34), gold);
-		g.centeredText(font, rite.title, cx, cy - 31, accent);
-		g.fill(cx - 25, cy - 18, cx + 26, cy - 17, 0xff586479);
-		var lines = font.split(Component.literal(rite.hint), Math.max(78, radius * 2 - 61));
-		int baseline = cy - 10;
-		for (var line : lines) {
-			g.text(font, line, cx - font.width(line) / 2, baseline, 0xffedf2f9, true);
+		int details = left + 119;
+		g.fill(details - 5, top + 23, left + WIDTH - 10, top + 117, 0x99000000);
+		g.text(font, rite.title, details, top + 30, rite.color, true);
+		g.text(font, "Rank " + rite.rank + "   " + rite.cost + " energy   " + rite.recovery + "s",
+				details, top + 44, GOLD, true);
+		int baseline = top + 60;
+		for (var line : font.split(Component.literal(rite.hint), 141)) {
+			g.text(font, line, details, baseline, 0xffeeeeee, true);
 			baseline += 10;
 		}
-		String data = (active & RitePulse.bit(rite)) != 0 ? (rite == Rite.HORIZON ? "Active   /   Strike with lightning" : "Active   /   Cast again") : "Rank " + rite.rank + "   /   " + rite.cost + " energy   /   " + rite.recovery + "s";
-		g.centeredText(font, data, cx, cy + radius + 22, gold);
 		var shortcut = PowersClient.directRites.get(rite);
 		String key = (shortcut.isUnbound() ? PowersClient.riteKey : shortcut).getTranslatedKeyMessage().getString();
-		g.centeredText(font, "Click or arrows + Enter to bind   ·   " + key + " to cast", cx, height - 11, 0xffc6d2df);
-	}
-
-	private void dot(GuiGraphicsExtractor g, double a, int d, int color, int size) {
-		int x = cx + (int) Math.round(Math.sin(a) * d);
-		int y = cy - (int) Math.round(Math.cos(a) * d);
-		g.fill(x, y, x + size, y + size, color);
-	}
-
-	private static void seal(GuiGraphicsExtractor g, int x, int y, int r, int color) {
-		int cut = r / 2;
-		g.fill(x - r, y - cut, x + r + 1, y + cut + 1, color);
-		for (int i = cut + 1; i <= r; i++) {
-			int span = r + cut - i;
-			g.fill(x - span, y - i, x + span + 1, y - i + 1, color);
-			g.fill(x - span, y + i, x + span + 1, y + i + 1, color);
-		}
+		boolean live = (active & RitePulse.bit(rite)) != 0;
+		String help = live && rite == Rite.HORIZON ? "Aim Lightning Strike at the core"
+				: "Click or Enter to select    " + key + (live ? " to recast" : " to cast");
+		PowersMenuChrome.title(g, font, Component.literal(help), width / 2, top + 130, WIDTH - 20);
 	}
 }

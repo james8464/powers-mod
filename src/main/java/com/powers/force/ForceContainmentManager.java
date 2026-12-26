@@ -74,6 +74,7 @@ public final class ForceContainmentManager {
 	}
 
 	private static void advanceBounded(ServerLevel level, LaneState state, int allowance) {
+		int visuals = 0;
 		for (int slot = 0; slot < allowance; slot++) {
 			BlockPos ward = state.work.poll();
 			if (ward == null) return;
@@ -83,27 +84,24 @@ public final class ForceContainmentManager {
 				state.tasks.remove(ward);
 				continue;
 			}
-			advance(level, ward, task, 1);
+			visuals += advance(level, ward, task, visuals < 8);
 			if (task.complete()) state.tasks.remove(ward);
 			else state.work.offer(ward);
 		}
 	}
 
-	private static int advance(ServerLevel level, BlockPos ward, Task task, int allowance) {
-		int inspected = 0;
+	private static int advance(ServerLevel level, BlockPos ward, Task task, boolean emit) {
 		int visuals = 0;
 		var sphere = ForceContainmentRules.sphere();
-		while (inspected < allowance && task.cursor < sphere.size()) {
+		if (task.cursor < sphere.size()) {
 			ForceContainmentRules.Offset offset = sphere.get(task.cursor++);
 			BlockPos target = ward.offset(offset.x(), offset.y(), offset.z());
-			inspected++;
-			if (!LoadedChunks.contains(level, target)) continue;
-			LivingForceKind kind = LivingForceKind.from(level.getBlockState(target));
-			if (kind == null) continue;
-			if (!PowerProtection.mayAffectBlock(level, target)) continue;
-			level.setBlock(target, Blocks.AMETHYST_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
-			LivingForceManager.unregister(level, target);
-			if (visuals++ < 8) {
+			if (LoadedChunks.contains(level, target)
+					&& LivingForceKind.from(level.getBlockState(target)) != null
+					&& PowerProtection.mayAffectBlock(level, target)
+					&& level.setBlock(target, Blocks.AMETHYST_BLOCK.defaultBlockState(), Block.UPDATE_ALL)
+					&& emit) {
+				visuals++;
 				PowerFx.rune(level, net.minecraft.world.phys.Vec3.atCenterOf(target), 0.65,
 						0xB06CFF, 12, level.getGameTime() * 0.08);
 				PowerFx.burst(level, net.minecraft.world.phys.Vec3.atCenterOf(target),
@@ -115,7 +113,7 @@ public final class ForceContainmentManager {
 			PowerFx.ring(level, center, ForceContainmentRules.RADIUS, 0xC78CFF, 40, 0.0);
 			PowerFx.sound(level, center, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.72F);
 		}
-		return inspected;
+		return visuals;
 	}
 
 	public static Diagnostics diagnostics() {

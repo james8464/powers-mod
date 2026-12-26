@@ -60,6 +60,14 @@ public final class LivingForceRules {
 		return !air && !fluid && !blockEntity && !immune && destroySpeed >= 0.0F;
 	}
 
+	/** A one-in-N chance. Both prefer seams and soil. Sunlight favours Light, shade favours Darkness. */
+	static int spreadOdds(LivingForceKind kind, float hardness, boolean exposed, boolean sky) {
+		int resistance = hardness <= 1 ? 1 : hardness <= 3 ? 2 : 4;
+		if (!exposed) resistance *= 2;
+		if (sky == (kind == LivingForceKind.DARKNESS)) resistance *= 2;
+		return resistance;
+	}
+
 	/** Quadratic blast falloff with a hard zero at and beyond the radius. */
 	public static double clashDamage(double distance, double radius, double peakDamage) {
 		if (!Double.isFinite(distance) || !Double.isFinite(radius) || !Double.isFinite(peakDamage)

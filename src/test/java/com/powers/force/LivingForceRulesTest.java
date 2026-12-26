@@ -63,4 +63,18 @@ class LivingForceRulesTest {
 		assertFalse(LivingForceRules.mayAdvance(true));
 		assertTrue(LivingForceRules.mayAdvance(false));
 	}
+
+	@Test
+	void seamsAndCoverChangeTheRelativeSpeedOfCompetingForces() {
+		for (var kind : LivingForceKind.values()) {
+			assertTrue(LivingForceRules.spreadOdds(kind, .5F, true, false)
+					< LivingForceRules.spreadOdds(kind, 3F, true, false));
+			assertTrue(LivingForceRules.spreadOdds(kind, 2F, true, true)
+					< LivingForceRules.spreadOdds(kind, 2F, false, true));
+		}
+		assertTrue(LivingForceRules.spreadOdds(DARKNESS, 2, true, false)
+				< LivingForceRules.spreadOdds(PURE_LIGHT, 2, true, false));
+		assertTrue(LivingForceRules.spreadOdds(PURE_LIGHT, 2, true, true)
+				< LivingForceRules.spreadOdds(DARKNESS, 2, true, true));
+	}
 }

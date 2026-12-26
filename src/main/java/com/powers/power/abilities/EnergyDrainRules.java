@@ -9,6 +9,12 @@ public final class EnergyDrainRules {
 	private EnergyDrainRules() {
 	}
 
+	/** Keep one energy in reserve and never overfill the receiving pool. */
+	static int giftAmount(int donor, int receiver, int capacity, int limit) {
+		if (donor <= 1 || receiver < 0 || receiver >= capacity || limit <= 0) return 0;
+		return Math.min(donor - 1, Math.min(capacity - receiver, limit));
+	}
+
 	public static float mobCompletionDamage(float maximumHealth) {
 		return Math.min(1_200.0F, (float) (Math.max(0.0F, maximumHealth) * 0.30D));
 	}

@@ -1,8 +1,16 @@
 # Changelog
 
-## Unreleased · The Astrolabe
+## Unreleased · Earthbound
 
-- Choose among 10 rites with H or hold Pick Block. Tap J to cast, hold to channel, or bind separate keys in Controls.
+- Added Sundering, Reclamation, Tremorsense, Magnetism, Last Sanctuary and Great Silence. The Astrolabe now uses inventory slots and item models.
+- Bind spells to bells, amethyst and lodestones. Mend another player’s ward, share energy, shatter frozen targets or harvest a storm charge.
+- Event Horizon retains growth and strike progress across disconnects and saves. Operators can inspect and dismiss specific casts.
+- Growth remembers the ground beneath it. Cut supply lines or purify infections. Extreme heat leaves glass and terracotta.
+- Brush nine Bellwake plates across the realms. Shadow can follow a route, guard a post and report a consenting player’s movements. Guardians and bosses now respond to cover and wards.
+
+## The Astrolabe
+
+- Choose among 16 rites with H or hold Pick Block. Tap J to cast, hold to channel, or bind separate keys in Controls.
 - Event Horizon consumes terrain and creatures as it grows. Open it from the Astrolabe or channel Dimensional Anchor with a Nether Star. Only direct casts of Lightning Strike count, with 12 to 96 max-rank hits pooled across players. Repeated strikes can also break hostile kinetic wards, seals and anti-portal fields.
 - Spell geometry follows world depth. Debris picks up local light and block sounds. Heavenfall audio follows the impact point.
 - Heavenfall lifts only blocks removed by the server. Caster rank affects crater depth, radius and damage reach. Major direct hits also carve more cohesive craters.

@@ -84,4 +84,23 @@ class FirstVesselTacticalPlannerTest {
 		return new FirstVesselEncounterFacts(true, distance, 2.0, lineOfSight,
 				cluster, projectiles, health, moving, warded, !lineOfSight, "none", 31L);
 	}
+
+	@Test
+	void pressureFiniteBarrierButRespectCooldownsAndSafeGround() {
+		var deck = FirstVesselPowerCatalogue.actions();
+		var target = facts(20, true, 1, 0, .8, true, false);
+		assertEquals("energy_beam", planner.choose(deck, target, 500, Map.of(), false, true).action().powerId());
+		assertNotEquals("energy_beam", planner.choose(deck, target, 500, Map.of("energy_beam", 499), false, true).action().powerId());
+		var safe = facts(20, true, 1, 0, .8, true, true);
+		assertEquals(planner.choose(deck, safe, 500, Map.of()), planner.choose(deck, safe, 500, Map.of(), false, true));
+	}
+
+	@Test
+	void incomingThreatsMustActuallyBeOnACollisionCourse() {
+		var toward = new net.minecraft.world.phys.Vec3(10, 0, 0);
+		assertTrue(FirstVesselEncounterSnapshot.onCourse(toward, toward.scale(.1)));
+		assertTrue(!FirstVesselEncounterSnapshot.onCourse(toward, toward.scale(-.1)));
+		assertTrue(!FirstVesselEncounterSnapshot.onCourse(toward, toward.scale(0)));
+		assertTrue(!FirstVesselEncounterSnapshot.onCourse(toward, new net.minecraft.world.phys.Vec3(1, 0, .75)));
+	}
 }

@@ -62,7 +62,7 @@ final class FallingOrbit {
 	}
 
 	static boolean selected(SpellDefinition spell, SpellTarget target) {
-		return spell.effect() == SpellEffect.DIMENSIONAL_ANCHOR && target != null && target.blockPos() != null;
+		return spell.effect() == SpellEffect.DIMENSIONAL_ANCHOR && target != null && target.focus() == null && target.blockPos() != null;
 	}
 
 	static boolean start(ServerPlayer player, BlockPos floor) {

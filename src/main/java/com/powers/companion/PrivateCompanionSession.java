@@ -13,6 +13,7 @@ import java.util.UUID;
 final class PrivateCompanionSession {
 	final long id;
 	ShadowOrders orders;
+	ShadowWatch watch;
 	ShadowCompanionEntity body;
 	ShadowCompanionEntity viewing;
 	boolean resendView;

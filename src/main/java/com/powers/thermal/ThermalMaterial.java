@@ -9,6 +9,8 @@ public enum ThermalMaterial {
 	ICE,
 	SNOW,
 	PLANT,
+	SAND,
+	CLAY,
 	PURE_LIGHT,
 	DARKNESS,
 	OTHER

@@ -406,6 +406,10 @@ public final class LightningStrikeAbility extends Ability {
 		LightningStrikeFx.afterimage(level, point, cleared);
 	}
 
+	static boolean ownsLightning(ServerPlayer player) {
+		return ownsSource(player, POWER_ID);
+	}
+
 	/** Requires the exact Lightning power captured when payment committed. */
 	private static boolean ownsSource(ServerPlayer player, Identifier sourcePower) {
 		if (!POWER_ID.equals(sourcePower)) return false;

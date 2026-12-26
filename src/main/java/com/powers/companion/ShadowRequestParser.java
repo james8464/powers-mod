@@ -86,6 +86,8 @@ public final class ShadowRequestParser {
 		if (command.equals("follow") || command.equals("follow me")) return request(ShadowRequest.Kind.FOLLOW, "owner", 1, original);
 		if (command.equals("stay") || command.equals("stay here") || command.equals("wait here")) return request(ShadowRequest.Kind.STAY, "here", 1, original);
 		if (command.equals("guard") || command.equals("guard me")) return request(ShadowRequest.Kind.GUARD, "owner", 1, original);
+		if (command.matches("track [a-z0-9_]{1,16}"))
+			return request(ShadowRequest.Kind.GUARD, "track:" + after(command, "track "), 1, original);
 		if (command.startsWith("guard ")) return request(ShadowRequest.Kind.GUARD, after(command, "guard "), 1, original);
 		if (command.startsWith("defend ")) {
 			String who = after(command, "defend ");

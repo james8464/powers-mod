@@ -86,6 +86,17 @@ public final class MagicShieldManager {
 				damage, decision.integritySpent(), state.dark());
 	}
 
+	/** A matching donor can mend damage but cannot take over or extend a ward. */
+	public float mend(UUID owner, long tick, boolean dark, float offered) {
+		var state = live(owner, tick);
+		if (state == null || state.dark != dark || !(offered > 0) || !Float.isFinite(offered)) return 0;
+		float restored = Math.min(offered, state.maximum - state.integrity);
+		if (restored <= 0) return 0;
+		shields.put(owner, new ShieldState(state.sourceOwner, state.maximum, state.integrity + restored,
+				state.expiresAt, state.reflective, dark));
+		return restored;
+	}
+
 	/** Cheap negative check before a projectile performs any spatial query. */
 	public boolean isEmpty() {
 		return shields.isEmpty();

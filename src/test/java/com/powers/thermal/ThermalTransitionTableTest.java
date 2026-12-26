@@ -46,4 +46,15 @@ class ThermalTransitionTableTest {
 					ThermalTransitionTable.resolve(influence, ThermalMaterial.DARKNESS).outcome());
 		}
 	}
+
+	@Test
+	void onlyHeatCanVitrifySediments() {
+		for (var cause : ThermalInfluence.values()) {
+			boolean hot = cause == ThermalInfluence.FIREBALL || cause == ThermalInfluence.INFERNO;
+			assertEquals(hot ? ThermalOutcome.VITRIFY : ThermalOutcome.KEEP,
+					ThermalTransitionTable.resolve(cause, ThermalMaterial.SAND).outcome());
+			assertEquals(hot ? ThermalOutcome.FIRE_CLAY : ThermalOutcome.KEEP,
+					ThermalTransitionTable.resolve(cause, ThermalMaterial.CLAY).outcome());
+		}
+	}
 }

@@ -88,6 +88,38 @@ public final class EnergyBeamGameTests {
 		return boss instanceof com.powers.entity.FirstVessel vessel ? vessel.effectiveHealth() : boss.getHealth();
 	}
 
+	@GameTest(maxTicks = 50)
+	@SuppressWarnings("removal")
+	public void mendingBeamNeverTurnsHostileWhenTheWardFalls(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		var level = helper.getLevel();
+		var pos = helper.absolutePos(new BlockPos(2, 4, 2));
+		caster.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos), 0, 0);
+		caster.setNoGravity(true);
+		caster.setShiftKeyDown(true);
+		PlayerPowers.get(caster).setSlots(caster, List.of("powers:energy_beam", "powers:size_shift", "powers:double_health"));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 4, 5));
+		target.setNoAi(true);
+		target.setNoGravity(true);
+		float initial = target.getHealth();
+		var shields = com.powers.power.state.MagicShieldManager.global();
+		shields.raise(target.getUUID(), 40, Long.MAX_VALUE);
+		shields.absorb(target.getUUID(), 24, level.getServer().getTickCount());
+		var ability = new EnergyBeamAbility();
+		helper.assertTrue(ability.activate(caster, PlayerPowers.get(caster)), "Cannot start transfer");
+		caster.setShiftKeyDown(false);
+		helper.runAfterDelay(15, () -> {
+			var ward = shields.snapshot(target.getUUID(), level.getServer().getTickCount()).orElseThrow();
+			helper.assertTrue(ward.integrity() > 16 && ward.maximum() == 40, "Failed to mend");
+			shields.remove(target.getUUID());
+		});
+		helper.runAfterDelay(37, () -> {
+			EnergyBeamAbility.clear(caster.getUUID());
+			helper.assertTrue(target.getHealth() == initial && !target.isOnFire(), "Mending beam inflicted damage");
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 40)
 	@SuppressWarnings("removal")
 	public void liveAimRefreshesEveryTickWhileDamageAndScorchStayDiscrete(GameTestHelper helper) {

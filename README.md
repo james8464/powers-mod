@@ -1,6 +1,6 @@
 # POWERS
 
-POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4.1. It adds 23 innate powers, 10 Astrolabe rites, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
+POWERS is a server-authoritative Fabric mod for Minecraft Java Edition 26.4.1. It adds 23 innate powers, 16 Astrolabe rites, two branching rank mazes, 12 practical grimoire spells, ten usable crystals, Light/Dark mindscapes, three bosses, living Darkness and Pure Light, mythic artifacts, an Arcane Crucible, player-like test entities, and a conversational combat companion called Shadow.
 
 Its atmosphere is inspired by FavreMySabre's *The Rainbow Quest*, ancient ritual magic, and supernatural horror. It is an independent fan project and is not affiliated with those creators or franchises.
 
@@ -95,7 +95,7 @@ The HUD places three rune medallions at the right edge and ten separate nine-pix
 
 ## The Astrolabe
 
-Open the Astrolabe with H or hold Pick Block. Click a glyph or use the arrow keys and Enter. Tap J to cast and tap again for a free follow-up. Hold J for Hour Tide, Red Grip or Ember Eyes and release to finish. You can also assign individual keys under Controls. Either rank path unlocks rites. Use /powers rite for a list, /powers rite horizon to cast by name or /powers testing on for unrestricted testing.
+Open the Astrolabe with H or hold Pick Block. Click an item or use the arrow keys and Enter. Tap J to cast and tap again for a free follow-up. Hold J for Hour Tide, Red Grip or Ember Eyes and release to finish. You can also assign individual keys under Controls. Either rank path unlocks rites. Use /powers rite for a list, /powers rite horizon to cast by name or /powers testing on for unrestricted testing.
 
 | Rite | Command suffix | Rank | Energy | Recovery | Use |
 | --- | --- | --- | --- | --- | --- |
@@ -109,10 +109,40 @@ Open the Astrolabe with H or hold Pick Block. Click a glyph or use the arrow key
 | Unbinding | sunder | 4 | 40 | 18s | Turn a creature to drifting ash on a lethal hit. Sneak to sweep a group. |
 | Hollow Print | effigy | 6 | 48 | 24s | Aim through an ordinary mob at a wall within 8 blocks behind it. A killing flash leaves its silhouette for 17s. Without a wall, look down at the ground behind its feet. Sneak to mark a group. |
 | Event Horizon | horizon | 7 | 65 | 42s | Open a growing singularity. Aim repeated casts of Lightning Strike at the core to collapse it. Recasting cannot close it. |
+| Sundering | sundering | 6 | 54 | 36s | Face open ground. A fault follows the terrain until it reaches masonry or protected land. Cast again to stop it. |
+| Reclamation | reclaim | 4 | 32 | 16s | Mend recent magical damage to nearby soil and stone. Leave the hole clear of players and buildings. |
+| Tremorsense | tremor | 2 | 12 | 6s | Stand on solid ground. Follow the sparks toward grounded monsters. A low click means the nearest is below you. |
+| Magnetism | lodestone | 3 | 28 | 18s | Aim at a lodestone. For 16 seconds it turns flying arrows toward itself. Solid cover blocks attraction. |
+| Last Sanctuary | refuge | 5 | 48 | 30s | Aim at a bell. For a minute it spends stored power to protect villagers and repair nearby matching wards. Charge it with Lightning Strike. |
+| Great Silence | silence | 8 | 62 | 45s | Aim at an amethyst block from outside its natural range. For 20 seconds it suppresses exposed opponents. Break the block to end it. |
 
-Use a spare world. Worldweave edits real biome data and persists unless reversed. Ember Eyes can cut wood in buildings. Red Grip, Ember Eyes and Stormheart replace each other. Event Horizon removes real blocks. It grows until the core reaches a 10-block radius and the pull extends 32 blocks. A rank 10 caster reaches stages II, III and IV at 10, 25 and 45 seconds. Only the player power Lightning Strike counts. At rank 10 it takes 12, 24, 48 or 96 direct hits respectively. Stormheart and weather do nothing. Allies can contribute together. Resistance rises with each stage and keeps previous hits. Aim at the core, clear of walls. Leave the dimension or disconnect to clear your own cast in an emergency.
+Use a spare world. Worldweave edits real biome data and persists unless reversed. Ember Eyes can cut wood in buildings. Red Grip, Ember Eyes and Stormheart replace each other. Event Horizon removes real blocks. It grows until the core reaches a 10-block radius and the pull extends 32 blocks. A rank 10 caster reaches stages II, III and IV at 10, 25 and 45 seconds. Only the player power Lightning Strike counts. At rank 10 it takes 12, 24, 48 or 96 direct hits respectively. Stormheart and weather do nothing. Allies can contribute together. Resistance rises with each stage and keeps previous hits. Aim at the core, clear of walls. The spell sleeps when its caster leaves or the focus unloads. Growth and strike progress survive restarts. Operators can inspect /powers horizon list and use /powers horizon clear <cast-id> for emergencies.
 
 Inspired by the mechanics of [Hand of God by ONIKOOX](https://www.curseforge.com/minecraft/mc-mods/hand-of-god) and its [gallery](https://www.curseforge.com/minecraft/mc-mods/hand-of-god/gallery). POWERS uses its own code, artwork, effects and progression.
+
+### Using physical spell anchors
+
+Focused rites require the same rank as their Astrolabe versions and use the book’s energy and cooldown. Keep a bell in your off hand and aim Hearth Sanctuary at a placed bell for Last Sanctuary. Aim Dimensional Anchor at a lodestone with a compass, or at amethyst with an echo shard. Keep the same focus and aim throughout the channel. Use Verdant Tending with moss in your off hand for Reclamation.
+
+One travelling fault or bound block per player. Use its Astrolabe rite again to release it. Breaking the anchor, leaving its dimension or moving over 64 blocks away also ends it. Lightning Strike charges a bell by 24 points. Two to five hits break a magnetic or silence field. A broken field leaves the block intact.
+
+Reclamation remembers up to 8,192 recent cells per dimension for two minutes in the current session. It can mend Sundering, combat craters, beam scars and lifted natural blocks. It cannot rebuild entire Heavenfall craters, containers or ore veins. Datapacks can customise the powers:restorable_earth block tag.
+
+### Working together
+
+Crouch when starting your innate Energy Beam to mend a matching forcefield. Release crouch or look away safely. A crouching recipient opts out. Standing casts still burn through wards. Use Ice Manipulation before Thunderclap to shatter frost for 25% extra damage.
+
+To give energy, both players crouch within 12 blocks. The recipient holds redstone dust. Aim Energy Drain at them and keep the signal for half a second. Releasing the signal cancels the gift. A failed gift cannot become an attack.
+
+At rank 8 or higher, equip Lightning Strike and crouch within eight blocks of a visible lightning rod holding a copper ingot. A real storm strike gives the nearest eligible player 16, 20 or 24 energy, once a minute. Player bolts cannot charge the rod this way.
+
+### Following the infection
+
+Darkness advances faster under cover. Light favours open sky. Place a powered amethyst ward to protect a boundary, break a branch close to its source, then watch for the disconnected growth to retreat. Use Purification Circle with blood dust or a dark runestone to restore ground taken by Darkness. Old realm matter and placed blocks remain.
+
+Bring a brush to the Bellwake sites in each realm. Look for metal at ground level near (212, 64, -264), (348, 64, -264) and (280, 64, -332). Brush each plate for about a second and a half. Each set of three reveals a different account of the crossing.
+
+Try telling Shadow “go to camp then scan for danger and guard there”, “track Finch and tell me when they move”, “report in” or “end your watch”. Guard duty lasts up to five minutes. Tracking requires consent and lasts up to 90 seconds. Shadow stops a sequence when travel fails.
 
 ## Authoritative casting rules
 

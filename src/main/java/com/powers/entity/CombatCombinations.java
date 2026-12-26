@@ -35,6 +35,11 @@ public final class CombatCombinations {
 
 	public static void shatter(ServerLevel level, LivingEntity caster, LivingEntity target) {
 		if (!chilled(target) || !impulse(level, caster, target, 1.25)) return;
+		breakFrost(level, target);
+	}
+
+	/** Shared by guardian combos and a player striking an ice-locked creature. */
+	public static void breakFrost(ServerLevel level, LivingEntity target) {
 		target.setTicksFrozen(0);
 		PowerFx.burst(level, target.getEyePosition(), ParticleTypes.SNOWFLAKE, 9, 0.3, 0.08);
 		PowerFx.sound(level, target.position(), SoundEvents.GLASS.breakSound().orElseThrow().value(),

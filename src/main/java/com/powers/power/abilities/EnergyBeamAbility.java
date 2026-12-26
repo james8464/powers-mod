@@ -73,6 +73,9 @@ public final class EnergyBeamAbility extends Ability {
 				variants.contains("empowered_impact"), variants.contains("ancient_mastery"),
 				CombatTerrainImpact.tier(player, CastScalingContext.currentSource(), "energy_beam"),
 				player.getEyePosition());
+		// Lock support intent for the whole channel. A slipping aim or a shattered
+		// shield must never turn a friendly transfer into a damaging pulse.
+		channel.mending = player.isShiftKeyDown() && channel.castSource == CastSource.INNATE;
 		ACTIVE.put(owner, channel);
 		EnergyBeamFx.focus((ServerLevel) player.level(), channel.lastVisualPoint,
 				EnergyBeamRules.FOCUS_TICKS, channel.ancientMastery);
@@ -176,6 +179,19 @@ public final class EnergyBeamAbility extends Ability {
 
 	private static void resolveDamageBeat(ServerLevel level, ServerPlayer caster,
 			Channel channel, EnergyBeamRayResolver.RayResolution ray) {
+		if (channel.mending) {
+			if (ray.target() != null && !ray.target().isShiftKeyDown()
+					&& EnergyBeamRayResolver.targetCounter(level, caster, ray.target(), caster.getEyePosition())
+					== EnergyBeamRules.Counterplay.FORCEFIELD) {
+				var shields = com.powers.power.state.MagicShieldManager.global();
+				if (shields.mend(ray.target().getUUID(), level.getServer().getTickCount(),
+						channel.corrupted, channel.baseDamage * 1.5f) > 0) {
+					com.powers.fx.PowerFx.burst(level, ray.endpoint(), net.minecraft.core.particles.ParticleTypes.WAX_ON,
+							5, .32, .06);
+				}
+			}
+			return;
+		}
 		if (ray.counterplay() == EnergyBeamRules.Counterplay.WATER) {
 			resetStreak(channel);
 			steamPulse(level, caster, channel, ray.endpoint());
@@ -356,6 +372,7 @@ public final class EnergyBeamAbility extends Ability {
 
 	/** Mutable channel state is private and accessed only from the server tick thread. */
 	private static final class Channel {
+		private boolean mending;
 		private final boolean corrupted = CastPalette.corrupted();
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;

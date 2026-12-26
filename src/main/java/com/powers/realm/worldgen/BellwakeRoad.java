@@ -7,6 +7,20 @@ public final class BellwakeRoad {
 
 	private BellwakeRoad() {}
 
+	static net.minecraft.world.level.block.Block plate(RealmAtlas realm) {
+		var copper = net.minecraft.world.level.block.Blocks.CHISELED_COPPER.waxed();
+		return switch (realm) {
+			case LIGHT -> copper.unaffected();
+			case DARK -> copper.weathered();
+			case BETWEEN -> copper.oxidized();
+		};
+	}
+
+	/** Previously generated streets retain their metal inlay at these bearings. */
+	public static boolean isPlate(RealmAtlas realm, net.minecraft.world.level.block.state.BlockState state) {
+		return state.is(plate(realm)) || state.is(RealmAvenues.paving(RealmPalette.of(realm), 68, 0));
+	}
+
 	static boolean intersects(int x, int z) {
 		return x <= X + 128 && x + 15 >= X - 128 && z <= Z + 128 && z + 15 >= Z - 128;
 	}

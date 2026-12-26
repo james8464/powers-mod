@@ -96,6 +96,7 @@ public final class SpellCastingManager {
 			failed(player, "spell.powers.no_target");
 			return;
 		}
+		if (!target.unlocked(player) || !SpellEffects.maintainsFocus(player, spell, target)) return;
 		PreparedMagicCast magic = ServerMagicCasts.prepare(player, spell.id(), CastSource.SPELL);
 		if (!magic.allowed()) return;
 		int energyCost = spellEnergyCost(player, spell);
@@ -208,6 +209,7 @@ public final class SpellCastingManager {
 			}
 			ChannelStatus status = MagicUseGate.ongoingAllowed(player)
 					&& player.level().dimension().equals(session.dimension())
+					&& SpellEffects.maintainsFocus(player, session.spell(), session.target())
 					? ChannelRules.status(session.state(), player.level().getGameTime(),
 					player.getX(), player.getY(), player.getZ(), holding(player, session.grimoireKey()),
 					AmethystDampening.isDampened(player)) : ChannelStatus.INTERRUPTED;
@@ -282,6 +284,7 @@ public final class SpellCastingManager {
 	}
 
 	private static Component castName(SpellDefinition spell, SpellTarget target) {
+		if (target != null && target.focus() != null) return Component.literal(target.focus().title);
 		if (target != null && target.singularity()) return Component.literal("Event Horizon");
 		return FallingOrbit.selected(spell, target) ? Component.translatable("spell.powers.falling_orbit") : spellName(spell);
 	}

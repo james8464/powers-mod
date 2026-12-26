@@ -200,6 +200,7 @@ public final class SpellFieldManager {
 		range = Math.min(range, 128);
 		Vec3 start = caster.getEyePosition(), direction = caster.getLookAngle().normalize();
 		if (com.powers.power.rites.OrbitArts.strike(caster, start, direction, range)) return true;
+		if (com.powers.power.rites.EarthRites.strike(caster, range)) return true;
 		if (FIELDS.isEmpty()) return false;
 		// Use the same server aim for selection, obstruction and impact. Entity.pick
 		// can still use the previous head rotation immediately after a turn.

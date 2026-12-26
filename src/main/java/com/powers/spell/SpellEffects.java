@@ -1,5 +1,8 @@
 package com.powers.spell;
 
+import com.powers.power.rites.Rite;
+import com.powers.power.rites.EarthRites;
+
 import com.powers.AmethystWardBlock;
 import com.powers.PowersEffects;
 import com.powers.fx.CastPalette;
@@ -42,9 +45,38 @@ final class SpellEffects {
 	private SpellEffects() {
 	}
 
+	private static Rite focus(ServerPlayer player, SpellEffect effect) {
+		var item = player.getOffhandItem();
+		return switch (effect) {
+			case DIMENSIONAL_ANCHOR -> item.is(net.minecraft.world.item.Items.COMPASS)
+					? Rite.LODESTONE : item.is(net.minecraft.world.item.Items.ECHO_SHARD)
+					? Rite.SILENCE : null;
+			case HEARTH_SANCTUARY -> item.is(net.minecraft.world.item.Items.BELL)
+					? Rite.REFUGE : null;
+			case VERDANT_TENDING -> item.is(net.minecraft.world.item.Items.MOSS_BLOCK)
+					? Rite.RECLAIM : null;
+			default -> null;
+		};
+	}
+
+	static boolean maintainsFocus(ServerPlayer player, SpellDefinition spell, SpellTarget target) {
+		if (target.singularity()) return player.getOffhandItem().is(net.minecraft.world.item.Items.NETHER_STAR);
+		var rite = target.focus();
+		if (rite != focus(player, spell.effect())) return false;
+		if (rite == null || rite == Rite.RECLAIM) return true;
+		double range = SpellCastValues.from(PowerScalingService.unranked(spell.id())).targetRange();
+		return EarthRites.aligned(player, rite, target.blockPos(), range);
+	}
+
 	static SpellTarget acquireTarget(ServerPlayer caster, SpellDefinition spell) {
 		double range = SpellCastValues.from(PowerScalingService.unranked(spell.id()))
 				.targetRange();
+		var rite = focus(caster, spell.effect());
+		if (rite != null) {
+			var site = rite == Rite.RECLAIM ? caster.blockPosition()
+					: EarthRites.aimedBlock(caster, Math.min(40, range));
+			return site == null ? SpellTarget.missing() : new SpellTarget(null, site, null, null, true, false, rite);
+		}
 		return switch (spell.effect()) {
 			case HEARTH_SANCTUARY -> {
 				LivingEntity aimed = PowerTargeting.findLivingTarget(caster, range);
@@ -68,13 +100,18 @@ final class SpellEffects {
 
 	static boolean execute(ServerPlayer caster, SpellDefinition spell,
 			SpellTarget lockedTarget) {
+		if (lockedTarget != null && !lockedTarget.unlocked(caster)) return false;
 		ServerLevel level = (ServerLevel) caster.level();
 		SpellCastValues values = SpellCastValues.from(PowerScalingService.unranked(spell.id()));
 		LivingEntity target = resolveEntity(caster, lockedTarget, values.targetRange());
 		BlockPos focus = lockedTarget != null && lockedTarget.blockPos() != null
 				? lockedTarget.blockPos() : target != null ? target.blockPosition() : caster.blockPosition();
 		if (!PowerProtection.mayRitual(caster, level, focus)) return false;
-		boolean success = switch (spell.effect()) {
+		var rite = focus(caster, spell.effect());
+		if (rite != (lockedTarget == null ? null : lockedTarget.focus())) return false;
+		boolean success = rite != null
+				? EarthRites.invoke(caster, rite, focus, values.targetRange())
+				: switch (spell.effect()) {
 			case AUGURY -> augury(caster);
 			case CARTOGRAPHERS_STAR -> false;
 			case HEARTH_SANCTUARY -> lockedTarget != null && lockedTarget.entityId() != null
@@ -99,7 +136,7 @@ final class SpellEffects {
 		};
 		if (success) {
 			Vec3 origin = caster.position().add(0, 1, 0);
-			AstralSign sign = FallingOrbit.selected(spell, lockedTarget) ? AstralSign.ORBIT : AstralSign.of(spell.effect());
+			AstralSign sign = rite == null && FallingOrbit.selected(spell, lockedTarget) ? AstralSign.ORBIT : AstralSign.of(spell.effect());
 			Vec3 locus = lockedTarget != null && lockedTarget.blockPos() != null
 					? Vec3.atCenterOf(focus).add(0, 0.5, 0)
 					: target != null && spell.effect() != SpellEffect.DISPEL ? target.position() : caster.position();

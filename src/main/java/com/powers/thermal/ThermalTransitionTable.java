@@ -29,6 +29,10 @@ public final class ThermalTransitionTable {
 			table.put(influence, row);
 		}
 
+		for (var heat : new ThermalInfluence[]{ThermalInfluence.FIREBALL, ThermalInfluence.INFERNO}) {
+			set(table, heat, ThermalMaterial.SAND, ThermalOutcome.VITRIFY);
+			set(table, heat, ThermalMaterial.CLAY, ThermalOutcome.FIRE_CLAY);
+		}
 		set(table, ThermalInfluence.FIREBALL, ThermalMaterial.AIR, ThermalOutcome.IGNITE);
 		set(table, ThermalInfluence.FIREBALL, ThermalMaterial.ICE, ThermalOutcome.MELT);
 		set(table, ThermalInfluence.FIREBALL, ThermalMaterial.SNOW, ThermalOutcome.EVAPORATE);

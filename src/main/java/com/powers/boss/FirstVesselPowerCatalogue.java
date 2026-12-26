@@ -1,6 +1,7 @@
 package com.powers.boss;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.powers.boss.FirstVesselPowerAction.Kind.AREA;
 import static com.powers.boss.FirstVesselPowerAction.Kind.BEAM;
@@ -45,6 +46,18 @@ public final class FirstVesselPowerCatalogue {
 
 	public static List<FirstVesselPowerAction> actions() {
 		return ACTIONS;
+	}
+
+	public static FirstVesselPowerAction stolenPower(List<String> slots, Map<String, Integer> lastUsed,
+			int tick, boolean visible) {
+		for (String slot : slots) {
+			String path = slot.substring(slot.indexOf(':') + 1);
+			for (FirstVesselPowerAction action : ACTIONS) {
+				if (action.powerId().equals(path) && (visible || !action.requiresSight())
+						&& tick - lastUsed.getOrDefault(path, -1_000_000) >= action.cooldownTicks()) return action;
+			}
+		}
+		return null;
 	}
 
 	/** Phase decks are deliberately capped even though the complete manifest is larger. */

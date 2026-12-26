@@ -255,4 +255,37 @@ public final class LiveActionAcceptanceGameTests {
 				com.powers.realm.BellwakeStory.outcome(PlayerPowers.get(second).realmMemories())), "Shared personal ending");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 150)
+	public void brushingTheFerryFindsOnePrivateBook(GameTestHelper helper) {
+		var player = RiteTestPilot.survival(helper);
+		var middle = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(
+				net.minecraft.core.registries.Registries.DIMENSION, com.powers.PowersMod.id("middleworld")));
+		helper.assertTrue(middle != null, "Missing Middleworld");
+		var brush = net.minecraft.world.item.Items.BRUSH;
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, brush.getDefaultInstance());
+		int n = 0;
+		for (var pos : List.of(new BlockPos(212, 64, -264), new BlockPos(348, 64, -264),
+				new BlockPos(280, 64, -332), new BlockPos(280, 64, -332))) {
+			helper.runAfterDelay(1 + 32 * n++, () -> {
+				player.stopUsingItem();
+				player.teleportTo(middle, pos.getX() + .5, 65, pos.getZ() + .5, java.util.Set.of(), 0, 90, false);
+				helper.assertTrue(com.powers.realm.worldgen.BellwakeRoad.isPlate(
+						com.powers.realm.worldgen.RealmAtlas.BETWEEN, middle.getBlockState(pos)), "Missing plate");
+				player.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+				player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+				// Embedded clients do not send movement packets to advance active item use.
+				for (int tick = 0; tick < 18; tick++) player.doTick();
+				helper.assertTrue(player.getTicksUsingItem() >= 16, "Brush use never advanced");
+			});
+		}
+		helper.runAfterDelay(130, () -> {
+			var log = PlayerPowers.get(player).realmMemories();
+			helper.assertTrue(log.stream().filter(id -> id.startsWith("bellwake_middleworld_rubbing")).count() == 3,
+					"Missing brush traces " + log);
+			helper.assertTrue(player.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK) == 1,
+					"Rebrushing must not duplicate the book");
+			helper.succeed();
+		});
+	}
 }

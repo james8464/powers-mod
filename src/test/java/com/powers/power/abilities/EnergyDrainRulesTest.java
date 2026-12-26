@@ -9,6 +9,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EnergyDrainRulesTest {
 	@Test
+	void giftNeverOverdrawsOrCreatesEnergy() {
+		for (int donor : new int[]{0, 1, 2, 37, 270, Integer.MAX_VALUE}) {
+			for (int receiver : new int[]{0, 12, 245, 249, 250}) {
+				int amount = EnergyDrainRules.giftAmount(donor, receiver, 250, 120);
+				assertTrue(amount >= 0 && amount <= 120);
+				assertTrue(amount < donor || amount == 0);
+				assertTrue(receiver + amount <= 250);
+				assertEquals((long) donor + receiver, (long) (donor - amount) + receiver + amount);
+			}
+		}
+		assertEquals(1, EnergyDrainRules.giftAmount(50, 249, 250, 120));
+		assertEquals(0, EnergyDrainRules.giftAmount(1, 0, 250, 120));
+		assertEquals(9, EnergyDrainRules.giftAmount(10, 0, 250, 120));
+		assertEquals(40, EnergyDrainRules.giftAmount(160, 0, 250, 40));
+	}
+
+	@Test
 	void mobVitalityDrainScalesForModdedBossesButKeepsHardCaps() {
 		assertEquals(30.0F, EnergyDrainRules.mobCompletionDamage(100.0F));
 		assertEquals(1_200.0F, EnergyDrainRules.mobCompletionDamage(10_000.0F));

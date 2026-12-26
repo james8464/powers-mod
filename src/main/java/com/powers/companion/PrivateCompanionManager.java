@@ -72,7 +72,8 @@ public final class PrivateCompanionManager {
 		ShadowMagicState.tick(player, body);
 		ShadowPowerRuntime.tick(player, body, player.level().getServer().getTickCount());
 		ShadowSenses.tick(player, body, serverTick);
-		if (!ShadowConjurationManager.active(ownerId) && !ShadowSenses.scouting(body)) {
+		if (session.watch != null) session.watch.tick(player, session, serverTick);
+		if (!ShadowConjurationManager.active(ownerId) && !ShadowSenses.scouting(body) && session.watch == null) {
 			ShadowCompanionData combatData = ShadowCompanionStore.get(player);
 			var combat = ShadowCombatController.tick((ServerLevel) body.level(), body, player,
 					serverTick, session.id, combatData.preferredCombatRange(),
@@ -99,7 +100,7 @@ public final class PrivateCompanionManager {
 		ShadowStatusSync.active(player, body);
 		boolean dimensionMismatch = body.level() != player.level();
 		boolean teleported = (dimensionMismatch
-				|| !ShadowSenses.scouting(body) && ShadowCompanionStore.get(player).stance() == ShadowStance.FOLLOW)
+				|| session.watch == null && !ShadowSenses.scouting(body) && ShadowCompanionStore.get(player).stance() == ShadowStance.FOLLOW)
 				&& followOwner(player, session);
 		if (dimensionMismatch && session.body.level() != player.level()) {
 			session.dimensionTransferFailures++;

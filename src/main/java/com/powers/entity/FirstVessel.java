@@ -238,8 +238,10 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		var decision = planner.choose(deck,
 				FirstVesselEncounterSnapshot.capture(this, level, target,
 						effectiveHealthRatio(), sameExchange ? previousAction : "none"), tickCount,
-				lastActionAt, CombatCombinations.chilled(target));
+				lastActionAt, CombatCombinations.chilled(target), CombatCombinations.wardIntegrity(level, target) > 0);
 		if (decision == null) return false;
+		// The movement goal already walks around cover. Never advertise a cast that cannot reach.
+		if (decision.action().requiresSight() && !getSensing().hasLineOfSight(target)) return false;
 		if (!FirstVesselRules.ready(phase, tickCount - lastCastAt, sameExchange ? previousAction : "none",
 				decision.action().powerId(), CombatCombinations.chilled(target))) return false;
 		beginTelegraph(level, decision.action());
@@ -251,8 +253,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		pendingCastAt = tickCount + FirstVesselTelegraphRules.warningTicks(action);
 		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " · "
 				+ action.powerId().replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
-		if (action.kind() != FirstVesselPowerAction.Kind.DEFENSE
-				&& action.kind() != FirstVesselPowerAction.Kind.RECOVERY) {
+		if (action.requiresSight()) {
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.windup");
 		}
 		CastingPoseService.start(this, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL,
@@ -268,16 +269,12 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	}
 
 	private boolean castStolenPower(ServerLevel level, ServerPlayer target) {
-		for (String slot : PlayerPowers.get(target).getSlotIds()) {
-			String path = slot.indexOf(':') >= 0 ? slot.substring(slot.indexOf(':') + 1) : slot;
-			FirstVesselPowerAction action = FirstVesselPowerCatalogue.actions().stream()
-					.filter(candidate -> candidate.powerId().equals(path)).findFirst().orElse(null);
-			if (action == null) continue;
-			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.power_theft");
-			beginTelegraph(level, action);
-			return true;
-		}
-		return false;
+		var action = FirstVesselPowerCatalogue.stolenPower(PlayerPowers.get(target).getSlotIds(),
+				lastActionAt, tickCount, hasLineOfSight(target));
+		if (action == null) return false;
+		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.power_theft");
+		beginTelegraph(level, action);
+		return true;
 	}
 
 	private void sevenfoldStep(ServerLevel level) {

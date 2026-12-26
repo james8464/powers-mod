@@ -39,6 +39,7 @@ final class ShadowCommandRuntime {
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());
 		if (ShadowOrders.route(owner, request, names())) return true;
 		if (PrivateCompanionManager.isRevealed(owner.getUUID()) && request.kind() != ShadowRequest.Kind.SENSE
+				&& request.kind() != ShadowRequest.Kind.GUARD && request.kind() != ShadowRequest.Kind.GO_TO_PLACE
 				&& request.kind() != ShadowRequest.Kind.VIEW && request.kind() != ShadowRequest.Kind.RETURN_VIEW) {
 			ShadowCompanionMessaging.broadcastAddress(owner, request.original());
 		}
@@ -51,12 +52,15 @@ final class ShadowCommandRuntime {
 			if (session != null) session.powerFailure = null;
 		}
 		switch (request.kind()) {
-			case ATTACK, DEFEND, USE_POWER, GET_ITEM, CONJURE_ITEM, SENSE, VIEW, SCOUT, GO_TO_PLACE ->
+			case ATTACK, DEFEND, USE_POWER, GET_ITEM, CONJURE_ITEM, SENSE, VIEW, SCOUT, GUARD, GO_TO_PLACE ->
 					PrivateCompanionManager.answerOrder(owner);
 			default -> { }
 		}
 		switch (request.kind()) {
-			case FOLLOW, STAY, GUARD, STOP, GO_TO_PLACE, ATTACK, DEFEND -> ShadowSenses.cancel(owner);
+			case FOLLOW, STAY, GUARD, STOP, GO_TO_PLACE, ATTACK, DEFEND, SCOUT -> {
+				ShadowSenses.cancel(owner);
+				ShadowWatch.cancel(PrivateCompanionManager.session(owner.getUUID()));
+			}
 			default -> { }
 		}
 		switch (request.kind()) {
@@ -64,8 +68,12 @@ final class ShadowCommandRuntime {
 					PrivateCompanionManager.session(owner.getUUID()), request.kind() == ShadowRequest.Kind.RETURN_VIEW));
 			case SENSE -> ShadowCompanionMessaging.replyPrivate(owner, ShadowSenses.report(owner,
 					PrivateCompanionManager.body(owner.getUUID()).orElse(null), request.subject()));
-			case SCOUT -> ShadowCompanionMessaging.replyPrivate(owner, ShadowSenses.scout(owner,
-					PrivateCompanionManager.body(owner.getUUID()).orElse(null)));
+			case SCOUT -> {
+				ShadowCompanionMessaging.replyPrivate(owner, ShadowSenses.scout(owner,
+						PrivateCompanionManager.body(owner.getUUID()).orElse(null)));
+				var session = PrivateCompanionManager.session(owner.getUUID());
+				if (session != null && session.scout == null) session.orders = null;
+			}
 			case EMPTY -> ShadowCompanionMessaging.replyAndRemember(
 					owner, request.original(), "Whose name is on your lips this time?");
 			case TOO_LONG -> ShadowCompanionMessaging.replyAndRemember(
@@ -87,7 +95,17 @@ final class ShadowCommandRuntime {
 			}
 			case FOLLOW -> setStance(owner, ShadowStance.FOLLOW, request);
 			case STAY -> setStance(owner, ShadowStance.STAY, request);
-			case GUARD -> setStance(owner, ShadowStance.GUARD, request);
+			case GUARD, GO_TO_PLACE -> {
+				if (request.kind() == ShadowRequest.Kind.GUARD && request.subject().equals("owner"))
+					setStance(owner, ShadowStance.FOLLOW, request);
+				else {
+					String line = ShadowWatch.begin(owner, PrivateCompanionManager.session(owner.getUUID()),
+							request.subject(), request.kind() == ShadowRequest.Kind.GUARD);
+					if (request.subject().startsWith("track:")) ShadowCompanionMessaging.replyPrivate(owner, line);
+					else ShadowCompanionMessaging.privateTurn(owner, request.original(), ShadowAgendaVoice.forTurn(
+							request.original(), line, ShadowCompanionStore.get(owner).memory()));
+				}
+			}
 			case STOP -> stop(owner, request);
 			case CLARIFY -> ShadowCompanionMessaging.replyAndRemember(
 					owner, request.original(), DIALOGUE.clarification(request));
@@ -104,7 +122,6 @@ final class ShadowCommandRuntime {
 			case REMEMBER_PLACE -> rememberPlace(owner, request);
 			case FORGET_PLACE -> forgetPlace(owner, request);
 			case LIST_PLACES -> listPlaces(owner, request);
-			case GO_TO_PLACE -> goToPlace(owner, request);
 			case CALLOUT_MODE -> setCalloutMode(owner, request);
 			case ATTACK, DEFEND, USE_POWER, STOP_POWER, GET_ITEM, CONJURE_ITEM,
 					RANGE_PREFERENCE -> submit(owner, request);
@@ -126,6 +143,8 @@ final class ShadowCommandRuntime {
 
 	private static void rememberPlace(ServerPlayer owner, ShadowRequest request) {
 		var result = ShadowPlaceCommands.rememberPlace(owner, request.subject());
+		var session = PrivateCompanionManager.session(owner.getUUID());
+		if (!result.accepted() && session != null) session.orders = null;
 		String reply = result.accepted()
 				? result.updated() ? "I’ve moved the mark." : "I’ve marked this place in the dark."
 				: "Sixteen marks already. Tell me which one to erase.";
@@ -142,20 +161,6 @@ final class ShadowCommandRuntime {
 		String names = ShadowPlaceCommands.placeNames(owner);
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), names.isEmpty()
 				? "You haven’t given me a place to remember yet." : "I remember " + names + ".");
-	}
-
-	private static void goToPlace(ServerPlayer owner, ShadowRequest request) {
-		var result = ShadowPlaceCommands.goToPlace(owner, request.subject());
-		String reply = switch (result.reason()) {
-			case "navigating" -> "I’m on my way. I know the path.";
-			case "wrong_dimension" -> "That place is in another dimension.";
-			case "chunk_unloaded" -> "I can’t feel the mark from here. Take me closer.";
-			case "too_far" -> "Bring me within 128 blocks of the mark.";
-			case "manifest_first" -> "Call me out of the sword first. Say “shadow, come”.";
-			case "no_path" -> "The path is blocked. Show me another way in.";
-			default -> "I know no place by that name.";
-		};
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
 	}
 
 	private static void setCalloutMode(ServerPlayer owner, ShadowRequest request) {

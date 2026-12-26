@@ -9,6 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -45,20 +46,16 @@ public record OrbitCue(int owner, Vec3 point, boolean dark, int age, BlockPos so
 		PayloadTypeRegistry.clientboundPlay().register(TYPE, CODEC);
 	}
 
-	public static void send(ServerPlayer owner, Rite rite, Vec3 point, boolean dark, int age) {
-		broadcast(owner, new OrbitCue(owner.getId(), point, dark, age, null, 0));
-	}
-
 	static void debris(ServerPlayer owner, Vec3 center, boolean dark, BlockPos pos, BlockState state) {
-		broadcast(owner, new OrbitCue(owner.getId(), center, dark, DEBRIS, pos.immutable(), Block.getId(state)));
+		broadcast(owner.level(), new OrbitCue(owner.getId(), center, dark, DEBRIS, pos.immutable(), Block.getId(state)));
 	}
 
 	public static void debrisTo(ServerPlayer owner, Vec3 center, boolean dark, BlockPos pos, BlockState state) {
-		broadcast(owner, new OrbitCue(owner.getId(), center, dark, HEAVENFALL, pos.immutable(), Block.getId(state)));
+		broadcast(owner.level(), new OrbitCue(owner.getId(), center, dark, HEAVENFALL, pos.immutable(), Block.getId(state)));
 	}
 
-	private static void broadcast(ServerPlayer owner, OrbitCue cue) {
-		for (var viewer : owner.level().players()) {
+	static void broadcast(ServerLevel level, OrbitCue cue) {
+		for (var viewer : level.players()) {
 			boolean nearby = cue.age == HEAVENFALL ? viewer.position().distanceToSqr(Vec3.atCenterOf(cue.source)) <= 224 * 224
 					: viewer.position().distanceToSqr(cue.point) <= 144 * 144;
 			if (nearby && ServerPlayNetworking.canSend(viewer, TYPE)) PowersPlayNetworking.send(viewer, cue);

@@ -16,6 +16,12 @@ public final class FirstVesselTacticalPlanner {
 	public Decision choose(List<FirstVesselPowerAction> candidates,
 			FirstVesselEncounterFacts facts, int currentTick, Map<String, Integer> lastActionAt,
 			boolean chilled) {
+		return choose(candidates, facts, currentTick, lastActionAt, chilled, false);
+	}
+
+	/** Finite forcefields can be worn down. Protected ground remains inviolable. */
+	public Decision choose(List<FirstVesselPowerAction> candidates, FirstVesselEncounterFacts facts,
+			int currentTick, Map<String, Integer> lastActionAt, boolean chilled, boolean barrier) {
 		if (candidates == null || facts == null || !facts.validTarget() || currentTick < 0) return null;
 		Map<String, Integer> cooldowns = lastActionAt == null ? Map.of() : lastActionAt;
 		FirstVesselPowerAction best = null;
@@ -27,6 +33,14 @@ public final class FirstVesselTacticalPlanner {
 			int usedAt = cooldowns.getOrDefault(action.powerId(), -1_000_000);
 			if (currentTick - usedAt < action.cooldownTicks()) continue;
 			int score = score(action, facts) + followUp(action.powerId(), facts, chilled);
+			if (barrier && !facts.warded() && facts.lineOfSight() && facts.bossHealthRatio() >= .45
+					&& facts.incomingProjectiles() < 4) {
+				score += switch (action.powerId()) {
+					case "energy_beam" -> 170;
+					case "void_beam", "lightning_strike" -> 125;
+					default -> 0;
+				};
+			}
 			if (score > bestScore) {
 				best = action;
 				bestScore = score;

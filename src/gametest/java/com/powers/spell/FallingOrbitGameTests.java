@@ -15,6 +15,38 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("removal")
 public final class FallingOrbitGameTests {
 	@GameTest
+	public void anchorRejectsCatalystSwitchesAndRetargeting(GameTestHelper helper) {
+		var caster = helper.makeMockServerPlayerInLevel();
+		caster.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		var pos = new BlockPos(3, 1, 3);
+		helper.setBlock(pos, Blocks.LODESTONE);
+		helper.setBlock(pos.east(), Blocks.LODESTONE);
+		var start = Vec3.atCenterOf(helper.absolutePos(pos)).add(0, 1, 0);
+		caster.snapTo(start, 0, 90);
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.COMPASS));
+		var spell = SpellRegistry.defaults().forTexture("book_grimoire_deep").spells().getFirst();
+		var locked = SpellEffects.acquireTarget(caster, spell);
+		helper.assertTrue(locked.focus() == com.powers.power.rites.Rite.LODESTONE, "Wrong focus");
+		helper.assertFalse(locked.unlocked(caster), "Focus bypassed the rank gate");
+		caster.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		helper.assertTrue(SpellEffects.maintainsFocus(caster, spell, locked), "Initial focus was lost");
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ECHO_SHARD));
+		helper.assertFalse(SpellEffects.maintainsFocus(caster, spell, locked), "Lost focus went unnoticed");
+		helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Catalyst switched during channel");
+		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.COMPASS));
+		caster.setPos(start.add(1, 0, 0));
+		helper.assertFalse(SpellEffects.maintainsFocus(caster, spell, locked), "Switched anchors");
+		helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Retargeted during channel");
+		caster.setPos(start);
+		try {
+			helper.assertTrue(SpellEffects.execute(caster, spell, locked), "Magnetism failed");
+		} finally {
+			com.powers.power.rites.RiteCasting.clear(caster.getUUID());
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void fallingOrbitLocksFocusAndDistinguishesWardsAndArchers(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var caster = helper.makeMockServerPlayerInLevel();
@@ -64,11 +96,15 @@ public final class FallingOrbitGameTests {
 		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ENDER_PEARL));
 		helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Missing star allowed destructive cast");
 		caster.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.NETHER_STAR));
+		caster.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 		try {
 			helper.assertTrue(SpellEffects.execute(caster, spell, locked), "Grimoire failed to open the singularity");
 			helper.assertFalse(SpellEffects.execute(caster, spell, locked), "Duplicate star released the singularity");
 		} finally {
-			com.powers.power.rites.OrbitArts.clear(caster.getUUID());
+			var server = caster.level().getServer();
+			for (var well : com.powers.power.rites.HorizonSavedData.get(server).wells()) {
+				if (well.caster().equals(caster.getUUID())) com.powers.power.rites.OrbitArts.dismiss(server, well.id());
+			}
 		}
 		helper.succeed();
 	}

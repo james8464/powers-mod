@@ -52,6 +52,8 @@ class RuinCanvasTest {
 				if ((Math.abs(u)<=1 && v>=-68) || (Math.abs(v)<=1 && Math.abs(u)<=68)) {
 					if (cells[pos+10]==0 || cells[pos+11]!=0 || cells[pos+12]!=0) fail("Blocked "+realm+" "+u+","+v);
 				}
+				if ((Math.abs(u) == 68 && v == 0) || u == 0 && v == -68)
+					assertTrue(cells[pos + 10] == Block.getId(BellwakeRoad.plate(realm).defaultBlockState()));
 				int hash = 1;
 				for (int i = 10; i < 192; i++) {
 					int value = cells[pos+i];

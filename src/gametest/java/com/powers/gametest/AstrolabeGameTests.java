@@ -1,10 +1,13 @@
 package com.powers.gametest;
 
 import com.powers.player.PlayerPowers;
+import com.powers.power.abilities.EnergyDrainAbility;
+import com.powers.power.AbilityActivationService;
 import com.powers.spell.SpellFieldKind;
 import com.powers.spell.SpellFieldManager;
 import com.powers.power.rites.CombatRites;
 import com.powers.power.rites.OrbitArts;
+import com.powers.power.rites.HorizonSavedData;
 import com.powers.power.rites.OrbitMotion;
 import com.powers.power.rites.Rite;
 import com.powers.power.rites.RiteCasting;
@@ -34,6 +37,206 @@ public final class AstrolabeGameTests {
 		return p;
 	}
 
+	private static void cleanupRites(ServerPlayer player) {
+		var server = player.level().getServer();
+		for (var well : HorizonSavedData.get(server).wells()) {
+			if (well.caster().equals(player.getUUID())) OrbitArts.dismiss(server, well.id());
+		}
+		RiteCasting.clear(player.getUUID());
+	}
+
+	@GameTest(maxTicks = 60, padding = 48)
+	public void reversedSoulTetherRequiresOngoingConsent(GameTestHelper helper) {
+		var donor = player(helper, 1);
+		var receiver = player(helper, 5);
+		donor.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		var source = PlayerPowers.get(donor);
+		var target = PlayerPowers.get(receiver);
+		source.setSlots(donor, java.util.List.of("powers:energy_drain", "powers:flight", "powers:void_beam"));
+		source.forceRestoreEnergy();
+		target.emptyEnergy();
+		var ability = new EnergyDrainAbility();
+		var payment = source.energy();
+		donor.setShiftKeyDown(true);
+		receiver.setShiftKeyDown(true);
+		helper.assertTrue(AbilityActivationService.activate(donor, ability, "powers:energy_drain")
+				== AbilityActivationService.Result.FAILED, "Crouch alone was treated as consent");
+		helper.assertTrue(source.energy() == payment && target.energy() == 0
+				&& !EnergyDrainAbility.isChanneling(donor.getUUID()), "Refusal cost energy or started an attack");
+		receiver.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE));
+		helper.assertTrue(ability.activate(donor, source), "Energy gift failed");
+		receiver.setShiftKeyDown(false);
+		EnergyDrainAbility.tickAll(donor.level().getServer());
+		helper.assertTrue(target.energy() == 0 && !EnergyDrainAbility.isChanneling(donor.getUUID()),
+				"Withdrawn consent did not cancel");
+		receiver.setShiftKeyDown(true);
+		helper.assertTrue(AbilityActivationService.activate(donor, ability, "powers:energy_drain")
+				== AbilityActivationService.Result.ACTIVATED, "Voluntary transfer rejected");
+		int paid = source.energy();
+		helper.assertTrue(paid < payment, "Gift skipped ordinary costs");
+		helper.runAfterDelay(13, () -> {
+			helper.assertFalse(EnergyDrainAbility.isChanneling(donor.getUUID()), "Tether leaked");
+			helper.assertTrue(target.energy() >= 40 && source.energy() < paid, "Balances did not move");
+			// The ordinary per-second regeneration can occur during these thirteen ticks.
+			helper.assertTrue(source.energy() + target.energy() >= paid && source.energy() + target.energy() <= paid + 8,
+					"Gift created or destroyed energy");
+			helper.assertFalse(receiver.hasEffect(com.powers.PowersEffects.EXHAUSTION), "Gift applied exhaustion");
+			EnergyDrainAbility.clear(donor.getUUID());
+			helper.succeed();
+		});
+	}
+
+	@GameTest(padding = 48)
+	public void copperRodCollectsOneNaturalStormCharge(GameTestHelper helper) {
+		var caster = player(helper, 1);
+		var level = caster.level();
+		var data = PlayerPowers.get(caster);
+		float rain = level.getRainLevel(1);
+		float thunder = level.getThunderLevel(1);
+		var rod = caster.blockPosition().offset(0, 1, 6);
+		var wall = rod.offset(0, 0, -2);
+		try {
+			data.setSkillLevel(caster, 7);
+			data.setSlots(caster, java.util.List.of("powers:fireball", "powers:lightning_strike", "powers:flight"));
+			data.emptyEnergy();
+			caster.setShiftKeyDown(true);
+			caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+					new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT));
+			level.setBlockAndUpdate(rod.below(), Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(rod, Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState());
+			level.setRainLevel(1);
+			level.setThunderLevel(1);
+			bolt(caster, rod, false, false);
+			helper.assertTrue(data.energy() == 0, "Rank seven harvested storm energy");
+			data.setSkillLevel(caster, 8);
+			bolt(caster, rod, true, false);
+			bolt(caster, rod, false, true);
+			helper.assertTrue(data.energy() == 0, "Visual or player bolt produced energy");
+			level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+			bolt(caster, rod, false, false);
+			helper.assertTrue(data.energy() == 0, "Charge passed through a wall");
+			level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+			bolt(caster, rod, false, false);
+			helper.assertTrue(data.energy() == 16, "Natural strike missed an eligible conductor: " + data.energy());
+			bolt(caster, rod, false, false);
+			helper.assertTrue(data.energy() == 16, "Second strike bypassed recovery");
+			helper.assertTrue(level.getBlockState(rod).getValue(net.minecraft.world.level.block.LightningRodBlock.POWERED),
+					"Harvest disabled redstone");
+		} finally {
+			level.setRainLevel(rain);
+			level.setThunderLevel(thunder);
+			caster.setShiftKeyDown(false);
+			level.setBlockAndUpdate(rod, Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+		}
+		helper.succeed();
+	}
+
+	private static void bolt(ServerPlayer caster, BlockPos rod, boolean visual, boolean owned) {
+		var bolt = new net.minecraft.world.entity.LightningBolt(EntityTypes.LIGHTNING_BOLT, caster.level());
+		bolt.setPos(Vec3.atBottomCenterOf(rod.above()));
+		bolt.setVisualOnly(visual);
+		if (owned) bolt.setCause(caster);
+		bolt.tick();
+		bolt.discard();
+	}
+
+	@GameTest(padding = 48)
+	public void hostileAmmunitionBendsWithoutFeedingLightning(GameTestHelper helper) {
+		var caster = player(helper, 2);
+		var level = caster.level();
+		var enemy = gravityTarget(helper, caster, 3);
+		var focus = caster.position().add(0, 0, 8);
+		var core = focus.add(0, 3.75, 0);
+		var velocity = new Vec3(.3, 0, 0);
+		var ball = new net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball(level, enemy, velocity, 1);
+		var own = new net.minecraft.world.entity.projectile.arrow.Arrow(EntityTypes.ARROW, level);
+		var hostile = new net.minecraft.world.entity.projectile.arrow.Arrow(EntityTypes.ARROW, level);
+		try {
+			TestingOverrides.setUnrestricted(caster.getUUID(), true);
+			helper.assertTrue(OrbitArts.castAt(caster, focus, false), "Singularity failed");
+			own.setOwner(caster);
+			hostile.setOwner(enemy);
+			for (var shot : java.util.List.<net.minecraft.world.entity.projectile.Projectile>of(own, hostile, ball)) {
+				shot.setPos(core.add(0, 0, 3));
+				shot.setDeltaMovement(velocity);
+				level.addFreshEntity(shot);
+			}
+			for (int i = 0; i < 2; i++) OrbitArts.tick(level.getServer());
+			helper.assertTrue(own.getDeltaMovement().equals(velocity), "Caster's arrow was redirected");
+			helper.assertTrue(ball.getDeltaMovement().z < 0 && hostile.getDeltaMovement().z < 0,
+					"Hostile shots did not turn towards the core");
+			ball.setPos(core);
+			hostile.setPos(core);
+			for (int i = 0; i < 2; i++) OrbitArts.tick(level.getServer());
+			helper.assertTrue(ball.isRemoved() && hostile.isRemoved(), "Core failed to swallow hostile ammunition");
+			helper.assertTrue(HorizonSavedData.get(level.getServer()).wells().stream()
+					.anyMatch(w -> w.caster().equals(caster.getUUID()) && w.disruption() == 0),
+					"A projectile counted as a Lightning Strike");
+		} finally {
+			cleanupRites(caster);
+			TestingOverrides.clear(caster.getUUID());
+			enemy.discard();
+			ball.discard();
+			hostile.discard();
+			own.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void dormantHorizonResumesWithDebtAndRejectsDuplicateCasts(GameTestHelper helper) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		var caster = player(helper, 1);
+		var ally = player(helper, 2);
+		var server = helper.getLevel().getServer();
+		var ledger = HorizonSavedData.get(server);
+		try {
+			TestingOverrides.setUnrestricted(caster.getUUID(), true);
+			TestingOverrides.setUnrestricted(ally.getUUID(), true);
+			var focus = caster.position().add(0, 0, 9);
+			helper.assertTrue(OrbitArts.castAt(caster, focus, true), "Horizon failed");
+			var core = focus.add(0, 3.75, 0);
+			helper.assertTrue(strike(ally, core), "Ally could not contribute");
+			for (int i = 0; i < 199; i++) OrbitArts.tick(server);
+			var before = ledger.wells().stream().filter(w -> w.caster().equals(caster.getUUID())).findFirst().orElseThrow();
+			helper.assertTrue(before.age() == 199 && before.disruption() == 40, "Growth or ledger incorrect");
+			RiteCasting.clear(caster.getUUID());
+			helper.assertFalse(OrbitArts.castAt(caster, focus, false), "Released owner overwrote dormant core");
+			caster.setGameMode(GameType.SPECTATOR);
+			OrbitArts.tick(server);
+			helper.assertFalse(OrbitArts.active(caster, Rite.HORIZON), "Spectator advanced the core");
+			helper.assertTrue(ledger.wells().contains(before), "Paused core mutated");
+			caster.setGameMode(GameType.SURVIVAL);
+			TestingOverrides.clear(caster.getUUID());
+			OrbitArts.tick(server);
+			var after = ledger.wells().stream().filter(w -> w.id().equals(before.id())).findFirst().orElseThrow();
+			helper.assertTrue(OrbitArts.active(caster, Rite.HORIZON) && after.age() == 200
+					&& after.remaining() == 920 && after.dark(), "Resume lost rank, spell identity or ally's damage");
+			RiteCasting.clear(caster.getUUID());
+			var command = "powers horizon clear " + after.id();
+			try {
+				FixtureCommands.parse(command, caster.createCommandSourceStack());
+				helper.fail("Non-operator could run the recovery command");
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException expected) {
+				// Player permissions must be rejected before execution.
+			}
+			helper.assertTrue(FixtureCommands.execute("powers horizon list", server.createCommandSourceStack()) == 1,
+					"Admin could not inspect a dormant well");
+			helper.assertTrue(FixtureCommands.execute(command, server.createCommandSourceStack()) == 1,
+					"Operator could not close a dormant well");
+			helper.assertTrue(OrbitArts.castAt(caster, focus, false), "Owner slot stayed reserved");
+			helper.assertFalse(OrbitArts.dismiss(server, after.id()), "Stale ID closed the next cast");
+			helper.assertTrue(OrbitArts.active(caster, Rite.HORIZON), "Next cast vanished");
+		} finally {
+			cleanupRites(caster);
+			cleanupRites(ally);
+			TestingOverrides.clear(caster.getUUID());
+			TestingOverrides.clear(ally.getUUID());
+		}
+		helper.succeed();
+	}
+
 	@GameTest(padding = 48)
 	public void wellRespectsRankAndChargesOnlyOnce(GameTestHelper helper) {
 		var p = player(helper, 3);
@@ -47,10 +250,10 @@ public final class AstrolabeGameTests {
 			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Recast bypassed recovery");
 			helper.assertTrue(OrbitArts.active(p, Rite.HORIZON), "Recast extinguished a singularity");
 			helper.assertTrue(energy - data.energy() == Rite.HORIZON.cost, "Incorrect cost");
-			RiteCasting.clear(p.getUUID());
+			cleanupRites(p);
 			helper.assertFalse(RiteCasting.cast(p, Rite.HORIZON), "Recovery lost after cleanup");
 		} finally {
-			RiteCasting.clear(p.getUUID());
+			cleanupRites(p);
 		}
 		helper.succeed();
 	}
@@ -93,7 +296,7 @@ public final class AstrolabeGameTests {
 			helper.assertTrue(level.getBlockState(floor.below()).is(Blocks.BEDROCK), "Bedrock was consumed");
 		} finally {
 			ward.remove(sheltered.getUUID());
-			RiteCasting.clear(p.getUUID());
+			cleanupRites(p);
 			TestingOverrides.clear(p.getUUID());
 			free.discard();
 			sheltered.discard();
@@ -116,7 +319,7 @@ public final class AstrolabeGameTests {
 		var level = helper.getLevel();
 		Runnable cleanup = () -> {
 			for (var p : team) {
-				RiteCasting.clear(p.getUUID());
+				cleanupRites(p);
 				TestingOverrides.clear(p.getUUID());
 			}
 		};
@@ -164,7 +367,7 @@ public final class AstrolabeGameTests {
 		var owner = player(helper, 1);
 		var ground = owner.position().add(0, 0, 13);
 		Runnable cleanup = () -> {
-			RiteCasting.clear(owner.getUUID());
+			cleanupRites(owner);
 			TestingOverrides.clear(owner.getUUID());
 		};
 		helper.runBeforeTestEnd(cleanup);
@@ -218,7 +421,7 @@ public final class AstrolabeGameTests {
 			level.getGameRules().set(pvp, initialPvp, level.getServer());
 			SpellFieldManager.clearAll();
 			for (var p : team) {
-				RiteCasting.clear(p.getUUID());
+				cleanupRites(p);
 				TestingOverrides.clear(p.getUUID());
 			}
 		}
@@ -239,7 +442,7 @@ public final class AstrolabeGameTests {
 			helper.assertTrue(RiteCasting.cast(p, Rite.GAZE) && !CombatRites.active(p, "gaze"), "Gaze did not stop");
 			helper.assertTrue(before - data.energy() == Rite.GAZE.cost, "Paid twice");
 		} finally {
-			RiteCasting.clear(p.getUUID());
+			cleanupRites(p);
 		}
 		helper.succeed();
 	}

@@ -16,7 +16,7 @@ class OrbitMotionTest {
 	void retainedRitesMatchTheDialAndCommandTree() {
 		var root = RiteCasting.commands().build();
 		var keys = java.util.Set.of("quickening","rewind","rewrite","stillstride","stormheart","grip",
-				"gaze","sunder","effigy","horizon");
+				"gaze","sunder","effigy","horizon","sundering","reclaim","tremor","lodestone","refuge","silence");
 		assertEquals(keys, Rite.DIAL.stream().map(r -> r.key).collect(java.util.stream.Collectors.toSet()));
 		var expected = new java.util.HashSet<>(keys);
 		expected.addAll(java.util.List.of("release","near","far","crush","rend"));

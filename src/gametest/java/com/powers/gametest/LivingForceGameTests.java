@@ -1,6 +1,11 @@
 package com.powers.gametest;
 
 import com.powers.PowersBlocks;
+import com.powers.force.ForceGrowth;
+import com.powers.spell.PurificationService;
+import com.powers.spell.PurificationModeRules;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import com.powers.AmethystWardBlock;
 import com.powers.entity.DarknessCreature;
 import com.powers.force.FactionInvasionManager;
@@ -24,7 +29,9 @@ public final class LivingForceGameTests {
 			helper.setBlock(center.relative(direction), Blocks.STONE);
 		}
 		for (int tick = 1; tick <= 12; tick++) {
-			helper.runAtTickTime(tick, () -> helper.randomTick(center));
+			helper.runAtTickTime(tick, () -> {
+				for (int i = 0; i < 8; i++) helper.randomTick(center);
+			});
 		}
 		helper.runAtTickTime(20, () -> {
 			long spread = java.util.Arrays.stream(net.minecraft.core.Direction.values())
@@ -43,7 +50,9 @@ public final class LivingForceGameTests {
 			helper.setBlock(center.relative(direction), Blocks.STONE);
 		}
 		for (int tick = 1; tick <= 12; tick++) {
-			helper.runAtTickTime(tick, () -> helper.randomTick(center));
+			helper.runAtTickTime(tick, () -> {
+				for (int i = 0; i < 8; i++) helper.randomTick(center);
+			});
 		}
 		helper.runAtTickTime(20, () -> {
 			long spread = java.util.Arrays.stream(net.minecraft.core.Direction.values())
@@ -100,5 +109,66 @@ public final class LivingForceGameTests {
 			}
 			helper.succeed();
 		});
+	}
+
+	@GameTest(padding = 48)
+	public void purifiedGroundRemembersOnlyTheTerrainDarknessTook(GameTestHelper helper) {
+		var caster = RiteTestPilot.survival(helper);
+		var level = helper.getLevel();
+		var root = new BlockPos(2, 3, 2);
+		var pos = helper.absolutePos(root);
+		caster.setPos(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5);
+		var original = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+		helper.setBlock(root, original);
+		var nativeLog = level.getBlockState(pos);
+		helper.setBlock(root.east(), PowersBlocks.DARKNESS);
+		helper.setBlock(root.west(), Blocks.CHEST);
+		helper.assertFalse(ForceGrowth.blight(level, caster, helper.absolutePos(root.west())), "Blight consumed an inventory");
+		helper.assertTrue(ForceGrowth.blight(level, caster, pos), "Could not seed a log");
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, root);
+		var chunk = level.getChunkAt(pos);
+		var saved = net.minecraft.world.level.chunk.storage.SerializableChunkData.copyOf(level, chunk).write();
+		helper.assertTrue(saved.toString().contains("powers:force_growth"), "Infection absent from chunk save");
+		PurificationService.apply(caster, 8, 0, PurificationModeRules.Mode.CLEANSE);
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, root);
+		PurificationService.apply(caster, 8, 0, PurificationModeRules.Mode.CORRUPTION_RELIEF);
+		helper.assertTrue(level.getBlockState(pos) == nativeLog, "Purification lost the orientation of the log");
+		helper.assertBlockPresent(Blocks.CHEST, root.west());
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, root.east());
+		helper.assertTrue(ForceGrowth.blight(level, caster, pos), "Second blight failed");
+		helper.setBlock(root, Blocks.GOLD_BLOCK);
+		helper.setBlock(root, PowersBlocks.DARKNESS);
+		PurificationService.apply(caster, 8, 3, PurificationModeRules.Mode.CORRUPTION_RELIEF);
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, root);
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void brokenForceBranchesRetreatAndRespectPoweredWards(GameTestHelper helper) {
+		for (var force : java.util.List.of(PowersBlocks.DARKNESS, PowersBlocks.PURE_LIGHT)) {
+			var origin = new BlockPos(3, 4, 3);
+			var branch = origin.east();
+			var tip = branch.east();
+			var ward = origin.south(3);
+			helper.setBlock(ward.below(), Blocks.REDSTONE_BLOCK);
+			helper.setBlock(ward, PowersBlocks.AMETHYST_WARD);
+			helper.setBlock(origin, force);
+			helper.setBlock(branch, Blocks.DIRT);
+			helper.setBlock(tip, Blocks.STONE);
+			for (int i = 0; i < 96; i++) helper.randomTick(origin);
+			helper.assertBlockPresent(Blocks.DIRT, branch);
+			helper.setBlock(ward, Blocks.AIR);
+			helper.setBlock(ward.below(), Blocks.AIR);
+			for (int i = 0; i < 192 && !helper.getBlockState(branch).is(force); i++) helper.randomTick(origin);
+			helper.assertBlockPresent(force, branch);
+			for (int i = 0; i < 192 && !helper.getBlockState(tip).is(force); i++) helper.randomTick(branch);
+			helper.assertBlockPresent(force, tip);
+			helper.setBlock(origin, Blocks.AIR);
+			helper.randomTick(branch);
+			helper.assertBlockPresent(Blocks.DIRT, branch);
+			helper.randomTick(tip);
+			helper.assertBlockPresent(Blocks.STONE, tip);
+		}
+		helper.succeed();
 	}
 }

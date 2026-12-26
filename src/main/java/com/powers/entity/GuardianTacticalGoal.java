@@ -76,6 +76,9 @@ final class GuardianTacticalGoal extends Goal {
 		if (guardian.tickCount < nextCoverSearch) return;
 		nextCoverSearch = guardian.tickCount + GuardianTactics.COVER_SEARCH_INTERVAL;
 		BlockPos origin = guardian.blockPosition();
+		if (!(guardian.level() instanceof net.minecraft.server.level.ServerLevel level)
+				|| !CombatFlankGoal.loaded(level, guardian.position().add(-2, 0, -2), target.position())
+				|| !CombatFlankGoal.loaded(level, guardian.position().add(2, 0, 2), target.position())) return;
 		BlockPos best = null;
 		double bestDistance = Double.MAX_VALUE;
 		Vec3 targetEye = target.getEyePosition();

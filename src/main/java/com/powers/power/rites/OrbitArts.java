@@ -4,6 +4,7 @@ import com.powers.config.ResolvedPowerPolicy;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.abilities.VoidBeamRules;
+import com.powers.power.abilities.HorizonProjectiles;
 import com.powers.protection.ConsentKind;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
@@ -45,7 +46,6 @@ import java.util.UUID;
 public final class OrbitArts {
 	private static final Map<UUID, Field> WELLS = new HashMap<>();
 	private static final Map<UUID, Integer> LAST_HIT = new HashMap<>();
-	private static final int LIMIT = 32;
 	private static final double RANGE = 42;
 
 	private OrbitArts() {}
@@ -68,16 +68,23 @@ public final class OrbitArts {
 		if (player.isSpectator() || !MagicUseGate.ongoingAllowed(player)
 				|| PowerProtection.isSafeZone(player.level(), player.position())) return false;
 		UUID id = player.getUUID();
-		if (WELLS.containsKey(id)) {
+		var data = HorizonSavedData.get(player.level().getServer());
+		if (data.ownedBy(id) != null) {
 			PowerMessages.overlay(player, Component.literal("The singularity holds. Aim Lightning Strike at its core."));
 			return false;
 		}
-		if (WELLS.size() >= LIMIT) return false;
+		if (data.wells().size() >= HorizonSavedData.LIMIT) {
+			PowerMessages.overlay(player, Component.literal("Too many horizons are open."));
+			return false;
+		}
 		Vec3 center = lockedPoint == null ? aim(player) : lockedPoint;
 		if (center == null || !SingularityBounds.permitted(player.level(), player, center)
 				|| !visible(player, player.getEyePosition(), center)) return false;
 		center = lift(player, center);
-		var field = new Field(player, center, dark);
+		var well = new HorizonSavedData.Well(UUID.randomUUID(), id, player.level().dimension(),
+				center, dark, Math.clamp(SkillSystem.effectiveLevel(player), 0, 10), 0, 0);
+		data.put(well);
+		var field = new Field(player, data, well);
 		WELLS.put(id, field);
 		field.send(0);
 		PowerFx.sound(field.level, center, PowersSounds.RIFT_OPEN, 2.1f, dark ? .61f : .93f);
@@ -146,17 +153,45 @@ public final class OrbitArts {
 		return true;
 	}
 
+	/** The saved entry owns the spell. The live field is a disposable view of a
+	 * loaded, authorised caster. Never resolve a dimension or request a chunk for a sleeper. */
 	public static void tick(MinecraftServer server) {
-		if (WELLS.isEmpty()) return;
-		for (var field : List.copyOf(WELLS.values())) {
-			var p = field.owner;
-			if (WELLS.get(p.getUUID()) != field) continue;
-			if (server.getPlayerList().getPlayer(p.getUUID()) != p || !p.isAlive() || p.level() != field.level) {
-				clear(p.getUUID());
-			} else if (field.enabled()) {
-				field.advance();
+		var data = HorizonSavedData.get(server);
+		for (var well : data.wells()) {
+			if (data.ownedBy(well.caster()) != well) continue;
+			var owner = server.getPlayerList().getPlayer(well.caster());
+			Field field = WELLS.get(well.caster());
+			boolean present = owner != null && owner.isAlive() && !owner.isRemoved()
+					&& owner.level().dimension().equals(well.dimension());
+			if (field != null && (!present || field.owner != owner || field.data != data || field.well != well)) {
+				clear(well.caster());
+				field = null;
+			}
+			if (!present) continue;
+			if (field == null) {
+				if (!Field.allowed(owner, well.center())) continue;
+				field = new Field(owner, data, well);
+				WELLS.put(well.caster(), field);
+				field.send(field.age);
+				RitePulse.sync(owner);
+			} else if (!field.enabled()) {
+				clear(well.caster());
+				continue;
+			}
+			field.advance();
+		}
+	}
+
+	/** Target the specific cast ID so a stale operator command cannot close a later cast. */
+	public static boolean dismiss(MinecraftServer server, UUID id) {
+		var data = HorizonSavedData.get(server);
+		for (var well : data.wells()) {
+			if (well.id().equals(id) && data.remove(well)) {
+				clear(well.caster());
+				return true;
 			}
 		}
+		return false;
 	}
 
 	private static final class Field {
@@ -164,25 +199,43 @@ public final class OrbitArts {
 		final ServerLevel level;
 		final Vec3 center;
 		final boolean dark;
+		final HorizonSavedData data;
+		HorizonSavedData.Well well;
 		int age, disruption, phase, units;
 
-		Field(ServerPlayer owner, Vec3 center, boolean dark) {
+		Field(ServerPlayer owner, HorizonSavedData data, HorizonSavedData.Well well) {
 			this.owner = owner;
 			this.level = owner.level();
-			this.center = center;
-			this.dark = dark;
+			this.data = data;
+			this.well = well;
+			this.center = well.center();
+			this.dark = well.dark();
+			this.age = well.age();
+			this.units = well.units();
+			this.disruption = well.disruption();
+		}
+
+		void checkpoint() {
+			if (well.units() == units && well.disruption() == disruption) return;
+			well = new HorizonSavedData.Well(well.id(), well.caster(), well.dimension(),
+					center, dark, well.rank(), units, disruption);
+			data.put(well);
 		}
 
 		// Suspended during suppression or unload. Leaving the area never resets the disruption ledger.
 		boolean enabled() {
-			return owner.level() == level && !owner.isSpectator() && MagicUseGate.ongoingAllowed(owner)
+			return owner.level() == level && owner.isAlive() && !owner.isRemoved() && allowed(owner, center);
+		}
+
+		static boolean allowed(ServerPlayer owner, Vec3 center) {
+			var level = owner.level();
+			return !owner.isSpectator() && MagicUseGate.ongoingAllowed(owner)
 					&& !PowerProtection.isSafeZone(level, owner.position())
 					&& SingularityBounds.permitted(level, owner, center);
 		}
 
 		void send(int event) {
-			if (owner.level() == level && !owner.isRemoved())
-				OrbitCue.send(owner, Rite.HORIZON, center, dark, event);
+			OrbitCue.broadcast(level, new OrbitCue(owner.getId(), center, dark, event, null, 0));
 		}
 
 		void hit(ServerPlayer source) {
@@ -191,6 +244,8 @@ public final class OrbitArts {
 			int contribution = Math.min(required - disruption, strength);
 			disruption += contribution;
 			int left = required - disruption;
+			if (left > 0) checkpoint();
+			else data.remove(well);
 			send(OrbitCue.HIT);
 			VisualLightning.spawn(level, center);
 			PowerMessages.overlay(source, Component.literal(left == 0 ? "Event Horizon collapsed"
@@ -207,9 +262,10 @@ public final class OrbitArts {
 
 		void advance() {
 			int old = OrbitMotion.stage(age);
-			double power = OrbitMotion.growth(SkillSystem.effectiveLevel(owner));
+			double power = OrbitMotion.growth(well.rank());
 			units = Math.min(OrbitMotion.MAX_AGE * 20, units + (int) Math.round(20 * power));
 			age = units / 20;
+			checkpoint();
 			phase = (phase + 1) % 120;
 			boolean changed = old != OrbitMotion.stage(age);
 			if (changed || phase % 20 == 0) send(age);
@@ -223,6 +279,33 @@ public final class OrbitArts {
 			}
 			SingularityTerrain.consume(owner, center, age, dark);
 			if (phase % 2 == 1) pull(power);
+			else bendShots(power);
+		}
+
+		// Steer on alternate ticks without teleporting. Vanilla resolves intervening
+		// walls, entities and shield collisions before the next sample.
+		void bendShots(double power) {
+			double reach = OrbitMotion.pullRadius(age);
+			double core = OrbitMotion.radius(age);
+			double width = 2 * reach;
+			for (var shot : HorizonProjectiles.nearby(owner, AABB.ofSize(center, width, width, width))) {
+				Vec3 point = shot.position();
+				Vec3 delta = center.subtract(point);
+				double distance = delta.length();
+				if (distance > reach || !visible(owner, center, point)) continue;
+				if (distance <= core) {
+					HorizonProjectiles.swallow(shot);
+					PowerFx.burst(level, point, net.minecraft.core.particles.ParticleTypes.SMOKE, 3, .12, .03);
+					continue;
+				}
+				double weight = power * (.18 + .64 * (1 - distance / reach));
+				var motion = shot.getDeltaMovement();
+				double speed = Math.min(3, motion.length());
+				var next = motion.scale(1 - weight).add(delta.scale(weight * speed / distance));
+				if (next.lengthSqr() < .0025 || !SingularityBounds.loaded(level, point, point.add(next))) continue;
+				shot.setDeltaMovement(next);
+				shot.syncVelocity = true;
+			}
 		}
 
 		void pull(double power) {
@@ -274,6 +357,7 @@ public final class OrbitArts {
 				&& MagicParticipants.resolve(t).map(p -> p.consentAuthority().permitsAutomatedTarget()).orElse(true);
 	}
 
+	/** Release transient state on death or disconnect. Only a collapse or operator dismissal removes the saved cast. */
 	public static void clear(UUID id) {
 		LAST_HIT.remove(id);
 		var field = WELLS.remove(id);

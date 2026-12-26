@@ -25,6 +25,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LightningBolt.class)
 abstract class WardLightningMixin {
 	@Shadow private boolean visualOnly;
+	@Shadow private net.minecraft.core.BlockPos getStrikePosition() { throw new AssertionError(); }
+
+	// Vanilla calls this only on the first flash. Visual strikes are never a power source.
+	@Inject(method = "powerLightningRod", at = @At("TAIL"))
+	private void powers$collectStormCharge(CallbackInfo ci) {
+		var bolt = (LightningBolt) (Object) this;
+		if (!visualOnly && bolt.level() instanceof ServerLevel level)
+			com.powers.power.abilities.StormConduction.onRodStrike(level, getStrikePosition(), bolt);
+	}
+
 	@Unique private Set<UUID> powers$grounded;
 	@Unique private boolean powers$groundedFire;
 

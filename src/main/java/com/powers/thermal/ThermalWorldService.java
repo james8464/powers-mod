@@ -22,6 +22,8 @@ public final class ThermalWorldService {
 		if (state.is(PowersBlocks.PURE_LIGHT)) return ThermalMaterial.PURE_LIGHT;
 		if (state.is(PowersBlocks.DARKNESS)) return ThermalMaterial.DARKNESS;
 		if (state.isAir()) return ThermalMaterial.AIR;
+		if (state.is(Blocks.SAND) || state.is(Blocks.RED_SAND)) return ThermalMaterial.SAND;
+		if (state.is(Blocks.CLAY)) return ThermalMaterial.CLAY;
 		if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) return ThermalMaterial.FIRE;
 		if (state.getFluidState().is(MagicFluidTags.WATER)) return ThermalMaterial.WATER;
 		if (state.getFluidState().is(MagicFluidTags.LAVA)) return ThermalMaterial.LAVA;
@@ -68,6 +70,9 @@ public final class ThermalWorldService {
 			growable.performBonemeal(level, level.getRandom(), plan.position(), plan.observed(), net.minecraft.world.level.block.BonemealSource.INTERACTION);
 			return true;
 		}
+		// Deny unsupported follow-up ignition if a protection callback changed the support.
+		if (plan.transition().outcome() == ThermalOutcome.IGNITE
+				&& (plan.replacement() == null || !plan.replacement().canSurvive(level, plan.position()))) return false;
 		return plan.replacement() != null
 				&& level.setBlockAndUpdate(plan.position(), plan.replacement());
 	}
@@ -98,6 +103,8 @@ public final class ThermalWorldService {
 			case FREEZE -> Blocks.FROSTED_ICE.defaultBlockState();
 			case SOLIDIFY -> Blocks.OBSIDIAN.defaultBlockState();
 			case MELT -> Blocks.WATER.defaultBlockState();
+			case VITRIFY -> Blocks.GLASS.defaultBlockState();
+			case FIRE_CLAY -> Blocks.TERRACOTTA.defaultBlockState();
 			case KEEP, GROW -> null;
 		};
 	}

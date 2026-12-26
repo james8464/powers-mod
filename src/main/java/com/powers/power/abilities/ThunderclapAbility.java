@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 
-/** Wide Viltrumite-style pressure clap that damages, stuns, repels, and clears projectiles. */
+/** Wide pressure clap that damages, stuns, repels, and clears projectiles. */
 public final class ThunderclapAbility extends Ability {
 	private static final double BASE_RANGE = 32.0;
 
@@ -53,8 +53,11 @@ public final class ThunderclapAbility extends Ability {
 					player, target, "thunderclap");
 			boolean mayHarm = PowerProtection.mayHarm(player, target)
 					&& !SpellFieldManager.isSanctuaryProtected(level, target);
-			if (mayHarm) {
-				target.hurtServer(level, PowerDamage.source(player), scaledPotency(player, 50.0F));
+			boolean warded = com.powers.entity.CombatCombinations.wardIntegrity(level, target) > 0;
+			boolean brittle = !warded && com.powers.entity.CombatCombinations.chilled(target);
+			if (mayHarm && target.hurtServer(level, PowerDamage.source(player),
+					scaledPotency(player, 50.0F) * (brittle ? 1.25f : 1f)) && !warded) {
+				if (brittle) com.powers.entity.CombatCombinations.breakFrost(level, target);
 				int controlTicks = ControlResistance.adjustDuration(scaledDuration(player, 80), control);
 				if (controlTicks > 0) {
 					target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS,
@@ -65,7 +68,7 @@ public final class ThunderclapAbility extends Ability {
 							player, target, controlTicks);
 				}
 			}
-			if (PowerProtection.mayForceMove(player, target)
+			if (!warded && PowerProtection.mayForceMove(player, target)
 					&& !SpellFieldManager.blocksForcedMovement(level, target, player.getUUID())) {
 				Vec3 push = target.position().subtract(player.position()).normalize()
 						.scale(2.2 * scaling(player).potencyMultiplier());

@@ -70,6 +70,7 @@ final class RuinCanvas {
 			if (radius <= 11) {
 				put(x,0,z, radius == 10 || radius == 6 ? p.trim() : cross == 0 ? p.lamp() : p.marble());
 			} else put(x,0,z,RealmAvenues.paving(p,along,cross));
+			if (along == 68 && z < 68 && cross == 0) put(x, 0, z, BellwakeRoad.plate(realm));
 			if (cross < 2 || radius <= 5) box(x,1,z,x,3,z,Blocks.AIR);
 		}
 	}

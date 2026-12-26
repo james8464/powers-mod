@@ -35,7 +35,7 @@ public record RitePulse(int mask, boolean dark) implements CustomPacketPayload {
 	private static int state(ServerPlayer player) {
 		int bits = 0;
 		for (Rite rite : Rite.DIAL) {
-			if (OrbitArts.active(player, rite) || CombatRites.active(player, rite.key) || TemporalRites.active(player, rite.key))
+			if (EarthRites.active(player, rite) || OrbitArts.active(player, rite) || CombatRites.active(player, rite.key) || TemporalRites.active(player, rite.key))
 				bits |= bit(rite);
 		}
 		return bits;

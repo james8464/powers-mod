@@ -57,6 +57,7 @@ public final class BellwakeCampaign {
 			var realm = RealmAtlas.of(player.level());
 			if (realm == null || !canListen(player)) continue;
 			var story = of(realm);
+			BellwakeRubbings.brush(player, story);
 			if (near(player, 0, 0, 7)) {
 				var data = PlayerPowers.get(player);
 				var log = data.realmMemories();
@@ -135,10 +136,11 @@ public final class BellwakeCampaign {
 	public static int journal(ServerPlayer player) {
 		var log = PlayerPowers.get(player).realmMemories();
 		note(player, "Bellwake  ◆  Follow the east avenue to X 280, then north to Z -264. Read the compass rose.");
+		note(player, "Brush the copper set into the pavement at each clue. Three rubbings make a book.");
 		for (var story : values()) {
 			int decision = story.decision(log);
 			String place = switch (story) { case ORRERY -> "Light"; case REGISTRY -> "Darkness"; case FERRY -> "Middleworld"; };
-			say(player, story, place + " / " + story.place + (decision == 0 ? "" : " · " + (decision == 1 ? story.first : story.second)));
+			say(player, story, place + " / " + story.place + " · " + BellwakeRubbings.count(story, log) + "/3 rubbings" + (decision == 0 ? "" : " · " + (decision == 1 ? story.first : story.second)));
 			if (decision == 0) guide(player, story, log);
 			else if (log.contains("bellwake_reunion")) say(player, story, story.memory(log));
 		}
@@ -188,6 +190,7 @@ public final class BellwakeCampaign {
 		}
 		if (data.discoverRealmMemory(story.key + "met")) {
 			say(player, story, story.intro);
+			note(player, "Bring a brush. Each clue has a copper plate underfoot.");
 			log = data.realmMemories();
 		}
 		if (!story.mayChoose(log)) {

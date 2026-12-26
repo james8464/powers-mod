@@ -54,23 +54,23 @@ public class EnergyDrainAbility extends Ability {
 	private record Ritual(UUID casterId, UUID targetId, ResourceKey<Level> dimension,
 			CastSource castSource, ChannelState state,
 			double maximumRangeSquared, int exhaustionTicks, double transferRatio,
-			int resistanceProgress, int conversionCap, int convertedEnergy) {
+			int resistanceProgress, int conversionCap, int convertedEnergy, int giftLimit) {
 		Ritual withResistanceProgress(int progress) {
 			return new Ritual(casterId, targetId, dimension, castSource, state,
 					maximumRangeSquared, exhaustionTicks, transferRatio,
-					progress, conversionCap, convertedEnergy);
+					progress, conversionCap, convertedEnergy, giftLimit);
 		}
 
 		Ritual withState(ChannelState updated) {
 			return new Ritual(casterId, targetId, dimension, castSource, updated,
 					maximumRangeSquared, exhaustionTicks, transferRatio,
-					resistanceProgress, conversionCap, convertedEnergy);
+					resistanceProgress, conversionCap, convertedEnergy, giftLimit);
 		}
 
 		Ritual withConvertedEnergy(int granted) {
 			return new Ritual(casterId, targetId, dimension, castSource, state,
 					maximumRangeSquared, exhaustionTicks, transferRatio,
-					resistanceProgress, conversionCap, convertedEnergy + Math.max(0, granted));
+					resistanceProgress, conversionCap, convertedEnergy + Math.max(0, granted), giftLimit);
 		}
 	}
 
@@ -81,7 +81,8 @@ public class EnergyDrainAbility extends Ability {
 
 	@Override
 	public boolean activate(ServerPlayer caster, PlayerPowers.PlayerPowersData data) {
-		LivingEntity target = PowerTargeting.findLivingTarget(caster, scaledRange(caster, 32.0));
+		boolean giving = CastScalingContext.currentSource() == CastSource.INNATE && caster.isShiftKeyDown();
+		LivingEntity target = PowerTargeting.findLivingTarget(caster, giving ? EnergyGift.REACH : scaledRange(caster, 32.0));
 		if (target == null || target == caster || !target.isAlive()) {
 			com.powers.knowledge.MagicAttemptReporter.failure(caster, "energy_drain",
 					com.powers.knowledge.MagicFailureReason.NO_TARGET);
@@ -94,6 +95,25 @@ public class EnergyDrainAbility extends Ability {
 			PowerMessages.send(caster, "amethyst.powers.target_protected", 4);
 			return false;
 		}
+		if (giving) {
+			int cap = 40 + 8 * Math.clamp(com.powers.player.SkillSystem.effectiveLevel(caster), 0, 10);
+			if (!(target instanceof ServerPlayer receiver) || !EnergyGift.permitted(caster, receiver)) {
+				PowerMessages.overlay(caster, Component.literal("Both crouch. Your ally must hold redstone dust."));
+				return false;
+			}
+			if (!ownsPower(caster) || RITUALS.containsKey(caster.getUUID())
+					|| EnergyGift.available(caster, receiver, cap) == 0) {
+				PowerMessages.overlay(caster, Component.literal("No energy can be transferred."));
+				return false;
+			}
+			long end = caster.level().getServer().getTickCount() + EnergyGift.DURATION;
+			RITUALS.put(caster.getUUID(), new Ritual(caster.getUUID(), receiver.getUUID(),
+					caster.level().dimension(), CastSource.INNATE,
+					new ChannelState(end, caster.getX(), caster.getY(), caster.getZ(), "energy_drain", false),
+					EnergyGift.REACH * EnergyGift.REACH, 0, 0, 0, 0, 0, cap));
+			PowerMessages.overlay(receiver, Component.literal("Receiving energy. Stand to stop."));
+			return true;
+		}
 		if (!PowerProtection.mayHarm(caster, target)) return false;
 
 		long endsAt = caster.level().getServer().getTickCount() + scaledDuration(caster, RITUAL_TICKS);
@@ -104,7 +124,7 @@ public class EnergyDrainAbility extends Ability {
 				new ChannelState(endsAt, caster.getX(), caster.getY(), caster.getZ(), "energy_drain", false),
 				maximumRange * maximumRange, scaledDuration(caster, EXHAUSTION_TICKS), transferRatio,
 				0, PlayerLikeTarget.isCompatible(target) ? 0
-						: EnergyDrainRules.mobConversionCap(target.getMaxHealth()), 0));
+						: EnergyDrainRules.mobConversionCap(target.getMaxHealth()), 0, 0));
 		PowerFx.sound((ServerLevel) caster.level(), target.position(),
 				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, 1.2f, 0.45f);
 		if (target instanceof ServerPlayer targetPlayer) {
@@ -133,13 +153,24 @@ public class EnergyDrainAbility extends Ability {
 					|| caster.level() != target.level()
 					|| caster.distanceToSqr(target) > ritual.maximumRangeSquared()
 					|| AmethystDampening.isDampened(target)
-					|| !PowerProtection.mayHarm(caster, target)
+					|| (ritual.giftLimit() > 0
+							? !(target instanceof ServerPlayer recipient) || !EnergyGift.permitted(caster, recipient)
+							: !PowerProtection.mayHarm(caster, target))
 					|| SpellFieldManager.isSanctuaryProtected((ServerLevel) target.level(), target)
 					|| ChannelRules.status(ritual.state(), now, caster.getX(), caster.getY(), caster.getZ(),
 							true, AmethystDampening.isDampened(caster)) == ChannelStatus.INTERRUPTED) {
 				it.remove();
 				if (caster != null) PowerMessages.overlay(caster,
 						net.minecraft.network.chat.Component.translatable("spell.powers.interrupted"));
+				continue;
+			}
+			if (ritual.giftLimit() > 0) {
+				var recipient = (ServerPlayer) target;
+				EnergyGift.pulse(caster, recipient, (int) (ritual.state().finishesAt() - now));
+				if (now >= ritual.state().finishesAt()) {
+					it.remove();
+					EnergyGift.finish(caster, recipient, ritual.giftLimit());
+				}
 				continue;
 			}
 			if (target instanceof ServerPlayer targetPlayer) {
@@ -215,6 +246,7 @@ public class EnergyDrainAbility extends Ability {
 				int before = participant.energy();
 				participant.consume(requested);
 				int drained = before - participant.energy();
+				if (drained <= 0) continue;
 				if (target instanceof ServerPlayer targetPlayer) PowersPackets.syncTo(targetPlayer);
 				PlayerPowers.PlayerPowersData casterData = PlayerPowers.get(caster);
 				casterData.refundEnergy(Math.max(1, (int) Math.floor(drained * ritual.transferRatio())));

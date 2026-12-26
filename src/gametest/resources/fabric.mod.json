@@ -9,6 +9,7 @@
 		"fabric-gametest": [
 			"com.powers.gametest.PowersGameTests",
 			"com.powers.gametest.AstrolabeGameTests",
+			"com.powers.gametest.EarthRiteGameTests",
 			"com.powers.gametest.TemporalRitesGameTests",
 			"com.powers.gametest.CombatRiteGameTests",
 			"com.powers.spell.GiftWardGameTests",
@@ -58,6 +59,7 @@
 			,"com.powers.gametest.TemporalOwnershipGameTests"
 			,"com.powers.gametest.TemporalProjectileGameTests"
 			,"com.powers.gametest.TemporalShadowGameTests"
+			,"com.powers.companion.ShadowWatchGameTests"
 			,"com.powers.power.abilities.TemporalVoidScarGameTests"
 			,"com.powers.gametest.FlightGameTests"
 			,"com.powers.gametest.ThunderclapGameTests"

@@ -79,6 +79,7 @@ public final class AmethystDampening {
 		if (!(entity.level() instanceof ServerLevel level)) return false;
 		boolean testing = entity instanceof ServerPlayer tester && TestingOverrides.unrestricted(tester.getUUID());
 		boolean dampened = !testing && (entity instanceof ServerPlayer player && hasAmethystItem(player)
+				|| com.powers.power.rites.EarthRites.silenced(entity)
 				|| naturalAmethystNearby(level, entity.blockPosition())
 				|| findPoweredWard(level, entity.blockPosition()).isPresent());
 		if (dampened) {

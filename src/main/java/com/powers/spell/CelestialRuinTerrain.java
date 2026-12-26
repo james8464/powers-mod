@@ -188,6 +188,12 @@ final class CelestialRuinTerrain {
 		target.setY(floor);
 		BlockState initial = chunk.getBlockState(target);
 		if (initial.isAir() || !initial.getFluidState().isEmpty()) return;
+		// A surviving sediment layer vitrifies in place. Its glass or ceramic
+		// surface takes precedence over the soul-fire seam and cannot ignite.
+		if (initial.is(Blocks.SAND) || initial.is(Blocks.RED_SAND) || initial.is(Blocks.CLAY)) {
+			replace(chunk, (initial.is(Blocks.CLAY) ? Blocks.TERRACOTTA : Blocks.GLASS).defaultBlockState());
+			return;
+		}
 		int x = target.getX(), z = target.getZ();
 		boolean burn = HeavenfallBowl.burns(x, z, core);
 		Block rock = burn ? Blocks.SOUL_SOIL : switch (HeavenfallBowl.mix(x, z) >>> 28) {
@@ -197,9 +203,11 @@ final class CelestialRuinTerrain {
 			default -> Blocks.BLACKSTONE;
 		};
 		if (!replace(chunk, rock.defaultBlockState()) || !burn || !chunk.getBlockState(target).is(rock)) return;
+		if (floor + 1 >= level.getMaxY()) return;
 		target.setY(floor + 1);
 		BlockState air = chunk.getBlockState(target);
 		if (air.isAir() && PowerProtection.mayAffectBlock(level, target, policy, air)
+				&& chunk.getBlockState(target) == air && chunk.getBlockState(target.below()).is(Blocks.SOUL_SOIL)
 				&& level.setBlock(target, Blocks.SOUL_FIRE.defaultBlockState(), FLAGS)) writes++;
 	}
 
@@ -219,10 +227,13 @@ final class CelestialRuinTerrain {
 		BlockState state = chunk.getBlockState(target);
 		if (state.isAir()) return true;
 		boolean livingForce = state.is(PowersBlocks.DARKNESS) || state.is(PowersBlocks.PURE_LIGHT);
-		if (state.is(Blocks.BEDROCK) || !CelestialRuinRules.shouldDestroy(livingForce,
+		if ((!livingForce && state.getDestroySpeed(level, target) < 0) || !CelestialRuinRules.shouldDestroy(livingForce,
 				policy.celestialRuinTerrainDamage(), state.hasBlockEntity(), policy.celestialRuinBlockEntityDamage())
 				|| !PowerProtection.mayAffectBlock(level, target, policy, state)) return false;
-		if (level.setBlock(target, replacement, FLAGS)) writes++;
+		if (chunk.getBlockState(target) != state) return false;
+		if (state == replacement) return true;
+		if (!level.setBlock(target, replacement, FLAGS)) return false;
+		writes++;
 		return true;
 	}
 }

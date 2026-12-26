@@ -13,14 +13,12 @@ import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -149,16 +147,7 @@ public final class FactionInvasionManager {
 	private static void manifestScar(ServerLevel level, BlockPos center, LivingForceKind kind) {
 		for (FactionInvasionRules.Offset offset : FactionInvasionRules.scarOffsets()) {
 			BlockPos target = center.offset(offset.x(), 0, offset.z());
-			if (!LoadedChunks.contains(level, target)
-					|| PowerProtection.isSafeZone(level, Vec3.atCenterOf(target))) continue;
-			var state = level.getBlockState(target);
-			if (LivingForceKind.from(state) != null) continue;
-			float speed = state.getDestroySpeed(level, target);
-			if (!LivingForceRules.mayReplace(state.isAir(), !state.getFluidState().isEmpty(),
-					level.getBlockEntity(target) != null, state.is(LivingForceManager.FORCE_SPREAD_IMMUNE),
-					speed)) continue;
-			level.setBlock(target, kind.block().defaultBlockState(), Block.UPDATE_ALL);
-			LivingForceManager.register(level, target, kind);
+			ForceGrowth.seed(level, null, target, kind);
 		}
 		PowerFx.burst(level, Vec3.atCenterOf(center), com.powers.PowersParticles.ECLIPSE, 8, 1.2, 0.02);
 	}
