@@ -49,9 +49,56 @@ def instructions(path):
             if line.strip() and not line.lstrip().startswith("#")]
 
 
+def actor_mobility(command, actors):
+    # Deserializing a POWERS actor reapplies its profile after vanilla NoAI.
+    target, space, changes = command.partition(" {")
+    if (not space or not target.startswith("data merge entity @e[")
+            or "PowersTestMobile:" in changes):
+        return command
+    filters = target.removeprefix("data merge entity @e[").removesuffix("]").split(",")
+    if "type=powers:power_test_actor" not in filters and not any(
+            f"name={name}" in filters for name in actors):
+        return command
+    for disabled, mobile in (("1b", "0b"), ("0b", "1b")):
+        if changes.startswith("NoAI:" + disabled):
+            return target + space + "PowersTestMobile:" + mobile + "," + changes
+    return command
+
+
+def partisan_fixture(step):
+    # Leave the combat crater and remove the beam target before dropping resistance.
+    # A vanilla player cannot be healed via the old /data merge command.
+    if step.startswith("1380\tCOMMAND\tdata merge entity @s "):
+        return ["1350\tCOMMAND\tkill @e[name=LightTarget]",
+                "1360\tCOMMAND\ttp @s 1620.5 101 1617.5 0 28",
+                "1370\tCOMMAND\teffect give @s minecraft:instant_health 1 5 true",
+                "1380\tCOMMAND\tgamerule random_tick_speed 0"]
+    if step.startswith("1580\tCOMMAND\ttp @s "):
+        return [step, "1590\tCOMMAND\texecute if block 1620 101 1620 minecraft:wheat[age=0] "
+                "run say PARTISAN_PLANTED"]
+    if step.endswith("run say PARTISAN_PLANT_GREW"):
+        # Air, broken crops and unloaded positions are never successful growth.
+        return [step.replace("execute unless block", "execute if block 1620 101 1620 minecraft:wheat unless block")]
+    return [step]
+
+
+def partisan_errors(text):
+    errors = []
+    before, _, after = text.partition("executed ARTIFACT [light innate/plant_healing_acceleration -1]")
+    for segment, marker in ((before, "PARTISAN_PLANTED"), (after, "PARTISAN_PLANT_GREW")):
+        if not any("[CHAT]" in row and row.endswith("] " + marker) for row in segment.splitlines()):
+            errors.append("missing " + marker)
+    if any("[CHAT]" in row and "was consumed by ancient power" in row for row in text.splitlines()):
+        errors.append("unexpected combat death")
+    return errors
+
+
 def live_menus(script, home, role):
     """Fetch menu snapshots before using entries from the archived client recordings."""
     steps = instructions(script)
+    if home.name == "light-partisan":
+        steps = [line for step in steps for line in partisan_fixture(step)]
+    actors = set()
     output, shift, has_revision = [], 0, False
     if not any("\tCLOSE\t" in s.upper() for s in steps) and int(steps[0].split("\t")[0]) > 80:
         output.append("80\tCLOSE\tscreen")
@@ -59,6 +106,10 @@ def live_menus(script, home, role):
         raw, action, arg = step.split("\t", 2)
         tick = int(raw) + shift
         action = action.upper()
+        if action == "COMMAND":
+            if arg.startswith("powers testing actor spawn "):
+                actors.add(arg.split()[4])
+            arg = actor_mobility(arg, actors)
         if action == "ARTIFACT" and not has_revision:
             # Allow the initial dimension, equipment and rank updates to reach slow clients.
             shift += 50
@@ -264,6 +315,8 @@ def replay(name, scripts, inputs, output):
                 if ("entity data: 3" not in entered or "proxies=1;" not in entered
                         or "entity data: 0" not in returned or "proxies=0;" not in returned):
                     rejected.append("Astral right-click did not return to Survival and release the body")
+            if name == "light-partisan":
+                rejected.extend(partisan_errors(text))
             if name == "scenario-ruin-cancel":
                 start = text.find("celestialEvents=1")
                 if start < 0 or "celestialEvents=0" not in text[start:]:

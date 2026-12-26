@@ -13,6 +13,8 @@ In a disposable PvP world, have both players run `/powers consent teleport allow
 
 For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Dispel, Last Thread** in that order. For a rescue, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom**. Keep the person you're rescuing clear of Inferno.
 
+For a stationary armoured target, stand where it should appear and run `/powers testing actor spawn profile 10,darkness,false,true,false,fireball`. The six fields are rank, alignment, consent, armour, mobility and action. Set mobility to `true` for an opponent that can fight back. Use `/powers testing actor spawn Sparring` for a named opponent with the default settings.
+
 ## Give Shadow a target
 
 Say **shadow, come** and **shadow, reveal**. Aim at a mob and say **shadow, attack that mob**. Try **attack the closest zombie** while looking at a different one. Without a name or a sighted target, **attack a mob** favours a nearby hostile.

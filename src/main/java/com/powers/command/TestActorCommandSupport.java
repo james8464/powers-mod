@@ -14,13 +14,31 @@ final class TestActorCommandSupport {
 	private TestActorCommandSupport() { }
 
 	static TestActorProfile parse(String encoded) {
-		String[] values = encoded.split(",", -1);
+		String[] values = encoded.split(",", 7);
 		if (values.length != 6) throw new IllegalArgumentException(
 				"actor profile requires rank,alignment,consent,armored,mobile,action");
 		return TestActorProfile.of(Integer.parseInt(values[0]),
 				com.powers.item.artifact.ArtifactAlignment.fromSerialized(values[1]),
-				Boolean.parseBoolean(values[2]), Boolean.parseBoolean(values[3]),
-				Boolean.parseBoolean(values[4]), values[5]);
+				flag(values[2]), flag(values[3]),
+				flag(values[4]), values[5]);
+	}
+
+	private static boolean flag(String value) {
+		if ("true".equalsIgnoreCase(value)) return true;
+		if ("false".equalsIgnoreCase(value)) return false;
+		throw new IllegalArgumentException("Expected true or false");
+	}
+
+	static int spawnProfile(CommandContext<CommandSourceStack> context, String settings) {
+		TestActorProfile profile;
+		try {
+			profile = parse(settings);
+		} catch (IllegalArgumentException invalid) {
+			context.getSource().sendFailure(Component.literal(
+					"Use rank,alignment,consent,armored,mobile,action. Try 10,darkness,false,true,false,fireball"));
+			return 0;
+		}
+		return spawn(context, null, profile);
 	}
 
 	static int spawn(CommandContext<CommandSourceStack> context, String username,

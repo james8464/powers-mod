@@ -110,9 +110,9 @@ final class TestingCommand {
 						.then(Commands.literal("spawn")
 								.executes(context -> TestActorCommandSupport.spawn(context, null, TestActorProfile.defaults()))
 								.then(Commands.literal("profile")
-										.then(Commands.argument("settings", StringArgument.word())
-												.executes(context -> TestActorCommandSupport.spawn(context, null,
-														TestActorCommandSupport.parse(StringArgument.getString(context, "settings"))))))
+										.then(Commands.argument("settings", StringArgument.greedyString())
+												.executes(context -> TestActorCommandSupport.spawnProfile(context,
+														StringArgument.getString(context, "settings")))))
 								.then(Commands.argument("username", StringArgument.word())
 										.executes(context -> TestActorCommandSupport.spawn(context,
 												StringArgument.getString(context, "username"), TestActorProfile.defaults())))));

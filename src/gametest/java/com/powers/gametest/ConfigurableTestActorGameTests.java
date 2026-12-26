@@ -1,8 +1,7 @@
 package com.powers.gametest;
 
-import com.powers.PowersEntities;
+import com.powers.entity.PowerTestActor;
 import com.powers.entity.PlayerLikeTarget;
-import com.powers.entity.TestActorProfile;
 import com.powers.item.artifact.ArtifactAlignment;
 
 import com.powers.magic.participant.MagicParticipant;
@@ -17,9 +16,17 @@ import net.minecraft.gametest.framework.GameTestHelper;
 public final class ConfigurableTestActorGameTests {
 	@GameTest(maxTicks = 20)
 	public void configuredActorAppliesEverySupportedControl(GameTestHelper helper) {
-		var actor = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 1, 2));
-		actor.configure(TestActorProfile.of(10, ArtifactAlignment.DARKNESS, false,
-				true, false, "fireball"));
+		var level = helper.getLevel();
+		var pos = helper.absolutePos(new BlockPos(2, 1, 2));
+		var source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+		try {
+			FixtureCommands.execute("powers testing actor spawn profile 10,darkness,false,true,false,fireball", source);
+		} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+			throw new AssertionError("Testing command rejected a complete actor profile", e);
+		}
+		var spawned = level.getEntitiesOfClass(PowerTestActor.class, new net.minecraft.world.phys.AABB(pos));
+		helper.assertTrue(spawned.size() == 1, "Expected one configured actor from the command");
+		var actor = spawned.getFirst();
 		helper.assertTrue(actor.profile().rank() == 10 && !actor.profile().consents()
 				&& actor.profile().armored() && !actor.profile().mobile()
 				&& actor.profile().scriptedAction().equals("fireball"),
