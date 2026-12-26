@@ -19,7 +19,7 @@ public abstract class MythicArtifactItem extends Item {
 	@Override
 	public final InteractionResult use(Level level, Player user, InteractionHand hand) {
 		if (!level.isClientSide() && user instanceof ServerPlayer player) {
-			if (player.isCrouching()) ArtifactWeaponManager.openMenu(player, alignment());
+			if (player.isShiftKeyDown()) ArtifactWeaponManager.openMenu(player, alignment());
 			else ArtifactWeaponManager.activateSelected(player, alignment());
 		}
 		return InteractionResult.SUCCESS;

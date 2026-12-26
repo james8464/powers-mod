@@ -302,8 +302,12 @@ public final class PowersPackets {
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		boolean darkness = data.isDarknessUser();
 		var rankProgress = data.rankProgress(darkness);
-		// Expose ward state only in the HUD snapshot. Persistent toggle keys carry upkeep.
+		// Expose temporary forms and wards only in the HUD snapshot. Persistent toggle keys carry upkeep.
 		List<String> active = data.getActiveToggles();
+		if (data.mindBody() != null && com.powers.power.abilities.AstralProjectionAbility.isActive(player.getUUID())) {
+			active = new ArrayList<>(active);
+			active.add("powers:astral_projection");
+		}
 		List<Integer> cooldowns = new ArrayList<>();
 		List<Integer> cooldownMaximums = new ArrayList<>();
 		List<Integer> reactivations = new ArrayList<>();

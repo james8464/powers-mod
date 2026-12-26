@@ -173,7 +173,10 @@ public final class PowerCommand {
 	}
 	private static int returnToBody(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		if (!BodyProxyManager.returnToBody(player)) {
+		boolean returned = com.powers.power.abilities.AstralProjectionAbility.isActive(player.getUUID())
+				? com.powers.power.abilities.AstralProjectionAbility.recall(player)
+				: BodyProxyManager.returnToBody(player);
+		if (!returned) {
 			context.getSource().sendFailure(Component.literal("You have no reachable mind-body anchor."));
 			return 0;
 		}

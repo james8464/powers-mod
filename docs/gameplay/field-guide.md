@@ -37,7 +37,7 @@ Use **V**, **X** and **C** for your three innate slots. **B** opens progression.
 | Invisibility | Slip past a lookout and approach from a second angle. | Watch movement and use area attacks. An eclipse can reveal hidden bodies. |
 | Time Freeze | Stop time to reposition around a dangerous volley. Release it before exhausting your energy. | The freeze affects every dimension. Use cover before it starts and expect projectiles to resume. |
 | Vessel Possession | Take control of an eligible host to cross hostile ground. Leave a guard beside your body. | Amethyst, consent rules and resistant hosts limit control. The body remains vulnerable. |
-| Astral Projection | Scout a cave junction while a friend protects your return point. | Stay within the tether. Opponents can find the body you left behind. |
+| Astral Projection | Scout a cave junction while a friend protects your return point. | Right-click to return, or use `/powers return`. Opponents can find the body you left behind. |
 | Energy Drain | Siphon energy from players or vitality from mobs. With the innate power, crouch to offer energy to another player. | Hold crouch for eight consecutive ticks to resist a hostile drain. Break the tether. |
 | Ice Manipulation | Freeze water under a crossing, harden lava or slow a pursuer for a beam. | Heat breaks frost. Move clear of the resulting steam. |
 | Plant and Healing Acceleration | Grow a crop at your aim. Crouch-cast to heal yourself and nearby players after a fight. | Separate from enemies before healing. The close-range pulse can help them too. |

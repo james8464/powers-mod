@@ -2071,6 +2071,17 @@ public final class PowersGameTests {
 					&& !MindSessionManager.isParticipating(caster.getUUID()), "Source loss did not return the caster and clear ownership");
 			helper.assertTrue(bosses.stream().map(boss -> boss.getHealth()).toList().equals(health),
 					"Projection changed boss health");
+			caster.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("lycanbane").getDefaultInstance());
+			helper.assertTrue(new AstralProjectionAbility().activate(caster, data) && caster.isSpectator(),
+					"Could not start a second projection to test a voluntary return");
+			helper.assertTrue(VesselControlPackets.releaseControlledSession(caster)
+					&& caster.gameMode() == GameType.SURVIVAL
+					&& !AstralProjectionAbility.isActive(caster.getUUID())
+					&& !BodyProxyManager.hasSession(caster, BodyProxyKind.ASTRAL)
+					&& !MindSessionManager.isParticipating(caster.getUUID()),
+					"Right-click did not restore the owner and release the astral body");
+			helper.assertFalse(VesselControlPackets.releaseControlledSession(caster),
+					"A repeated return must not start or complete another projection");
 			server.getPlayerList().remove(caster);
 			channel.finishAndReleaseAll();
 			helper.succeed();

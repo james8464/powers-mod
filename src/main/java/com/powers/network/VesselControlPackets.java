@@ -1,6 +1,7 @@
 package com.powers.network;
 
 import com.powers.PowersMod;
+import com.powers.power.abilities.AstralProjectionAbility;
 import com.powers.power.abilities.VesselPossessionAbility;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -91,6 +92,10 @@ public final class VesselControlPackets {
 	/** Production packet entry point retained separately for live GameTest coverage. */
 	public static boolean releaseControlledSession(ServerPlayer owner) {
 		if (owner != null) INPUT_SEQUENCES.clear(owner.getUUID());
+		if (owner != null && owner.isAlive() && owner.isSpectator()
+				&& AstralProjectionAbility.isActive(owner.getUUID())) {
+			return AstralProjectionAbility.recall(owner);
+		}
 		return VesselPossessionAbility.releaseControlledSession(owner);
 	}
 

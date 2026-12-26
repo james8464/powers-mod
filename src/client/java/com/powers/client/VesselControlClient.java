@@ -10,6 +10,7 @@ import net.minecraft.world.phys.EntityHitResult;
 public final class VesselControlClient {
 	private static boolean active;
 	private static boolean attackHeld;
+	private static boolean astralReturnArmed;
 	private static int ticks;
 	private static int hostId = -1;
 	private static long sequence;
@@ -19,7 +20,8 @@ public final class VesselControlClient {
 
 	public static void setActive(boolean value) {
 		active = value;
-	hostId = -1;
+		astralReturnArmed = false;
+		hostId = -1;
 		attackHeld = false;
 		ticks = 0;
 		sequence = 0L;
@@ -27,7 +29,7 @@ public final class VesselControlClient {
 
 	/** Sends the server-authoritative emergency return used by right-click while spectating. */
 	public static boolean requestRelease() {
-		if (!active || !ClientPlayNetworking.canSend(VesselControlPackets.ReleasePayload.TYPE)) {
+		if ((!active && !astralReturnArmed) || !ClientPlayNetworking.canSend(VesselControlPackets.ReleasePayload.TYPE)) {
 			return false;
 		}
 		ClientPlayNetworking.send(new VesselControlPackets.ReleasePayload());
@@ -59,6 +61,13 @@ public final class VesselControlClient {
 	}
 
 	public static void tick(Minecraft client) {
+		// A held use key must never recall a new projection on the next repeat.
+		if (client.player == null || !client.player.isSpectator()
+				|| !ClientPowerState.isToggleActive("powers:astral_projection")) {
+			astralReturnArmed = false;
+		} else if (!client.options.keyUse.isDown()) {
+			astralReturnArmed = true;
+		}
 		if (!predictLook(client)) return;
 		boolean attack = client.options.keyAttack.isDown();
 		int attackId = attack && !attackHeld && client.hitResult instanceof EntityHitResult entityHit

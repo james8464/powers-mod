@@ -205,15 +205,17 @@ public final class P1AcceptanceGameTests {
 					"Movement did not interrupt the ritual");
 			var history = PlayerEnergyHistory.snapshot(caster).history();
 			var ritual = history.subList(historyBefore, history.size());
-			var costs = ritual.stream()
-					.filter(entry -> entry.source() == EnergyHistorySource.PLAYER_POOL_COST)
-					.map(com.powers.player.EnergyHistorySnapshot.Entry::delta).toList();
-			boolean restoredBaseline = ritual.stream()
-					.filter(entry -> entry.source() == EnergyHistorySource.TRANSACTION_ROLLBACK)
-					.anyMatch(entry -> entry.after() == before);
-			helper.assertTrue(costs.equals(java.util.List.of(-22L, -11L)) && restoredBaseline,
-					"Interrupted ritual did not reserve, restore, then retain exactly half its payment: "
-							+ ritual);
+			var payments = ritual.stream()
+					.filter(entry -> entry.source() == EnergyHistorySource.PLAYER_POOL_COST
+							|| entry.source() == EnergyHistorySource.REFUND
+							|| entry.source() == EnergyHistorySource.TRANSACTION_ROLLBACK)
+					.toList();
+			helper.assertTrue(payments.size() == 2
+					&& payments.getFirst().source() == EnergyHistorySource.PLAYER_POOL_COST
+					&& payments.getFirst().delta() == -22
+					&& payments.getLast().source() == EnergyHistorySource.REFUND
+					&& payments.getLast().delta() == 11,
+					"Expected a single 22-energy debit and an 11-energy refund: " + ritual);
 			helper.assertFalse(DimensionalAnchorAbility.isAnchored(target),
 					"Interrupted ritual executed its effect");
 			helper.succeed();

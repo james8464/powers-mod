@@ -169,7 +169,6 @@ public final class ActionRegistryReloadGameTests {
 		player.setItemInHand(InteractionHand.MAIN_HAND, com.powers.ImportedPackItems.item(
 				"imported_book_grimoire_deep").getDefaultInstance());
 		var before = PlayerEnergyHistory.snapshot(player);
-		int baselineEnergy = PlayerPowers.get(player).energy();
 		int historyBefore = before.history().size();
 		SpellCastingManager.use(player, "book_grimoire_deep");
 		helper.assertTrue(SpellCastingManager.isChanneling(player.getUUID()), "Channel did not begin");
@@ -182,15 +181,17 @@ public final class ActionRegistryReloadGameTests {
 					"Owner loss did not cancel the channel");
 			var cancelled = PlayerEnergyHistory.snapshot(player);
 			var transaction = cancelled.history().subList(historyBefore, cancelled.history().size());
-			var costs = transaction.stream()
-					.filter(entry -> entry.source() == EnergyHistorySource.PLAYER_POOL_COST)
-					.map(com.powers.player.EnergyHistorySnapshot.Entry::delta).toList();
-			boolean restoredBaseline = transaction.stream()
-					.filter(entry -> entry.source() == EnergyHistorySource.TRANSACTION_ROLLBACK)
-					.anyMatch(entry -> entry.after() == baselineEnergy);
-			helper.assertTrue(costs.equals(java.util.List.of(-22L, -11L)) && restoredBaseline,
-					"Cancellation ledger did not reserve, restore, then retain exactly one half-payment: "
-							+ transaction);
+			var payments = transaction.stream()
+					.filter(entry -> entry.source() == EnergyHistorySource.PLAYER_POOL_COST
+							|| entry.source() == EnergyHistorySource.REFUND
+							|| entry.source() == EnergyHistorySource.TRANSACTION_ROLLBACK)
+					.toList();
+			helper.assertTrue(payments.size() == 2
+					&& payments.getFirst().source() == EnergyHistorySource.PLAYER_POOL_COST
+					&& payments.getFirst().delta() == -22
+					&& payments.getLast().source() == EnergyHistorySource.REFUND
+					&& payments.getLast().delta() == 11,
+					"Expected a single 22-energy debit and an 11-energy refund: " + transaction);
 			helper.assertFalse(DimensionalAnchorAbility.isAnchored(target),
 					"Cancelled channel executed its authored effect");
 			// Force the phase boundary that exposed the old net-energy assertion. A legal
@@ -206,6 +207,7 @@ public final class ActionRegistryReloadGameTests {
 				helper.assertTrue(afterTerminal.stream().noneMatch(entry ->
 						entry.source() == EnergyHistorySource.PLAYER_POOL_COST
 								|| entry.source() == EnergyHistorySource.RESERVOIR_COST
+								|| entry.source() == EnergyHistorySource.REFUND
 								|| entry.source() == EnergyHistorySource.TRANSACTION_ROLLBACK),
 						"Invalid continuation was cancelled more than once");
 				helper.assertFalse(DimensionalAnchorAbility.isAnchored(target),

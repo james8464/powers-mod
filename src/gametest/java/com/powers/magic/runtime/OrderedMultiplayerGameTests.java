@@ -127,7 +127,14 @@ public final class OrderedMultiplayerGameTests {
 			}
 			if (motif.equals("purifying_severance")) {
 				var tether = first.id().value().equals("soul_link") ? owner : challenger;
+				// Soul Link needs two targets. Return the witness outside the reaction radius
+				// before testing whether purification breaks the entire link.
+				witness.snapTo(center.add(0, 0, 2), 0, 0);
 				check(new SoulLinkAbility().activate(tether, PlayerPowers.get(tether)), "soul link setup failed");
+				check(SoulLinkAbility.snapshots().stream().anyMatch(link -> link.owner().equals(tether.getUUID())
+						&& link.topology().stream().anyMatch(target -> target.target().equals(witness.getUUID()))),
+						"witness was not linked");
+				witness.snapTo(center.add(0, 20, 0), 0, 0);
 			}
 			var attempt = prepare(challenger, second);
 			var events = attempt.preview().reactions();

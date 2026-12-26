@@ -163,6 +163,13 @@ def replay(name, scripts, inputs, output):
                 live = live.replace(f"{toggle}\tACTIVATE", f"{before}\tCOMMAND\tattribute @s minecraft:max_health get\n{toggle}\tACTIVATE")
                 script = home / "live.tsv"
                 script.write_text(live)
+            if name == "dark-routed-innates":
+                # Vanilla spectators cannot open an item menu. Use the same return as a player.
+                live = script.read_text().replace("2740\tARTIFACT\tdarkness innate/astral_projection -1",
+                    "2740\tUSE\tmain")
+                script = home / "live.tsv"
+                script.write_text(live.replace("2780\tCOMMAND\tpowers diagnose",
+                                              "2780\tCOMMAND\tpowers diagnose\n2785\tSCREENSHOT\tastral-return"))
             if name in {"visual-scenario", "functional-scenario"}:
                 # The rank-10 crater consumes the original lookout and world spawn.
                 # Keep the caster in Survival through the impact and check respawn.
@@ -250,6 +257,13 @@ def replay(name, scripts, inputs, output):
             if name in {"visual-scenario", "functional-scenario"} and not any(
                     "[CHAT]" in line and line.endswith("] VERIFIED_LOOKOUT") for line in text.splitlines()):
                 rejected.append("observer did not return to the lookout")
+            if name == "dark-routed-innates":
+                start, _, segment = text.partition("executed SCREENSHOT [dark-artifact-astral]")
+                entered = start.rpartition("executed ARTIFACT [darkness innate/astral_projection -1]")[2]
+                returned = segment.partition("executed SCREENSHOT [astral-return]")[0]
+                if ("entity data: 3" not in entered or "proxies=1;" not in entered
+                        or "entity data: 0" not in returned or "proxies=0;" not in returned):
+                    rejected.append("Astral right-click did not return to Survival and release the body")
             if name == "scenario-ruin-cancel":
                 start = text.find("celestialEvents=1")
                 if start < 0 or "celestialEvents=0" not in text[start:]:

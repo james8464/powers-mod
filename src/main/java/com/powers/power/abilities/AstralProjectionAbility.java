@@ -53,11 +53,7 @@ public class AstralProjectionAbility extends Ability {
 
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
-		if (ACTIVE.containsKey(player.getUUID())) {
-			// activating again while projecting ends it early and returns home
-			end(player, ACTIVE.remove(player.getUUID()));
-			return true;
-		}
+		if (isActive(player.getUUID())) return recall(player);
 
 		ServerLevel level = (ServerLevel) player.level();
 		Vec3 origin = player.position();
@@ -147,7 +143,16 @@ public class AstralProjectionAbility extends Ability {
 		}
 	}
 
-	private static void end(ServerPlayer player, Projection projection) {
+	/** A remote player cannot use the sword again in vanilla spectator mode. */
+	public static boolean recall(ServerPlayer player) {
+		Projection projection = ACTIVE.remove(player.getUUID());
+		if (projection == null) return false;
+		boolean returned = end(player, projection);
+		com.powers.network.PowersPackets.syncTo(player);
+		return returned;
+	}
+
+	private static boolean end(ServerPlayer player, Projection projection) {
 		// Restore the recorded body origin before releasing the spectator hold.
 		boolean hadAnchor = BodyProxyManager.hasSession(player, BodyProxyKind.ASTRAL);
 		boolean returned = BodyProxyManager.returnToBody(player);
@@ -159,8 +164,10 @@ public class AstralProjectionAbility extends Ability {
 			// /powers recover for broken worlds.
 			player.setGameMode(GameType.SPECTATOR);
 			PowerMessages.send(player, "realm.powers.return_restricted", 4);
+			return false;
 		}
 		PowerMessages.send(player, "ability.powers.astral_ended", 3);
+		return true;
 	}
 
 	public static void clear(MinecraftServer server, UUID player) {
