@@ -184,6 +184,12 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 	}
 
 	@Override
+	protected boolean wandersWhenIdle() {
+		// A random MOVE goal can replace a live route or take Shadow away from a guard post.
+		return false;
+	}
+
+	@Override
 	protected boolean usesSharedRangedCombat() {
 		return false;
 	}

@@ -30,6 +30,13 @@ class ProtocolHandshakeRulesTest {
 	}
 
 	@Test
+	void refusesOlderArtifactPacketsEvenWhenTheVersionLabelMatches() {
+		int current = ProtocolHandshakeRules.CURRENT_PROTOCOL;
+		assertFalse(ProtocolHandshakeRules.validate(current, 3, "1.0.9").accepted());
+		assertFalse(ProtocolHandshakeRules.validate(3, current, "1.0.9").accepted());
+	}
+
+	@Test
 	void rejectsMalformedVersionsWithoutThrowing() {
 		assertFalse(ProtocolHandshakeRules.validate(1, -1, "1.0.2").accepted());
 		assertFalse(ProtocolHandshakeRules.validate(1, 1, " ").accepted());

@@ -45,6 +45,11 @@ public final class ShadowWatchGameTests {
 	public void ordersWaitForArrivalAndStopOnFailure(GameTestHelper helper) {
 		var owner = setup(helper);
 		var session = PrivateCompanionManager.session(owner.getUUID());
+		helper.assertTrue(session.body.getGoalSelector().getAvailableGoals().stream()
+				.noneMatch(goal -> goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal),
+				"Random wandering can replace the ordered path or leave a guarded post");
+		// Keep the entire route inside the eight-block arena, away from the boundary.
+		session.body.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 1, 4))), 0, 0);
 		var start = owner.position();
 		var camp = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 4)));
 		owner.setPos(camp);
@@ -62,7 +67,9 @@ public final class ShadowWatchGameTests {
 				}).thenWaitUntil(() -> {
 					PrivateCompanionManager.tickPlayer(owner, owner.level().getServer().getTickCount());
 					helper.assertTrue(ShadowCompanionStore.get(owner).places().find("arrived").isPresent(),
-							"Never confirmed arrival");
+							"No arrival at " + camp + " from " + session.body.position()
+									+ ", path done=" + session.body.getNavigation().isDone()
+									+ ", watch=" + (session.watch != null) + ", orders=" + (session.orders != null));
 				}).thenExecute(() -> {
 					helper.assertTrue(session.body.distanceToSqr(camp) <= 4, "False arrival");
 					PrivateCompanionManager.dismiss(owner);

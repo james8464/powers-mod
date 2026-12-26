@@ -71,10 +71,14 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 			goalSelector.addGoal(2, new CombatFlankGoal(this));
 		goalSelector.addGoal(2, new GuardianTacticalGoal(this));
 		goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
-		goalSelector.addGoal(6, new RandomStrollGoal(this, 0.9));
+		if (wandersWhenIdle()) goalSelector.addGoal(6, new RandomStrollGoal(this, 0.9));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16.0F));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		registerTargetGoals();
+	}
+
+	protected boolean wandersWhenIdle() {
+		return true;
 	}
 
 	protected abstract void registerTargetGoals();
