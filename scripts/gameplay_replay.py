@@ -2,6 +2,7 @@
 import argparse
 from contextlib import ExitStack
 import json
+import math
 import queue
 import subprocess
 import threading
@@ -13,6 +14,17 @@ from restart_soak import (ROOT, client_command, enqueue_output, prepare_client_l
                           send, stop_process_group)
 
 ARCHIVE = ROOT / "docs/verification/evidence"
+
+
+def valid_double_health(readings):
+    if len(readings) < 3:
+        return False
+    try:
+        before, boosted, restored = map(float, readings[-3:])
+    except ValueError:
+        return False
+    return (math.isfinite(before) and before > 0 and math.isclose(boosted, before * 6)
+            and math.isclose(restored, before))
 
 
 def scenarios():
@@ -113,6 +125,7 @@ def replay(name, scripts, inputs, output):
             "scenario-ruin-cancel": "300 300 300 305",
             "light-partisan-combat": "2990 2990 3010 3350",
             "visual-scenario": "-16 -16 124 16",
+            "functional-scenario": "-16 -16 124 16",
             "practical-spells": "-16 -16 80 16",
             "targeted-routed-innates": "934 934 966 966",
         }
@@ -137,8 +150,23 @@ def replay(name, scripts, inputs, output):
                     live = live.replace("\n330\tACTIVATE\t0", "\n330\tACTIVATE\t2")
                     live = live.replace("1140\tACTIVATE", "1130\tCOMMAND\tpowers assign @s energy_drain 2\n1140\tACTIVATE")
                     live = live.replace("1700\tACTIVATE", "1695\tCOMMAND\tpowers assign @s double_health 1\n1700\tACTIVATE")
+                # Testing mode grants rank 10. Measure this player's base with any
+                # passive heart modifiers in place before testing the 6x toggle.
+                before = 2865 if name == "3491749-innates" else 1697
+                toggle = 2870 if name == "3491749-innates" else 1700
+                live = live.replace(f"{toggle}\tACTIVATE", f"{before}\tCOMMAND\tattribute @s minecraft:max_health get\n{toggle}\tACTIVATE")
                 script = home / "live.tsv"
                 script.write_text(live)
+            if name in {"visual-scenario", "functional-scenario"}:
+                # The rank-10 crater consumes the original lookout and world spawn.
+                # Keep the caster in Survival through the impact and check respawn.
+                start = 130 if name == "visual-scenario" else 120
+                live = script.read_text().replace(f"{start}\tCOMMAND\ttp @s", (
+                    "113\tCOMMAND\tfill 118 112 -2 122 112 2 minecraft:bedrock\n"
+                    "116\tCOMMAND\tspawnpoint @s 120 113 0\n"
+                    f"{start}\tCOMMAND\ttp @s"))
+                script = home / "live.tsv"
+                script.write_text(live.rstrip() + "\n1740\tCOMMAND\texecute positioned 120.5 113 0.5 if entity @s[distance=..5] run say VERIFIED_LOOKOUT\n")
             if name == "dark-crystals-uniques":
                 # Keep the original evidence intact. Aim straight down at the chamber origin.
                 source_text = script.read_text().replace("1425.5 0 34", "1425.5 0 90")
@@ -211,8 +239,11 @@ def replay(name, scripts, inputs, output):
             if name in {"3491749-innates", "86a45d1-retry"}:
                 readings = [row.rsplit(" is ", 1)[-1] for row in text.splitlines()
                             if "[CHAT] The value of attribute Max Health" in row]
-                if readings[-2:] != ["40.0", "20.0"]:
+                if not valid_double_health(readings):
                     rejected.append(f"Double Health toggle readings {readings}")
+            if name in {"visual-scenario", "functional-scenario"} and not any(
+                    "[CHAT]" in line and line.endswith("] VERIFIED_LOOKOUT") for line in text.splitlines()):
+                rejected.append("observer did not return to the lookout")
             if name == "scenario-ruin-cancel":
                 start = text.find("celestialEvents=1")
                 if start < 0 or "celestialEvents=0" not in text[start:]:

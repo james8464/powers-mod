@@ -604,7 +604,7 @@ The inert-by-default SHD-016 evaluator can be explicitly run with `python3 scrip
 
 The [ritual visual review](docs/quality/ritual-film-review.md) covers the original 19 playtest films. Major spells now have distinct effects at ground level and overhead. Turn down Screen Effects for less motion.
 
-During Heavenfall's minute-long warning, fragments of nearby roofs, soil and rock spiral into the sky. The client draws copies of solid surfaces from loaded chunks. It skips inventories and fluids. The real terrain stays intact during charging, including when an operator cancels. Terrain destruction at impact still follows the server settings. Reduced motion suppresses the airborne blocks.
+Heavenfall gives a minute of warning. Once cancellation closes, the server can lift real blocks from loaded terrain. A fragment appears only when its source block was removed. Terrain protection and server settings still apply. Reduced motion hides the flying debris. The rank-10 crater can reach 200 blocks from the centre, so choose a spare world and keep the respawn point outside the crater.
 
 Back up a world before enabling or testing Celestial Ruin terrain/block-entity destruction or placing opposed living forces.
 
