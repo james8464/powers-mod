@@ -20,6 +20,8 @@ final class ShadowOrderLanguage {
 		String line = REQUEST.matcher(input.strip().replaceAll("\\s+", " ").replace('’', '\'').replaceFirst("[.?!]+$", "")).replaceFirst("")
 				.replaceFirst("(?:,? please|,? now|,? for me|,? right now|,? thanks|,? if you (?:can|could)|,? would you)+$", "");
 		if (line.equals("don't do that") || line.equals("do not do that")) return line;
+		if (line.matches("am i safe|is it safe here|is anyone else here|tell me who is around"))
+			return line.contains("safe") ? "sense danger" : "sense players";
 		if (line.equals("give me back my eyes")) return line;
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
 		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: to| and|,)? ", "");
@@ -36,7 +38,11 @@ final class ShadowOrderLanguage {
 		line = line.replaceFirst("^(?:i(?:'d| would) like (?:you to )?|do me a favou?r and |go on and |be good and )", "")
 				.replaceFirst("^(?:just |quickly |go ahead and |go and |be a dear and )+", "");
 		if (line.matches("(?:come|return|get|head|run|fly|teleport|tp|hurry|move|warp)(?: back)? (?:over )?(?:to me|here|to my (?:side|location|position)|by my side|beside me|next to me)|(?:return|come) at once|return|regroup(?: with me)?")) return "come";
-		line = line.replaceFirst("^(?:watch over|keep an eye on|protect) me$", "guard me")
+		line = line.replaceFirst("^(?:save|mark|remember|record) (?:this|here|this spot|our position|my position|this location) (?:as|under) ", "remember here as ")
+				.replaceFirst("^(?:get|take|move|bring|warp|send) (.+?) (?:back )?(?:over )?(?:to|into) (?:my |our )?(?:base|camp)$", "teleport $1 to " + (line.endsWith("camp") ? "camp" : "base"))
+				.replaceFirst("^(?:get|bring|pull|summon) ([a-z0-9_]{1,16}(?: and [a-z0-9_]{1,16})*) (?:over )?here$", "teleport $1 to me")
+				.replaceFirst("^(?:keep|make) (.+?) (?:safe|alive)$", "protect $1")
+				.replaceFirst("^(?:watch over|keep an eye on|protect) me$", "guard me")
 				.replaceFirst("^(?:zap|electrocute|smite) (.+)$", "use lightning on $1")
 				.replaceFirst("^(?:set|light) (.+) (?:on fire|ablaze)$", "use fireball on $1")
 				.replaceFirst("^(?:fireball|burn) (.+)$", "use fireball on $1")
@@ -53,8 +59,8 @@ final class ShadowOrderLanguage {
 			case "come with me", "stick with me", "keep up", "on me" -> "follow me";
 			case "hold position", "hold your position", "stay put", "wait for me" -> "stay";
 			case "back off", "stand down", "stop attacking", "leave them alone", "cease fire", "call it off" -> "stop";
-			case "who's nearby", "who is nearby", "any players nearby" -> "sense players";
-			case "anything dangerous nearby", "any threats", "any threats nearby", "look for trouble" -> "sense danger";
+			case "who else is here", "who's nearby", "who is nearby", "any players nearby" -> "sense players";
+			case "check for threats", "check our surroundings", "anything dangerous nearby", "any threats", "any threats nearby", "look for trouble" -> "sense danger";
 			case "see if the coast is clear", "check the path ahead", "check ahead", "go check ahead", "take a look ahead" -> "scout ahead";
 			case "show me your view", "let me see what you see" -> "show me what you see";
 			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out) ", "attack ")

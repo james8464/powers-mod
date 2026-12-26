@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 /** Private per-session sequence. Resolve pronouns after each result and never run generated commands. */
 final class ShadowOrders {
 	private static final Pattern SEPARATOR = Pattern.compile(
-			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:come|watch|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
+			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:remember|mark|save|come|watch|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
 	private static final Pattern XP = Pattern.compile(
 			"^(give|grant|add|set|raise|increase|boost|conjure|make|award|get|i need|i want) (?:me |my |myself )?(?:(?:xp |experience )?levels? (?:to |by )?|(?:xp|experience) (?:to |by )?)?(\\d{1,6})(?: (?:xp|experience|levels?|points?|of|more|extra|to me)){0,4}$");
 	private static final Pattern HOME = Pattern.compile(
@@ -38,7 +38,7 @@ final class ShadowOrders {
 	}
 
 	static String action(String input, ShadowConversationMemory memory) {
-		String s = ShadowOrderLanguage.direct(input, memory);
+		String s = ShadowOrderLanguage.direct(input.toLowerCase(Locale.ROOT), memory);
 		if (s.isEmpty()) return "";
 		if (!s.contains(" level ") && !HOME.matcher(s).matches() && ShadowPassage.parse(s) != null) return "move";
 		s = s.replaceFirst("^(?:i want|i need|i'd like|let me|help me) (?:to )?(?:travel|go|get|return|head|make it) ", "take me ")
@@ -47,8 +47,8 @@ final class ShadowOrders {
 		if (HOME.matcher(s).matches() || s.matches("(?:get|take|bring) me out of (?:here|this realm)|return me to life"))
 			return "home";
 
-		if (s.matches("heal me|restore my health|heal me up|fix me up|patch me up|fill my health|i need healing")) return "heal";
-		if (s.matches("feed me|fill my hunger(?: bar)?|restore my hunger|i'm starving")) return "feed";
+		if (s.matches("restore me to full health|top (?:me|my health) up|give me full health|conjure full health|heal me|restore my health|heal me up|fix me up|patch me up|fill my health|i need healing")) return "heal";
+		if (s.matches("i need food|i am starving|fill me up|feed me|fill my hunger(?: bar)?|restore my hunger|i'm starving")) return "feed";
 		if (s.matches("extinguish me|put me out|put out the fire on me")) return "extinguish";
 		if (s.matches("clear my (?:effects|debuffs)|cleanse me|cure me")) return "cleanse";
 		if (!s.matches(".*\\b(?:xp|experience|levels?)\\b.*")) return "";
@@ -94,13 +94,7 @@ final class ShadowOrders {
 			return true;
 		}
 		int now = owner.level().getServer().getTickCount();
-		ShadowSenses.cancel(owner);
-		if (session.tasks.active().isPresent()) {
-			session.tasks.cancel("new_order");
-			session.body.getNavigation().stop();
-			if (ShadowConjurationManager.active(owner.getUUID()))
-				ShadowConjurationManager.interrupt(owner, session.body, "new_order");
-		}
+		interrupt(owner, session);
 		session.orders = new ShadowOrders(parts, now);
 		session.orders.tick(owner, session, now);
 		return true;
@@ -198,6 +192,16 @@ final class ShadowOrders {
 		ShadowCompanionMessaging.replyPrivate(owner, message);
 	}
 
+	private static void interrupt(ServerPlayer owner, PrivateCompanionSession session) {
+		ShadowSenses.cancel(owner);
+		if (session.tasks.active().isPresent()) {
+			session.tasks.cancel("new_order");
+			session.body.getNavigation().stop();
+			if (ShadowConjurationManager.active(owner.getUUID()))
+				ShadowConjurationManager.interrupt(owner, session.body, "new_order");
+		}
+	}
+
 	static void recall(ServerPlayer owner) {
 		PrivateCompanionManager.answerOrder(owner);
 		ShadowCompanionMessaging.replyPrivate(owner, recallBody(owner) ? "I’m at your side." : "Something’s blocking my way.");
@@ -206,7 +210,7 @@ final class ShadowOrders {
 	private static boolean recallBody(ServerPlayer owner) {
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		if (session == null) return false;
-		ShadowSenses.cancel(owner);
+		interrupt(owner, session);
 		session.body.orderAttack(null);
 		session.body.getNavigation().stop();
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW));

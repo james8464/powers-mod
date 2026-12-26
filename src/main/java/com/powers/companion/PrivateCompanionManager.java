@@ -88,6 +88,7 @@ public final class PrivateCompanionManager {
 				combatTarget != null && combatTarget.isAlive());
 		ShadowTask.Result taskState = session.tasks.tick(player.level().getGameTime());
 		if (taskState.state() == ShadowTask.State.FAILED) {
+			session.orders = null;
 			ShadowCompanionMessaging.rememberFailure(player, taskState.reason());
 			ShadowCompanionMessaging.replyAndRemember(
 					player, "", ShadowCommandRuntime.failure(taskState.reason()));

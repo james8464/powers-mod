@@ -7,6 +7,9 @@ import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,8 +20,9 @@ import java.util.regex.Pattern;
 
 /** Resolve exact online names, load one destination, then recheck the entire group before moving anyone. */
 record ShadowPassage(List<String> subjects, String destination) {
+	private static final int[] LANDINGS = {12, 7, 11, 13, 17, 6, 8, 16, 18, 2, 10, 14, 22, 1, 3, 5, 9, 15, 19, 21, 23, 0, 4, 20, 24};
 	private static final Pattern MOVE = Pattern.compile(
-			"^(?:teleport|tp|take|bring|pull|summon|warp|move|carry|transport|send|put|get) (.+?) (?:back )?(?:(?:over )?(?:to|at|next to|beside) )?(?:the )?(?:coordinates? |coords? |position )?(here|me|my (?:side|location|position)|[a-z0-9_]{1,16}|-?\\d{1,8}(?:,? +-?\\d{1,8}){2})(?: (?:using|through|with|via) (?:the |your )?darkness)?$");
+			"^(?:teleport|tp|take|bring|pull|summon|warp|move|carry|transport|send|put|get) (.+?) (?:back )?(?:(?:over )?(?:to|at|next to|beside) )?(?:the )?(?:coordinates? |coords? |position )?(here|me|my (?:side|location|position)|(?:(?:my |the )?(?:place|waypoint|mark) [a-z0-9_ -]{1,32})|[a-z0-9_]{1,16}|-?\\d{1,8}(?:(?:, *| +)-?\\d{1,8}){2})(?: (?:using|through|with|via) (?:the |your )?darkness)?$");
 
 	static ShadowPassage parse(String text) {
 		var move = MOVE.matcher(text);
@@ -27,7 +31,7 @@ record ShadowPassage(List<String> subjects, String destination) {
 				&& !text.contains(" beside ") && !text.endsWith(" here")) return null;
 		var people = List.of(move.group(1).replaceFirst("^(?:players? |both )", "").split(", *(?:and )?| and "));
 		if (people.size() > 8 || people.stream().anyMatch(name -> !name.matches("[a-z0-9_]{1,16}"))) return null;
-		return new ShadowPassage(people, move.group(2).replace(",", ""));
+		return new ShadowPassage(people, move.group(2).replaceAll(", *", " "));
 	}
 
 	static void begin(ServerPlayer owner, ShadowPassage move, ShadowOrders orders) {
@@ -39,13 +43,28 @@ record ShadowPassage(List<String> subjects, String destination) {
 			destination = new Vec3(Integer.parseInt(coords[0]) + 0.5, Integer.parseInt(coords[1]),
 					Integer.parseInt(coords[2]) + 0.5);
 		} else {
+			String key = move.destination().replaceFirst("^(?:my |the )?(?:place|waypoint|mark) ", "");
 			var person = find(owner, move.destination());
-			if (person == null) {
-				orders.fail(owner, "I don’t see " + move.destination() + " online.");
+			var mark = ShadowCompanionStore.get(owner).places().find(key);
+			if (person != null && mark.isPresent() && key.equals(move.destination()) && person != owner) {
+				orders.fail(owner, "There’s both a player and a mark named " + key + ". Say “to waypoint " + key + "” for the mark.");
 				return;
 			}
-			target = person.level();
-			destination = person.position();
+			if (person != null) {
+				target = person.level();
+				destination = person.position();
+			} else if (mark.isPresent()) {
+				var place = mark.get();
+				target = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(place.dimension())));
+				if (target == null) {
+					orders.fail(owner, "The realm holding that mark is gone.");
+					return;
+				}
+				destination = Vec3.atBottomCenterOf(place.position());
+			} else {
+				orders.fail(owner, "I can’t find a player or a mark called " + key + ".");
+				return;
+			}
 		}
 		List<ServerPlayer> group = new ArrayList<>();
 		for (String name : move.subjects()) {
@@ -75,7 +94,8 @@ record ShadowPassage(List<String> subjects, String destination) {
 						}
 						Vec3 spot = null;
 						for (int i = 0; i < 25; i++) {
-							int k = (i + 12) % 25;
+							// Visit the centre, the eight neighbours, then the outer ring.
+						int k = LANDINGS[i];
 							Vec3 candidate = destination.add(k % 5 - 2, 0, k / 5 - 2);
 							if (!positions.contains(candidate) && SafeDestinationResolver.validate(
 									subject, level, candidate, TravelKind.COMPANION).allowed()) {
@@ -101,8 +121,11 @@ record ShadowPassage(List<String> subjects, String destination) {
 						PowerFx.sound(level, spot, PowersSounds.RIFT_OPEN, 0.55F, 0.68F);
 					}
 					orders.loading = false;
-					ShadowCompanionMessaging.replyPrivate(owner, "Across the dark. " + String.join(", ", move.subjects())
-							+ " reached " + BlockPos.containing(positions.getFirst()).toShortString() + ".");
+					String first = group.getFirst() == owner ? "You’re" : group.getFirst().getScoreboardName() + " is";
+					String others = group.size() == 1 ? "" : " The others crossed beside you.";
+					if (group.size() > 1 && group.getFirst() != owner) others = " The others crossed alongside.";
+					ShadowCompanionMessaging.replyPrivate(owner, first + " at "
+							+ BlockPos.containing(positions.getFirst()).toShortString() + "." + others);
 				}, (current, id) -> orders.fail(owner, "The far side didn’t open in time."))) {
 			orders.fail(owner, "Another crossing is underway. Let it finish first.");
 		} else if (orders.loading) ShadowCompanionMessaging.replyPrivate(owner, "Opening a path through the dark.");

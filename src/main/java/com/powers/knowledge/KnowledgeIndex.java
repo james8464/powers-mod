@@ -10,6 +10,8 @@ import java.util.Set;
 
 /** Deterministic token/phrase index for curated offline knowledge entries. */
 public final class KnowledgeIndex implements KnowledgeProvider {
+	private static final Set<String> FILLER = Set.of("the", "and", "with", "how", "that", "from", "one",
+			"could", "would", "can", "for", "what", "which", "who", "your", "you", "are", "have");
 	private static final Pattern DEFINITION = Pattern.compile(
 			"^(?:what (?:is|does)|how (?:does|do i (?:use|cast))|tell me about|explain) (?:the |a |an )?(.+?)(?: work| do)?$");
 
@@ -88,18 +90,27 @@ public final class KnowledgeIndex implements KnowledgeProvider {
 	}
 
 	private static int score(Indexed term, String question, Set<String> queryTokens) {
-		int score = question.contains(term.title) ? 6 : 0;
+		int score = phrase(question, term.title) ? 6 : 0;
 		for (String keyword : term.keywords) {
-			if (!keyword.isBlank() && question.contains(keyword)) score += 4;
+			if (phrase(question, keyword)) score += 4;
 		}
 		for (String token : queryTokens) if (term.tokens.contains(token)) score++;
 		return score;
 	}
 
+	private static boolean phrase(String text, String key) {
+		if (key.isBlank() || FILLER.contains(key)) return false;
+		for (int i = text.indexOf(key); i >= 0; i = text.indexOf(key, i + 1)) {
+			int end = i + key.length();
+			if ((i == 0 || text.charAt(i - 1) == ' ') && (end == text.length() || text.charAt(end) == ' ')) return true;
+		}
+		return false;
+	}
+
 	private static Set<String> tokens(String value) {
 		Set<String> result = new LinkedHashSet<>();
 		for (String token : value.split(" ")) {
-			if (token.length() >= 3) result.add(token);
+			if (token.length() >= 3 && !FILLER.contains(token)) result.add(token);
 		}
 		return result;
 	}

@@ -234,7 +234,7 @@ final class ShadowLocalDialogue {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", """
 				You are Shadow, my living reflection. Loyal only to me. Cunning, playful and merciless to enemies.
-				Reply to me as a close ally in one vivid short sentence. Answer the question. No narration, labels or invented actions.
+				Answer as my closest ally in under twelve words. Be specific. No narration, labels or invented actions.
 				"""));
 		String q = question.toLowerCase(Locale.ROOT);
 		boolean follow = q.matches(".*\\b(why|again|that|it|them|he|she|they|last|before|remember|more|instead|we)\\b.*");

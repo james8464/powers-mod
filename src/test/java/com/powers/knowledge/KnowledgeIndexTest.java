@@ -21,6 +21,16 @@ class KnowledgeIndexTest {
 	}
 
 	@Test
+	void smallTalkDoesNotMatchTheDefiniteArticleOrPartOfAnotherWord() {
+		var index = new KnowledgeIndex(List.of(
+				entry("cosmology", "The Four Claims", List.of("lore"), "four courts", 0),
+				entry("ring", "Ring", List.of("ring"), "a ring", 0)));
+		assertEquals("", index.answer("If you could choose a colour for the sunrise, which one?", 1).entryId());
+		assertEquals("", index.answer("explore spring", 1).entryId());
+		assertEquals("ring", index.answer("explain the ring", 1).entryId());
+	}
+
+	@Test
 	void equalScoresKeepTheLexicallyFirstVisibleEntry() {
 		var index = new KnowledgeIndex(List.of(
 				entry("z", "Shield", List.of("guard"), "last", 0),

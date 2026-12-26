@@ -12,6 +12,19 @@ final class ShadowReflection {
 	static String answer(String question, ServerPlayer owner, List<ShadowConversationMemory.Turn> history) {
 		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
 		String place = owner.level().dimension().identifier().getPath().replace('_', ' ');
+		if (q.matches(".*\\b(colou?r|hue|shade|paint)\\b.*")) {
+			if (q.matches(".*\\b(sunrise|dawn|sky|sunset|horizon)\\b.*"))
+				return "Copper at the horizon, right before the light catches us. I’d make that moment last.";
+			if (q.matches(".*\\b(choose|your|favo[u]?rite|prefer|pick)\\b.*"))
+				return "Silver. It’s the only colour I get to keep when I borrow your face.";
+		}
+		if (q.matches(".*\\b(king|royalty|throne|crown|ruler|monarch|leader)\\b.*")) {
+			if (q.contains("serv") || q.contains("follow") || q.contains("loyal"))
+				return "Watch who they drag out of the fire when nobody’s there to applaud.";
+			return "The two courts hunted the very man who saved them. Remember that if anyone offers you a crown.";
+		}
+		if (q.matches(".*\\b(price|cost|sacrifice|worth)\\b.*\\b(darkness|infection|power|light)\\b.*"))
+			return "Ask the ferryman’s children. They got their bridge back, but their father never crossed it again.";
 		if (q.matches(".*\\b(forgot|forgotten|forget|remember|memories|memory|erased)\\b.*")) {
 			if (q.matches(".*\\b(would|could|if)\\b.*")) {
 				return "The sound of you calling me back. Even if I forgot your name, I’d follow that voice.";

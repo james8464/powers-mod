@@ -34,6 +34,13 @@ class ShadowOrdersTest {
 		assertEquals(ShadowRequest.Kind.GUARD, ShadowRequestParser.parse("shadow, " + steps.get(1), memory, names).kind());
 		assertEquals("move", ShadowOrders.action(steps.getLast(), memory));
 		assertEquals(new ShadowPassage(List.of("alex", "finch"), "-20 80 20"), ShadowPassage.parse(steps.getLast()));
+		assertEquals(new ShadowPassage(List.of("me"), "waypoint old bridge"),
+				ShadowPassage.parse("take me back to waypoint old bridge"));
+		assertEquals(new ShadowPassage(List.of("finch"), "4 100 -4"), ShadowPassage.parse("tp finch 4,100,-4"));
+		assertEquals("move", ShadowOrders.action("bring Alex over here", memory));
+		assertEquals("move", ShadowOrders.action("take me back to my base", memory));
+		assertEquals(ShadowRequest.Kind.REMEMBER_PLACE, ShadowRequestParser.parse(
+				"Shadow save this spot as old bridge", memory, names).kind());
 		assertNull(ShadowPassage.parse("tp @a to 10 30 40"));
 		assertNull(ShadowPassage.parse("teleport alex to -1 32"));
 	}
