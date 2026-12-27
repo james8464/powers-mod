@@ -4,6 +4,7 @@ import com.powers.PowersBlocks;
 import com.powers.AmethystWardBlock;
 import com.powers.entity.DarknessCreature;
 import com.powers.force.FactionInvasionManager;
+import com.powers.force.FactionInvasionRules;
 import com.powers.force.ForceContainmentManager;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -78,7 +79,7 @@ public final class LivingForceGameTests {
 		});
 	}
 
-	@GameTest(environment = "powers:invasion_isolated", maxTicks = 460)
+	@GameTest(environment = "powers:invasion_isolated", maxTicks = 1260)
 	@SuppressWarnings("removal")
 	public void opposedLivingForceOpensABoundedFactionInvasion(GameTestHelper helper) {
 		FactionInvasionManager.clear();
@@ -88,7 +89,11 @@ public final class LivingForceGameTests {
 		player.setGameMode(GameType.SURVIVAL);
 		player.setPos(absolute.getX() + 0.5, absolute.getY(), absolute.getZ() + 0.5);
 		helper.setBlock(local.offset(1, 0, 0), PowersBlocks.DARKNESS);
-		helper.runAfterDelay(420, () -> {
+		// Shared test servers retain earlier mock players. The invasion scan advances by
+		// at most 64 players every 200 ticks. Allow one full rotation, at least two pulses.
+		int players = helper.getLevel().getServer().getPlayerList().getPlayers().size();
+		int pulses = Math.max(2, Math.ceilDiv(players, FactionInvasionRules.PLAYER_ANCHOR_CAP));
+		helper.runAfterDelay(200 * pulses + 20, () -> {
 			var invaders = helper.getLevel().getEntitiesOfClass(DarknessCreature.class,
 					player.getBoundingBox().inflate(32.0), entity -> entity.temporaryGuardian());
 			try {
