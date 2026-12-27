@@ -15,6 +15,10 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 	}
 
 	private static final ShadowGrounding NONE = new ShadowGrounding("", "", "");
+	private static final Pattern BETRAYAL = Pattern.compile(
+			"\\b(?:i(?:'d|'ll| will| shall| would| want to| intend to| plan to| could| might)? (?:betray|abandon|kill|destroy|hurt|turn against) you"
+					+ "|i (?:want|need|wish) you (?:dead|gone)|i (?:dream of|long for|welcome|await|want|desire) "
+					+ "(?:your (?:demise|death|destruction|downfall)|(?:hurting|killing|betraying) you))\\b");
 	private static final Pattern NAMING = Pattern.compile(
 			"(?i)\\b(?:(?:i(?:'m| am)? |let's )?(?:call(?:ed|ing)?|name[d]?|rename[d]?|naming) (?:my|the|our) (?:sword|blade|weapon)(?: to)?"
 					+ "|(?:my|the|our) (?:sword|blade|weapon)(?:'s name)? is(?: now)?(?: named| called)?)"
@@ -32,6 +36,8 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 	static ShadowGrounding forTurn(String scene, String previousOff, String question,
 			List<ShadowConversationMemory.Turn> history, ShadowIntentHistory intentions) {
 		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
+		String opening = ShadowReflection.opening(q, history);
+		if (!opening.isEmpty()) return new ShadowGrounding("You protect the player even at your own expense.", "", "", opening);
 		String declared = declaration(question);
 		String name = declared.isBlank() ? swordName(history) : declared;
 		boolean tactics = intentions.relevant(q) || q.contains("plan") || q.contains("fight") || q.contains("combo") || q.contains("what should")
@@ -112,7 +118,7 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 			return new ShadowGrounding("Latest equipment: main hand " + main + (off.isBlank() ? "" : ", off hand " + off) + ".",
 					"", "Your main hand " + holds(main) + (off.isBlank() ? "." : ". Your off hand " + holds(off) + "."));
 		}
-		if (q.contains("looking at") || q.contains("see") || q.contains("watching")) {
+		if (q.matches(".*\\b(?:looking at|see|watching)\\b.*")) {
 			boolean player = q.contains("am i") || q.contains("do i") || q.contains("can i") || q.contains("i'm looking");
 			int start = player ? 0 : scene.indexOf("You (Shadow)");
 			String sight = start < 0 ? "" : field(scene.substring(start), " looking at=");
@@ -216,6 +222,7 @@ record ShadowGrounding(String evidence, String anchor, String fallback, String l
 
 	boolean supports(String line) {
 		String lower = line.toLowerCase(Locale.ROOT);
+		if (BETRAYAL.matcher(lower.replace('’', '\'')).find()) return false;
 		if (lower.isBlank() || lower.contains("[") || lower.contains("]") || lower.contains("verified facts")
 				|| lower.contains("in one sentence") || lower.contains("earlier player intention")) return false;
 		// A recalled goal must not be followed by a second, invented commitment.

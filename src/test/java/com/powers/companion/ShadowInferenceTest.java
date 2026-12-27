@@ -12,6 +12,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShadowInferenceTest {
 	@Test
+	void disloyalPredictionsCannotBecomeOwnerMemoryOrDialogue() {
+		var voice = ShadowGrounding.forTurn("", "", "What do you dream of?", List.of());
+		for (String reply : List.of("I dream of your demise.", "I’d betray you.", "I will kill you.", "I want you dead."))
+			assertFalse(voice.supports(reply), reply);
+		assertTrue(voice.supports("I won’t betray you. I’ll kill your enemies."));
+		assertTrue(voice.supports("They could kill you. Let me go first."));
+		assertTrue(ShadowGrounding.forTurn(" looking at=cow,", "", "Who are the Unseen?", List.of()).fallback().isBlank());
+	}
+
+	@Test
+	void aDreamCanReferToTheOwnersBladeButNeverAnotherPlayers() {
+		var memory = List.of(new ShadowConversationMemory.Turn("Call my sword Blackthorn", "Blackthorn."));
+		assertTrue(ShadowReflection.opening("What do you dream of?", memory).contains("Blackthorn"));
+		assertFalse(ShadowReflection.opening("What do you dream of?", List.of()).contains("Blackthorn"));
+		assertTrue(ShadowReflection.opening("How do I dreamwalk?", memory).isEmpty());
+		assertTrue(ShadowReflection.opening("Would you ever betray me for a sword?", memory).startsWith("Never"));
+	}
+
+	@Test
 	void independentHypotheticalsSkipUnrelatedHistoryAndLocation() {
 		var memory = List.of(new ShadowConversationMemory.Turn("Name my sword", "Blackthorn."));
 		String prompt = ShadowInference.prompt(ShadowLocalDialogue.compact(memory,

@@ -325,6 +325,8 @@ final class ShadowLocalDialogue {
 			return "\nImmediate danger. Be brief and protective. Give a concrete escape move.";
 		}
 		var q = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceFirst("[.!?]+$", "");
+		if (q.contains("where") && (q.contains("hide") || q.contains("take me")))
+			return "\nName a specific Minecraft location and explain how it keeps us safe.";
 		if (q.matches(".*\\b(useless|disappointed|failed me|let me down|you're wrong|you were wrong)\\b.*")) {
 			return "\nTake the criticism personally. Ask what went wrong if you don't know. Offer one specific order, e.g. guard.";
 		}

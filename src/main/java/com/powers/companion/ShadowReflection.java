@@ -9,8 +9,25 @@ import java.util.Locale;
 final class ShadowReflection {
 	private ShadowReflection() { }
 
+	/** Give the worker a truthful start, preserving its own choice of how to finish the thought. */
+	static String opening(String question, List<ShadowConversationMemory.Turn> history) {
+		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
+		if (q.matches(".*\\b(?:do you dream (?:of|about)|your (?:deepest wish|dreams)|wish for most)\\b.*")) {
+			String blade = ShadowGrounding.swordName(history);
+			return blade.isEmpty() ? "I dream of us crossing the bridge together,"
+					: "I dream of you holding " + blade + " over";
+		}
+		if (q.matches(".*\\b(?:afraid of me|fear me|scares you about me)\\b.*"))
+			return "I fear the day you";
+		if (q.matches(".*\\b(?:betray|abandon|turn against|sell out) me\\b.*"))
+			return "Never. You’re the reason I";
+		return "";
+	}
+
 	static String answer(String question, ServerPlayer owner, List<ShadowConversationMemory.Turn> history) {
 		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
+		if ((q.contains("dream") || q.contains("wish")) && !opening(question, history).isEmpty())
+			return "I dream we cross the bridge together. On the other side we each cast a shadow.";
 		String place = owner.level().dimension().identifier().getPath().replace('_', ' ');
 		if (q.matches(".*\\b(colou?r|hue|shade|paint)\\b.*")) {
 			if (q.matches(".*\\b(sunrise|dawn|sky|sunset|horizon)\\b.*"))
