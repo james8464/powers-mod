@@ -130,8 +130,10 @@ def run() -> None:
         for cmd in ("op Caster", "op Ally", "op Enemy", "gamemode spectator Observer",
                     "tp Caster 1000.5 100 1000.5 0 0", "tp Ally 1001.5 100 1000.5 0 0",
                     "tp Enemy 1000.5 100 1008.5 180 0", "tp Observer 1010.5 104 1004.5 90 18",
-                    "spawnpoint Caster 1000 100 1000", "spawnpoint Ally 1001 100 1000",
-                    "spawnpoint Enemy 1000 100 1008", "effect give @a slow_falling 180 0 true",
+                    # The aim line is x=1000.5. A held beam survives the opponent's death.
+                    # Respawn at the sidelines facing the action, clear of both rays.
+                    "spawnpoint Caster 992 100 1000 -63 0", "spawnpoint Ally 992 100 1004 -90 0",
+                    "spawnpoint Enemy 1008 100 1008 117 0", "effect give @a slow_falling 180 0 true",
                     "attribute Enemy minecraft:max_health base set 80", "attribute Caster minecraft:max_health base set 80",
                     "effect give Enemy instant_health 1 5 true", "effect give Caster instant_health 1 5 true",
                     *prepare_slots("Caster"), "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
