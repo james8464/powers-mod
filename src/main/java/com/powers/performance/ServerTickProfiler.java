@@ -133,6 +133,15 @@ public final class ServerTickProfiler {
 		if (session != null) session.recording.close();
 	}
 
+	/** Include a partial final minute so a slowdown at shutdown cannot disappear. */
+	static List<Double> minuteP95(List<Long> samples) {
+		List<Double> windows = new ArrayList<>();
+		for (int i = 0; i < samples.size(); i += 1_200) {
+			windows.add(percentileMs(samples.subList(i, Math.min(samples.size(), i + 1_200)), 0.95));
+		}
+		return windows;
+	}
+
 	static long overBudgetTicks(List<Long> durationsNanos) {
 		return durationsNanos.stream().filter(ns -> ns > TARGET_TICK_NANOS).count();
 	}
@@ -207,6 +216,7 @@ public final class ServerTickProfiler {
 					+ "  \"ticks\": " + session.durations.size() + ",\n"
 					+ "  \"wall_seconds\": " + wallSeconds + ",\n"
 					+ "  \"p50_mspt\": " + percentileMs(session.durations, 0.50) + ",\n"
+					+ "  \"p95_mspt_per_1200_ticks\": " + minuteP95(session.durations) + ",\n"
 					+ "  \"over_50ms_ticks\": " + overBudgetTicks(session.durations) + ",\n"
 					+ "  \"p95_mspt\": " + p95Mspt + ",\n"
 					+ "  \"p99_mspt\": " + p99Mspt + ",\n"

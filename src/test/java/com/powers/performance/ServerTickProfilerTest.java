@@ -26,6 +26,14 @@ class ServerTickProfilerTest {
 	}
 
 	@Test
+	void minuteProfilesRetainTheLastPartialWindowInTimeOrder() {
+		var samples = new java.util.ArrayList<>(java.util.Collections.nCopies(1_200, 7_000_000L));
+		samples.addAll(java.util.Collections.nCopies(1_200, 4_000_000L));
+		samples.add(67_000_000L);
+		assertEquals(List.of(7.0, 4.0, 67.0), ServerTickProfiler.minuteP95(samples));
+	}
+
+	@Test
 	void emptyProfilesHaveZeroPercentiles() {
 		assertEquals(0.0, ServerTickProfiler.percentileMs(List.of(), 0.95));
 	}

@@ -1,6 +1,12 @@
 name: Embedded multiplayer stress
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Short player-count matrix or a five-minute 300-player soak
+        type: choice
+        options: [matrix, soak]
+        default: matrix
   push:
     branches: [minecraft-26.4]
     paths: ['.github/workflows/crowd-profile.yml']
@@ -21,12 +27,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { players: 100, burst: 2, hold: 20, saturation: false }
-          - { players: 200, burst: 4, hold: 20, saturation: false }
-          - { players: 300, burst: 6, hold: 20, saturation: false }
-          - { players: 500, burst: 8, hold: 20, saturation: false }
-          - { players: 300, burst: 10, hold: 0, saturation: true }
+        include: >-
+          ${{ fromJSON(inputs.profile == 'matrix' &&
+          '[{"players":100,"burst":2,"hold":20,"saturation":false,"ticks":600},
+            {"players":200,"burst":4,"hold":20,"saturation":false,"ticks":600},
+            {"players":300,"burst":6,"hold":20,"saturation":false,"ticks":600},
+            {"players":500,"burst":8,"hold":20,"saturation":false,"ticks":600},
+            {"players":300,"burst":10,"hold":0,"saturation":true,"ticks":600}]'
+          || '[{"players":300,"burst":6,"hold":20,"saturation":false,"ticks":6000}]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -37,21 +45,35 @@ jobs:
       - name: Resolve build plugins
         run: bash scripts/resolve_build_plugins.sh
       - name: Check spatial indexes and budgets
-        if: matrix.players == 100
+        if: matrix.players == 100 || matrix.ticks == 6000
         run: |
           ./gradlew test --tests '*ChunkSpatialIndexTest' --tests '*MagicRayCollisionIndexTest' \
             --tests '*ViewerParticleBudgetTest' --tests '*ServerFxTransportTest' \
             --tests '*ServerTickProfilerTest' --tests '*LongRunHarnessContractTest'
-      - name: Run 600 server ticks with embedded players
+      - name: Run ${{ matrix.ticks }} server ticks with embedded players
         run: |
           set -eo pipefail
-          ./gradlew runGameTest --rerun -PpowersConnectedProfile -PpowersProfileTicks=600 \
+          ./gradlew runGameTest --rerun -PpowersConnectedProfile -PpowersProfileTicks=${{ matrix.ticks }} \
             -PpowersProfilePopulation=${{ matrix.players }} -PpowersProfileBurst=${{ matrix.burst }} \
             -PpowersProfileBeamTicks=${{ matrix.hold }} -PpowersProfileSaturation=${{ matrix.saturation }} \
             --console=plain | tee combat.log
           grep 'All 1 required tests passed' combat.log
           grep 'POWERS_BURST players=' combat.log >> "$GITHUB_STEP_SUMMARY"
+          grep 'POWERS_CLEANUP disconnected=' combat.log >> "$GITHUB_STEP_SUMMARY"
           cat build/run/gameTest/profiles/connected-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify five minutes at the 20 TPS target
+        if: matrix.ticks == 6000
+        run: |
+          python3 - <<'PYTHON'
+          import json, pathlib
+          report, = pathlib.Path("build/run/gameTest/profiles").glob("connected-*.json")
+          data = json.loads(report.read_text())
+          assert data["ticks"] == 6000 and data["connected_players_end"] == 300, data
+          assert data["attempted_actions"] == data["successful_actions"] == 18000, data
+          assert 300 <= data["wall_seconds"] <= 303, data
+          windows = data["p95_mspt_per_1200_ticks"]
+          assert len(windows) == 5 and max(windows) <= 50, windows
+          PYTHON
       - uses: actions/upload-artifact@v4
         if: always()
         with:

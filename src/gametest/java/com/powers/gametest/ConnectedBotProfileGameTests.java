@@ -1,5 +1,6 @@
 package com.powers.gametest;
 
+import com.powers.magic.runtime.MagicRayCollisionRuntime;
 import com.powers.magic.runtime.MagicRuntime;
 import com.powers.performance.ServerTickProfiler;
 import com.powers.player.PlayerPowers;
@@ -11,6 +12,8 @@ import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -77,15 +80,30 @@ public final class ConnectedBotProfileGameTests {
 								+ " = " + java.util.Arrays.toString(rejected[phaseIndex]));
 			});
 		}
-		helper.runAtTickTime((long) populations.size() * (profileTicks + PHASE_GAP) - 1L, () -> {
-			for (ServerPlayer bot : bots) {
-				for (String action : PROFILE_ACTIONS) {
-					PowerAbilityRuntime.rollbackFailedActivation(bot, action);
+		// Leave while the final casts are still running. Verify the real leave hooks
+		// before the test server shuts down and wipes all remaining runtime state.
+		helper.runAtTickTime((long) populations.size() * (profileTicks + PHASE_GAP) - 7L, () -> {
+			var beam = PowerRegistry.get("energy_beam").ability();
+			long activeBefore = bots.stream().filter(beam::isSelectionAction).count();
+			var reason = new DisconnectionDetails(Component.literal("End combat profile"));
+			for (ServerPlayer bot : bots) bot.connection.onDisconnect(reason);
+			helper.runAfterDelay(3, () -> {
+				helper.assertTrue(helper.getLevel().getServer().getPlayerCount() == 0,
+						"Embedded players remained online after disconnect");
+				for (ServerPlayer bot : bots) {
+					helper.assertFalse(beam.isSelectionAction(bot), "Disconnected owner retained a beam");
+					helper.assertTrue(TestingOverrides.State.DEFAULT.equals(TestingOverrides.state(bot.getUUID())),
+							"Disconnected owner retained testing overrides");
 				}
-				MagicRuntime.global().clearOwner(bot.getUUID());
-				TestingOverrides.clear(bot.getUUID());
-			}
-			helper.succeed();
+				var magic = MagicRuntime.global();
+				helper.assertTrue(magic.activePresenceCount() == 0 && magic.activePresenceCellCount() == 0
+								&& MagicRayCollisionRuntime.activeSegmentCount() == 0,
+						"Disconnect retained magic presences, cells, or collision segments");
+				com.powers.PowersMod.LOGGER.info("POWERS_CLEANUP disconnected={} beams_before={} "
+						+ "remaining_players=0 beams=0 overrides=0 presences=0 cells=0 rays=0",
+						bots.size(), activeBefore);
+				helper.succeed();
+			});
 		});
 	}
 
