@@ -1,5 +1,11 @@
 # POWERS
 
+**Playing Minecraft 26.4.1?** [Open the complete POWERS 1.0.9 guide](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md) for the story of Bellwake, Shadow’s orders, realms, bosses, powers, crystals, spells, equipment and commands.
+
+[Story](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md#the-fall-of-bellwake) · [Campaign walkthrough](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md#campaign-walkthrough) · [Shadow](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md#shadow) · [Combat](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md#combat-and-counterplay) · [All commands](https://github.com/james8464/powers-mod/blob/minecraft-26.4/README.md#commands)
+
+## Minecraft 26.2 · POWERS 1.0.2
+
 POWERS is a Fabric mod for Minecraft Java 26.2. On your first join, you get three powers and a guidebook. Cast with **V**, **X** and **C**, then open the Rank Maze with **B** to choose your next upgrade.
 
 The server checks casts and keeps track of energy and cooldowns. Install the mod on the server and on each player's client.
