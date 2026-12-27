@@ -196,8 +196,8 @@ public class DreamwalkingAbility extends Ability {
 						|| !PowerProtection.mayContinueView(dreamer, host, dream.overrideRecipient());
 			}
 			if (invalid) {
-				end(dream, dreamer);
 				it.remove();
+				end(dream, dreamer);
 			} else if (now % 20 == 0) {
 				PowerFx.coloredBurst(hostLevel, host.getEyePosition(), dream.color(), 3, 0.22);
 			}
@@ -212,6 +212,12 @@ public class DreamwalkingAbility extends Ability {
 		PowerFx.sound(level, dreamer.position(), SoundEvents.BEACON_DEACTIVATE, 0.65f, 1.35f);
 		dreamer.setCamera(null);
 		BodyProxyManager.returnToBody(dreamer);
+	}
+
+	/** Retire the matching view on early recall so its timer cannot end a later projection. */
+	public static void bodyReturned(UUID ownerId, UUID sessionId) {
+		Dream dream = ACTIVE.get(ownerId);
+		if (dream != null && dream.sessionId().equals(sessionId)) ACTIVE.remove(ownerId, dream);
 	}
 
 	/** Resets every surviving dreamer's camera during server shutdown. */

@@ -29,6 +29,18 @@ class ReplayFixturesTest(unittest.TestCase):
             ticks = [int(line.split()[0]) for line in script.splitlines()]
             self.assertEqual(sorted(ticks), ticks)
 
+    def test_spectator_returns_do_not_try_to_reopen_the_wheel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "dark-routed-innates"
+            folder.mkdir()
+            source = replay.scenarios()[folder.name]["Tester"]
+            steps = replay.instructions(replay.live_menus(source, folder, "Tester"))
+            for power, shot in (("vessel_possession", "possession"), ("astral_projection", "astral")):
+                self.assertEqual(1, sum(s.endswith("\tARTIFACT\tdarkness innate/" + power + " -1")
+                                        for s in steps))
+                index = next(i for i, s in enumerate(steps) if s.endswith("dark-artifact-" + shot))
+                self.assertTrue(steps[index + 1].endswith("\tUSE\tmain"))
+
     def test_archived_opposite_actions_switch_to_the_correct_blade_before_binding(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("dark-crystals-uniques", "dark-routed-innates", "realm-return", "targeted-routed-innates"):

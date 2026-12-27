@@ -115,9 +115,18 @@ def targeted_fixture(step):
     return [step]
 
 
+def projection_returns(steps):
+    """A spectator must release possession or projection before using the wheel again."""
+    returns = {"2590\tARTIFACT\tdarkness innate/vessel_possession -1",
+               "2740\tARTIFACT\tdarkness innate/astral_projection -1"}
+    return [s.split("\t", 1)[0] + "\tUSE\tmain" if s in returns else s for s in steps]
+
+
 def live_menus(script, home, role):
     """Fetch menu snapshots before using entries from the archived client recordings."""
     steps = instructions(script)
+    if home.name == "dark-routed-innates":
+        steps = projection_returns(steps)
     if home.name == "light-partisan":
         steps = [line for step in steps for line in partisan_fixture(step)]
     if home.name == "targeted-routed-innates":
@@ -277,9 +286,7 @@ def replay(name, scripts, inputs, output):
                 script = home / "live.tsv"
                 script.write_text(live)
             if name == "dark-routed-innates":
-                # Vanilla spectators cannot open an item menu. Use the same return as a player.
-                live = script.read_text().replace("2740\tARTIFACT\tdarkness innate/astral_projection -1",
-                    "2740\tUSE\tmain")
+                live = script.read_text()
                 script = home / "live.tsv"
                 script.write_text(live.replace("2780\tCOMMAND\tpowers diagnose",
                                               "2780\tCOMMAND\tpowers diagnose\n2785\tSCREENSHOT\tastral-return"))

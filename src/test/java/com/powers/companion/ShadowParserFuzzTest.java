@@ -71,7 +71,8 @@ class ShadowParserFuzzTest {
 				"src/main/java/com/powers/PowersServerLifecycle.java"));
 		String messaging = Files.readString(root.resolve(
 				"src/main/java/com/powers/companion/ShadowCompanionMessaging.java"));
-		assertTrue(lifecycle.contains("message.signedContent()"));
+		int chatOnly = lifecycle.indexOf("parameters.chatType().is(net.minecraft.network.chat.ChatType.CHAT)");
+		assertTrue(chatOnly > 0 && chatOnly < lifecycle.indexOf("message.signedContent()"));
 		assertTrue(lifecycle.contains("!PrivateCompanionManager.handleChat"));
 		assertTrue(messaging.contains("broadcastSystemMessage"));
 		assertFalse(messaging.contains("PlayerChatMessage"));

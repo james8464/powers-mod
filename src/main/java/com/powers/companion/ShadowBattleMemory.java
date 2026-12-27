@@ -88,6 +88,21 @@ final class ShadowBattleMemory {
 		};
 	}
 
+	static String amethystQuestion(String question, java.util.List<ShadowConversationMemory.Turn> history) {
+		String q = question.toLowerCase(Locale.ROOT);
+		if (!q.matches(".*\\b(?:block|stop|suppress|prevent|disable|cancel)\\w*\\b.*")) return "";
+		if (!q.contains("amethyst")) {
+			if (history.isEmpty() || !q.matches(".*\\b(?:it|that|this)\\b.*")) return "";
+			var last = history.getLast();
+			if (!(last.owner() + " " + last.shadow()).toLowerCase(Locale.ROOT).contains("amethyst")) return "";
+		}
+		if (q.matches(".*\\blightning\\b.*"))
+			return "Amethyst stops us calling lightning. A storm can still strike you. I wouldn’t test the difference.";
+		if (q.matches(".*\\b(?:forcefield|shield|ward)\\b.*"))
+			return "Amethyst stops a fresh cast. A forcefield already in place holds until it breaks or you dismiss it.";
+		return "";
+	}
+
 	static String suppression(ServerPlayer owner) {
 		if (AmethystDampening.hasAmethystItem(owner))
 			return "You’re carrying amethyst. Stow it in a chest. Even your off hand will keep us bound.";

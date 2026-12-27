@@ -6,7 +6,7 @@ import os
 import re
 from collections import Counter
 
-from gameplay_replay import ROOT, instructions, prepare_client_launch, replay, scenarios
+from gameplay_replay import ROOT, instructions, prepare_client_launch, projection_returns, replay, scenarios
 from interaction_proof import verify
 
 
@@ -35,6 +35,7 @@ def plan(output, short=False):
         innates = [s.replace("{NoAI:1b,PersistenceRequired:1b}",
                              "{NoAI:1b,NoGravity:1b,PersistenceRequired:1b}")
                    for s in archived("dark-routed-innates")]
+        innates = projection_returns(innates)
         # Reset the range after knockback, flight and destructive casts. Keep targets above craters.
         for tick in (2442, 2802, 2932, 3072):
             innates.extend([f"{tick}\tCOMMAND\tfill 798 100 798 802 100 806 minecraft:stone",
@@ -51,7 +52,7 @@ def plan(output, short=False):
         append(first, 5900, routed)
         second.extend([(2240, "COMMAND", "gamemode creative @s"), (2260, "COMMAND", "tag @s remove darkness"),
                        (2290, "COMMAND", "forceload add -16 -16 80 16"),
-                       (2310, "COMMAND", "forceload add 300 300 300 305")])
+                       (2310, "COMMAND", "forceload add 296 296 304 308")])
         # The default ward dampens within 20 blocks. Aim from beyond it but within spell reach.
         practical = [s.replace("40 101 12", "40 101 26").replace("40 102 12", "40 102 26")
                      .replace("60 101 0 0 0", "60 101 0 0 10")
@@ -69,9 +70,15 @@ def plan(output, short=False):
                           "535\tCOMMAND\tdata merge entity @e[name=AnchorTarget,limit=1] {NoAI:1b,NoGravity:1b,PersistenceRequired:1b}"])
         append(second, 2350, practical, "Ally")
         append(second, 4550, archived("soul-scenario"))
+        # Soul Compass puts the reader in Spectator for up to 600 ticks. End the
+        # view after the result frame, before using the book to change pages.
+        second.extend([(4820, "COMMAND", "powers return"),
+                       (4850, "COMMAND", "execute if entity @s[gamemode=creative] run say PARTY_COMPASS_RETURNED")])
         # Exercise the time-lock race. Retry once after the other player's freeze window.
         cartographer = [s for s in archived("cartographer-scenario") if "\tLOCATOR\t" not in s]
-        append(second, 5000, cartographer)
+        # Select the page before the other player stops the world. Opening
+        # the selection UI during the freeze is intentionally disallowed.
+        append(second, 4830, cartographer)
         second.extend([(5250, "CLOSE", "screen"), (5270, "USE", "main"),
                        (5300, "LOCATOR", "biome minecraft:plains")])
         second.extend([(5330, "CLOSE", "screen"),
@@ -140,7 +147,7 @@ def plan(output, short=False):
                          (tick+50, "COMMAND", "data get entity @s playerGameType"),
                          (tick+60, "SCREENSHOT", "paired-cast")])
             if action != "innate/energy_drain":
-                duel.append((tick+120, "ARTIFACT", "darkness " + action + " -1"))
+                duel.append((tick+120, "COMMAND", "powers return"))
         # Allow the full 600-tick dreamwalk to end before the next ritual.
         # Anchor a consenting player, then remove their active effect with Dispel.
         duel.extend([(14900, "COMMAND", "tp @s 3.5 101 1.5 0 0"),
@@ -153,7 +160,7 @@ def plan(output, short=False):
                      (15170, "COMMAND", "execute unless data entity Ally active_effects[{id:'minecraft:resistance'}] run say PARTY_DISPEL")])
         first.extend((t - offset - 72, op, arg) for t, op, arg in duel)
         for role in (first, second):
-            shift = offset + 144 + 250 if role is first else 36 * sum(op == "GRIMOIRE" for _, op, _ in second)
+            shift = offset + 144 + 150 if role is first else 36 * sum(op == "GRIMOIRE" for _, op, _ in second)
             role.extend([(15600 - shift, "COMMAND", "execute if entity Tester if entity Ally run say PARTY_TOGETHER"),
                          (15650 - shift, "COMMAND", "powers diagnose"), (15700 - shift, "SCREENSHOT", "finish")])
     paths = {}
@@ -186,6 +193,8 @@ def check(home, short=False):
                 if len(health) < 4 or not (health[-4] == health[-3] == health[-2] > health[-1] > 0):
                     raise RuntimeError(f"Unexpected gift health sequence {health}")
         else:
+            if not short and not any(row.endswith("] PARTY_COMPASS_RETURNED") for row in chat):
+                raise RuntimeError("Ally did not return from the Soul Compass view")
             for marker in ("Look through my eyes", "Your eyes are yours again", "I remember watch",
                            "I saw no spell fail", "I return to the blade"):
                 if not any(marker in row for row in chat):

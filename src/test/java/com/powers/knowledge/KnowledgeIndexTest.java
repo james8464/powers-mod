@@ -9,6 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KnowledgeIndexTest {
 	@Test
+	void registryFactsNeedWholeNames() {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		assertEquals(false, KnowledgeService.mentions("does it suppress lightning", "minecraft:light"));
+		assertEquals(false, KnowledgeService.mentions("redstone", "minecraft:stone"));
+		assertEquals(false, KnowledgeService.mentions("minecraft:light_gray_wool", "minecraft:light"));
+		assertTrue(KnowledgeService.mentions("find a redstone torch nearby", "minecraft:redstone_torch"));
+		assertTrue(KnowledgeService.mentions("craft minecraft:redstone_torch", "minecraft:redstone_torch"));
+	}
+
+	@Test
 	void namedRitesResolveWithoutHijackingOpenConversationOrBypassingRank() {
 		var index = new KnowledgeIndex(List.of(
 				entry("powers:generated/actions/hearth_sanctuary", "Hearth Sanctuary", List.of(), "Wild Grimoire", 0),

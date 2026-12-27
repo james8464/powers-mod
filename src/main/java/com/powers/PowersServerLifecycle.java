@@ -59,6 +59,9 @@ final class PowersServerLifecycle {
 	static void initialize() {
 		com.powers.player.DarkRealmExposure.initialize();
 		ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, parameters) -> {
+			// Fabric also forwards signed command arguments. Announcements, team
+			// messages and whispers are neither orders nor public conversation.
+			if (!parameters.chatType().is(net.minecraft.network.chat.ChatType.CHAT)) return true;
 			String content = message.signedContent();
 			if (!PrivateCompanionManager.handleChat(sender, content)) {
 				com.powers.companion.ShadowChatRuntime.observe(sender, content);

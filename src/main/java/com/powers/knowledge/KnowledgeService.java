@@ -141,10 +141,20 @@ public final class KnowledgeService {
 				|| normalized.contains("this item") || normalized.contains("this mob");
 	}
 
-	private static boolean mentions(String question, String id) {
+	static boolean mentions(String question, String id) {
 		String path = id.substring(id.indexOf(':') + 1);
-		return question.contains(id.toLowerCase(Locale.ROOT))
-				|| question.contains(path.replace('_', ' ').replace('/', ' '));
+		return wholeName(question, id) || wholeName(question, path.replace('_', ' ').replace('/', ' '));
+	}
+
+	// Both arguments are normalized. A fragment like "light" inside "lightning" is not an item.
+	private static boolean wholeName(String question, String name) {
+		if (name.isEmpty()) return false;
+		for (int i = question.indexOf(name); i >= 0; i = question.indexOf(name, i + 1)) {
+			int end = i + name.length();
+			if ((i == 0 || question.charAt(i - 1) == ' ')
+					&& (end == question.length() || question.charAt(end) == ' ')) return true;
+		}
+		return false;
 	}
 
 	private static String normalize(String value) {

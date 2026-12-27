@@ -4,12 +4,17 @@ import com.powers.PowersEntities;
 import com.powers.PowersWeapons;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.magic.runtime.CastSource;
+import com.powers.mind.BodyProxyKind;
+import com.powers.mind.BodyProxyManager;
+import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.ActivationCooldowns;
 import com.powers.power.PowerRegistry;
 import com.powers.power.PowerTargeting;
+import com.powers.power.crystals.DreamwalkingAbility;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPromise;
@@ -57,12 +62,12 @@ public final class BossControlResponseGameTests {
 			for (int i = 0; i < owners.size(); i++) {
 				var owner = owners.get(i);
 				var host = hosts.get(i);
-				helper.assertTrue(com.powers.power.crystals.DreamwalkingAbility.beginRemoteView(owner, host, 180),
+				helper.assertTrue(DreamwalkingAbility.beginRemoteView(owner, host, 180),
 						"Control immunity incorrectly blocked permitted observation");
 				var before = host.position();
 				com.powers.power.abilities.VesselPossessionAbility.applyControl(owner,
 						new com.powers.network.VesselControlPackets.InputPayload(0L, 1F, 0F, false, false, 0F, 0F, 0, -1,
-								com.powers.mind.MindSessionManager.activeFor(owner.getUUID()).orElseThrow().id()));
+								MindSessionManager.activeFor(owner.getUUID()).orElseThrow().id()));
 				helper.assertTrue(host.position().equals(before)
 						&& !com.powers.power.abilities.VesselPossessionAbility.isDreamwalking(owner.getUUID()),
 						"View-only camera admitted host movement");
@@ -73,10 +78,27 @@ public final class BossControlResponseGameTests {
 			});
 			helper.runAfterDelay(185, () -> {
 				for (var owner : owners) helper.assertTrue(owner.getCamera() == owner
-						&& !com.powers.mind.BodyProxyManager.hasSession(owner, com.powers.mind.BodyProxyKind.DREAMWALK),
+						&& !BodyProxyManager.hasSession(owner, BodyProxyKind.DREAMWALK),
 						"Expired observation retained camera or body ownership");
-				helper.succeed();
+				verifyEarlyReturn(helper, owners.getFirst(), hosts.getFirst());
 			});
+		});
+	}
+
+	private static void verifyEarlyReturn(GameTestHelper helper, ServerPlayer owner, Mob host) {
+		helper.assertTrue(DreamwalkingAbility.beginRemoteView(owner, host, 20, CastSource.SPELL),
+				"Soul Compass could not begin an observation");
+		owner.level().getServer().getCommands().performPrefixedCommand(owner.createCommandSourceStack(), "powers return");
+		helper.assertTrue(owner.getCamera() == owner && !owner.isSpectator()
+				&& MindSessionManager.activeFor(owner.getUUID()).isEmpty(), "Manual return left the camera attached");
+		helper.assertTrue(BodyProxyManager.start(owner, BodyProxyKind.ASTRAL), "Replacement body refused");
+		var replacement = MindSessionManager.activeFor(owner.getUUID()).orElseThrow().id();
+		helper.runAfterDelay(25, () -> {
+			helper.assertTrue(BodyProxyManager.hasSession(owner, BodyProxyKind.ASTRAL)
+					&& MindSessionManager.activeFor(owner.getUUID()).filter(s -> s.id().equals(replacement)).isPresent(),
+					"Expired Soul Compass pulled a later projection back to its body");
+			helper.assertTrue(BodyProxyManager.returnToBody(owner), "Replacement session failed to return");
+			helper.succeed();
 		});
 	}
 

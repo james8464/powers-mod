@@ -8,6 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowBattleMemoryTest {
 	@Test
+	void suppressionFollowupsUseOnlyTheLastExchange() {
+		var earlier = new ShadowConversationMemory.Turn("explain amethyst", "It binds us.");
+		var other = new ShadowConversationMemory.Turn("what about my sword", "Draw it.");
+		String next = "Would it suppress lightning as well?";
+		assertTrue(ShadowBattleMemory.amethystQuestion(next, java.util.List.of(earlier)).contains("lightning"));
+		assertEquals("", ShadowBattleMemory.amethystQuestion(next, java.util.List.of(earlier, other)));
+		assertTrue(ShadowBattleMemory.amethystQuestion("Does amethyst stop my forcefield?", java.util.List.of()).contains("holds"));
+	}
+
+	@Test
 	void recallTracksDistinctActionsPerSessionAndExpires() {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();

@@ -424,6 +424,7 @@ public final class BodyProxyManager {
 	private static void releaseParticipantAuthority(Active active) {
 		// A recall, body death or recovery command can retire the tether before its own next tick.
 		com.powers.power.abilities.VesselPossessionAbility.bodyReturned(active.ownerId(), active.mindSessionId());
+		com.powers.power.crystals.DreamwalkingAbility.bodyReturned(active.ownerId(), active.mindSessionId());
 		boolean realm = MindSessionManager.session(active.mindSessionId())
 				.map(session -> session.kind() == MindSessionManager.Kind.REALM).orElse(false);
 		if (realm) {

@@ -42,6 +42,11 @@ final class ShadowCompanionMessaging {
 			}
 		}
 		var memory = ShadowCompanionStore.get(owner).memory();
+		String rule = ShadowBattleMemory.amethystQuestion(question, memory.turns());
+		if (!rule.isEmpty()) {
+			privateTurn(owner, question, rule);
+			return;
+		}
 		String testimony = BellwakeWitness.answer(question, memory.turns(), () -> PlayerPowers.get(owner).realmMemories());
 		if (!testimony.isEmpty()) {
 			// Only personal motives invite improvisation, once the player knows the entire account.
