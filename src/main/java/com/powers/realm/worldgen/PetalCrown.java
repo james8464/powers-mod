@@ -28,6 +28,51 @@ final class PetalCrown extends HighCourt {
 			grove(50*s,-56,19);
 			grove(68*s,-50,16);
 		}
+		portico();
+	}
+
+	// A low, lantern-lit porch continues the book stalls as far as the library doors.
+	private void portico() {
+		if (!c.near(-36,21,36,32)) return;
+		for (int x=-35;x<=35;x++) {
+			int a=Math.abs(x);
+			int h=12+Math.max(0,11-a);
+			int gable=56-a;
+			if (!c.near(x-1,21,x+1,32)) continue;
+			c.box(x,0,23,x,0,30,Blocks.SPRUCE_PLANKS);
+			c.box(x,h-1,23,x,h,31,Blocks.DARK_OAK_PLANKS);
+			c.box(x,h-1,31,x,h+1,31,BEAM);
+			if (a>11) {
+				c.box(x,9,24,x,h,30,Blocks.SPRUCE_PLANKS);
+				c.box(x,3,23,x,6,23,Blocks.BOOKSHELF);
+				c.box(x,gable-4,23,x,gable,23,Blocks.SPRUCE_PLANKS);
+				c.box(x,11,30,x,11,31,Blocks.CHERRY_PLANKS);
+			}
+			if (a%8==3 && a>=11) {
+				c.box(x-1,1,28,x+1,2,30,STONE);
+				c.box(x,3,29,x,h,29,BEAM);
+				c.box(x,8,27,x,9,31,BEAM);
+				lantern(x,8,31,3);
+			}
+			if (a<11 && a>5) c.box(x,10,30,x,h-1,30,Blocks.STRIPPED_DARK_OAK_WOOD);
+		}
+		for(int i=-8;i<=8;i++) for(int j=-8;j<=8;j++) {
+			int d=i*i+j*j;
+			if (d>72) continue;
+			Block pane = d>52 ? BEAM : i==j || i==-j ? Blocks.STAINED_GLASS.pink()
+					: d<9 ? Blocks.PEARLESCENT_FROGLIGHT : c.glass;
+			c.box(i,39+j,22,i,39+j,23,pane);
+		}
+		for (int s : SIDES) {
+			c.box(8*s,1,29,9*s,13,30,BEAM);
+			c.box(8*s,1,29,9*s,2,30,STONE);
+			c.box(11*s,7,30,34*s,7,30,BEAM);
+			for (int x=15;x<=31;x+=8) {
+				c.box((x-2)*s,1,27,(x+2)*s,1,27,Blocks.DARK_OAK_PLANKS);
+				c.put(x*s,2,27,Blocks.LECTERN);
+				c.put((x+2)*s,2,27,Blocks.LANTERN);
+			}
+		}
 	}
 
 	private void readingRoom(int s) {

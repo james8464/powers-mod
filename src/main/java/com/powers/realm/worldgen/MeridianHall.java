@@ -25,6 +25,55 @@ final class MeridianHall extends HighCourt {
 			bench(32*s,-16,Blocks.CARTOGRAPHY_TABLE);
 			bench(32*s,-31,Blocks.FLETCHING_TABLE);
 		}
+		gatehouse();
+	}
+
+	// A stepped gate keep above the existing stair, with a walk between the two towers.
+	private void gatehouse() {
+		if (!c.near(-44,22,44,42)) return;
+		for (int x=-44;x<=44;x++) {
+			int d=Math.abs(x);
+			int h=d<9 ? 72 : d<17 ? 59 : d<26 ? 46 : d<35 ? 32 : 25;
+			int z=d<9 ? 40 : d<17 ? 38 : d<26 ? 34 : 30;
+			int foot=d<=7 ? 21-d : 14;
+			if (!c.near(x-1,22,x+1,42)) continue;
+			c.box(x,foot,28,x,h,z,Blocks.STONE_BRICKS);
+			c.box(x,foot+1,z,x,h-2,z,d%8==0 ? Blocks.POLISHED_TUFF : Blocks.STONE_BRICKS);
+			c.box(x,foot,28,x,foot,z,Blocks.DEEPSLATE_BRICKS);
+			c.box(x,h-2,27,x,h-2,z+1,c.trim);
+			c.box(x,h,27,x,h,z+1,Blocks.TUFF_BRICKS);
+			if (d%4<2) c.box(x,h+1,z,x,h+2,z+1,STONE);
+			if (d<=25) {
+				c.box(x,h-12,z,x,h-5,z,d%4==0 ? c.trim : c.glass);
+				if (d%4==2) c.put(x,h-8,z-1,c.lamp);
+			}
+			if (d<=7 || d>27) continue;
+			if (d==8 || d==16 || d==25) {
+				c.box(x-1,1,z-2,x+1,h+3,z+1,Blocks.TUFF_BRICKS);
+				c.box(x-1,1,z-2,x+1,4,z+2,c.base);
+				c.box(x,6,z+2,x,h-2,z+2,Blocks.STONE_BRICKS);
+				c.put(x,h+4,z,c.lamp);
+			}
+		}
+		for (int s : SIDES) {
+			for (int x : new int[]{12,21}) {
+				int z=x==12 ? 39 : 35;
+				c.box(x*s-2,23,z,x*s+2,39,z,Blocks.WOOL.blue());
+				for (int i=-2;i<=2;i++) {
+					c.box(x*s+i,20+Math.abs(i),z,x*s+i,23,z,Blocks.WOOL.blue());
+					c.put(x*s+i,33-Math.abs(i),z,Blocks.WOOL.lightBlue());
+					c.put(x*s+i,29+Math.abs(i),z,Blocks.WOOL.lightBlue());
+				}
+				c.box(x*s-3,40,z,x*s+3,40,z,BEAM);
+				lantern(x*s,20,z,4);
+			}
+		}
+		window(0,40,27,53,5,false);
+		c.box(-4,32,28,4,49,39,Blocks.AIR);
+		c.box(-4,32,28,4,49,28,c.lamp);
+		c.box(-12,10,20,12,10,28,STONE);
+		c.box(-12,11,20,12,13,28,Blocks.AIR);
+		arch(0,13,40,8,false,Blocks.TUFF_BRICKS);
 	}
 
 	private void battlement(int s) {

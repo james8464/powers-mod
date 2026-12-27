@@ -17,7 +17,7 @@ abstract class HighCourt extends CrownLandmarks {
 		if (!c.near(-w-4, -54, w+4, 26)) return;
 		boolean library = c.index == 6;
 		int eave = library ? 21 : 32;
-		Block wall = c.index == 4 ? Blocks.SMOOTH_SANDSTONE : STONE;
+		Block wall = c.index == 4 ? Blocks.SMOOTH_SANDSTONE : library ? Blocks.SPRUCE_PLANKS : STONE;
 		paving(w, -50, 23, library ? Blocks.SPRUCE_PLANKS : Blocks.POLISHED_ANDESITE);
 		for (int x = -w-2; x <= w+2; x++) {
 			if (!c.near(x,-53,x,25)) continue;

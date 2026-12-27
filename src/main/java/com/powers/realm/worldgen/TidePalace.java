@@ -29,6 +29,41 @@ final class TidePalace extends HighCourt {
 				c.put(12*s,1,z+2,Blocks.CORNFLOWER);
 			}
 		}
+		waterGarden();
+	}
+
+	private void waterGarden() {
+		for (int s : SIDES) {
+			for (int i=18;i<=62;i++) {
+				if (!c.near(i*s,26,i*s,67)) continue;
+				for (int z=26;z<=67;z++) {
+					double d=Math.hypot((i-40)/22.0,(z-46)/20.0) + .14*RealmLandscape.noise(i*s,z,8);
+					if (d>1 || Math.hypot(i-28,z-43)<5 || Math.hypot(i-48,z-54)<5) continue;
+					int seed=RealmLandscape.hash(i*s,z);
+					if (Math.abs(i-46)<=2) {
+						c.put(i*s,0,z,Blocks.SPRUCE_PLANKS);
+						if (i!=46 && Math.abs(i-46)==2 && z%7==0) {
+							c.put(i*s,1,z,Blocks.STRIPPED_SPRUCE_LOG);
+							c.put(i*s,2,z,Blocks.LANTERN);
+						}
+					} else if (d>.85) c.put(i*s,0,z,seed%3==0 ? Blocks.SAND : Blocks.GRAVEL);
+					else {
+						c.put(i*s,0,z,Blocks.WATER);
+						if (seed%41==1) c.put(i*s,1,z,Blocks.LILY_PAD);
+					}
+				}
+			}
+			for (int x : new int[]{8,21,32}) {
+				int h=63-x;
+				c.box(x*s-1,2,24,x*s+1,h,26,Blocks.QUARTZ_BRICKS);
+				c.box(x*s-2,1,23,x*s+2,4,27,Blocks.DARK_PRISMARINE);
+				for (int y=10; y<h-3; y+=10) {
+					c.box(x*s-2,y,24,x*s+2,y,27,Blocks.PRISMARINE_BRICKS);
+					c.put(x*s,y+1,27,Blocks.SEA_LANTERN);
+				}
+				finial(x*s,h,25,5);
+			}
+		}
 	}
 
 	private void walk(int s) {
