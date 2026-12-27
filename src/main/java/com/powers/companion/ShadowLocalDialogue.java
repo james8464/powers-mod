@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 /** Bundled inference or an optional loopback provider. Only immutable text crosses the server thread boundary. */
 final class ShadowLocalDialogue {
@@ -94,11 +95,9 @@ final class ShadowLocalDialogue {
 			if (weights != null) state = "GGUF requires the host JAR";
 			return;
 		}
-		model = weights == null ? "built-in Qwen2.5 1.5B" : "local powers-shadow.gguf";
+		model = embedded.model();
 		state = "ready";
 		embedded.prepare();
-		// Prime native kernels and the stable system prefix before anyone joins.
-		embedded.generate(compact(List.of(), "", "", "One word. Ready?", ""), "");
 	}
 
 	static void prepare() {
@@ -123,14 +122,15 @@ final class ShadowLocalDialogue {
 	}
 
 	static String status() {
-		return "Shadow dialogue • " + (model.isEmpty() ? "" : model + " / ") + state;
+		return "Shadow dialogue • " + (model.isEmpty() ? "" : model + " / ") + (embedded == null ? state : embedded.availability(state));
 	}
 
 	static boolean enabled() {
 		return client != null || embedded != null;
 	}
 
-	static String quickAnswer(ServerPlayer owner, String question, ShadowConversationMemory memory) {
+	static String quickAnswer(ServerPlayer owner, String question, ShadowConversationMemory memory,
+			Supplier<String> turnScene) {
 		String q = question.toLowerCase(Locale.ROOT).strip().replaceFirst("[.!?]+$", "");
 		if (q.matches("where (?:am i|are we)|(?:what|which) (?:realm|dimension|world) (?:am i|are we) in|(?:what are )?my (?:coords|coordinates)")) {
 			return "We’re in " + owner.level().dimension().identifier().getPath().replace('_', ' ')
@@ -152,20 +152,21 @@ final class ShadowLocalDialogue {
 		var context = revealed ? ShadowConversationMemory.empty() : memory;
 		String personal = ShadowDialogueEngine.conversation(question, context);
 		if (!personal.isBlank()) return personal;
-		String scene = ShadowScene.capture(owner);
+		String scene = turnScene.get();
 		var equipment = LAST_OFF_HAND.getOrDefault(owner.getUUID(), new Equipment("", ""))
 				.observe(ShadowGrounding.field(scene, " off hand="));
 		LAST_OFF_HAND.put(owner.getUUID(), equipment);
 		return ShadowGrounding.forTurn(scene, equipment.previous(), question, context.turns()).fallback();
 	}
 
-	static boolean answer(ServerPlayer owner, String question, String fact, String fallback) {
+	static boolean answer(ServerPlayer owner, String question, String fact, String fallback,
+			Supplier<String> turnScene) {
 		if (!enabled()) return false;
 		UUID id = owner.getUUID();
 		Pending previous = PENDING.get(id);
 		if (previous == null && running >= (embedded == null ? 2 : 4)) return false;
 		boolean visible = PrivateCompanionManager.isRevealed(id);
-		String scene = visible ? "Shadow is revealed in public." : ShadowScene.capture(owner);
+		String scene = visible ? "Shadow is revealed in public." : turnScene.get();
 		String before = "";
 		if (!visible) {
 			String off = ShadowGrounding.field(scene, " off hand=");
@@ -175,7 +176,7 @@ final class ShadowLocalDialogue {
 		}
 		// Only free conversation waits for inference. Leave room for a CPU host running two clients.
 		var request = new Request(question, visible ? "" : fact, fallback, scene, before, visible,
-				System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(embedded == null ? 1800 : 2800));
+				System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(embedded == null ? 1800 : 2200));
 		if (previous != null) {
 			// Keep the earliest two follow-ups and let a burst replace only the tail.
 			if (previous.waiting.size() >= 3) previous.waiting.removeLast();
@@ -205,7 +206,6 @@ final class ShadowLocalDialogue {
 		var level = owner.level();
 		running++;
 		HttpClient http = client;
-		if (embedded != null && state.equals("ready")) state = "loading";
 		long budget = request.deadline() - System.nanoTime();
 		CompletableFuture<String> reply = budget <= 0 ? CompletableFuture.completedFuture("") : embedded == null
 				? CompletableFuture.supplyAsync(() -> send(http, body)).thenCompose(future -> future)
@@ -257,12 +257,12 @@ final class ShadowLocalDialogue {
 			String question, String plan) {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", """
-				You're Shadow, the player's sinister reflection in Minecraft. You're loyal to them alone and ruthless with enemies. Keep them alive. Speak to them as "you".
-				Answer in one short, cold, concrete sentence. Name real things. No pep talks, poetry, titles or stage directions. Never invent memories or say you acted.
+				You're Shadow, the player's sinister reflection in Minecraft. You're loyal to them alone and ruthless with enemies. You always choose their life over loot or your own. Speak to them as "you".
+				Answer in one short, cold, concrete sentence. For advice give a specific Minecraft move and why it helps. No pep talks, poetry or stage directions. Never invent memories, nearby objects or completed actions.
 				Player: Why protect me?
-				Shadow: I'd rather keep my face.
+				Shadow: Because I die when you do.
 				Player: They're at the door.
-				Shadow: Let one in. Bolt it behind him.
+				Shadow: Leave a one-block gap and cut them down one at a time.
 				"""));
 		String q = question.toLowerCase(Locale.ROOT);
 		boolean follow = q.matches(".*\\b(why|again|that|it|them|he|she|they|last|before|remember|more|instead|we)\\b.*");

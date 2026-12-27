@@ -20,7 +20,7 @@ Start with **three innate powers**. Follow the traces of a lost town across thre
 | Java | 25 |
 
 1. Install Fabric Loader. Put Fabric API and **one** POWERS JAR in the `mods` folder of the host and every connecting client. Use matching mod versions.
-2. For solo play or a dedicated server with local Shadow dialogue, use `powers-1.0.9-shadow.jar` on the host. It bundles the model. Joining players can use `powers-1.0.9.jar`. The smaller JAR also runs standalone with offline commands, tactical AI and fixed game knowledge.
+2. For solo play or a dedicated server with local Shadow dialogue, choose one [host edition](#dialogue-setup). Both bundle their model. Joining players can use `powers-1.0.9.jar`. The smaller JAR also runs standalone with offline commands, tactical AI and fixed game knowledge.
 3. Back up an existing save before upgrading. Use fresh chunks for the current realm builds. Keep the 26.2 branch in a separate instance.
 
 **Before casting** · Heavenfall can kill players thousands of blocks away and permanently excavate terrain. Event Horizon grows until players collapse it. Use a disposable world for these tests. Heavenfall includes an extended whiteout and high ringing tone. Enable **Hide Lightning Flashes**, lower **Screen Effects** and set `"reducedTinnitus": true` in `config/powers-client.json` to reduce those effects.
@@ -161,7 +161,7 @@ The Vessel starts with **5,000 vitality**, gaining 55% per extra nearby particip
 
 **Drops** · Miniportal, Nether Star and a one-in-three chance of an Animated Artifact Star.
 
-**Shared boss credit** · Up to 24 Light contributors. The finisher qualifies. Other players must be alive within 96 blocks at victory and contribute in the last minute through eight damage, six actual healing to a participant or 20 ticks of control. The 128-block story radius is separate.
+**Shared boss credit** · Up to 24 Light contributors. An eligible finisher has a reserved place. In a larger raid, the other places go to the strongest contributors measured against each role’s threshold. Other players must be alive within 96 blocks at victory and contribute in the last minute through eight damage, six actual healing to a participant or 20 ticks of control. The 128-block story radius is separate. Participation tracking covers 512 players per boss and 64 active encounters.
 
 **Other inhabitants** · Hollowed hunt non-Darkness players. Radiant Sentinels hunt Darkness. Both can use fireballs and lightning. Common guardians have 100 health, 12 armour and 16 attack. Each owner can have four normal and two elite guardians, with a global cap of 64 guardians and invaders. Orange summons Echo Clones. Shadow belongs to one player. Power Test Actors stand in for players in test encounters.
 
@@ -478,8 +478,15 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 
 ### Dialogue setup
 
-- **Bundled host** · Qwen2.5 1.5B Instruct runs locally on the CPU. No Ollama installation, account or API key is required. Reserve about 1.1 GB for the verified `.powers/shadow` cache and 1.5–2 GB of additional RAM. The host needs writable storage and permission to launch a child process. Supported binaries include macOS and Linux x64/ARM64 and Windows x64. Linux needs glibc and libgomp.
-- **Status** · Say `Shadow, mind status`. The host starts a shared worker in the background. A cold start can delay speech. Busy or incompatible hosts keep offline dialogue and commands. The worker exits after 20 idle minutes.
+Install one edition per host. Both work offline without Ollama, accounts or API keys. Only the server needs the model. Leave room for the JAR, its verified copy under `.powers/shadow` and Minecraft itself.
+
+| Edition | Host | Included dialogue | Extra cache / suggested extra RAM |
+| --- | --- | --- | --- |
+| `powers-1.0.9-shadow.jar` | Apple silicon with Metal, Linux x64 or ARM64 CPU | [Qwen3 4B Instruct 2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Q3_K_M](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) | 2.1 GB / 3–4 GB |
+| `powers-1.0.9-shadow-compact.jar` | Windows x64, Intel or Apple silicon Mac, Linux x64 or ARM64 | Qwen2.5 1.5B Instruct · Q4_K_M on CPU | 1.1 GB / 1.5–2 GB |
+
+- **Status** · Say `Shadow, mind status`. The host needs writable storage and permission to start a child process. Linux needs glibc and libgomp. The model warms up in the background and sleeps after 20 idle minutes. Initial graphics compilation can take over a minute.
+- **Response times** · Commands, combat, observations and recall work during startup. One shared worker handles free conversation. It accepts up to three outstanding turns depending on measured speed. A busy, slow or incompatible host uses local game knowledge and fallback dialogue. The host allows 2.2 seconds for a generated reply, including time spent waiting. Generation cannot execute game commands.
 - **Existing model setting** · `config/powers-shadow-model.txt` selects an existing local Ollama model by name. Rename that file to use the bundled model or set it to `off` to disable generated dialogue. Restart the host after changing it.
 - **Privacy** · Local replies can use the question, recent exchanges, equipment, visible targets, damage, tasks and ward state. Ordinary chat can address Shadow. Announcements and private command messages do not issue orders. [Remote dialogue policy](docs/security/shadow-remote-dialogue-threat-model.md)
 
@@ -699,7 +706,7 @@ Use Java 25 and Python 3.11+. Run from the repository root.
 
 Keep port 25565 free and use a fresh name per campaign. The two operators share one disposable world with costs and cooldowns disabled. Add `--short` for a smoke test. Check `build/continuous/party01/campaign` for observed activations. A successful cast alone cannot prove damage, camera, audio or cleanup. Use the [manual acceptance checklist](docs/verification/manual-acceptance-checklist.md) alongside the automated suites.
 
-**Build the host edition** · Run `./gradlew jar`, then `python3 scripts/package_shadow.py build/libs/powers-1.0.9.jar`. The packager downloads and verifies the pinned runtime and model. For an offline cache pass `--cache DIRECTORY` with `llama.jar` and `shadow.gguf`. Verify with `python3 scripts/verify_shadow_host.py build/libs/powers-1.0.9-shadow.jar`.
+**Build the host edition** · Run `./gradlew jar`, then `python3 scripts/package_shadow.py build/libs/powers-1.0.9.jar`. The packager downloads and verifies the pinned runtime and model. Append `--compact` to build the portable version. For an offline cache pass `--cache DIRECTORY` with `llama.jar` and `shadow.gguf` in `qwen3-4b/` for standard or directly in the cache for compact. Verify with `python3 scripts/verify_shadow_host.py build/libs/powers-1.0.9-shadow.jar`.
 
 **Extensions** · Use the [versioned API](docs/development/integration-api-v1.md) for integrations. Datapacks can extend weapon bases via `#powers:arcane_crucible_base_weapons` and define food affinities, recipes, blueprints, knowledge and [action rules](docs/development/action-registry-reload.md). The [platform compatibility notes](docs/development/platform-compatibility.md) cover the older 26.2 matrix. Check 26.4.1 builds separately, especially Inventory Extended.
 

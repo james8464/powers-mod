@@ -25,10 +25,11 @@ def verify(jar):
                       ".<|im_end|>\n<|im_start|>user\nWhat do I hold? Reply with only the item name."
                       "<|im_end|>\n<|im_start|>assistant\n")
             questions.append(base64.b64encode(prompt.encode()).decode())
-        result = subprocess.run(["java", "-Xmx128m", "-Djava.io.tmpdir=" + temp,
+        accelerate = str("shadow/qwen3-4b" in host.namelist()).lower()
+        result = subprocess.run(["java", "-Xmx128m", "-Dpowers.shadow.accelerate=" + accelerate, "-Djava.io.tmpdir=" + temp,
                                  "--enable-native-access=ALL-UNNAMED", "-cp",
                                  os.pathsep.join(map(str, paths[:2])), "com.powers.shadow.ShadowWorker", paths[2]],
-                                text=True, input="\n".join(questions) + "\n", capture_output=True, timeout=120,
+                                text=True, input="\n".join(questions) + "\n", capture_output=True, timeout=240,
                                 cwd=temp)
         if result.returncode:
             raise RuntimeError(result.stderr[-1200:])

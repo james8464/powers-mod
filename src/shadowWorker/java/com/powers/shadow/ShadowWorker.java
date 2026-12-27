@@ -38,8 +38,10 @@ public final class ShadowWorker {
 		var output = System.out;
 		System.setOut(System.err); // Keep the native loader's diagnostics off the protocol pipe.
 		int threads = Math.clamp(Runtime.getRuntime().availableProcessors(), 2, 6);
+		boolean metal = System.getProperty("os.name").startsWith("Mac")
+				&& "aarch64".equals(System.getProperty("os.arch")) && Boolean.getBoolean("powers.shadow.accelerate");
 		var parameters = new ModelParameters().setModel(args[0])
-				.setCtxSize(CONTEXT).setParallel(1).setGpuLayers(0)
+				.setCtxSize(CONTEXT).setParallel(1).setGpuLayers(metal ? 99 : 0)
 				.setThreads(threads).setThreadsBatch(threads).disableLog();
 		try (var input = new BufferedReader(new InputStreamReader(System.in, UTF_8));
 				var model = new LlamaModel(parameters)) {

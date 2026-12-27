@@ -39,7 +39,11 @@ final class ShadowInference implements AutoCloseable {
 	private volatile boolean closed;
 	private BufferedWriter input;
 	private BufferedReader output;
-	private long retryAt;
+	private volatile long retryAt;
+	private volatile boolean priming;
+	private volatile boolean warm;
+	private final ShadowReplyBudget budget = new ShadowReplyBudget();
+	private final boolean qwen3;
 	private java.util.concurrent.ScheduledFuture<?> idle;
 	private List<Path> installed;
 
@@ -68,6 +72,7 @@ final class ShadowInference implements AutoCloseable {
 	private ShadowInference(Path resources, Path cache, Path weights) {
 		this.customWeights = weights;
 		this.resources = resources;
+		this.qwen3 = Files.isRegularFile(resources.resolve("qwen3-4b"));
 		this.cache = cache;
 		timer.setRemoveOnCancelPolicy(true);
 	}
@@ -84,36 +89,62 @@ final class ShadowInference implements AutoCloseable {
 		return text.append("<|im_start|>assistant\n").toString();
 	}
 
-	void prepare() {
-		if (closed || process != null && process.isAlive()) return;
+	String model() {
+		if (customWeights != null) return "local powers-shadow.gguf";
+		return qwen3 ? "built-in Qwen3 4B" : "built-in Qwen2.5 1.5B";
+	}
+
+	boolean ready() {
+		Process active = process;
+		return warm && active != null && active.isAlive() && !closed;
+	}
+
+	String availability(String last) {
+		if (ready()) return last;
+		return priming ? "warming up, instant answers active" : "asleep, instant answers active";
+	}
+
+	// Prime native kernels once, off the tick thread. A cold compile may take much longer than a turn.
+	synchronized void prepare() {
+		if (closed || ready() || priming || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return;
+		priming = true;
+		warm = false;
 		queue.execute(() -> {
-			if (closed || process != null && process.isAlive()
-					|| retryAt != 0 && System.nanoTime() - retryAt < 0) return;
 			try {
-				Process active = launch();
-				idle = timer.schedule(active::destroyForcibly, 20, TimeUnit.MINUTES);
-			} catch (IOException | RuntimeException failure) {
-				if (process != null) process.destroyForcibly();
-				if (!closed) LOG.log(System.Logger.Level.WARNING, "Shadow will retry loading on demand.");
+				infer(ShadowLocalDialogue.compact(List.of(), "", "", "One word. Ready?", ""), "", true);
+			} finally {
+				priming = false;
 			}
 		});
 	}
 
-	CompletableFuture<String> generate(String body, String lead) {
+	synchronized CompletableFuture<String> generate(String body, String lead) {
+		if (!ready()) {
+			prepare();
+			return CompletableFuture.completedFuture("");
+		}
+		if (!budget.reserve()) return CompletableFuture.completedFuture("");
 		var result = new CompletableFuture<String>();
 		queue.execute(() -> {
-			if (!result.isDone()) result.complete(infer(body, lead));
+			long start = System.nanoTime();
+			boolean run = !result.isDone() && ready();
+			try {
+				result.complete(run ? infer(body, lead, false) : "");
+			} finally {
+				budget.release(run ? TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) : 0);
+			}
 		});
 		return result;
 	}
 
-	private String infer(String body, String lead) {
+	private String infer(String body, String lead, boolean startup) {
 		if (closed || (retryAt != 0 && System.nanoTime() - retryAt < 0)) return "";
 		try {
 			if (idle != null) idle.cancel(false);
 			Process active = process;
-			if (active == null || !active.isAlive()) active = launch();
-			var timeout = timer.schedule(active::destroyForcibly, 60, TimeUnit.SECONDS);
+			if (startup) active = launch();
+			else if (active == null || !active.isAlive()) return "";
+			var timeout = timer.schedule(active::destroyForcibly, startup ? 180 : 10, TimeUnit.SECONDS);
 			try {
 				// Complete a verified clause when the answer depends on a corrected name or swapped item.
 				// Leads contain only host-authored words, registry labels and validated single names.
@@ -123,6 +154,7 @@ final class ShadowInference implements AutoCloseable {
 				for (String line; (line = output.readLine()) != null;) {
 					if (line.startsWith(PREFIX)) {
 						var bytes = Base64.getDecoder().decode(line.substring(PREFIX.length()));
+						warm = true;
 						String continuation = ShadowLocalDialogue.sanitizeReply(new String(bytes, UTF_8));
 						if (continuation.isBlank() || lead.isBlank()) return continuation;
 						String separator = ",.!?’'".indexOf(continuation.charAt(0)) >= 0 ? "" : " ";
@@ -136,6 +168,7 @@ final class ShadowInference implements AutoCloseable {
 			}
 		} catch (IOException | RuntimeException failure) {
 			if (process != null) process.destroyForcibly();
+			warm = false;
 			retryAt = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
 			if (!closed) LOG.log(System.Logger.Level.WARNING,
 					"Shadow inference unavailable. Falling back for one minute. " + failure.getClass().getSimpleName());
@@ -152,7 +185,8 @@ final class ShadowInference implements AutoCloseable {
 		if (closed) throw new IOException("Server stopped");
 		String java = Path.of(System.getProperty("java.home"), "bin",
 				File.separatorChar == '\\' ? "java.exe" : "java").toString();
-		var builder = new ProcessBuilder(java, "-Xmx128m", "-Djava.io.tmpdir=" + cache, "-XX:ActiveProcessorCount=" + Math.clamp(Runtime.getRuntime().availableProcessors() - 2, 2, 4),
+		var builder = new ProcessBuilder(java, "-Xmx128m", "-Dpowers.shadow.accelerate=" + qwen3,
+				"-Djava.io.tmpdir=" + cache, "-XX:ActiveProcessorCount=" + Math.clamp(Runtime.getRuntime().availableProcessors() - 2, 2, 4),
 				"--enable-native-access=ALL-UNNAMED", "-cp", installed.get(0) + File.pathSeparator + installed.get(1),
 				"com.powers.shadow.ShadowWorker", installed.get(2).toString());
 		builder.directory(cache.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD);
@@ -200,7 +234,7 @@ final class ShadowInference implements AutoCloseable {
 	}
 
 	@Override
-	public void close() {
+	public synchronized void close() {
 		closed = true;
 		queue.shutdownNow();
 		timer.shutdownNow();

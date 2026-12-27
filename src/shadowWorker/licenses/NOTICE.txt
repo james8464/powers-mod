@@ -1,4 +1,12 @@
 POWERS Shadow host distribution
+
+Standard host
+Qwen3-4B-Instruct-2507 (Qwen team), GGUF Q3_K_M by Unsloth, distributed unmodified, Apache-2.0.
+https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9
+jllama 4.9.3, MIT. https://github.com/arnej27959/java-llama.cpp
+Includes llama.cpp b8194 and nlohmann/json, MIT.
+
+Compact host
 Qwen2.5-1.5B-Instruct, Q4_K_M GGUF, unmodified. Qwen team, Apache-2.0.
 https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9
 java-llama.cpp 4.2.0, MIT. https://github.com/kherud/java-llama.cpp/tree/v4.2.0

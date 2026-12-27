@@ -28,13 +28,16 @@ jobs:
         run: |
           bash scripts/resolve_build_plugins.sh
           ./gradlew jar --no-daemon
-          python3 scripts/package_shadow.py build/libs/powers-*.jar
+          base=(build/libs/powers-*.jar)
+          python3 scripts/package_shadow.py --compact "${base[0]}"
+          python3 scripts/verify_shadow_host.py build/libs/powers-*-shadow-compact.jar
+          python3 scripts/package_shadow.py "${base[0]}"
           python3 scripts/verify_shadow_host.py build/libs/powers-*-shadow.jar
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:
           name: shadow-host-${{ github.sha }}
-          path: build/libs/powers-*-shadow.jar
+          path: build/libs/powers-*-shadow*.jar
           compression-level: 0
           retention-days: 3
           if-no-files-found: error

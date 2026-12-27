@@ -7,12 +7,25 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /** Owns Shadow conversation persistence and private/global message delivery. */
 final class ShadowCompanionMessaging {
 	private ShadowCompanionMessaging() {
+	}
+
+	/** One synchronous conversation turn. A cheap answer need not probe the world at all. */
+	static Supplier<String> turnScene(Supplier<String> capture) {
+		return new Supplier<>() {
+			private String snapshot;
+
+			@Override
+			public String get() {
+				if (snapshot == null) snapshot = capture.get();
+				return snapshot;
+			}
+		};
 	}
 
 	static void explainLock(ServerPlayer owner) {
@@ -53,7 +66,8 @@ final class ShadowCompanionMessaging {
 			// Only personal motives invite improvisation, once the player knows the entire account.
 			if (BellwakeWitness.opinion(question) && !PrivateCompanionManager.isRevealed(ownerId)
 					&& com.powers.realm.Bellwake.complete(PlayerPowers.get(owner).realmMemories())
-					&& ShadowLocalDialogue.answer(owner, question, "Your own motive at Bellwake. " + testimony, testimony)) return;
+					&& ShadowLocalDialogue.answer(owner, question, "Your own motive at Bellwake. " + testimony,
+							testimony, () -> ShadowScene.capture(owner))) return;
 			// Keep progress and the identity of the missing witness private, even for a revealed Shadow.
 			ShadowCompanionStore.update(owner, state -> state.withMemory(
 					state.memory().remember(question, testimony).advanceAgenda(question)));
@@ -67,7 +81,8 @@ final class ShadowCompanionMessaging {
 					.orElse("I saw no spell fail. Try it again while I’m watching."));
 			return;
 		}
-		String personal = ShadowLocalDialogue.quickAnswer(owner, question, memory);
+		var scene = turnScene(() -> ShadowScene.capture(owner));
+		String personal = ShadowLocalDialogue.quickAnswer(owner, question, memory, scene);
 		if (!personal.isEmpty()) {
 			privateTurn(owner, question, personal);
 			return;
@@ -87,7 +102,7 @@ final class ShadowCompanionMessaging {
 			}
 			String fact = knowledge.confidence() >= 0.5 && !"registry".equals(knowledge.entryId())
 					&& !"context".equals(knowledge.entryId()) ? spokenAnswer(knowledge) : "";
-			if (!ShadowLocalDialogue.answer(owner, question, fact, offline)) {
+			if (!ShadowLocalDialogue.answer(owner, question, fact, offline, scene)) {
 				privateTurn(owner, question, offline);
 			}
 			return;
@@ -122,29 +137,26 @@ final class ShadowCompanionMessaging {
 	}
 
 	static void reply(ServerPlayer owner, String line) {
-		List<UUID> online = owner.level().getServer().getPlayerList().getPlayers().stream()
-				.map(ServerPlayer::getUUID).toList();
-		for (UUID id : PrivateCompanionRules.recipients(owner.getUUID(), online,
-				PrivateCompanionManager.isRevealed(owner.getUUID()))) {
-			ServerPlayer recipient = owner.level().getServer().getPlayerList().getPlayer(id);
-			if (recipient != null) sendReply(recipient, owner, line);
-		}
+		deliver(owner, line, null);
 	}
 
 	static void replyPrivate(ServerPlayer owner, String line) {
-		sendReply(owner, owner, line);
+		owner.sendSystemMessage(chatLine(owner.getScoreboardName(), line));
 	}
 
 	static void callout(ServerPlayer owner, String spoken, String visual, boolean critical) {
-		List<UUID> online = owner.level().getServer().getPlayerList().getPlayers().stream()
-				.map(ServerPlayer::getUUID).toList();
-		for (UUID id : PrivateCompanionRules.recipients(owner.getUUID(), online,
-				PrivateCompanionManager.isRevealed(owner.getUUID()))) {
-			ServerPlayer recipient = owner.level().getServer().getPlayerList().getPlayer(id);
-			if (recipient == null) continue;
-			sendReply(recipient, owner, spoken);
-			recipient.sendSystemMessage(Component.literal(visual).withStyle(critical
-					? ChatFormatting.RED : ChatFormatting.DARK_GRAY), true);
+		deliver(owner, spoken, Component.literal(visual).withStyle(critical
+				? ChatFormatting.RED : ChatFormatting.DARK_GRAY));
+	}
+
+	private static void deliver(ServerPlayer owner, String line, Component overlay) {
+		Component message = chatLine(owner.getScoreboardName(), line);
+		if (!PrivateCompanionManager.isRevealed(owner.getUUID())) {
+			sendReply(owner, message, overlay);
+			return;
+		}
+		for (ServerPlayer recipient : owner.level().getServer().getPlayerList().getPlayers()) {
+			sendReply(recipient, message, overlay);
 		}
 	}
 
@@ -154,8 +166,9 @@ final class ShadowCompanionMessaging {
 		owner.level().getServer().getPlayerList().broadcastSystemMessage(message, false);
 	}
 
-	private static void sendReply(ServerPlayer recipient, ServerPlayer owner, String line) {
-		recipient.sendSystemMessage(chatLine(owner.getScoreboardName(), line));
+	private static void sendReply(ServerPlayer recipient, Component message, Component overlay) {
+		recipient.sendSystemMessage(message);
+		if (overlay != null) recipient.sendSystemMessage(overlay, true);
 	}
 
 	static Component chatLine(String owner, String line) {
