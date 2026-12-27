@@ -142,7 +142,12 @@ def plan(output, short=False):
             (12855, "COMMAND", "effect clear Ally"),
             (12865, "COMMAND", "effect give Ally minecraft:instant_health 1 7 true"),
             (12875, "COMMAND", "gamemode survival Ally"),
+            # Ally's earlier self-cast can still be up. It must not stand in for Tester's gift.
+            # Temporary absorption keeps this reset harmless if that field has already broken.
+            (12876, "COMMAND", "effect give Ally minecraft:absorption 5 130 true"),
+            (12878, "COMMAND", "damage Ally 500 minecraft:magic"),
             (12880, "COMMAND", "powers testing refill"),
+            (12882, "COMMAND", "effect clear Ally minecraft:absorption"),
             (12885, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_wild"),
             (12905, "GRIMOIRE", "book_grimoire_wild 2"), (12945, "LOOK", "0 0"), (12955, "USE", "main"),
             (13005, "COMMAND", "data get entity Ally Health"),
@@ -201,6 +206,12 @@ def plan(output, short=False):
     return paths
 
 
+def verify_gift(chat):
+    gifts = [line for line in chat if re.search(r"Tester wrapped .*Ally in a Darkness ward \(320 integrity\)", line)]
+    if len(gifts) != 1:
+        raise RuntimeError("Missing or duplicate gift from Tester to Ally")
+
+
 def check(home, short=False):
     log = (home / "server.log").read_text(errors="replace")
     records = re.findall(r"POWERS_QA_CAST (\d+) (\d+) (\S+) (\w+)", log)
@@ -215,6 +226,8 @@ def check(home, short=False):
         chat = [row.split("[CHAT] ", 1)[1] for row in text.splitlines() if "[CHAT] " in row]
         if not short and not any(row.endswith("] PARTY_TOGETHER") for row in chat):
             raise RuntimeError(f"{role} did not see both players at completion")
+        if not short:
+            verify_gift(chat)
         if role == "Tester":
             verify(text)
             if not short:
@@ -230,6 +243,9 @@ def check(home, short=False):
                 if not any(marker in row for row in chat):
                     raise RuntimeError(f"Missing Shadow feedback {marker}")
     if not short:
+        rejected = [row for row in records if row[-1] != "NONE"]
+        if rejected:
+            raise RuntimeError(f"Rejected campaign casts {rejected}")
         with (ROOT / "docs/verification/1.0.9-coverage.csv").open() as register:
             expected = {r["interaction-matrix.csv action"] for r in csv.DictReader(register)
                         if r["type"] in ("innate", "crystal", "spell")}

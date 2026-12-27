@@ -37,6 +37,14 @@ class ContinuousPartyTests(unittest.TestCase):
             self.assertIn("profile start 1 2", roster["Tester"].read_text())
             self.assertIn("shadow, view", roster["Ally"].read_text())
 
+    def test_old_ward_cannot_masquerade_as_a_player_gift(self):
+        receipt = "[Nightfall] Tester wrapped [Origin] Ally in a Darkness ward (320 integrity)."
+        continuous_party.verify_gift([receipt])
+        for chat in ([], [receipt, receipt], [receipt.replace("Tester", "Ally")],
+                     [receipt.replace("320", "40")], ["Hearth Sanctuary raised 1 independent forcefields."]):
+            with self.assertRaisesRegex(RuntimeError, "gift"):
+                continuous_party.verify_gift(chat)
+
     def test_partial_resolver_is_not_a_full_run(self):
         with self.assertRaisesRegex(ValueError, "4,225"):
             verify_multiplayer_matrix.verify(io.StringIO("first,second\na,b\n"), io.StringIO(), io.StringIO())
