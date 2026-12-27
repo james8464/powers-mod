@@ -23,7 +23,7 @@ public abstract class EntityMixin {
 	@Inject(method = "isInvulnerableToBase", at = @At("HEAD"), cancellable = true)
 	private void powers$middleworldPeace(net.minecraft.world.damagesource.DamageSource source,
 			CallbackInfoReturnable<Boolean> result) {
-		if (com.powers.realm.MiddleworldOutpostManager.protects(((Entity) (Object) this).level())) {
+		if (com.powers.entity.KingdomDefender.blocksDamage((Entity) (Object) this, source.getEntity())) {
 			result.setReturnValue(true);
 		}
 	}

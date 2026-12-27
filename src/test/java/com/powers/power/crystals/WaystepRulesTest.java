@@ -42,6 +42,10 @@ class WaystepRulesTest {
 				double dz = district.z() - stop.z();
 				assertEquals(Math.hypot(dx, dz), dz * Math.cos(angle) - dx * Math.sin(angle), 1e-4);
 			}
+			if (atlas == RealmAtlas.BETWEEN) {
+				selected = WaystepRules.select(selected, atlas, now += 10);
+				assertEquals(KingdomPassage.HUB, selected.stop());
+			}
 			selected = WaystepRules.select(selected, atlas, now + 10);
 			assertEquals(8, selected.stop().x());
 			assertEquals(8, selected.stop().z());

@@ -4,6 +4,7 @@ import com.powers.protection.PowerProtection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -13,12 +14,12 @@ import java.util.EnumSet;
 
 /** Walk around cover to regain sight. Six probes and at most one path request per search. */
 final class CombatFlankGoal extends Goal {
-	private final AbstractPlayerLikeMob mob;
+	private final PathfinderMob mob;
 	private int nextTry;
 	private int until;
 	private Vec3 flank;
 
-	CombatFlankGoal(AbstractPlayerLikeMob mob) {
+	CombatFlankGoal(PathfinderMob mob) {
 		this.mob = mob;
 		setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
 	}
@@ -30,7 +31,8 @@ final class CombatFlankGoal extends Goal {
 		if (target == null || !target.isAlive() || !mob.canAttack(target) || !mob.onGround()
 				|| mob.distanceToSqr(target) > 24 * 24 || mob.distanceToSqr(target) < 5 * 5
 				|| mob.getSensing().hasLineOfSight(target) || PowerProtection.isSafeZone(level, target.position())
-				|| mob.usesSharedRangedCombat() && mob.getHealth() < mob.getMaxHealth() * .5f) return false;
+				|| (!(mob instanceof AbstractPlayerLikeMob caster) || caster.usesSharedRangedCombat())
+						&& mob.getHealth() < mob.getMaxHealth() * .5f) return false;
 		flank = find(level, mob, target);
 		return flank != null;
 	}
@@ -55,7 +57,7 @@ final class CombatFlankGoal extends Goal {
 		mob.getNavigation().stop();
 	}
 
-	static Vec3 find(ServerLevel level, AbstractPlayerLikeMob mob, LivingEntity target) {
+	static Vec3 find(ServerLevel level, PathfinderMob mob, LivingEntity target) {
 		Vec3 delta = target.position().subtract(mob.position());
 		if (delta.horizontalDistanceSqr() < 1 || delta.lengthSqr() > 24 * 24) return null;
 		Vec3 side = new Vec3(-delta.z, 0, delta.x).normalize();
@@ -87,7 +89,7 @@ final class CombatFlankGoal extends Goal {
 		return true;
 	}
 
-	private static boolean clear(ServerLevel level, AbstractPlayerLikeMob mob, Vec3 from, Vec3 to) {
+	private static boolean clear(ServerLevel level, PathfinderMob mob, Vec3 from, Vec3 to) {
 		return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
 				ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
 	}

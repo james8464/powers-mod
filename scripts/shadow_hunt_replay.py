@@ -28,6 +28,7 @@ SCENE = """\
 340	SCREENSHOT	hunt
 359	SCREENSHOT	pursuit
 389	SCREENSHOT	survivor
+419	CHAT	Shadow, how many are left?
 447	COMMAND	execute unless entity @e[tag=old] if entity @e[tag=late] if entity @e[tag=behind] run say VERIFIED_MARKS
 453	CHAT	Shadow, why did you use that?
 490	SCREENSHOT	report
@@ -58,8 +59,11 @@ def verify(home):
         if sum(phrase in line for line in replies) != 1:
             raise RuntimeError(f"Missing or duplicate Shadow reply containing {phrase}")
     finished = next(i for i, line in enumerate(replies) if "Both dead" in line)
-    if not any("at your side" in line for line in replies[finished + 1:]):
+    returned = next((i for i in range(finished + 1, len(replies)) if "at your side" in replies[i]), None)
+    if returned is None:
         raise RuntimeError("Shadow did not come back after both marks died")
+    if sum("None left" in line and "both" in line for line in replies[returned + 1:]) != 1:
+        raise RuntimeError("Shadow forgot the two completed marks after recall")
     if any("Clear for now" in line for line in replies):
         raise RuntimeError("An automatic disengage interrupted the hunt report")
     print("Original marks, late arrival, suppression, recall and follow-up advice verified")

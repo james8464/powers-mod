@@ -1,6 +1,7 @@
 package com.powers;
 
 import com.powers.entity.AbstractPlayerLikeMob;
+import com.powers.entity.KingdomDefender;
 import com.powers.entity.DarknessCreature;
 import com.powers.entity.PowerTestActor;
 import com.powers.entity.FirstVessel;
@@ -15,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -39,11 +41,14 @@ public final class PowersEntities {
 			"echo_clone", EchoClone::new, MobCategory.CREATURE);
 	public static final EntityType<ShadowCompanionEntity> SHADOW_COMPANION = register(
 			"shadow_companion", ShadowCompanionEntity::new, MobCategory.CREATURE);
+	public static final EntityType<KingdomDefender> KINGDOM_DEFENDER = register(
+			"kingdom_defender", KingdomDefender::new, MobCategory.CREATURE);
 
 	private PowersEntities() {
 	}
 
 	public static void initialize() {
+		FabricDefaultAttributeRegistry.register(KINGDOM_DEFENDER, KingdomDefender.createAttributes());
 		FabricDefaultAttributeRegistry.register(DARKNESS_CREATURE,
 				AbstractPlayerLikeMob.createAttributes());
 		FabricDefaultAttributeRegistry.register(POWER_TEST_ACTOR,
@@ -62,7 +67,7 @@ public final class PowersEntities {
 				Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules);
 	}
 
-	private static <T extends AbstractPlayerLikeMob> EntityType<T> register(String path,
+	private static <T extends Mob> EntityType<T> register(String path,
 			EntityType.EntityFactory<T> factory, MobCategory category) {
 		Identifier id = PowersMod.id(path);
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id);

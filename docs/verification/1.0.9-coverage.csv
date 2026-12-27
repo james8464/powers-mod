@@ -87,6 +87,7 @@ entity,dark_herald,src/main/java/com/powers/PowersEntities.java,,Implemented but
 entity,darkness_creature,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L104 spawned,"Exercise AI, phases, drops, death and reload."
 entity,echo_clone,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L110 server chat predicate,"Exercise AI, phases, drops, death and reload."
 entity,first_vessel,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L109 spawned,"Exercise AI, phases, drops, death and reload."
+entity,kingdom_defender,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),,"Exercise AI, phases, drops, death and reload."
 entity,light_herald,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L108 spawned,"Exercise AI, phases, drops, death and reload."
 entity,power_test_actor,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L105 spawned,"Exercise AI, phases, drops, death and reload."
 entity,radiant_sentinel,src/main/java/com/powers/PowersEntities.java,,Implemented but partially verified (source),L106 spawned,"Exercise AI, phases, drops, death and reload."

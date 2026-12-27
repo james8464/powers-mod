@@ -70,6 +70,13 @@ public final class RealmWaystep {
 			return true;
 		}
 
+		return start(player, realm, stop, item, hand);
+	}
+
+	static boolean start(ServerPlayer player, RealmAtlas realm, Stop stop, Item item, InteractionHand hand) {
+		UUID owner = player.getUUID();
+		if (CHANNELS.containsKey(owner)) return true;
+		int now = player.level().getServer().getTickCount();
 		Integer last = LAST_STEP.get(owner);
 		if (last != null && now - last < WaystepRules.COOLDOWN && !TestingOverrides.cooldownsDisabled(owner)) {
 			message(player, "cooldown", (WaystepRules.COOLDOWN - (now - last) + 19) / 20);
@@ -112,8 +119,9 @@ public final class RealmWaystep {
 				&& player.hurtTime == 0 && player.distanceToSqr(channel.from()) <= 1
 				&& RealmAtlas.of(player.level()) == channel.realm()
 				&& tetherIntact(player, channel)
-				&& player.getItemInHand(channel.hand()).is(channel.crystal())
-				&& matches(player, channel.realm(), channel.crystal());
+				&& (channel.crystal() == null ? KingdomPassage.onThreshold(player, channel.stop())
+						: player.getItemInHand(channel.hand()).is(channel.crystal())
+							&& matches(player, channel.realm(), channel.crystal()));
 	}
 
 	private static boolean tetherIntact(ServerPlayer player, Channel channel) {
@@ -131,6 +139,7 @@ public final class RealmWaystep {
 	}
 
 	static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 5 == 0) KingdomPassage.tick(server, CHANNELS.keySet());
 		if (CHANNELS.isEmpty()) return;
 		// Already-loaded destinations can finish inline, removing the channel.
 		for (UUID owner : new ArrayList<>(CHANNELS.keySet())) {
@@ -200,7 +209,7 @@ public final class RealmWaystep {
 		CHANNELS.remove(owner);
 		Vec3 target = landing(player, channel.stop());
 		ServerLevel level = player.level();
-		if (target == null || player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
+		if (target == null || !KingdomPassage.intact(level, channel.stop()) || player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
 				channel.stop().yaw(), 0, TeleportTransition.DO_NOTHING)) == null) {
 			message(player, "blocked");
 			return;
@@ -264,12 +273,14 @@ public final class RealmWaystep {
 	}
 
 	static void clear(UUID player) {
+		KingdomPassage.forget(player);
 		PREVIEWS.remove(player);
 		CHANNELS.remove(player);
 		LAST_STEP.remove(player);
 	}
 
 	static void clearAll() {
+		KingdomPassage.clear();
 		PREVIEWS.clear();
 		CHANNELS.clear();
 		LAST_STEP.clear();

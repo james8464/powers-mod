@@ -1,0 +1,97 @@
+package com.powers.power.crystals;
+
+import com.powers.fx.PowerFx;
+import com.powers.power.MagicUseGate;
+import com.powers.power.crystals.WaystepRules.Stop;
+import com.powers.realm.ColourKingdom;
+import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.realm.worldgen.RealmGenerator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.powers.realm.ColourKingdom.HUB_X;
+import static com.powers.realm.ColourKingdom.HUB_Z;
+import static com.powers.realm.ColourKingdom.RETURN_Z;
+
+/** Each threshold uses the ordinary asynchronous crystal travel checks, including the body tether. */
+final class KingdomPassage {
+	static final Stop HUB = new Stop("Rainbow Hub", HUB_X, HUB_Z + 16, 180);
+	static final Stop HOME = new Stop("Heartway", 8, 8, 0);
+	static final List<Gate> GATES = routes();
+	private static final Set<UUID> HELD = new java.util.HashSet<>();
+
+	private KingdomPassage() {}
+
+	static void forget(UUID owner) { HELD.remove(owner); }
+	static void clear() { HELD.clear(); }
+
+	record Gate(int x, int z, int tint, Stop destination) {
+		boolean near(double px, double py, double pz, double radius) {
+			double dx = px-x-.5, dz = pz-z-.5;
+			return Math.abs(py-65) < 1 && dx*dx+dz*dz <= radius*radius;
+		}
+		boolean present(ServerLevel level) {
+			return level.hasChunk(x >> 4, z >> 4) && level.getBlockState(new BlockPos(x,64,z)).is(Blocks.LODESTONE);
+		}
+	}
+
+	private static List<Gate> routes() {
+		var gates = new ArrayList<Gate>();
+		for (var k : ColourKingdom.ALL) {
+			gates.add(new Gate(HUB_X+k.gateX(), HUB_Z+k.gateZ(), k.colour(),
+					new Stop(k.title(), k.x(), k.z()+RETURN_Z, 180)));
+			gates.add(new Gate(k.x(), k.z()+RETURN_Z, k.colour(), HUB));
+		}
+		gates.add(new Gate(HUB_X,HUB_Z+52,0xFEFAE5,HOME));
+		return List.copyOf(gates);
+	}
+
+	static boolean intact(ServerLevel level, Stop stop) {
+		// Old explored chunks may predate this route. Never drop a visitor at an unbuilt portal.
+		if (stop.z() > -1408) return true;
+		return level.hasChunk(stop.x() >> 4,stop.z() >> 4)
+				&& level.getBlockState(new BlockPos(stop.x(),64,stop.z())).is(Blocks.LODESTONE);
+	}
+
+	static boolean onThreshold(ServerPlayer player, Stop destination) {
+		for (Gate gate : GATES) {
+			if (gate.destination.equals(destination) && gate.near(player.getX(),player.getY(),player.getZ(),1.7)
+					&& gate.present(player.level())) return true;
+		}
+		return false;
+	}
+
+	static void tick(MinecraftServer server, Set<UUID> inTransit) {
+		for (var player : server.getPlayerList().getPlayers()) {
+			if (!player.isShiftKeyDown() && !HELD.isEmpty()) forget(player.getUUID());
+			if (player.getZ() > -1408 || !player.isAlive() || player.isSpectator()
+					|| inTransit.contains(player.getUUID()) || RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN
+					|| !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) continue;
+			for (var gate : GATES) {
+				if (!gate.near(player.getX(),player.getY(),player.getZ(),9) || !gate.present(player.level())) continue;
+				boolean ready = gate.near(player.getX(),player.getY(),player.getZ(),1.7);
+				if (server.getTickCount()%20==0) {
+					String hint = ready ? "Crouch to cross" : "Stand on the lodestone";
+					player.sendSystemMessage(Component.literal(gate.destination.name()+" · "+hint).withColor(gate.tint),true);
+					var at = new net.minecraft.world.phys.Vec3(gate.x+.5,65.1,gate.z+.5);
+					player.level().sendParticles(player, PowerFx.dust(gate.tint,1.4F),false,false,
+							at.x,at.y+1,at.z,14,.7,.96,.7,.015);
+				}
+				if (ready && player.isShiftKeyDown() && HELD.add(player.getUUID())
+						&& MagicUseGate.passes(player,true,"waystep")) {
+					RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
+				}
+				break;
+			}
+		}
+	}
+}

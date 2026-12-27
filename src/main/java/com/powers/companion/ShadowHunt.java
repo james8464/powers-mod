@@ -35,10 +35,17 @@ final class ShadowHunt {
 		awaitingOrder = false;
 		pending.clear();
 		marked = List.of();
+	}
+
+	// Recall ends pursuit, but the owner can still ask what happened. Only a new
+	// target request replaces the subject of those questions, even if it fails.
+	private void forgetReport() {
 		lastReport = "";
+		reportUntil = 0;
 	}
 
 	String mark(ServerPlayer owner, ShadowCompanionEntity body, String description, long now) {
+		forgetReport();
 		var query = ShadowQuarry.parse(description);
 		if (query == null) query = ShadowQuarry.parse(description + " in my sight");
 		// Even a failed search owns "them". It must not fall back to an older mark.
@@ -64,6 +71,7 @@ final class ShadowHunt {
 
 	/** Resolve every identity now. A missed mark is never replaced by a new arrival. */
 	ShadowOrderTarget begin(ServerPlayer owner, PrivateCompanionSession session, ShadowRequest request) {
+		forgetReport();
 		var body = session.body;
 		long now = owner.level().getServer().getTickCount();
 		boolean attack = request.kind() == ShadowRequest.Kind.ATTACK;

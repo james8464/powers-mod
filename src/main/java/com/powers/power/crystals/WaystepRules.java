@@ -17,17 +17,22 @@ final class WaystepRules {
 		}
 
 		Stop stop() {
-			if (index == realm.districts().size()) return new Stop("Heartway", 8, 8, 0);
+			if (index == count(realm)-1) return new Stop("Heartway", 8, 8, 0);
+			if (realm == RealmAtlas.BETWEEN && index == realm.districts().size()) return KingdomPassage.HUB;
 			var district = realm.districts().get(index);
 			return new Stop(district.name(), district.gateX(), district.gateZ(),
 					yaw(district.x() - district.gateX(), district.z() - district.gateZ()));
 		}
 	}
 
+	static int count(RealmAtlas realm) {
+		return realm.districts().size() + (realm == RealmAtlas.BETWEEN ? 2 : 1);
+	}
+
 	static Preview select(Preview previous, RealmAtlas realm, int now) {
 		if (previous == null || !previous.active(realm, now)) return new Preview(realm, 0, now);
 		if (now - previous.selectedAt < 9) return previous;
-		return new Preview(realm, (previous.index + 1) % (realm.districts().size() + 1), now);
+		return new Preview(realm, (previous.index + 1) % count(realm), now);
 	}
 
 	// Command arrivals have no body. Half-completed journeys and other mind powers are ineligible.

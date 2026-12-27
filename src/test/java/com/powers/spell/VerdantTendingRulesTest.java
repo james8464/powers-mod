@@ -15,6 +15,8 @@ class VerdantTendingRulesTest {
 
 	@Test
 	void classifiesOnlyAuthoredRestorationTargets() {
+		for (var grass : java.util.List.of(Blocks.GRASS_BLOCK, Blocks.SHORT_GRASS, Blocks.FERN))
+			assertEquals(VerdantTendingRules.Action.NONE, VerdantTendingRules.action(grass.defaultBlockState()));
 		assertEquals(VerdantTendingRules.Action.GROW,
 				VerdantTendingRules.action(Blocks.WHEAT.defaultBlockState()));
 		assertEquals(VerdantTendingRules.Action.HYDRATE,

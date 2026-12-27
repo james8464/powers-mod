@@ -120,7 +120,7 @@ public final class PowerProtection {
 
 	/** Event-level safety net covering every POWERS damage source, including persisted unowned events. */
 	public static boolean mayPowerDamage(net.minecraft.world.entity.Entity source, LivingEntity target) {
-		if (com.powers.realm.MiddleworldOutpostManager.protects(target.level())) return false;
+		if (com.powers.entity.KingdomDefender.blocksDamage(target, source)) return false;
 		if (source == target) return true;
 		ServerLevel level = (ServerLevel) target.level();
 		if (isSafeZone(level, target.position())) return false;

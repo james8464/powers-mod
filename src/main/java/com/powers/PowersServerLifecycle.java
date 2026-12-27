@@ -256,6 +256,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.BellwakeCampaign.tick(server);
 		com.powers.realm.worldgen.ResonantGate.tick(server);
 		com.powers.realm.MiddleworldOutpostManager.tick(server);
+		com.powers.realm.KingdomDefenderPosts.tick(server);
 		LivingForceManager.tick(server);
 		ForceContainmentManager.tick(server);
 		FactionInvasionManager.tick(server);

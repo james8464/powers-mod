@@ -1,0 +1,54 @@
+name: Kingdoms and companion
+on:
+  workflow_dispatch:
+  push:
+    branches: [minecraft-26.4]
+    paths:
+      - '.github/workflows/kingdoms.yml'
+      - 'src/**/Kingdom*.java'
+      - 'src/**/Crown*.java'
+      - 'src/**/PrismCourt.java'
+      - 'src/**/ShadowHunt.java'
+
+permissions:
+  contents: read
+
+jobs:
+  middleworld:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve build plugins
+        run: bash scripts/resolve_build_plugins.sh
+      - name: Run isolated multiplayer regressions
+        env:
+          POWERS_RUNTIME_WORKER: 'true'
+        run: |
+          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender)_game_tests_|shadow_watch_game_tests_hunt_)')
+          test "${#names[@]}" -eq 4
+          args=()
+          for name in "${names[@]}"; do args+=(--test-id "$name"); done
+          python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"
+      - name: Validate geometry, resources and gameplay
+        if: success() || failure()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          python3 -m pip install -r scripts/requirements-verification.txt
+          ./gradlew build -x runDeterministicGameTests orderedInteractions --continue
+          python3 scripts/release_coverage.py --check --results build/ordered-interactions.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: middleworld-test-reports
+          path: |
+            build/kingdom-tests/*.log
+            build/test-results/test/**/*.xml
+            build/ordered-interactions.csv
+          retention-days: 7

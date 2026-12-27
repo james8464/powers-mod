@@ -377,9 +377,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 
 	public float effectiveMaximumHealth() { return effectiveMaximumHealth; }
 
-	private float effectiveHealthRatio() {
-		return effectiveHealth / Math.max(1.0F, effectiveMaximumHealth);
-	}
+	private float effectiveHealthRatio() { return effectiveHealth / Math.max(1.0F, effectiveMaximumHealth); }
 
 	@Override
 	public void startSeenByPlayer(ServerPlayer player) {

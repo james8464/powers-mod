@@ -35,7 +35,7 @@ final class PowerCombatEvents {
 
 	static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (com.powers.realm.MiddleworldOutpostManager.protects(entity.level())) return false;
+			if (com.powers.entity.KingdomDefender.blocksDamage(entity, source.getEntity())) return false;
 			if (!com.powers.power.abilities.VesselCombat.allowsDamage(entity, source)) return false;
 			float wardAmount = entity instanceof com.powers.entity.FirstVessel vessel
 					? vessel.incomingWardDamage(amount) : amount;

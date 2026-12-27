@@ -2,6 +2,7 @@ package com.powers.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -11,18 +12,19 @@ import java.util.EnumSet;
 
 /** Bounded ranged, cover, and retreat movement layered above ordinary melee AI. */
 final class GuardianTacticalGoal extends Goal {
-	private final AbstractPlayerLikeMob guardian;
+	private final PathfinderMob guardian;
 	private int nextNavigation;
 	private int nextCoverSearch;
 
-	GuardianTacticalGoal(AbstractPlayerLikeMob guardian) {
+	GuardianTacticalGoal(PathfinderMob guardian) {
 		this.guardian = guardian;
 		setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
 	}
 
 	@Override
 	public boolean canUse() {
-		if (!guardian.usesSharedRangedCombat()) return false;
+		if (guardian instanceof AbstractPlayerLikeMob mob && !mob.usesSharedRangedCombat()
+				|| guardian instanceof KingdomDefender guard && guard.shouldCloseIn()) return false;
 		var current = stance(guardian.getTarget());
 		return current != GuardianTactics.Stance.IDLE && current != GuardianTactics.Stance.MELEE;
 	}

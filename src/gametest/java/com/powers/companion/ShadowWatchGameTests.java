@@ -471,6 +471,15 @@ public final class ShadowWatchGameTests {
 			helper.assertTrue(session.orders != null, "Lost the promised return");
 			session.orders.tick(owner, session, start + 100);
 			helper.assertTrue(body.getTarget() == null && owner.distanceToSqr(body) < 16, "Did not return to the owner");
+			PrivateCompanionManager.handleChat(owner, "Shadow, how many are left?");
+			String response = ShadowCompanionStore.get(owner).memory().turns().getLast().shadow();
+			helper.assertTrue(response.contains("None left") && response.contains("both"),
+					"Recall forgot the completed hunt or counted bystanders: " + response);
+			helper.assertTrue(session.hunt.answer("How many are left?", start + 500).isEmpty(),
+					"An expired hunt still answered a follow-up");
+			session.hunt.mark(owner, body, "cows", start + 120);
+			helper.assertTrue(session.hunt.answer("How many are left?", start + 121).isEmpty(),
+					"A new search inherited the previous hunt's kills");
 		} finally {
 			PrivateCompanionManager.dismiss(owner);
 		}
@@ -497,6 +506,7 @@ public final class ShadowWatchGameTests {
 			PrivateCompanionManager.handleChat(owner, "shadow, leave them alone");
 			helper.assertTrue(body.getTarget() == null && !session.hunt.active(), "Stop left an active group");
 			int now = owner.level().getServer().getTickCount();
+			helper.assertTrue(session.hunt.answer("Are they dead?", now).isEmpty(), "Stopping the hunt invented a kill");
 			session.hunt.mark(owner, body, "zombies", now - 400);
 			PrivateCompanionManager.handleChat(owner, "shadow, kill them");
 			helper.assertTrue(!session.hunt.active(), "Expired marks fell through to the nearest mob");
