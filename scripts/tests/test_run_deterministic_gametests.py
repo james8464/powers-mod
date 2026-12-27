@@ -156,7 +156,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_ci_runs_each_shard_in_a_fresh_server_per_case(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("clean check -x runGameTest", workflow)
-        self.assertIn("python3 scripts/run_deterministic_gametests.py --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }}", workflow)
+        self.assertIn("./test.sh gametest --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }}", workflow)
         self.assertIn('gradleProperty("gameTestFilter")', (ROOT / "build.gradle").read_text(encoding="utf-8"))
 
 

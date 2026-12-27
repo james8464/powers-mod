@@ -60,7 +60,8 @@ case "${1:-client}" in
     exec ./gradlew clean check --no-daemon
     ;;
   gametest)
-    exec ./gradlew runGameTest --no-daemon
+    shift
+    exec python3 -B scripts/run_deterministic_gametests.py "$@"
     ;;
   soak)
     exec ./gradlew test --tests com.powers.performance.SyntheticMultiplayerSoakTest --no-daemon

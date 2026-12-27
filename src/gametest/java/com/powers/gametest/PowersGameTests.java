@@ -952,15 +952,17 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void heavenlyPartisanEnergyBeamDamagesItsAimedTarget(GameTestHelper helper) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		var origin = helper.absolutePos(new BlockPos(2, 4, 2));
-		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		// Isolate the artifact channel from random innate powers and keep its
+		// entire line of sight above the test structure.
+		com.powers.player.PlayerPowers.get(caster).setSlots(caster, java.util.List.of());
+		var origin = helper.absolutePos(new BlockPos(2, 64, 2));
+		caster.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, 0, 0);
 		caster.setNoGravity(true);
-		caster.setYRot(0.0F);
-		caster.setXRot(0.0F);
 		com.powers.player.PlayerPowers.get(caster).setSkillLevel(caster, 10);
 		caster.setItemInHand(InteractionHand.MAIN_HAND,
 				PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
-		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 4, 8));
+		var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 64, 8));
+		target.setPos(caster.getX(), caster.getY(), caster.getZ() + 6);
 		target.setNoAi(true);
 		target.setNoGravity(true);
 		float targetHealthBefore = target.getHealth();
@@ -1137,6 +1139,7 @@ public final class PowersGameTests {
 	@GameTest(maxTicks = 220)
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void darkCrystalMovesItsCasterIntoTheMindscape(GameTestHelper helper) {
+		GameTestClock.atNormalServerRate(helper, 150);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
@@ -1173,6 +1176,7 @@ public final class PowersGameTests {
 	@GameTest(maxTicks = 220)
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void lightCrystalUsesTheSameAuthenticatedMindscapePipeline(GameTestHelper helper) {
+		GameTestClock.atNormalServerRate(helper, 150);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);

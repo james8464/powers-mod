@@ -64,7 +64,7 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
       - name: Run server tests in isolated worlds
-        run: python3 scripts/run_deterministic_gametests.py --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }} --log-dir build/server-evidence
+        run: ./test.sh gametest --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }} --log-dir build/server-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
