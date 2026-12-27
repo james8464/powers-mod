@@ -16,12 +16,12 @@ final class MarketStreet {
 		switch (p.c.index) {
 			case 0 -> {
 				pennant(p,-5,110,1);
-				pennant(p,5,115,-1);
+				smithSign(p.at(5,115,0));
 				cart(p.at(5,141,0),Blocks.COAL_BLOCK,Blocks.IRON_BLOCK);
 			}
 			case 1 -> {
 				fabric(p,115,11);
-				fabric(p,127,10);
+				dyeLine(p,127);
 				fabric(p,140,12);
 				dyeRack(p.at(-5,100,3));
 			}
@@ -31,7 +31,7 @@ final class MarketStreet {
 			}
 			case 3 -> {
 				arbour(p,111);
-				arbour(p,138);
+				drapes(p,137);
 			}
 			case 4 -> {
 				hoist(p.at(-5,116,0));
@@ -54,13 +54,64 @@ final class MarketStreet {
 
 	private static void pennant(KingdomLot p, int x, int z, int s) {
 		p.put(x,0,z,Blocks.STONE_BRICKS);
-		p.box(x,1,z,x,2,z,Blocks.POLISHED_ANDESITE);
-		p.box(x,3,z,x,11,z,Blocks.DARK_OAK_FENCE);
-		p.box(x-s,10,z,x+3*s,10,z,Blocks.DARK_OAK_SLAB);
-		p.put(x,12,z,Blocks.LANTERN);
-		for (int i=1; i<=3; i++) {
-			p.box(x+i*s,5+Math.abs(i-2),z,x+i*s,9,z,p.cloth());
-			p.put(x+i*s,7+Math.abs(i-2),z,p.c.trim);
+		p.put(x,1,z,Blocks.CHISELED_STONE_BRICKS);
+		p.box(x,2,z,x,10,z,Blocks.DARK_OAK_FENCE);
+		p.box(x-s,9,z,x+3*s,9,z,Blocks.STRIPPED_DARK_OAK_WOOD);
+		p.corbel(x+s,8,z,Blocks.DARK_OAK_STAIRS,Direction.WEST);
+		p.put(x,11,z,Blocks.LANTERN);
+		p.put(x+3*s,8,z,Blocks.IRON_CHAIN);
+		p.hanging(x+3*s,7,z);
+		// Swallowtail split with a single narrow wheat-coloured stripe.
+		for (int i=0;i<3;i++) {
+			p.box(x+i*s,4+i%2,z,x+i*s,7,z,i==0 ? Blocks.DYED_TERRACOTTA.red() : p.cloth());
+			p.put(x+i*s,6+i%2,z,Blocks.DYED_TERRACOTTA.yellow());
+		}
+	}
+
+	private static void smithSign(KingdomLot p) {
+		p.put(0,1,0,Blocks.CHISELED_STONE_BRICKS);
+		p.box(0,2,0,0,10,0,Blocks.STRIPPED_DARK_OAK_WOOD);
+		p.box(-4,10,0,1,10,0,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.corbel(-1,9,0,Blocks.DARK_OAK_STAIRS,Direction.EAST);
+		p.put(0,11,0,Blocks.DARK_OAK_SLAB);
+		p.hanging(1,9,0);
+		p.box(-3,8,0,-3,9,0,Blocks.IRON_CHAIN);
+		p.box(-4,7,0,-2,7,0,Blocks.POLISHED_BLACKSTONE);
+		p.put(-5,7,0,Blocks.POLISHED_BLACKSTONE_SLAB);
+		p.put(-3,6,0,Blocks.POLISHED_BLACKSTONE);
+		p.box(-4,5,0,-2,5,0,Blocks.POLISHED_BLACKSTONE_SLAB);
+		p.put(-1,1,0,Blocks.SMITHING_TABLE);
+		p.workstation(0,1,1,Blocks.GRINDSTONE);
+	}
+
+	private static void dyeLine(KingdomLot p,int z) {
+		for (int s:CrownLandmarks.SIDES) {
+			p.put(s*5,1,z,p.c.base);
+			p.box(s*5,2,z,s*5,12,z,Blocks.SPRUCE_FENCE);
+			p.put(s*5,13,z,Blocks.LANTERN);
+		}
+		for (int x=-4;x<=4;x++) {
+			int y=10+Math.abs(x)/2;
+			p.put(x,y,z,Blocks.SPRUCE_SLAB);
+			if (x==-2 || x==2) continue;
+			Block dye=x<-2 ? Blocks.DYED_TERRACOTTA.red() : x<2 ? p.cloth() : Blocks.WOOL.white();
+			p.box(x,y-3+(x&1),z,x,y-1,z,dye);
+		}
+	}
+
+	private static void drapes(KingdomLot p,int z) {
+		for (int s:CrownLandmarks.SIDES) {
+			p.box(s*5,1,z,s*5,8,z,Blocks.OAK_LOG);
+			p.line(s*5,6,z,s*3,9,z,Blocks.OAK_WOOD);
+		}
+		for (int i=-5;i<=5;i++) {
+			int y=9+(i+16)%3;
+			p.box(i,8,z,i,y,z,Blocks.OAK_LEAVES);
+			p.box(i,8,z+1,i,y-1,z+1,Blocks.AZALEA_LEAVES);
+			if (i%3==0) {
+				p.box(i,6,z,i,7,z,Blocks.IRON_CHAIN);
+				p.hanging(i,5,z);
+			} else p.box(i,7-Math.abs(i)/2,z+1,i,7,z+1,Blocks.OAK_LEAVES);
 		}
 	}
 
@@ -79,7 +130,7 @@ final class MarketStreet {
 				p.put(s*i,h-1,z,i%2==0 ? Blocks.WOOL.white() : p.c.accent);
 			}
 			p.box(s, height-2,z,s,height-3,z,Blocks.IRON_CHAIN);
-			p.put(s,height-4,z,p.c.lamp);
+			p.hanging(s,height-4,z);
 		}
 	}
 
@@ -96,7 +147,10 @@ final class MarketStreet {
 		p.box(-1,2,-2,1,2,2,Blocks.SPRUCE_PLANKS);
 		p.box(-1,1,-2,1,1,1,Blocks.DARK_OAK_LOG);
 		for (int s : CrownLandmarks.SIDES) {
-			p.box(2*s,1,-1,2*s,2,0,Blocks.DARK_OAK_PLANKS);
+			p.box(2*s,1,-1,2*s,1,1,Blocks.DARK_OAK_SLAB);
+			p.box(2*s,2,-1,2*s,2,1,Blocks.DARK_OAK_PLANKS);
+			p.put(2*s,2,0,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.put(2*s,3,0,Blocks.DARK_OAK_SLAB);
 			p.box(s,2,2,s,2,4,Blocks.SPRUCE_SLAB);
 			p.box(s,3,-2,s,3,1,Blocks.SPRUCE_TRAPDOOR);
 		}
@@ -124,7 +178,7 @@ final class MarketStreet {
 				if (i>=3) p.box(s*i,y-2-i%2,z-1,s*i,y,z-1,Blocks.OAK_LEAVES);
 			}
 			p.box(s*3,6,z,s*3,8,z,Blocks.IRON_CHAIN);
-			p.put(s*3,5,z,Blocks.SHROOMLIGHT);
+			p.hanging(s*3,5,z);
 		}
 	}
 

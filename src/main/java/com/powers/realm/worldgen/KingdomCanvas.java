@@ -6,60 +6,57 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-import static net.minecraft.world.level.block.Blocks.BIRCH_PLANKS;
-import static net.minecraft.world.level.block.Blocks.CALCITE;
-import static net.minecraft.world.level.block.Blocks.CHERRY_PLANKS;
-import static net.minecraft.world.level.block.Blocks.CHISELED_RED_SANDSTONE;
-import static net.minecraft.world.level.block.Blocks.CONCRETE;
+import static net.minecraft.world.level.block.Blocks.BRICKS;
 import static net.minecraft.world.level.block.Blocks.CUT_COPPER;
+import static net.minecraft.world.level.block.Blocks.CUT_RED_SANDSTONE;
+import static net.minecraft.world.level.block.Blocks.CUT_SANDSTONE;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS;
 import static net.minecraft.world.level.block.Blocks.DARK_PRISMARINE;
 import static net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES;
 import static net.minecraft.world.level.block.Blocks.DYED_TERRACOTTA;
-import static net.minecraft.world.level.block.Blocks.GLAZED_TERRACOTTA;
-import static net.minecraft.world.level.block.Blocks.GOLD_BLOCK;
-import static net.minecraft.world.level.block.Blocks.LAPIS_BLOCK;
 import static net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.MOSS_BLOCK;
 import static net.minecraft.world.level.block.Blocks.OAK_PLANKS;
 import static net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT;
 import static net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT;
-import static net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE;
+import static net.minecraft.world.level.block.Blocks.POLISHED_TUFF;
 import static net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS;
-import static net.minecraft.world.level.block.Blocks.PURPUR_BLOCK;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_BRICKS;
-import static net.minecraft.world.level.block.Blocks.QUARTZ_PILLAR;
 import static net.minecraft.world.level.block.Blocks.RED_NETHER_BRICKS;
 import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
 import static net.minecraft.world.level.block.Blocks.SHROOMLIGHT;
-import static net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ;
 import static net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE;
 import static net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
 import static net.minecraft.world.level.block.Blocks.STAINED_GLASS;
 import static net.minecraft.world.level.block.Blocks.STONE_BRICKS;
-import static net.minecraft.world.level.block.Blocks.STRIPPED_OAK_LOG;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_CHERRY_WOOD;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_WOOD;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_OAK_WOOD;
+import static net.minecraft.world.level.block.Blocks.STRIPPED_SPRUCE_WOOD;
 import static net.minecraft.world.level.block.Blocks.TUFF_BRICKS;
 import static net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT;
-import static net.minecraft.world.level.block.Blocks.WARPED_PLANKS;
 
 /** Local coordinates with a hard clip at the owning chunk. The caller translates to world space. */
 final class KingdomCanvas {
 	private record Palette(Block base, Block wall, Block trim, Block roof, Block accent, Block glass, Block lamp, Block timber) {}
 	private static final Palette[] PALETTES = {
-			new Palette(DEEPSLATE_BRICKS, DYED_TERRACOTTA.red(), GOLD_BLOCK, RED_NETHER_BRICKS, CONCRETE.red(),
+			// Wall fields stay quiet. Save the colour for the roof, cloth and small heraldic accents.
+			new Palette(POLISHED_TUFF, BRICKS, STRIPPED_OAK_WOOD, RED_NETHER_BRICKS, DYED_TERRACOTTA.red(),
 					STAINED_GLASS.red(), SHROOMLIGHT, DARK_OAK_PLANKS),
-			new Palette(TUFF_BRICKS, SMOOTH_SANDSTONE, CHISELED_RED_SANDSTONE, CUT_COPPER.waxed().exposed(), DYED_TERRACOTTA.orange(),
+			new Palette(TUFF_BRICKS, SMOOTH_SANDSTONE, CUT_RED_SANDSTONE, CUT_COPPER.waxed().exposed(), DYED_TERRACOTTA.orange(),
 					STAINED_GLASS.orange(), OCHRE_FROGLIGHT, OAK_PLANKS),
-			new Palette(STONE_BRICKS, SMOOTH_QUARTZ, GOLD_BLOCK, DYED_TERRACOTTA.yellow(), CONCRETE.yellow(),
-					STAINED_GLASS.yellow(), OCHRE_FROGLIGHT, BIRCH_PLANKS),
-			new Palette(MOSSY_STONE_BRICKS, CALCITE, STRIPPED_OAK_LOG, DARK_PRISMARINE, DYED_TERRACOTTA.lime(),
+			new Palette(STONE_BRICKS, SMOOTH_SANDSTONE, CUT_SANDSTONE, DYED_TERRACOTTA.yellow(), DYED_TERRACOTTA.yellow(),
+					STAINED_GLASS.yellow(), OCHRE_FROGLIGHT, OAK_PLANKS),
+			new Palette(MOSSY_STONE_BRICKS, STRIPPED_SPRUCE_WOOD, STRIPPED_OAK_WOOD, DARK_PRISMARINE, MOSS_BLOCK,
 					STAINED_GLASS.green(), VERDANT_FROGLIGHT, SPRUCE_PLANKS),
-			new Palette(PRISMARINE_BRICKS, QUARTZ_BRICKS, DARK_PRISMARINE, CUT_COPPER.waxed().oxidized(), CONCRETE.lightBlue(),
-					STAINED_GLASS.lightBlue(), SEA_LANTERN, WARPED_PLANKS),
-			new Palette(POLISHED_BLACKSTONE_BRICKS, DYED_TERRACOTTA.blue(), SMOOTH_QUARTZ, CONCRETE.blue(), LAPIS_BLOCK,
+			new Palette(DARK_PRISMARINE, QUARTZ_BRICKS, PRISMARINE_BRICKS, CUT_COPPER.waxed().oxidized(), PRISMARINE_BRICKS,
+					STAINED_GLASS.lightBlue(), SEA_LANTERN, SPRUCE_PLANKS),
+			new Palette(DEEPSLATE_BRICKS, TUFF_BRICKS, POLISHED_ANDESITE, DEEPSLATE_TILES, DYED_TERRACOTTA.blue(),
 					STAINED_GLASS.blue(), SEA_LANTERN, DARK_OAK_PLANKS),
-			new Palette(DEEPSLATE_TILES, PURPUR_BLOCK, QUARTZ_PILLAR, DYED_TERRACOTTA.purple(), GLAZED_TERRACOTTA.magenta(),
-					STAINED_GLASS.purple(), PEARLESCENT_FROGLIGHT, CHERRY_PLANKS)
+			new Palette(DEEPSLATE_TILES, STRIPPED_DARK_OAK_WOOD, STRIPPED_CHERRY_WOOD, DYED_TERRACOTTA.purple(), DYED_TERRACOTTA.magenta(),
+					STAINED_GLASS.purple(), PEARLESCENT_FROGLIGHT, DARK_OAK_PLANKS)
 	};
 
 	final int index, minX, minZ;

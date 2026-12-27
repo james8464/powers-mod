@@ -3,7 +3,7 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 
-/** The two great blue turrets flank a timbered sandstone court with covered garden walks. */
+/** The gilded bells of the harbour survey two courtyards edged with weeping willows. */
 final class TidePalace extends HighCourt {
 	TidePalace(KingdomCanvas c) {
 		super(c);
@@ -30,64 +30,9 @@ final class TidePalace extends HighCourt {
 			}
 		}
 		waterGarden();
-		seaPorch();
+		new TideFacade(c).build();
 		roofLights();
 		new TideLoggia(c).build();
-	}
-
-	// A projecting loggia catches the paths around the two pools.
-	private void seaPorch() {
-		if (!c.near(-35,22,35,37)) return;
-		for (int s : SIDES) {
-			for (int x : new int[]{8,20,32}) {
-				int u=s*x;
-				c.box(u-2,0,27,u+2,0,34,Blocks.PRISMARINE_BRICKS);
-				c.box(u-1,1,31,u+1,15,33,Blocks.QUARTZ_PILLAR);
-				c.box(u-2,1,30,u+2,3,34,c.trim);
-				c.box(u-2,13,30,u+2,14,34,c.base);
-				c.box(u-1,14,23,u+1,15,34,c.wall);
-				c.line(u,9,31,u,14,26,c.base);
-				c.put(u,6,34,c.lamp);
-				c.put(u,7,34,Blocks.PRISMARINE_BRICK_SLAB);
-				lantern(u,14,27,4);
-			}
-			for (int x : new int[]{14,26}) {
-				arch(s*x,10,32,6,false,c.wall);
-				c.box(s*(x-4),0,23,s*(x+4),0,33,Blocks.CUT_SANDSTONE);
-				for (int i=-5;i<=5;i++) {
-					int u=s*x+i;
-					c.put(u,17,34,Math.abs(i)%4==0 ? c.lamp : c.wall);
-					c.put(u,18,34,Blocks.PRISMARINE_WALL);
-				}
-				for (int u : new int[]{x-3,x+3}) {
-					c.put(u*s,1,31,Blocks.CUT_SANDSTONE);
-					c.put(u*s,2,31,Blocks.POTTED_FLOWERING_AZALEA);
-				}
-			}
-			for (int u=0;u<=34;u++) {
-				int x=u*s;
-				int peak=19+Math.max(0,10-u);
-				if (u>=10) {
-					c.box(x,16,23,x,16,34,c.trim);
-					c.box(x,17,23,x,17,33,Blocks.QUARTZ_BRICKS);
-					c.box(x,18,24,x,18,31,c.roof);
-				} else {
-					c.box(x,peak-1,23,x,peak,34,c.roof);
-					c.box(x,peak-2,34,x,peak,35,c.trim);
-					c.put(x,peak-1,36,c.wall);
-				}
-			}
-			c.box(9*s,16,32,9*s,20,34,c.wall);
-			finial(9*s,20,34,5);
-			for (int i=1;i<10;i++) {
-				int y=30-i;
-				if (i%3==0) lantern(i*s,22-i,33,3);
-				c.box(i*s,22-i,32,i*s,y-3,33,i%3==0 ? c.wall : c.glass);
-			}
-		}
-		arch(0,13,32,8,false,c.wall);
-		c.box(0,21,32,0,27,33,c.wall);
-		finial(0,29,34,8);
 	}
 
 	// Gabled windows set into the copper roof; the glazing follows the vent all the way through.
@@ -129,16 +74,6 @@ final class TidePalace extends HighCourt {
 					}
 				}
 			}
-			for (int x : new int[]{8,21,32}) {
-				int h=63-x;
-				c.box(x*s-1,2,24,x*s+1,h,26,Blocks.QUARTZ_BRICKS);
-				c.box(x*s-2,1,23,x*s+2,4,27,Blocks.DARK_PRISMARINE);
-				for (int y=10; y<h-3; y+=10) {
-					c.box(x*s-2,y,24,x*s+2,y,27,Blocks.PRISMARINE_BRICKS);
-					c.put(x*s,y+1,27,Blocks.SEA_LANTERN);
-				}
-				finial(x*s,h,25,5);
-			}
 		}
 	}
 
@@ -171,10 +106,10 @@ final class TidePalace extends HighCourt {
 		for (int i=0;i<6;i++) {
 			int x=s*(65+(i*5)%10);
 			int z=-58+21*i;
-			grove(x,z,15+(i*7)%10);
+			willow(x,z,15+(i*7)%10);
 		}
-		grove(28*s,43,17);
-		grove(48*s,54,14);
+		willow(29*s,47,s<0 ? 14 : 10);
+		if (s<0) willow(48*s,54,17);
 		for (int z=27;z<=63;z++) {
 			for (int x=10;x<=17;x++) {
 				int seed=RealmLandscape.hash(x*s,z);
@@ -184,6 +119,27 @@ final class TidePalace extends HighCourt {
 			if (z%9==0) {
 				c.put(10*s,1,z,Blocks.CHISELED_STONE_BRICKS);
 				c.put(10*s,2,z,Blocks.LANTERN);
+			}
+		}
+	}
+
+	private void willow(int x,int z,int h) {
+		if (!c.near(x-10,z-10,x+10,z+10)) return;
+		int s=x<0 ? -1 : 1;
+		c.box(x-1,1,z,x+1,3,z+1,Blocks.OAK_WOOD);
+		for (int i=0;i<3;i++) c.line(x+i-1,1,z,x+2*s+i-1,h-3,z-1,Blocks.OAK_WOOD);
+		for (int i=0;i<6;i++) {
+			int u=x+2*s+(int)Math.round(4*Math.cos(i*2.38+h));
+			int v=z+(int)Math.round(4*Math.sin(i*2.38+h));
+			int y=h-3+i;
+			c.line(x+s,h-7,z,u,y,v,Blocks.OAK_WOOD);
+			for (int a=-4;a<=4;a++) for (int b=-4;b<=4;b++) {
+				int seed=RealmLandscape.hash(u+a,v+b);
+				int d=17-a*a-b*b-seed%4;
+				if (d<0) continue;
+				int tail=d<=7 && seed%4!=0 ? 2+seed%7 : 0;
+				c.box(u+a,Math.max(3,y-tail),v+b,u+a,y+1+d/6,v+b,
+						d<8 ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES);
 			}
 		}
 	}

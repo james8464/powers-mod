@@ -5,6 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 /** A turned building plot. Positive local Z points towards its street frontage. */
 final class KingdomLot {
@@ -41,8 +42,7 @@ final class KingdomLot {
 
 	void workstation(int u, int y, int v, Block block) {
 		var state = block.defaultBlockState();
-		Direction front = Direction.SOUTH;
-		for (int i = 0; i < rotation; i++) front = front.getClockWise();
+		Direction front = rotate(Direction.SOUTH);
 		if (block == Blocks.GRINDSTONE) state = state.setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR);
 		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
 			state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, front);
@@ -60,9 +60,37 @@ final class KingdomLot {
 		c.line(x(u1,v1), y1, z(u1,v1), x(u2,v2), y2, z(u2,v2), b);
 	}
 
+	private Direction rotate(Direction face) {
+		for (int i=0; i<rotation; i++) face=face.getClockWise();
+		return face;
+	}
+
 	void stair(int u, int y, int v, Block b, Direction face) {
-		for (int i = 0; i < rotation; i++) face = face.getClockWise();
-		c.stair(x(u,v), y, z(u,v), b, face);
+		c.stair(x(u,v),y,z(u,v),b,rotate(face));
+	}
+
+	void corbel(int u, int y, int v, Block stair, Direction facing) {
+		c.state(x(u,v),y,z(u,v),stair.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING,rotate(facing))
+				.setValue(BlockStateProperties.HALF,Half.TOP));
+	}
+
+	// Direct chunk writes do not send neighbour updates. Connect the full window or rail by hand.
+	void across(int u, int y, int v, Block pane) {
+		var state=pane.defaultBlockState();
+		if ((rotation&1)==0) state=state.setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true);
+		else state=state.setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true);
+		c.state(x(u,v),y,z(u,v),state);
+	}
+
+	void shutter(int u, int y, int v, Block trapdoor) {
+		c.state(x(u,v),y,z(u,v),trapdoor.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING,rotate(Direction.SOUTH))
+				.setValue(BlockStateProperties.OPEN,true));
+	}
+
+	void hanging(int u, int y, int v) {
+		c.state(x(u,v),y,z(u,v),Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
 	}
 
 	Block cloth() {

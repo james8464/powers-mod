@@ -2,6 +2,9 @@
 
 ## Unreleased · Penumbra
 
+- Rebuilt the seven palace approaches, gates, street fronts and the Rainbow Hub. Look for the twelve-petal window in Sunspire, the copper vault at Coppercross and the pearl above Tidehaven's water gate. Use a fresh world to see the full changes.
+- The seven kingdom watches now have individual 64×64 skins and classic player silhouettes. Existing guards and watch posts carry over.
+
 - Amethyst suppresses magic even in testing mode. Items on your cursor and in equipment slots count. Dropping a toggle no longer leaves its powers running.
 - Each sword has one searchable list, strongest first. The Shadow Sword has 58 actions and gains 10% melee damage per Darkness rank. The Heavenly Partisan has 61 actions. Each keeps the other’s exclusive magic out.
 - Telekinesis catches incoming shots, moves targets, throws or releases them. It replaces Gravity Displacement. Existing loadouts keep their valid choices.

@@ -82,6 +82,7 @@ final class BoughPalace extends CrownLandmarks {
 			for (int z : new int[]{15,25,34}) {
 				c.box(x,32,z,x,34,z,BEAM);
 				c.line(x,22,28,x,34,z,FRAME);
+				c.line(x,23,28,x,35,z,FRAME);
 			}
 			c.box(8*s,15,17,15*s,15,24,c.timber);
 			c.box(9*s,16,15,13*s,21,25,AIR);
@@ -94,7 +95,17 @@ final class BoughPalace extends CrownLandmarks {
 		c.box(-5,32,32,5,34,33,SPRUCE_PLANKS);
 		c.box(-3,31,33,3,32,33,c.roof);
 		c.put(0,32,33,c.lamp);
-		for (int i=-12; i<=12; i+=6) light(i,34,32,Math.abs(i)/3+3);
+		for (int s : SIDES) {
+			for (int z : new int[]{19,25,31}) {
+				for (int i=1;i<=15;i++) {
+					int h=32-i*i/19;
+					c.box(i*s,h,z,i*s,34,z,FRAME);
+					c.put(i*s,h-1,z,BEAM);
+				}
+			}
+			c.box(15*s,22,14,15*s,23,25,BEAM);
+			light(7*s,32,31,6);
+		}
 		for (int s : SIDES) {
 			// Flower boxes follow the ascending stair cheek and the buttress carved out of the trunk.
 			for (int i=0;i<15;i++) {
@@ -140,7 +151,10 @@ final class BoughPalace extends CrownLandmarks {
 			if (Math.abs(u)%5==0 || Math.abs(u)==w) {
 				c.box(i,y-2,north,i,y-2,front,FRAME);
 				c.box(i,y+h-1,north,i,y+h-1,south,FRAME);
-				c.line(i,y-6,south-1,i,y-2,front-1,BEAM);
+				for (int dz=0;dz<=5;dz++) {
+					int foot=y-6+dz*4/5;
+					c.box(i,foot,south-1+dz,i,foot+2,south-1+dz,BEAM);
+				}
 			}
 		}
 		for (int side : SIDES) {
@@ -148,7 +162,7 @@ final class BoughPalace extends CrownLandmarks {
 			for (int z=north+1;z<south;z++) bay(wall,y,z,h,z-CROSSING,99,side,0);
 			for (int z=north;z<=south;z+=5) {
 				c.box(wall+side,y-2,z,wall+side*4,y-2,z,FRAME);
-				c.line(wall,y-6,z,wall+side*4,y-2,z,BEAM);
+				for (int k=0;k<5;k++) c.box(wall+side*k,y-6+k,z,wall+side*k,y-5+k,z,BEAM);
 			}
 			c.box(wall+4*side,y+1,north-1,wall+4*side,y+1,front,DARK_OAK_SLAB);
 			c.box(wall,y+1,north-1,wall+4*side,y+1,north-1,BEAM);
@@ -183,7 +197,7 @@ final class BoughPalace extends CrownLandmarks {
 		c.put(x,y+h-1,z,FRAME);
 		if (Math.floorMod(u,5)==1 || Math.floorMod(u,5)==4)
 			c.box(x,y+h-3,z,x,y+h-2,z,STRIPPED_OAK_WOOD);
-		if (Math.floorMod(u,5)==2) {
+		if (Math.floorMod(u,10)==2) {
 			c.put(x,y+8,z,c.lamp);
 			c.put(x+dx,y+h,z+dz,FRAME);
 			light(x+dx*2,y+h,z+dz*2,4);
@@ -220,20 +234,25 @@ final class BoughPalace extends CrownLandmarks {
 	}
 
 	private void balcony(int x,int y,int front,int width) {
+		int offset=x<0 ? -3 : x>0 ? 6 : y==36 ? 11 : -8;
 		for (int i=-width;i<=width;i++) {
-			int u=x+i;
+			int u=x+i, d=Math.abs(i-offset);
 			c.put(u,y,front,FRAME);
-			if (i%6==0 || Math.abs(i)==width) {
+			if (Math.abs(i)==width || i%8==0) {
 				c.box(u,y+1,front,u,y+2,front,BEAM);
-				c.put(u,y+3,front,LANTERN);
+				c.put(u,y+3,front,Math.abs(i)==width ? LANTERN : DARK_OAK_SLAB);
 			} else {
 				c.put(u,y+1,front,SPRUCE_PLANKS);
-				c.put(u,y+2,front,i%3==0 ? FLOWERING_AZALEA_LEAVES : OAK_LEAVES);
-				if (Math.floorMod(i*7+y,9)<3) {
-					int drop = Math.floorMod(i*7+y,6);
-					c.box(u,y-drop,front+1,u,y+2,front+1,AZALEA_LEAVES);
-					c.put(u,y-drop-1,front+1,SHROOMLIGHT);
-				}
+				c.put(u,y+2,front,SPRUCE_SLAB);
+			}
+			// One large flowering creeper grows from the planter instead of a regular
+			// fringe. It thins out at the tips, exposing the carved ends of the joists.
+			if (d<=5) {
+				int seed=RealmLandscape.hash(u,y);
+				int drop=Math.max(0,7-d-seed%4);
+				c.box(u,y-drop,front+1,u,y+2,front+1,OAK_LEAVES);
+				c.box(u,y+1,front,u,y+3-d/3,front,d<3 ? FLOWERING_AZALEA_LEAVES : AZALEA_LEAVES);
+				if (d==1) c.put(u,y-drop-1,front+1,SHROOMLIGHT);
 			}
 		}
 	}
@@ -356,7 +375,7 @@ final class BoughPalace extends CrownLandmarks {
 	}
 
 	private void lookout() {
-		if (!c.near(41,13,61,31)) return;
+		if (!c.near(40,13,62,31)) return;
 		c.box(42,56,14,60,56,30,FRAME);
 		c.box(42,57,14,60,57,30,c.timber);
 		c.box(42,58,14,60,68,30,AIR);
@@ -371,7 +390,15 @@ final class BoughPalace extends CrownLandmarks {
 			}
 		}
 		c.box(41,66,13,61,66,31,FRAME);
-		for (int i=0;i<8;i++) c.box(41+i,67+i,13+i,61-i,67+i,31-i,c.roof);
+		for (int i=0;i<=11;i++) {
+			int a=Math.max(1,11-i), b=Math.max(1,9-i);
+			c.box(51-a,67+i,22-b,51+a,67+i,22+b,i==0 ? FRAME : c.roof);
+			for (int s : SIDES) for (int t : SIDES) {
+				c.box(51+s*a,67+i,22+t*b,51+s*a,68+i,22+t*b,BEAM);
+			}
+		}
+		c.box(51,79,22,51,83,22,FRAME);
+		c.put(51,84,22,OCHRE_FROGLIGHT);
 		c.box(42,58,20,43,62,24,AIR);
 		c.box(49,58,20,53,58,21,c.timber);
 		c.put(51,58,21,CARTOGRAPHY_TABLE);

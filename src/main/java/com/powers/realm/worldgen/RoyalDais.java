@@ -11,13 +11,13 @@ final class RoyalDais {
 	private record Court(Block cloth, Block edge, Block frame, Block stair, Block slab, String[] seal) {}
 
 	private static final Court[] COURTS = {
-			new Court(Blocks.WOOL.red(), Blocks.GOLD_BLOCK, Blocks.POLISHED_BLACKSTONE_BRICKS,
+			new Court(Blocks.WOOL.red(), Blocks.STRIPPED_OAK_WOOD, Blocks.POLISHED_BLACKSTONE_BRICKS,
 					Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
 					new String[]{"...X...", "X..X..X", "XX.X.XX", ".XXXXX.", ".XXXXX.", ".......", ".XXXXX."}),
 			new Court(Blocks.WOOL.orange(), Blocks.SMOOTH_SANDSTONE, Blocks.CUT_COPPER.waxed().exposed(),
 					Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB,
 					new String[]{".XX.XX.", "X..X..X", "X.X.X.X", ".X...X.", "X.X.X.X", "X..X..X", ".XX.XX."}),
-			new Court(Blocks.WOOL.yellow(), Blocks.GOLD_BLOCK, Blocks.STONE_BRICKS,
+			new Court(Blocks.DYED_TERRACOTTA.yellow(), Blocks.SMOOTH_SANDSTONE, Blocks.STONE_BRICKS,
 					Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB,
 					new String[]{"...X...", ".X...X.", "..XXX..", "X.XXX.X", "..XXX..", ".X...X.", "...X..."}),
 			new Court(Blocks.WOOL.green(), Blocks.STRIPPED_OAK_WOOD, Blocks.DARK_OAK_WOOD,
@@ -49,27 +49,53 @@ final class RoyalDais {
 		if (c.near(-10,-25,10,8)) room.audience();
 	}
 
+	static boolean seal(int city,int x,int row) {
+		return COURTS[city].seal[row].charAt(x)=='X';
+	}
+
 	private Block device() {
 		return c.index==2 ? Blocks.POLISHED_BLACKSTONE_BRICKS : k.edge;
 	}
 
+	// The mason's version of each seal is cut into a small octagon in the street.
+	// Stop the dyed carpet at the door. Outside, the surrounding city stone takes over.
 	private void procession() {
-		// Outside the doors the runner gives way to paved wheel tracks and an inlaid threshold.
-		for (int x = -5; x <= 5; x++) {
-			if (!c.near(x,-26,x,76)) continue;
-			int a = Math.abs(x);
-			for (int z = Math.max(-26,c.minZ); z <= Math.min(76,c.minZ+15); z++) {
-				boolean hall = z <= 18;
-				int row = z + 16;
-				if (!hall) row = z - 59;
-				int band = Math.abs(row - 3);
-				Block tile = a == 5 ? k.frame : a == 4 ? k.edge : hall ? k.cloth : c.base;
-				if (a <= 3) {
-					if (band <= 3) tile = k.seal[row].charAt(x+3)=='X' ? device() : k.cloth;
-					else if (band == 4 || z == 18 || z == 19) tile = k.edge;
-					else if (!hall && a <= 2) tile = a == 2 ? c.trim : c.index == 3 ? c.timber : Blocks.POLISHED_ANDESITE;
-					else if (a == 3 && Math.floorMod(z,6) < 2) tile = hall ? c.roof : c.accent;
-				} else if (a == 4 && Math.floorMod(z,12) == 5) tile = c.lamp;
+		Block paving=switch (c.index) {
+			case 0 -> Blocks.ANDESITE;
+			case 1,2 -> Blocks.SMOOTH_SANDSTONE;
+			case 3 -> Blocks.SPRUCE_PLANKS;
+			case 4 -> Blocks.QUARTZ_BRICKS;
+			case 5 -> Blocks.TUFF_BRICKS;
+			default -> Blocks.STONE_BRICKS;
+		};
+		Block inset=switch (c.index) {
+			case 0 -> Blocks.STONE_BRICKS;
+			case 1,2 -> Blocks.CUT_SANDSTONE;
+			case 3 -> Blocks.STRIPPED_SPRUCE_WOOD;
+			case 4 -> Blocks.SMOOTH_QUARTZ;
+			case 5 -> Blocks.POLISHED_TUFF;
+			default -> Blocks.ANDESITE;
+		};
+		for (int x=Math.max(-5,c.minX);x<=Math.min(5,c.minX+15);x++) {
+			int a=Math.abs(x);
+			for (int z=Math.max(-26,c.minZ);z<=Math.min(76,c.minZ+15);z++) {
+				int d=Math.abs(z-(z<=18 ? -13 : 61));
+				int radius=Math.max(Math.max(a,d),(a+d+2)*2/3);
+				Block tile;
+				if (d<=3 && a<=3) {
+					tile=k.seal[3+z-(z<=18 ? -13 : 61)].charAt(x+3)=='X' ? device() : k.cloth;
+				} else if (radius<=6) {
+					tile=radius<=4 ? k.cloth : radius==5 ? k.edge : k.frame;
+				} else if (z<=18) {
+					// A woven chevron along both selvedges, and light in the outer margin.
+					int step=Math.abs(Math.floorMod(z+2,8)-4);
+					tile=a==5 ? k.frame : a==4 ? step==0 ? c.lamp : k.edge :
+							a==3 ? c.roof : a==2 && step==2 || a==1 && step==3 ? k.edge : k.cloth;
+				} else {
+					int joint=Math.floorMod(z,14);
+					tile=a==5 ? k.frame : a==4 ? (joint==0 ? c.lamp : inset) :
+							a==3 && joint<3 ? k.frame : joint==1 || a==2 ? inset : paving;
+				}
 				c.put(x,0,z,tile);
 			}
 		}

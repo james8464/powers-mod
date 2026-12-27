@@ -14,9 +14,9 @@ final class IrisfallWings {
 	private static final Block PINK = Blocks.CHERRY_PLANKS, PLUM = Blocks.DYED_TERRACOTTA.purple();
 	private static final Block PLASTER = Blocks.CALCITE, CEDAR = Blocks.STRIPPED_SPRUCE_WOOD;
 	private static final Block BRICK = Blocks.TUFF_BRICKS, SLATE = Blocks.DEEPSLATE_TILES;
-	private static final Block BLOOM = Blocks.FLOWERING_AZALEA_LEAVES, GLASS = Blocks.STAINED_GLASS.white();
-	private static final Block PATINA = Blocks.CUT_COPPER.waxed().weathered();
-	private static final Block COPPER = Blocks.CUT_COPPER.waxed().exposed();
+	private static final Block BLOOM = Blocks.FLOWERING_AZALEA_LEAVES, GLASS = Blocks.STAINED_GLASS.pink();
+	private static final Block FRAME = Blocks.STRIPPED_DARK_OAK_WOOD;
+	private static final Block RIB = Blocks.CHERRY_PLANKS;
 	private final HighCourt court;
 	private final KingdomCanvas c;
 
@@ -171,12 +171,12 @@ final class IrisfallWings {
 	}
 
 	private void glasshouse() {
-		// Retain the stone lower wall; replace the upper roof slope with a copper-ribbed lantern.
+		// Retain the stone lower wall; replace the upper roof slope with a cherry-ribbed lantern.
 		for (int x=59;x<=72;x++) {
 			int h=84-x;
 			for (int z=-29;z<=5;z++) {
 				boolean seam=(z+29)%4==0 || x%7==0 || z==5;
-				c.box(x,h,z,x,h+1,z,seam?PATINA:GLASS);
+				c.box(x,h,z,x,h+1,z,seam?FRAME:GLASS);
 			}
 		}
 		c.box(72,0,-29,84,0,5,Blocks.MUD_BRICKS);
@@ -186,21 +186,26 @@ final class IrisfallWings {
 				int d=Math.abs(x-78), y=21-d*(d+1)/5;
 				if (z==-29 || z==5 || x==84) {
 					c.box(x,1,z,x,3,z,BRICK);
-					c.box(x,4,z,x,y,z,(x==84 ? truss : x%4==0) ? PATINA:GLASS);
-					c.put(x,4,z,COPPER);
-					c.put(x,11,z,COPPER);
+					c.box(x,4,z,x,y,z,(x==84 ? truss : x%4==0) ? FRAME:GLASS);
+					c.put(x,4,z,RIB);
+					c.put(x,11,z,RIB);
 				}
-				c.box(x,y,z,x,y+2,z,truss || d==0 || d==6 || z==5 ? PATINA:GLASS);
-				if (truss && d==0) c.put(x,y+3,z,COPPER);
+				c.box(x,y,z,x,y+2,z,truss || d==0 || d==6 || z==5 ? FRAME:GLASS);
+				if (truss && d==0) c.put(x,y+3,z,RIB);
 			}
 			if (truss) {
-				c.box(85,1,z,85,14,z,PATINA);
+				c.box(85,1,z,85,14,z,FRAME);
 				c.box(85,1,z,85,4,z,BRICK);
 				c.put(85,10,z,c.lamp);
-				c.box(72,13,z,84,13,z,COPPER);
+				c.put(85,11,z,RIB);
+				c.put(85,15,z,Blocks.DARK_OAK_SLAB);
+				c.box(72,13,z,84,13,z,RIB);
 				court.lantern(78,13,z,5);
 			} else {
 				c.box(84,5,z,84,10,z,GLASS);
+				c.put(85,3,z,CEDAR);
+				c.put(85,4,z,hash(85,z)%3==0?BLOOM:Blocks.AZALEA_LEAVES);
+				c.put(85,14,z,Blocks.CHERRY_SLAB);
 				c.box(84,12,z,84,13,z,GLASS);
 			}
 		}
@@ -208,11 +213,27 @@ final class IrisfallWings {
 		c.box(76,1,5,80,6,5,Blocks.AIR);
 		c.box(76,0,6,80,0,10,Blocks.ANDESITE);
 		for (int x : new int[]{74,82}) {
-			c.box(x,1,6,x,8,6,COPPER);
+			c.box(x,1,6,x,8,6,RIB);
 			c.box(x-1,1,6,x+1,2,7,BRICK);
 			c.put(x,3,7,Blocks.LANTERN);
 		}
-		court.arch(78,6,6,4,false,PATINA);
+		court.arch(78,6,6,4,false,FRAME);
+		for (int i=-6;i<=6;i++) {
+			int peak=21-Math.abs(i)*3/2;
+			c.box(78+i,peak,6,78+i,peak+1,8,PLUM);
+			c.box(78+i,peak-1,8,78+i,peak+1,8,FRAME);
+			c.put(78+i,peak,9,RIB);
+			if (Math.abs(i)>4) continue;
+			c.box(78+i,12,5,78+i,peak-2,5,Math.abs(i)%3==0 ? CEDAR:GLASS);
+			c.put(78+i,11,6,BEAM);
+		}
+		for (int s : SIDES) {
+			int x=78+5*s;
+			c.box(x,3,6,x,15,6,BEAM);
+			c.box(x,8,7,x,13,7,RIB);
+			c.line(x,8,7,x-4*s,12,7,BEAM);
+			court.lantern(x,13,8,6);
+		}
 		for (int z : new int[]{-25,-19,-6,0}) inkBed(z);
 	}
 

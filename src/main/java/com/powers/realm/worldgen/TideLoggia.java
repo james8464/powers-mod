@@ -43,7 +43,11 @@ final class TideLoggia extends CastleStone {
 			}
 			for (int i=0;i<=6;i++) {
 				c.box(46+s*i,37-i,23,46+s*i,38-i,52,i==6 ? TILE : EAVE);
-				c.box(46+s*i,36-i,23,46+s*i,36-i,52,OAK);
+				c.box(46+s*i,36-i,23,46+s*i,36-i,52,TILE);
+				for (int z : new int[]{24,36,48}) {
+					c.box(46+s*i,35-i,z,46+s*i,39-i,z,TILE);
+					if (i<6) c.put(46+s*i,39-i,z,RIB);
+				}
 			}
 		}
 		rotunda();
@@ -73,6 +77,7 @@ final class TideLoggia extends CastleStone {
 		course(x,21,z,10,10,RIB);
 		c.box(44,21,47,48,26,54,Blocks.AIR);
 		bench(x+4,z,Blocks.CARTOGRAPHY_TABLE);
+		course(x,34,z,7,10,RIB);
 		course(x,35,z,0,11,TILE);
 		for (int i=0;i<=10;i++) {
 			int r=chord(10,i);
@@ -80,6 +85,9 @@ final class TideLoggia extends CastleStone {
 			for (int s : SIDES) {
 				c.put(x+r*s,36+i,z,TILE);
 				c.put(x,36+i,z+r*s,TILE);
+				int d=(int)Math.round(r*.7071);
+				c.put(x+d*s,36+i,z+d,TILE);
+				c.put(x+d*s,36+i,z-d,TILE);
 			}
 		}
 		finial(x,47,z,7);

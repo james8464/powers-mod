@@ -67,7 +67,6 @@ final class KingdomLandscape {
 				int y = r < 245 || r >= 271 ? 0 : -7 - seed%3;
 				column(c,x,z,y,y < 0 ? GRAVEL : c.base);
 				if (y < 0) c.box(x,y+1,z,x,-2,z,WATER);
-				if (cross <= 8) bridge(c,x,z,r,cross);
 			} else {
 				double hills = ridgeHeight(cx,cz,hub,x,z);
 				double blend = Math.clamp((r-408)/58.0,0,1);
@@ -92,6 +91,10 @@ final class KingdomLandscape {
 			CrownLandmarks.paint(c.finished());
 			PrismCourt.gate(c,0,ColourKingdom.RETURN_Z,0,1,c.accent,c.glass);
 			KingdomGardens.plant(c);
+		}
+		if (!hub) for (int side=0;side<4;side++) {
+			var road=new KingdomLot(c,0,0,side);
+			if (road.near(-11,241,11,276)) bridge(road);
 		}
 		woodland(c,hub,cx,cz);
 	}
@@ -163,18 +166,45 @@ final class KingdomLandscape {
 		c.put(x,y,z,cap);
 	}
 
-	private static void bridge(KingdomCanvas c, int x, int z, int r, int cross) {
-		int pier = Math.abs((r-244)%14 - 7);
-		c.put(x,0,z,cross == 6 ? c.trim : cross < 6 ? STONE_BRICKS : c.wall);
-		if (cross == 7) {
-			c.box(x,Math.min(-1,2-pier*2),z,x,1,z,c.base);
-			if (pier == 7) {
-				c.box(x,2,z,x,5,z,c.wall);
-				c.put(x,6,z,c.lamp);
-				c.put(x,7,z,c.roof);
+	/** Two arches carry the carts across the moat. The central pier divides the current
+	 * and projects beyond the parapets to form a pair of lamp bays. */
+	private static void bridge(KingdomLot p) {
+		var c=p.c;
+		Block stone=KingdomRamparts.stone(p);
+		boolean timber=c.index==3 || c.index==4 || c.index==6;
+		Block paving=timber ? Blocks.SPRUCE_PLANKS : c.index==1 || c.index==2 ?
+				Blocks.SMOOTH_SANDSTONE : c.index==5 ? Blocks.POLISHED_TUFF : Blocks.ANDESITE;
+		for (int z=241;z<=276;z++) {
+			if (!p.near(-11,z-1,11,z+1)) continue;
+			int mid=Math.abs(258-z), span=Math.min(mid,Math.abs(mid-14));
+			int arch=span==0 ? 10 : span==1 ? 8 : span==2 ? 5 : span==3 ? 3 : span<6 ? 2 : 1;
+			int width=mid<=1 ? 10 : mid<=2 ? 9 : mid==3 ? 8 : 7;
+			p.box(-7,-arch,z,7,-1,z,stone);
+			p.box(-6,0,z,6,0,z,paving);
+			for (int s:CrownLandmarks.SIDES) {
+				p.put(5*s,0,z,timber ? Blocks.DARK_OAK_PLANKS : stone);
+				p.put(6*s,0,z,c.base);
+				p.box(7*s,-arch,z,7*s,0,z,c.base);
+				p.put(7*s,-arch,z,stone);
+				if (width>7) {
+					p.box(8*s,mid<=1 ? -10 : -arch,z,s*width,0,z,c.base);
+					p.put(s*width,0,z,stone);
+				}
+				int x=width*s;
+				if (span==0) {
+					p.box(x,1,z,x,2,z,Blocks.CHISELED_TUFF_BRICKS);
+					p.box(x,3,z,x,mid==0 ? 7 : 5,z,Blocks.DARK_OAK_FENCE);
+					int head=mid==0 ? 8 : 6;
+					p.put(x,head,z,c.lamp);
+					for (int i=0;i<4;i++) p.at(x,z,i).shutter(0,head,1,Blocks.OAK_TRAPDOOR);
+					p.put(x,head+1,z,timber ? Blocks.DARK_OAK_SLAB : Blocks.DEEPSLATE_TILE_SLAB);
+				} else if (span==1 || width!=7 || mid==4 || span>=6) {
+					p.put(x,1,z,stone);
+					p.put(x,2,z,Blocks.POLISHED_TUFF_SLAB);
+					if (mid>=2 && mid<=4) p.put(x+s,1,z,stone);
+				} else p.at(x,z,1).across(0,1,0,Blocks.IRON_BARS);
 			}
 		}
-		if (cross <= 6 && pier > 5) c.box(x,-10,z,x,-1,z,c.base);
 	}
 
 	// Tree centres are on a world-stable grid. Every owning chunk paints its own part of the crown.

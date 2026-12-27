@@ -11,10 +11,11 @@ final class CrownForecourts {
 	private CrownForecourts(KingdomCanvas c) { this.c = c; }
 
 	static void paint(KingdomCanvas c) {
-		if (!c.near(-48, 27, 48, 76)) return;
+		if (!c.near(-48, 21, 48, 76)) return;
 		var yard = new CrownForecourts(c);
 		for (int side : CrownLandmarks.SIDES) yard.approach(side);
 		if (c.index == 0) yard.muster();
+		PalaceWalks.paint(c);
 	}
 
 	private void approach(int s) {
@@ -26,10 +27,21 @@ final class CrownForecourts {
 			c.put(x, 0, z, i%6==0 ? c.lamp : c.trim);
 			c.put(x, 0, z+1, c.accent);
 		}
+		// A shallow fan of paving under the end of the runner. The darker edge
+		// stops at grade so a player can walk off either side into the gardens.
+		for (int x=6;x<=15;x++) {
+			int start=66+(x-6)/2;
+			c.box(x*s,0,start,x*s,0,76,c.index==3 || c.index==6 ? Blocks.SPRUCE_PLANKS :
+					c.index==1 || c.index==2 ? Blocks.CUT_SANDSTONE : c.index==4 ? Blocks.PRISMARINE_BRICKS :
+					Blocks.STONE_BRICKS);
+			c.put(x*s,0,start,c.base);
+		}
 		lantern(9*s, 73);
 		switch (c.index) {
 			case 0 -> {
-				for (int z = 30; z <= 60; z += 15) standard(s, z);
+				standard(s,36);
+				border(s*9,51,13,Blocks.POPPY,Blocks.OXEYE_DAISY);
+				lantern(s*9, 62);
 				garden(22*s, 71, Blocks.YELLOW_POPLAR_LEAVES);
 				garden(42*s, 40, Blocks.YELLOW_POPLAR_LEAVES);
 			}
@@ -58,7 +70,7 @@ final class CrownForecourts {
 			}
 			case 4 -> {
 				lantern(32*s, 64);
-				garden(23*s, 69, Blocks.CHERRY_LEAVES);
+				garden(23*s, 69, Blocks.OAK_LEAVES);
 				seats(39*s, 68);
 			}
 			case 5 -> {
@@ -104,11 +116,17 @@ final class CrownForecourts {
 		}
 	}
 
-	private void lantern(int x, int z) {
-		c.box(x-1, 1, z-1, x+1, 1, z+1, c.base);
-		c.box(x, 2, z, x, 4, z, c.trim);
-		c.put(x, 5, z, c.lamp);
-		c.put(x, 6, z, Blocks.DARK_OAK_SLAB);
+	private void lantern(int x,int z) {
+		// A splayed foot and a narrow connection to a leaded hood.
+		boolean slim=c.index==3 || c.index==6;
+		c.put(x,1,z,c.base);
+		for (Direction face:Direction.Plane.HORIZONTAL) c.stair(x+face.getStepX(),1,z+face.getStepZ(),
+				slim ? Blocks.SPRUCE_STAIRS : Blocks.POLISHED_TUFF_STAIRS,face.getOpposite());
+		c.put(x,2,z,slim ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.CHISELED_TUFF_BRICKS);
+		c.box(x,3,z,x,5,z,slim ? Blocks.SPRUCE_FENCE : Blocks.DARK_OAK_FENCE);
+		c.put(x,6,z,c.lamp);
+		for (int i=0;i<4;i++) new KingdomLot(c,x,z,i).shutter(0,6,1,Blocks.OAK_TRAPDOOR);
+		c.put(x,7,z,slim ? Blocks.DARK_OAK_SLAB : Blocks.DEEPSLATE_TILE_SLAB);
 	}
 
 	private void seats(int x, int z) {
@@ -123,29 +141,35 @@ final class CrownForecourts {
 		if (!c.near(x-4,z-4,x+4,z+4)) return;
 		c.box(x-3, 1, z-2, x+3, 1, z+2, c.base);
 		c.box(x-2, 1, z-1, x+2, 1, z+1, Blocks.MOSS_BLOCK);
-		c.box(x, 2, z, x, 7, z, c.timber);
-		for (int i : CrownLandmarks.SIDES) {
-			c.put(x+3*i, 2, z, c.lamp);
-			c.box(x+i, 5, z, x+2*i, 5, z, c.timber);
-			c.box(x+2*i-1, 6+i, z-2, x+2*i+1, 8+i, z+2, leaves);
-			c.box(x+2*i, 2, z-1, x+2*i, 2, z+1, Blocks.AZALEA_LEAVES);
+		Block bark=c.index==6 ? Blocks.CHERRY_WOOD : Blocks.OAK_WOOD;
+		c.box(x,2,z,x,7,z,bark);
+		for (int i:CrownLandmarks.SIDES) {
+			c.put(x+3*i,2,z,Blocks.LANTERN);
+			c.box(x+2*i,2,z-1,x+2*i,2,z+1,Blocks.AZALEA_LEAVES);
+			c.line(x,4,z,x+2*i,7+i,z+i,bark);
 		}
-		c.box(x-2, 7, z-2, x+2, 9, z+2, leaves);
-		c.box(x-1, 10, z-1, x+1, 10, z+1, leaves);
+		for (int u=-4;u<=4;u++) for (int v=-3;v<=3;v++) {
+			int d=u*u+v*v;
+			if (d>17 || !c.near(x+u,z+v,x+u,z+v)) continue;
+			int roll=RealmLandscape.hash(x+u,z+v);
+			if (d>12 && roll%3==1) continue;
+			int high=10-d/4+(roll&1);
+			int low=d<6 ? 6 : 5+roll%2;
+			c.box(x+u,low,z+v,x+u,high,z+v,leaves);
+			if (d>=10 && roll%6==0) c.put(x+u,low-1,z+v,leaves);
+		}
 	}
 
-	private void standard(int s, int z) {
-		int x = s*9;
-		c.box(x-1, 1, z-1, x+1, 2, z+1, c.base);
-		c.box(x, 3, z, x, 13, z, c.timber);
-		c.box(x-s, 11, z, x+6*s, 11, z, c.trim);
-		c.put(x, 14, z, c.lamp);
-		c.put(x-s, 10, z, Blocks.IRON_CHAIN);
-		c.put(x-s, 9, z, c.lamp);
-		for (int i = 2; i <= 5; i++) {
-			int u = x+i*s;
-			c.box(u, i==2 || i==5 ? 4 : 5, z, u, 10, z, Blocks.WOOL.red());
-			c.put(u, i==2 || i==5 ? 8 : 7, z, c.trim);
+	private void standard(int s,int z) {
+		int x=s*12;
+		c.box(x-1,1,z-1,x+1,2,z+1,Blocks.TUFF_BRICKS);
+		c.box(x,3,z,x,12,z,Blocks.DARK_OAK_WOOD);
+		c.box(x-s,10,z,x+4*s,10,z,Blocks.STRIPPED_SPRUCE_WOOD);
+		c.put(x,13,z,Blocks.LANTERN);
+		for (int i=1;i<=3;i++) {
+			int u=x+i*s, hem=i==2 ? 4 : 5;
+			c.box(u,hem,z,u,9,z,i==2 ? Blocks.WOOL.red() : c.wall);
+			c.put(u,hem,z,Blocks.CUT_SANDSTONE);
 		}
 	}
 
@@ -155,7 +179,12 @@ final class CrownForecourts {
 			for (int dx = -16; dx <= 16; dx++) {
 				int x = s*(28+dx);
 				int half = Math.min(15, 23-Math.abs(dx));
-				c.box(x, 0, 53-half, x, 0, 53+half, s < 0 ? Blocks.COARSE_DIRT : Blocks.POLISHED_ANDESITE);
+				for (int v=53-half;v<=53+half;v++) {
+					boolean worn=RealmLandscape.noise(x,v,4)>.1;
+					Block earth=worn ? Blocks.COARSE_DIRT : Blocks.DIRT;
+					Block stone=worn ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
+					c.put(x,0,v,s<0 ? earth : stone);
+				}
 				for (int end : CrownLandmarks.SIDES) {
 					c.put(x, 0, 53+half*end, c.trim);
 					c.put(x, 0, 53+(half-1)*end, c.wall);
@@ -178,14 +207,27 @@ final class CrownForecourts {
 		}
 		c.put(-17, 1, 60, Blocks.FLETCHING_TABLE);
 		// The east armourer's stall faces the butts across the processional way.
-		for (int x = 20; x <= 38; x++) {
-			int h = 10-Math.abs(29-x)/3;
-			c.box(x, h, 41, x, h, 51, x%4<2 ? Blocks.WOOL.red() : Blocks.WOOL.white());
-			c.put(x, h-1, 51, x%3==0 ? c.lamp : c.trim);
+		for (int x=19;x<=39;x++) {
+			boolean truss=x==21 || x==29 || x==37;
+			for (int z=40;z<=52;z++) {
+				int h=13-Math.abs(z-46);
+				c.box(x,h-1,z,x,h,z,x==19 || x==39 ? Blocks.DARK_OAK_WOOD : c.wall);
+				if (z!=46) c.stair(x,h+1,z,Blocks.RED_NETHER_BRICK_STAIRS,z>46 ? Direction.NORTH : Direction.SOUTH);
+				else c.put(x,h+1,z,Blocks.DARK_OAK_SLAB);
+				if (truss) c.put(x,h-2,z,Blocks.STRIPPED_SPRUCE_WOOD);
+			}
+			if (!truss) continue;
+			c.box(x,1,42,x,8,42,Blocks.DARK_OAK_WOOD);
+			c.box(x,1,50,x,8,50,Blocks.DARK_OAK_WOOD);
+			c.box(x,7,41,x,7,51,Blocks.STRIPPED_SPRUCE_WOOD);
+			c.box(x,1,50,x,2,50,Blocks.POLISHED_TUFF);
+			c.put(x,6,51,c.lamp);
 		}
-		for (int x = 21; x <= 37; x += 8) {
-			c.box(x, 1, 42, x, 10-Math.abs(29-x)/3, 42, c.timber);
-			c.box(x, 1, 50, x, 10-Math.abs(29-x)/3, 50, c.timber);
+		c.box(20,1,42,38,3,42,Blocks.SPRUCE_PLANKS);
+		c.box(20,8,50,38,8,50,Blocks.DARK_OAK_WOOD);
+		for (int x : new int[]{23,31}) {
+			c.box(x,5,51,x+3,7,51,c.wall);
+			c.put(x+1,5,51,Blocks.CUT_SANDSTONE);
 		}
 		for (int x = 23; x <= 35; x += 2) {
 			c.box(x, 1, 43, x, 4+x%3, 43, Blocks.DARK_OAK_FENCE);

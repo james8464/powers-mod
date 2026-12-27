@@ -11,17 +11,33 @@ final class VillageWays {
 		int seed = 37*p.c.index + side*113;
 		for (int z = start; z <= end; z++) {
 			if (!p.near(-9,z,9,z)) continue;
-			double bend = offset(seed,z);
+			double bend = switch (p.c.index) {
+				case 4 -> -.65;
+				case 3,6 -> offset(seed,z)*1.14;
+				default -> offset(seed,z)*.64;
+			};
 			double spread = 2.6 + .85*Math.sin(z*.213+seed) + (Math.abs(z-124)<5 || Math.abs(z-201)<5 ? 1 : 0);
 			for (int x = -9; x <= 9; x++) {
 				if (!p.near(x,z,x,z) || side==0 && x*x+(z-156)*(z-156)<=25) continue;
 				int grain = RealmLandscape.hash(x+seed,z);
 				double d = Math.abs(x-bend);
 				if (Math.abs(x)<=2 || d < spread+(grain%5)*.17) {
-					boolean worn = Math.abs(x)>=3 && Math.abs(x)<=4 && grain%4!=0
-							&& p.c.index<=3 && Math.abs(z-124)>5 && Math.abs(z-135)>3
+					boolean worn = Math.abs(x)>=3 && d>=3 && d<=4 && grain%4!=0
+							&& p.c.index==3 && Math.abs(z-124)>5 && Math.abs(z-135)>3
 							&& Math.abs(z-201)>5 && z<215;
-					p.put(x,0,z,worn ? Blocks.DIRT_PATH : trail(p.c.index, grain, d));
+					Block surface=trail(p.c.index,grain,d);
+					if (p.c.index==1 || p.c.index==2) {
+						// All sandstone variants share a top texture. Use a lighter centre
+						// between the cart ruts, then earth-toned pavers at the edge.
+						double track=d+.35*RealmLandscape.noise(seed+x,z,4);
+						boolean joint=(z+side)%17==0;
+						if (track>2.7) surface=track>3.3 ? Blocks.PACKED_MUD : Blocks.MUD_BRICKS;
+						else if (joint && d<2.3) surface=Blocks.STRIPPED_BIRCH_WOOD;
+						else if (track>1.2 && track<2 && grain%7!=0) surface=Blocks.STRIPPED_BIRCH_WOOD;
+					} else if (p.c.index==4 && z%6==0) surface=Blocks.STRIPPED_SPRUCE_WOOD;
+					else if (p.c.index==5 && z%13==0) surface=Blocks.POLISHED_TUFF;
+					else if (p.c.index==6 && grain%11==0) surface=Blocks.STONE_BRICKS;
+					p.put(x,0,z,worn ? Blocks.DIRT_PATH : surface);
 				} else if (d < spread+1.8 || Math.abs(x)<=6) {
 					p.put(x,0,z,grain%5 < 2 ? Blocks.COARSE_DIRT : grass(p.c.index,grain));
 				}
@@ -49,8 +65,8 @@ final class VillageWays {
 				case 3,4 -> Blocks.POLISHED_ANDESITE;
 				default -> Blocks.STONE_BRICKS;
 			};
-			case 1 -> track ? Blocks.POLISHED_GRANITE : grain%5==1 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE;
-			case 2 -> track ? Blocks.PACKED_MUD : grain%7<=2 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE;
+			case 1 -> track ? Blocks.CUT_SANDSTONE : grain%5==1 ? Blocks.SANDSTONE : Blocks.SMOOTH_SANDSTONE;
+			case 2 -> track ? Blocks.SMOOTH_SANDSTONE : grain%7<=2 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE;
 			case 3 -> track ? Blocks.COARSE_DIRT : grain%5==0 ? Blocks.MOSSY_COBBLESTONE : Blocks.ROOTED_DIRT;
 			case 4 -> d>2.4 ? Blocks.DARK_OAK_PLANKS : grain%11==1 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS;
 			case 5 -> track ? Blocks.POLISHED_TUFF : grain%8==0 ? Blocks.DEEPSLATE_BRICKS : Blocks.TUFF_BRICKS;

@@ -65,7 +65,7 @@ final class RoyalFoundry extends CastleStone {
 		portico();
 		residence();
 		upperGarden();
-		belvedere();
+		new CopperCanopy(c).build();
 		CopperCampanile.paint(c);
 	}
 
@@ -86,7 +86,7 @@ final class RoyalFoundry extends CastleStone {
 							c.put(u,0,v,c.base);
 						} else if (a==9 || b==8 || a+b>=13) {
 							c.box(u,18,v,u,19,v,Blocks.CHISELED_QUARTZ_BLOCK);
-							c.put(u,17,v,a+b==13 ? GOLD : IVORY);
+							c.put(u,17,v,a+b==13 ? COPPER : IVORY);
 							c.put(u,0,v,a+b==13 ? c.lamp : COPPER);
 						} else {
 							int r=Math.max(2*d,a+b+2);
@@ -95,7 +95,7 @@ final class RoyalFoundry extends CastleStone {
 							Block face=r==12 ? COPPER : r==10 ? c.trim : r<=4 ? GOLD :
 									petal ? c.lamp : Blocks.SMOOTH_SANDSTONE;
 							c.put(u,19,v,face);
-							if (petal || r==12) c.put(u,18,v,petal ? GOLD : Blocks.QUARTZ_SLAB);
+							if (petal || r==12) c.put(u,18,v,petal ? (d==2 ? GOLD : Blocks.CUT_SANDSTONE) : Blocks.QUARTZ_SLAB);
 							if (r==12 || petal && r==8) c.put(u,0,v,r==12 ? Blocks.CUT_SANDSTONE : TILE);
 						}
 					}
@@ -230,9 +230,17 @@ final class RoyalFoundry extends CastleStone {
 	}
 
 	private void column(int x, int floor, int z, int height) {
-		if (!c.near(x-2,z-2,x+2,z+2)) return;
+		if (!c.near(x-2,z-2,x+2,z+3)) return;
 		c.box(x-2,floor+1,z-2,x+2,floor+1,z+2,Blocks.QUARTZ_BRICKS);
 		c.box(x-1,floor+2,z-1,x+1,floor+height-1,z+1,Blocks.QUARTZ_PILLAR);
+		if (floor==22 && Math.abs(x)<=18) {
+			for (int s : SIDES) {
+				c.box(x+s,floor+5,z+2,x+s,floor+height-4,z+2,Blocks.CUT_SANDSTONE);
+				c.box(x+s,floor+height-4,z+1,x+s,floor+height-3,z+3,COPPER);
+				c.put(x+s,floor+height-4,z+3,c.lamp);
+			}
+			c.box(x-2,floor+height-2,z-2,x+2,floor+height,z+3,IVORY);
+		}
 		c.box(x-2,floor+height,z-2,x+2,floor+height,z+2,IVORY);
 		for (int h : new int[]{floor+3,floor+height-2}) {
 			c.box(x-1,h,z-1,x+1,h,z+1,COPPER);
@@ -314,8 +322,7 @@ final class RoyalFoundry extends CastleStone {
 				int u=26*s, v=Z+30*x;
 				c.box(u-3,22,v-3,u+3,57,v+3,STONE);
 				c.box(u-1,27,v-3,u+1,43,v+3,c.glass);
-				battlements(u,57,v,5,IVORY);
-				pennon(u,58,v,Blocks.WOOL.orange());
+				c.box(u-4,56,v-4,u+4,57,v+4,Blocks.CUT_SANDSTONE);
 			}
 		}
 		for (int i=0;i<=14;i++) {
@@ -365,25 +372,6 @@ final class RoyalFoundry extends CastleStone {
 		}
 	}
 
-	private void belvedere() {
-		if (!c.near(-19,Z-19,19,Z+19)) return;
-		for (int x=-12;x<=12;x+=8) for (int s : SIDES) {
-			column(x,64,Z+s*12,16);
-			column(12*s,64,Z+x,16);
-			if (x<12) {
-				arch(x+4,75,Z+12*s,4,false,GOLD);
-				arch(12*s,75,Z+x+4,4,true,GOLD);
-			}
-		}
-		c.box(-16,80,Z-16,16,81,Z+16,GOLD);
-		for (int i=0;i<=17;i++) {
-			int r=17-i;
-			Block b=i%5==0 ? GOLD : i>8 ? Blocks.HONEYCOMB_BLOCK : TILE;
-			c.box(-r,82+i,Z-r,r,82+i,Z+r,b);
-		}
-		pennon(0,100,Z,Blocks.WOOL.orange());
-	}
-
 	private void tower(int x, int z, int h) {
 		if (!c.near(x-15,z-15,x+15,z+15)) return;
 		for (int s : SIDES) {
@@ -403,7 +391,7 @@ final class RoyalFoundry extends CastleStone {
 		c.box(x-3,1,z+9,x+3,9,z+13,Blocks.AIR);
 		arch(x,8,z+13,4,false,IVORY);
 		battlements(x,h,z,14,IVORY);
-		if (x!=-65 || z!=50) pennon(x,h+1,z,Blocks.WOOL.orange());
+		if (x>0 && z<0) pennon(x,h+1,z,Blocks.WOOL.orange());
 		chandelier(x,h,z,h/2);
 		for (int s : SIDES) {
 			for (int t : SIDES) {

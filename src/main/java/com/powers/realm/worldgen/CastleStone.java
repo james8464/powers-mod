@@ -59,11 +59,15 @@ abstract class CastleStone extends CrownLandmarks {
 			int u=x+i*a, v=z+i*b;
 			int top=y+height-2*Math.abs(i);
 			Block fill = Math.abs(i)==r ? frame : i==0 && r>2 ? STONE : glass;
-			c.box(u-b,y,v-a,u+b,top,v+a,fill);
+			// The glass sits one block back on each side, under the stone hood.
+			if (fill==glass) {
+				c.box(u-b,y,v-a,u+b,top,v+a,Blocks.AIR);
+				c.box(u,y,v,u,top,v,glass);
+			} else c.box(u-b,y,v-a,u+b,top,v+a,fill);
 			c.box(u-2*b,top,v-2*a,u+2*b,top+2,v+2*a,frame);
 			c.box(u-2*b,y-1,v-2*a,u+2*b,y-1,v+2*a,frame);
 			if (Math.abs(i)==r) continue;
-			if (i!=0 || r<=2) {
+			if (Math.abs(i)==1) {
 				c.put(u,y+1,v,c.lamp);
 				c.put(u,top-2,v,c.lamp);
 			}
@@ -84,7 +88,7 @@ abstract class CastleStone extends CrownLandmarks {
 			if (d<grain%9) continue;
 			int rise = (int)Math.sqrt(d);
 			c.box(u,h-rise/3-grain%3,v,u,h+rise-1,v,leaf);
-			if (c.index==0 && grain%8==0) c.put(u,h-rise/3-grain%3-1,v,Blocks.RED_MUSHROOM_BLOCK);
+
 		}
 		c.box(x,1,z,x,h,z,Blocks.OAK_LOG);
 		for (int s : SIDES) c.line(x,h-5,z,x+s*(r-2),h,z+s,Blocks.OAK_WOOD);

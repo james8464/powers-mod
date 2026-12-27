@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 final class NoonCourt extends CastleStone {
 	private static final Block GOLD = Blocks.DYED_TERRACOTTA.yellow();
 	private static final Block CLOTH = Blocks.WOOL.yellow();
-	private static final Block ASH = Blocks.COBBLESTONE;
+	private static final Block ASH = Blocks.CUT_SANDSTONE;
 	private static final Block BEAM = Blocks.STRIPPED_SPRUCE_WOOD;
 
 	NoonCourt(KingdomCanvas c) { super(c); }
@@ -17,10 +17,9 @@ final class NoonCourt extends CastleStone {
 		paving(31,-59,24,Blocks.ANDESITE);
 		hall();
 		apse();
+		new SunspireFront(c).build();
 		for (int s : SIDES) {
 			library(s);
-			watch(35*s,26,s<0 ? 77 : 89);
-			watch(61*s,-62,54);
 			garden(61*s,45,9,12,Blocks.YELLOW_POPLAR_LEAVES);
 			garden(74*s,30,6,11,Blocks.OAK_LEAVES);
 			garden(28*s,59,6,9,Blocks.YELLOW_POPLAR_LEAVES);
@@ -34,7 +33,7 @@ final class NoonCourt extends CastleStone {
 
 	private void hall() {
 		for (int s : SIDES) {
-			c.box(29*s,1,-58,31*s,39,19,STONE);
+			c.box(29*s,1,-58,31*s,39,19,Blocks.SMOOTH_SANDSTONE);
 			c.box(28*s,1,-59,33*s,4,19,ASH);
 			c.box(28*s,35,-59,33*s,36,19,BEAM);
 			for (int z=-57;z<=15;z+=12) {
@@ -55,15 +54,15 @@ final class NoonCourt extends CastleStone {
 				c.box(39*s,1,z-1,43*s,16,z+1,STONE);
 				c.put(41*s,17,z,c.lamp);
 			}
-			c.box(11*s,1,17,31*s,41,20,STONE);
+			c.box(11*s,1,17,31*s,41,20,Blocks.SMOOTH_SANDSTONE);
 			post(11*s,21,0,18,Blocks.POLISHED_ANDESITE);
 			lancet(17*s,9,19,false,3,17,c.glass,ASH);
 			lancet(17*s,31,19,false,3,14,c.glass,ASH);
 			standard(22*s,21,26);
 		}
-		c.box(-31,1,-59,31,39,-57,STONE);
+		c.box(-31,1,-59,31,39,-57,Blocks.SMOOTH_SANDSTONE);
 		for (int x=-24;x<=24;x+=12) lancet(x,8,-58,false,4,25,c.glass,Blocks.POLISHED_ANDESITE);
-		c.box(-11,26,17,11,41,20,STONE);
+		c.box(-11,26,17,11,41,20,Blocks.SMOOTH_SANDSTONE);
 		arch(0,15,21,11,false,ASH);
 		arch(0,15,18,11,false,OAK);
 		for (int z=-57;z<=15;z+=12) {
@@ -78,46 +77,14 @@ final class NoonCourt extends CastleStone {
 		for (int x=-34;x<=34;x++) {
 			int d=Math.abs(x), y=82-(d*3)/2;
 			if (y>=39) {
-				c.box(x,39,17,x,y,19,d%7==0 ? ASH : STONE);
-				c.box(x,39,-59,x,y,-57,STONE);
+				c.box(x,39,17,x,y,19,d%7==0 ? ASH : Blocks.SMOOTH_SANDSTONE);
+				c.box(x,39,-59,x,y,-57,Blocks.SMOOTH_SANDSTONE);
 			}
-			c.box(x,y,-63,x,y+2,24,d%7==0 ? Blocks.HONEYCOMB_BLOCK : GOLD);
+			c.box(x,y,-63,x,y+2,24,d>27 ? Blocks.STRIPPED_SPRUCE_WOOD : GOLD);
 			c.box(x,y-2,23,x,y+3,24,OAK);
 			for (int z=-59;z<=21;z+=16) c.box(x,y-1,z,x,y+3,z,BEAM);
 			if (d<=1) c.box(x,83,-63,x,85,24,OAK);
 		}
-		lancet(0,37,18,false,5,33,c.glass,Blocks.POLISHED_ANDESITE);
-		for (int s : SIDES) lancet(10*s,36,18,false,3,20,c.glass,Blocks.POLISHED_ANDESITE);
-		balcony(0,30,20,13);
-		for (int side : SIDES) {
-			// Small gables protect the three great windows and meet the choir roof.
-			for (int center : new int[]{0,10*side,17*side}) {
-				int peak=center==0 ? 73 : Math.abs(center)==10 ? 59 : 48;
-				int span=center==0 ? 6 : 4;
-				for (int i=0;i<=span;i++) {
-					int x=center+side*i;
-					int y=peak-i*2;
-					c.box(x,y,20,x,y+2,22,Blocks.POLISHED_ANDESITE);
-					c.box(x,y,23,x,y+1,23,i%3==0 ? c.trim : Blocks.SMOOTH_SANDSTONE);
-					if (center!=0) {
-						c.box(center-side*i,y,20,center-side*i,y+2,22,Blocks.POLISHED_ANDESITE);
-						c.box(center-side*i,y,23,center-side*i,y+1,23,Blocks.SMOOTH_SANDSTONE);
-					}
-				}
-			}
-			for (int u : new int[]{6,14,21}) {
-				int top=u==6 ? 65 : u==14 ? 53 : 43;
-				c.box(side*u,32,20,side*u,top,22,ASH);
-				c.box(side*u,34,23,side*u,top-2,23,Blocks.SMOOTH_SANDSTONE);
-				finial(side*u,top-2,22,6);
-			}
-			for (int u : new int[]{9,13}) {
-				post(side*u,24,0,16,Blocks.POLISHED_ANDESITE);
-				c.line(side*u,15,24,side*4,25,24,STONE);
-				c.line(side*u,16,24,side*4,26,24,Blocks.SMOOTH_SANDSTONE);
-			}
-		}
-		arch(0,15,24,9,false,Blocks.CUT_SANDSTONE);
 		for (int z=-56;z<=20;z+=19) finial(0,85,z,6);
 	}
 
@@ -208,88 +175,6 @@ final class NoonCourt extends CastleStone {
 		for (int i=1;i<=20;i++) {
 			if (i>1) c.box(46*s,1,20-i,49*s,i-1,20-i,ASH);
 			for (int x=46;x<=49;x++) c.stair(x*s,i,20-i,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-		}
-	}
-
-	private void watch(int x,int z,int h) {
-		if (!c.near(x-15,z-15,x+15,z+15)) return;
-		for (int s : SIDES) {
-			c.box(x-11,1,z+9*s,x+11,h,z+11*s,STONE);
-			c.box(x+9*s,1,z-11,x+11*s,h,z+11,STONE);
-			for (int y=11;y<h-15;y+=18) {
-				lancet(x,y,z+10*s,false,3,13,c.glass,Blocks.POLISHED_ANDESITE);
-				lancet(x+10*s,y,z,true,3,13,c.glass,Blocks.POLISHED_ANDESITE);
-				c.box(x-11,y-3,z+11*s,x+11,y-2,z+12*s,ASH);
-				c.box(x+11*s,y-3,z-11,x+12*s,y-2,z+11,ASH);
-			}
-			for (int t : SIDES) {
-				int u=x+10*s,v=z+10*t;
-				c.box(u-2,1,v-2,u+2,h+4,v+2,ASH);
-				c.box(u-3,1,v-3,u+3,6,v+3,STONE);
-				spire(u,h+4,v,4,10,GOLD);
-			}
-			standard(x+6*s,z+12,h-9);
-			bench(x+6*s,z,Blocks.CARTOGRAPHY_TABLE);
-		}
-		for (int a : SIDES) for (int b : SIDES) {
-			int u=x+12*a, v=z+12*b;
-			c.box(u,4,v,u,h-1,v,Blocks.CUT_SANDSTONE);
-			c.box(u+a,4,v-b,u+a,h-2,v-b,Blocks.POLISHED_ANDESITE);
-			c.box(u-a,4,v+b,u-a,h-2,v+b,Blocks.POLISHED_ANDESITE);
-			for (int y=7;y<h-4;y+=18) {
-				c.box(u-1,y,v-1,u+1,y+2,v+1,Blocks.POLISHED_ANDESITE);
-				c.put(u+a,y+1,v+b,c.lamp);
-				c.put(u+a,y+3,v+b,Blocks.STONE_BRICK_SLAB);
-			}
-			c.box(u-1,h-7,v-1,u+1,h+2,v+1,STONE);
-			c.box(u-2,h-4,v-2,u+2,h-3,v+2,Blocks.SMOOTH_SANDSTONE);
-			c.put(u+a,h+3,v+b,c.trim);
-			for (int y=10;y<h-15;y+=18) {
-				c.box(x+5*a,y,z+12*b,x+5*a,y+12,z+12*b,Blocks.CUT_SANDSTONE);
-				c.box(x+12*a,y,z+5*b,x+12*a,y+12,z+5*b,Blocks.CUT_SANDSTONE);
-				c.line(x+5*a,y+12,z+12*b,x,y+17,z+12*b,Blocks.CUT_SANDSTONE);
-				c.line(x+12*a,y+12,z+5*b,x+12*a,y+17,z,Blocks.CUT_SANDSTONE);
-			}
-		}
-		if (x==35) sunDial(x,53,z+13);
-		balcony(x,26,z+11,9);
-		c.box(x-2,27,z+9,x+2,31,z+11,Blocks.AIR);
-		c.box(x-7,26,z+7,x+7,26,z+10,BEAM);
-		c.box(x-7,13,z-8,x+7,13,z-6,BEAM);
-		for (int i=1;i<=13;i++) for (int u=4;u<=6;u++) {
-			c.stair(x+u,i,z+6-i,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-			c.stair(x-u,i+13,z+i-6,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
-			c.put(x+u,i-1,z+6-i,BEAM);
-			c.put(x-u,i+12,z+i-6,BEAM);
-		}
-		c.box(x-3,1,z+9,x+3,9,z+12,Blocks.AIR);
-		arch(x,8,z+11,4,false,ASH);
-		chandelier(x,h,z,h-14);
-		battlements(x,h,z,13,STONE);
-		spire(x,h+1,z,10,29,GOLD);
-		pennon(x,h+30,z,CLOTH);
-	}
-
-	private void sunDial(int x,int y,int z) {
-		for (int i=-8;i<=8;i++) for (int j=-8;j<=8;j++) {
-			int d=i*i+j*j;
-			if (d>72) continue;
-			boolean hours=i==0 || j==0 || Math.abs(i)==Math.abs(j);
-			Block face=d>54 ? OAK : d>42 ? c.trim : hours && d>=25 ? c.lamp : Blocks.SMOOTH_SANDSTONE;
-			c.box(x+i,y+j,z-1,x+i,y+j,z,face);
-		}
-		c.line(x,y,z+1,x-3,y+2,z+1,OAK);
-		c.line(x,y,z+1,x+2,y+5,z+1,OAK);
-		c.put(x,y,z+1,c.trim);
-	}
-
-	private void balcony(int x,int y,int z,int r) {
-		c.box(x-r,y,z,x+r,y,z+4,OAK);
-		c.box(x-r,y+2,z+4,x+r,y+2,z+4,Blocks.SPRUCE_SLAB);
-		for (int i=-r;i<=r;i+=2) c.put(x+i,y+1,z+4,Blocks.DARK_OAK_FENCE);
-		for (int i=-r;i<=r;i+=6) {
-			c.line(x+i,y-5,z,x+i,y-1,z+4,BEAM);
-			c.put(x+i,y+3,z+4,Blocks.LANTERN);
 		}
 	}
 

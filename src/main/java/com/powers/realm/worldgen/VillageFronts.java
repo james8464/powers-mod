@@ -62,55 +62,136 @@ final class VillageFronts {
 			plot(q.at(s*14,z,turn),seed);
 			return;
 		}
-		int x=13+seed%4;
-		var p=q.at(s*x,z,turn);
-		int d=x>14 ? 6 : 5;
+		// The shop setback leaves room for a lower shed facing the street.
+		boolean shop=seed%4!=0;
+		int x=shop ? 15+seed%3 : 14+seed/4%2;
+		int d=x==17 ? 6 : 5;
+		KingdomLot p=q.at(s*x,z,turn);
 		KingdomBuildings.house(p,w,d,height,seed);
-		for (int u=-1; u<=1; u++) {
-			for (int v=d+1; v<x-2; v++) {
-				int wear=RealmLandscape.hash(v+seed,u);
-				Block path=switch(q.c.index) {
-					case 0, 5 -> wear%4==0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
-					case 1, 2 -> wear%4==0 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE;
-					case 4 -> Blocks.SPRUCE_PLANKS;
-					default -> wear%3==0 ? Blocks.COARSE_DIRT : Blocks.GRAVEL;
-				};
-				p.put(u,0,v,path);
-				p.put(u,1,v,Blocks.AIR);
-			}
+		Block path=switch (q.c.index) {
+			case 0 -> Blocks.STONE_BRICKS;
+			case 1,2 -> Blocks.CUT_SANDSTONE;
+			case 3 -> Blocks.ROOTED_DIRT;
+			case 4 -> Blocks.SPRUCE_PLANKS;
+			case 5 -> Blocks.TUFF_BRICKS;
+			default -> Blocks.POLISHED_ANDESITE;
+		};
+		for (int u=-1; u<=1; u++) for (int v=d+1; v<x-2; v++) {
+			p.put(u,0,v,path);
+			p.put(u,1,v,Blocks.AIR);
 		}
 		int sign=seed%2==0 ? 1 : -1;
-		int a=sign*(w-1);
-		for (int i=w-1; i<=w; i++) {
-			int b=-i*sign;
-			p.put(b,0,d+2,Blocks.MOSS_BLOCK);
-			p.put(b,1,d+2,i==w ? Blocks.FLOWERING_AZALEA_LEAVES : flower(q.c.index));
+		int edge=x-7;
+		KingdomLot forecourt=p.at(0,edge,0);
+		if (shop) workshop(forecourt,sign,w,d-edge,seed);
+		else {
+			forecourt.stair(2*sign,1,0,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			forecourt.stair(3*sign,1,0,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			forecourt.put(4*sign,1,0,Blocks.SPRUCE_SLAB);
 		}
-		// Trade goods spill onto just one side of the landing, keeping the path open.
-		var yard=p.at(a,d+2,0);
-		if (seed%4==1) {
-			yard.put(0,1,0,q.c.base);
-			yard.box(0,2,0,0,3,0,Blocks.DARK_OAK_FENCE);
-			yard.put(0,4,0,Blocks.LANTERN);
-		} else {
-			yard.put(0,1,0,switch(q.c.index) {
-				case 0 -> Blocks.POLISHED_ANDESITE;
-				case 1 -> p.cloth();
-				case 2 -> Blocks.HAY_BLOCK;
-				case 3 -> Blocks.MOSS_BLOCK;
-				case 4 -> Blocks.SPRUCE_LOG;
-				case 5 -> Blocks.CHISELED_STONE_BRICKS;
-				default -> Blocks.BOOKSHELF;
-			});
-			yard.put(0,2,0,switch(q.c.index) {
-				case 0 -> Blocks.ANVIL;
-				case 1 -> Blocks.WOOL.yellow();
-				case 2 -> Blocks.PUMPKIN;
-				case 3 -> Blocks.AZALEA;
-				case 4 -> Blocks.LANTERN;
-				default -> HouseFront.pot(q.c.index);
-			});
+		planter(forecourt,-sign,w,seed);
+	}
+
+	private static void planter(KingdomLot p, int s, int w, int seed) {
+		var m=HouseStyle.of(p);
+		boolean tall=seed%3!=0;
+		for (int i=2; i<=w; i++) {
+			int x=i*s;
+			p.put(x,0,0,Blocks.ROOTED_DIRT);
+			if (tall) {
+				p.put(x,1,0,i==w ? m.foot() : Blocks.MOSS_BLOCK);
+				p.shutter(x,1,1,m.screen());
+			}
+			Block bloom=flower(p.c.index);
+			if (i< w || !tall) p.put(x,tall ? 2 : 1,0,i%2==0 ? bloom : Blocks.AZALEA_LEAVES);
 		}
+		if (tall) p.put(w*s,2,0,Blocks.LANTERN);
+	}
+
+	private static void workshop(KingdomLot p, int s, int w, int reach, int seed) {
+		HouseStyle m=HouseStyle.of(p);
+		int corner=w*s;
+		p.box(2*s,0,reach+1,corner,0,0,m.foot());
+		switch (p.c.index) {
+			case 0 -> {
+				// A sloping pentice shelters the hearth, cooling trough and swage.
+				p.box(2*s,1,reach+1,corner,2,reach+1,Blocks.BRICKS);
+				p.workstation(3*s,1,reach+1,Blocks.BLAST_FURNACE);
+				p.put(2*s,1,0,Blocks.ANVIL);
+				p.put(3*s,1,0,Blocks.WATER_CAULDRON);
+				p.put(corner,1,-1,Blocks.COAL_BLOCK);
+				leanTo(p,s,w,reach,m);
+			}
+			case 1 -> {
+				// A bolt is unwound between two spindles, over the vat.
+				p.box(corner,1,0,corner,5,0,m.post());
+				p.box(2*s,1,0,2*s,5,0,m.post());
+				p.box(2*s,5,0,corner,5,0,m.timber());
+				p.box(3*s,2,0,(w-1)*s,4,0,p.cloth());
+				p.put(3*s,3,0,Blocks.WOOL.white());
+				p.put(3*s,1,0,Blocks.WATER_CAULDRON);
+				p.put(corner,6,0,Blocks.LANTERN);
+			}
+			case 2 -> {
+				p.box(2*s,1,-1,corner,1,0,Blocks.SPRUCE_PLANKS);
+				p.put(2*s,2,0,Blocks.CAKE);
+				p.put(3*s,2,0,Blocks.FLOWER_POT);
+				p.box(corner,2,-1,corner,3,-1,Blocks.HAY_BLOCK);
+				p.put(corner,2,0,Blocks.PUMPKIN);
+				leanTo(p,s,w,reach,m);
+			}
+			case 3 -> {
+				p.box(corner,1,0,corner,4,0,Blocks.SPRUCE_FENCE);
+				p.box(corner,5,reach+1,corner,5,0,m.post());
+				p.box(2*s,4,0,corner,4,0,m.timber());
+				p.box(2*s,5,0,corner,5,0,Blocks.AZALEA_LEAVES);
+				p.box(3*s,4,1,corner,5,1,Blocks.OAK_LEAVES);
+				p.box(corner,2,1,corner,4,1,Blocks.FLOWERING_AZALEA_LEAVES);
+				p.hanging(2*s,3,0);
+				p.box(2*s,1,0,corner,1,0,Blocks.SPRUCE_PLANKS);
+				p.put(2*s,2,0,Blocks.POTTED_FERN);
+				p.put(3*s,2,0,Blocks.POTTED_OAK_SAPLING);
+			}
+			case 4 -> {
+				p.box(2*s,0,reach,corner,0,0,Blocks.SPRUCE_PLANKS);
+				p.box(corner,1,-1,corner,5,-1,m.post());
+				p.box(2*s,5,-1,corner,5,-1,m.post());
+				p.line(corner,3,-1,2*s,5,-1,Blocks.SPRUCE_FENCE);
+				p.box(2*s,3,-1,2*s,4,-1,Blocks.IRON_CHAIN);
+				p.workstation(2*s,2,-1,Blocks.BARREL);
+				p.workstation(corner,1,0,Blocks.BARREL);
+				p.put(corner,2,0,Blocks.LANTERN);
+			}
+			case 5 -> {
+				p.box(corner,1,0,corner,4,0,m.post());
+				p.put(corner,5,0,Blocks.CHISELED_DEEPSLATE);
+				p.put(corner,6,0,Blocks.SNOW);
+				p.box(corner,4,reach+1,corner,4,0,m.timber());
+				p.corbel((w-1)*s,4,0,m.stair(),s>0 ? Direction.EAST : Direction.WEST);
+				p.put(2*s,1,0,Blocks.CARTOGRAPHY_TABLE);
+				p.put(3*s,1,0,m.foot());
+				p.put(3*s,2,0,Blocks.SOUL_LANTERN);
+			}
+			default -> {
+				p.box(2*s,1,-1,corner,2,-1,Blocks.BOOKSHELF);
+				p.box(2*s,3,-1,corner,3,-1,Blocks.CHERRY_SLAB);
+				p.workstation(2*s,1,0,Blocks.LECTERN);
+				p.put(3*s,1,0,Blocks.CHERRY_PLANKS);
+				p.put(3*s,2,0,Blocks.POTTED_ALLIUM);
+				leanTo(p,s,w,reach,m);
+			}
+		}
+	}
+
+	private static void leanTo(KingdomLot p, int s, int w, int reach, HouseStyle m) {
+		p.box(w*s,1,0,w*s,4,0,m.post());
+		p.box(2*s,4,0,w*s,4,0,m.timber());
+		for (int i=2; i<=w; i++) {
+			p.box(i*s,5,reach+1,i*s,5,-1,m.roof());
+			p.stair(i*s,5,0,m.tile(),Direction.NORTH);
+			p.put(i*s,4,1,m.ridge());
+		}
+		p.hanging(2*s,3,0);
 	}
 
 	private static Block flower(int index) {

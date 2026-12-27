@@ -25,6 +25,7 @@ final class BladeKeep extends CastleStone {
 			fort(s*62, -55, s<0 ? 67 : 59);
 			fort(s*62, 50, 36);
 			fort(s*33, 19, 46);
+			watchRoom(s*33,19);
 			for (int z = -48; z <= 12; z += 12) {
 				post(23*s, z, 0, 28, STONE);
 				arch(23*s, 18, z+6, 6, true, RED);
@@ -70,6 +71,7 @@ final class BladeKeep extends CastleStone {
 		for (int s : SIDES) {
 			musterGallery(s);
 			gatehouse(s);
+			drawbridge(s);
 		}
 		for (int z=-48; z<=12; z+=12) truss(z);
 		roseWindow();
@@ -199,13 +201,15 @@ final class BladeKeep extends CastleStone {
 
 	// The red and gold leadwork surrounds an eight-pointed star over the main gate.
 	private void roseWindow() {
-		if (!c.near(-11,17,11,21)) return;
+		if (!c.near(-11,16,11,21)) return;
 		for (int x = -11; x <= 11; x++) {
 			for (int y = -11; y <= 11; y++) {
 				int r = (int)Math.round(Math.hypot(x,y));
 				if (r > 11) continue;
 				boolean spoke = x==0 || y==0 || Math.abs(x)==Math.abs(y);
-				Block edge = r==11 ? c.base : r==10 || r==4 ? c.trim : spoke ? c.lamp : c.glass;
+				Block edge = r==11 ? c.base : r==10 || r==4 ? Blocks.CUT_SANDSTONE : spoke ? OAK :
+						r<5 ? Blocks.STAINED_GLASS.orange() : c.glass;
+				if (r==7 && !spoke) c.put(x,43+y,16,c.lamp);
 				c.box(x, 43+y, 17, x, 43+y, 19, edge);
 				if (r==11 || r==4) c.put(x,43+y,20,edge);
 				if (r<=2) c.put(x,43+y,20,c.lamp);
@@ -234,16 +238,11 @@ final class BladeKeep extends CastleStone {
 			for (int dz=-15; dz<=15; dz++) {
 				int u=x+dx, v=z+dz, r=(int)Math.round(Math.hypot(dx,dz));
 				if (r<11 || r>15 || !c.near(u,v,u,v)) continue;
-				int seed = RealmLandscape.hash(u,v);
-				if (r<=13) c.box(u,1,v,u,h,v,seed%7==0 ? Blocks.SMOOTH_QUARTZ : PALE);
-				int skirt = 4 + (15-r)*2 + seed%3;
-				c.box(u,1,v,u,skirt,v,seed%6==0 ? Blocks.MOSSY_STONE_BRICKS : STONE);
-				c.put(u,skirt+1,v,Blocks.COBBLESTONE);
-				if (r<=13) {
-					for (int j=skirt+3+seed%5; j<h-5; j+=5+seed%4) {
-						c.put(u,j,v,(j+seed)%5==0 ? Blocks.CRACKED_STONE_BRICKS : STONE);
-					}
-				}
+				int edge=5+(15-r)*2;
+				if (r<=13) c.box(u,1,v,u,h,v,PALE);
+				c.box(u,1,v,u,edge,v,STONE);
+				c.put(u,edge+1,v,Blocks.POLISHED_ANDESITE);
+				if (r<=13) c.box(u,h-5,v,u,h-4,v,OAK);
 				c.box(u,h-3,v,u,h,v,STONE);
 			}
 		}
@@ -277,15 +276,13 @@ final class BladeKeep extends CastleStone {
 				c.put(x, y+6, z+s*13, c.trim);
 				c.put(x+s*13, y+6, z, c.trim);
 			}
-			// Split pennants hang on brackets clear of the archers' windows.
-			int u = x+s*7;
-			c.box(u-2, 19, z+10, u+2, 19, z+14, c.timber);
-			for (int i = -2; i <= 2; i++) {
-				c.box(u+i, 6+Math.abs(i), z+14, u+i, 18, z+14, Math.abs(i)==2 ? c.wall : Blocks.WOOL.red());
-				c.put(u+i, 14-Math.abs(i), z+14, c.trim);
-				c.put(u+i, 10+Math.abs(i), z+14, c.trim);
+			// A single rib each side of the arrow slits, with a splayed stone footing.
+			for (int t : SIDES) {
+				int u=x+5*t;
+				c.box(u,3,z+s*12,u,h-5,z+s*13,Blocks.POLISHED_ANDESITE);
+				c.box(u-1,2,z+s*13,u+1,7,z+s*14,STONE);
+				c.box(u-1,h-8,z+s*13,u+1,h-3,z+s*14,STONE);
 			}
-			c.put(u, 20, z+14, c.lamp);
 			bench(x+7*s, z, Blocks.FLETCHING_TABLE);
 			c.box(x+9*s, 1, z-5, x+10*s, 4, z+5, Blocks.BOOKSHELF);
 		}
@@ -296,7 +293,11 @@ final class BladeKeep extends CastleStone {
 		else if (z!=50) {
 			int rise = z<0 ? 34 : 28;
 			spire(x,h+1,z,13,rise,ROOF);
-			pennon(x,h+rise+1,z,Blocks.WOOL.red());
+			if (z<0) pennon(x,h+rise+1,z,Blocks.WOOL.red());
+			else {
+				c.box(x,h+rise+1,z,x,h+rise+5,z,OAK);
+				c.put(x,h+rise+6,z,Blocks.END_ROD);
+			}
 			c.box(x-1,h+1,z-13,x+1,h+3,z-8,Blocks.AIR);
 			c.box(x-2,h+4,z-11,x+2,h+4,z-9,OAK);
 		}
@@ -318,6 +319,68 @@ final class BladeKeep extends CastleStone {
 		for (int y=1;y<=h;y++) c.state(x,y,z-7,ladder);
 		c.box(x-1,h+1,z-6,x+1,h+1,z-6,OAK);
 		c.put(x,h+2,z-6,Blocks.LANTERN);
+	}
+
+	// The hoardings project beyond the curtain, with downward slots between paired braces.
+	private void watchRoom(int x,int z) {
+		if (!c.near(x-17,z-17,x+17,z+17)) return;
+		course(x,40,z,13,14,OAK);
+		course(x,41,z,14,15,Blocks.STRIPPED_SPRUCE_WOOD);
+		course(x,42,z,14,15,OAK);
+		course(x,46,z,14,16,OAK);
+		course(x,47,z,14,17,RED);
+		course(x,48,z,14,16,ROOF);
+		for (int i=0;i<16;i++) {
+			int dx=(int)Math.round(15*Math.sin(i*Math.PI/8));
+			int dz=(int)Math.round(15*Math.cos(i*Math.PI/8));
+			c.box(x+dx,40,z+dz,x+dx,46,z+dz,OAK);
+			for (int j=0;j<3;j++) {
+				int u=x+dx*(15-j)/15, v=z+dz*(15-j)/15;
+				c.box(u,39-j,v,u,42-j,v,Blocks.STRIPPED_SPRUCE_WOOD);
+			}
+			if (i%4==0) c.put(x+dx,41,z+dz,Blocks.LANTERN);
+		}
+		for (int s : SIDES) {
+			for (int t : SIDES) {
+				c.box(x+s*4,40,z+t*14,x+s*6,47,z+t*14,OAK);
+				c.box(x+s*14,40,z+t*4,x+s*14,47,z+t*6,OAK);
+				c.box(x+s*5,43,z+t*15,x+s*5,45,z+t*15,ROOF);
+			}
+		}
+	}
+
+	// Deep stone reveals and two iron windlasses frame the moving grille.
+	private void drawbridge(int s) {
+		if (!c.near(-21,19,21,31)) return;
+		for (int i=0;i<=12;i++) {
+			int x=i*s, y=11+chord(12,i);
+			int foot=i==12 ? 11 : 11+chord(12,i+1);
+			c.box(x,foot,22,x,y+2,25,STONE);
+			c.box(x,foot+2,25,x,y+3,26,i%3==0 ? Blocks.POLISHED_ANDESITE : PALE);
+			c.box(x,foot+4,24,x,y+5,26,OAK);
+			c.box(x,29,22,x,29,26,Blocks.POLISHED_ANDESITE);
+			c.box(x,30,22,x,30,27,STONE);
+			if (i%4==0) c.box(x,26,22,x,29,25,OAK);
+		}
+		int x=15*s;
+		c.box(x-2,1,22,x+2,24,25,STONE);
+		c.box(x-3,1,25,x+3,4,27,Blocks.POLISHED_TUFF);
+		c.box(x-2,5,26,x+2,15,26,Blocks.POLISHED_ANDESITE);
+		for (int j=-4;j<=4;j++) for (int k=-4;k<=4;k++) {
+			int d=j*j+k*k;
+			if (d>20) continue;
+			if (d>=12) c.box(x+j,18+k,26,x+j,18+k,27,OAK);
+			else if (j==0 || k==0 || Math.abs(j)==Math.abs(k)) c.put(x+j,18+k,26,Blocks.STRIPPED_SPRUCE_WOOD);
+			if (d<=2) c.put(x+j,18+k,27,c.base);
+		}
+		c.box(x,18,28,x,18,28,Blocks.CHISELED_STONE_BRICKS);
+		c.box(x-3*s,4,27,x-3*s,17,27,Blocks.IRON_CHAIN);
+		c.box(x-3*s,4,28,x-3*s,4,29,OAK);
+		c.put(x-3*s,5,29,Blocks.LANTERN);
+		for (int k=0;k<=2;k++) {
+			c.box(x-3+k,23+k,22,x+3-k,23+k,28-k,RED);
+			c.put(x,23+k,29-k,Blocks.RED_NETHER_BRICK_SLAB);
+		}
 	}
 
 	private void banner(int x, int z) {

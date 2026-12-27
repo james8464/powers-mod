@@ -33,8 +33,8 @@ final class KingdomBuildings {
 
 	static void house(KingdomLot p, int w, int d, int levels, int seed) {
 		if (!p.near(-w-1,-d-1,w+1,d+2)) return;
-		var c = p.c;
-		p.box(-w,0,-d,w,0,d,c.base);
+		var m=HouseStyle.of(p);
+		p.box(-w,0,-d,w,0,d,m.foot());
 		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
 		for (int level=0; level<levels; level++) {
 			int y = level*6;
@@ -63,49 +63,50 @@ final class KingdomBuildings {
 	}
 
 	private static void furnish(KingdomLot p, int w, int d, int y, int seed) {
-		// Leave both ends of the western stair free and a path behind the table.
-		var c = p.c;
-		p.box(-1,y,0,1,y,d-1,p.cloth());
-		p.box(0,y,1,0,y,d-1,c.timber);
+		// The entry and both landings of the stair stay clear. A transverse ceiling beam
+		// carries the light, in line with the external corbels rather than the glazing.
+		var m=HouseStyle.of(p);
+		p.box(-1,y,0,1,y,d-1,m.timber());
+		p.box(0,y,0,0,y,d-1,p.cloth());
 		p.box(-w+3,y+5,0,w-1,y+5,0,Blocks.STRIPPED_DARK_OAK_WOOD);
 		p.put(0,y+4,0,Blocks.IRON_CHAIN);
-		p.put(0,y+3,0,c.lamp);
+		p.hanging(0,y+3,0);
+		p.box(w-1,y+1,1,w-1,y+1,d-1,m.timber());
+		p.put(w-1,y+2,d-2,HouseFront.pot(p.c.index));
+		p.put(w-1,y+2,1,Blocks.LANTERN);
 		if (y==0) {
 			p.put(-1,1,-d+1,Blocks.CRAFTING_TABLE);
-			p.put(0,1,-d+1,switch(c.index) {
+			p.workstation(0,1,-d+1,switch(p.c.index) {
 				case 0 -> Blocks.SMITHING_TABLE;
 				case 1 -> Blocks.LOOM;
 				case 2 -> Blocks.HAY_BLOCK;
 				case 3 -> Blocks.FLETCHING_TABLE;
-				case 4 -> Blocks.DRIED_KELP_BLOCK;
+				case 4 -> Blocks.BARREL;
 				case 5 -> Blocks.CARTOGRAPHY_TABLE;
 				default -> Blocks.BOOKSHELF;
 			});
-			p.put(1,1,-d+1,c.timber);
+			p.put(1,1,-d+1,m.timber());
 			p.put(1,2,-d+1,Blocks.LANTERN);
 			p.box(w-2,1,-d+1,w-1,4,-d+2,Blocks.BRICKS);
-			p.box(w-2,5,-d+1,w-1,6,-d+2,Blocks.STONE_BRICKS);
+			p.box(w-2,5,-d+1,w-1,6,-d+2,m.foot());
+			p.workstation(w-2,1,-d+2,Blocks.FURNACE);
 			p.put(w-2,2,-d+2,Blocks.SHROOMLIGHT);
-			p.stair(w-2,1,-d+3,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-			p.box(w-1,1,1,w-1,1,d-1,c.timber);
-			p.put(w-1,2,d-2,HouseFront.pot(c.index));
-			p.put(w-1,2,1,Blocks.LANTERN);
+			p.shutter(w-2,2,-d+3,Blocks.IRON_TRAPDOOR);
+			p.corbel(w-2,3,-d+3,m.stair(),Direction.NORTH);
 		} else {
 			p.box(-1,y+1,-d+1,w-1,y+3,-d+1,Blocks.BOOKSHELF);
-			p.box(w-1,y+1,1,w-1,y+1,d-1,Blocks.SPRUCE_PLANKS);
-			p.put(w-1,y+2,1,Blocks.LANTERN);
-			p.put(w-1,y+2,2,Blocks.POTTED_FERN);
-			p.stair(w-2,y+1,2,Blocks.CHERRY_STAIRS,Direction.WEST);
+			p.box(-1,y+4,-d+1,w-1,y+4,-d+1,m.slab());
+			p.stair(w-2,y+1,2,m.stair(),Direction.WEST);
 		}
 		if (w>=5) {
-			p.box(1,y+1,-1,2,y+1,0,Blocks.DARK_OAK_PLANKS);
-			p.put(2,y+2,0,seed%2==0 ? HouseFront.pot(c.index) : Blocks.FLOWER_POT);
-			p.stair(0,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.WEST);
-			p.stair(3,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.EAST);
+			p.box(1,y+1,-1,2,y+1,0,m.timber());
+			p.put(2,y+2,0,seed%2==0 ? HouseFront.pot(p.c.index) : Blocks.FLOWER_POT);
+			p.stair(0,y+1,-1,m.stair(),Direction.WEST);
+			p.stair(3,y+1,-1,m.stair(),Direction.EAST);
 		}
 		if (w>=8) {
 			p.box(4,y+1,-d+1,w-3,y+3,-d+1,Blocks.BOOKSHELF);
-			for (int i=0; i<3; i++) p.stair(5+i,y+1,3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+			for (int i=0; i<3; i++) p.stair(5+i,y+1,3,m.stair(),Direction.SOUTH);
 		}
 	}
 

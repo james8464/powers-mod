@@ -36,13 +36,31 @@ final class ParliamentTree extends CrownLandmarks {
 		// The outer houses rest on low forks, with knotted roots exposed below the masonry.
 		for (int s : SIDES) {
 			limb(23*s, 16, -1, 51*s, 34, 22, 8, 5);
-			limb(51*s, 34, 22, 59*s, 3, 26, 6, 4);
+			// A split trunk bears the outer reading houses. Let the fork show below the sill.
+			limb(51*s,34,22,54*s,21,27,6,4);
+			limb(54*s,21,27,59*s,3,26,4,5);
+			limb(63*s,34,21,54*s,21,27,3,4);
+			limb(58*s,34,31,54*s,21,27,3,4);
+			limb(54*s,21,27,43*s,26,39,4,2);
+			limb(43*s,26,39,39*s,33,40,2,1);
+			foliage(39*s,32,40,s>0 ? 8 : 13,7);
+			foliage(60*s,18,26,11,7);
 			limb(59*s, 3, 26, 74*s, 1, 49, 5, 1);
 			limb(59*s, 3, 26, 49*s, 1, 57, 5, 1);
 			foliage(48*s, 32, 22, 15, 5);
 			foliage(62*s, 11, 29, 11, 5);
 			foliage(34*s, 7, 44, 9, 4);
 		}
+		// The west fork reaches over the side path. The eastern one sweeps behind the lookout.
+		limb(-44,58,1,-69,64,27,5,3);
+		limb(-69,64,27,-62,83,43,3,1);
+		foliage(-66,80,39,16,11);
+		limb(-69,64,27,-75,55,37,3,1);
+		foliage(-74,55,37,10,9);
+		limb(38,61,4,62,76,30,5,3);
+		limb(62,76,30,48,89,40,4,2);
+		foliage(48,91,40,10,8);
+		foliage(64,78,29,16,10);
 		for (int[] arm : BOUGHS) {
 			int u = arm[0], h = arm[1], v = arm[2];
 			int x = arm[3], y = arm[4], z = arm[5], width = arm[6];
@@ -113,8 +131,11 @@ final class ParliamentTree extends CrownLandmarks {
 				c.put(x,22,z,c.lamp);
 			}
 			for (int t : SIDES) {
-				c.line(s*5,17,Z+t*5,s*11,28,Z+t*11,BARK);
-				c.line(s*5,16,Z+t*5,s*11,27,Z+t*11,c.trim);
+				for (int d=5;d<=11;d++) {
+					int y=16+(d-5)*2;
+					c.box(s*d,y,Z+t*d,s*d,y+2,Z+t*d,BARK);
+					c.box(s*d,y,Z+t*(d-1),s*d,y+1,Z+t*d,c.trim);
+				}
 				c.box(s*5,12,Z+t*5,s*5,16,Z+t*5,Blocks.IRON_CHAIN);
 				c.put(s*5,11,Z+t*5,Blocks.SHROOMLIGHT);
 			}
@@ -204,30 +225,56 @@ final class ParliamentTree extends CrownLandmarks {
 		for (int i = 0; i < 256; i++) {
 			if (upper[i] == 0) continue;
 			int px = c.minX+i/16, pz = c.minZ+i%16;
-			c.box(px, lower[i], pz, px, upper[i], pz, BARK);
-			if ((px*31+pz*41 & 7) < 3) c.put(px, upper[i]+1, pz, Blocks.MOSS_BLOCK);
+			int grain=RealmLandscape.hash(px>>1,(pz+px/3)>>1);
+			Block wood=grain%6==0 ? Blocks.SPRUCE_WOOD : grain%10==1 ? SAPWOOD : BARK;
+			c.box(px,lower[i],pz,px,upper[i],pz,wood);
+			if (RealmLandscape.noise(px,pz,5)>.02) {
+				c.put(px,upper[i]+1,pz,Blocks.MOSS_BLOCK);
+				if (upper[i]<23 && grain%3==0) c.put(px,upper[i]+2,pz,Blocks.AZALEA_LEAVES);
+			}
 		}
 	}
 
-	private void foliage(int x, int y, int z, int r, int h) {
-		if (!c.near(x-r, z-r, x+r, z+r)) return;
-		for (int u = Math.max(c.minX,x-r); u <= Math.min(c.minX+15,x+r); u++) {
-			for (int w = Math.max(c.minZ,z-r); w <= Math.min(c.minZ+15,z+r); w++) {
-				int hash = (u*149 + w*217 + u*w*7) & 31;
-				double curl = Math.sin(u*.43+w*.16) + Math.cos(w*.55-u*.24) + .7*Math.sin((u+w)*.74);
-				double edge = r + Math.min(0, curl*2.4) - hash*.04;
-				double d = edge*edge - (u-x)*(u-x) - (w-z)*(w-z);
-				if (d < 0 || edge <= 0) continue;
-				int rise = (int)Math.round(Math.sqrt(d)*h/r);
-				int top = y + rise + (int)Math.round(curl*.6);
-				int low = Math.min(top, y-rise/2-hash%3);
-				var leaf = curl > 1.1 || hash == 7 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
-				c.box(u, low, w, u, Math.min(low+1,top), w, Blocks.AZALEA_LEAVES);
-				c.box(u, Math.max(low,top-2), w, u, top, w, leaf);
-				if (hash == 4 && h > 5 && rise < h*2/3) {
-					int tail = low-4-Math.floorMod(11*u+5*w,13);
-					c.box(u, tail, w, u, low, w, leaf);
-					c.put(u, tail-1, w, c.lamp);
+	// Each fork carries a shaded heart and a succession of uneven, sunlit sprays.
+	// Clip the lobes to their parent envelope so gaps between branches stay open.
+	private void foliage(int x,int y,int z,int r,int h) {
+		if (!c.near(x-r,z-r,x+r,z+r)) return;
+		if (r<7) {
+			spray(x,y,z,r,h,0);
+			return;
+		}
+		int seed=RealmLandscape.hash(x,z);
+		spray(x,y-2,z,r*3/5,Math.max(4,h*2/3),1);
+		for (int i=0;i<8;i++) {
+			double angle=i*2.4+seed%9;
+			int radius=Math.max(4,r*(6+((seed>>i)&3))/17);
+			int shift=i==0 ? 0 : r-radius;
+			int u=x+(int)Math.round(Math.cos(angle)*shift);
+			int v=z+(int)Math.round(Math.sin(angle)*shift);
+			int height=Math.max(4,h*3/4);
+			int top=i==0 ? y+h : y-2+h*((seed>>(2*i))&7)/7;
+			spray(u,Math.max(height+2,top-height),v,radius,height,i+seed%9);
+		}
+	}
+
+	private void spray(int x,int y,int z,int r,int h,int tone) {
+		if (!c.near(x-r,z-r,x+r,z+r)) return;
+		Block shade=tone%3==1 ? Blocks.OAK_LEAVES : Blocks.DARK_OAK_LEAVES;
+		for (int u=Math.max(x-r,c.minX);u<=Math.min(x+r,c.minX+15);u++) {
+			for (int v=Math.max(z-r,c.minZ);v<=Math.min(z+r,c.minZ+15);v++) {
+				int seed=RealmLandscape.hash(u,v);
+				int d=r*r-(u-x)*(u-x)-(v-z)*(v-z)-seed%r;
+				if (d<0) continue;
+				int rise=(int)Math.round(h*Math.sqrt(d)/r);
+				int low=Math.max(1,y-rise+seed%3-1), high=Math.min(136,y+rise+seed%2);
+				if (low>high) continue;
+				Block leaf=tone%5==0 && rise>=h-2 ? Blocks.FLOWERING_AZALEA_LEAVES
+						: tone%3==0 ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES;
+				c.box(u,low,v,u,Math.min(high,low+2),v,shade);
+				c.box(u,Math.max(low,high-2),v,u,high,v,leaf);
+				if (rise<h/2 && seed%5==0 && low>9) {
+					int tail=Math.max(2,low-2-seed%9);
+					c.box(u,tail,v,u,low,v,shade);
 				}
 			}
 		}

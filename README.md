@@ -142,6 +142,8 @@ The open passages between the coloured arches lead to the village, gardens and p
 
 Each walled town spans 481 blocks. Follow the north road from the arrival gate to the throne. The surrounding quarters have eight guard posts and eight merchants. Residents settle once when their chunks load with mob spawning enabled. The watch fights hostile mobs and respects the Middleworld truce. Amethyst suppresses its powers.
 
+Each watch wears its own colours. Look for the crown, bell, sun, tree, anchor, compass or flower on its back. The seven original skins use the standard 64×64 wide-arm layout. Resource packs can replace them in `assets/powers/textures/entity/watch/` using `red.png`, `orange.png`, `yellow.png`, `green.png`, `blue.png`, `indigo.png` or `violet.png`. Existing guards pick up the new appearance. Buildings in chunks already saved keep their old layouts.
+
 Each kingdom has a workshop district beside the outer ring road. Its landmark sits 123 blocks along each of the two axes from the throne hall’s centre. Coordinates below are X and Z in Middleworld. The structures are scenery with walkable rooms and vanilla workstations. The wheel, crane, clocks and telescope are static.
 
 | Kingdom | Landmark X, Z | What to try |

@@ -67,68 +67,179 @@ final class PrismCourt {
 		}
 	}
 
-	// Polar distance gives a rounded enclosure with the same headroom on diagonal and axial routes.
+	private static final Block SHADE=Blocks.DEEPSLATE_BRICKS;
+	private static final Block LEAD=Blocks.DEEPSLATE_TILES;
+	private static final Block EDGE=Blocks.POLISHED_ANDESITE;
+	private static final Block LIGHT=Blocks.SMOOTH_QUARTZ;
+	private static final Block METAL=Blocks.CUT_COPPER.waxed().exposed();
+	private static final Block GUTTER=Blocks.CUT_COPPER.waxed().weathered();
+	private static final Block PIER=Blocks.STONE_BRICKS;
+	private static final Block[] VELVET={Blocks.DYED_TERRACOTTA.red(),Blocks.DYED_TERRACOTTA.orange(),
+			Blocks.DYED_TERRACOTTA.yellow(),Blocks.DYED_TERRACOTTA.green(),Blocks.DYED_TERRACOTTA.cyan(),
+			Blocks.DYED_TERRACOTTA.blue(),Blocks.DYED_TERRACOTTA.purple(),Blocks.POLISHED_ANDESITE};
+	// The keep, bell, sun, leaf, anchor, compass, book and hearth read from across the court.
+	private static final String[][] SIGNS={
+			{"#...#...#","#.#.#.#.#","#########",".#######.",".#..#..#.",".#######.",".##...##.",".##...##.","###...###"},
+			{"....#....","...###...","..#...#..","..#...#..","..#...#..",".#.....#.","#########",".........","...###..."},
+			{"....#....",".#.....#.","...###...","..#...#..","#.#.#.#.#","..#...#..","...###...",".#.....#.","....#...."},
+			{".....####","...##...#","..#...#.#",".#...#..#",".#..#..#.",".#.#...#.",".##..##..",".####....","#........"},
+			{"...###...","...#.#...","...###...",".#######.","....#....","#...#...#","##..#..##",".#..#..#.","..#####.."},
+			{"....#....","...##....","...###...","..##.####","###...###","####.##..","...###...","....##...","....#...."},
+			{".........","###...###","#..#.#..#","#...#...#","#...#...#","#...#...#","#...#...#","####.####","....#...."},
+			{"....#....","...###...", "..#...#..",".#.....#.","#########",".#.....#.",".#.###.#.",".#.#.#.#.",".###.###."}
+	};
+
+	// Each section is sampled in polar coordinates. The thin inner band, deep reveal and
+	// backlit lens follow the same curve even where an oblique doorway crosses four chunks.
 	private static void gallery(KingdomCanvas c) {
 		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
-			double radius = Math.hypot(x,z);
-			if (radius<44 || radius>58) continue;
-			double spoke = Math.atan2(x,-z)*4/Math.PI;
+			double r=Math.hypot(x,z);
+			if (r<39 || r>=58) continue;
+			double spoke=Math.atan2(x,-z)*4/Math.PI;
 			int gate=(int)Math.round(spoke);
 			int hue=HearthVillage.hue(gate);
-			int u=(int)Math.round(Math.abs(spoke-gate)*41.6);
-			int depth=(int)Math.floor(radius-49);
-			int seed=RealmLandscape.hash(x,z);
-			int jamb=Math.abs(u-12);
-			int arch=22-Math.max(0,u-2)/2-Math.max(0,u-5);
-			boolean doorway=u<9;
-			int spring = doorway ? arch : u>=17 ? 14-(21-u)*(21-u)/3 : 1;
-			int face = jamb<=1 ? -3 : jamb<=2 ? -2 : u==9 || u==16 ? -1 : 0;
-			int parapet = jamb<=2 ? 34 : u<=9 ? 31 : 28;
-			if (depth<face) {
-				if (!doorway && u<17 && depth>=face-2 && seed%3!=0) {
-					c.put(x,0,z,Blocks.MOSS_BLOCK);
-					c.box(x,1,z,x,1+seed%3,z,seed%7==1 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES);
-				}
-				continue;
-			}
-			if (depth>7) continue;
-			if (doorway && depth>=6) {
-				c.box(x,1,z,x,arch,z,depth==6 ? LENS[hue] : BAND[hue]);
-				if (depth==6) c.put(x,0,z,SEA_LANTERN);
-				if (u==8) c.box(x,1,z,x,arch,z,SEA_LANTERN);
-				if (depth==7) c.box(x,arch-1,z,x,arch,z,SEA_LANTERN);
-			}
-			for (int y=spring;y<=parapet;y++) {
-				Block stone = stone(seed,y);
-				if (depth==face || depth==7) {
-					int crest=Math.abs(y-26)+u;
-					if (y==spring || y==spring+2 || y==parapet-2 || y==4) stone=Blocks.POLISHED_ANDESITE;
-					if (u<=3 && crest<=3) stone=crest==3 ? Blocks.CHISELED_STONE_BRICKS : crest==0 ? SEA_LANTERN : BAND[hue];
-					if (jamb<=2 && (jamb+Math.abs(y-10)<=2 || jamb+Math.abs(y-22)<=2))
-						stone=jamb==0 && y%12==10 ? SEA_LANTERN : BAND[hue];
-					if (jamb==0 && y>=13 && y<=19) stone=Blocks.CHISELED_STONE_BRICKS;
-				}
-				if (y==parapet && jamb!=0 && u%4<2 && (depth==face || depth>=6)) continue;
-				c.put(x,y,z,stone);
-			}
-			if (depth==face && u>=9 && u<17 && (jamb==2 || seed%5==0)) {
-				for (int y=parapet-4-seed%10;y<parapet-3;y++) {
-					if (y<spring) continue;
-					c.put(x,y,z,y%5==0 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES);
-				}
-			}
-			if (jamb==0 && depth==face) c.put(x,parapet+1,z,Blocks.LANTERN);
+			int offset=(int)Math.round((spoke-gate)*41.6);
+			int u=Math.abs(offset), d=(int)Math.floor(r)-49;
+			if (u<9) {
+				if (d>=-5) crossing(c,x,z,hue,offset,d);
+			} else if (u<=16) pier(c,x,z,hue,Math.abs(u-12),d);
+			else if (d>=-2) wicket(c,x,z,u,d);
 		}
 	}
 
-	private static Block stone(int seed,int y) {
-		return switch ((seed/4+7*y)%23) {
-			case 0 -> Blocks.CRACKED_STONE_BRICKS;
-			case 2,8,10 -> Blocks.COBBLESTONE;
-			case 4,5 -> y<11 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS;
-			case 12,13,14,15 -> Blocks.ANDESITE;
-			default -> Blocks.STONE_BRICKS;
-		};
+	private static int vault(int u) {
+		return 24-Math.max(0,u-1)/2-Math.max(0,u-3)-Math.max(0,u-6);
+	}
+
+	private static void crossing(KingdomCanvas c,int x,int z,int hue,int offset,int d) {
+		int u=Math.abs(offset), spring=vault(u);
+		if (d>=5 && d<=7) lens(c,x,z,hue,offset,d,spring);
+		// The profile is carried through the whole reveal. Three shadow gaps separate
+		// the pale archivolts, the hanging keystone and the copper drip at the crown.
+		if (d<-4 || d<-3 && u>2 || d>7) return;
+		int underside=spring+(d<0 ? -d : 0);
+		int parapet=34-Math.max(0,u-1)/2;
+		if (d>=-1) {
+			c.box(x,underside,z,x,parapet,z,ashlar(x,underside,z));
+			c.put(x,underside,z,d==2 || d==5 ? EDGE : SHADE);
+			if (d==2 || d==5) c.put(x,underside-1,z,u==0 ? SEA_LANTERN : EDGE);
+		}
+		if (d>=-3 && d<=0) {
+			c.box(x,underside,z,x,underside+2,z,d==-2 ? SHADE : LIGHT);
+			c.box(x,underside+3,z,x,underside+4,z,EDGE);
+			c.put(x,underside+5,z,SHADE);
+			if (d>=-1) c.box(x,underside+6,z,x,parapet-1,z,PIER);
+		}
+		if (d>=-2 && d<=7) {
+			c.box(x,parapet-1,z,x,parapet,z,SHADE);
+			c.put(x,parapet+1,z,GUTTER);
+			int ridge=4-Math.abs(d-2);
+			if (ridge>0) c.box(x,parapet+2,z,x,parapet+1+ridge,z,LEAD);
+			if (d==2) c.put(x,parapet+6,z,METAL);
+		}
+		if (d>=-3 && d<=-2 && u<=2) {
+			int base=25+u;
+			c.box(x,base,z,x,32-u,z,Blocks.CHISELED_STONE_BRICKS);
+			c.put(x,29,z,u==2 ? METAL : BAND[hue]);
+		}
+		if (d==-4 && u<2) {
+			c.box(x,27+u,z,x,31-u,z,METAL);
+			c.put(x,29,z,u==0 ? SEA_LANTERN : LENS[hue]);
+		}
+	}
+
+	private static void lens(KingdomCanvas c,int x,int z,int hue,int offset,int d,int top) {
+		int u=Math.abs(offset);
+		for (int y=1;y<top;y++) {
+			int edge=Math.min(8-u,Math.min(y-1,top-1-y));
+			boolean motif=u<=4 && y>=7 && y<=15 && SIGNS[hue][15-y].charAt(4-offset)=='#';
+			if (d==7) {
+				boolean halo=edge==1 || motif;
+				boolean ray=y<6 && u+y==7 || y>=16 && u+y==21;
+				Block back=halo ? SEA_LANTERN : edge==0 ? SHADE : ray ? METAL :
+						y<=3 || u>=6 ? VELVET[hue] : BAND[hue];
+				c.put(x,y,z,back);
+			} else if (d==6) {
+				c.put(x,y,z,edge==0 ? LEAD : motif ? GLASS : LENS[hue]);
+			} else if (edge==0) {
+				c.put(x,y,z,y==1 && u<=6 ? EDGE : SHADE);
+			} else if (u==7 || y>=16 && edge==1) c.put(x,y,z,LENS[hue]);
+		}
+	}
+
+	private static void pier(KingdomCanvas c,int x,int z,int hue,int side,int d) {
+		int face=-7+Math.max(0,side-1)*2;
+		if (d<face) {
+			if (d>=face-2 && side<=2) {
+				c.put(x,0,z,Blocks.MOSS_BLOCK);
+				c.box(x,1,z,x,side==2 ? 2 : 1,z,Blocks.AZALEA_LEAVES);
+			}
+			return;
+		}
+		if (d<=7) {
+			c.box(x,1,z,x,33,z,PIER);
+			c.box(x,1,z,x,4,z,Blocks.TUFF_BRICKS);
+			c.box(x,5,z,x,6,z,EDGE);
+			if (d==face || d==7) {
+				for (int y=7;y<=32;y++) {
+					Block block=side==0 ? SHADE : side==1 ? EDGE : ashlar(x,y,z);
+					if (y==7 || y==24 || y==31) block=LIGHT;
+					if (side==0 && y>=10 && y<=22) block=y==10 || y==22 ? METAL : BAND[hue];
+					c.put(x,y,z,block);
+				}
+			}
+			c.put(x,25,z,EDGE);
+			c.put(x,32,z,EDGE);
+		}
+		// Chamfered lanterns stand above the buttresses. The rear third of the
+		// pier carries a lower roof over the village side of the gallery.
+		int a=Math.abs(d+2);
+		int ring=Math.max(side,a);
+		if (ring<=4) {
+			c.box(x,33,z,x,34,z,SHADE);
+			c.put(x,35,z,GUTTER);
+			c.put(x,36,z,EDGE);
+			if (ring<=3) {
+				boolean post=side>=2 && a>=2;
+				if (post) c.box(x,37,z,x,43,z,LIGHT);
+				else if (ring<=1) c.box(x,37,z,x,43,z,SEA_LANTERN);
+				else if (ring==2) c.box(x,37,z,x,43,z,LENS[hue]);
+			}
+			if (ring<=3) c.put(x,43,z,EDGE);
+			c.box(x,44,z,x,45,z,SHADE);
+			c.put(x,46,z,GUTTER);
+			int height=53-ring*2;
+			if (height>=47) c.box(x,47,z,x,height,z,a==side ? SHADE : LEAD);
+			if (ring==0) {
+				c.put(x,54,z,METAL);
+				c.put(x,55,z,END_ROD);
+			}
+		} else if (d>2 && d<=7) {
+			int roof=40-(d-2);
+			c.box(x,34,z,x,roof,z,EDGE);
+			c.put(x,roof+1,z,LEAD);
+		}
+	}
+
+	private static void wicket(KingdomCanvas c,int x,int z,int u,int d) {
+		int rise=21-u, bottom=15-rise*rise/3;
+		c.box(x,bottom,z,x,29,z,ashlar(x,20,z));
+		c.box(x,bottom,z,x,bottom+1,z,d<=0 ? LIGHT : SHADE);
+		c.put(x,bottom+2,z,EDGE);
+		if (d==-2) {
+			c.box(x,bottom+3,z,x,26,z,SHADE);
+			c.box(x,18,z,x,24-rise,z,rise<3 ? Blocks.IRON_BARS : EDGE);
+		}
+		c.box(x,27,z,x,28,z,EDGE);
+		c.put(x,29,z,SHADE);
+		int y=35-Math.abs(3-d);
+		c.box(x,30,z,x,y,z,LEAD);
+		if (d==3) c.put(x,y+1,z,GUTTER);
+	}
+
+	private static Block ashlar(int x,int y,int z) {
+		int seam=RealmLandscape.hash(x>>2,(z>>2)+y/4);
+		return seam%7==0 ? Blocks.ANDESITE : seam%5==0 ? Blocks.STONE : PIER;
 	}
 
 	/** The communal well is open on four sides. The seven panes of the lantern are backlit at night. */
@@ -161,23 +272,50 @@ final class PrismCourt {
 			p.box(4,1,5,4,1,5,Blocks.BARREL);
 			p.put(4,2,5,Blocks.LANTERN);
 			p.put(-4,1,5,Blocks.WATER_CAULDRON);
-			p.box(3,1,9,5,1,9,Blocks.DARK_OAK_SLAB);
+			p.box(4,0,9,6,0,9,EDGE);
+			p.box(4,1,9,5,1,9,Blocks.DARK_OAK_SLAB);
 			p.put(6,1,9,Blocks.COBBLESTONE);
 			p.put(6,2,9,Blocks.LANTERN);
-			for (int reach=6;reach>=1;reach--) {
-				int y=14-reach;
-				for (int i=-reach;i<=reach;i++) {
-					if (Math.abs(i)==reach) p.put(i,y,reach,Blocks.DARK_OAK_WOOD);
-					else p.stair(i,y,reach,reach==6?Blocks.DARK_OAK_STAIRS:Blocks.SPRUCE_STAIRS,
-							net.minecraft.core.Direction.NORTH);
+			p.box(4,3,4,4,6,4,Blocks.STRIPPED_DARK_OAK_WOOD);
+			p.box(3,5,4,4,5,4,Blocks.DARK_OAK_WOOD);
+			p.box(4,5,3,4,5,4,Blocks.DARK_OAK_WOOD);
+			p.box(3,6,4,4,6,5,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.box(4,6,3,5,6,4,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.put(4,6,5,METAL);
+			p.put(4,7,5,SHADE);
+			p.box(4,8,4,4,8,6,Blocks.DARK_OAK_WOOD);
+			p.box(4,8,4,6,8,4,Blocks.DARK_OAK_WOOD);
+			for (int u=-6;u<=6;u++) {
+				p.put(u,8,6,LEAD);
+				p.put(u,8,7,Blocks.DEEPSLATE_TILE_SLAB);
+				p.put(u,9,6,GUTTER);
+				if (Math.abs(u)==5) {
+					p.put(u,7,6,Blocks.DARK_OAK_WOOD);
+					p.put(u,8,5,Blocks.DARK_OAK_WOOD);
 				}
 			}
+			for (int r=5;r>=2;r--) {
+				int y=14-r;
+				for (int i=-r;i<=r;i++) {
+					p.put(i,y,r,LEAD);
+					if (Math.abs(i)==r) p.put(i,y+1,r,GUTTER);
+					else p.stair(i,y+1,r,Blocks.DEEPSLATE_TILE_STAIRS,net.minecraft.core.Direction.NORTH);
+				}
+			}
+			p.box(-2,13,2,2,13,2,METAL);
+			p.box(2,14,2,2,16,2,Blocks.DARK_OAK_WOOD);
+			p.box(-1,14,2,1,16,2,LENS[(n*2+1)%7]);
+			p.box(-2,17,2,2,17,2,SHADE);
 		}
 		c.box(-4,6,0,4,6,0,Blocks.DARK_OAK_WOOD);
 		c.box(0,4,0,0,5,0,Blocks.IRON_CHAIN);
 		c.put(0,3,0,Blocks.CAULDRON);
-		c.box(0,13,0,0,15,0,Blocks.DARK_OAK_LOG);
-		c.put(0,16,0,Blocks.LANTERN);
+		c.box(-1,13,-1,1,16,1,SEA_LANTERN);
+		c.box(-3,17,-3,3,17,3,GUTTER);
+		c.box(-2,18,-2,2,18,2,LEAD);
+		c.box(-1,19,-1,1,20,1,SHADE);
+		c.box(0,21,0,0,22,0,METAL);
+		c.put(0,23,0,END_ROD);
 	}
 
 	static void gate(KingdomCanvas c,int x,int z,int dx,int dz,Block colour,Block lens) {

@@ -126,6 +126,13 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `textures/entity/realm_metals.png` | textures | `ae485a76448c` | integrity | PNG 256×128, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/shadow_infection.png` | textures | `8eefdd893756` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/test_actor.png` | textures | `a36cd91fd2f8` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/blue.png` | textures | `a51c3af92211` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/green.png` | textures | `cb8e1c988a19` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/indigo.png` | textures | `1abb307b7a01` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/orange.png` | textures | `79d9e4089b25` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/red.png` | textures | `cabcb9c9e644` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/violet.png` | textures | `de72350e6194` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
+| `textures/entity/watch/yellow.png` | textures | `092fef725cf3` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/radiant_path.png` | textures | `7d027877c130` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/advancements/backgrounds/shadow_path.png` | textures | `bdc8a02990ac` | integrity | PNG 256×256, alpha; decoded for structural/pixel evidence only. |
 | `textures/gui/energy_symbols.png` | textures | `62435ce12695` | integrity | PNG 27×45, alpha; decoded for structural/pixel evidence only. |

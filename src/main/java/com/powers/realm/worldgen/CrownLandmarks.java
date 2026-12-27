@@ -76,7 +76,7 @@ abstract class CrownLandmarks {
 			c.box(x, floor+2, z+i, x, floor+h-1, z+i, c.trim);
 		}
 		for (int y : new int[] {floor+1, floor+h}) c.box(x-2, y, z-2, x+2, y, z+2, c.base);
-		for (int y = floor + 4; y <= floor + h - 2; y += 11) {
+		for (int y = floor + 4; y <= floor + h - 2; y += 17) {
 			c.box(x-1, y, z-1, x+1, y, z+1, c.accent);
 			for (int i : SIDES) {
 				c.put(x+i, y, z, c.lamp);
@@ -116,17 +116,70 @@ abstract class CrownLandmarks {
 				s < 0 ? Direction.EAST : Direction.WEST);
 	}
 
-	void chandelier(int x, int ceiling, int z, int drop) {
-		if (!c.near(x-4, z-4, x+4, z+4)) return;
-		int y = ceiling - drop;
-		c.box(x, y, z, x, ceiling, z, Blocks.IRON_CHAIN);
-		c.box(x-3, y, z, x+3, y, z, c.trim);
-		c.box(x, y, z-3, x, y, z+3, c.trim);
-		course(x, y, z, 3, 3, c.accent);
-		c.put(x, y-1, z, c.lamp);
-		for (int s : SIDES) {
-			c.put(x+s*3, y+1, z, c.lamp);
-			c.put(x, y+1, z+s*3, c.lamp);
+	void chandelier(int x,int ceiling,int z,int drop) {
+		if (!c.near(x-4,z-4,x+4,z+4)) return;
+		int y=ceiling-drop;
+		c.box(x,y,z,x,ceiling,z,Blocks.IRON_CHAIN);
+		c.put(x,y,z,c.base);
+		c.put(x,y-1,z,c.lamp);
+		switch (c.index) {
+			case 4 -> {
+				// A school of hanging glass drops, at different heights on the two sides.
+				for (int i=-3;i<=3;i++) {
+					int bend=i<0 ? -1 : i==0 ? 0 : 1;
+					int h=y+1+Math.abs(i)/2;
+					c.box(x+i,h,z-1,x+i,h,z+1,Blocks.DARK_PRISMARINE_SLAB);
+					if (i==0) continue;
+					int low=y-(i+5)%3;
+					c.box(x+i,low+1,z+bend,x+i,h-1,z+bend,Blocks.IRON_CHAIN);
+					c.put(x+i,low,z+bend,Blocks.SEA_LANTERN);
+					c.put(x+i,low-1,z+bend,c.glass);
+				}
+				c.put(x,y-2,z,Blocks.PRISMARINE_BRICK_SLAB);
+			}
+			case 5 -> {
+				// A suspended brass armillary with two intersecting bands.
+				for (int i=-3;i<=3;i++) {
+					int span=Math.abs(i)==3 ? 1 : Math.abs(i)==2 ? 2 : 3;
+					for (int s : SIDES) {
+						c.put(x+i,y+span*s,z,Blocks.CUT_COPPER.waxed().exposed());
+						c.put(x+i,y+i/2,z+span*s,Blocks.POLISHED_DEEPSLATE_SLAB);
+					}
+				}
+				c.box(x,y-2,z,x,y+2,z,Blocks.IRON_CHAIN);
+				c.put(x,y,z,Blocks.SEA_LANTERN);
+				for (int s:SIDES) c.put(x,y,z+3*s,Blocks.SEA_LANTERN);
+			}
+			case 6 -> {
+				// Pairs of paper lights hang off alternating branches in the library.
+				c.box(x-3,y,z,x+3,y,z,Blocks.DARK_OAK_SLAB);
+				for (int s:SIDES) {
+					int u=x+3*s;
+					c.box(u,y,z-1,u,y,z+1,Blocks.STRIPPED_DARK_OAK_WOOD);
+					c.put(u,y+1,z,Blocks.CHERRY_LEAVES);
+					for (int b:SIDES) {
+						int low=y-(s==b ? 2 : 4);
+						c.box(u,low+1,z+b,u,y-1,z+b,Blocks.IRON_CHAIN);
+						c.put(u,low,z+b,Blocks.PEARLESCENT_FROGLIGHT);
+						c.put(u,low-1,z+b,Blocks.CHERRY_SLAB);
+					}
+				}
+			}
+			default -> {
+				Block metal=c.index==0 ? Blocks.POLISHED_BLACKSTONE_BRICK_SLAB :
+						c.index==1 ? Blocks.RED_SANDSTONE_SLAB : Blocks.SANDSTONE_SLAB;
+				c.box(x-3,y,z,x+3,y,z,metal);
+				c.box(x,y,z-3,x,y,z+3,metal);
+				course(x,y,z,3,3,metal);
+				for (int s:SIDES) {
+					c.put(x+s*3,y,z,c.base);
+					c.put(x,y,z+s*3,c.base);
+					c.put(x+s*3,y+1,z,Blocks.LANTERN);
+					c.put(x,y+1,z+s*3,Blocks.LANTERN);
+					c.line(x+3*s,y+1,z+1,x,y+Math.min(4,drop),z,Blocks.IRON_CHAIN);
+					c.line(x+1,y+1,z+3*s,x,y+Math.min(4,drop),z,Blocks.IRON_CHAIN);
+				}
+			}
 		}
 	}
 }
