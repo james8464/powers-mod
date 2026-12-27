@@ -36,8 +36,7 @@ public final class ViewerParticleBudget {
 	public int claim(long currentTick, UUID viewer, int sessionId,
 			int requested, double distanceSquared) {
 		Objects.requireNonNull(viewer, "viewer");
-		resetIfNeeded(currentTick);
-		if (requested <= 0 || !Double.isFinite(distanceSquared) || distanceSquared > rangeSquared) return 0;
+		if (exhausted(currentTick) || requested <= 0 || !Double.isFinite(distanceSquared) || distanceSquared > rangeSquared) return 0;
 		ViewerIdentity identity = new ViewerIdentity(viewer, sessionId);
 		int usedByViewer = viewerUse.getOrDefault(identity, 0);
 		int granted = Math.min(requested,
@@ -48,11 +47,14 @@ public final class ViewerParticleBudget {
 		return granted;
 	}
 
-	private void resetIfNeeded(long currentTick) {
-		if (tick == currentTick) return;
-		tick = currentTick;
-		serverUse = 0;
-		viewerUse.clear();
+	/** Once exhausted, no subsequent ordinary particle recipient can receive samples this tick. */
+	boolean exhausted(long currentTick) {
+		if (tick != currentTick) {
+			tick = currentTick;
+			serverUse = 0;
+			viewerUse.clear();
+		}
+		return serverUse >= serverLimit;
 	}
 
 	int serverUsed() {

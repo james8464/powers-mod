@@ -133,6 +133,10 @@ public final class ServerTickProfiler {
 		if (session != null) session.recording.close();
 	}
 
+	static long overBudgetTicks(List<Long> durationsNanos) {
+		return durationsNanos.stream().filter(ns -> ns > TARGET_TICK_NANOS).count();
+	}
+
 	public static double percentileMs(List<Long> durationsNanos, double percentile) {
 		if (durationsNanos == null || durationsNanos.isEmpty()) return 0.0;
 		List<Long> sorted = durationsNanos.stream().sorted(Comparator.naturalOrder()).toList();
@@ -175,6 +179,7 @@ public final class ServerTickProfiler {
 		recording.setName("POWERS connected-player profile " + label);
 		recording.enable("jdk.CPULoad").withPeriod(Duration.ofSeconds(1));
 		recording.enable("jdk.GarbageCollection");
+		recording.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(10));
 		recording.enable("jdk.ObjectAllocationSample").with("throttle", "medium");
 		recording.enable("jdk.JavaMonitorWait").withThreshold(Duration.ofMillis(10));
 		recording.start();
@@ -201,6 +206,8 @@ public final class ServerTickProfiler {
 					+ "  \"connected_players_end\": " + server.getPlayerCount() + ",\n"
 					+ "  \"ticks\": " + session.durations.size() + ",\n"
 					+ "  \"wall_seconds\": " + wallSeconds + ",\n"
+					+ "  \"p50_mspt\": " + percentileMs(session.durations, 0.50) + ",\n"
+					+ "  \"over_50ms_ticks\": " + overBudgetTicks(session.durations) + ",\n"
 					+ "  \"p95_mspt\": " + p95Mspt + ",\n"
 					+ "  \"p99_mspt\": " + p99Mspt + ",\n"
 					+ "  \"attempted_actions\": " + session.attemptedActions + ",\n"

@@ -32,11 +32,21 @@ public final class ConnectedBotProfileGameTests {
 	public void connectedTenFiftyAndHundredPlayerProfiles(GameTestHelper helper) {
 		int profileTicks = requestedTicks();
 		List<Integer> populations = requestedPopulations();
-		List<ServerPlayer> bots = new ArrayList<>(100);
+		int burst = Integer.getInteger("powers.profile.burst", 1);
+		boolean saturation = Boolean.getBoolean("powers.profile.saturation");
+		if (burst < 1 || burst > Math.min(50, populations.getFirst())) {
+			throw new IllegalArgumentException("Burst must be 1–50 and cannot exceed the player count");
+		}
+		int beamTicks = Integer.getInteger("powers.profile.beamTicks", 0);
+		if (beamTicks < 0 || beamTicks > 100 || beamTicks > 0 && beamTicks >= 2 * (populations.getFirst() / burst)) {
+			throw new IllegalArgumentException("Release must precede the same bot’s next cast and be within 0–100 ticks");
+		}
+		List<ServerPlayer> bots = new ArrayList<>(populations.getLast());
 		int[] attempts = new int[populations.size()];
 		int[] successes = new int[populations.size()];
+		int[][] rejected = new int[populations.size()][PROFILE_ACTIONS.size()];
 		helper.onEachTick(() -> exerciseCombatWorkload(helper, populations, bots,
-				attempts, successes));
+				attempts, successes, rejected, burst, beamTicks, saturation));
 		for (int phase = 0; phase < populations.size(); phase++) {
 			int expected = populations.get(phase);
 			int phaseIndex = phase;
@@ -46,15 +56,25 @@ public final class ConnectedBotProfileGameTests {
 				helper.assertTrue(helper.getLevel().getServer().getPlayerCount() >= expected,
 						"Could not establish " + expected + " embedded player connections");
 				helper.assertTrue(ServerTickProfiler.start(helper.getLevel().getServer(), expected,
-						profileTicks, profileLabel(expected, profileTicks), true),
+						profileTicks, profileLabel(expected, profileTicks, burst, beamTicks), true),
 						"A previous profiling phase was still active");
 			});
 			helper.runAtTickTime(startTick + profileTicks + 1L, () -> {
 				helper.assertFalse(ServerTickProfiler.status(
 						helper.getLevel().getServer()).active(),
 						"The " + expected + "-player profile did not publish");
-				helper.assertTrue(attempts[phaseIndex] > 0 && successes[phaseIndex] > 0,
-						"The " + expected + "-player phase did not execute live magic");
+				helper.assertTrue(helper.getLevel().getServer().getPlayerCount() == expected,
+						"Embedded players disconnected during the profile");
+				int capped = saturation ? rejected[phaseIndex][PROFILE_ACTIONS.indexOf("energy_beam")] : 0;
+				com.powers.PowersMod.LOGGER.info("POWERS_BURST players={} attempted={} accepted={} capped_beams={} rejected={} {}",
+						expected, attempts[phaseIndex], successes[phaseIndex], capped, PROFILE_ACTIONS,
+						java.util.Arrays.toString(rejected[phaseIndex]));
+				helper.assertTrue(!saturation || capped > 0, "Saturation scenario never reached the beam limit");
+				helper.assertTrue(attempts[phaseIndex] >= (profileTicks / 2 - 1) * burst
+								&& successes[phaseIndex] + capped == attempts[phaseIndex],
+						"Completed " + successes[phaseIndex] + "/" + attempts[phaseIndex]
+								+ " casts in the " + expected + "-player phase, rejected " + PROFILE_ACTIONS
+								+ " = " + java.util.Arrays.toString(rejected[phaseIndex]));
 			});
 		}
 		helper.runAtTickTime((long) populations.size() * (profileTicks + PHASE_GAP) - 1L, () -> {
@@ -70,28 +90,52 @@ public final class ConnectedBotProfileGameTests {
 	}
 
 	private static void exerciseCombatWorkload(GameTestHelper helper, List<Integer> populations,
-			List<ServerPlayer> bots, int[] attempts, int[] successes) {
+			List<ServerPlayer> bots, int[] attempts, int[] successes, int[][] rejected, int burst, int beamTicks, boolean saturation) {
 		var server = helper.getLevel().getServer();
 		ServerTickProfiler.Status status = ServerTickProfiler.status(server);
 		if (!status.active() || (server.getTickCount() & 1) != 0) return;
 		int phase = populations.indexOf(status.expectedPlayers());
 		if (phase < 0 || bots.size() < status.expectedPlayers()) return;
-		int attempt = attempts[phase]++;
-		int botIndex = Math.floorMod(attempt, status.expectedPlayers());
-		ServerPlayer bot = bots.get(botIndex);
+		for (int i = 0; i < burst; i++) {
+			int attempt = attempts[phase]++;
+			int botIndex = attempt % status.expectedPlayers();
+			// Rotate on later laps when the population divides evenly by the action count.
+			int action = (botIndex + attempt / status.expectedPlayers()) % PROFILE_ACTIONS.size();
+			ServerPlayer bot = bots.get(botIndex);
+			boolean activated = cast(helper, bot, botIndex, PROFILE_ACTIONS.get(action), beamTicks);
+			if (activated) successes[phase]++;
+			else {
+				rejected[phase][action]++;
+				if (saturation && PROFILE_ACTIONS.get(action).equals("energy_beam")) {
+					var beam = PowerRegistry.get("energy_beam").ability();
+					long channels = bots.stream().filter(beam::isSelectionAction).count();
+					helper.assertTrue(channels == 64, "Rejected beam with " + channels + " active channels");
+				}
+			}
+			ServerTickProfiler.recordAction(server, activated);
+		}
+	}
+
+	private static boolean cast(GameTestHelper helper, ServerPlayer bot, int botIndex, String action, int beamTicks) {
 		Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
 		bot.snapTo(origin.add(botIndex % 10, 0.0, botIndex / 10), 0.0F, 0.0F);
 		bot.setDeltaMovement(Vec3.ZERO);
-		String action = PROFILE_ACTIONS.get(Math.floorMod(attempt, PROFILE_ACTIONS.size()));
 		PowerAbilityRuntime.rollbackFailedActivation(bot, action);
 		MagicRuntime.global().clearOwner(bot.getUUID());
 		PlayerPowers.get(bot).forceRestoreEnergy();
 		Power power = PowerRegistry.get(action);
-		boolean activated = power != null && AbilityActivationService.activate(
-				bot, power.ability(), power.id().toString())
-				== AbilityActivationService.Result.ACTIVATED;
-		if (activated) successes[phase]++;
-		ServerTickProfiler.recordAction(server, activated);
+		boolean success = power != null && AbilityActivationService.activate(
+				bot, power.ability(), power.id().toString()) == AbilityActivationService.Result.ACTIVATED;
+		// A timed press uses the normal second-click path. Count initial casts only.
+		if (success && beamTicks > 0 && action.equals("energy_beam")) {
+			helper.runAfterDelay(beamTicks, () -> {
+				if (power.ability().isSelectionAction(bot)) {
+					helper.assertTrue(AbilityActivationService.activate(bot, power.ability(), power.id().toString())
+							== AbilityActivationService.Result.ACTIVATED, "Beam release was rejected");
+				}
+			});
+		}
+		return success;
 	}
 
 	@SuppressWarnings("removal")
@@ -119,15 +163,17 @@ public final class ConnectedBotProfileGameTests {
 	private static List<Integer> requestedPopulations() {
 		int population = Integer.getInteger("powers.profile.population", 0);
 		if (population == 0) return List.of(10, 50, 100);
-		if (population != 10 && population != 50 && population != 100) {
+		if (population < 1 || population > 500) {
 			throw new IllegalArgumentException(
-					"powers.profile.population must be 10, 50, or 100");
+					"powers.profile.population must be 1–500");
 		}
 		return List.of(population);
 	}
 
-	private static String profileLabel(int players, int ticks) {
-		return ticks == PROFILE_TICKS ? players + "p-30m"
+	private static String profileLabel(int players, int ticks, int burst, int beamTicks) {
+		String label = ticks == PROFILE_TICKS ? players + "p-30m"
 				: players + "p-smoke-" + ticks + "t";
+		if (burst > 1) label += "-burst-" + burst;
+		return beamTicks == 0 ? label : label + "-hold-" + beamTicks;
 	}
 }

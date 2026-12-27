@@ -1,0 +1,63 @@
+name: Embedded multiplayer stress
+on:
+  workflow_dispatch:
+  push:
+    branches: [minecraft-26.4]
+    paths: ['.github/workflows/crowd-profile.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crowd-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  combat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POWERS_RUNTIME_WORKER: 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { players: 100, burst: 2, hold: 20, saturation: false }
+          - { players: 200, burst: 4, hold: 20, saturation: false }
+          - { players: 300, burst: 6, hold: 20, saturation: false }
+          - { players: 500, burst: 8, hold: 20, saturation: false }
+          - { players: 300, burst: 10, hold: 0, saturation: true }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve build plugins
+        run: bash scripts/resolve_build_plugins.sh
+      - name: Check spatial indexes and budgets
+        if: matrix.players == 100
+        run: |
+          ./gradlew test --tests '*ChunkSpatialIndexTest' --tests '*MagicRayCollisionIndexTest' \
+            --tests '*ViewerParticleBudgetTest' --tests '*ServerFxTransportTest' \
+            --tests '*ServerTickProfilerTest' --tests '*LongRunHarnessContractTest'
+      - name: Run 600 server ticks with embedded players
+        run: |
+          set -eo pipefail
+          ./gradlew runGameTest --rerun -PpowersConnectedProfile -PpowersProfileTicks=600 \
+            -PpowersProfilePopulation=${{ matrix.players }} -PpowersProfileBurst=${{ matrix.burst }} \
+            -PpowersProfileBeamTicks=${{ matrix.hold }} -PpowersProfileSaturation=${{ matrix.saturation }} \
+            --console=plain | tee combat.log
+          grep 'All 1 required tests passed' combat.log
+          grep 'POWERS_BURST players=' combat.log >> "$GITHUB_STEP_SUMMARY"
+          cat build/run/gameTest/profiles/connected-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-${{ matrix.players }}p-${{ matrix.burst }}-burst
+          path: |
+            combat.log
+            build/run/gameTest/profiles/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,7 +1,6 @@
 package com.powers.util;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -23,7 +22,10 @@ public final class ChunkSpatialIndex<K, V> {
 	private record Cell(String dimension, int x, int z) {
 	}
 
-	private record Entry<V>(String dimension, double x, double z, double radius, V value) {
+	private record Coverage(int minX, int minZ, int maxX, int maxZ) {
+	}
+
+	private record Entry<V>(String dimension, double x, double z, double radius, V value, Coverage coverage) {
 	}
 
 	private static final class WorkCounters {
@@ -36,7 +38,6 @@ public final class ChunkSpatialIndex<K, V> {
 	private final int cellSize;
 	private final Map<K, Entry<V>> entries = new LinkedHashMap<>();
 	private final Map<Cell, Set<K>> cells = new HashMap<>();
-	private final Map<K, Set<Cell>> memberships = new HashMap<>();
 	private final Map<String, WorkCounters> workByDimension = new HashMap<>();
 
 	/** Bounded operational counters; memory is an intentionally conservative estimate. */
@@ -58,12 +59,14 @@ public final class ChunkSpatialIndex<K, V> {
 		Objects.requireNonNull(value, "value");
 		validateGeometry(x, z, radius);
 		remove(key);
-		Entry<V> entry = new Entry<>(dimension, x, z, radius, value);
-		entries.put(key, entry);
-		Set<Cell> occupied = cellsFor(dimension, x, z, radius);
-		memberships.put(key, occupied);
-		for (Cell cell : occupied) {
-			cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(key);
+		Coverage area = coverage(x, z, radius);
+		entries.put(key, new Entry<>(dimension, x, z, radius, value, area));
+		// Long loop counters prevent a wrapped increment if a coordinate saturates at MAX_VALUE.
+		for (long cx = area.minX(); cx <= area.maxX(); cx++) {
+			for (long cz = area.minZ(); cz <= area.maxZ(); cz++) {
+				Cell cell = new Cell(dimension, (int) cx, (int) cz);
+				cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(key);
+			}
 		}
 	}
 
@@ -72,20 +75,31 @@ public final class ChunkSpatialIndex<K, V> {
 		Objects.requireNonNull(dimension, "dimension");
 		validateGeometry(x, z, radius);
 		WorkCounters work = workByDimension.computeIfAbsent(dimension, ignored -> new WorkCounters());
-		Set<K> candidates = new LinkedHashSet<>();
-		for (Cell cell : cellsFor(dimension, x, z, radius)) {
-			candidates.addAll(cells.getOrDefault(cell, Set.of()));
-		}
 		work.queries++;
-		work.candidates += candidates.size();
+		if (entries.isEmpty()) {
+			work.misses++;
+			return List.of();
+		}
+		Coverage area = coverage(x, z, radius);
 		List<V> result = new ArrayList<>();
-		for (K key : candidates) {
-			Entry<V> entry = entries.get(key);
-			if (entry == null || !entry.dimension().equals(dimension)) continue;
-			double combined = radius + entry.radius();
-			double dx = x - entry.x();
-			double dz = z - entry.z();
-			if (dx * dx + dz * dz <= combined * combined) result.add(entry.value());
+		for (long cx = area.minX(); cx <= area.maxX(); cx++) {
+			for (long cz = area.minZ(); cz <= area.maxZ(); cz++) {
+				Set<K> keys = cells.get(new Cell(dimension, (int) cx, (int) cz));
+				if (keys == null) continue;
+				for (K key : keys) {
+					Entry<V> entry = entries.get(key);
+					// Only the first shared cell contributes. This preserves encounter order
+					// without allocating either a set of cells or a set of query candidates.
+					Coverage occupied = entry.coverage();
+					if (cx != Math.max(area.minX(), occupied.minX())
+							|| cz != Math.max(area.minZ(), occupied.minZ())) continue;
+					work.candidates++;
+					double combined = radius + entry.radius();
+					double dx = x - entry.x();
+					double dz = z - entry.z();
+					if (dx * dx + dz * dz <= combined * combined) result.add(entry.value());
+				}
+			}
 		}
 		if (result.isEmpty()) work.misses++;
 		return List.copyOf(result);
@@ -95,9 +109,10 @@ public final class ChunkSpatialIndex<K, V> {
 	public boolean remove(K key) {
 		Entry<V> removed = entries.remove(key);
 		if (removed == null) return false;
-		Collection<Cell> occupied = memberships.remove(key);
-		if (occupied != null) {
-			for (Cell cell : occupied) {
+		Coverage area = removed.coverage();
+		for (long cx = area.minX(); cx <= area.maxX(); cx++) {
+			for (long cz = area.minZ(); cz <= area.maxZ(); cz++) {
+				Cell cell = new Cell(removed.dimension(), (int) cx, (int) cz);
 				Set<K> keys = cells.get(cell);
 				if (keys == null) continue;
 				keys.remove(key);
@@ -121,7 +136,6 @@ public final class ChunkSpatialIndex<K, V> {
 	public void clear() {
 		entries.clear();
 		cells.clear();
-		memberships.clear();
 		workByDimension.clear();
 	}
 
@@ -143,7 +157,7 @@ public final class ChunkSpatialIndex<K, V> {
 			memory += value.estimatedBytes();
 		}
 		return new Diagnostics(queries, candidates, misses, stale,
-				entries.size(), cells.size(), memberships.size(), memory);
+				entries.size(), cells.size(), entries.size(), memory);
 	}
 
 	/** Per-dimension counters used by operator diagnostics without scanning world state. */
@@ -168,18 +182,9 @@ public final class ChunkSpatialIndex<K, V> {
 		return Collections.unmodifiableMap(result);
 	}
 
-	private Set<Cell> cellsFor(String dimension, double x, double z, double radius) {
-		int minX = floorCell(x - radius);
-		int maxX = floorCell(x + radius);
-		int minZ = floorCell(z - radius);
-		int maxZ = floorCell(z + radius);
-		Set<Cell> occupied = new LinkedHashSet<>();
-		for (int cellX = minX; cellX <= maxX; cellX++) {
-			for (int cellZ = minZ; cellZ <= maxZ; cellZ++) {
-				occupied.add(new Cell(dimension, cellX, cellZ));
-			}
-		}
-		return occupied;
+	private Coverage coverage(double x, double z, double radius) {
+		return new Coverage(floorCell(x - radius), floorCell(z - radius),
+				floorCell(x + radius), floorCell(z + radius));
 	}
 
 	private int floorCell(double coordinate) {

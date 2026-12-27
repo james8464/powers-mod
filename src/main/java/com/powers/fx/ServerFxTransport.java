@@ -72,8 +72,10 @@ final class ServerFxTransport {
 		}
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
+		if (budget.exhausted(tick)) return;
 		int adaptiveCount = AdaptiveFxBudget.scaleCount(count, adaptiveScale(level), 1);
 		for (ServerPlayer viewer : nearby(level, position, BURST_RANGE)) {
+			if (budget.exhausted(tick)) break;
 			Vec3 eye = viewer.getEyePosition();
 			double distanceSquared = eye.distanceToSqr(position);
 			Vec3 offset = position.subtract(eye);
@@ -124,9 +126,11 @@ final class ServerFxTransport {
 		Vec3 midpoint = from.add(to).scale(0.5);
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
+		if (budget.exhausted(tick)) return;
 		FxPayloadBatch.Beam payloads = FxPayloadBatch.beam(eventId, style,
 				from.x, from.y, from.z, to.x, to.y, to.z, color);
 		for (ServerPlayer viewer : nearby(level, midpoint, scope.maximumRange())) {
+			if (budget.exhausted(tick)) break;
 			int granted = claim(budget, tick, viewer, midpoint, requested,
 					scope, FxShapeFamily.BEAM);
 			if (granted <= 0) continue;
@@ -188,6 +192,8 @@ final class ServerFxTransport {
 		requested = AdaptiveFxBudget.scaleCount(requested, adaptiveScale(level), 6);
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
+		boolean essential = kind == ShapeFxKind.WARD || kind == ShapeFxKind.WARD_BREAK;
+		if (!essential && budget.exhausted(tick)) return;
 		long eventId = Integer.toUnsignedLong(Objects.hash(tick, center, radius,
 				height, rgb, phase, kind));
 		FxPayloadBatch.Shape payloads = FxPayloadBatch.shape(eventId, kind,
@@ -199,6 +205,7 @@ final class ServerFxTransport {
 		};
 		if (scope != FxLodScope.LOCAL) requested = Math.max(family.minimumSamples(), requested);
 		for (ServerPlayer viewer : nearby(level, center, scope.maximumRange())) {
+			if (!essential && budget.exhausted(tick)) break;
 			// Ward renewals carry entity state, not particles. A crowded spell must
 			// never exhaust the owner's membrane or swallow a shatter notification.
 			if (kind == ShapeFxKind.WARD && viewer.distanceToSqr(center) <= 64 * 64) {

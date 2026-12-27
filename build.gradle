@@ -473,6 +473,13 @@ tasks.named("runGameTest") {
 			systemProperty "powers.profile.population",
 					providers.gradleProperty("powersProfilePopulation").get()
 		}
+		if (providers.gradleProperty("powersProfileBurst").isPresent()) {
+			systemProperty "powers.profile.burst", providers.gradleProperty("powersProfileBurst").get()
+		}
+		if (providers.gradleProperty("powersProfileBeamTicks").isPresent()) {
+			systemProperty "powers.profile.beamTicks", providers.gradleProperty("powersProfileBeamTicks").get()
+		}
+		systemProperty "powers.profile.saturation", providers.gradleProperty("powersProfileSaturation").getOrElse("false")
 	} else if (providers.gradleProperty("gameTestFilter").isPresent()) {
 		systemProperty "fabric-api.gametest.filter", providers.gradleProperty("gameTestFilter").get()
 	}

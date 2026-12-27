@@ -17,16 +17,14 @@ public final class MagicRayCollisionIndex {
 	public record Collision(MagicRaySegment submitted, MagicRaySegment existing, Vec3 point) {
 	}
 
-	private record PairKey(String firstOwner, String secondOwner, String firstAction, String secondAction) {
+	private record PairKey(UUID firstOwner, UUID secondOwner, String firstAction, String secondAction) {
 		private static PairKey of(MagicRaySegment first, MagicRaySegment second) {
-			String ownerA = first.owner().toString();
-			String ownerB = second.owner().toString();
-			String actionA = first.action();
-			String actionB = second.action();
-			return new PairKey(ownerA.compareTo(ownerB) <= 0 ? ownerA : ownerB,
-					ownerA.compareTo(ownerB) <= 0 ? ownerB : ownerA,
-					actionA.compareTo(actionB) <= 0 ? actionA : actionB,
-					actionA.compareTo(actionB) <= 0 ? actionB : actionA);
+			boolean ownersOrdered = first.owner().compareTo(second.owner()) <= 0;
+			boolean actionsOrdered = first.action().compareTo(second.action()) <= 0;
+			return new PairKey(ownersOrdered ? first.owner() : second.owner(),
+					ownersOrdered ? second.owner() : first.owner(),
+					actionsOrdered ? first.action() : second.action(),
+					actionsOrdered ? second.action() : first.action());
 		}
 	}
 
@@ -85,8 +83,7 @@ public final class MagicRayCollisionIndex {
 		if (owner == null) return;
 		byDimension.values().forEach(segments -> segments.removeIf(segment -> segment.owner().equals(owner)));
 		byDimension.values().removeIf(ArrayDeque::isEmpty);
-		String value = owner.toString();
-		lastCollision.keySet().removeIf(key -> key.firstOwner().equals(value) || key.secondOwner().equals(value));
+		lastCollision.keySet().removeIf(key -> key.firstOwner().equals(owner) || key.secondOwner().equals(owner));
 	}
 
 	public int activeSegmentCount() {

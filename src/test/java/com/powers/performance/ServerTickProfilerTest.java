@@ -20,6 +20,12 @@ class ServerTickProfilerTest {
 	}
 
 	@Test
+	void onlyTicksOverTheTwentyTpsBudgetCountAsMisses() {
+		assertEquals(0, ServerTickProfiler.overBudgetTicks(List.of()));
+		assertEquals(1, ServerTickProfiler.overBudgetTicks(List.of(49_999_999L, 50_000_000L, 50_000_001L)));
+	}
+
+	@Test
 	void emptyProfilesHaveZeroPercentiles() {
 		assertEquals(0.0, ServerTickProfiler.percentileMs(List.of(), 0.95));
 	}

@@ -10,6 +10,10 @@ import com.powers.progression.BossContributionManager;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.Comparator;
 
 /** Live once-per-encounter damage, support, control, and anti-duplicate proof. */
 public final class BossContributionGameTests {
@@ -39,6 +43,10 @@ public final class BossContributionGameTests {
 		int damagePowerKillsBefore = SkillQuestTracker.deedCount(damage, SkillDeed.POWER_KILL);
 
 		boss.hurtServer(level, PowerDamage.source(damage), 12.0F);
+		// In the corners of the lookup box the healer is still outside the encounter sphere.
+		idle.setPos(boss.getX() + 80.0, 100.0, boss.getZ() + 80.0);
+		BossContributionManager.recordSupport(idle, damage, 6.0F);
+		idle.setPos(boss.getX() + 5.0, 100.0, boss.getZ());
 		damage.setHealth(10.0F);
 		helper.assertTrue(new LifeBloomAbility().activate(support, PlayerPowers.get(support)),
 				"Life Bloom support cast was rejected");
@@ -110,6 +118,30 @@ public final class BossContributionGameTests {
 		helper.assertTrue(SkillQuestTracker.deedCount(finisher,
 				SkillDeed.POWER_KILL) == finisherPowerKillsBefore + 1,
 				"Duplicate First Vessel resolution changed power-kill credit");
+		assertCrowdedRaidCredit(helper);
 		helper.succeed();
+	}
+
+	@SuppressWarnings("removal")
+	private static void assertCrowdedRaidCredit(GameTestHelper helper) {
+		var boss = helper.spawn(PowersEntities.DARK_HERALD, new BlockPos(8, 3, 8));
+		var players = new ArrayList<ServerPlayer>();
+		for (int i = 0; i < 25; i++) {
+			var player = helper.makeMockServerPlayerInLevel();
+			player.setPos(boss.getX() + i + 1, boss.getY(), boss.getZ());
+			players.add(player);
+		}
+		players.sort(Comparator.comparing(ServerPlayer::getUUID));
+		var finisher = players.getLast();
+		for (var player : players) {
+			if (player != finisher) BossContributionManager.recordControl(player, boss, 20);
+		}
+		boss.hurtServer(helper.getLevel(), PowerDamage.source(finisher), 50_000.0F);
+		helper.assertTrue(SkillQuestTracker.deedCount(finisher, SkillDeed.BOSS_KILL) == 1,
+				"Raid cap excluded the finisher with the last UUID");
+		helper.assertTrue(players.stream().mapToInt(p -> SkillQuestTracker.deedCount(p, SkillDeed.BOSS_KILL)).sum() == 24,
+				"Raid rewards must reserve a place for the finisher inside the 24 award limit");
+		helper.assertTrue(players.stream().mapToInt(p -> SkillQuestTracker.deedCount(p, SkillDeed.POWER_KILL)).sum() == 1,
+				"Shared boss deeds must not duplicate power kills");
 	}
 }

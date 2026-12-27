@@ -11,6 +11,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagicRayCollisionIndexTest {
 	@Test
+	void reversedSignedOwnersShareCooldownUntilOneLeaves() {
+		var index = new MagicRayCollisionIndex();
+		var first = new UUID(Long.MIN_VALUE, 8L);
+		var second = new UUID(Long.MAX_VALUE, 4L);
+		assertTrue(index.submit(ray(first, "void_beam", 0, -4, 0, 4, 10)).isEmpty());
+		assertTrue(index.submit(ray(second, "energy_beam", -4, 0, 4, 0, 10)).isPresent());
+		assertTrue(index.submit(ray(first, "void_beam", 0, -4, 0, 4, 11)).isEmpty());
+		index.clearOwner(second);
+		assertTrue(index.submit(ray(second, "energy_beam", -4, 0, 4, 0, 12)).isPresent());
+	}
+
+	@Test
 	void secondCrossingRayProducesOneCollisionThenPairCooldownSuppressesSpam() {
 		MagicRayCollisionIndex index = new MagicRayCollisionIndex();
 		UUID sun = UUID.fromString("00000000-0000-0000-0000-000000000001");

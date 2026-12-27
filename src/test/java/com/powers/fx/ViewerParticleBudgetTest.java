@@ -11,6 +11,18 @@ class ViewerParticleBudgetTest {
 	private static final UUID SECOND = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
 	@Test
+	void exhaustionIsGlobalForOneTickButNeverLeaksIntoTheNext() {
+		var budget = new ViewerParticleBudget(3, 2, 64);
+		assertEquals(2, budget.claim(1, FIRST, 2, 1));
+		assertEquals(false, budget.exhausted(1));
+		assertEquals(1, budget.claim(1, SECOND, 2, 1));
+		assertEquals(true, budget.exhausted(1));
+		assertEquals(0, budget.claim(1, FIRST, 3, 1, 1));
+		assertEquals(false, budget.exhausted(2));
+		assertEquals(2, budget.claim(2, FIRST, 2, 1));
+	}
+
+	@Test
 	void chargesEveryActualRecipientAgainstServerAndViewerCaps() {
 		ViewerParticleBudget budget = new ViewerParticleBudget(70, 50, 128.0);
 

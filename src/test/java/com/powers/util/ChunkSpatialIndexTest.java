@@ -9,6 +9,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChunkSpatialIndexTest {
 	@Test
+	void sharedCellsPreserveFirstEncounterOrderAndCountEachCandidateOnce() {
+		ChunkSpatialIndex<String, Integer> index = new ChunkSpatialIndex<>(16);
+		index.put("east", "world", 16, 0, 16, 1);
+		index.put("west", "world", -16, 0, 32, 2);
+		index.put("edge", "world", 24, 0, 8, 3);
+		assertEquals(java.util.List.of(2, 1, 3), index.nearby("world", 0, 0, 16));
+		assertEquals(3, index.diagnostics().candidates());
+		index.put("west", "other", 64, 64, 1, 4);
+		assertEquals(java.util.List.of(1, 3), index.nearby("world", 0, 0, 16));
+		assertEquals(5, index.diagnostics().candidates());
+		index.remove("east");
+		index.remove("edge");
+		index.remove("west");
+		assertEquals(0, index.cellCount());
+	}
+
+	@Test
+	void finiteSaturatedCellCoordinatesDoNotWrapDuringLookupOrRemoval() {
+		var index = new ChunkSpatialIndex<String, Integer>(1);
+		index.put("a", "world", Integer.MAX_VALUE, Integer.MAX_VALUE, 1, 42);
+		assertEquals(java.util.List.of(42), index.nearby("world", Integer.MAX_VALUE, Integer.MAX_VALUE, 1));
+		assertTrue(index.remove("a"));
+		assertEquals(0, index.cellCount());
+	}
+
+	@Test
 	void nearbyUsesDimensionAndExactRadiusWhileReplacementRemovesGhostCells() {
 		ChunkSpatialIndex<String, String> index = new ChunkSpatialIndex<>(16);
 		index.put("near", "overworld", 8.0, 8.0, 3.0, "near-value");

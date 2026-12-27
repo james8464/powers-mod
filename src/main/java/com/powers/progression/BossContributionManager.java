@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
+import java.util.UUID;
 
 /** Server-thread runtime for bounded, once-per-boss contribution credit. */
 public final class BossContributionManager {
@@ -37,8 +38,8 @@ public final class BossContributionManager {
 				|| !(actor.level() instanceof ServerLevel level)) return;
 		long tick = level.getServer().getTickCount();
 		for (LivingEntity boss : nearbyBosses(level, actor)) {
-			if (!eligibleAt(boss, beneficiary)
-					|| !LEDGER.hasActivity(boss.getUUID(), beneficiary.getUUID())) continue;
+			if (!eligibleAt(boss, actor) || !eligibleAt(boss, beneficiary)
+					|| !LEDGER.hasRecentActivity(boss.getUUID(), beneficiary.getUUID(), tick)) continue;
 			LEDGER.noteSupport(boss.getUUID(), actor.getUUID(), amount, tick);
 		}
 	}
@@ -54,16 +55,13 @@ public final class BossContributionManager {
 	/** Resolves one encounter and removes its ledger before granting any rewards. */
 	public static int resolve(LivingEntity boss, DamageSource source) {
 		if (!isSupportedBoss(boss) || !(boss.level() instanceof ServerLevel level)) return 0;
-		if (source != null && source.getEntity() instanceof ServerPlayer killer && eligibleAt(boss, killer)) {
-			LEDGER.noteDamage(boss.getUUID(), killer.getUUID(),
-					BossContributionRules.DAMAGE_THRESHOLD, level.getServer().getTickCount());
-		}
-		List<java.util.UUID> qualified = LEDGER.resolve(boss.getUUID(),
-				level.getServer().getTickCount(), id -> {
+		UUID finisher = source != null && source.getEntity() instanceof ServerPlayer killer ? killer.getUUID() : null;
+		List<UUID> qualified = LEDGER.resolve(boss.getUUID(),
+				level.getServer().getTickCount(), finisher, id -> {
 					ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
 					return player != null && eligibleAt(boss, player);
 				});
-		for (java.util.UUID id : qualified) {
+		for (UUID id : qualified) {
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
 			if (player != null) SkillQuestTracker.recordBossContribution(player);
 		}
