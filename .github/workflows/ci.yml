@@ -25,6 +25,11 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Install isolated verification dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/powers-verification"
+          "$RUNNER_TEMP/powers-verification/bin/python3" -m pip install -r scripts/requirements-verification.txt
+          echo "$RUNNER_TEMP/powers-verification/bin" >> "$GITHUB_PATH"
       - run: ./gradlew clean check --no-daemon
       - run: ./gradlew verifyItemDocs verifyMagicDocs verifyRankDocs --no-daemon
       - run: python3 scripts/generate_item_docs.py
