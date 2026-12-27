@@ -12,6 +12,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShadowInferenceTest {
 	@Test
+	void independentHypotheticalsSkipUnrelatedHistoryAndLocation() {
+		var memory = List.of(new ShadowConversationMemory.Turn("Name my sword", "Blackthorn."));
+		String prompt = ShadowInference.prompt(ShadowLocalDialogue.compact(memory,
+				"hunt=3 left", "", "If the sun went out, where would you take me?", ""));
+		assertTrue(prompt.contains("sun went out"));
+		assertFalse(prompt.contains("Blackthorn"));
+		assertFalse(prompt.contains("3 left"));
+		String followup = ShadowInference.prompt(ShadowLocalDialogue.compact(memory,
+				"hunt=3 left", "", "What if I lose it?", ""));
+		assertTrue(followup.contains("Blackthorn"));
+	}
+
+	@Test
 	void customModelOnlyUsesALocalWeightsFile(@TempDir Path config) throws IOException {
 		assertThrows(IOException.class, () -> ShadowInference.localWeights(config));
 		Path model = Files.writeString(config.resolve("powers-shadow.gguf"), "GGUF");

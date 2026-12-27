@@ -81,6 +81,18 @@ public final class ShadowWorker {
 				.setUseChatTemplate(false).setCachePrompt(true)
 				.setNPredict(REPLY_TOKENS).setTemperature(0.55f).setTopP(0.9f)
 				.setStopStrings("<|im_end|>", "<|im_start|>", "<|endoftext|>", "\n");
-		return model.complete(inference).strip();
+		// Stop as soon as we have a useful spoken sentence. Do not race another owner's queued turn.
+		var tokens = model.generate(inference).iterator();
+		StringBuilder reply = new StringBuilder();
+		try {
+			while (tokens.hasNext()) {
+				reply.append(tokens.next().text);
+				int end = reply.length() - 1;
+				if (end >= 18 && ".!?".indexOf(reply.charAt(end)) >= 0) break;
+			}
+		} finally {
+			if (tokens.hasNext()) tokens.cancel();
+		}
+		return reply.toString().strip();
 	}
 }

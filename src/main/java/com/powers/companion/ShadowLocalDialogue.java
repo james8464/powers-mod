@@ -173,8 +173,9 @@ final class ShadowLocalDialogue {
 			LAST_OFF_HAND.put(id, equipment);
 			before = equipment.previous();
 		}
+		// Only free conversation waits for inference. Leave room for a CPU host running two clients.
 		var request = new Request(question, visible ? "" : fact, fallback, scene, before, visible,
-				System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(1800));
+				System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(embedded == null ? 1800 : 2800));
 		if (previous != null) {
 			// Keep the earliest two follow-ups and let a burst replace only the tail.
 			if (previous.waiting.size() >= 3) previous.waiting.removeLast();
@@ -256,14 +257,17 @@ final class ShadowLocalDialogue {
 			String question, String plan) {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", """
-				You're Shadow, my reflection made flesh by the Darkness. Speak to me as your only accomplice.
-				You're dry, possessive and ruthless with enemies. You want me alive, even when we disagree.
-				Answer the question first. Use a concrete detail if relevant. One or two short sentences.
-				No narration, labels, invented memories or claims that you acted. Only the game confirms actions.
+				You're Shadow, the player's sinister reflection in Minecraft. You're loyal to them alone and ruthless with enemies. Keep them alive. Speak to them as "you".
+				Answer in one short, cold, concrete sentence. Name real things. No pep talks, poetry, titles or stage directions. Never invent memories or say you acted.
+				Player: Why protect me?
+				Shadow: I'd rather keep my face.
+				Player: They're at the door.
+				Shadow: Let one in. Bolt it behind him.
 				"""));
 		String q = question.toLowerCase(Locale.ROOT);
 		boolean follow = q.matches(".*\\b(why|again|that|it|them|he|she|they|last|before|remember|more|instead|we)\\b.*");
-		int keep = follow ? 3 : 1;
+		boolean hypothetical = q.matches("^(?:if |suppose |imagine |what if ).*");
+		int keep = hypothetical && !q.matches(".*\\b(it|that|them|they|he|she|again|instead)\\b.*") ? 0 : follow ? 3 : 1;
 		for (int i = Math.max(0, history.size() - keep); i < history.size(); i++) {
 			var turn = history.get(i);
 			if (turn.owner().isBlank() || turn.shadow().isBlank()) continue;
@@ -272,7 +276,7 @@ final class ShadowLocalDialogue {
 		}
 		String context = fact.isBlank() ? "" : "Fact: " + clean(fact) + "\n";
 		if (!plan.isBlank()) context += clean(plan) + "\n";
-		if (q.matches(".*\\b(here|where|danger|fight|around|nearby|now|next|do i|help|tactic|should|plan|hunt|enemy|enemies|hurt|behind|ready)\\b.*")) {
+		if (!hypothetical && q.matches(".*\\b(here|where|danger|fight|around|nearby|now|next|do i|help|tactic|should|plan|hunt|enemy|enemies|hurt|behind|ready)\\b.*")) {
 			context += clean(scene) + "\n";
 		}
 		messages.add(Map.of("role", "user", "content", context + clean(question) + tone(history, scene, question)));

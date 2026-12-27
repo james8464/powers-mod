@@ -108,9 +108,15 @@ final class ShadowHunt {
 		return switch (q) {
 			case "how many are left", "how many left", "how many are still alive", "are they dead",
 					"did you kill them", "did you get them", "is it dead", "are you done", "who's left",
-					"how is the hunt going", "did you kill it", "how did it go", "how many did you kill" -> report(now);
+					"how is the hunt going", "did you kill it", "how did it go", "how many did you kill" -> followUp(now);
 			default -> "";
 		};
+	}
+
+	private String followUp(long now) {
+		if (active() || now >= reportUntil || lastReport.isEmpty() || fallen != total) return report(now);
+		String count = total == 1 ? "that one" : total == 2 ? "both" : "all " + total;
+		return "None left. I watched " + count + " fall.";
 	}
 
 	String report(long now) {
