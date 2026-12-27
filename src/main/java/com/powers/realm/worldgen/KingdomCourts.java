@@ -43,12 +43,19 @@ final class KingdomCourts {
 
 	static void bazaar(KingdomLot p, int style) {
 		var c = p.c;
-		p.box(-6,0,-22,6,0,22,Blocks.POLISHED_ANDESITE);
+		for (int z = -22; z<=22; z++) {
+			if (!p.near(-6,z,6,z)) continue;
+			int bend = (int)Math.round(Math.sin((style+z)*.21)*1.6);
+			for (int x = -3; x<=3; x++) {
+				int grain = RealmLandscape.hash(x+style,z);
+				p.put(bend+x,0,z,grain%3==0 ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
+			}
+		}
 		for (int s = -1; s <= 1; s += 2) {
-			p.box(5*s,0,-22,5*s,0,22,c.trim);
 			for (int i = -1; i <= 1; i++) {
 				int z = 14*i + s * (style % 3 - 1);
-				stall(p.at((10 + (i&1))*s, z, s > 0 ? 1 : 3), style + 7 + i + s*2);
+				if (i==s && (style+s)%3==0) tree(p,11*s,z,style+5,5);
+				else stall(p.at((10 + (i&1))*s, z, s > 0 ? 1 : 3), style + 7 + i + s*2);
 			}
 			KingdomLot rear = p.at(19*s, 0, s > 0 ? 1 : 3);
 			rear.box(-15,0,-1,15,0,1,Blocks.COARSE_DIRT);
@@ -70,26 +77,47 @@ final class KingdomCourts {
 
 	static void tree(KingdomLot p, int x, int z, int seed, int r) {
 		if (!p.near(x-r,z-r,x+r,z+r)) return;
-		var c = p.c;
-		int h = r + 4 + seed % 4;
-		Block crown = switch (c.index) {
-			case 0, 1 -> Blocks.YELLOW_POPLAR_LEAVES;
-			case 2, 6 -> Blocks.CHERRY_LEAVES;
+		int h = r*2 + 2 + seed%4;
+		Block leaves = switch (p.c.index) {
+			case 0 -> Blocks.OAK_LEAVES;
+			case 1, 2 -> Blocks.YELLOW_POPLAR_LEAVES;
 			case 4, 5 -> Blocks.PALE_OAK_LEAVES;
+			case 6 -> Blocks.CHERRY_LEAVES;
 			default -> seed % 2 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
 		};
-		p.box(x-2,0,z-2,x+2,0,z+2,Blocks.MOSS_BLOCK);
-		p.box(x,1,z,x,h,z,Blocks.DARK_OAK_LOG);
+		int lean = seed%2==0 ? -1 : 1;
+		// An offset fork, a rough moss bank and individual fruit below the crown.
+		p.box(x,1,z,x,h/2+1,z,Blocks.OAK_LOG);
+		p.box(x+lean,h/2,z,x+lean,h,z,Blocks.OAK_LOG);
+		if (r>=4) {
+			p.box(x+lean,1,z,x+lean,3,z,Blocks.OAK_LOG);
+			p.box(x,1,z+1,x,2,z+1,Blocks.OAK_LOG);
+		}
 		for (int i = 0; i < 4; i++) {
 			KingdomLot b = p.at(x,z,i);
-			b.line(0,h-4,0,r-1,h-1,0,Blocks.DARK_OAK_WOOD);
-			b.put(1,1,1,seed % 2 == 0 ? Blocks.ALLIUM : Blocks.AZURE_BLUET);
+			int fork = h-5+(seed+i)%3;
+			b.line(0,fork,0,r-2,h-1,0,Blocks.OAK_WOOD);
+			b.box(0,fork,0,1,fork+1,0,Blocks.OAK_WOOD);
+			b.put(1,0,1,Blocks.MOSS_BLOCK);
+			b.put(1,1,1,i%2==0 ? Blocks.SHORT_GRASS : p.c.index==0 ? Blocks.POPPY : Blocks.AZURE_BLUET);
+			if ((seed+i)%3==0) {
+				b.put(2,1,0,Blocks.MOSSY_COBBLESTONE);
+				b.put(2,2,0,Blocks.MOSS_CARPET);
+			}
 		}
 		for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-			int edge = r*r - dx*dx - dz*dz;
-			if (edge < 0 || !p.near(x+dx,z+dz,x+dx,z+dz)) continue;
-			int top = (int)Math.sqrt(edge) + Math.floorMod(dx*13+dz*31+seed,3)/2;
-			p.box(x+dx,h-1-edge/12,z+dz,x+dx,h+top,z+dz,crown);
+			int u=x+dx, v=z+dz;
+			if (!p.near(u,v,u,v)) continue;
+			int hash = RealmLandscape.hash(seed+dx,dz);
+			int edge = r*r - dx*dx - dz*dz + hash%7-2;
+			if (edge<0) continue;
+			int top = h+(int)Math.sqrt(edge) + (dx*lean>1 ? 1 : 0);
+			if (r>=4) top += (int)Math.round(1.1*Math.cos(.92*dx+.62*dz+seed) + .78*Math.sin(dz+seed));
+			int low = h-1-edge/11-hash%3;
+			Block crown = p.c.index==0 && hash%4==0 ? Blocks.AZALEA_LEAVES : leaves;
+			p.box(u,low,v,u,top,v,crown);
+			if (p.c.index==0 && hash%7==1 && edge<r*r-2) p.put(u,low-1,v,Blocks.RED_MUSHROOM_BLOCK);
+			else if (hash%9==2) p.box(u,low-2,v,u,low-1,v,crown);
 		}
 	}
 

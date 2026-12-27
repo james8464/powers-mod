@@ -1,6 +1,7 @@
 package com.powers.power.crystals;
 
 import com.powers.PowersMod;
+import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +40,7 @@ public final class KingdomPassageGameTests {
 		var hub = new BlockPos(KingdomPassage.HUB.x(),65,KingdomPassage.HUB.z());
 		for (var pos : new BlockPos[]{start,city,hub}) load(h,middle,pos);
 		var player = RiteTestPilot.survival(h);
+		var messages = BossControlResponseGameTests.capture(player);
 		var id = player.getUUID();
 		var roof = middle.getBlockState(city.above());
 		var stone = middle.getBlockState(city.below());
@@ -63,12 +66,23 @@ public final class KingdomPassageGameTests {
 		h.runAfterDelay(40, () -> {
 			h.assertTrue(player.blockPosition().equals(start) && !TravelChunkLoader.busy(id),
 					"Movement did not cancel the first crossing");
-			RealmWaystep.start(player,RealmAtlas.BETWEEN,destination,null,null);
+			player.setShiftKeyDown(true);
 		});
-		h.runAfterDelay(48, () -> middle.setBlock(city.above(),Blocks.STONE.defaultBlockState(),3));
+		h.runAfterDelay(48, () -> {
+			player.setShiftKeyDown(false);
+			messages.clear();
+			middle.setBlock(city.above(),Blocks.STONE.defaultBlockState(),3);
+		});
 		h.runAfterDelay(80, () -> {
 			h.assertTrue(player.blockPosition().equals(start), "Arrived in a blocked doorway");
 			middle.setBlock(city.above(),roof,3);
+		});
+		h.runAfterDelay(110, () -> {
+			h.assertTrue(messages.stream().anyMatch(packet -> packet.overlay()
+					&& packet.content().getContents() instanceof TranslatableContents text
+					&& text.getKey().equals("waystep.powers.blocked")), "No blocked crossing feedback");
+			h.assertFalse(messages.stream().anyMatch(packet -> packet.overlay()
+					&& packet.content().getString().contains("Crouch to cross")), "Gate hint hid blocked crossing feedback");
 		});
 		h.runAfterDelay(145, () -> {
 			h.assertFalse(TravelChunkLoader.busy(id), "Failed crossing leaked a ticket");

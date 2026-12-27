@@ -54,6 +54,26 @@ class KingdomTerrainTest {
 	}
 
 	@Test
+	void terracesKeepRoofsLevelAndRoadsClimbable() {
+		for (var k : ALL) {
+			int i = k.ordinal();
+			for (int x=-217;x<=217;x++) for (int z=-217;z<=217;z++) {
+				int h = KingdomLandscape.terrace(i,x,z);
+				if (Math.min(Math.abs(x),Math.abs(z))<=24 || Math.max(Math.abs(x),Math.abs(z))<=86)
+					assertEquals(0,h);
+				assertTrue(Math.abs(h-KingdomLandscape.terrace(i,x+1,z))<=1);
+				assertTrue(Math.abs(h-KingdomLandscape.terrace(i,x,z+1))<=1);
+			}
+			for (int x : new int[]{-187,-123,-48,48,123,187})
+				for (int z : new int[]{-187,-123,-48,48,123,187}) {
+					int h=KingdomLandscape.terrace(i,x,z);
+					for(int u=-21;u<=21;u++) for(int v=-21;v<=21;v++)
+						assertEquals(h,KingdomLandscape.terrace(i,x+u,z+v));
+				}
+		}
+	}
+
+	@Test
 	void sevenSpokesAndTheWhiteRoadHaveClearApproachesAndNineUsableLandingCells() {
 		pad(HUB_X,HUB_Z+16);
 		pad(HUB_X,HUB_Z+52);

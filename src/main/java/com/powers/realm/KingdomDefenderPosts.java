@@ -26,6 +26,16 @@ public final class KingdomDefenderPosts {
 			PowersMod.id("middleworld"));
 	private static final List<Post> POSTS = posts();
 
+	private record Hearth(BlockPos feet, boolean sheep, String id) {
+		Hearth(int x,int z,boolean sheep) {
+			this(new BlockPos(ColourKingdom.HUB_X+x,65,ColourKingdom.HUB_Z+z),sheep,"hearth_"+x+"_"+z);
+		}
+	}
+	private static final List<Hearth> HEARTHS = List.of(
+			new Hearth(14,23,false), new Hearth(-13,23,false), new Hearth(24,-15,false),
+			new Hearth(14,-24,false), new Hearth(-24,14,false), new Hearth(-14,-23,false),
+			new Hearth(-52,21,true), new Hearth(-54,19,true));
+
 	private KingdomDefenderPosts() {}
 
 	record Post(ColourKingdom kingdom, BlockPos feet, boolean guard, String id) {}
@@ -60,6 +70,16 @@ public final class KingdomDefenderPosts {
 		if (level == null || level.players().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		int budget = 4;
+		for (var home : HEARTHS) {
+			var pos = home.feet();
+			if (!LoadedChunks.contains(level,pos) || !vacant(level,progress,home.id(),pos)) continue;
+			Mob mob = home.sheep() ? EntityTypes.SHEEP.create(level,EntitySpawnReason.STRUCTURE)
+					: EntityTypes.VILLAGER.create(level,EntitySpawnReason.STRUCTURE);
+			if (place(level,pos,mob) && level.addFreshEntity(mob)) {
+				progress.complete(level.dimension().identifier().toString(),home.id());
+				if (--budget==0) return;
+			}
+		}
 		for (var post : POSTS) {
 			if (LoadedChunks.contains(level, post.feet()) && settle(level, post, progress) && --budget == 0) return;
 		}
@@ -68,15 +88,10 @@ public final class KingdomDefenderPosts {
 	static boolean settle(ServerLevel level, Post post, RealmLandmarkSavedData progress) {
 		String dimension = level.dimension().identifier().toString();
 		BlockPos pos = post.feet();
-		if (progress.isComplete(dimension, post.id()) || !level.getBlockState(pos.below()).isSolidRender()
-				|| !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
+		if (!vacant(level,progress,post.id(),pos)) return false;
 		Mob resident = post.guard() ? PowersEntities.KINGDOM_DEFENDER.create(level, EntitySpawnReason.STRUCTURE)
 				: EntityTypes.VILLAGER.create(level, EntitySpawnReason.STRUCTURE);
-		if (resident == null) return false;
-		resident.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
-		if (!level.noCollision(resident)) return false;
-		resident.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
-		resident.setPersistenceRequired();
+		if (!place(level,pos,resident)) return false;
 		if (resident instanceof KingdomDefender guard) {
 			guard.setKingdom(post.kingdom());
 			guard.setHomeTo(pos, 22);
@@ -96,6 +111,21 @@ public final class KingdomDefenderPosts {
 		}
 		if (!level.addFreshEntity(resident)) return false;
 		progress.complete(dimension, post.id());
+		return true;
+	}
+
+	private static boolean vacant(ServerLevel level, RealmLandmarkSavedData progress, String id, BlockPos pos) {
+		return !progress.isComplete(level.dimension().identifier().toString(),id)
+				&& level.getBlockState(pos.below()).isSolidRender()
+				&& level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above());
+	}
+
+	private static boolean place(ServerLevel level, BlockPos pos, Mob resident) {
+		if (resident == null) return false;
+		resident.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+		if (!level.noCollision(resident)) return false;
+		resident.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+		resident.setPersistenceRequired();
 		return true;
 	}
 }

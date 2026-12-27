@@ -122,6 +122,28 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **Pressure.** In Light and Darkness the pressure rises 24, 48 and 72 blocks from the hub. Intruders lose energy and risk Weakness, Slowness or Wither. The last two minutes of each twelve-minute cycle bring Whiteout or Dark Eclipse and one extra pressure tier. Matching fighters gain 20% melee damage, four armour points and 15% knockback resistance at home. Raise Music to hear each realm’s score.
 
+### Rainbow Hub and the seven kingdoms
+
+When the ferries stopped, seven crews took one stone apiece from the Last Ferry. They raised a new well in the mountains and laid their stones around its rim. Each crew keeps a different road open. The white arch is the promise they made to one another that everyone gets a way home.
+
+Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode. Sneak-use it facing the horizon until **Rainbow Hub** appears, about half a second between clicks. Look up at least 60° and sneak-use the same crystal within ten seconds. Stand still for 1.5 seconds. Operators can visit directly with `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 180 0`.
+
+Follow a coloured path from the well. **Crouch on the lodestone under the arch**, release crouch and stay still while the gate charges. No item is needed. New terrain can take a few more seconds to load. To return, crouch again on the kingdom’s arrival stone after the six-second cooldown. The white arch to the south leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
+
+| Gate from the well | Kingdom and centre X, Z | Look for | Watch power | Market |
+| --- | --- | --- | --- | --- |
+| North · Red | Emberwatch · 8, −4216 | Muster hall, rose window, archery range | Ignites attackers | Weaponsmith |
+| Northeast · Orange | Coppercross · 1160, −4216 | Geared foundry, furnace towers and dye yards | Pushes enemies back or shatters frost | Shepherd |
+| East · Yellow | Sunspire · 1160, −3064 | Sun calendar, granaries and windmills | Lightning strike | Farmer |
+| Southeast · Green | Elderbough · 1160, −1912 | Council beneath the tree and irrigated orchards | Roots a foe and heals the defender | Fletcher |
+| Southwest · Blue | Tidehaven · −1144, −1912 | Tide tower and lock basins | Extinguishes fire and chills vulnerable foes | Fisherman |
+| West · Indigo | Nightglass · −1144, −3064 | Star charts and mechanical orrery | Weakness and brief magic suppression | Cartographer |
+| Northwest · Violet | Irisfall · −1144, −4216 | Flowering crown and cloisters | Lifts attackers off the ground | Cleric |
+
+Each walled town spans 481 blocks. Follow the north road from the arrival gate to the throne. The surrounding quarters have eight guard posts and eight merchants. Residents settle once when their chunks load with mob spawning enabled. The watch fights hostile mobs and respects the Middleworld truce. Amethyst suppresses its powers.
+
+**Existing saves** need unexplored chunks at the hub and destination. The generator leaves your builds alone. If a gate is missing or its landing is blocked, travel fails safely. For a complete tour use a fresh test world.
+
 ## Bosses
 
 ### The two Heralds

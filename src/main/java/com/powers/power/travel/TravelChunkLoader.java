@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class TravelChunkLoader {
 	public static final int MAX_FOLLOWUP_TICKS = 60;
 	public static final Budget DEFAULT_BUDGET = new Budget(80, 200);
+	private static final Budget KINGDOM_BUDGET = new Budget(140, DEFAULT_BUDGET.ticketTicks());
 	private static final int TICKET_RADIUS = 1;
 	private static final int MAX_ACTIVE_TICKETS = 64;
 	private static final int MAX_ACTIVE_PER_DIMENSION = 24;
@@ -108,6 +109,12 @@ public final class TravelChunkLoader {
 	public record Diagnostics(int active, int limit, int perDimensionLimit,
 			String lastRefusal, java.util.List<TicketDiagnostic> tickets) { }
 
+	// A new city can still be building when the ordinary four-second deadline arrives.
+	// Keep the same ticket lifetime, follow-up allowance and admission limits.
+	static Budget budget(String reason) {
+		return "kingdom_passage".equals(reason) ? KINGDOM_BUDGET : DEFAULT_BUDGET;
+	}
+
 	private TravelChunkLoader() {
 	}
 
@@ -143,7 +150,7 @@ public final class TravelChunkLoader {
 		Pending pending = new Pending(owner, level, destination, server.getTickCount(),
 				safeReason(reason), ready, timedOut, epoch);
 		PENDING.put(owner, pending);
-		pending.timeoutToken = PowersMod.scheduleDelayed(server, DEFAULT_BUDGET.waitTicks() + 1,
+		pending.timeoutToken = PowersMod.scheduleDelayed(server, budget(pending.reason).waitTicks() + 1,
 				owner, level.dimension(), owner, "travel_timeout",
 				(current, task) -> settleByOwner(current, task.subjectId(), Resolution.TIMEOUT));
 		if (!pending.timeoutToken.accepted()) {
@@ -213,7 +220,7 @@ public final class TravelChunkLoader {
 		java.util.List<TicketDiagnostic> tickets = new java.util.ArrayList<>();
 		for (Pending pending : PENDING.values()) tickets.add(new TicketDiagnostic(pending.owner,
 				pending.dimension.identifier().toString(), pending.reason,
-				pending.startedAt + DEFAULT_BUDGET.waitTicks(), "loading"));
+				pending.startedAt + budget(pending.reason).waitTicks(), "loading"));
 		for (Lease lease : READY_LEASES.values()) tickets.add(new TicketDiagnostic(lease.owner(),
 				lease.dimension().identifier().toString(), lease.reason(), lease.deadline(), "ready"));
 		tickets.sort(java.util.Comparator.comparing(value -> value.owner().toString()));
@@ -280,7 +287,7 @@ public final class TravelChunkLoader {
 			Pending pending = PENDING.get(owner);
 			if (pending == null || !ownsCompletion(pending.epoch, pending.state, epoch, request)) return;
 			ServerLevel level = server.getLevel(pending.dimension);
-			boolean loaded = futureSucceeded && level != null && DEFAULT_BUDGET.readyInTime(
+			boolean loaded = futureSucceeded && level != null && budget(pending.reason).readyInTime(
 					pending.startedAt, server.getTickCount())
 					&& LoadedChunks.contains(level, pending.destination);
 			settle(server, pending, loaded ? Resolution.READY : Resolution.TIMEOUT);

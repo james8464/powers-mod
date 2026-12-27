@@ -159,7 +159,7 @@ public final class RealmWaystep {
 				continue;
 			}
 			TravelChunkLoader.request(owner, player.level(), BlockPos.containing(road(channel.stop())),
-					"waystep", RealmWaystep::arrive, RealmWaystep::interrupt);
+					channel.crystal()==null ? "kingdom_passage" : "waystep", RealmWaystep::arrive, RealmWaystep::interrupt);
 		}
 	}
 

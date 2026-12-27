@@ -14,7 +14,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,12 +29,21 @@ final class KingdomPassage {
 	static final Stop HUB = new Stop("Rainbow Hub", HUB_X, HUB_Z + 16, 180);
 	static final Stop HOME = new Stop("Heartway", 8, 8, 0);
 	static final List<Gate> GATES = routes();
-	private static final Set<UUID> HELD = new java.util.HashSet<>();
+	private static final Map<UUID, Attempt> ATTEMPTS = new HashMap<>();
+	private static final int FEEDBACK_TICKS = 60;
 
 	private KingdomPassage() {}
 
-	static void forget(UUID owner) { HELD.remove(owner); }
-	static void clear() { HELD.clear(); }
+	static void forget(UUID owner) { ATTEMPTS.remove(owner); }
+	static void clear() { ATTEMPTS.clear(); }
+
+	// A fresh crouch can retry immediately, but a hint must not replace the crossing's actionbar result.
+	private static final class Attempt {
+		boolean held = true;
+		int lastActive;
+
+		Attempt(int tick) { lastActive = tick; }
+	}
 
 	record Gate(int x, int z, int tint, Stop destination) {
 		boolean near(double px, double py, double pz, double radius) {
@@ -71,24 +82,40 @@ final class KingdomPassage {
 	}
 
 	static void tick(MinecraftServer server, Set<UUID> inTransit) {
+		int now = server.getTickCount();
 		for (var player : server.getPlayerList().getPlayers()) {
-			if (!player.isShiftKeyDown() && !HELD.isEmpty()) forget(player.getUUID());
-			if (player.getZ() > -1408 || !player.isAlive() || player.isSpectator()
-					|| inTransit.contains(player.getUUID()) || RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN
+			var id = player.getUUID();
+			var attempt = ATTEMPTS.get(id);
+			boolean crossing = inTransit.contains(id);
+			if (attempt != null) {
+				if (!player.isShiftKeyDown()) attempt.held = false;
+				if (crossing) attempt.lastActive = now;
+				if (!attempt.held && now - attempt.lastActive >= FEEDBACK_TICKS) {
+					forget(id);
+					attempt = null;
+				}
+			}
+			if (crossing || player.getZ() > -1408 || !player.isAlive() || player.isSpectator()
+					|| RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN
 					|| !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) continue;
 			for (var gate : GATES) {
 				if (!gate.near(player.getX(),player.getY(),player.getZ(),9) || !gate.present(player.level())) continue;
 				boolean ready = gate.near(player.getX(),player.getY(),player.getZ(),1.7);
-				if (server.getTickCount()%20==0) {
-					String hint = ready ? "Crouch to cross" : "Stand on the lodestone";
-					player.sendSystemMessage(Component.literal(gate.destination.name()+" · "+hint).withColor(gate.tint),true);
+				if (ready && player.isShiftKeyDown() && (attempt == null || !attempt.held)) {
+					ATTEMPTS.put(id, new Attempt(now));
+					if (MagicUseGate.passes(player,true,"waystep")) {
+						RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
+					}
+					break;
+				}
+				if (now%20==0) {
+					if (attempt == null) {
+						String hint = ready ? "Crouch to cross" : "Stand on the lodestone";
+						player.sendSystemMessage(Component.literal(gate.destination.name()+" · "+hint).withColor(gate.tint),true);
+					}
 					var at = new net.minecraft.world.phys.Vec3(gate.x+.5,65.1,gate.z+.5);
 					player.level().sendParticles(player, PowerFx.dust(gate.tint,1.4F),false,false,
 							at.x,at.y+1,at.z,14,.7,.96,.7,.015);
-				}
-				if (ready && player.isShiftKeyDown() && HELD.add(player.getUUID())
-						&& MagicUseGate.passes(player,true,"waystep")) {
-					RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
 				}
 				break;
 			}

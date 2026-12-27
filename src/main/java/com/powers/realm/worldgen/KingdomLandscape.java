@@ -2,6 +2,7 @@ package com.powers.realm.worldgen;
 
 import com.powers.realm.ColourKingdom;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 import static com.powers.realm.worldgen.RealmLandscape.FLOOR;
 import static com.powers.realm.worldgen.RealmLandscape.hash;
@@ -16,9 +17,7 @@ import static net.minecraft.world.level.block.Blocks.GRAVEL;
 import static net.minecraft.world.level.block.Blocks.OAK_LEAVES;
 import static net.minecraft.world.level.block.Blocks.MOSS_BLOCK;
 import static net.minecraft.world.level.block.Blocks.OAK_LOG;
-import static net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE;
 import static net.minecraft.world.level.block.Blocks.POPPY;
-import static net.minecraft.world.level.block.Blocks.PRISMARINE;
 import static net.minecraft.world.level.block.Blocks.SHORT_GRASS;
 import static net.minecraft.world.level.block.Blocks.SNOW_BLOCK;
 import static net.minecraft.world.level.block.Blocks.STONE;
@@ -54,28 +53,26 @@ final class KingdomLandscape {
 		var c = new KingdomCanvas(k == null ? 2 : k.ordinal(), land.minX-cx, land.minZ-cz,
 				(x,y,z,state) -> land.state(cx+x, FLOOR+y, cz+z, state));
 		boolean hub = k == null;
+		var town = !hub && c.near(-240,-240,240,240) ? new int[256] : null;
 		for (int x=c.minX; x<c.minX+16; x++) for (int z=c.minZ; z<c.minZ+16; z++) {
 			int r = Math.max(Math.abs(x),Math.abs(z));
 			int cross = Math.min(Math.abs(x),Math.abs(z));
 			int seed = hash(x+cx,z+cz);
 			if (r <= (hub ? 81 : 240)) {
 				Block turf = hub ? GRASS_BLOCK : streetGround(c,x,z,seed);
-				column(c,x,z,0,turf);
+				int height = hub ? 0 : terrace(c.index,x,z);
+				if (town != null) town[index(x,z)] = height;
+				column(c,x,z,height,turf);
 			} else if (!hub && r <= 276) {
 				int y = r < 245 || r >= 271 ? 0 : -7 - seed%3;
 				column(c,x,z,y,y < 0 ? GRAVEL : c.base);
 				if (y < 0) c.box(x,y+1,z,x,-2,z,WATER);
 				if (cross <= 8) bridge(c,x,z,r,cross);
 			} else {
-				int inner = hub ? 81 : 276;
-				double n = noise(cx+x,cz+z,38);
-				double rise = Math.clamp((r-inner)/53.0,0,1) * Math.clamp((cross-8)/27.0,0,1);
-				double ridge = hub ? Math.max(0,1 - Math.abs(Math.hypot(x,z)-151)/73)
-						: Math.max(0,1-Math.abs(r-351-n*20)/72);
-				double hills = 13 + n*16 + noise(cx+x,cz+z,10)*5 + ridge*(hub ? 48 : 33);
+				double hills = ridgeHeight(cx,cz,hub,x,z);
 				double blend = Math.clamp((r-408)/58.0,0,1);
-				int y = (int)Math.round(hills*rise*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
-				Block cap = y > 46 ? (hub || c.index == 4 ? SNOW_BLOCK : STONE) : GRASS_BLOCK;
+				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
+				Block cap = y > 46 ? (c.index == 4 || y>72 ? SNOW_BLOCK : STONE) : GRASS_BLOCK;
 				if (!hub && cross <= 5 && r <= 398) cap = cross == 5 ? c.base : GRAVEL;
 				column(c,x,z,y,cap);
 				if (cross > 12 && r < 407 && cap == GRASS_BLOCK && seed%13==1)
@@ -83,31 +80,53 @@ final class KingdomLandscape {
 			}
 		}
 		if (hub) PrismCourt.paint(c);
-		else if (c.near(-240,-240,240,240)) {
-			KingdomStreets.paint(c);
+		else if (town != null) {
+			var streets = new KingdomCanvas(c.index,c.minX,c.minZ,
+					(x,y,z,state) -> land.state(cx+x, FLOOR+y+town[index(x,z)], cz+z, state));
+			KingdomStreets.paint(streets);
 			CrownLandmarks.paint(c);
 			PrismCourt.gate(c,0,ColourKingdom.RETURN_Z,0,1,c.accent,c.glass);
+			KingdomGardens.plant(c);
 		}
-		woodland(c,hub);
+		woodland(c,hub,cx,cz);
 	}
 
-	// A strip of planting lies outside the built lots. Warm limestone, gardens and salt-stained
-	// quays remain visible between the paved public streets instead of one continuous dark plaza.
+	private static int index(int x, int z) {
+		return (x & 15) * 16 + (z & 15);
+	}
+
+	// Each pair of houses sits on a level shelf. Change grade only in the gaps between lots.
+	static int terrace(int colour, int x, int z) {
+		int a=Math.abs(x), b=Math.abs(z), d=Math.min(a,b), r=Math.max(a,b);
+		if (d<=24 || r<=86 || r>=217) return 0;
+		int seed = hash(x < 0 ? -17 : 13, (z < 0 ? -19 : 29) + colour);
+		int first = seed%3;
+		int ridge = 3 + (seed/8)%5;
+		int elevation = Math.min(first + Math.max(0,d-87), ridge);
+		int edge = Math.min(Math.min(d-24,(r-86)/2),217-r);
+		return (colour==4 || seed%7==0 ? -1 : 1) * Math.min(edge,elevation);
+	}
+
+	private static double ridgeHeight(int cx,int cz,boolean hub,int x,int z) {
+		int r = Math.max(Math.abs(x),Math.abs(z)), cross = Math.min(Math.abs(x),Math.abs(z));
+		double n = noise(cx+x,cz+z,38);
+		double rise = Math.clamp((r-(hub?81:276))/(hub?24.0:43.0),0,1);
+		if (!hub) rise *= Math.clamp((cross-8)/27.0,0,1);
+		double ridge = hub ? Math.max(0,1 - Math.abs(Math.hypot(x,z)-125-n*17)/61)
+				: Math.max(0,1-Math.abs(r-351-n*20)/72);
+		return (15 + n*16 + noise(cx+x,cz+z,10)*5 + ridge*(hub?39:43))*rise;
+	}
+
 	private static Block streetGround(KingdomCanvas c,int x,int z,int seed) {
 		double weather = noise(x,z,11) + noise(x,z,4)*.32;
-		if (Math.abs(x)>90 || Math.abs(z)>84) {
-			if (weather > .42) return c.index == 3 || c.index == 6 ? MOSS_BLOCK : GRASS_BLOCK;
-		}
+		if (weather > -.32) return c.index == 3 && weather>.48 ? MOSS_BLOCK : GRASS_BLOCK;
 		return switch (c.index) {
-			case 0 -> weather < -.48 ? POLISHED_ANDESITE : seed%9 == 0 ? STONE_BRICKS : c.base;
-			case 1 -> weather < -.25 ? net.minecraft.world.level.block.Blocks.PACKED_MUD
-					: seed%7 == 0 ? DIRT : net.minecraft.world.level.block.Blocks.MUD_BRICKS;
-			case 2 -> weather > .18 ? GRASS_BLOCK : seed%6 == 0 ? net.minecraft.world.level.block.Blocks.SANDSTONE
-					: net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE;
-			case 3 -> weather > -.35 ? GRASS_BLOCK : MOSS_BLOCK;
-			case 4 -> weather < -.45 ? POLISHED_ANDESITE : PRISMARINE;
-			case 5 -> weather < -.32 ? POLISHED_ANDESITE : c.base;
-			default -> weather < -.45 ? net.minecraft.world.level.block.Blocks.CALCITE : GRASS_BLOCK;
+			case 1 -> seed%7 == 0 ? DIRT : Blocks.COARSE_DIRT;
+			case 2 -> weather < -.66 ? Blocks.SANDSTONE : Blocks.DIRT;
+			case 3,6 -> MOSS_BLOCK;
+			case 4 -> seed%4==0 ? GRAVEL : Blocks.SAND;
+			case 5 -> weather < -.67 ? Blocks.ANDESITE : GRASS_BLOCK;
+			default -> seed%8==0 ? Blocks.MOSSY_COBBLESTONE : MOSS_BLOCK;
 		};
 	}
 
@@ -133,25 +152,26 @@ final class KingdomLandscape {
 	}
 
 	// Tree centres are on a world-stable grid. Every owning chunk paints its own part of the crown.
-	private static void woodland(KingdomCanvas c,boolean hub) {
+	private static void woodland(KingdomCanvas c,boolean hub,int cx,int cz) {
 		for (int i=Math.floorDiv(c.minX-12,12);i*12<c.minX+21;i++) {
 			for (int j=Math.floorDiv(c.minZ-12,12);j*12<c.minZ+21;j++) {
 				int seed = hash(i,j);
 				int x = i*12+seed%7, z = j*12+(seed/11)%7;
 				int r = Math.max(Math.abs(x),Math.abs(z));
 				if (!c.near(x-4,z-4,x+4,z+4) || Math.min(Math.abs(x),Math.abs(z)) < 17
-						|| r < (hub ? 66 : 281) || r > (hub ? 76 : 296) || seed%4==0) continue;
-				if (hub && Math.abs(Math.abs(x)-Math.abs(z))<=6) continue;
+						|| r < (hub ? 86 : 281) || r > (hub ? 168 : 395) || seed%7==0) continue;
+				int ground = (int)Math.round(ridgeHeight(cx,cz,hub,x,z));
+				if (ground >= 46) continue;
 				boolean blossom = !hub && c.index == 6 || seed%9==0;
 				Block leaf = blossom ? CHERRY_LEAVES : seed%2==0 ? BIRCH_LEAVES : OAK_LEAVES;
 				// Root reaches through the raised banks outside the moat.
-				int h = (hub ? 6 : 15)+seed%6;
+				int h = ground + 6 + seed%7;
 				for (int n=-3;n<=2;n++) {
 					int width = n==2 ? 1 : n>0 || n==-3 ? 2 : 3;
 					c.box(x-width,h+n,z-width+1,x+width,h+n,z+width-1,leaf);
 					c.box(x-width+1,h+n,z-width,x+width-1,h+n,z+width,leaf);
 				}
-				c.box(x,1,z,x,h,z,blossom ? CHERRY_LOG : OAK_LOG);
+				c.box(x,ground+1,z,x,h,z,blossom ? CHERRY_LOG : OAK_LOG);
 			}
 		}
 	}

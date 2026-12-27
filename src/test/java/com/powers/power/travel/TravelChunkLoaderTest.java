@@ -9,6 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TravelChunkLoaderTest {
 	@Test
+	void aColdKingdomHasTimeToGenerateWithoutExtendingTheTicket() {
+		var city = TravelChunkLoader.budget("kingdom_passage");
+		assertTrue(city.readyInTime(300,440));
+		assertFalse(city.readyInTime(300,441));
+		assertFalse(TravelChunkLoader.budget("waystep").readyInTime(300,381));
+		assertEquals(TravelChunkLoader.DEFAULT_BUDGET.ticketTicks(), city.ticketTicks());
+	}
+
+	@Test
 	void lateCompletionCannotSettleTheNextRequestByTheSameOwner() {
 		var old = new TravelChunkLoader.RequestState();
 		var current = new TravelChunkLoader.RequestState();
