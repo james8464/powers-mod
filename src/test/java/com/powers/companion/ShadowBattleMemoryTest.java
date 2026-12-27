@@ -8,6 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowBattleMemoryTest {
 	@Test
+	void weaponComparisonsUseTheVisibleRangeAndSkipUnrelatedLookups() {
+		String question = "Would you pick a sword over a bow in the rain?";
+		assertTrue(ShadowBattleMemory.weaponChoice(question, () -> -1).contains("open ground"));
+		assertTrue(ShadowBattleMemory.weaponChoice(question, () -> 3).startsWith("Use the sword"));
+		assertTrue(ShadowBattleMemory.weaponChoice(question, () -> 3.1).contains("open with the bow"));
+		assertTrue(ShadowBattleMemory.weaponChoice("Crossbow or axe?", () -> 8).contains("8 blocks"));
+		assertEquals("", ShadowBattleMemory.weaponChoice("Which bow is this?", () -> { throw new AssertionError(); }));
+	}
+
+	@Test
 	void suppressionFollowupsUseOnlyTheLastExchange() {
 		var earlier = new ShadowConversationMemory.Turn("explain amethyst", "It binds us.");
 		var other = new ShadowConversationMemory.Turn("what about my sword", "Draw it.");

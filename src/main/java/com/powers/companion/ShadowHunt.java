@@ -48,9 +48,11 @@ final class ShadowHunt {
 		var targets = query.select(owner, body);
 		if (targets.isEmpty()) return "I see none of those in your sightline.";
 		marked = targets.stream().map(LivingEntity::getUUID).toList();
-		String names = targets.stream().map(e -> e.getName().getString()).distinct().limit(3)
-				.collect(java.util.stream.Collectors.joining(", "));
-		return "I’ve marked " + targets.size() + ". " + names + ". Say the word and I’ll cut them down.";
+		return switch (targets.size()) {
+			case 1 -> "I’ve got that one in my sights. Just say the word.";
+			case 2 -> "I see both of them. Say the word and I’ll cut them down.";
+			default -> "I count " + targets.size() + ". I’ll remember their faces. Say when.";
+		};
 	}
 
 	/** Resolve every identity now. A missed mark is never replaced by a new arrival. */
@@ -97,7 +99,8 @@ final class ShadowHunt {
 	}
 
 	String acceptance(String single) {
-		return total > 1 ? total + " marks. " + single : single;
+		if (total == 1) return single;
+		return total == 2 ? "Leave them both to me." : "All " + total + " of them. With pleasure.";
 	}
 
 	String answer(String question, long now) {
@@ -147,8 +150,11 @@ final class ShadowHunt {
 			pending.removeFirst();
 			unseen = 0;
 		}
-		String result = lost > 0 ? fallen + " down. I lost " + lost + "."
-				: total == 1 ? "That one’s dead. Who’s next?" : "All " + total + " are down.";
+		String result = lost > 0 ? fallen + " down. I lost " + lost + "." : switch (total) {
+			case 1 -> "That one’s dead.";
+			case 2 -> "Both dead. You owe me a harder fight.";
+			default -> "All " + total + " are dead. A pity there weren’t more.";
+		};
 		finish(owner, session, now, result);
 	}
 

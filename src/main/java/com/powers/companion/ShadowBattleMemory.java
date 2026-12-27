@@ -111,6 +111,25 @@ final class ShadowBattleMemory {
 		return "";
 	}
 
+	// A registry name supplies no tactical advice. Measure range only for a real choice of weapons.
+	static String weaponChoice(String question, java.util.function.DoubleSupplier visibleDistance) {
+		String q = question.toLowerCase(Locale.ROOT);
+		if (!q.matches(".*\\b(?:or|versus|vs|over|prefer|instead|better|choose|pick|rather|between)\\b.*")) return "";
+		var melee = java.util.regex.Pattern.compile("\\b(sword|axe|mace|blade)\\b").matcher(q);
+		var ranged = java.util.regex.Pattern.compile("\\b(bow|crossbow)\\b").matcher(q);
+		if (!melee.find() || !ranged.find()) return "";
+		String blade = melee.group(), bow = ranged.group();
+		double distance = visibleDistance.getAsDouble();
+		if (distance >= 0 && distance <= 3)
+			return "Use the " + blade + ". They’re close enough to hit you while you line up a shot.";
+		if (distance > 3)
+			return "I’d open with the " + bow + ". They’re " + Math.round(distance)
+					+ " blocks out. Make them pay for every step.";
+		return (q.matches(".*\\b(rain|raining|storm|weather)\\b.*") ? "Rain doesn’t decide it. " : "")
+				+ "I’d draw the " + bow + " while they’re crossing open ground and switch to the " + blade
+				+ " the moment they get close.";
+	}
+
 	static String suppression(ServerPlayer owner) {
 		if (AmethystDampening.hasAmethystItem(owner))
 			return "You’re carrying amethyst. Stow it in a chest. Even your off hand will keep us bound.";
@@ -123,6 +142,12 @@ final class ShadowBattleMemory {
 	}
 
 	String answer(ServerPlayer owner, ShadowCompanionEntity body, String question) {
+		String choice = weaponChoice(question, () -> {
+			var aimed = com.powers.power.PowerTargeting.findLivingTarget(owner, 32);
+			return aimed != null && ShadowSenses.observable(owner, aimed) && owner.hasLineOfSight(aimed)
+					? owner.distanceTo(aimed) : -1;
+		});
+		if (!choice.isBlank()) return choice;
 		String topic = topic(question);
 		if (topic.isEmpty()) return "";
 		long now = owner.level().getServer().getTickCount();

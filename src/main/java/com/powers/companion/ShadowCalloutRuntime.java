@@ -53,19 +53,19 @@ public final class ShadowCalloutRuntime {
 		State state = STATES.computeIfAbsent(owner.getUUID(), ignored -> new State());
 		ShadowCalloutMode mode = ShadowCompanionStore.get(owner).preferredCalloutMode();
 		ShadowCalloutPolicy.Kind critical = critical(owner, shadow);
-		boolean transition = combatActive != state.combatActive;
+		// A hunt already acknowledges the order and reports its own result, including lost targets.
+		boolean directed = combatActive && shadow.followingAttackOrder();
+		boolean transition = !directed && combatActive != state.combatActive;
+		state.combatActive = combatActive && !directed;
 		if (state.ongoing != critical && critical != null && emit(owner, state, mode, critical, tick)) {
 			state.ongoing = critical;
-			state.combatActive = combatActive;
 			return;
 		}
 		if (critical == null) state.ongoing = null;
 		if (critical == null && watched(owner, state)) {
 			emit(owner, state, mode, ShadowCalloutPolicy.Kind.WATCHED, tick);
 		}
-		state.combatActive = combatActive;
-		// A directed attack already has an immediate, target-specific acknowledgement.
-		if (transition && !(combatActive && shadow.followingAttackOrder())) emit(owner, state, mode, combatActive
+		if (transition) emit(owner, state, mode, combatActive
 				? ShadowCalloutPolicy.Kind.ENGAGE : ShadowCalloutPolicy.Kind.DISENGAGE, tick);
 	}
 

@@ -279,7 +279,9 @@ final class ShadowCommandRuntime {
 				.rememberReferent(ShadowConversationMemory.ReferentType.ENTITY, targetName)
 				.rememberReferent(ShadowConversationMemory.ReferentType.TASK, "attack")));
 		session.tasks.complete("combat_order_accepted");
-		String line = DIALOGUE.engage(targetName, request.kind() == ShadowRequest.Kind.DEFEND,
+		String spokenName = target instanceof net.minecraft.world.entity.Mob && !target.hasCustomName()
+				? "the " + targetName.toLowerCase(java.util.Locale.ROOT) : targetName;
+		String line = DIALOGUE.engage(spokenName, request.kind() == ShadowRequest.Kind.DEFEND,
 				com.powers.entity.CombatCombinations.wardIntegrity(owner.level(), target) > 0,
 				session.body.hasLineOfSight(target), target.getY() > session.body.getEyeY() + 1,
 				target.getHealth() <= target.getMaxHealth() * 0.25f, ShadowCompanionStore.get(owner).memory());
@@ -366,6 +368,13 @@ final class ShadowCommandRuntime {
 		ShadowCompanionStore.update(owner, state -> state.withStance(
 				state.stance() == ShadowStance.STAY ? ShadowStance.STAY : ShadowStance.FOLLOW)
 				.withMemory(success ? state.memory() : state.memory().rememberFailure(reason)));
+		if (!success && "amethyst_suppressed".equals(result.reason())) {
+			String cause = ShadowBattleMemory.suppression(owner);
+			session.powerFailure = cause;
+			session.failureDeadline = owner.level().getServer().getTickCount() + 600L;
+			ShadowCompanionMessaging.replyAndRemember(owner, power == null ? "" : power.original(), cause);
+			return;
+		}
 		if (power != null) {
 			String id = localId(power.subject());
 			String line = DIALOGUE.powerResult(id, success, result.reason());

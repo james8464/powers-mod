@@ -693,6 +693,8 @@ Use Java 25 and Python 3.11+. Run from the repository root.
 | Check shared state | `./test.sh gametest-shared` |
 | Generate ordered pairs | `./gradlew orderedInteractions` |
 | Load and repeated restart tests | `./test.sh soak` and `./test.sh restart-soak` |
+| Shadow’s visible targets, recall, amethyst and follow-up questions | `python3 -B scripts/shadow_hunt_replay.py` |
+| Two Survival clients checking both 30-strike conversions | `python3 -B scripts/conversion_replay.py` |
 | Two graphical clients and a dedicated server | `python3 -B scripts/continuous_party.py --name party01` |
 
 Keep port 25565 free and use a fresh name per campaign. The two operators share one disposable world with costs and cooldowns disabled. Add `--short` for a smoke test. Check `build/continuous/party01/campaign` for observed activations. A successful cast alone cannot prove damage, camera, audio or cleanup. Use the [manual acceptance checklist](docs/verification/manual-acceptance-checklist.md) alongside the automated suites.
