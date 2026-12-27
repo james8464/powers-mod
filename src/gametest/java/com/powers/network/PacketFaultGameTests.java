@@ -18,6 +18,8 @@ import com.powers.magic.runtime.CastSource;
 import com.powers.gametest.GameTestResourceReloadLease;
 import com.powers.player.ArtifactSelectionState;
 import com.powers.player.PlayerPowers;
+import com.powers.player.PlayerEnergyHistory;
+import com.powers.player.EnergyHistorySource;
 import com.powers.player.SkillSystem;
 import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.power.crystals.ModeCrystalAbility;
@@ -236,6 +238,16 @@ public final class PacketFaultGameTests {
 	@GameTest(environment = "powers:packet_fault_isolated", maxTicks = 920)
 	public void productionPacketBoundariesRemainAuthoritativeAndConverge(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// The mock join point can be outside the loaded fixture. Use a known, supported landing.
+		BlockPos start = new BlockPos(2, 2, 4);
+		BlockPos landing = start.east(4);
+		for (BlockPos pos : List.of(start, landing)) {
+			helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE);
+			helper.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR);
+			helper.setBlock(pos.above(), net.minecraft.world.level.block.Blocks.AIR);
+		}
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(start)));
+		PlayerPowers.get(player).setSlots(player, List.of());
 		GameTestResourceReloadLease.acquire(helper.getLevel().getServer(), lease -> {
 			helper.runBeforeTestEnd(lease::close);
 			long revision = currentRevision();
@@ -265,13 +277,19 @@ public final class PacketFaultGameTests {
 				helper.assertTrue("innate/lightning_strike".equals(favourites.get(0))
 						&& "innate/fireball".equals(favourites.get(1))
 						&& "innate/invisibility".equals(favourites.get(2)), "Favourite slots were conflated");
-				artifactCommands(helper, player, lease);
+				artifactCommands(helper, player, lease, landing);
 			});
 		});
 	}
 
+	private static long netPayment(ServerPlayer player) {
+		var ledger = PlayerEnergyHistory.snapshot(player);
+		return ledger.amount(EnergyHistorySource.PLAYER_POOL_COST)
+				- ledger.amount(EnergyHistorySource.REFUND);
+	}
+
 	private static void artifactCommands(GameTestHelper helper, ServerPlayer player,
-			GameTestResourceReloadLease.Lease lease) {
+			GameTestResourceReloadLease.Lease lease, BlockPos landing) {
 		PacketRateLimiter.clearGlobal();
 		PacketFaultController.configureScoped(helper.getLevel().getServer(),
 				PacketFaultProfile.named("duplicate", 71L), player);
@@ -289,14 +307,17 @@ public final class PacketFaultGameTests {
 				receive(player, new ShadowSwordPackets.SelectPayload(
 						currentRevision(), "darkness", "innate/time_shift", -1));
 				helper.runAfterDelay(2, () -> {
-					double destination = player.getX() + 4.0;
+					Vec3 destination = Vec3.atBottomCenterOf(helper.absolutePos(landing));
 					PlayerPowers.get(player).forceRestoreEnergy();
-					int energyBeforeTeleport = PlayerPowers.get(player).energy();
+					// A periodic regen tick can mask a short-range debit. Measure net paid
+					// cost on the authoritative ledger independently of passive recovery.
+					long paidBefore = netPayment(player);
 					receive(player, new ShadowSwordPackets.TeleportPayload(currentRevision(), "darkness", "innate/time_shift",
-							destination, player.getY(), player.getZ(), player.level().dimension(), ""));
+							destination.x, destination.y, destination.z, player.level().dimension(), ""));
 					helper.runAfterDelay(2, () -> {
-						helper.assertTrue(PlayerPowers.get(player).energy() < energyBeforeTeleport,
-								"Faulted artifact teleport did not commit its authoritative payment");
+						helper.assertTrue(netPayment(player) > paidBefore,
+								"Faulted artifact teleport did not commit its authoritative payment: "
+										+ PlayerEnergyHistory.snapshot(player).tooltip());
 				helper.assertTrue(PacketFaultController.diagnostics(helper.getLevel().getServer(), player)
 								.metrics().duplicateSideEffects() == 0L,
 								"Duplicated artifact commands reached authority twice");
