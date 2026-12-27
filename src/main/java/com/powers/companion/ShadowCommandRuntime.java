@@ -368,21 +368,15 @@ final class ShadowCommandRuntime {
 		ShadowCompanionStore.update(owner, state -> state.withStance(
 				state.stance() == ShadowStance.STAY ? ShadowStance.STAY : ShadowStance.FOLLOW)
 				.withMemory(success ? state.memory() : state.memory().rememberFailure(reason)));
-		if (!success && "amethyst_suppressed".equals(result.reason())) {
-			String cause = ShadowBattleMemory.suppression(owner);
-			session.powerFailure = cause;
-			session.failureDeadline = owner.level().getServer().getTickCount() + 600L;
-			ShadowCompanionMessaging.replyAndRemember(owner, power == null ? "" : power.original(), cause);
-			return;
-		}
-		if (power != null) {
-			String id = localId(power.subject());
-			String line = DIALOGUE.powerResult(id, success, result.reason());
+		boolean suppressed = !success && "amethyst_suppressed".equals(result.reason());
+		if (power != null || suppressed) {
+			String line = suppressed ? ShadowBattleMemory.suppression(owner)
+					: DIALOGUE.powerResult(localId(power.subject()), success, result.reason());
 			if (!success) {
 				session.powerFailure = line;
 				session.failureDeadline = owner.level().getServer().getTickCount() + 600L;
 			}
-			ShadowCompanionMessaging.replyAndRemember(owner, power.original(), line);
+			ShadowCompanionMessaging.replyAndRemember(owner, power == null ? "" : power.original(), line);
 			return;
 		}
 		String line = success ? switch (reason) {
