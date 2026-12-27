@@ -157,6 +157,9 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 					tickCount + BEAM_WARNING_TICKS, profile.beamDamage());
 			CastingPoseService.start(this, CastingPose.CHANNEL, CastingPoseMapping.style(this),
 					CastingHand.BOTH, BEAM_WARNING_TICKS);
+			// Blindness can hide the ground ring. Warn only the player whose position was locked.
+			if (target instanceof ServerPlayer marked)
+				com.powers.util.PowerMessages.overlay(marked, Component.translatable("boss.powers.herald.lock"));
 			PowerFx.sound(level, target.position(), realmKind() == RealmKind.LIGHT
 					? PowersSounds.LIGHT_CHORUS : PowersSounds.DARK_WHISPER, 1.0F, 1.4F);
 		}

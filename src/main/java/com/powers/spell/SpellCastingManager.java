@@ -263,7 +263,9 @@ public final class SpellCastingManager {
 			SpellCastTransaction transaction, SpellTarget target, boolean blade) {
 		if (!transaction.complete(() -> SpellEffects.execute(player, spell, target, blade))) {
 			PowersPackets.syncTo(player);
-			failed(player, "spell.powers.failed");
+			boolean gift = spell.effect() == SpellEffect.HEARTH_SANCTUARY && target != null
+					&& target.entityId() != null && target.focus() == null;
+			failed(player, gift ? "spell.powers.hearth_sanctuary.rejected" : "spell.powers.failed");
 			MagicAttemptReporter.executionFailure(player, spell.id());
 			return false;
 		}
