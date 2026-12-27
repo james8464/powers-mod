@@ -2,7 +2,7 @@ name: Verify live power outcomes
 on:
   push:
     branches: [minecraft-26.4]
-    paths: ['scripts/interaction-proof.tsv', 'scripts/interaction_proof.py', '.github/workflows/interaction-proof.yml']
+    paths: ['scripts/conversion_replay.py', 'scripts/interaction-proof.tsv', 'scripts/interaction_proof.py', '.github/workflows/interaction-proof.yml']
   workflow_dispatch:
     inputs:
       continuous:
@@ -45,6 +45,8 @@ jobs:
 
       - name: Replay client scenarios in fresh worlds
         run: xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 -B scripts/interaction_proof.py
+      - name: Verify both conversion thresholds and private Shadow counters
+        run: xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 -B scripts/conversion_replay.py
       - name: Play one uninterrupted two-client campaign
         if: inputs.continuous
         run: xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' python3 -B scripts/continuous_party.py
@@ -58,6 +60,10 @@ jobs:
             build/gameplay-replay/*/receipt.json
             build/gameplay-replay/*/*.tsv
             build/gameplay-replay/*/*/screenshots/*.png
+            build/conversion-*/*.tsv
+            build/conversion-*/allegiance/*.log
+            build/conversion-*/allegiance/receipt.json
+            build/conversion-*/allegiance/*/screenshots/*.png
             build/continuous/party/campaign/*.log
             build/continuous/party/campaign/*.json
             build/continuous/party/campaign/*.csv
