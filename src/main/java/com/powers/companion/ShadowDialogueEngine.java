@@ -199,6 +199,8 @@ public final class ShadowDialogueEngine {
 			case "ward_unreachable" -> "Stay in sight, within sixteen blocks. Amethyst can spoil the ward.";
 			case "no_target" -> "I can’t see a target. Point one out and I’ll take it from there.";
 			case "no_attacker" -> "The trail’s cold. I won’t waste a strike on a guess.";
+			case "no_visible_mark" -> "I see none of those in front of you. Face them and try again.";
+			case "mark_count" -> "Give me between one and twelve marks.";
 			case "no_hostile" -> "Nothing hostile in sight. Point out a target if you want blood.";
 			case "lost_mark" -> "I’ve lost the trail. Give me a fresh target.";
 			case "countered_or_blocked" -> "Something stopped my spell. Give me a clear shot or break their defences.";

@@ -2,6 +2,7 @@ package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.powers.PowersSounds;
 import com.powers.fx.CastPalette;
 import com.powers.fx.HeatVision;
 import com.powers.network.MagicFxPackets.BeamFxPayload;
@@ -10,7 +11,10 @@ import com.powers.power.rites.CombatCue;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -27,10 +31,39 @@ final class ClientHeatVision {
 	private static final int TTL = 3;
 	private static final Map<Integer, Cue> ACTIVE = new HashMap<>();
 
-	private record Cue(ResourceKey<Level> dimension, long received, int age, int tint, Vec3 origin, Vec3 end) {}
+	private record Cue(ResourceKey<Level> dimension, long received, int age, int tint, Vec3 origin, Vec3 end, Burn burn) {}
 	private record Frame(HeatVisionPath path, int tint, double brightness, boolean firing) {}
 
 	private ClientHeatVision() {}
+
+	// Each authoritative eye update renews one moving, positional loop. A lost
+	// packet or an interrupted caster cannot leave it playing indefinitely.
+	private static final class Burn extends AbstractTickableSoundInstance {
+		private int quietTicks;
+		private int renewals;
+
+		Burn() {
+			super(PowersSounds.SOLAR_BEAM, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+			looping = true;
+			volume = .44F;
+		}
+
+		void renew(Minecraft client, Vec3 source) {
+			x = source.x;
+			y = source.y;
+			z = source.z;
+			quietTicks = 0;
+			var sounds = client.getSoundManager();
+			if (renewals++ % 20 == 0 && !sounds.isActive(this)) sounds.play(this);
+		}
+
+		@Override
+		public void tick() {
+			if (++quietTicks > TTL + 1) stop();
+			else if (quietTicks >= TTL) volume *= .5F;
+			else volume = Math.min(.72F, volume + .17F);
+		}
+	}
 
 	static void reset() {
 		ACTIVE.clear();
@@ -45,21 +78,28 @@ final class ClientHeatVision {
 
 	static void accept(Minecraft client, BeamFxPayload packet, Vec3 origin, Vec3 end) {
 		int age = HeatVision.age(packet.eventId());
-		update(client, HeatVision.caster(packet.eventId()), age, packet.color(), origin, end);
+		update(client, HeatVision.caster(packet.eventId()), age, packet.color(), origin, end, age >= EnergyBeamRules.FOCUS_TICKS && HeatVision.burns(packet.color()));
 	}
 
 	static void emberEyes(Minecraft client, CombatCue cue) {
 		// The sustained rite has no windup. Preserve its owner-only delivery while invisible.
-		update(client, cue.owner(), EnergyBeamRules.FOCUS_TICKS, HeatVision.tint(cue.dark(), false), cue.from(), cue.to());
+		update(client, cue.owner(), EnergyBeamRules.FOCUS_TICKS, HeatVision.tint(cue.dark(), false), cue.from(), cue.to(), false);
 	}
 
-	private static void update(Minecraft client, int id, int age, int tint, Vec3 origin, Vec3 end) {
-		if (FxAccessibility.effectScale(client) <= 0 || origin.distanceToSqr(end) > 97 * 97) return;
+	private static void update(Minecraft client, int id, int age, int tint, Vec3 origin, Vec3 end, boolean burns) {
+		if (origin.distanceToSqr(end) > 97 * 97) return;
 		if (ACTIVE.size() >= LIMIT && !ACTIVE.containsKey(id)) {
 			if (client.player == null || client.player.getId() != id) return;
 			ACTIVE.remove(ACTIVE.keySet().iterator().next());
 		}
-		ACTIVE.put(id, new Cue(client.level.dimension(), client.level.getGameTime(), age, tint, origin, end));
+		Burn burn = null;
+		if (burns && client.player != null && client.player.distanceToSqr(origin) < 16 * 16) {
+			Cue previous = ACTIVE.get(id);
+			if (previous != null && previous.dimension == client.level.dimension()) burn = previous.burn;
+			if (burn == null || burn.isStopped()) burn = new Burn();
+			burn.renew(client, origin);
+		}
+		ACTIVE.put(id, new Cue(client.level.dimension(), client.level.getGameTime(), age, tint, origin, end, burn));
 	}
 
 	static void render(LevelSubmitContext context) {
@@ -111,7 +151,7 @@ final class ClientHeatVision {
 
 	private static void draw(VertexConsumer out, Frame frame, Vec3 eye, boolean reduced) {
 		HeatVisionPath path = frame.path;
-		boolean dark = frame.tint == CastPalette.DARK;
+		boolean dark = CastPalette.isDark(frame.tint);
 		int rim = dark ? CastPalette.THORN : frame.tint;
 		int core = dark ? CastPalette.INK : frame.tint == HeatVision.MENDING ? 0xECFFF7 : 0xFFF3CF;
 		int glow = (int) (frame.brightness * 52) << 24 | rim;

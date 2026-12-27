@@ -14,6 +14,8 @@ import com.powers.protection.PowerProtection;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.PowerMessages;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -38,26 +40,35 @@ public final class ConcordCastManager {
 
 	public static boolean record(ServerPlayer player, Ability ability) {
 		ServerLevel level = (ServerLevel) player.level();
+		if (!player.isAlive() || player.isSpectator()) return false;
 		long tick = level.getServer().getTickCount();
 		prune(tick);
 		boolean darkness = SkillSystem.hasDarknessTag(player);
 		Iterator<RecentCast> iterator = RECENT.descendingIterator();
 		while (iterator.hasNext()) {
 			RecentCast recent = iterator.next();
+			if (!recent.ability().equals(ability.id()) || recent.owner().equals(player.getUUID())) continue;
 			ServerPlayer partner = level.getServer().getPlayerList().getPlayer(recent.owner());
+			// The second player may cast up to two seconds later. The first player can
+			// change sides, travel, enter spectator or pick up a shard in that window.
+			if (partner == null || !partner.isAlive() || partner.isSpectator()
+					|| partner.level().dimension() != recent.dimension()
+					|| SkillSystem.hasDarknessTag(partner) != recent.darkness()) {
+				iterator.remove();
+				continue;
+			}
+			if (partner.level() != level) continue;
 			PairKey pair = PairKey.of(player.getUUID(), recent.owner());
 			boolean cooling = PAIR_COOLDOWNS.getOrDefault(pair, 0L) > tick;
-			double distance = partner == null || partner.level() != level
-					? Double.POSITIVE_INFINITY : partner.position().distanceTo(player.position());
-			if (!ConcordCastRules.mayConcord(recent.ability().equals(ability.id()),
-					recent.darkness() == darkness, !recent.owner().equals(player.getUUID()),
-					distance, tick - recent.tick(), cooling)) continue;
+			if (!ConcordCastRules.mayConcord(true, recent.darkness() == darkness, true,
+					partner.position().distanceTo(player.position()), tick - recent.tick(), cooling)) continue;
 			iterator.remove();
+			if (AmethystDampening.update(partner)) continue;
 			PAIR_COOLDOWNS.put(pair, tick + ConcordCastRules.PAIR_COOLDOWN_TICKS);
 			concord(level, partner, player, ability, darkness);
 			return true;
 		}
-		RECENT.addLast(new RecentCast(player.getUUID(), ability.id(), darkness, tick));
+		RECENT.addLast(new RecentCast(player.getUUID(), ability.id(), darkness, level.dimension(), tick));
 		while (RECENT.size() > ConcordCastRules.MAX_RECENT_CASTS) RECENT.removeFirst();
 		return false;
 	}
@@ -102,7 +113,8 @@ public final class ConcordCastManager {
 						.thenComparing(target -> target.getStringUUID()))) {
 			if (!PowerProtection.mayHarm(second, target)) continue;
 			boolean harmed = target.hurtServer(level, PowerDamage.source(second), 48.0F);
-			if (harmed) BossReactionManager.onConcordImpact(level, target, darkness);
+			if (!harmed) continue;
+			BossReactionManager.onConcordImpact(level, target, darkness);
 			Vec3 away = target.position().subtract(center);
 			if (away.lengthSqr() > 1.0E-4 && PowerProtection.mayForceMove(second, target)) {
 				target.push(away.normalize().scale(1.4));
@@ -133,7 +145,7 @@ public final class ConcordCastManager {
 	public record Diagnostics(int recentCasts, int coolingPairs) {
 	}
 
-	private record RecentCast(UUID owner, Identifier ability, boolean darkness, long tick) {
+	private record RecentCast(UUID owner, Identifier ability, boolean darkness, ResourceKey<Level> dimension, long tick) {
 	}
 
 	private record PairKey(UUID first, UUID second) {

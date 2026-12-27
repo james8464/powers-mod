@@ -30,7 +30,8 @@ final class ShadowCompanionMessaging {
 		}
 		var session = PrivateCompanionManager.session(ownerId);
 		if (session != null) {
-			String advice = session.battle.answer(owner, session.body, question);
+			String advice = session.hunt.answer(question, owner.level().getServer().getTickCount());
+			if (advice.isEmpty()) advice = session.battle.answer(owner, session.body, question);
 			if (!advice.isEmpty()) {
 				privateTurn(owner, question, advice);
 				return;

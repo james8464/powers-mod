@@ -8,7 +8,13 @@ public final class HeatVision {
 	private HeatVision() {}
 
 	public static int tint(boolean dark, boolean mending) {
-		return dark ? CastPalette.DARK : mending ? MENDING : SUNFIRE;
+		if (dark) return mending ? CastPalette.THORN : CastPalette.DARK;
+		return mending ? MENDING : SUNFIRE;
+	}
+
+	/** Support light and its corrupted variant never produce the burning channel sound. */
+	public static boolean burns(int tint) {
+		return tint == SUNFIRE || tint == CastPalette.DARK;
 	}
 
 	/** The high word holds the caster. The low word holds 26 clock bits and a saturating age so the focus phase never repeats. */

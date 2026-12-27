@@ -23,6 +23,6 @@ public final class ConcordCastRules {
 								: AllegianceMatrix.Faction.DARKNESS, AllegianceMatrix.Role.PARTY), false);
 		return sameAbility && relationship == AllegianceMatrix.Relationship.ALLY
 				&& differentOwners && Double.isFinite(distance)
-				&& distance <= RANGE && age >= 0 && age <= WINDOW_TICKS && !pairCoolingDown;
+				&& distance >= 0.0 && distance <= RANGE && age >= 0 && age <= WINDOW_TICKS && !pairCoolingDown;
 	}
 }

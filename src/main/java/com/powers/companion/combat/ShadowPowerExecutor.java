@@ -166,7 +166,7 @@ public final class ShadowPowerExecutor {
 			LivingEntity target, String id, boolean directed) {
 		if (id.equals("lightning_strike")) {
 			VisualLightning.spawn(level, target.position());
-			return harm(level, shadow, target, bossDamage(target, 72.0F, 0.18F), new PowerDamage.Lightning(shadow));
+			return harm(level, shadow, target, directDamage(id, target.getMaxHealth()), new PowerDamage.Lightning(shadow));
 		}
 		Vec3 direction = target.getEyePosition().subtract(shadow.getEyePosition()).normalize();
 		DarknessFireballProjectile fireball = new DarknessFireballProjectile(level, shadow, direction,
@@ -181,8 +181,7 @@ public final class ShadowPowerExecutor {
 		if (!shadow.hasLineOfSight(target) || !PowerProtection.mayHarm(context.owner(), target)) return false;
 		int color = id.equals("void_beam") ? com.powers.fx.CastPalette.DARK
 				: id.equals("ice_manipulation") ? 0x8BE9FF : 0xA1222C;
-		float base = id.equals("void_beam") ? 92.0F : id.equals("energy_beam") ? 82.0F : 66.0F;
-		boolean hit = harm(level, shadow, target, bossDamage(target, base, 0.2F));
+		boolean hit = harm(level, shadow, target, directDamage(id, target.getMaxHealth()));
 		if (hit && mayControl(level, shadow, target)) {
 			if (id.equals("ice_manipulation")) {
 				CombatCombinations.chill(target);
@@ -277,7 +276,7 @@ public final class ShadowPowerExecutor {
 			participant.consume(Math.min(160, before));
 			return before - participant.energy();
 		}).orElseGet(() -> harm(level, shadow, target,
-				bossDamage(target, 64.0F, 0.14F)) ? 80 : 0);
+				directDamage(id, target.getMaxHealth())) ? 80 : 0);
 		if (drained <= 0) return false;
 		shadow.setEnergy(shadow.energy() + drained);
 		shadow.heal(Math.max(4.0F, drained * 0.18F));
@@ -354,6 +353,19 @@ public final class ShadowPowerExecutor {
 				&& !PowerProtection.isSafeZone(level, target.position())
 				&& !SpellFieldManager.isSanctuaryProtected(level, target)
 				&& !AmethystDampening.isDampened(target);
+	}
+
+	// The planner and executor price exactly the same unmitigated hit.
+	static float directDamage(String id, double maximum) {
+		double damage = switch (id) {
+			case "lightning_strike" -> Math.max(72, maximum * .18);
+			case "energy_drain" -> Math.max(64, maximum * .14);
+			case "void_beam" -> Math.max(92, maximum * .2);
+			case "energy_beam" -> Math.max(82, maximum * .2);
+			case "ice_manipulation" -> Math.max(66, maximum * .2);
+			default -> 0;
+		};
+		return (float) Math.min(240, damage);
 	}
 
 	private static float bossDamage(LivingEntity target, float base, float healthFraction) {

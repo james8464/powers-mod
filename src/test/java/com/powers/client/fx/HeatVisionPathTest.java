@@ -9,6 +9,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HeatVisionPathTest {
 	@Test
+	void onlyDamagingRaysCarryTheBurnLoop() {
+		for (boolean dark : new boolean[] {false, true}) {
+			assertTrue(HeatVision.burns(HeatVision.tint(dark, false)));
+			assertFalse(HeatVision.burns(HeatVision.tint(dark, true)));
+			assertEquals(dark, CastPalette.isDark(HeatVision.tint(dark, true)));
+		}
+	}
+
+	@Test
 	void separatePlayersAndFocusFramesSurviveTheWireId() {
 		for (int caster : new int[]{1, 39, Integer.MIN_VALUE, Integer.MAX_VALUE}) {
 			for (int age = 0; age < 64; age++) {

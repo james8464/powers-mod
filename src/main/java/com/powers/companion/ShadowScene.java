@@ -50,6 +50,8 @@ final class ShadowScene {
 				.append(" looking at=").append(sight(owner, body, body))
 				.append(" task=").append(task(session.tasks));
 		session.battle.describe(scene, level.getServer().getTickCount());
+		String hunt = session.hunt.report(level.getServer().getTickCount());
+		if (!hunt.isEmpty()) scene.append(" hunt=").append(hunt);
 		if (ShadowMagicState.actionsSuppressed(body)) scene.append(" magic suppressed");
 		if (ShadowSenses.scouting(body)) scene.append(" scouting");
 		if (ShadowConjurationManager.active(owner.getUUID())) scene.append(" conjuring");

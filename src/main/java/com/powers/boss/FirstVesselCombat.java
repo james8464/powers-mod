@@ -301,7 +301,7 @@ public final class FirstVesselCombat {
 	private static boolean mayControl(ServerLevel level, LivingEntity target) {
 		return FirstVesselRules.mayControl(PowerProtection.isSafeZone(level, target.position()),
 				SpellFieldManager.isSanctuaryProtected(level, target),
-				AmethystDampening.isDampened(target));
+				AmethystDampening.blocksPowerImpact(target));
 	}
 
 	private static java.util.List<LivingEntity> candidates(ServerLevel level,

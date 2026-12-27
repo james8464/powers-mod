@@ -9,6 +9,7 @@ import com.powers.player.PlayerPowers;
 import com.powers.protection.ConsentKind;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
+import java.util.List;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -437,5 +438,77 @@ public final class ShadowWatchGameTests {
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		player.setGameMode(GameType.SURVIVAL);
 		return new Guest(player, channel);
+	}
+
+	@GameTest(padding = 48)
+	public void huntKeepsOriginalVisibleMobsAndWaitsBeforeRecall(GameTestHelper helper) {
+		var owner = setup(helper);
+		try {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			var body = session.body;
+			clearArena(helper, owner, body);
+			var first = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(8, 1, 2));
+			var second = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(11, 1, 5));
+			var behind = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+			var hidden = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(8, 1, 4));
+			hidden.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 400));
+			var sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(8, 1, 6));
+			PrivateCompanionManager.handleChat(owner, "Shadow, use your darkness powers to kill every zombie I can see then come back");
+			helper.assertTrue(session.hunt.active() && body.getTarget() == first && session.orders != null,
+					"Could not acquire the visible group with the crosshair target first");
+			int start = owner.level().getServer().getTickCount();
+			session.orders.tick(owner, session, start + 6);
+			helper.assertTrue(body.getTarget() == first, "The next step cut the hunt short");
+			var late = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 1, 3));
+			int phase = Math.floorMod((int) session.id - start, 10);
+			for (int t = start + phase; t < start + 90 && session.hunt.active(); t += 5)
+				PrivateCompanionManager.tickPlayer(owner, t);
+			helper.assertTrue(first.isDeadOrDying() && second.isDeadOrDying() && !session.hunt.active(),
+					"An accepted order failed to defeat both visible mobs. " + session.hunt.report(start + 90)
+					+ " HP " + first.getHealth() + "/" + second.getHealth() + " " + session.battle.recall(start + 90));
+			helper.assertTrue(List.of(behind, hidden, sheep, late).stream().allMatch(e -> e.getHealth() == e.getMaxHealth()),
+					"Hit a hidden, late, or unrelated entity");
+			helper.assertTrue(session.orders != null, "Lost the promised return");
+			session.orders.tick(owner, session, start + 100);
+			helper.assertTrue(body.getTarget() == null && owner.distanceToSqr(body) < 16, "Did not return to the owner");
+		} finally {
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void huntRejectsWallsStaleMarksSuppressorsAndStops(GameTestHelper helper) {
+		var owner = setup(helper);
+		try {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			var body = session.body;
+			clearArena(helper, owner, body);
+			var covered = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(9, 1, 2));
+			for (int y = 1; y <= 3; y++) helper.setBlock(new BlockPos(6, y, 2), Blocks.STONE);
+			PrivateCompanionManager.handleChat(owner, "shadow, kill the mobs in front of me");
+			helper.assertTrue(!session.hunt.active(), "Selected through stone");
+			var open = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 1, 5));
+			PrivateCompanionManager.handleChat(owner, "shadow, mark the zombies I can see");
+			helper.assertTrue(!session.hunt.active(), "Marking is not permission to attack");
+			var late = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 1, 2));
+			PrivateCompanionManager.handleChat(owner, "shadow, deal with them");
+			helper.assertTrue(body.getTarget() == open, "The new arrival replaced a mark");
+			PrivateCompanionManager.handleChat(owner, "shadow, leave them alone");
+			helper.assertTrue(body.getTarget() == null && !session.hunt.active(), "Stop left an active group");
+			int now = owner.level().getServer().getTickCount();
+			session.hunt.mark(owner, body, "zombies", now - 400);
+			PrivateCompanionManager.handleChat(owner, "shadow, kill them");
+			helper.assertTrue(!session.hunt.active(), "Expired marks fell through to the nearest mob");
+			PrivateCompanionManager.handleChat(owner, "shadow, take out the two closest zombies");
+			helper.assertTrue(session.hunt.active(), "Could not resolve a quantity");
+			owner.getInventory().setItem(7, net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+			PrivateCompanionManager.tickPlayer(owner, now + Math.floorMod((int) session.id - now, 10));
+			helper.assertTrue(!session.hunt.active() && open.getHealth() == open.getMaxHealth()
+					&& late.getHealth() == late.getMaxHealth() && covered.isAlive(), "Amethyst failed to interrupt a hunt");
+		} finally {
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
 	}
 }

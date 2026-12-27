@@ -95,6 +95,10 @@ final class ShadowOrders {
 		}
 		int now = owner.level().getServer().getTickCount();
 		interrupt(owner, session);
+		if (session.hunt.active()) {
+			session.hunt.cancel();
+			session.body.endHunt(false);
+		}
 		session.orders = new ShadowOrders(parts, now);
 		session.orders.tick(owner, session, now);
 		return true;
@@ -131,7 +135,7 @@ final class ShadowOrders {
 			session.orders = null;
 			return false;
 		}
-		if (session.tasks.active().isPresent() || ShadowSenses.scouting(session.body)
+		if (session.hunt.active() || session.tasks.active().isPresent() || ShadowSenses.scouting(session.body)
 				|| session.watch != null && session.watch.walking()) return false;
 		String part = remaining.removeFirst();
 		next = now + 5;
@@ -217,6 +221,7 @@ final class ShadowOrders {
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		if (session == null) return false;
 		interrupt(owner, session);
+		session.hunt.cancel();
 		session.body.endHunt(false);
 		ShadowCompanionStore.update(owner, state -> state.withStance(ShadowStance.FOLLOW));
 		var point = PrivateCompanionRules.followPoint(owner.position(), owner.getLookAngle());

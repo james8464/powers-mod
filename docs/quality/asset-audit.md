@@ -95,7 +95,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `sounds/magic/rift_close.ogg` | sounds | `c51fe90edbf1` | integrity | Ogg/Vorbis, 1 channel(s), 10497 bytes; stream decoded. |
 | `sounds/magic/rift_open.ogg` | sounds | `cd7c3d7df8c2` | integrity | Ogg/Vorbis, 1 channel(s), 14008 bytes; stream decoded. |
 | `sounds/magic/rune_hum.ogg` | sounds | `b8114a7a109b` | integrity | Ogg/Vorbis, 1 channel(s), 9427 bytes; stream decoded. |
-| `sounds/magic/solar_beam.ogg` | sounds | `46d171e3056a` | integrity | Ogg/Vorbis, 1 channel(s), 13176 bytes; stream decoded. |
+| `sounds/magic/solar_beam.ogg` | sounds | `99c039cbe049` | integrity | Ogg/Vorbis, 1 channel(s), 30396 bytes; stream decoded. |
 | `sounds/magic/soul_tether.ogg` | sounds | `6b4b8c202d09` | integrity | Ogg/Vorbis, 1 channel(s), 14467 bytes; stream decoded. |
 | `sounds/magic/thunderclap.ogg` | sounds | `849de7c856a8` | integrity | Ogg/Vorbis, 1 channel(s), 20297 bytes; stream decoded. |
 | `sounds/magic/time_release.ogg` | sounds | `0d9ec1348f3f` | integrity | Ogg/Vorbis, 1 channel(s), 10936 bytes; stream decoded. |

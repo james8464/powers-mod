@@ -50,6 +50,9 @@ public final class ShadowCombatController {
 		private long rescueReadyAt;
 		private ShadowEncounterRole lastRole;
 		private UUID creditTarget;
+		private UUID resistedBy;
+		private String resisted = "";
+		private String lastReason = "";
 		private long creditReadyAt;
 
 		private RuntimeState(String encoded) {
@@ -85,6 +88,8 @@ public final class ShadowCombatController {
 			state.rescueReadyAt = serverTick + 600L;
 			state.lastCastAt = serverTick;
 			state.lastRole = ShadowEncounterRole.RESCUE;
+			state.lastReason = intercept ? "A shot was coming straight at you. I got my ward there first."
+					: "You were bleeding and they were still on you. My ward bought you time.";
 			if (target != null && !holding) move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
 			return new TickResult(true, updated, new ShadowTacticalPlanner.Decision(state.lastRole,
 					ShadowEngagementMode.RESCUE, ShadowPowerCatalogue.find("forcefield"),
@@ -105,12 +110,17 @@ public final class ShadowCombatController {
 		if (!holding) shadow.setTarget(target);
 		shadow.getLookControl().setLookAt(target, 45, 45);
 
+		boolean ordered = shadow.followingAttackOrder();
 		boolean visible = shadow.hasLineOfSight(target);
 		boolean unsafeFiringLane = !visible || allyInLane(level, owner, shadow, target);
 		ShadowCombatFacts facts = facts(owner, shadow, target, preference, unsafeFiringLane);
 		List<ShadowPowerAction> legal = new ArrayList<>(ShadowPowerCatalogue.actions().size());
 		boolean ownerWarded = MagicShieldManager.global().active(owner.getUUID(), serverTick);
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {
+			// A single-target bolt lands from above and has no splash. It may
+			// bypass a crowded beam lane, but never a wall or a protection check.
+			boolean overhead = ordered && visible && action.id().equals("lightning_strike");
+			if (ordered && unsafeFiringLane && !overhead) continue;
 			if (holding && action.intent() == ShadowPowerAction.Intent.MOBILITY) continue;
 			if (!visible && ShadowPowerExecutor.requiresTarget(action.id())) continue;
 			if (action.toggle() && ShadowPowerRuntime.active(owner.getUUID(), action.id())) continue;
@@ -118,20 +128,34 @@ public final class ShadowCombatController {
 					&& action.intent() == ShadowPowerAction.Intent.DEFENSE) continue;
 			if (action.cost() <= shadow.energy()
 					&& ShadowPowerRuntime.canReserve(action.workClass(), serverTick)
-					&& !(unsafeFiringLane && action.range() == ShadowPowerAction.RangeMode.FAR
+					&& !(unsafeFiringLane && !overhead && action.range() == ShadowPowerAction.RangeMode.FAR
 					&& action.intent() == ShadowPowerAction.Intent.OFFENSE)) legal.add(action);
 		}
 		boolean chilled = com.powers.entity.CombatCombinations.chilled(target);
 		boolean closing = facts.distance() >= 6 && target.getKnownMovement().dot(
 				owner.position().subtract(target.position()).normalize()) > 0.12;
 		// A stationary mark still needs a damaging opener. Reuse the ice-to-beam sequence.
-		boolean ordered = shadow.followingAttackOrder();
 		boolean defending = shadow.revealed() && recentAttacker(shadow) == target;
 		boolean openWithIce = ordered || defending || closing || facts.ownerThreatened() || facts.targetRanged();
 		boolean clear = (chilled || openWithIce) && !unsafeFiringLane;
 		ShadowTacticalPlanner.Decision decision = ShadowTacticalPlanner.choose(legal, facts,
 				state.learning, clear && chilled, clear && openWithIce);
-		if (!clear) decision = maybeExplore(decision, legal, facts, shadow);
+		ShadowDuel.Plan plan = null;
+		if (ordered) {
+			if (visible && !facts.suppressed()) {
+				var position = new ShadowDuel.State(target.getHealth() + target.getAbsorptionAmount(), target.getMaxHealth(),
+						com.powers.entity.CombatCombinations.wardIntegrity(level, target),
+						target.getY() > shadow.getEyeY() + 1 && !target.onGround(), chilled,
+						target.canFreeze() && !target.isOnFire(), facts.energyRatio() < .22 || facts.shadowHealthRatio() < .4,
+						closing || facts.ownerThreatened(), shadow.energy(),
+						target.getUUID().equals(state.resistedBy) ? state.resisted : "");
+				plan = ShadowDuel.choose(legal, position, state.learning, facts.contextKey(decision.mode()),
+						facts.archetype().name().toLowerCase(java.util.Locale.ROOT));
+			}
+			decision = new ShadowTacticalPlanner.Decision(decision.role(), decision.mode(),
+					plan == null ? null : plan.action(), decision.movement(), plan == null ? 0 : plan.score(),
+					decision.evaluatedCount(), decision.rejectedUnsafeCount());
+		} else if (!clear) decision = maybeExplore(decision, legal, facts, shadow);
 		state.lastRole = decision.role();
 		boolean reposition = (ordered || defending) && !clear && decision.role() != ShadowEncounterRole.DISENGAGE
 				&& decision.role() != ShadowEncounterRole.RESCUE;
@@ -140,8 +164,17 @@ public final class ShadowCombatController {
 			return new TickResult(false, updated, decision);
 		}
 		var result = ShadowPowerExecutor.execute(level, shadow, target, decision.action(),
-				new ShadowPowerExecutor.ExecutionContext(owner, true, serverTick));
-		if (!result.success()) return new TickResult(false, updated, decision);
+				new ShadowPowerExecutor.ExecutionContext(owner, !ordered, serverTick));
+		if (!result.success()) {
+			if (ordered && result.reason().equals("countered_or_blocked")) {
+				state.resistedBy = target.getUUID();
+				state.resisted = decision.action().id();
+			}
+			return new TickResult(false, updated, decision);
+		}
+		state.lastReason = plan == null ? "" : unsafeFiringLane
+				? "Someone crossed my line of fire. I sent a bolt down from above." : plan.reason();
+		state.resistedBy = null;
 		state.lastCastAt = serverTick;
 		String context = facts.contextKey(decision.mode());
 		String type = facts.archetype().name().toLowerCase();
@@ -171,6 +204,12 @@ public final class ShadowCombatController {
 			}
 		}
 		return chosen;
+	}
+
+	/** A reason belongs to one successful pulse, never a planned or failed attack. */
+	public static String reason(ShadowCompanionEntity body, long tick) {
+		var state = STATES.get(body.getUUID());
+		return state == null || state.lastCastAt != tick ? "" : state.lastReason;
 	}
 
 	public static void clearBody(UUID body) {
@@ -324,7 +363,11 @@ public final class ShadowCombatController {
 						&& !candidate.entityId().equals(target.getUUID())
 						&& PerceptionSnapshotRules.withinSegmentLane(candidate, from, to, 1.5),
 				PerceptionQueryProfile.ALLY_LANE)) {
-			if (PerceptionSnapshotService.resolve(level, observation) != null) return true;
+			var other = PerceptionSnapshotService.resolve(level, observation);
+			if (other == null) continue;
+			// A precise shot has no splash. The old blast margin put the owner in
+			// the way of nearly every shot fired from just behind their shoulder.
+			if (!shadow.followingAttackOrder() || other.getBoundingBox().inflate(.12).clip(from, to).isPresent()) return true;
 		}
 		return false;
 	}

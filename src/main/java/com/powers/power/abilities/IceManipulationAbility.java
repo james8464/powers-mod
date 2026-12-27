@@ -134,7 +134,8 @@ public final class IceManipulationAbility extends Ability {
 					ThermalWorldService.plan(level, pos, ThermalInfluence.ICE).ifPresent(p -> plan.putIfAbsent(pos, p));
 				} else if (state.getFluidState().isEmpty() && (state.is(BlockTags.BASE_STONE_OVERWORLD)
 						|| state.is(BlockTags.BASE_STONE_NETHER) || state.is(BlockTags.DIRT)
-						|| state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY)
+						|| state.is(BlockTags.GRASS_BLOCKS) || state.is(BlockTags.SAND)
+						|| state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY)
 						|| state.is(Blocks.COBBLESTONE))) {
 					plan.putIfAbsent(pos, new ThermalBlockPlan(pos, state,
 							new ThermalTransition(ThermalInfluence.ICE, ThermalWorldService.classify(state),

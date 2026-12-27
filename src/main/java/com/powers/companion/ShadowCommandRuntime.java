@@ -55,6 +55,11 @@ final class ShadowCommandRuntime {
 		}
 		switch (request.kind()) {
 			case FOLLOW, STAY, GUARD, STOP, GO_TO_PLACE, ATTACK, DEFEND, SCOUT -> {
+				var current = PrivateCompanionManager.session(owner.getUUID());
+				if (current != null && request.kind() != ShadowRequest.Kind.ATTACK && request.kind() != ShadowRequest.Kind.DEFEND) {
+					if (current.hunt.active()) current.body.endHunt(false);
+					current.hunt.cancel();
+				}
 				ShadowSenses.cancel(owner);
 				ShadowWatch.cancel(PrivateCompanionManager.session(owner.getUUID()));
 			}
@@ -261,7 +266,7 @@ final class ShadowCommandRuntime {
 
 	private static void executeCombatOrder(ServerPlayer owner,
 			PrivateCompanionSession session, ShadowRequest request) {
-		var choice = ShadowOrderTarget.attack(owner, session.body, request);
+		var choice = session.hunt.begin(owner, session, request);
 		if (choice.failure() != null) {
 			finishTask(owner, session, false, choice.failure());
 			return;
@@ -278,7 +283,7 @@ final class ShadowCommandRuntime {
 				com.powers.entity.CombatCombinations.wardIntegrity(owner.level(), target) > 0,
 				session.body.hasLineOfSight(target), target.getY() > session.body.getEyeY() + 1,
 				target.getHealth() <= target.getMaxHealth() * 0.25f, ShadowCompanionStore.get(owner).memory());
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), line);
+		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), session.hunt.acceptance(line));
 	}
 
 	private static void executePower(ServerPlayer owner, PrivateCompanionSession session,

@@ -30,6 +30,7 @@ final class ShadowInference implements AutoCloseable {
 	private static final System.Logger LOG = System.getLogger("powers.shadow");
 	private final Path resources;
 	private final Path cache;
+	private final Path customWeights;
 	private final ScheduledThreadPoolExecutor timer = new ScheduledThreadPoolExecutor(1,
 			Thread.ofPlatform().daemon().name("Shadow timeout").factory());
 	private final java.util.concurrent.ExecutorService queue = Executors.newSingleThreadExecutor(
@@ -42,14 +43,30 @@ final class ShadowInference implements AutoCloseable {
 	private java.util.concurrent.ScheduledFuture<?> idle;
 	private List<Path> installed;
 
-	static ShadowInference bundled() {
+	static ShadowInference bundled(Path weights) {
 		var loader = FabricLoader.getInstance();
 		return loader.getModContainer("powers").flatMap(mod -> mod.findPath("shadow/digests"))
 				.map(index -> new ShadowInference(index.getParent(), loader.getGameDir()
-						.resolve(".powers/shadow").toAbsolutePath())).orElse(null);
+						.resolve(".powers/shadow").toAbsolutePath(), weights)).orElse(null);
 	}
 
 	ShadowInference(Path resources, Path cache) {
+		this(resources, cache, null);
+	}
+
+	// The server owner can replace the weights, never the worker or its executable classpath.
+	static Path localWeights(Path config) throws IOException {
+		Path weights = config.resolve("powers-shadow.gguf").toAbsolutePath();
+		if (!Files.isRegularFile(weights, LinkOption.NOFOLLOW_LINKS) || Files.size(weights) < 24)
+			throw new IOException("Missing or truncated powers-shadow.gguf");
+		try (var in = Files.newInputStream(weights)) {
+			if (!"GGUF".equals(new String(in.readNBytes(4), UTF_8))) throw new IOException("Expected GGUF weights");
+		}
+		return weights;
+	}
+
+	private ShadowInference(Path resources, Path cache, Path weights) {
+		this.customWeights = weights;
 		this.resources = resources;
 		this.cache = cache;
 		timer.setRemoveOnCancelPolicy(true);
@@ -130,7 +147,7 @@ final class ShadowInference implements AutoCloseable {
 		if (installed == null) {
 			List<String> hashes = Files.readAllLines(resources.resolve("digests"), UTF_8);
 			installed = List.of(install("worker.jar", hashes.get(0)), install("llama.jar", hashes.get(1)),
-					install("shadow.gguf", hashes.get(2)));
+					customWeights == null ? install("shadow.gguf", hashes.get(2)) : customWeights);
 		}
 		if (closed) throw new IOException("Server stopped");
 		String java = Path.of(System.getProperty("java.home"), "bin",

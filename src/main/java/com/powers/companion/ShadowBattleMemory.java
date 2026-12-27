@@ -18,8 +18,14 @@ final class ShadowBattleMemory {
 	private ShadowPowerAction last;
 	private long lastTick;
 	private int count;
+	private String reason = "";
 
 	void cast(ShadowPowerAction action, long now) {
+		cast(action, now, "");
+	}
+
+	void cast(ShadowPowerAction action, long now, String why) {
+		reason = why;
 		if (!recent(now) || now - lastTick > 200) {
 			previous = last = null;
 			count = 0;
@@ -75,6 +81,8 @@ final class ShadowBattleMemory {
 					"what's draining us", "why am i powerless" -> "blocked";
 			case "how are you holding up", "how hurt are you", "are you hurt", "can you still fight",
 					"how badly are you hurt", "are you okay", "are you ok" -> "condition";
+			case "why did you use that", "why did you cast that", "why that power", "why that spell",
+					"why did you pick that", "why did you choose that", "why did you do that" -> "reason";
 			case "what did you do", "what did you just do", "what did you use", "what did you cast",
 					"how did we do", "what happened in that fight", "what happened back there",
 					"what happened", "how did you do that", "what was that move" -> "recall";
@@ -118,6 +126,7 @@ final class ShadowBattleMemory {
 		String topic = topic(question);
 		if (topic.isEmpty()) return "";
 		long now = owner.level().getServer().getTickCount();
+		if ("reason".equals(topic)) return !recent(now) ? "" : reason.isEmpty() ? recall(now) : reason;
 		if ("recall".equals(topic)) return recent(now) || question.toLowerCase(Locale.ROOT).contains("cast") ? recall(now) : "";
 		if (body == null || !body.isAlive() || body.level() != owner.level()) return "";
 		if (topic.equals("plan") || topic.equals("blocked") || topic.equals("condition")) {

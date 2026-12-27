@@ -66,6 +66,71 @@ public final class FirstVesselTelegraphGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 80, padding = 32)
+	public void everyVesselMoveHasALiveOutcomeAndRejectsSpectators(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var watcher = RiteTestPilot.survival(helper);
+		watcher.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+		var protectedPlayer = RiteTestPilot.survival(helper);
+		protectedPlayer.getInventory().setItem(10,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD));
+		// Face the target south and supply a floor five blocks behind it for both blink moves.
+		var landing = helper.absolutePos(new BlockPos(4, 16, 4));
+		helper.getLevel().setBlockAndUpdate(landing.below(), Blocks.STONE.defaultBlockState());
+		var rear = net.minecraft.world.phys.Vec3.atBottomCenterOf(landing);
+		int exercised = 0;
+		for (var action : FirstVesselPowerCatalogue.actions()) {
+			var vessel = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(3, 3, 8));
+			var target = helper.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(7, 3, 8));
+			vessel.setPos(rear.add(-4, 0, 5));
+			target.setPos(rear.add(0, 0, 5));
+			target.setYRot(0);
+			target.setXRot(0);
+			target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+			target.setHealth(500);
+			watcher.setPos(target.position().add(0, 0, 1));
+			protectedPlayer.setPos(target.position().add(0, 0, 2));
+			if (action.powerId().equals("plant_healing_acceleration") || action.powerId().equals("energy_drain")) {
+				helper.assertTrue(vessel.hurtServer(level, vessel.damageSources().generic(), 100),
+						"Could not injure Vessel before testing recovery");
+			}
+			float before = vessel.effectiveHealth();
+			var start = vessel.position();
+			var phase = FirstVesselPhase.values()[action.minimumPhase()];
+			helper.assertFalse(FirstVesselCombat.cast(level, vessel, watcher, action, phase),
+					"Spectator triggered " + action.powerId());
+			helper.assertTrue(FirstVesselCombat.cast(level, vessel, target, action, phase),
+					"Exposed target failed " + action.powerId());
+			boolean landed = switch (action.powerId()) {
+				case "size_shift", "double_health", "forcefield" -> vessel.hasEffect(MobEffects.RESISTANCE)
+						&& vessel.hasEffect(MobEffects.ABSORPTION);
+				case "invisibility" -> vessel.hasEffect(MobEffects.INVISIBILITY);
+				case "plant_healing_acceleration" -> vessel.effectiveHealth() > before;
+				case "time_shift", "astral_projection" -> vessel.distanceToSqr(start) > 1
+						&& Math.abs(vessel.distanceTo(target) - 5.0) < 0.01;
+				case "flight", "super_speed", "speed_burst" -> vessel.getDeltaMovement().x > 0;
+				case "time_freeze" -> target.hasEffect(MobEffects.SLOWNESS)
+						&& target.hasEffect(MobEffects.MINING_FATIGUE);
+				case "energy_drain" -> vessel.effectiveHealth() > before && target.getHealth() < 500;
+				case "ice_manipulation" -> target.hasEffect(MobEffects.SLOWNESS) && target.getHealth() < 500;
+				case "vessel_possession" -> target.hasEffect(MobEffects.SLOWNESS) && target.getHealth() < 500;
+				case "telekinesis", "breezy_bash" -> target.getDeltaMovement().x > 0 && target.getHealth() < 500;
+				default -> target.getHealth() < 500;
+			};
+			helper.assertTrue(landed, "Committed without its advertised effect " + action.powerId());
+			helper.assertTrue(!protectedPlayer.hasEffect(MobEffects.SLOWNESS)
+					&& !protectedPlayer.hasEffect(MobEffects.MINING_FATIGUE)
+					&& protectedPlayer.getHealth() == protectedPlayer.getMaxHealth(),
+					"Fresh shard failed against Vessel " + action.powerId());
+			CastingPoseService.clear(vessel);
+			vessel.discard();
+			target.discard();
+			exercised++;
+		}
+		helper.assertTrue(exercised == 22, "Incomplete Vessel deck");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void vesselFireballRespectsCoverAtRelease(GameTestHelper helper) {
 		var vessel = helper.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(1, 2, 2));

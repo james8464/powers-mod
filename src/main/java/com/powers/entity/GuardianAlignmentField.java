@@ -43,7 +43,8 @@ public final class GuardianAlignmentField {
 			if (ArchivistLifecycle.isArchivist(target) || PowerProtection.isSafeZone(level, target.position())
 					|| AmethystDampening.isDampened(target)
 					|| SpellFieldManager.isSanctuaryProtected(level, target)) continue;
-			target.hurtServer(level, PowerDamage.source(guardian), guardian.eliteGuardian() ? 26.0F : 14.0F);
+			if (!target.hurtServer(level, PowerDamage.source(guardian),
+					guardian.eliteGuardian() ? 26.0F : 14.0F)) continue;
 			target.addEffect(PowerStatusEffects.hidden(alignment == ArtifactAlignment.DARKNESS
 					? MobEffects.WITHER : MobEffects.WEAKNESS, 80,
 					guardian.eliteGuardian() ? 2 : 1, false, true));

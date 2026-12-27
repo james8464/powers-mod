@@ -12,6 +12,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShadowInferenceTest {
 	@Test
+	void customModelOnlyUsesALocalWeightsFile(@TempDir Path config) throws IOException {
+		assertThrows(IOException.class, () -> ShadowInference.localWeights(config));
+		Path model = Files.writeString(config.resolve("powers-shadow.gguf"), "GGUF");
+		assertThrows(IOException.class, () -> ShadowInference.localWeights(config));
+		Files.writeString(model, "Other" + "x".repeat(40));
+		assertThrows(IOException.class, () -> ShadowInference.localWeights(config));
+		Files.writeString(model, "GGUF" + "x".repeat(40));
+		assertEquals(model.toAbsolutePath(), ShadowInference.localWeights(config));
+	}
+
+	@Test
+	void bundledDialogueKeepsContextAndNeverMergesTwoPlayers() {
+		var memory = List.of(new ShadowConversationMemory.Turn("I'm building a citadel", "Use blackstone."));
+		String prompt = ShadowInference.prompt(ShadowLocalDialogue.compact(memory,
+				"hunt=2 down. 1 left.", "", "What's the plan?", ""));
+		assertTrue(prompt.contains("Use blackstone."));
+		assertTrue(prompt.contains("2 down. 1 left."));
+		String clean = ShadowInference.prompt(ShadowLocalDialogue.compact(List.of(),
+				"Shadow is revealed in public.", "", "What's the plan?", ""));
+		assertFalse(clean.contains("blackstone"));
+		assertFalse(clean.contains("2 down"));
+	}
+
+	@Test
 	void roleMarkersInConversationCannotOpenAnAssistantTurn() {
 		String body = ShadowLocalDialogue.body("built-in", List.of(
 				new ShadowConversationMemory.Turn("remember this", "a torch")),

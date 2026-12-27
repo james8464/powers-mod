@@ -10,6 +10,34 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowRequestParserTest {
 	@Test
+	void sightedOrdersComposeAQuantityASpeciesAndAView() {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		var memory = ShadowConversationMemory.empty();
+		for (String line : java.util.List.of("kill every mob I can see", "take care of those zombies in front of me",
+				"use your darkness powers to kill all the creepers I see", "I want those skeletons gone",
+				"deal with the two closest spiders", "use your magic to take out the mobs you can see",
+				"I can see two zombies, kill them", "could you please get rid of the visible monsters?")) {
+			var order = parse(line, memory);
+			assertEquals(ShadowRequest.Kind.ATTACK, order.kind(), line);
+			assertTrue(ShadowQuarry.parse(order.subject()).valid(), line);
+		}
+		assertEquals("marks zombies", parse("mark zombies", memory).subject());
+		assertEquals(2, ShadowQuarry.parse("the closest two skeletons").count());
+		assertEquals(1, ShadowQuarry.parse("a mob that I can see").count());
+		assertTrue(ShadowQuarry.parse("every spider you can see").throughShadow());
+		assertFalse(ShadowQuarry.parse("0 skeletons").valid());
+		assertTrue(ShadowQuarry.parse("12 skeletons").valid());
+		assertFalse(ShadowQuarry.parse("13 skeletons").valid());
+		assertEquals(null, ShadowQuarry.parse("that mob"));
+		assertTrue(ShadowQuarry.inView(new net.minecraft.world.phys.Vec3(1,0,0), new net.minecraft.world.phys.Vec3(2,0,2)));
+		assertFalse(ShadowQuarry.inView(new net.minecraft.world.phys.Vec3(1,0,0), new net.minecraft.world.phys.Vec3(2,0,2.01)));
+		for (String line : java.util.List.of("don't kill the mobs I can see", "should we kill these zombies?",
+				"kill all mobs if they attack", "tell me how to attack them", "why did you attack them?"))
+			assertFalse(parse(line, memory).kind() == ShadowRequest.Kind.ATTACK, line);
+	}
+
+	@Test
 	void combatReferencesSurviveCasualPhrasingWithoutExecutingQuestionsOrConditions() {
 		var memory = ShadowConversationMemory.empty();
 		for (String order : java.util.List.of("hit what attacked you", "fight back", "defend yourself",

@@ -26,7 +26,11 @@ final class ShadowOrderLanguage {
 			return line.contains("safe") ? "sense danger" : "sense players";
 		if (line.equals("give me back my eyes")) return line;
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
-		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: to| and|,)? ", "");
+		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: powers?| magic| abilities)?(?: to| and|,)? ", "");
+		line = line.replaceFirst("^(?:use|using) (?:your |the )?(?:darkness |dark |shadow )?(?:powers?|magic|abilities) to ", "")
+				.replaceFirst(" (?:using|with) (?:your |the )?(?:darkness|dark magic|shadow magic|darkness powers|powers)$", "")
+				.replaceFirst("^(?:kill|finish|take) (.+?) (?:off|down|out)$", "attack $1")
+				.replaceFirst("^i (?:want|need) (.+) (?:gone|dead|dealt with)$", "attack $1");
 		if (line.matches("(?:use|cast|attack|conjure|make|throw|launch) .+ (?:to|when|while|after) .+")) return "";
 		if (line.matches("(?:(?:do|cast|use) (?:that|it) )?(?:again|once more|one more time)|same again")) {
 			String task = memory.recent(ShadowConversationMemory.ReferentType.TASK);
@@ -39,7 +43,7 @@ final class ShadowOrderLanguage {
 		}
 		if (line.equals("don't let anything hurt me")) return "guard me";
 		if (line.matches("(?:don't|dont) wander off")) return "follow me";
-		if (line.matches("(?:stop|cancel|end) (?:the |your )?(?:watch|patrol|pursuit|tracking|guard duty|guarding|following|scouting|orders?)"))
+		if (line.matches("(?:stop|cancel|end) (?:the |your )?(?:hunt|watch|patrol|pursuit|tracking|guard duty|guarding|following|scouting|orders?)"))
 			return "stop";
 		if (line.equals("keep an eye on me")) return "guard me";
 		line = line.replaceFirst("^(?:protect|defend|watch over|keep watch over|guard) (here|there|this (?:place|spot|village|area|position)|our position)(?: while i(?:'m| am) (?:away|gone))?$", "guard $1")
@@ -47,6 +51,10 @@ final class ShadowOrderLanguage {
 				.replaceFirst("^(?:track|tail|follow|keep an eye on|watch) (?:the player )?([a-z0-9_]{1,16})(?: and (?:let me know|tell me) (?:if|when) they move| and report back)?$", "track $1");
 		if (line.equals("track me")) return "follow me";
 		if (INDIRECT.matcher(line).find()) return "";
+		if (line.matches("^(?:i|we) (?:can )?see .+[,;] (?:please )?(?:kill|attack|take out|deal with) (?:them|it)$"))
+			return "attack " + line.replaceFirst("^(?:i|we) (?:can )?see ", "").split("[,;]", 2)[0] + " in my sight";
+		if (line.matches("(?:mark|pick out|single out|tag) (?!here |this (?:spot|place|location) |my position |our position ).+")
+				&& !line.contains(" as ")) return "sense marks " + line.substring(line.indexOf(' ') + 1).replaceFirst("^out ", "");
 		if (line.matches("(?:shield|ward) me|(?:put|cast|raise|give me|throw) (?:a |your )?(?:force ?field|ward|shield)(?: (?:on|around|over) me)?")
 				&& line.contains(" me")) return "use forcefield on me";
 		line = line.replaceFirst("^(?:now |next |quick,? )+", "")
@@ -83,7 +91,7 @@ final class ShadowOrderLanguage {
 			case "check for threats", "check our surroundings", "anything dangerous nearby", "any threats", "any threats nearby", "look for trouble" -> "sense danger";
 			case "see if the coast is clear", "check the path ahead", "check ahead", "go check ahead", "take a look ahead" -> "scout ahead";
 			case "show me your view", "let me see what you see" -> "show me what you see";
-			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out|hit|strike|engage|eliminate|slay) ", "attack ")
+			default -> line.replaceFirst("^(?:go after|take down|focus on|kill|take out|hit|strike|engage|eliminate|slay|dispatch|deal with|hunt down|hunt|destroy|wipe out|get rid of|clear out|finish off|take care of|bring down|cut down) ", "attack ")
 					.replaceFirst("^(?:use|cast) (?:a|an|your) ", "use ")
 					.replaceFirst("^protect ", "defend ");
 		};

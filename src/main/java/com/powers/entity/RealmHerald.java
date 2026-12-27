@@ -173,7 +173,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			PowerFx.cancelled(level, warning.center(), color);
 			return;
 		}
-		if (AmethystDampening.isDampened(target)
+		if (AmethystDampening.blocksPowerImpact(target)
 				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
 			PowerFx.cancelled(level, target.getEyePosition(), realmKind() == RealmKind.LIGHT ? 0x9B78FF : color);
 			return;
@@ -246,7 +246,7 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 					|| !RealmHeraldRules.mayTarget(realmKind(),
 					player.entityTags().contains(SkillSystem.DARKNESS_TAG))
 					|| PowerProtection.isSafeZone(level, player.position())
-					|| AmethystDampening.isDampened(player)
+					|| AmethystDampening.blocksPowerImpact(player)
 					|| SpellFieldManager.isSanctuaryProtected(level, player)) continue;
 			player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS,
 					profile.hazardDurationTicks(), courtPhase.ordinal(), false, true));

@@ -62,20 +62,22 @@ final class ShadowLocalDialogue {
 	static void start() {
 		var file = FabricLoader.getInstance().getConfigDir().resolve("powers-shadow-model.txt");
 		if (!Files.isRegularFile(file)) {
-			embedded = ShadowInference.bundled();
-			if (embedded != null) {
-				model = "built-in Qwen2.5 1.5B";
-				state = "ready";
-				embedded.prepare();
-				// Prime native kernels and the stable system prefix on the worker, before anyone joins.
-				embedded.generate(compact(List.of(), "", "", "One word. Ready?", ""), "");
-			}
+			startEmbedded(null);
 			return;
 		}
 		try {
 			if (Files.size(file) > 128) return;
 			String value = Files.readString(file).strip();
 			if (value.equalsIgnoreCase("off")) return;
+			if (value.equalsIgnoreCase("gguf")) {
+				try {
+					startEmbedded(ShadowInference.localWeights(file.getParent()));
+				} catch (IOException unavailable) {
+					startEmbedded(null);
+					state = "invalid local GGUF, using bundled model";
+				}
+				return;
+			}
 			if (!value.matches("[a-zA-Z0-9_.:/-]{1,120}") || value.endsWith(":cloud")) return;
 			model = value;
 			client = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY)
@@ -84,6 +86,19 @@ final class ShadowLocalDialogue {
 		} catch (IOException error) {
 			state = "unreadable model file";
 		}
+	}
+
+	private static void startEmbedded(java.nio.file.Path weights) {
+		embedded = ShadowInference.bundled(weights);
+		if (embedded == null) {
+			if (weights != null) state = "GGUF requires the host JAR";
+			return;
+		}
+		model = weights == null ? "built-in Qwen2.5 1.5B" : "local powers-shadow.gguf";
+		state = "ready";
+		embedded.prepare();
+		// Prime native kernels and the stable system prefix before anyone joins.
+		embedded.generate(compact(List.of(), "", "", "One word. Ready?", ""), "");
 	}
 
 	static void prepare() {
@@ -241,12 +256,14 @@ final class ShadowLocalDialogue {
 			String question, String plan) {
 		var messages = new ArrayList<Map<String, String>>();
 		messages.add(Map.of("role", "system", "content", """
-				You are Shadow, my living reflection. Loyal only to me. Cunning, playful and merciless to enemies.
-				Answer as my closest ally in under twelve words. Be specific. No narration, labels or invented actions.
+				You're Shadow, my reflection made flesh by the Darkness. Speak to me as your only accomplice.
+				You're dry, possessive and ruthless with enemies. You want me alive, even when we disagree.
+				Answer the question first. Use a concrete detail if relevant. One or two short sentences.
+				No narration, labels, invented memories or claims that you acted. Only the game confirms actions.
 				"""));
 		String q = question.toLowerCase(Locale.ROOT);
 		boolean follow = q.matches(".*\\b(why|again|that|it|them|he|she|they|last|before|remember|more|instead|we)\\b.*");
-		int keep = follow ? 2 : 0;
+		int keep = follow ? 3 : 1;
 		for (int i = Math.max(0, history.size() - keep); i < history.size(); i++) {
 			var turn = history.get(i);
 			if (turn.owner().isBlank() || turn.shadow().isBlank()) continue;
@@ -255,7 +272,7 @@ final class ShadowLocalDialogue {
 		}
 		String context = fact.isBlank() ? "" : "Fact: " + clean(fact) + "\n";
 		if (!plan.isBlank()) context += clean(plan) + "\n";
-		if (q.matches(".*\\b(here|where|danger|fight|around|nearby|now|next|do i|help|tactic|should)\\b.*")) {
+		if (q.matches(".*\\b(here|where|danger|fight|around|nearby|now|next|do i|help|tactic|should|plan|hunt|enemy|enemies|hurt|behind|ready)\\b.*")) {
 			context += clean(scene) + "\n";
 		}
 		messages.add(Map.of("role", "user", "content", context + clean(question) + tone(history, scene, question)));

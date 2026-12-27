@@ -30,6 +30,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -87,7 +88,12 @@ public final class TelekinesisAbility extends Ability {
 		UUID owner = player.getUUID();
 		Grip active = ACTIVE.remove(owner);
 		if (active != null) {
-			release(active, !player.isShiftKeyDown() && active.valid(player, now) ? player : null);
+			ServerPlayer thrower = !player.isShiftKeyDown() && active.valid(player, now) ? player : null;
+			boolean held = active.target != null || !active.shots.isEmpty();
+			release(active, thrower);
+			if (held && thrower != null) {
+				PowerFx.sound(level, player.getEyePosition(), SoundEvents.BREEZE_SHOOT, .7F, 1.25F);
+			}
 			return true;
 		}
 		if (ACTIVE.size() >= MAX_GRIPS || player.isSpectator()

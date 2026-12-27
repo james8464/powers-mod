@@ -160,6 +160,49 @@ class MagicRuntimeTest {
 				.reactions().isEmpty());
 	}
 
+	@Test
+	void everyOrderedPairRespectsExactContactTravelAndExpiry() {
+		var actions = catalogue.definitions().stream()
+				.filter(action -> action.origin() != com.powers.magic.MagicOrigin.EXTENSION).toList();
+		var resolver = MagicInteractionResolver.defaults(catalogue);
+		int checked = 0;
+		for (var first : actions) {
+			double radius = Math.max(4.0, first.baseRange());
+			for (var second : actions) {
+				var name = first.id().value() + " against " + second.id().value();
+				double reach = Math.max(1.0, Math.min(128.0, second.baseRange()));
+				// Tangent spheres meet exactly on a negative chunk boundary.
+				var query = new MagicCastContext(first, CASTER, "overworld",
+						PresenceAnchor.fixed(-16 + radius, 64, 0), radius, 100, InteractionContext.DEFAULT);
+				var id = MagicPresenceId.random();
+				runtime.registerPresence(new MagicPresence(id, second.id(), OTHER, "overworld",
+						PresenceAnchor.fixed(-16 - reach, 64, 0), reach, 101));
+				var expected = resolver.resolve(first, second, InteractionContext.DEFAULT);
+				var edge = runtime.previewCast(query);
+				assertEquals(List.of(expected), edge.adjustment().resolutions(), name);
+				assertEquals(!expected.blocksFirst(), edge.allowed(), name);
+				assertTrue(runtime.movePresence(id, "overworld",
+						PresenceAnchor.fixed(-16 - reach - 1.0 / 4096, 64, 0)), name);
+				assertTrue(runtime.previewCast(query).reactions().isEmpty(), name);
+
+				// A mobile cast crosses dimensions, outlives its residue, then expires at tick 110.
+				var top = PresenceAnchor.fixed(0, 64 + radius + reach, 0);
+				assertTrue(runtime.rebindPresence(id, "nether", top, 110), name);
+				var below = PresenceAnchor.fixed(0, 64, 0);
+				assertTrue(runtime.previewCast(query.rebased("overworld", below, 101)).reactions().isEmpty(), name);
+				var otherSide = runtime.previewCast(query.rebased("nether", below, 109));
+				assertEquals(edge.adjustment(), otherSide.adjustment(), name);
+				assertEquals(OTHER, otherSide.reactions().getFirst().existing().owner(), name);
+				assertTrue(runtime.previewCast(query.rebased("nether", below, 110)).reactions().isEmpty(), name);
+				assertEquals(0, runtime.activePresenceCount(), name);
+				assertEquals(0, runtime.activePresenceCellCount(), name);
+				assertFalse(runtime.movePresence(id, "overworld", below), name);
+				checked++;
+			}
+		}
+		assertEquals(4_225, checked);
+	}
+
 	private MagicCastContext cast(String action, UUID owner, double x, double y, double z,
 			double queryRadius, long gameTime) {
 		return new MagicCastContext(catalogue.definition(new MagicActionId(action)), owner,

@@ -7,6 +7,8 @@ import com.powers.boss.FirstVesselPhase;
 import com.powers.boss.FirstVesselRules;
 import com.powers.player.SkillSystem;
 import com.powers.power.PowerDamage;
+import com.powers.power.state.MagicShieldManager;
+import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.realm.RealmHeraldCourtRules;
 import com.powers.realm.RealmKind;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -26,6 +28,8 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -66,6 +70,15 @@ public final class BossPartyGameTests {
 						player.removeEffect(mark);
 					}
 				}
+				// The next pulse lands before the five-tick field refresh after pickup.
+				left.player().getInventory().setItem(10, new ItemStack(Items.AMETHYST_SHARD));
+				herald.tickCount = 160;
+				herald.customServerAiStep(level);
+				helper.assertTrue(!left.player().hasEffect(mark) && !left.player().hasEffect(MobEffects.SLOWNESS)
+						&& right.player().hasEffect(mark), "Fresh shard failed to isolate a Court pulse " + kind);
+				left.player().getInventory().setItem(10, ItemStack.EMPTY);
+				right.player().removeEffect(mark);
+				right.player().removeEffect(MobEffects.SLOWNESS);
 				align(right.player(), kind == RealmKind.DARK);
 				herald.tickCount = 160;
 				herald.customServerAiStep(level);
@@ -73,6 +86,21 @@ public final class BossPartyGameTests {
 						&& !herald.canAttack(right.player()), "Allegiance change did not protect the new ally");
 				left.player().removeEffect(mark);
 				left.player().removeEffect(MobEffects.SLOWNESS);
+				// The Court's aligned field must spend shield health without slipping its
+				// second effect through the blocked pulse.
+				var shield = MagicShieldManager.global();
+				var owner = left.player().getUUID();
+				long now = level.getServer().getTickCount();
+				shield.raise(owner, 100, now + 200);
+				try {
+					GuardianAlignmentField.pulse(level, herald,
+							kind == RealmKind.DARK ? ArtifactAlignment.DARKNESS : ArtifactAlignment.LIGHT);
+					helper.assertTrue(shield.snapshot(owner, now).orElseThrow().integrity() < 100
+							&& !left.player().hasEffect(kind == RealmKind.DARK ? MobEffects.WITHER : MobEffects.WEAKNESS),
+							"Guardian curse leaked through a ward or missed its target " + kind);
+				} finally {
+					shield.remove(owner);
+				}
 				herald.die(PowerDamage.source(left.player()));
 				herald.discard();
 			}

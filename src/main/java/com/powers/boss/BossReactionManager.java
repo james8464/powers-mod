@@ -8,7 +8,6 @@ import com.powers.entity.RealmHerald;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.protection.PowerProtection;
-import com.powers.realm.RealmKind;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.PowerMessages;
 import net.minecraft.network.chat.Component;
@@ -16,9 +15,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 
-import java.util.Comparator;
+import java.util.ArrayList;
 
 /** Applies finite, readable setup rewards to the two authored boss families. */
 public final class BossReactionManager {
@@ -30,13 +30,16 @@ public final class BossReactionManager {
 	public static int onArtifactActivated(ServerPlayer caster, ArtifactAlignment alignment) {
 		ServerLevel level = (ServerLevel) caster.level();
 		AABB bounds = caster.getBoundingBox().inflate(BossReactionRules.ARTIFACT_RANGE);
+		// Count bosses against the limit. Nearby summons and players must not displace them.
+		var vessels = BoundedEntityCandidates.collectBatch(level, EntityTypeTest.forClass(FirstVessel.class),
+				bounds, BossReactionRules.MAX_BOSS_CANDIDATES, LivingEntity::isAlive);
+		var bosses = new ArrayList<LivingEntity>(vessels.candidates());
+		bosses.addAll(BoundedEntityCandidates.ofClass(level, RealmHerald.class, bounds,
+				BossReactionRules.MAX_BOSS_CANDIDATES - vessels.inspected(), LivingEntity::isAlive));
 		int reacted = 0;
-		for (LivingEntity candidate : BoundedEntityCandidates.living(level, bounds,
-				BossReactionRules.MAX_BOSS_CANDIDATES,
-				entity -> entity.isAlive() && entity instanceof BossReactionTarget,
-				Comparator.comparingDouble((LivingEntity entity) -> entity.distanceToSqr(caster))
-						.thenComparing(entity -> entity.getStringUUID()))) {
-			if (!PowerProtection.mayHarm(caster, candidate)) continue;
+		for (LivingEntity candidate : bosses) {
+			if (candidate.distanceToSqr(caster) > BossReactionRules.ARTIFACT_RANGE * BossReactionRules.ARTIFACT_RANGE
+					|| !PowerProtection.mayHarm(caster, candidate)) continue;
 			if (react(level, candidate, artifactStimulus(alignment))) reacted++;
 		}
 		return reacted;
@@ -44,8 +47,8 @@ public final class BossReactionManager {
 
 	/** Makes either aligned Concord a valid setup against the neutral First Vessel. */
 	public static boolean acceptsConcordTarget(LivingEntity target, boolean darkness) {
-		BossReactionRules.BossKind kind = kind(target);
-		return kind != null && BossReactionRules.reaction(kind, concordStimulus(darkness))
+		return target instanceof BossReactionTarget state
+				&& BossReactionRules.reaction(state.bossReactionKind(), concordStimulus(darkness))
 				!= BossReactionRules.Reaction.NONE;
 	}
 
@@ -99,15 +102,5 @@ public final class BossReactionManager {
 	private static BossReactionRules.Stimulus concordStimulus(boolean darkness) {
 		return darkness ? BossReactionRules.Stimulus.UMBRAL_CONCORD
 				: BossReactionRules.Stimulus.RADIANT_CONCORD;
-	}
-
-	private static BossReactionRules.BossKind kind(LivingEntity target) {
-		if (target instanceof FirstVessel) return BossReactionRules.BossKind.FIRST_VESSEL;
-		if (target instanceof RealmHerald herald) {
-			return herald.realmKind() == RealmKind.LIGHT
-					? BossReactionRules.BossKind.LIGHT_HERALD
-					: BossReactionRules.BossKind.DARK_HERALD;
-		}
-		return null;
 	}
 }

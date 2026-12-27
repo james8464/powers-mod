@@ -142,7 +142,7 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 		return new ShadowOrderTarget(null, species ? "no_target" : "no_hostile");
 	}
 
-	private static boolean species(LivingEntity entity, String query) {
+	static boolean species(LivingEntity entity, String query) {
 		if (!(entity instanceof Mob)) return false;
 		String path = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
 		String name = path.replace('_', ' ');
@@ -150,7 +150,7 @@ record ShadowOrderTarget(LivingEntity target, String failure) {
 				|| (name + "es").equals(query);
 	}
 
-	private static ShadowOrderTarget checked(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
+	static ShadowOrderTarget checked(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
 		if (target == null) return new ShadowOrderTarget(null, "no_target");
 		if (!ShadowCombatController.orderable(owner, shadow, target)) return new ShadowOrderTarget(null, "friendly_target");
 		int range = ShadowCombatController.PURSUIT_RANGE;

@@ -110,6 +110,7 @@ public final class ShadowSenses {
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		long tick = owner.level().getServer().getTickCount();
 		if (query.equals("watch report")) {
+			if (session != null && session.hunt.active()) return session.hunt.report(tick);
 			if (session != null && session.watch != null) return session.watch.status(owner, session);
 			if (scouting(shadow)) return "I’m still scouting. I’ll tell you what I find.";
 			if (session != null && session.tasks.active().isPresent()) return "I’m working on your last order.";
@@ -119,6 +120,7 @@ public final class ShadowSenses {
 			if (tick < session.nextSense) return "Patience. My last whisper still echoes.";
 			session.nextSense = tick + 5;
 		}
+		if (session != null && query.startsWith("marks ")) return session.hunt.mark(owner, shadow, query.substring(6), tick);
 		pulse(shadow);
 		if (query.endsWith(" ore")) query = query.substring(0, query.length() - 4);
 		return ROCKS.contains(query) ? rock(owner, shadow, query) : hunt(owner, shadow, query);
@@ -153,7 +155,8 @@ public final class ShadowSenses {
 
 	// Sensing must never spend the owner's Empyrean Jewel surcharge merely by sweeping a crowd.
 	static boolean observable(ServerPlayer owner, LivingEntity target) {
-		if (target.isInvisible() || target.isSpectator() || !observable(owner, target.blockPosition(), target.getUUID())) return false;
+		if (target.isInvisible() || target.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY)
+				|| target.isSpectator() || !observable(owner, target.blockPosition(), target.getUUID())) return false;
 		if (target instanceof ServerPlayer player) {
 			return !ResolvedPowerPolicy.resolve((ServerLevel) player.level()).requireLocatorConsent()
 					|| PlayerPowers.get(player).allowsConsent(ConsentKind.LOCATOR);

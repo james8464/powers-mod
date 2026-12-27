@@ -64,14 +64,17 @@ public final class PrivateCompanionManager {
 				current.sampleBody(body.energy(), revealed, body.getStringUUID()));
 		ShadowMagicState.tick(player, body);
 		ShadowPowerRuntime.tick(player, body, player.level().getServer().getTickCount());
+		session.hunt.tick(player, session, serverTick);
 		ShadowSenses.tick(player, body, serverTick);
 		if (session.watch != null) session.watch.tick(player, session, serverTick);
-		if (!ShadowConjurationManager.active(ownerId) && !ShadowSenses.scouting(body) && session.watch == null) {
+		if (!ShadowConjurationManager.active(ownerId) && !ShadowSenses.scouting(body) && session.watch == null
+				&& (!session.hunt.preview(serverTick) || ShadowCombatController.recentAttacker(player) != null)) {
 			ShadowCompanionData combatData = ShadowCompanionStore.get(player);
 			var combat = ShadowCombatController.tick((ServerLevel) body.level(), body, player,
 					serverTick, session.id, combatData.preferredCombatRange(),
 					combatData.learnedCombat());
-			if (combat.acted()) session.battle.cast(combat.decision().action(), serverTick);
+			if (combat.acted()) session.battle.cast(combat.decision().action(), serverTick,
+					ShadowCombatController.reason(body, serverTick));
 			if (!combat.learnedState().isEmpty()) {
 				ShadowCompanionStore.update(player, state -> state.withLearnedCombat(
 						combat.learnedState()));

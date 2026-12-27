@@ -43,8 +43,10 @@ public final class FrostGameTests {
 		h.setBlock(center, Blocks.STONE);
 		h.setBlock(center.west(), Blocks.CHEST);
 		h.setBlock(center.east(), Blocks.DIRT);
+		h.setBlock(center.above(), Blocks.PODZOL);
 		h.setBlock(center.south(), Blocks.STONE);
 		h.assertTrue(cast(player, new IceManipulationAbility()), "Terrain cast refused");
+		h.assertTrue(h.getBlockState(center.above()).is(Blocks.ICE), "Ice skipped podzol on the exposed face");
 		h.assertTrue(h.getBlockState(center).is(Blocks.ICE) && h.getBlockState(center.east()).is(Blocks.ICE),
 				"Ice did not spread across the exposed wall");
 		h.assertTrue(h.getBlockState(center.west()).is(Blocks.CHEST) && h.getBlockState(center.south()).is(Blocks.STONE),
@@ -74,7 +76,12 @@ public final class FrostGameTests {
 		target.setNoAi(true);
 		target.setNoGravity(true);
 		h.runBeforeTestEnd(() -> BrittleArmorManager.clear(target));
+		var floor = new BlockPos(3, 2, 5);
+		h.setBlock(floor, Blocks.GRASS_BLOCK);
+		h.setBlock(floor.east(), Blocks.MYCELIUM);
 		h.assertTrue(cast(player, new IceManipulationAbility()), "Frost cast refused");
+		h.assertTrue(h.getBlockState(floor).is(Blocks.ICE) && h.getBlockState(floor.east()).is(Blocks.ICE),
+				"Hit failed to freeze grass or the adjacent mycelium");
 		h.assertTrue(target.isFullyFrozen() && target.hasEffect(MobEffects.SLOWNESS)
 				&& BrittleArmorManager.active(target.getUUID()), "Hit did not fully freeze and embrittle");
 		target.setInvulnerableTime(0);

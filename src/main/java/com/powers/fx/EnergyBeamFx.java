@@ -31,20 +31,20 @@ public final class EnergyBeamFx {
 	/** Both eyes share one terminal and one budgeted update per tick. */
 	public static void ray(ServerLevel level, ServerPlayer owner, Vec3 to, int age, boolean mending) {
 		ServerFxTransport.heatVision(level, owner, to, age, mending);
-		if ((age - EnergyBeamRules.FOCUS_TICKS) % 20 == 0) {
-			PowerFx.sound(level, owner.getEyePosition(),
-					mending ? SoundEvents.BEACON_ACTIVATE : PowersSounds.SOLAR_BEAM, 0.76F, 1F);
+		if (mending && (age - EnergyBeamRules.FOCUS_TICKS) % 20 == 0) {
+			PowerFx.sound(level, owner.getEyePosition(), SoundEvents.BEACON_ACTIVATE, .76F, 1F);
 		}
 	}
 
 	/** The heat stays at the actual point of contact. */
 	public static void impact(ServerLevel level, Vec3 point, int streak) {
 		int tier = Math.clamp(streak, 1, 3);
-		PowerFx.burst(level, point, ParticleTypes.SMOKE, 2 + tier, 0.09, 0.032);
-		PowerFx.burst(level, point, CastPalette.corrupted() ? PowersParticles.ECLIPSE : ParticleTypes.FLAME,
-				3 + tier * 2, 0.08, 0.052 + tier * 0.013);
-		PowerFx.coloredBurst(level, point, tier == 3 ? SUN_WHITE : EMBER, 2 + tier, 0.11);
-		PowerFx.sound(level, point, SoundEvents.FIRE_EXTINGUISH, 0.20F, 1.17F + tier * 0.14F);
+		PowerFx.clarityBurst(level, point, ParticleTypes.SMOKE, 1 + tier, .09, .032);
+		PowerFx.clarityBurst(level, point, CastPalette.corrupted()
+				? PowerFx.dust(CastPalette.THORN, .72F) : ParticleTypes.FLAME,
+				2 + tier, .11, .052 + tier * .013);
+		if (!CastPalette.corrupted()) PowerFx.coloredBurst(level, point, tier == 3 ? SUN_WHITE : EMBER, 2 + tier, .11);
+		PowerFx.sound(level, point, SoundEvents.FIRE_EXTINGUISH, .13F, 1.17F + tier * .14F);
 	}
 
 	/** Transforms a water-grounded damage beat into a readable steam pressure bloom. */
