@@ -4,7 +4,7 @@ POWERS is a Fabric mod for Minecraft Java 26.2. On your first join, you get thre
 
 The server checks casts and keeps track of energy and cooldowns. Install the mod on the server and on each player's client.
 
-[Controls](#first-awakening-and-controls) · [All 23 powers](#innate-powers) · [Spells](#grimoires-and-practical-spells) · [Commands](#commands) · [Planned changes](docs/planning/IMPROVEMENT_BACKLOG.md)
+[Controls](#first-awakening-and-controls) · [Offline interaction reference](#offline-interaction-reference) · [All 23 powers](#innate-powers) · [Spells](#grimoires-and-practical-spells) · [Commands](#commands) · [Planned changes](docs/planning/IMPROVEMENT_BACKLOG.md)
 
 This independent fan project draws on FavreMySabre's *The Rainbow Quest*, ritual magic and supernatural horror. It has no affiliation with the original creators or franchises.
 
@@ -325,6 +325,30 @@ Delayed magic and queued play packets retain stable UUID, dimension, deadline, c
 The live hostile-environment suite exercises those shared owners against external claim denial, an actual world border, solid low ceilings, exact void-floor travel, water and lava, nested mount/passenger graphs, physical Nether portals in ordinary and confined realms, and a real GameTest-only foreign dimension. Its [coverage and result matrix](docs/verification/evidence/2026-08-21-qa-010/README.md) records authoritative payment, mutation, and cleanup outcomes without changing direct-coordinate travel semantics.
 
 The generated [lifecycle matrix](docs/interactions/lifecycle-matrix.csv) covers eight forms, six cast sources, and 14 termination events (672 outcomes). [Interaction rules](docs/interactions/interaction-rules.md) explain targeting, protection, forcefield, amethyst, terrain, body, and cleanup precedence.
+
+## Offline interaction reference
+
+I kept having to find the same two IDs in a CSV with 2,080 rows. The [interaction reference](docs/interactions/reference.html) puts both actions on one screen. Download the HTML file with the **Download raw file** button on GitHub and open it in a browser. It works offline.
+
+Try **Energy Beam** with **Ice Manipulation** to see what produces steam. Then choose **Amethyst Block** and **Astral Projection** and swap them. The block stays attached to Astral Projection, whichever column it’s in. You can also filter the second action by origin or outcome and search for an effect.
+
+The figures come from the action catalogue and interaction matrix. The page shows baseline values and the modifiers for that pair. Rank bonuses and server settings are separate. The URL remembers the two IDs so you can bookmark a comparison.
+
+<details>
+<summary>Refresh the offline file after changing the catalogue</summary>
+
+Regenerate the existing magic docs first. Then run these commands from the repository root with Python 3.10+ and Node 22+.
+
+```sh
+python3 scripts/build_interaction_reference.py
+python3 scripts/build_interaction_reference.py --check
+python3 scripts/test_interaction_reference.py
+node --test scripts/test_interaction_reference.mjs
+```
+
+The generator checks every pair, including two copies of the same action. The tests read the original CSV back and check the lookup in both orders.
+
+</details>
 
 ## Magic interactions and presentation
 
