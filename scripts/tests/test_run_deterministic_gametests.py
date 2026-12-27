@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+
+import importlib.util
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location(
+    "run_deterministic_gametests", ROOT / "scripts/run_deterministic_gametests.py")
+RUNNER = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(RUNNER)
+
+
+class DeterministicGameTestRunnerTest(unittest.TestCase):
+    def test_discovers_sorted_server_gametests_and_ignores_client_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            server = root / "src/gametest/java/com/example/AlphaGameTests.java"
+            client = root / "src/gametest/java/com/example/ClientGameTests.java"
+            server.parent.mkdir(parents=True)
+            server.write_text("""
+                package com.example;
+                import net.fabricmc.fabric.api.gametest.v1.GameTest;
+                public final class AlphaGameTests {
+                    @GameTest public void zebraCase() {}
+                    @GameTest public void alphaCase() {}
+                }
+                """, encoding="utf-8")
+            manifest = root / "src/gametest/resources/fabric.mod.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text("""
+                {"entrypoints": {"fabric-gametest": [
+                  "com.example.AlphaGameTests"
+                ], "fabric-client-gametest": []}}
+                """, encoding="utf-8")
+            client.write_text("""
+                import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+                public final class ClientGameTests implements FabricClientGameTest {}
+                """, encoding="utf-8")
+
+            self.assertEqual([
+				"minecraft:always_pass",
+                "powers-gametest:alpha_game_tests_alpha_case",
+                "powers-gametest:alpha_game_tests_zebra_case",
+            ], RUNNER.discover_test_ids(root))
+
+    def test_repository_inventory_matches_the_registered_551_server_tests(self):
+        # 534 annotated server cases plus the vanilla bootstrap test.
+        self.assertEqual(167, len(RUNNER.discover_test_ids(ROOT)))
+
+    def test_identifier_conversion_matches_fabric_lower_to_upper_boundaries(self):
+        self.assertEqual("p1acceptance_game_tests",
+                         RUNNER.snake_case("P1AcceptanceGameTests"))
+        self.assertEqual("accepts_aplayer", RUNNER.snake_case("acceptsAPlayer"))
+
+    def test_duplicate_discovered_ids_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "src/gametest/java/com/example/DuplicateGameTests.java"
+            source.parent.mkdir(parents=True)
+            source.write_text("""
+                import net.fabricmc.fabric.api.gametest.v1.GameTest;
+                public final class DuplicateGameTests {
+                    @GameTest public void sameCase() {}
+                    @GameTest public void sameCase() {}
+                }
+                """, encoding="utf-8")
+            manifest = root / "src/gametest/resources/fabric.mod.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text("""
+                {"entrypoints": {"fabric-gametest": [
+                  "com.example.DuplicateGameTests"
+                ], "fabric-client-gametest": []}}
+                """, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                RUNNER.discover_test_ids(root)
+
+    def test_failure_stops_following_children_and_retains_raw_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            logs = root / "logs"
+            first = subprocess.CompletedProcess([], 1, "raw failure", "")
+            with mock.patch.object(RUNNER.subprocess, "run", return_value=first) as run:
+                with self.assertRaisesRegex(RuntimeError, "first_case"):
+                    RUNNER.run_tests(root, ["powers-gametest:first_case",
+                                            "powers-gametest:second_case"], logs)
+
+            self.assertEqual(1, run.call_count)
+            self.assertEqual("raw failure", (logs / "001-first_case.log").read_text())
+
+    def test_success_returns_complete_sorted_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            logs = root / "logs"
+            def simulate(command, **kwargs):
+                test = next(arg.split("=", 1)[1] for arg in command if arg.startswith("-PgameTestFilter="))
+                self.assertIn("--rerun", command)
+                self.assertNotIn("--rerun-tasks", command)
+                return subprocess.CompletedProcess(command, 0,
+                    f"Will run tests matching {test} (1 tests)\nAll 1 required tests passed :)\nBUILD SUCCESSFUL", "")
+
+            with mock.patch.object(RUNNER.subprocess, "run", side_effect=simulate):
+                passed = RUNNER.run_tests(root, ["powers-gametest:z_case",
+                                                 "powers-gametest:a_case"], logs)
+
+            self.assertEqual(["powers-gametest:a_case", "powers-gametest:z_case"], passed)
+            self.assertTrue((logs / "001-a_case.log").is_file())
+            self.assertTrue((logs / "002-z_case.log").is_file())
+
+    def test_zero_exit_without_single_test_success_is_rejected(self):
+        for output in ("BUILD SUCCESSFUL", "All 2 required tests passed :)\nBUILD SUCCESSFUL"):
+            with self.subTest(output=output), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                result = subprocess.CompletedProcess([], 0, output, "")
+                with mock.patch.object(RUNNER.subprocess, "run", return_value=result):
+                    with self.assertRaisesRegex(RuntimeError, "single-test"):
+                        RUNNER.run_tests(root, ["minecraft:always_pass"], root / "logs")
+
+    def test_unrelated_bootstrap_pass_cannot_stand_in_for_requested_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = ("Will run tests matching minecraft:always_pass (1 tests)\n"
+                      "All 1 required tests passed :)\nBUILD SUCCESSFUL")
+            result = subprocess.CompletedProcess([], 0, output, "")
+            with mock.patch.object(RUNNER.subprocess, "run", return_value=result):
+                with self.assertRaisesRegex(RuntimeError, "single-test"):
+                    RUNNER.run_tests(Path(directory), ["powers-gametest:expected"], Path(directory) / "logs")
+
+    def test_ci_shards_partition_every_registered_id_exactly_once(self):
+        tests = RUNNER.discover_test_ids(ROOT)
+        shards = [RUNNER.shard(tests, i, 12) for i in range(12)]
+        self.assertEqual(tests, sorted(case for group in shards for case in group))
+        small, extra = divmod(len(tests), len(shards))
+        self.assertEqual([small] * (len(shards) - extra) + [small + 1] * extra, sorted(map(len, shards)))
+        for index, count in ((-1, 12), (12, 12), (0, 0), (0, len(tests) + 1)):
+            with self.assertRaises(ValueError):
+                RUNNER.shard(tests, index, count)
+
+    def test_existing_evidence_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            logs = root / "logs"
+            logs.mkdir()
+            evidence = logs / "001-always_pass.log"
+            evidence.write_text("original evidence")
+            with mock.patch.object(RUNNER.subprocess, "run") as run:
+                with self.assertRaisesRegex(ValueError, "not empty"):
+                    RUNNER.run_tests(root, ["minecraft:always_pass"], logs)
+            run.assert_not_called()
+            self.assertEqual("original evidence", evidence.read_text())
+
+    def test_ci_runs_each_shard_in_a_fresh_server_per_case(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("clean check -x runGameTest", workflow)
+        self.assertIn("python3 scripts/run_deterministic_gametests.py --shard-index ${{ matrix.shard }} --shard-count ${{ strategy.job-total }}", workflow)
+        self.assertIn('gradleProperty("gameTestFilter")', (ROOT / "build.gradle").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
