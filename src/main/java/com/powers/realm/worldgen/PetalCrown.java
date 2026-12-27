@@ -1,115 +1,104 @@
 package com.powers.realm.worldgen;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Violet. Six chapels surround the seventh tower. Its open crown curls around a suspended seed. */
-final class PetalCrown extends CrownLandmarks {
-	private static final int Z = -15;
-	private static final Block PEARL = Blocks.PEARLESCENT_FROGLIGHT;
-	private static final Block VIOLET = Blocks.STAINED_GLASS.magenta();
-
-	PetalCrown(KingdomCanvas c) { super(c); }
+/** The library's long reading wings surround a book market under the blossom trees. */
+final class PetalCrown extends HighCourt {
+	PetalCrown(KingdomCanvas c) {
+		super(c);
+	}
 
 	@Override void build() {
-		paving(71, -67, 62, Blocks.PALE_OAK_PLANKS);
+		hall(35,Blocks.DARK_OAK_PLANKS);
 		for (int s : SIDES) {
-			chapel(59*s, -54, 69);
-			chapel(68*s, -2, 46);
-			chapel(49*s, 48, 31);
-			for (int z = -45; z <= 30; z += 15) {
-				post(42*s, z, 0, 24, c.wall);
-				if (z < 30) arch(42*s, 15, z+7, 8, true, c.trim);
-				c.line(42*s, 23, z, 23*s, 44, Z+(z-Z)/2, c.trim);
-				c.line(42*s, 24, z, 23*s, 45, Z+(z-Z)/2, c.glass);
-			}
-			for (int z = 26; z <= 66; z += 10) {
-				post(14*s, z, 0, 8, c.wall);
-				finial(14*s, 9, z, 5);
-				c.line(14*s, 10, z, 21*s, 19, z, c.trim);
-				c.line(14*s, 10, z, 17*s, 22, z, VIOLET);
-			}
+			tower(29*s,-61,10,80,Blocks.DARK_OAK_PLANKS);
+			c.box(27*s,1,-51,31*s,5,-49,Blocks.AIR);
+			readingRoom(s);
+			bench(20*s,-10,Blocks.CRAFTING_TABLE);
+			bench(21*s,7,Blocks.CARTOGRAPHY_TABLE);
+			stall(s,36,Blocks.LOOM);
+			stall(s,51,Blocks.CARTOGRAPHY_TABLE);
+			stall(s,65,Blocks.LECTERN);
+			grove(37*s,38,17);
+			grove(49*s,57,13);
+			grove(62*s,40,18);
+			grove(76*s,24,13);
+			grove(50*s,-56,19);
+			grove(68*s,-50,16);
 		}
-		sanctum();
-		petals();
 	}
 
-	private void chapel(int x, int z, int h) {
-		if (!c.near(x-16, z-16, x+16, z+16)) return;
-		for (int y = 1; y <= h; y++) {
-			int d = y < 4 || y > h-3 ? 14 : 12;
-			course(x, y, z, 10, d, y%13 < 2 ? c.trim : c.wall);
-		}
-		for (int s : SIDES) {
-			for (int y = 5; y < h-11; y += 13) {
-				c.box(x+s*10, y, z-2, x+s*12, y+8, z+2, c.glass);
-				if (y > 5 || s < 0) c.box(x-2, y, z+s*10, x+2, y+8, z+s*12, VIOLET);
+	private void readingRoom(int s) {
+		if (!c.near(s<0?-76:31,-36,s<0?-31:76,12)) return;
+		c.box(36*s,0,-32,72*s,0,8,Blocks.SPRUCE_PLANKS);
+		c.box(36*s,6,-32,72*s,6,8,Blocks.DARK_OAK_PLANKS);
+		for (int x=36;x<=72;x++) {
+			int a=x*s;
+			int peak=30-Math.abs(x-54);
+			for (int z : new int[]{-32,8}) {
+				c.box(a,1,z,a,peak,z,x%6==0?BEAM:Blocks.STRIPPED_BIRCH_LOG);
+				c.box(a,1,z-Integer.signum(z),a,5,z-Integer.signum(z),x%6==0?BEAM:Blocks.BOOKSHELF);
 			}
-			for (int t : SIDES) {
-				post(x+s*9, z+t*9, 0, h+1, c.base);
-				finial(x+s*9, h+2, z+t*9, 12);
+			c.box(a,peak,-34,a,peak+1,10,Blocks.DARK_OAK_PLANKS);
+			if (x%6==0) c.box(a,5,-32,a,5,8,BEAM);
+		}
+		c.box(72*s,1,-32,72*s,12,8,BEAM);
+		c.box(71*s,1,-31,71*s,5,7,Blocks.BOOKSHELF);
+		for (int z : new int[]{-32,8}) {
+			window(54*s,z,9,24,5,false);
+			for (int x=42;x<=66;x+=12) readingLight(x*s,z,false);
+		}
+		for (int z=-24;z<=0;z+=12) readingLight(72*s,z,true);
+		for (int z=-28;z<=4;z+=8) {
+			c.box(36*s,5,z,71*s,5,z,BEAM);
+			for (int x=42;x<=66;x+=6) lantern(x*s,5,z,2);
+			for (int x : new int[]{45,63}) c.box(x*s,1,z,x*s,5,z,BEAM);
+			if (z==-12) continue;
+			for (int x : new int[]{39,57}) {
+				c.box(x*s,1,z-2,x*s,4,z+2,Blocks.BOOKSHELF);
+				c.box(x*s,5,z-2,x*s,5,z+2,BEAM);
 			}
-			bench(x+6*s, z, Blocks.CRAFTING_TABLE);
-			c.box(x+8*s, 1, z-3, x+8*s, 7, z+3, Blocks.BOOKSHELF);
 		}
-		c.box(x-3, 1, z+9, x+3, 8, z+15, Blocks.AIR);
-		arch(x, 8, z+14, 4, false, c.trim);
-		for (int i = 0; i < 34; i++) {
-			int d = i < 8 ? 11+i/2 : 1+(34-i)*(34-i)/48;
-			course(x, h+i, z, Math.max(0,d-2), d, i%6==0 ? c.trim : i < 11 ? VIOLET : c.roof);
+		for (int z : new int[]{-22,-2}) {
+			bench(50*s,z,Blocks.LECTERN);
+			bench(65*s,z,Blocks.CARTOGRAPHY_TABLE);
 		}
-		finial(x, h+34, z, 10);
-		chandelier(x, h+31, z, h+22);
+		c.box(30*s,0,-13,70*s,0,-11,Blocks.WOOL.purple());
+		c.box(33*s,1,-14,38*s,4,-10,Blocks.AIR);
+		c.box(34*s,7,-14,38*s,11,-10,Blocks.AIR);
+		c.box(52*s,1,7,56*s,5,8,Blocks.AIR);
+		c.box(52*s,0,-10,56*s,0,8,Blocks.WOOL.magenta());
 	}
 
-	private void sanctum() {
-		for (int i = 0; i < 12; i++) {
-			double a = (i+.5) * Math.TAU / 12;
-			int x = (int)Math.round(32*Math.sin(a)), z = Z+(int)Math.round(32*Math.cos(a));
-			post(x, z, 0, 33, c.trim);
-			if (Math.abs(x) > 14) bench(x*2/3, Z+(z-Z)*2/3, Blocks.CARTOGRAPHY_TABLE);
-			for (int j = 0; j <= 9; j++) {
-				double t = (j-4.5)*Math.PI/58 + a + Math.PI/12;
-				int u = (int)Math.round(32*Math.sin(t)), v = Z+(int)Math.round(32*Math.cos(t));
-				int y = 30 - Math.abs(j*2-9);
-				c.box(u-1, y, v-1, u+1, 34, v+1, j%3==0 ? c.trim : c.glass);
-				c.put(u, y-1, v, PEARL);
+	private void readingLight(int x,int z,boolean side) {
+		int s=side?Integer.signum(x):Integer.signum(z);
+		for (int i=-2;i<=2;i++) {
+			int a=x+(side?0:i), b=z+(side?i:0);
+			for (int h=2;h<=4;h++) {
+				Block glass = Math.abs(i)+Math.abs(h-3)==1 ? Blocks.STAINED_GLASS.pink() : c.glass;
+				c.put(a,h,b,glass);
+				c.put(a-(side?s:0),h,b-(side?0:s),Blocks.AIR);
 			}
 		}
-		for (int y = 35; y <= 65; y++) {
-			int r = 9+(65-y)*(65-y)/34;
-			course(0, y, Z, r-3, r, y%5==0 ? c.trim : y%5==1 ? c.accent : c.roof);
-		}
-		course(0, 65, Z, 0, 8, PEARL);
-		chandelier(0, 64, Z, 43);
-		for (int r = 4; r <= 30; r += 6) course(0, 0, Z, r-1, r, c.accent);
 	}
 
-	private void petals() {
-		if (!c.near(-43, Z-43, 43, Z+43)) return;
-		for (int i = 0; i < 7; i++) {
-			double a = i*Math.TAU/7;
-			double dx = Math.sin(a), dz = Math.cos(a);
-			for (int j = 0; j <= 64; j++) {
-				double f = j/64.0;
-				double distance = 8 + 26*Math.sin(f*2.29);
-				int width = (int)Math.round(11*Math.sin(f*Math.PI));
-				int y = 57+j;
-				int x = (int)Math.round(dx*distance), z = Z+(int)Math.round(dz*distance);
-				if (!c.near(x-width-2,z-width-2,x+width+2,z+width+2)) continue;
-				for (int w = -width; w <= width; w++) {
-					int u = x+(int)Math.round(dz*w-dx*w*w*.035);
-					int v = z-(int)Math.round(dx*w+dz*w*w*.035);
-					Block tissue = w==0 ? c.accent : Math.abs(w)==width ? c.trim : w%4==0 ? c.wall : VIOLET;
-					c.box(u-1, y, v-1, u+1, y+1, v+1, tissue);
-				}
-				if (j == 64) finial(x, y+1, z, 10);
-			}
+	private void stall(int s,int z,Block station) {
+		for (int i=-4;i<=4;i++) {
+			int y=7-Math.abs(i)/2;
+			Block fabric = Math.floorMod(i,4)<2 ? Blocks.WOOL.purple() : Blocks.WOOL.white();
+			c.box(9*s,y,z+i,19*s,y,z+i,fabric);
+			c.put(9*s,y-1,z+i,fabric);
 		}
-		for (int h = -20; h <= 20; h++) {
-			int d = 2+chord(20,h)*3/5;
-			course(0, 91+h, Z, 0, d, h%7==0 ? c.trim : c.glass);
-			course(0, 91+h, Z, 0, d-2, PEARL);
+		for (int k : SIDES) {
+			for (int x : new int[]{10,18}) c.box(x*s,1,z+k*4,x*s,5,z+k*4,BEAM);
+			c.put(11*s,2,z+k*3,Blocks.LANTERN);
+			c.stair(15*s,1,z+k,Blocks.SPRUCE_STAIRS,s<0?Direction.WEST:Direction.EAST);
 		}
+		c.box(11*s,1,z-3,11*s,1,z+3,Blocks.SPRUCE_PLANKS);
+		c.put(11*s,1,z,station);
+		c.box(18*s,1,z-3,18*s,3,z+3,Blocks.BOOKSHELF);
+		c.put(17*s,1,z-2,Blocks.BARREL);
 	}
 }

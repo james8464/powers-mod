@@ -210,7 +210,7 @@ public final class RealmWaystep {
 		Vec3 target = landing(player, channel.stop());
 		ServerLevel level = player.level();
 		if (target == null || !KingdomPassage.intact(level, channel.stop()) || player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
-				channel.stop().yaw(), 0, TeleportTransition.DO_NOTHING)) == null) {
+				channel.stop().yaw(), channel.stop().equals(KingdomPassage.HUB) ? -16 : 0, TeleportTransition.DO_NOTHING)) == null) {
 			message(player, "blocked");
 			return;
 		}

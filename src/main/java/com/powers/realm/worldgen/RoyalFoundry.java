@@ -1,123 +1,209 @@
 package com.powers.realm.worldgen;
 
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Orange. A barrel-vaulted casting floor between a pair of counterweighted flywheels. */
-final class RoyalFoundry extends CrownLandmarks {
-	private static final Block METAL = Blocks.POLISHED_ANDESITE;
-	private static final Block BRONZE = Blocks.CUT_COPPER.waxed().exposed();
+/** Coppercross. White arcades open onto the orange grove. Two stairways lead to the raised loggias. */
+final class RoyalFoundry extends CastleStone {
+	private static final Block IVORY = Blocks.SMOOTH_QUARTZ;
+	private static final Block COPPER = Blocks.CUT_COPPER.waxed().exposed();
+	private static final Block TILE = Blocks.DYED_TERRACOTTA.orange();
+	private static final Block GOLD = Blocks.GOLD_BLOCK;
+	private static final int Z = -22;
 
 	RoyalFoundry(KingdomCanvas c) { super(c); }
 
 	@Override void build() {
-		paving(77, -68, 67, Blocks.POLISHED_TUFF);
+		c.box(-31,0,-56,31,0,19,Blocks.QUARTZ_BRICKS);
+		// Two lines of piers carry the lower gallery. Between them the council
+		// sits in the shade, looking down the entire length of the garden.
 		for (int s : SIDES) {
-			int x = s * 35;
-			// The crane rails span the passage to the tapping floors.
-			for (int z = -57; z <= 39; z += 16) {
-				post(x, z, 0, 26, METAL);
-				if (z < 39) arch(x, 15, z+8, 8, true, c.timber);
-				c.box(x-2, 25, z-2, x+2, 26, z+2, BRONZE);
-				c.line(x, 16, z, 23*s, 34, z, c.trim);
-				c.line(x, 27, z, 25*s, 40, z, c.base);
-				bench(22*s, z+4, s < 0 ? Blocks.CRAFTING_TABLE : Blocks.CARTOGRAPHY_TABLE);
+			for (int z=-49; z<=11; z+=12) {
+				column(30*s,0,z,20);
+				if (z<11) arch(30*s,12,z+6,6,true,IVORY);
+				bench(22*s,z,s<0 ? Blocks.CRAFTING_TABLE : Blocks.CARTOGRAPHY_TABLE);
 			}
-			c.box(x-2, 27, -60, x+2, 29, 42, c.base);
-			c.box(17*s, 14, -58, 18*s, 16, 39, c.trim);
-			for (int z = -49; z < 36; z += 16) post(17*s, z, 0, 14, METAL);
-			for (int z = -53; z <= 27; z += 40) {
-				int h = z < 0 ? 112 - (z+53) : 49;
-				furnace(63*s, z, h);
-				duct(35*s, z, s);
+			for (int x=6; x<=30; x+=12) {
+				column(x*s,0,17,20);
+				if (x<30) arch((x+6)*s,12,17,6,false,IVORY);
 			}
-			wheel(41*s, 34, 56, 22, 16, s);
-			wheel(69*s, 16, 56, 10, 8, -s);
-			c.box(38*s, 1, 48, 44*s, 36, 51, c.base);
-			c.box(67*s, 1, 48, 71*s, 18, 51, c.base);
-			c.box(39*s, 32, 34, 43*s, 36, 59, METAL);
-			c.box(67*s, 14, 31, 71*s, 18, 59, METAL);
-			c.box(11*s, 0, -46, 13*s, 0, 65, c.base);
-			for (int z = -43; z < 65; z += 3) c.put(12*s, 0, z, c.lamp);
+			colonnade(s);
+			garden(31*s,48,8,11,Blocks.YELLOW_POPLAR_LEAVES);
+			garden(47*s,57,6,10,Blocks.OAK_LEAVES);
+			garden(54*s,-32,6,11,Blocks.YELLOW_POPLAR_LEAVES);
+			garden(79*s,14,5,9,Blocks.FLOWERING_AZALEA_LEAVES);
+			tower(65*s,50,29);
+			c.box(18*s,0,18,44*s,0,33,STONE);
+			for (int z=26;z<=59;z+=11) {
+				int x=20*s;
+				c.box(x,1,z,x,2,z,Blocks.COBBLESTONE);
+				c.box(x,3,z,x,8,z,OAK);
+				c.box(x,8,z,x-3*s,8,z,OAK);
+				c.box(x-3*s,6,z,x-3*s,7,z,Blocks.IRON_CHAIN);
+				c.put(x-3*s,5,z,c.lamp);
+			}
+			tower(67*s,-55,50);
+			c.box(55*s,17,37,60*s,21,41,Blocks.AIR);
+			c.box(55*s,16,39,60*s,16,45,IVORY);
+			c.box(54*s,14,45,76*s,16,55,Blocks.QUARTZ_BRICKS);
+			for (int i=0; i<3; i++) {
+				int z=25+i*13;
+				c.box(11*s,0,z-4,15*s,0,z+4,IVORY);
+				c.box(12*s,0,z-3,14*s,0,z+3,Blocks.WATER);
+				c.put(13*s,0,z,c.lamp);
+				c.put(13*s,1,z,Blocks.QUARTZ_PILLAR);
+				c.put(13*s,2,z,Blocks.LANTERN);
+			}
 		}
-		vault();
-		for (int z = -43; z <= 33; z += 19) {
-			c.box(-35, 26, z-1, 35, 27, z+1, METAL);
-			chandelier(0, 26, z, 14);
-			for (int s : SIDES) c.box(18*s, 17, z, 18*s, 25, z, Blocks.IRON_CHAIN);
-		}
-		// The orange core sits inside the back wall, above the copper casting mould.
-		c.box(-35, 1, -59, 35, 29, -57, c.base);
-		for (int i = -32; i <= 32; i++) {
-			int y = 29 + chord(33, i)*2/3;
-			c.box(i, 29, -59, i, y, -57, c.wall);
-			if (i % 6 == 0) c.box(i, 1, -56, i, y, -56, c.trim);
-		}
-		wheel(0, 26, -53, 16, 12, 1);
-		c.box(-3, 24, -57, 3, 28, -50, c.lamp);
+		arch(0,12,17,6,false,IVORY);
+		c.box(-31,1,-56,31,20,-54,IVORY);
+		for (int x=-25; x<=25; x+=10) lancet(x,5,-55,false,3,13,c.glass,c.trim);
+		terrace(0,20,Z,34,41);
+		for (int z=-43; z<=8; z+=17) chandelier(0,20,z,8);
+		residence();
+		belvedere();
 	}
 
-	private void vault() {
-		for (int x = -37; x <= 37; x++) {
-			if (!c.near(x, -62, x, 44)) continue;
-			int y = 27 + chord(37, x)*2/3;
-			int lower = Math.abs(x)==37 ? 25 : 27 + chord(37, Math.abs(x)+1)*2/3;
-			c.box(x, lower, -62, x, y, 44, Math.abs(x) < 6 ? c.glass : c.roof);
-			for (int z = -57; z <= 39; z += 8) {
-				c.box(x, lower-1, z, x, y+2, z, c.base);
-				c.put(x, y+2, z, x % 7 == 0 ? c.lamp : c.trim);
+	private void column(int x, int floor, int z, int height) {
+		if (!c.near(x-2,z-2,x+2,z+2)) return;
+		c.box(x-2,floor+1,z-2,x+2,floor+1,z+2,Blocks.QUARTZ_BRICKS);
+		c.box(x-1,floor+2,z-1,x+1,floor+height-1,z+1,Blocks.QUARTZ_PILLAR);
+		c.box(x-2,floor+height,z-2,x+2,floor+height,z+2,IVORY);
+		for (int h : new int[]{floor+3,floor+height-2}) {
+			c.box(x-1,h,z-1,x+1,h,z+1,COPPER);
+			for (int s : SIDES) {
+				c.put(x+s,h,z,c.lamp);
+				c.put(x,h,z+s,c.lamp);
 			}
-		}
-	}
-
-	private void duct(int x, int z, int s) {
-		c.box(x, 17, z-2, x+16*s, 20, z+2, BRONZE);
-		c.box(x, 18, z-2, x+16*s, 18, z+2, c.accent);
-		for (int i = 3; i < 16; i += 5) {
-			c.box(x+i*s, 16, z-3, x+i*s, 21, z+3, c.base);
-			c.put(x+i*s, 21, z, c.lamp);
 		}
 	}
 
-	private void furnace(int x, int z, int h) {
-		if (!c.near(x-16, z-16, x+16, z+16)) return;
-		for (int y = 1; y <= h; y++) {
-			int r = y <= 18 ? 14 : Math.max(6, 14 - (y-18)/3);
-			int lip = y % 11 < 2 || y > h-4 ? 2 : 0;
-			Block stone = lip > 0 ? c.trim : y < 27 ? c.base : y % 11 == 2 ? METAL : c.wall;
-			course(x, y, z, r-2, r+lip, stone);
-			if (y == 22 || y == h-3) course(x, y, z, 0, r-3, c.lamp);
-		}
+	private void terrace(int x, int y, int z, int w, int d) {
+		c.box(x-w,y,z-d,x+w,y,z+d,IVORY);
+		c.box(x-w,y+1,z-d,x+w,y+1,z+d,COPPER);
+		c.box(x-w-1,y+2,z-d-1,x+w+1,y+2,z+d+1,Blocks.QUARTZ_BRICKS);
 		for (int s : SIDES) {
-			c.box(x+10*s, 1, z-3, x+16*s, 10, z+3, c.accent);
-			c.box(x+16*s, 2, z-2, x+16*s, 7, z+2, c.lamp);
-			c.box(x+16*s, 3, z, x+16*s, 7, z, Blocks.IRON_BARS);
-			c.box(x+9*s, 1, z-5, x+9*s, 6, z+5, Blocks.CHISELED_COPPER.waxed().exposed());
-			bench(x+5*s, z+3, Blocks.CRAFTING_TABLE);
+			for (int i=-w;i<=w;i+=2) {
+				c.put(x+i,y+3,z+d*s, i%6==0 ? c.lamp : Blocks.QUARTZ_PILLAR);
+			}
+			c.box(x-w,y+4,z+d*s,x+w,y+4,z+d*s,Blocks.QUARTZ_SLAB);
+			for (int i=-d;i<=d;i+=2) c.put(x+w*s,y+3,z+i,Blocks.QUARTZ_PILLAR);
+			c.box(x+w*s,y+4,z-d,x+w*s,y+4,z+d,Blocks.QUARTZ_SLAB);
 		}
-		c.box(x-3, 1, z+10, x+3, 7, z+16, Blocks.AIR);
-		arch(x, 6, z+15, 4, false, BRONZE);
-		chandelier(x, 21, z, 13);
 	}
 
-	private void wheel(int x, int y, int z, int r, int teeth, int hand) {
-		int extent = r+3;
-		if (!c.near(x-extent, z-2, x+extent, z+5)) return;
-		for (int dx = -extent; dx <= extent; dx++) {
-			if (!c.near(x+dx, z-2, x+dx, z+2)) continue;
-			for (int dy = -extent; dy <= extent; dy++) {
-				double distance = Math.sqrt(dx*dx + dy*dy);
-				double a = Math.atan2(dy, dx)*teeth / Math.TAU;
-				boolean tooth = Math.abs(a - Math.rint(a)) < .24;
-				if (distance > r + (tooth ? 3 : 0)) continue;
-				boolean spoke = Math.abs(a*.5 - Math.rint(a*.5)) * distance < 2.2;
-				if (distance < r-4 && !spoke && distance > 5) continue;
-				Block face = distance < 3 ? c.lamp : distance < 5 ? c.trim : distance > r ? c.base
-						: distance > r-2 ? BRONZE : distance > r-4 ? c.accent : METAL;
-				c.box(x+dx, y+dy, z-2, x+dx, y+dy, z+2, face);
+	private void colonnade(int s) {
+		for (int x=45;x<=57;x+=12) {
+			for (int z=-51;z<=21;z+=12) {
+				column(s*x,0,z,14);
+				if (z<21) arch(s*x,6,z+6,6,true,IVORY);
 			}
 		}
-		c.box(x+hand*r/2, y-2, z+3, x+hand*r/2, y+2, z+5, c.trim);
-		c.box(x, y-1, z+4, x+hand*r/2, y+1, z+4, c.base);
+		terrace(51*s,14,-15,9,39);
+		c.box(43*s,15,-43,32*s,16,-32,IVORY);
+		c.box(42*s,17,-41,42*s,18,-35,Blocks.AIR);
+		c.box(34*s,23,-41,34*s,24,-35,Blocks.AIR);
+		for (int i=1; i<=6; i++) {
+			int x=(42-i)*s;
+			if (i>1) c.box(x,17,-41,x,16+i,-35,IVORY);
+			for (int z=-41; z<=-35; z++) c.stair(x,16+i,z,Blocks.QUARTZ_STAIRS,s>0 ? Direction.WEST : Direction.EAST);
+		}
+		// The solid stair cheeks rise with the visitor and stop at the open balustrade.
+		for (int i=1;i<=16;i++) {
+			int z=40-i;
+			if (i>1) c.box(48*s,1,z,54*s,i-1,z,STONE);
+			for (int x=48;x<=54;x++) c.stair(x*s,i,z,Blocks.QUARTZ_STAIRS,Direction.NORTH);
+			for (int x : new int[]{47,55}) {
+				c.box(x*s,1,z,x*s,i+1,z,IVORY);
+				if (i%4==0) c.put(x*s,i+2,z,c.lamp);
+			}
+		}
+		c.box(48*s,17,24,54*s,18,24,Blocks.AIR);
+		c.box(55*s,16,23,60*s,18,24,Blocks.AIR);
+		c.box(55*s,15,22,60*s,16,40,IVORY);
+		c.box(54*s,16,25,54*s,17,36,COPPER);
+		c.box(61*s,16,25,61*s,17,36,COPPER);
+		for (int z : new int[]{25,35}) column(58*s,0,z,15);
+		for (int z=-27;z<=9;z+=12) {
+			column(56*s,16,z,9);
+			column(46*s,16,z,9);
+		}
+		for (int j=-8;j<=8;j++) {
+			int y=25+(8-Math.abs(j))/2;
+			c.box((51+j)*s,y,-30,(51+j)*s,y,13,j%4==0 ? COPPER : TILE);
+		}
+	}
+
+	private void residence() {
+		for (int s : SIDES) {
+			c.box(22*s,23,-49,24*s,48,5,IVORY);
+			c.box(-23,23,Z+26*s,23,48,Z+28*s,IVORY);
+			for (int x=-18;x<=18;x+=9) {
+				lancet(x,27,Z+27*s,false,3,17,c.glass,Blocks.CUT_SANDSTONE);
+				column(x,22,Z+34*s,23);
+			}
+			for (int z=-42;z<=-2;z+=10) lancet(23*s,27,z,true,3,16,c.glass,Blocks.CUT_SANDSTONE);
+			c.box(-22,45,Z+32*s,22,47,Z+35*s,COPPER);
+			c.box(-3,23,Z+26*s,3,31,Z+28*s,Blocks.AIR);
+			for (int x : SIDES) {
+				int u=26*s, v=Z+30*x;
+				c.box(u-3,22,v-3,u+3,57,v+3,STONE);
+				c.box(u-1,27,v-3,u+1,43,v+3,c.glass);
+				battlements(u,57,v,5,IVORY);
+				pennon(u,58,v,Blocks.WOOL.orange());
+			}
+		}
+		for (int i=0;i<=14;i++) {
+			int w=29-i,d=37-i;
+			Block block=i%5==0 ? COPPER : TILE;
+			c.box(-w,48+i,Z-d,w,48+i,Z-d+1,block);
+			c.box(-w,48+i,Z+d,w,48+i,Z+d-1,block);
+			c.box(-w,48+i,Z-d,-w+1,48+i,Z+d,block);
+			c.box(w,48+i,Z-d,w-1,48+i,Z+d,block);
+		}
+		terrace(0,62,Z,16,23);
+	}
+
+	private void belvedere() {
+		if (!c.near(-19,Z-19,19,Z+19)) return;
+		for (int x=-12;x<=12;x+=8) for (int s : SIDES) {
+			column(x,64,Z+s*12,16);
+			column(12*s,64,Z+x,16);
+			if (x<12) {
+				arch(x+4,75,Z+12*s,4,false,GOLD);
+				arch(12*s,75,Z+x+4,4,true,GOLD);
+			}
+		}
+		c.box(-16,80,Z-16,16,81,Z+16,GOLD);
+		for (int i=0;i<=17;i++) {
+			int r=17-i;
+			Block b=i%5==0 ? GOLD : i>8 ? Blocks.HONEYCOMB_BLOCK : TILE;
+			c.box(-r,82+i,Z-r,r,82+i,Z+r,b);
+		}
+		pennon(0,100,Z,Blocks.WOOL.orange());
+	}
+
+	private void tower(int x, int z, int h) {
+		if (!c.near(x-15,z-15,x+15,z+15)) return;
+		for (int s : SIDES) {
+			c.box(x-12,1,z+10*s,x+12,h,z+12*s,STONE);
+			c.box(x+10*s,1,z-12,x+12*s,h,z+12,STONE);
+			for (int y=4;y<=h-11;y+=12) {
+				lancet(x,y,z+11*s,false,3,10,c.glass,IVORY);
+				lancet(x+11*s,y,z,true,3,10,c.glass,IVORY);
+			}
+			for (int t : SIDES) {
+				column(x+11*s,0,z+11*t,h);
+				c.box(x+11*s,3,z+12*t,x+11*s,h-3,z+13*t,TILE);
+				c.box(x+12*s,3,z+11*t,x+13*s,h-3,z+11*t,TILE);
+			}
+			bench(x+6*s,z,Blocks.CRAFTING_TABLE);
+		}
+		c.box(x-3,1,z+9,x+3,9,z+13,Blocks.AIR);
+		arch(x,8,z+13,4,false,IVORY);
+		battlements(x,h,z,14,IVORY);
+		pennon(x,h+1,z,Blocks.WOOL.orange());
+		chandelier(x,h,z,h/2);
 	}
 }

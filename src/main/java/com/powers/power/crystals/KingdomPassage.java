@@ -26,7 +26,7 @@ import static com.powers.realm.ColourKingdom.RETURN_Z;
 
 /** Each threshold uses the ordinary asynchronous crystal travel checks, including the body tether. */
 final class KingdomPassage {
-	static final Stop HUB = new Stop("Rainbow Hub", HUB_X, HUB_Z + 16, 180);
+	static final Stop HUB = new Stop("Rainbow Hub", HUB_X, HUB_Z + 16, -142);
 	static final Stop HOME = new Stop("Heartway", 8, 8, 0);
 	static final List<Gate> GATES = routes();
 	private static final Map<UUID, Attempt> ATTEMPTS = new HashMap<>();

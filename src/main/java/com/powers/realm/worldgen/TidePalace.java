@@ -1,140 +1,79 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Blue. The layered eaves of the tide tower curl up at the corners like breaking waves. */
-final class TidePalace extends CrownLandmarks {
-	private static final Block JADE = Blocks.DARK_PRISMARINE;
-	private static final Block FOAM = Blocks.SMOOTH_QUARTZ;
-
-	TidePalace(KingdomCanvas c) { super(c); }
+/** The two great blue turrets flank a timbered sandstone court with covered garden walks. */
+final class TidePalace extends HighCourt {
+	TidePalace(KingdomCanvas c) {
+		super(c);
+	}
 
 	@Override void build() {
-		paving(81, -68, 66, Blocks.PRISMARINE_BRICKS);
-		pavilion(0, -20, 38, 5);
+		hall(34,c.roof);
 		for (int s : SIDES) {
-			pavilion(65*s, -46, 19, 3);
-			pavilion(65*s, 35, 18, 2);
-			for (int z = -26; z <= 14; z += 8) {
-				post(59*s, z, 0, 10, c.timber);
-				post(71*s, z, 0, 10, c.timber);
+			tower(46*s,12,11,80,Blocks.DARK_PRISMARINE);
+			tower(43*s,-43,8,40,c.roof);
+			walk(s);
+			garden(s);
+			bench(24*s,-18,Blocks.CARTOGRAPHY_TABLE);
+			bench(24*s,-32,Blocks.CRAFTING_TABLE);
+			for (int z=-45;z<=17;z++) {
+				c.box(8*s,0,z,10*s,0,z,Blocks.WOOL.blue());
+				if (z%6==0) c.put(9*s,0,z,Blocks.WOOL.lightBlue());
 			}
-			for (int i = -9; i <= 9; i++) {
-				int y = 15 - Math.abs(i)/2;
-				c.box(65*s+i, y, -33, 65*s+i, y+1, 21, i%5==0 ? c.trim : c.roof);
-			}
-			for (int z = -42; z < 12; z += 12) {
-				post(19*s, z, 0, 20, c.timber);
-				bench(24*s, z, s < 0 ? Blocks.CARTOGRAPHY_TABLE : Blocks.CRAFTING_TABLE);
-				c.box(19*s, 20, z, 19*s, 21, z+12, c.trim);
-			}
-			for (int z = -29; z <= 9; z += 19) {
-				c.box(9*s, 1, z, 15*s, 1, z+3, c.timber);
-				for (int i = 0; i <= 5; i++) {
-					c.stair((10+i)*s, 1, z+5, Blocks.DARK_OAK_STAIRS, Direction.SOUTH);
-					c.stair((10+i)*s, 1, z-2, Blocks.DARK_OAK_STAIRS, Direction.NORTH);
-				}
-				c.put(14*s, 2, z+2, c.lamp);
-			}
-			pond(29*s, 40, s);
-			gate(17*s);
-		}
-		for (int z = -41; z <= 8; z += 16) {
-			c.box(-19, 19, z, 19, 21, z+1, c.timber);
-			chandelier(0, 19, z, 8);
-		}
-		for (int x = -29; x <= 29; x++) {
-			int y = 30 + x*x/122;
-			c.box(x, y, 58, x, y+2, 62, c.roof);
-			c.box(x, y, 57, x, y, 63, c.trim);
-			if (x%5==0) c.put(x, y+2, 62, FOAM);
-		}
-		c.box(-25, 22, 59, 25, 24, 61, c.timber);
-		c.box(-3, 23, 59, 3, 30, 62, JADE);
-		c.box(-2, 25, 62, 2, 28, 62, c.accent);
-		c.put(0, 26, 62, c.lamp);
-	}
-
-	private void gate(int x) {
-		c.box(x-2, 1, 58, x+2, 33, 62, c.timber);
-		c.box(x-3, 1, 57, x+3, 4, 63, c.base);
-		for (int y = 6; y < 32; y += 11) c.box(x-3, y, 57, x+3, y, 63, c.trim);
-		c.box(x-4, 27, 58, x+4, 30, 62, c.timber);
-		c.box(x-7, 16, 60, x-7, 22, 60, Blocks.IRON_CHAIN);
-		c.box(x-8, 14, 59, x-6, 16, 61, c.lamp);
-	}
-
-	private void pavilion(int x, int z, int half, int levels) {
-		if (!c.near(x-half, z-half, x+half, z+half)) return;
-		int y = 0;
-		for (int i = 0; i < levels; i++) {
-			int r = half - i*(half > 20 ? 5 : 3);
-			int eaves = y + (i==0 && levels==5 ? 23 : 13);
-			int d = r - (r >= 20 ? 7 : 5);
-			c.box(x-d, y, z-d, x+d, y, z+d, i==0 ? c.timber : JADE);
-			for (int s : SIDES) {
-				for (int u = -d; u <= d; u++) {
-					int j = Math.abs(u);
-					int low = i==0 && j <= Math.min(d/2, 8) ? eaves-3 : y+1;
-					if (low > y+1) {
-						c.box(x+u, low, z+s*d, x+u, eaves, z+s*d, c.trim);
-						c.box(x+s*d, low, z+u, x+s*d, eaves, z+u, c.trim);
-					} else {
-						Block b = j==d || u%6==0 ? c.timber : j%3==0 ? FOAM : c.glass;
-						c.box(x+u, low, z+s*d, x+u, eaves, z+s*d, b);
-						c.box(x+s*d, low, z+u, x+s*d, eaves, z+u, b);
-						if (j%6==1) {
-							c.put(x+u, low+4, z+s*d, c.lamp);
-							c.put(x+s*d, low+4, z+u, c.lamp);
-						}
-					}
-				}
-				for (int t : SIDES) post(x+s*d, z+t*d, y, eaves-y, c.timber);
-				c.box(x-d, eaves-1, z+s*d, x+d, eaves+1, z+s*d, c.trim);
-				c.box(x+s*d, eaves-1, z-d, x+s*d, eaves+1, z+d, c.trim);
-			}
-			if (i==0 && half < 20) {
-				for (int s : SIDES) {
-					bench(x+s*8, z, Blocks.CARTOGRAPHY_TABLE);
-					c.box(x+s*10, 1, z-5, x+s*11, 5, z+5, Blocks.BOOKSHELF);
-				}
-				chandelier(x, eaves+3, z, 8);
-			}
-			roof(x, eaves, z, r);
-			y = eaves + r/4;
-		}
-		finial(x, y, z, 13);
-	}
-
-	private void roof(int x, int y, int z, int r) {
-		for (int dx = -r; dx <= r; dx++) {
-			if (!c.near(x+dx, z-r, x+dx, z+r)) continue;
-			for (int dz = -r; dz <= r; dz++) {
-				int u = x+dx, v = z+dz;
-				if (!c.near(u,v,u,v)) continue;
-				int d = Math.max(Math.abs(dx),Math.abs(dz));
-				int corner = Math.max(0,Math.min(Math.abs(dx),Math.abs(dz))-r+10);
-				int h = y + (r-d)*(r-d)/(4*r) + corner*corner/14;
-				c.box(u, h-1, v, u, h, v, d==r ? c.trim : c.roof);
-				if (Math.abs(dx)==Math.abs(dz) || Math.min(Math.abs(dx),Math.abs(dz))%6==0) {
-					c.put(u, h+1, v, d==r ? c.lamp : JADE);
-				}
+			for (int z=-26;z<=14;z+=8) {
+				c.box(12*s,0,z,13*s,0,z+2,Blocks.GRASS_BLOCK);
+				c.put(12*s,1,z,Blocks.CORNFLOWER);
+				c.put(13*s,1,z+1,Blocks.BLUE_ORCHID);
+				c.put(12*s,1,z+2,Blocks.CORNFLOWER);
 			}
 		}
 	}
 
-	private void pond(int x, int z, int s) {
-		for (int r = 20; r >= 1; r--) {
-			course(x, 0, z, r, r, r==20 ? FOAM : r%6==0 ? Blocks.PACKED_ICE : c.glass);
+	private void walk(int s) {
+		c.box(36*s,0,-34,48*s,0,0,Blocks.BIRCH_PLANKS);
+		for (int x=35;x<=49;x++) {
+			int y=15-Math.abs(x-42);
+			c.box(x*s,y,-35,x*s,y+1,1,c.roof);
 		}
-		for (int i = -12; i <= 12; i++) {
-			int h = 3+(int)Math.round(3*Math.sin(i*.25));
-			int offset = (int)Math.round(4*Math.cos(i*.21));
-			c.box(x+i, 1, z+offset, x+i, h+1, z+offset+1, c.glass);
-			c.put(x+i, h+1, z+offset, FOAM);
-			if (i%4==0) c.put(x+i, h+2, z+offset+s, c.lamp);
+		for (int z=-33;z<=-1;z+=8) {
+			for (int x : new int[]{36,48}) {
+				c.box(x*s,1,z,x*s,9,z,Blocks.OAK_WOOD);
+				c.box(x*s,1,z,x*s,2,z,STONE);
+			}
+			c.box(36*s,9,z,48*s,9,z,Blocks.OAK_WOOD);
+			lantern(42*s,9,z,3);
+			c.box(35*s,1,z-1,35*s,2,z+1,Blocks.BOOKSHELF);
+		}
+		c.box(40*s,1,1,44*s,5,1,Blocks.AIR);
+		c.box(41*s,1,-35,45*s,5,-35,Blocks.AIR);
+		c.box(33*s,1,-17,36*s,5,-13,Blocks.AIR);
+		for (int z : new int[]{-12,-25}) {
+			c.box(47*s,1,z-2,47*s,1,z+2,Blocks.OAK_PLANKS);
+			for (int i=-1;i<=1;i++) c.stair(46*s,1,z+i,Blocks.OAK_STAIRS,s==1?Direction.WEST:Direction.EAST);
+			c.put(47*s,2,z,Blocks.LANTERN);
+		}
+	}
+
+	private void garden(int s) {
+		for (int i=0;i<6;i++) {
+			int x=s*(65+(i*5)%10);
+			int z=-58+21*i;
+			grove(x,z,15+(i*7)%10);
+		}
+		grove(28*s,43,17);
+		grove(48*s,54,14);
+		for (int z=27;z<=63;z++) {
+			for (int x=10;x<=17;x++) {
+				int seed=RealmLandscape.hash(x*s,z);
+				c.put(x*s,0,z,x==10 || x==17 ? STONE : Blocks.GRASS_BLOCK);
+				if (x>10 && x<17 && seed%3==0) c.put(x*s,1,z,seed%2==0?Blocks.CORNFLOWER:Blocks.BLUE_ORCHID);
+			}
+			if (z%9==0) {
+				c.put(10*s,1,z,Blocks.CHISELED_STONE_BRICKS);
+				c.put(10*s,2,z,Blocks.LANTERN);
+			}
 		}
 	}
 }

@@ -105,6 +105,51 @@ public final class KingdomPassageGameTests {
 		});
 	}
 
+	@GameTest(maxTicks = 340)
+	public void sevenCrewsCanLeaveTogetherAndShareTheReturnGate(GameTestHelper h) {
+		var server = h.getLevel().getServer();
+		var middle = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		var hub = new BlockPos(KingdomPassage.HUB.x(),65,KingdomPassage.HUB.z());
+		load(h,middle,hub);
+		var crews = new java.util.LinkedHashMap<ServerPlayer,BlockPos>();
+		for (var k : ColourKingdom.ALL) {
+			var gate = new BlockPos(ColourKingdom.HUB_X+k.gateX(),65,ColourKingdom.HUB_Z+k.gateZ());
+			var city = new BlockPos(k.x(),65,k.z()+ColourKingdom.RETURN_Z);
+			load(h,middle,gate);
+			load(h,middle,city);
+			var player = RiteTestPilot.survival(h);
+			var id = player.getUUID();
+			h.runBeforeTestEnd(() -> {
+				TravelChunkLoader.cancel(server,id);
+				RealmWaystep.clear(id);
+			});
+			move(h,player,middle,gate);
+			player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+			crews.put(player,city);
+		}
+		crews.keySet().forEach(player -> player.setShiftKeyDown(true));
+		h.runAfterDelay(48, () -> crews.forEach((player,city) -> {
+			h.assertTrue(player.level()==middle && city.equals(player.blockPosition()), "Wrong kingdom at " + city);
+			player.setShiftKeyDown(false);
+		}));
+		h.runAfterDelay(175, () -> crews.forEach((player,city) -> {
+			h.assertFalse(TravelChunkLoader.busy(player.getUUID()), "Lease remained at " + city);
+			player.setShiftKeyDown(true);
+		}));
+		h.runAfterDelay(217, () -> crews.forEach((player,city) -> {
+			h.assertTrue(player.level()==middle && player.blockPosition().closerThan(hub,4),
+					"Shared exit lost a traveller from " + city + " at " + player.blockPosition());
+			player.setShiftKeyDown(false);
+		}));
+		h.runAfterDelay(290, () -> {
+			for (var player : crews.keySet()) {
+				h.assertFalse(TravelChunkLoader.busy(player.getUUID()), "Return lease leaked");
+				h.assertTrue(player.isAlive(), "Return landing harmed a visitor");
+			}
+			h.succeed();
+		});
+	}
+
 	private static void load(GameTestHelper h, ServerLevel level, BlockPos pos) {
 		int x = pos.getX() >> 4, z = pos.getZ() >> 4;
 		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));

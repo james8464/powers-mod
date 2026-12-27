@@ -7,7 +7,7 @@ on:
       - '.github/workflows/kingdoms.yml'
       - 'src/**/Kingdom*.java'
       - 'src/**/Crown*.java'
-      - 'src/**/PrismCourt.java'
+      - 'src/**/realm/worldgen/*.java'
       - 'src/**/ShadowHunt.java'
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
           POWERS_RUNTIME_WORKER: 'true'
         run: |
           mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender)_game_tests_|shadow_watch_game_tests_hunt_)')
-          test "${#names[@]}" -eq 4
+          test "${#names[@]}" -eq 5
           args=()
           for name in "${names[@]}"; do args+=(--test-id "$name"); done
           python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"

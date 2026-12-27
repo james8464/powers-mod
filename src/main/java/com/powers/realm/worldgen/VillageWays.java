@@ -40,6 +40,14 @@ final class VillageWays {
 	}
 
 	private static Block trail(int index, int grain, double d) {
+		if (index==0 || index==1) {
+			return switch (grain%11) {
+				case 0,1 -> Blocks.COBBLESTONE;
+				case 2 -> Blocks.ANDESITE;
+				case 3 -> Blocks.POLISHED_ANDESITE;
+				default -> index==0 ? Blocks.SMOOTH_STONE : Blocks.STONE;
+			};
+		}
 		if (Math.abs(d-1.48)<.45 && grain%6 != 0) return Blocks.COARSE_DIRT;
 		if (grain%17==0) return Blocks.COBBLESTONE;
 		if (grain%11<3) return index==2 ? Blocks.CUT_SANDSTONE : Blocks.GRAVEL;

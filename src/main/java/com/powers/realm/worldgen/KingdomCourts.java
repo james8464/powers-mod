@@ -80,8 +80,10 @@ final class KingdomCourts {
 		int h = r*2 + 2 + seed%4;
 		Block leaves = switch (p.c.index) {
 			case 0 -> Blocks.OAK_LEAVES;
-			case 1, 2 -> Blocks.YELLOW_POPLAR_LEAVES;
-			case 4, 5 -> Blocks.PALE_OAK_LEAVES;
+			case 1 -> seed%3==1 ? Blocks.YELLOW_POPLAR_LEAVES : Blocks.OAK_LEAVES;
+			case 2 -> Blocks.YELLOW_POPLAR_LEAVES;
+			case 4 -> seed%2==0 ? Blocks.BIRCH_LEAVES : Blocks.SPRUCE_LEAVES;
+			case 5 -> Blocks.FLOWERING_AZALEA_LEAVES;
 			case 6 -> Blocks.CHERRY_LEAVES;
 			default -> seed % 2 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
 		};
@@ -116,7 +118,7 @@ final class KingdomCourts {
 			int low = h-1-edge/11-hash%3;
 			Block crown = p.c.index==0 && hash%4==0 ? Blocks.AZALEA_LEAVES : leaves;
 			p.box(u,low,v,u,top,v,crown);
-			if (p.c.index==0 && hash%7==1 && edge<r*r-2) p.put(u,low-1,v,Blocks.RED_MUSHROOM_BLOCK);
+			if (p.c.index==0 && hash%15==1 && edge<r*r-2) p.put(u,low-1,v,Blocks.RED_MUSHROOM_BLOCK);
 			else if (hash%9==2) p.box(u,low-2,v,u,low-1,v,crown);
 		}
 	}

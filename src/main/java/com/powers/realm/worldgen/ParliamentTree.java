@@ -13,8 +13,8 @@ final class ParliamentTree extends CrownLandmarks {
 	private final int[] lower = new int[256], upper = new int[256];
 	// Junctions are placed individually. The oldest boughs spread low over the court.
 	private static final int[][] BOUGHS = {
-			{-37,58,6, -63,74,19, 20}, {32,49,9, 56,66,33, 24},
-			{10,58,17, 23,81,47, 21}, {-20,49,16, -36,62,46, 20},
+			{-37,58,6, -63,74,9, 20}, {32,49,9, 60,68,7, 24},
+			{15,58,12, 36,87,14, 18}, {-20,49,16, -36,62,11, 18},
 			{-41,66,-34, -58,88,-52, 21}, {32,61,-39, 54,74,-53, 23},
 			{10,75,-34, 18,98,-52, 23}, {-15,77,-4, -29,103,15, 25},
 			{28,78,-8, 48,96,2, 27}, {-12,79,-29, -20,109,-39, 28},
@@ -33,6 +33,16 @@ final class ParliamentTree extends CrownLandmarks {
 			limb(33*s, 3, 54, 28*s, 1, 72, 3, 1);
 		}
 		trunk();
+		// The outer houses rest on low forks, with knotted roots exposed below the masonry.
+		for (int s : SIDES) {
+			limb(23*s, 16, -1, 51*s, 34, 22, 8, 5);
+			limb(51*s, 34, 22, 59*s, 3, 26, 6, 4);
+			limb(59*s, 3, 26, 74*s, 1, 49, 5, 1);
+			limb(59*s, 3, 26, 49*s, 1, 57, 5, 1);
+			foliage(48*s, 32, 22, 15, 5);
+			foliage(62*s, 11, 29, 11, 5);
+			foliage(34*s, 7, 44, 9, 4);
+		}
 		for (int[] arm : BOUGHS) {
 			int u = arm[0], h = arm[1], v = arm[2];
 			int x = arm[3], y = arm[4], z = arm[5], width = arm[6];
@@ -42,7 +52,7 @@ final class ParliamentTree extends CrownLandmarks {
 			int split = Integer.signum(x);
 			limb(u, h, v, u-10*split, y+3, v+4, 4, 2);
 			foliage(u-10*split, y+3, v+4, width/2+3, 8);
-			if (h < 75) lantern(u, h, v);
+			if (h < 75 && v < 0) lantern(u, h, v);
 		}
 		for (int s : SIDES) {
 			gallery(s);
@@ -54,6 +64,7 @@ final class ParliamentTree extends CrownLandmarks {
 			}
 		}
 		chandelier(0, 57, Z, 34);
+		new BoughPalace(c).build();
 	}
 
 	private void trunk() {

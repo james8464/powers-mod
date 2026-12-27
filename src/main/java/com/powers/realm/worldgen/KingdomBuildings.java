@@ -49,11 +49,15 @@ final class KingdomBuildings {
 		};
 		boolean red = c.index == 0;
 		if (red) {
-			brick = seed%3==0 ? Blocks.STRIPPED_OAK_WOOD : Blocks.OAK_PLANKS;
-			plaster = seed%2==0 ? Blocks.CALCITE : Blocks.SMOOTH_SANDSTONE;
+			brick = seed%3==0 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS;
+			plaster = seed%2==0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
+		} else if (c.index == 1) {
+			brick = Blocks.COBBLESTONE;
+			plaster = Blocks.SMOOTH_QUARTZ;
 		}
-		Block beam = red || c.index==2 ? Blocks.OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG;
-		Block light = red ? Blocks.STAINED_GLASS.yellow() : seed%3==0 ? Blocks.GLASS : c.glass;
+		Block beam = red ? Blocks.STONE_BRICKS : c.index==1 ? Blocks.DYED_TERRACOTTA.orange()
+				: c.index==2 ? Blocks.OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG;
+		Block light = red ? Blocks.STAINED_GLASS.red() : seed%3==0 ? Blocks.GLASS : c.glass;
 		p.box(-w,0,-d,w,0,d,c.base);
 		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
 		for (int level = 0; level < levels; level++) {
@@ -66,16 +70,20 @@ final class KingdomBuildings {
 				if (!face.near(-span-1,0,span+1,2)) continue;
 				Block panel = level == 0 ? brick : plaster;
 				face.box(-span,y+1,0,span,y+5,0,panel);
-				face.box(-span,y+6,0,span,y+6,0,red ? Blocks.DARK_OAK_WOOD : c.timber);
+				face.box(-span,y+6,0,span,y+6,0,red ? Blocks.POLISHED_ANDESITE : c.timber);
 				if (level==0) face.box(-span,1,0,span,1,0,seed%3==0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
 				for (int x = -span; x <= span; x++) {
 					int a = Math.abs(x);
 					if (a == span || a == 2 || a == span-4 && a > 3) {
 						face.box(x,y+1,0,x,y+5,0,beam);
 						face.put(x,y+1,1,level == 0 ? Blocks.COBBLESTONE : beam);
-						face.stair(x,y+5,1,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+						face.stair(x,y+5,1,red ? Blocks.STONE_BRICK_STAIRS : Blocks.DARK_OAK_STAIRS,Direction.NORTH);
 					} else if (a > 2 || !front && a <= 1) {
-						boolean shutter = a==span-1 && span>=5 || a>4 && a%4==1;
+						boolean shutter = red ? a%3!=0 : a==span-1 && span>=5 || a>4 && a%4==1;
+						if (red && shutter) {
+							face.put(x,y+3,0,(a+seed)%4==0 ? Blocks.COBBLESTONE : panel);
+							continue;
+						}
 						face.box(x,y+2,0,x,y+4,0,shutter ? Blocks.SPRUCE_PLANKS : light);
 						if (a == 0 || a % 4 == 0) face.put(x,y+4,0,beam);
 						if (shutter) {
@@ -151,7 +159,7 @@ final class KingdomBuildings {
 		boolean steep = c.index==0 || c.index==6 || seed%3==1;
 		Block tile = c.index!=0 && seed%5==2 ? Blocks.DARK_OAK_STAIRS : p.tiles();
 		Block panel = c.index==0 ? Blocks.DYED_TERRACOTTA.red() : c.roof;
-		Block frame = c.index==0 ? Blocks.OAK_WOOD : Blocks.DARK_OAK_WOOD;
+		Block frame = Blocks.DARK_OAK_WOOD;
 		int prev = y-1;
 		for (int i = 0; i<=w+1; i++) {
 			int h = y+i+(steep ? Math.max(0,i-2)/2 : 0);
@@ -172,11 +180,13 @@ final class KingdomBuildings {
 				p.box(x,prev+1,-d-1,x,h,d+1,panel);
 				for (int z = -d-1; z<=d+1; z++) {
 					if (Math.abs(z)==d+1) p.box(x,prev,z,x,h,z,frame);
+					if (c.index==0 && z%4==0) p.put(x,h,z,frame);
 					if (width==0) {
 						p.put(x,h+1,z,panel);
 						if (Math.abs(z)==d+1) p.put(x,h+2,z,Blocks.SPRUCE_SLAB);
 					} else {
-						Block edge = Math.abs(z)==d+1 ? Blocks.DARK_OAK_STAIRS : tile;
+						boolean rib = c.index==0 && z%4==0;
+						Block edge = Math.abs(z)==d+1 || rib ? Blocks.DARK_OAK_STAIRS : tile;
 						p.stair(x,h+1,z,edge,x<0 ? Direction.EAST : Direction.WEST);
 					}
 				}

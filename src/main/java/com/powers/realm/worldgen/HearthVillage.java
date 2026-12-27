@@ -12,28 +12,29 @@ final class HearthVillage {
 	private record House(int x, int z, int turns, int w, int d, int floors, Block wall, Block roof, Block trade) {}
 
 	private static final House[] HOMES = {
-			new House(14,-33,0,5,6,2, Blocks.CALCITE, Blocks.BRICK_STAIRS, Blocks.SMOKER),
-			new House(34,-15,1,4,7,1, Blocks.MUD_BRICKS, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
-			new House(31,13,1,4,5,2, Blocks.SMOOTH_SANDSTONE, Blocks.SPRUCE_STAIRS, Blocks.BARREL),
-			new House(14,33,2,5,6,2, Blocks.CALCITE, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.CARTOGRAPHY_TABLE),
-			new House(-13,31,2,4,5,1, Blocks.BRICKS, Blocks.SPRUCE_STAIRS, Blocks.SMOKER),
-			new House(-34,14,3,5,6,1, Blocks.STRIPPED_OAK_WOOD, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
-			new House(-33,-14,3,5,6,2, Blocks.SMOOTH_SANDSTONE, Blocks.BRICK_STAIRS, Blocks.FLETCHING_TABLE),
-			new House(-14,-32,0,5,5,1, Blocks.CALCITE, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.CRAFTING_TABLE)
+			new House(14,-71,0,5,6,2, Blocks.CALCITE, Blocks.BRICK_STAIRS, Blocks.SMOKER),
+			new House(71,-15,1,4,7,1, Blocks.MUD_BRICKS, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
+			new House(71,13,1,4,5,2, Blocks.SMOOTH_SANDSTONE, Blocks.SPRUCE_STAIRS, Blocks.BARREL),
+			new House(14,71,2,5,6,2, Blocks.CALCITE, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.CARTOGRAPHY_TABLE),
+			new House(-13,71,2,4,5,1, Blocks.BRICKS, Blocks.SPRUCE_STAIRS, Blocks.SMOKER),
+			new House(-71,14,3,5,6,1, Blocks.STRIPPED_OAK_WOOD, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
+			new House(-71,-14,3,5,6,2, Blocks.SMOOTH_SANDSTONE, Blocks.BRICK_STAIRS, Blocks.FLETCHING_TABLE),
+			new House(-14,-71,0,5,5,1, Blocks.CALCITE, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.CRAFTING_TABLE)
 	};
 
 	static void paint(KingdomCanvas c, Block[] colours) {
 		paths(c,colours);
 		for (var house : HOMES) lodge(c,house);
+		pen(new KingdomCanvas(c.index,c.minX+9,c.minZ,(x,y,z,state) -> c.state(x-9,y,z,state)));
 		folds(c);
 		for (int n=0;n<4;n++) {
 			var q = new KingdomLot(c,0,0,n);
 			// Market stalls face the ring path. Keep both the wheel tracks and the diagonal lane open.
 			int axis = (4 + n*2) % 8;
-			stall(q.at(9,21,2),colours[hue(axis+7)]);
-			stall(q.at(-9,21,2),colours[hue(axis+1)]);
-			signal(q.at(-5,31,0),colours[hue(axis)]);
-			signal(q.at(5,40,0),colours[hue(axis)]);
+			stall(q.at(6,63,2),colours[hue(axis+7)]);
+			stall(q.at(-6,63,2),colours[hue(axis+1)]);
+			signal(q.at(-6,35,0),colours[hue(axis)]);
+			signal(q.at(6,35,0),colours[hue(axis)]);
 			if (n!=1) orchard(q.at(-19,56,2),n);
 		}
 		timberline(c);
@@ -53,18 +54,32 @@ final class HearthVillage {
 			int sector=Math.floorMod((int)Math.round(Math.atan2(x,-z)*4/Math.PI),8);
 			int dye=hue(sector);
 			int seed=RealmLandscape.hash(x,z);
+			if (r<54) {
+				double run = Math.abs(r-36)+bend;
+				Block paving = bend<-.56 ? Blocks.MOSSY_COBBLESTONE : seed%11==0 ? Blocks.ANDESITE
+						: seed%7==0 ? Blocks.COBBLESTONE : bend>.31 ? Blocks.STONE_BRICKS : Blocks.STONE;
+				if (side<2.6) paving = seed%8==0 ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE;
+				if (run<.62 || Math.abs(r-12)<.47) paving=Blocks.POLISHED_ANDESITE;
+				if (r>17 && r<43 && side<.45 && (int)r%8==0) paving=colours[dye];
+				c.put(x,0,z,paving);
+				if (run<5 && side>7.5 && seed%5==0) {
+					c.put(x,0,z,Blocks.GRASS_BLOCK);
+					c.put(x,1,z,seed%3==0 ? Blocks.AZALEA_LEAVES : Blocks.SHORT_GRASS);
+				}
+				continue;
+			}
 			boolean spoke = side < 3.3 + bend && r<72;
-			boolean outer = Math.abs(r-46) <= 1.65 + bend && side<=21;
-			if (spoke || outer || r<14.2 + bend || Math.abs(r-23.2)<1.7+bend) {
+			boolean outer = Math.abs(r-61) <= 1.65 + bend;
+			if (spoke || outer || Math.abs(side-r*.38)<1.6) {
 				Block b = switch (seed%12) {
 					case 0,1 -> Blocks.COBBLESTONE;
 					case 2 -> Blocks.MOSSY_COBBLESTONE;
 					case 3,4 -> Blocks.POLISHED_ANDESITE;
-					default -> r<14 ? Blocks.STONE_BRICKS : seed%3==0 ? Blocks.GRAVEL : Blocks.PACKED_MUD;
+					default -> seed%3==0 ? Blocks.GRAVEL : Blocks.PACKED_MUD;
 				};
-				if (spoke && r>12 && r<48 && side<.2 && Math.round(r)%5<2) b=colours[dye];
-				if (spoke && r>14 && side>=2.1 && Math.round(r)%9==0) b=Blocks.SHROOMLIGHT;
-				if (Math.abs(r-12)<.46 && side>=2) b=Blocks.MOSSY_STONE_BRICKS;
+
+				if (spoke && side>=2.1 && Math.round(r)%9==0) b=Blocks.SHROOMLIGHT;
+
 				c.put(x,0,z,b);
 			} else {
 				if (bend>.33) c.put(x,0,z,Blocks.MOSS_BLOCK);
@@ -206,7 +221,7 @@ final class HearthVillage {
 		}
 	}
 
-	private static void folds(KingdomCanvas c) {
+	private static void pen(KingdomCanvas c) {
 		if (c.near(-62,13,-49,28)) {
 			for (int x=-61;x<=-50;x++) for (int z=14;z<=27;z++) {
 				boolean end=x==-61 || x==-50, rail=z==14 || z==27;
@@ -230,6 +245,8 @@ final class HearthVillage {
 				c.box(x,1,z,x,4,z,Blocks.DARK_OAK_LOG);
 			c.box(-62,5,22,-55,5,28,Blocks.SPRUCE_SLAB);
 		}
+		}
+	private static void folds(KingdomCanvas c) {
 		if (c.near(12,50,28,63)) {
 			for (int x=13;x<=27;x++) for (int z=51;z<=62;z++) {
 				boolean edge=x==13 || x==27 || z==51 || z==62;
@@ -288,20 +305,16 @@ final class HearthVillage {
 			int seed=RealmLandscape.hash(i,j);
 			int x=8*i+seed%6-3, z=8*j+(seed/8)%6-3;
 			int r=Math.max(Math.abs(x),Math.abs(z));
-			if (r<55 || seed%6==0 || !c.near(x-5,z-5,x+5,z+5)) continue;
+			if (r<58 || seed%6==0 || !c.near(x-5,z-5,x+5,z+5)) continue;
 			if (r<67 && (Math.abs(x)<5 || Math.abs(z)<5 || Math.abs(Math.abs(x)-Math.abs(z))<4)) continue;
-			if (r<68 && Math.min(Math.abs(x),Math.abs(z))>=9 && Math.min(Math.abs(x),Math.abs(z))<=35) continue;
+			if (Math.min(Math.abs(x),Math.abs(z))<=28) continue;
 			tree(new KingdomLot(c,x,z,0),seed,3+seed%3,seed%4!=0);
 		}
 		for (int n=0;n<4;n++) {
 			var p = new KingdomLot(c,0,0,n);
-			tree(p.at(6,15,0),3+n,3,false);
-			tree(p.at(-6,16,0),17-n,3,false);
-			tree(p.at(-7,37,0),21+n,3,true);
-			tree(p.at(6,27,0),13+n,3,true);
-			tree(p.at(-31,49,0),n+7,4,true);
-			tree(p.at(36,47,0),n+11,4,false);
-			tree(p.at(44,35,0),n+15,4,true);
+			tree(p.at(-34,56,0),n+7,4,true);
+			tree(p.at(44,55,0),n+11,4,false);
+			tree(p.at(55,42,0),n+15,4,true);
 		}
 	}
 

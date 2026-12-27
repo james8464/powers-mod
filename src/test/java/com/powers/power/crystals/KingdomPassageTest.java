@@ -16,7 +16,7 @@ class KingdomPassageTest {
 		var gates = KingdomPassage.GATES;
 		assertEquals(15, gates.size());
 		var hub = KingdomPassage.HUB;
-		assertEquals(new WaystepRules.Stop("Rainbow Hub", 8, -3048, 180), hub);
+		assertEquals(new WaystepRules.Stop("Rainbow Hub", 8, -3048, -142), hub);
 		assertEquals(hub, new WaystepRules.Preview(RealmAtlas.BETWEEN, RealmAtlas.BETWEEN.districts().size(), 0).stop());
 		for (var k : ColourKingdom.ALL) {
 			var outward = gate(ColourKingdom.HUB_X + k.gateX(), ColourKingdom.HUB_Z + k.gateZ());

@@ -34,7 +34,7 @@ public final class KingdomDefenderPosts {
 	private static final List<Hearth> HEARTHS = List.of(
 			new Hearth(14,23,false), new Hearth(-13,23,false), new Hearth(24,-15,false),
 			new Hearth(14,-24,false), new Hearth(-24,14,false), new Hearth(-14,-23,false),
-			new Hearth(-52,21,true), new Hearth(-54,19,true));
+			new Hearth(-61,21,true), new Hearth(-63,19,true));
 
 	private KingdomDefenderPosts() {}
 
