@@ -13,6 +13,7 @@ import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
+import com.powers.power.AmethystDampening;
 import com.powers.power.abilities.DimensionalAnchorAbility;
 import com.powers.power.abilities.EnergyDrainAbility;
 import com.powers.power.abilities.TelekinesisAbility;
@@ -341,7 +342,13 @@ public final class ShadowGuardGameTests {
 			helper.assertTrue(ShadowGuard.intercept(ally, owner, ShadowGuard.Threat.PASSAGE),
 					"Scoreboard membership alone counted as consent");
 			data.clearCooldown("shadow_guard");
+			owner.getInventory().setItem(10, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD));
+			helper.assertTrue(AmethystDampening.update(owner), "Carried shard did not dampen the owner");
 			owner.addEffect(new MobEffectInstance(PowersEffects.AMETHYST_POISONING, 60));
+			owner.getInventory().setItem(10, net.minecraft.world.item.ItemStack.EMPTY);
+			helper.assertTrue(AmethystDampening.update(owner)
+					&& owner.getEffect(PowersEffects.AMETHYST_POISONING).getDuration() == 60,
+					"Removing a shard cleared independent amethyst poisoning");
 			helper.assertTrue(!ShadowGuard.intercept(enemy, owner, ShadowGuard.Threat.GRIP)
 					&& shadow.energy() == 600, "Amethyst did not suppress the guard cleanly");
 		} finally {

@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -48,6 +49,10 @@ import java.util.Optional;
 public final class AmethystDampening {
 	// The fixed proximity bound keeps suppression local and index queries finite.
 	private static final int RADIUS = 6;
+	private static final int FIELD_TICKS = 30;
+	// Remember only the short effect applied by this field. Commands and other mods
+	// can apply the same status independently, including during a field refresh.
+	private static final Map<LivingEntity, MobEffectInstance> FIELD_EFFECTS = new java.util.WeakHashMap<>();
 	private static final int MAX_SUPPRESSED_WARDS_PER_DIMENSION = 4_096;
 	private static final int MAX_SUPPRESSION_TICKS = 72_000;
 
@@ -76,21 +81,28 @@ public final class AmethystDampening {
 	/** Player-like entities share location/ward suppression; only real players carry inventories. */
 	public static boolean update(LivingEntity entity) {
 		if (!(entity.level() instanceof ServerLevel level)) return false;
-		boolean dampened = entity instanceof ServerPlayer player && hasAmethystItem(player)
+		MobEffectInstance effect = entity.getEffect(PowersEffects.AMETHYST_POISONING);
+		boolean external = effect != null && (effect != FIELD_EFFECTS.get(entity)
+				|| effect.getDuration() > FIELD_TICKS || effect.getDuration() < 0
+				|| effect.getAmplifier() != 0 || effect.isVisible() || !effect.isAmbient());
+		boolean dampened = external || entity instanceof ServerPlayer player && hasAmethystItem(player)
 				|| com.powers.power.rites.EarthRites.silenced(entity)
 				|| naturalAmethystNearby(level, entity.blockPosition())
 				|| findPoweredWard(level, entity.blockPosition()).isPresent();
 		if (dampened) {
-			var effect = entity.getEffect(PowersEffects.AMETHYST_POISONING);
-			if (effect == null || effect.getDuration() <= 10) {
-				entity.addEffect(PowerStatusEffects.hidden(PowersEffects.AMETHYST_POISONING, 30, 0, true, true));
+			if (external) {
+				FIELD_EFFECTS.remove(entity);
+			} else if (effect == null || effect.getDuration() <= 10) {
+				entity.addEffect(PowerStatusEffects.hidden(PowersEffects.AMETHYST_POISONING, FIELD_TICKS, 0, true, true));
+				FIELD_EFFECTS.put(entity, entity.getEffect(PowersEffects.AMETHYST_POISONING));
 			}
 			if (entity instanceof ServerPlayer owner && !com.powers.player.PlayerPowers.get(owner).getActiveToggles().isEmpty()) {
 				// Item effects have their own shutdown hooks. Run them before clearing innate keys.
 				com.powers.item.ArtifactInventoryRuntime.stopAllToggles(owner);
 				PowerAbilityRuntime.deactivateToggles(owner);
 			}
-		} else if (entity.hasEffect(PowersEffects.AMETHYST_POISONING)) {
+		} else if (effect != null) {
+			FIELD_EFFECTS.remove(entity);
 			entity.removeEffect(PowersEffects.AMETHYST_POISONING);
 		}
 		return dampened;
@@ -119,6 +131,7 @@ public final class AmethystDampening {
 		POWERED_WARDS.clear();
 		SUPPRESSED_WARDS.clear();
 		NATURAL_AMETHYST.clear();
+		FIELD_EFFECTS.clear();
 	}
 
 	/** A completed ward-breaking ritual grounds one powered ward temporarily. */
