@@ -26,16 +26,23 @@ public final class SkyImpactGameTests {
 		player.setNoGravity(true);
 		player.setYRot(0);
 		player.setXRot(0);
-		player.addTag(SkillSystem.DARKNESS_TAG);
-		PlayerPowers.get(player).setDarknessLevel(player, 10);
-		player.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("lycanbane").getDefaultInstance());
 		return player;
 	}
 
 	private static void cast(GameTestHelper helper, ServerPlayer player, String action) {
-		helper.assertTrue(ArtifactWeaponManager.select(player, ArtifactAlignment.DARKNESS,
+		boolean light = action.equals("starfall");
+		ArtifactAlignment alignment = light ? ArtifactAlignment.LIGHT : ArtifactAlignment.DARKNESS;
+		if (light) {
+			PlayerPowers.get(player).setSkillLevel(player, 10);
+		} else {
+			player.addTag(SkillSystem.DARKNESS_TAG);
+			PlayerPowers.get(player).setDarknessLevel(player, 10);
+		}
+		player.setItemInHand(InteractionHand.MAIN_HAND,
+				PowersWeapons.weapon(light ? "heavenly_partisan" : "lycanbane").getDefaultInstance());
+		helper.assertTrue(ArtifactWeaponManager.select(player, alignment,
 				"innate/" + action, -1), "Sword rejected " + action);
-		helper.assertTrue(ArtifactWeaponManager.activateSelected(player, ArtifactAlignment.DARKNESS)
+		helper.assertTrue(ArtifactWeaponManager.activateSelected(player, alignment)
 				== AbilityActivationService.Result.ACTIVATED, "Could not cast " + action);
 	}
 

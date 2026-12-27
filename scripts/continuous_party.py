@@ -23,6 +23,10 @@ def plan(output, short=False):
     first, second = [], []
     append(first, 0, instructions(ROOT / "scripts/interaction-proof.tsv"))
     first.append((195, "COMMAND", "powers testing profile start 1 2"))
+    # Under load the first probe can reach the server in the arrow's spawn tick.
+    # Resample the same tagged arrow beyond its spawn point, without firing another.
+    reflect = next(arg for _, _, arg in first if arg.endswith("run say VERIFIED_REFLECT"))
+    first.append((2275, "COMMAND", reflect))
     append(second, 0, instructions(ROOT / "scripts/party-workload.tsv"))
     if not short:
         recordings = scenarios()
@@ -34,6 +38,9 @@ def plan(output, short=False):
                       (2280, "COMMAND", "effect give @s minecraft:instant_health 1 5 true")])
         innates = [s.replace("{NoAI:1b,PersistenceRequired:1b}",
                              "{NoAI:1b,NoGravity:1b,PersistenceRequired:1b}")
+                   .replace("800.5 101 800.5 0 28", "800.5 101 800.5 0 21.5")
+                   .replace("unless block 800 101 804 minecraft:wheat[age=0]",
+                            "if block 800 101 804 minecraft:wheat unless block 800 101 804 minecraft:wheat[age=0]")
                    for s in archived("dark-routed-innates")]
         innates = projection_returns(innates)
         # Reset the range after knockback, flight and destructive casts. Keep targets above craters.
@@ -45,11 +52,29 @@ def plan(output, short=False):
         first.append((5770, "COMMAND", "forceload remove 776 776 824 824"))
         first.append((5800, "COMMAND", "forceload add 1400 1400 1450 1450"))
         routed = [s.replace("1425.5 0 34", "1425.5 0 90")
+                  .replace("1450 180 1450 minecraft:air", "1450 112 1450 minecraft:air")
                   .replace("data merge entity @s {Health:4.0f}", "attribute @s minecraft:max_health get")
                   .replace("1425 101 1428 #powers:crucible_frame", "1425 103 1425 minecraft:glowstone")
                   .replace("powers:darkness_block", "powers:darkness")
                   for s in archived("dark-crystals-uniques")]
-        append(first, 5900, routed)
+        # Echoes kill fresh actors before the test can position them. A surviving
+        # Soul Link owns the caster's mind until the linked pair is released.
+        routed.extend(["980\tCOMMAND\tkill @e[type=powers:echo_clone,distance=..72]",
+                       "1790\tCOMMAND\tkill @e[name=LinkedOne]",
+                       "1800\tCOMMAND\tkill @e[name=LinkedTwo]",
+                       "2560\tCOMMAND\tkill @e[type=powers:darkness_creature,distance=..48]"])
+        # Let Ally's Chrono Stop finish before Tester opens Time Shift. For
+        # realm round trips keep the selected blade and use it again to return.
+        # Allow 275 client ticks to generate each realm before sending the use.
+        arrival_delay = 0
+        for step in sorted(routed, key=lambda s: int(s.split("\t", 1)[0])):
+            raw, op, arg = step.split("\t", 2)
+            tick = int(raw)
+            if tick in (2980, 3340, 3700):
+                arrival_delay += 95
+            if tick in (3040, 3400, 3760):
+                op, arg = "USE", "main"
+            first.append((6080 + tick + arrival_delay, op, arg))
         second.extend([(2240, "COMMAND", "gamemode creative @s"), (2260, "COMMAND", "tag @s remove darkness"),
                        (2290, "COMMAND", "forceload add -16 -16 80 16"),
                        (2310, "COMMAND", "forceload add 296 296 304 308")])
@@ -91,7 +116,12 @@ def plan(output, short=False):
         append(second, 5700, archived("scenario-ruin-cancel"))
         second.extend([(6350, "COMMAND", "execute in minecraft:overworld run tp @s 0.5 101 0.5 0 0"),
                        (6380, "COMMAND", "gamemode survival @s")])
-        append(second, 6500, archived("crystals"))
+        # Clear the earlier chamber's footprint and place from its central aisle.
+        crystals = [s.replace("-8.5 106 0.5", "-8.5 101 0.5")
+                    .replace("kill @e[type=powers:echo_clone]", "kill @e[type=powers:echo_clone,distance=..48]")
+                    for s in archived("crystals")]
+        crystals.append("450\tCOMMAND\tfill -15 101 -6 -3 110 6 minecraft:air")
+        append(second, 6500, crystals)
         # The menu driver inserts 50 ticks per binding and 36 per menu opening.
         # Keep the second client active while the first finishes its realm journeys.
         # Compensate for menu expansion and the second connection joining after Tester.
