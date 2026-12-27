@@ -27,44 +27,10 @@ abstract class CrownLandmarks {
 		};
 		seat.build();
 		CrownForecourts.paint(c);
-		seat.ceremonialWay();
+		RoyalDais.paint(c);
 	}
 
 	abstract void build();
-
-	/** The last three steps bring visitors to the foot of the throne at (0,4,-34). */
-	private void ceremonialWay() {
-		if (!c.near(-10, -43, 10, 76)) return;
-		for (int i = -5; i <= 5; i++) {
-			int d = Math.abs(i);
-			c.box(i, 0, -27, i, 0, 76, d == 5 ? c.base : d == 4 ? c.trim : c.accent);
-			for (int z = -24; z <= 76; z += 10) {
-				if (d == 4) c.put(i, 0, z, c.lamp);
-				if (d <= 3) c.put(i, 0, z + (3 - d) - 3, d == 0 ? c.trim : c.wall);
-			}
-		}
-		if (!c.near(-10, -43, 10, -26)) return;
-		for (int i = 1; i <= 3; i++) {
-			int w = 11 - i, z = -26 - i;
-			c.box(-w, i, -43, w, i, z, i == 2 ? c.trim : c.base);
-			for (int x = -5; x <= 5; x++) c.stair(x, i, z, Blocks.POLISHED_TUFF_STAIRS, Direction.NORTH);
-		}
-		c.box(-4, 3, -39, 4, 3, -30, c.accent);
-		for (int x = -5; x <= 5; x++) {
-			int h = 14 - Math.abs(x) + (x % 2 == 0 ? 2 : 0);
-			c.box(x, 4, -38, x, h, -38, x % 2 == 0 ? c.trim : c.timber);
-			c.put(x, h + 1, -38, c.lamp);
-			if (Math.abs(x) <= 2) {
-				c.stair(x, 4, -36, Blocks.DARK_OAK_STAIRS, Direction.NORTH);
-				c.box(x, 4, -37, x, 9 - Math.abs(x), -37, c.accent);
-			}
-		}
-		for (int s : SIDES) {
-			c.box(3*s, 4, -37, 3*s, 5, -35, c.trim);
-			c.put(3*s, 6, -35, c.lamp);
-			post(7*s, -31, 3, 6, c.trim);
-		}
-	}
 
 	void paving(int half, int north, int south, Block tile) {
 		if (!c.near(-half, north, half, south)) return;

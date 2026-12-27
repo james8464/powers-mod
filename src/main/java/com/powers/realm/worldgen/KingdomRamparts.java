@@ -144,19 +144,6 @@ final class KingdomRamparts {
 			p.put(0,base+5,-4,c.lamp);
 			p.put(0,base+11,4,c.lamp);
 		}
-		for (int h = 0; h <= r+1; h++) {
-			int reach = r+1-h, y = top+h;
-			for (int x = -reach; x <= reach; x++) {
-				int half = reach-Math.max(0, Math.abs(x)-(reach+1)/2);
-				Block roof = h == 0 || h == r ? c.trim : c.roof;
-				p.box(x,y,-half,x,y,half,roof);
-				p.put(x,y,-half,c.trim);
-				p.put(x,y,half,c.trim);
-			}
-		}
-		p.box(0,top+r+2,0,0,top+r+9,0,c.timber);
-		p.box(1,top+r+6,0,4,top+r+9,0,p.cloth());
-		p.put(5,top+r+7,0,p.cloth());
-		p.put(0,top+r+10,0,c.lamp);
+		WallWatch.finish(p, r, top, style);
 	}
 }

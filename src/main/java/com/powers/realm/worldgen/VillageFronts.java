@@ -8,29 +8,37 @@ import net.minecraft.world.level.block.Blocks;
 final class VillageFronts {
 	private VillageFronts() {}
 
+	// From palace to rampart on each bank. Zero leaves a working yard between neighbours.
+	// The shop streets use a different run of heights on the three quieter approaches.
+	private static final String[] WEST={"21213","32121","11201","20112","12002","31221","21201"};
+	private static final String[] EAST={"1212","2301","2011","1120","2112","2231","1210"};
+
 	static void bank(KingdomLot q, int s, int side, int seed) {
-		if (!q.near(3*s,85,24*s,216)) return;
-		int turn = s>0 ? 1 : 3;
-		int cross = q.c.index;
-		if (s < 0) {
-			cottage(q, s, 101+seed%3, 5, seed);
-			KingdomCourts.tree(q, -9, 114, seed, 4);
-			plot(q.at(-18,117,turn), seed);
-			cottage(q, s, 134, 4, seed+3);
+		if (!q.near(2*s,85,24*s,216)) return;
+		int turn=s>0 ? 1 : 3;
+		int cross=q.c.index;
+		// Paint the verge first so paths can cut through it.
+		verge(q,s,side,seed);
+		if (s<0) {
+			String west=WEST[cross];
+			cottage(q,s,101+seed%3,5,seed,height(west,0,side));
+			KingdomCourts.tree(q,-9,114,seed,4);
+			plot(q.at(-18,117,turn),seed);
+			cottage(q,s,134,4,seed+3,height(west,1,side));
 			KingdomCourts.tree(q,-8,142,seed+21,4);
-			cottage(q, s, 176, 5, seed+8);
-			if (cross==3 || cross==4) plot(q.at(-15,191,turn),seed+5);
-			else cottage(q,s,192,5,seed+5);
+			cottage(q,s,176,5,seed+8,height(west,2,side));
+			cottage(q,s,192,5,seed+5,height(west,3,side));
 			KingdomCourts.tree(q,-8,202,seed+7,4);
-			cottage(q,s,210,4,seed+7);
+			cottage(q,s,210,4,seed+7,height(west,4,side));
 		} else {
-			KingdomCourts.tree(q, 9, 97, seed, 4);
-			cottage(q, s, 108+seed%2, 5, seed);
-			cottage(q, s, 122, 5, seed+2);
-			plot(q.at(17,136,turn), seed+3);
+			String east=EAST[cross];
+			KingdomCourts.tree(q,9,97,seed,4);
+			cottage(q,s,108+seed%2,5,seed,height(east,0,side));
+			cottage(q,s,122,5,seed+2,height(east,1,side));
+			plot(q.at(17,136,turn),seed+3);
 			KingdomCourts.tree(q,9,145,seed+6,5);
-			cottage(q, s, 175, 4, seed+1);
-			cottage(q, s, 189, 5, seed+9);
+			cottage(q,s,175,4,seed+1,height(east,2,side));
+			cottage(q,s,189,5,seed+9,height(east,3,side));
 			KingdomCourts.tree(q,15,209,seed+4,5);
 			bench(q.at(8,210,turn));
 		}
@@ -38,32 +46,70 @@ final class VillageFronts {
 			KingdomCourts.tree(q,s*19,155+s*3,seed+2,5);
 			bench(q.at(s*15,155+s*4,turn));
 		} else {
-			cottage(q,s,154+s*2,5,seed+6);
+			cottage(q,s,154+s*2,5,seed+6,1+seed%2);
 		}
 		KingdomCourts.tree(q,s*7,165+s*2,seed+5,4);
-		verge(q,s,side,seed);
 	}
 
-	private static void cottage(KingdomLot q, int s, int z, int w, int seed) {
-		int x = 12+seed%5;
-		if (!q.near(4*s,z-w-2,24*s,z+w+2)) return;
-		var p = q.at(s*x,z,s>0 ? 1 : 3);
-		int d = x > 14 ? 6 : 5;
-		KingdomBuildings.house(p,w,d,seed%4==1 || seed%7==0 ? 2 : 1,seed);
-		for (int u = -1; u <= 1; u++) {
-			for (int v = d+1; v < x-2; v++) {
-				int wear = RealmLandscape.hash(v+seed,u);
-				p.put(u,0,v,wear%3==0 ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
+	private static int height(String row, int index, int side) {
+		return row.charAt((index+side)%row.length())-'0';
+	}
+
+	private static void cottage(KingdomLot q, int s, int z, int w, int seed, int height) {
+		if (!q.near(3*s,z-w-2,24*s,z+w+2)) return;
+		int turn=s>0 ? 1 : 3;
+		if (height==0) {
+			plot(q.at(s*14,z,turn),seed);
+			return;
+		}
+		int x=13+seed%4;
+		var p=q.at(s*x,z,turn);
+		int d=x>14 ? 6 : 5;
+		KingdomBuildings.house(p,w,d,height,seed);
+		for (int u=-1; u<=1; u++) {
+			for (int v=d+1; v<x-2; v++) {
+				int wear=RealmLandscape.hash(v+seed,u);
+				Block path=switch(q.c.index) {
+					case 0, 5 -> wear%4==0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
+					case 1, 2 -> wear%4==0 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE;
+					case 4 -> Blocks.SPRUCE_PLANKS;
+					default -> wear%3==0 ? Blocks.COARSE_DIRT : Blocks.GRAVEL;
+				};
+				p.put(u,0,v,path);
+				p.put(u,1,v,Blocks.AIR);
 			}
 		}
-		for (int i = 0; i < 2; i++) {
-			int a = (i==0 ? -1 : 1)*(w-1);
-			p.put(a,0,d+2,Blocks.MOSS_BLOCK);
-			p.put(a,1,d+2,i==0 ? Blocks.FLOWERING_AZALEA_LEAVES : flower(q.c.index));
-			if (seed%3==i) {
-				p.box(a,1,d+2,a,3,d+2,Blocks.DARK_OAK_FENCE);
-				p.put(a,4,d+2,Blocks.LANTERN);
-			}
+		int sign=seed%2==0 ? 1 : -1;
+		int a=sign*(w-1);
+		for (int i=w-1; i<=w; i++) {
+			int b=-i*sign;
+			p.put(b,0,d+2,Blocks.MOSS_BLOCK);
+			p.put(b,1,d+2,i==w ? Blocks.FLOWERING_AZALEA_LEAVES : flower(q.c.index));
+		}
+		// Trade goods spill onto just one side of the landing, keeping the path open.
+		var yard=p.at(a,d+2,0);
+		if (seed%4==1) {
+			yard.put(0,1,0,q.c.base);
+			yard.box(0,2,0,0,3,0,Blocks.DARK_OAK_FENCE);
+			yard.put(0,4,0,Blocks.LANTERN);
+		} else {
+			yard.put(0,1,0,switch(q.c.index) {
+				case 0 -> Blocks.POLISHED_ANDESITE;
+				case 1 -> p.cloth();
+				case 2 -> Blocks.HAY_BLOCK;
+				case 3 -> Blocks.MOSS_BLOCK;
+				case 4 -> Blocks.SPRUCE_LOG;
+				case 5 -> Blocks.CHISELED_STONE_BRICKS;
+				default -> Blocks.BOOKSHELF;
+			});
+			yard.put(0,2,0,switch(q.c.index) {
+				case 0 -> Blocks.ANVIL;
+				case 1 -> Blocks.WOOL.yellow();
+				case 2 -> Blocks.PUMPKIN;
+				case 3 -> Blocks.AZALEA;
+				case 4 -> Blocks.LANTERN;
+				default -> HouseFront.pot(q.c.index);
+			});
 		}
 	}
 

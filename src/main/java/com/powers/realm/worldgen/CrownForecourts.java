@@ -44,11 +44,15 @@ final class CrownForecourts {
 			}
 			case 2 -> {
 				garden(13*s, 55, Blocks.AZALEA_LEAVES);
+				border(s*9,36,10,Blocks.DANDELION,Blocks.OXEYE_DAISY);
+				border(s*21,45,6,Blocks.DANDELION,Blocks.WHITE_TULIP);
 				seats(16*s, 68);
 				lantern(38*s, 60);
 			}
 			case 3 -> {
 				garden(15*s, 65, Blocks.FLOWERING_AZALEA_LEAVES);
+				border(s*9,53,12,Blocks.FERN,Blocks.AZURE_BLUET);
+				border(s*14,34,9,Blocks.AZURE_BLUET,Blocks.FERN);
 				seats(15*s, 52);
 				lantern(10*s, 46);
 			}
@@ -64,11 +68,38 @@ final class CrownForecourts {
 				seats(20*s, 67);
 				lantern(12*s, 51);
 				garden(33*s, 58, Blocks.PALE_OAK_LEAVES);
+				border(s*9,56,11,Blocks.CORNFLOWER,Blocks.ALLIUM);
+				border(s*28,45,8,Blocks.ALLIUM,Blocks.CORNFLOWER);
 			}
 			case 6 -> {
 				garden(25*s, 63, Blocks.CHERRY_LEAVES);
+				border(s*37,48,14,Blocks.PINK_TULIP,Blocks.ALLIUM);
+				border(s*29,42,6,Blocks.ALLIUM,Blocks.WHITE_TULIP);
 				garden(24*s, 36, Blocks.FLOWERING_AZALEA_LEAVES);
 				seats(26*s, 51);
+			}
+		}
+	}
+
+	private void border(int x,int z,int length,Block first,Block second) {
+		if (!c.near(x-2,z,x+2,z+length)) return;
+		for (int j=0;j<=length;j++) {
+			int width=j==0 || j==length ? 1 : 2;
+			for (int i=-width;i<=width;i++) {
+				int u=x+i, v=z+j;
+				boolean rim=j==0 || j==length || Math.abs(i)==2;
+				c.put(u,0,v,rim ? c.base : Blocks.MOSS_BLOCK);
+				if (rim) {
+					if (i==0 && (j==0 || j==length)) {
+						c.put(u,1,v,c.base);
+						c.put(u,2,v,Blocks.LANTERN);
+					} else c.put(u,1,v,c.index==3 ? Blocks.SPRUCE_SLAB : Blocks.STONE_BRICK_SLAB);
+				} else {
+					int cluster=RealmLandscape.hash(u/2,v/3)%5;
+					c.put(u,1,v,i==0 ? Blocks.AZALEA_LEAVES : cluster==1 ? Blocks.SHORT_GRASS :
+							cluster<3 ? first : second);
+					if (i==0 && cluster==4) c.put(u,2,v,Blocks.FLOWERING_AZALEA_LEAVES);
+				}
 			}
 		}
 	}

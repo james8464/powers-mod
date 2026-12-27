@@ -40,25 +40,21 @@ final class VillageWays {
 	}
 
 	private static Block trail(int index, int grain, double d) {
-		if (index==0 || index==1) {
-			return switch (grain%11) {
-				case 0,1 -> Blocks.COBBLESTONE;
-				case 2 -> Blocks.ANDESITE;
-				case 3 -> Blocks.POLISHED_ANDESITE;
-				default -> index==0 ? Blocks.SMOOTH_STONE : Blocks.STONE;
-			};
-		}
-		if (Math.abs(d-1.48)<.45 && grain%6 != 0) return Blocks.COARSE_DIRT;
-		if (grain%17==0) return Blocks.COBBLESTONE;
-		if (grain%11<3) return index==2 ? Blocks.CUT_SANDSTONE : Blocks.GRAVEL;
+		// Stone paved towns, rutted earth, planks and snow-country flagstones wear differently.
+		boolean track = Math.abs(d-1.48)<.45 && grain%6!=0;
 		return switch (index) {
-			case 0 -> grain%7 < 4 ? Blocks.PACKED_MUD : grain%7==5 ? Blocks.TUFF : Blocks.COARSE_DIRT;
-			case 1 -> grain%5 < 2 ? Blocks.GRANITE : Blocks.PACKED_MUD;
-			case 2 -> grain%4 == 0 ? Blocks.SANDSTONE : Blocks.PACKED_MUD;
-			case 3 -> grain%6 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.ROOTED_DIRT;
-			case 4 -> grain%7 < 2 ? Blocks.PRISMARINE : Blocks.SPRUCE_PLANKS;
-			case 5 -> grain%6 == 0 ? Blocks.DEEPSLATE_BRICKS : Blocks.TUFF;
-			default -> grain%7 < 2 ? Blocks.CALCITE : Blocks.STONE;
+			case 0 -> track ? Blocks.ANDESITE : switch (grain%13) {
+				case 0,1 -> Blocks.COBBLESTONE;
+				case 2 -> Blocks.CRACKED_STONE_BRICKS;
+				case 3,4 -> Blocks.POLISHED_ANDESITE;
+				default -> Blocks.STONE_BRICKS;
+			};
+			case 1 -> track ? Blocks.POLISHED_GRANITE : grain%5==1 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE;
+			case 2 -> track ? Blocks.PACKED_MUD : grain%7<=2 ? Blocks.CUT_SANDSTONE : Blocks.SANDSTONE;
+			case 3 -> track ? Blocks.COARSE_DIRT : grain%5==0 ? Blocks.MOSSY_COBBLESTONE : Blocks.ROOTED_DIRT;
+			case 4 -> d>2.4 ? Blocks.DARK_OAK_PLANKS : grain%11==1 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS;
+			case 5 -> track ? Blocks.POLISHED_TUFF : grain%8==0 ? Blocks.DEEPSLATE_BRICKS : Blocks.TUFF_BRICKS;
+			default -> track ? Blocks.POLISHED_ANDESITE : grain%8==0 ? Blocks.COBBLESTONE : Blocks.STONE;
 		};
 	}
 

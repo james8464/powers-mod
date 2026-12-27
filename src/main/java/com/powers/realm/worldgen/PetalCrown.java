@@ -13,14 +13,14 @@ final class PetalCrown extends HighCourt {
 	@Override void build() {
 		hall(35,Blocks.DARK_OAK_PLANKS);
 		for (int s : SIDES) {
-			tower(29*s,-61,10,80,Blocks.DARK_OAK_PLANKS);
+			tower(29*s,-61,10,s<0 ? 80 : 70,Blocks.DARK_OAK_PLANKS);
 			c.box(27*s,1,-51,31*s,5,-49,Blocks.AIR);
 			readingRoom(s);
 			bench(20*s,-10,Blocks.CRAFTING_TABLE);
 			bench(21*s,7,Blocks.CARTOGRAPHY_TABLE);
-			stall(s,36,Blocks.LOOM);
+			stall(s,36+s,Blocks.LOOM);
 			stall(s,51,Blocks.CARTOGRAPHY_TABLE);
-			stall(s,65,Blocks.LECTERN);
+			stall(s,65-s,Blocks.LECTERN);
 			grove(37*s,38,17);
 			grove(49*s,57,13);
 			grove(62*s,40,18);
@@ -29,6 +29,11 @@ final class PetalCrown extends HighCourt {
 			grove(68*s,-50,16);
 		}
 		portico();
+		rose();
+		for (int s : SIDES) {
+			flowerBay(s);
+			gardenWalk(s);
+		}
 	}
 
 	// A low, lantern-lit porch continues the book stalls as far as the library doors.
@@ -56,13 +61,6 @@ final class PetalCrown extends HighCourt {
 			}
 			if (a<11 && a>5) c.box(x,10,30,x,h-1,30,Blocks.STRIPPED_DARK_OAK_WOOD);
 		}
-		for(int i=-8;i<=8;i++) for(int j=-8;j<=8;j++) {
-			int d=i*i+j*j;
-			if (d>72) continue;
-			Block pane = d>52 ? BEAM : i==j || i==-j ? Blocks.STAINED_GLASS.pink()
-					: d<9 ? Blocks.PEARLESCENT_FROGLIGHT : c.glass;
-			c.box(i,39+j,22,i,39+j,23,pane);
-		}
 		for (int s : SIDES) {
 			c.box(8*s,1,29,9*s,13,30,BEAM);
 			c.box(8*s,1,29,9*s,2,30,STONE);
@@ -72,6 +70,86 @@ final class PetalCrown extends HighCourt {
 				c.put(x*s,2,27,Blocks.LECTERN);
 				c.put((x+2)*s,2,27,Blocks.LANTERN);
 			}
+		}
+	}
+
+	/** Recess the rose within an oak frame. Two lower chords carry the planted sill. */
+	private void rose() {
+		if (!c.near(-16,22,16,34)) return;
+		for (int i=-10;i<=10;i++) for (int j=-10;j<=10;j++) {
+			int d=i*i+j*j;
+			if (d>110) continue;
+			int u=Math.abs(i), v=Math.abs(j);
+			boolean petal = Math.abs(u-4)+v<=3 || Math.abs(v-4)+u<=3
+					|| (u-4)*(u-4)+(v-4)*(v-4)<=5;
+			Block pane=d>90 ? BEAM : d>=74 ? Blocks.STRIPPED_SPRUCE_WOOD
+					: d<=4 ? c.lamp : petal ? Blocks.STAINED_GLASS.pink() : c.glass;
+			c.box(i,39+j,22,i,39+j,d>90 ? 27 : d>=74 ? 26 : 23,pane);
+			if ((u==v || i==0 || j==0) && d>=72) c.put(i,39+j,27,c.lamp);
+		}
+		for (int s : SIDES) {
+			for (int i=0;i<=15;i++) {
+				int u=s*i, y=56-i;
+				c.box(u,y-1,24,u,y+1,28,BEAM);
+				c.box(u,y,29,u,y+1,29,Blocks.CHERRY_PLANKS);
+				c.box(u,y-2,28,u,y-2,29,i%4==1 ? c.lamp : BEAM);
+				if (i<=12) {
+					c.box(u,27,23,u,28,28,BEAM);
+					c.box(u,29,27,u,29,28,Blocks.MOSS_BLOCK);
+					c.put(u,30,28,i%5==0 ? Blocks.PINK_TULIP : Blocks.FLOWERING_AZALEA);
+					if (i%4==0) lantern(u,27,28,3);
+				}
+			}
+			c.box(12*s,13,23,13*s,42,25,BEAM);
+			c.line(12*s,18,26,4*s,26,26,Blocks.CHERRY_PLANKS);
+			c.line(12*s,20,26,19*s,27,26,BEAM);
+			c.box(9*s,2,31,9*s,15,32,Blocks.STRIPPED_SPRUCE_WOOD);
+			c.line(9*s,9,32,2*s,16,32,BEAM);
+			c.line(9*s,10,32,2*s,17,32,Blocks.CHERRY_PLANKS);
+			lantern(6*s,12,32,4);
+		}
+		finial(0,57,27,6);
+	}
+
+	// Tall projecting reading bays with a shingle hood over the market and hanging blossoms.
+	private void flowerBay(int s) {
+		int x=22*s;
+		if (!c.near(x-10,11,x+10,34)) return;
+		for (int i=-9;i<=9;i++) {
+			int a=x+i,y=39-Math.abs(i);
+			c.box(a,13,27,a,y,27,Math.abs(i)%4==0 ? BEAM : Blocks.STRIPPED_OAK_WOOD);
+			c.box(a,y,12,a,y+1,30,c.roof);
+			c.box(a,y-1,30,a,y+2,30,BEAM);
+			c.box(a,14,22,a,14,29,Blocks.SPRUCE_PLANKS);
+			c.put(a,15,29,Blocks.DARK_OAK_FENCE);
+			if (Math.abs(i)==9) c.box(a,14,22,a,y,27,BEAM);
+			else if (Math.abs(i)<6) c.box(a,15,22,a,27,26,Blocks.AIR);
+			if (Math.abs(i)==7) {
+				c.box(a,13,28,a,y,28,BEAM);
+				c.line(a,24,29,x,31,29,BEAM);
+				lantern(a,31,30,5);
+			}
+			int drop=Math.floorMod(RealmLandscape.hash(a,29),5);
+			c.box(a,14-drop,31,a,14,31,drop>1 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.CHERRY_LEAVES);
+			c.put(a,14,30,BEAM);
+		}
+		window(x,27,16,33,5,false);
+		c.box(x-5,15,28,x+5,15,28,Blocks.CHERRY_PLANKS);
+		c.put(x,16,28,Blocks.LANTERN);
+		finial(x,40,28,6);
+	}
+
+	private void gardenWalk(int s) {
+		for (int z=39;z<=56;z++) {
+			c.box(32*s,0,z,36*s,0,z,z%4==0 ? BEAM : Blocks.CHERRY_PLANKS);
+			if ((z-39)%5!=0) continue;
+			for (int x : new int[]{31,37}) c.box(x*s,1,z,x*s,7,z,BEAM);
+			c.box(30*s,7,z,38*s,7,z,BEAM);
+			lantern(34*s,7,z,2);
+		}
+		for (int i=0;i<=6;i++) {
+			int x=(31+i)*s;
+			c.box(x,8,38,x,8,56,i%3==0 ? BEAM : Blocks.FLOWERING_AZALEA_LEAVES);
 		}
 	}
 
@@ -132,7 +210,10 @@ final class PetalCrown extends HighCourt {
 	private void stall(int s,int z,Block station) {
 		for (int i=-4;i<=4;i++) {
 			int y=7-Math.abs(i)/2;
+			if (station==Blocks.CARTOGRAPHY_TABLE) y+=2-Math.abs(i)/2;
 			Block fabric = Math.floorMod(i,4)<2 ? Blocks.WOOL.purple() : Blocks.WOOL.white();
+			if (station==Blocks.LOOM) fabric=i%3==0 ? Blocks.WOOL.pink() : Blocks.WOOL.magenta();
+			if (station==Blocks.CARTOGRAPHY_TABLE) fabric=Math.abs(i)==4 ? BEAM : Blocks.CHERRY_PLANKS;
 			c.box(9*s,y,z+i,19*s,y,z+i,fabric);
 			c.put(9*s,y-1,z+i,fabric);
 		}
@@ -145,5 +226,15 @@ final class PetalCrown extends HighCourt {
 		c.put(11*s,1,z,station);
 		c.box(18*s,1,z-3,18*s,3,z+3,Blocks.BOOKSHELF);
 		c.put(17*s,1,z-2,Blocks.BARREL);
+		if (station==Blocks.LOOM) {
+			c.box(13*s,1,z-3,15*s,2,z-3,Blocks.WOOL.pink());
+			c.put(13*s,3,z-3,Blocks.WOOL.magenta());
+		} else if (station==Blocks.CARTOGRAPHY_TABLE) {
+			c.box(13*s,1,z+3,17*s,4,z+3,BEAM);
+			c.box(14*s,2,z+2,16*s,3,z+2,Blocks.BOOKSHELF);
+		} else {
+			c.box(12*s,1,z-3,12*s,3,z-2,Blocks.BOOKSHELF);
+			c.put(11*s,2,z+2,Blocks.POTTED_ALLIUM);
+		}
 	}
 }

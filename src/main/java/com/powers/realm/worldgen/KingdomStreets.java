@@ -73,6 +73,7 @@ final class KingdomStreets {
 		for (int s = -1; s <= 1; s += 2) VillageFronts.bank(q, s, side, seed + 13*s + 16);
 		tradeCounter(q.at(-9, 124, 3));
 		tradeCounter(q.at(9, 201, 1));
+		MarketStreet.paint(q,side);
 	}
 
 	// Each shop faces its merchant one block beyond the counter, on the clear side of the paving.

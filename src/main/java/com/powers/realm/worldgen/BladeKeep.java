@@ -3,6 +3,7 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 
 /** Red. The bell tower rises behind a steep-roofed muster hall. Stairways on both flanks reach the battlements. */
 final class BladeKeep extends CastleStone {
@@ -66,8 +67,133 @@ final class BladeKeep extends CastleStone {
 			}
 		}
 		for (int z = -36; z <= 12; z += 24) chandelier(0, 28, z, 11);
+		for (int s : SIDES) {
+			musterGallery(s);
+			gatehouse(s);
+		}
+		for (int z=-48; z<=12; z+=12) truss(z);
 		roseWindow();
 		belfry();
+	}
+
+	// The trusses tie into the two lines of piers. A pair of short hammer beams
+	// leaves the centre open for the bells and gives the pitched roof a visible load path.
+	private void truss(int z) {
+		if (!c.near(-33,z-2,33,z+2)) return;
+		for (int s : SIDES) {
+			for (int i=0; i<=13; i++) {
+				int x=(23-i)*s, y=19+(i*i)/19;
+				c.box(x,y,z-1,x,y+2,z+1,OAK);
+				c.put(x,y+1,z+2,RED);
+				c.put(x,y+1,z-2,RED);
+				c.box(x,36+i,z-1,x,38+i,z+1,OAK);
+			}
+			c.box(23*s,27,z-1,12*s,28,z+1,OAK);
+			c.box(13*s,26,z-1,15*s,46,z+1,OAK);
+			c.box(14*s,30,z-2,14*s,44,z+2,RED);
+			for (int y : new int[]{28,36,43}) c.box(12*s,y,z-2,16*s,y,z+2,STONE);
+			for (int t : SIDES) {
+				c.put(14*s,36,z+2*t,c.trim);
+				c.line(13*s,31,z+t,0,45,z+t,OAK);
+				c.line(13*s,30,z+t,0,44,z+t,c.timber);
+			}
+			if (z%24==0) {
+				// The ensigns descend from the tie beam and can be read from either side.
+				for (int dx=-2;dx<=2;dx++) {
+					int x=(15+dx)*s;
+					int hem=11-Math.abs(dx);
+					c.box(x,hem,z,x,25,z,Math.abs(dx)==2 ? RED : Blocks.WOOL.red());
+					c.put(x,hem,z,c.trim);
+					c.put(x,19-Math.abs(dx),z,c.trim);
+					c.put(x,15+Math.abs(dx),z,c.trim);
+				}
+				c.box(12*s,25,z,18*s,25,z,OAK);
+				c.put(12*s,25,z,c.lamp);
+			}
+		}
+		c.box(0,39,z,0,61,z,OAK);
+		c.box(-9,42,z,9,43,z,OAK);
+		c.box(-1,41,z-1,1,44,z+1,RED);
+	}
+
+	private void musterGallery(int s) {
+		if (!c.near(s*30-10,-49,s*30+10,15)) return;
+		c.box(24*s,12,-47,32*s,13,14,c.timber);
+		c.box(24*s,14,-47,24*s,14,14,RED);
+		c.box(24*s,15,-47,24*s,15,14,Blocks.DARK_OAK_SLAB);
+		c.box(31*s,2,-47,32*s,4,14,STONE);
+		for (int z=-48;z<=12;z+=12) {
+			c.box(31*s,1,z-1,32*s,30,z+1,STONE);
+			c.box(30*s,1,z,30*s,27,z,RED);
+			c.line(31*s,9,z,25*s,12,z,OAK);
+			c.line(31*s,8,z,25*s,11,z,OAK);
+			c.box(24*s,10,z,33*s,12,z,OAK);
+			c.box(24*s,26,z,32*s,27,z,OAK);
+			c.box(31*s,3,z,31*s,30,z,OAK);
+			c.box(23*s,18,z,23*s,22,z,OAK);
+			if (z==12) break;
+			int mid=z+6;
+			// The raised walkway crosses the lower lights. Stone arches frame the upper row.
+			arch(32*s,19,mid,5,true,STONE);
+			c.box(32*s,6,mid,32*s,23,mid,c.wall);
+			c.box(32*s,16,mid-3,32*s,16,mid+3,OAK);
+			c.box(25*s,14,mid-2,25*s,14,mid+2,c.timber);
+			c.put(25*s,15,mid,c.lamp);
+			c.box(26*s,23,mid,26*s,28,mid,Blocks.IRON_CHAIN);
+			c.box(26*s,28,mid,32*s,28,mid,OAK);
+			c.box(25*s,22,mid-1,27*s,22,mid+1,RED);
+			c.put(26*s,21,mid,c.lamp);
+			if (mid>-10) continue;
+			c.box(32*s,1,mid-3,32*s,4,mid+3,c.timber);
+			for (int i=-2;i<=2;i+=2) {
+				c.box(31*s,1,mid+i,31*s,3,mid+i,Blocks.DARK_OAK_FENCE);
+				c.put(31*s,4,mid+i,s<0 ? Blocks.IRON_BLOCK : Blocks.POLISHED_ANDESITE);
+			}
+			c.put(30*s,1,mid,s<0 ? Blocks.SMITHING_TABLE : Blocks.FLETCHING_TABLE);
+		}
+		c.box(26*s,1,-2,29*s,16,11,Blocks.AIR);
+		for (int i=1;i<=13;i++) {
+			int z=12-i;
+			for (int dx=26;dx<=29;dx++) c.stair(dx*s,i,z,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+			if (i>1) c.box(26*s,i-1,z,29*s,i-1,z,c.timber);
+			c.box(25*s,1,z,25*s,i+1,z,OAK);
+			if (i%4==1) c.put(25*s,i+2,z,Blocks.LANTERN);
+		}
+		c.box(26*s,13,-3,29*s,13,-2,c.timber);
+	}
+
+	private void gatehouse(int s) {
+		if (!c.near(-26,16,26,26)) return;
+		c.box(1*s,29,19,22*s,30,23,STONE);
+		c.box(1*s,31,23,21*s,31,23,RED);
+		c.box(1*s,32,23,21*s,32,23,Blocks.STONE_BRICK_SLAB);
+		for (int x=2;x<=20;x+=4) {
+			c.box(x*s,27,19,x*s,28,22,OAK);
+			c.box(x*s,26,19,x*s,26,21,OAK);
+			c.box(x*s,31,23,(x+1)*s,33,23,STONE);
+			c.put(x*s,34,23,Blocks.LANTERN);
+		}
+		// Lifted portcullis set behind the outer arch. Its teeth clear riders and mounts.
+		for (int u=0;u<11;u++) {
+			int top=12+chord(12,u);
+			if (u%2==0) {
+				c.box(u*s,13,19,u*s,top,19,OAK);
+				c.put(u*s,12,19,Blocks.IRON_BARS);
+			}
+			c.put(u*s,15,19,Blocks.POLISHED_BLACKSTONE_BRICKS);
+			c.put(u*s,18,19,OAK);
+		}
+		c.box(13*s,1,21,16*s,4,24,STONE);
+		c.box(14*s,5,22,15*s,24,23,RED);
+		c.box(13*s,11,21,16*s,12,24,OAK);
+		c.box(13*s,13,21,16*s,13,24,c.lamp);
+		c.box(13*s,14,21,16*s,14,24,RED);
+		for (int i=0;i<12;i++) {
+			int x=(15+i)*s, y=44-i;
+			c.box(x,31,19,x,y,19,i%4==0 ? OAK : c.wall);
+			c.box(x,y,20,x,y+1,21,RED);
+			if (i%4==0) c.put(x,y,22,c.trim);
+		}
 	}
 
 	// The red and gold leadwork surrounds an eight-pointed star over the main gate.
@@ -170,7 +296,27 @@ final class BladeKeep extends CastleStone {
 			int rise = z<0 ? 34 : 28;
 			spire(x,h+1,z,13,rise,ROOF);
 			pennon(x,h+rise+1,z,Blocks.WOOL.red());
+			c.box(x-1,h+1,z-13,x+1,h+3,z-8,Blocks.AIR);
+			c.box(x-2,h+4,z-11,x+2,h+4,z-9,OAK);
 		}
+		// Open galleries keep the hanging light visible from floor to roof. Guards
+		// use the same ladder shaft to reach each level and the watch walk above.
+		for (int y=16; y<=h-6; y+=12) {
+			course(x,y,z,5,10,c.timber);
+			course(x,y+1,z,5,5,OAK);
+			for (int s : SIDES) {
+				c.box(x+s*9,y+1,z-3,x+s*9,y+1,z+3,OAK);
+				c.put(x+s*9,y+1,z,Blocks.FLETCHING_TABLE);
+				c.put(x+s*9,y+2,z+3,Blocks.LANTERN);
+				c.box(x+s*8,y-2,z,x+s*10,y-1,z,OAK);
+			}
+		}
+		var ladder=Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH);
+		c.box(x,1,z-8,x,h,z-8,OAK);
+		c.box(x,h+1,z-7,x,h+3,z-7,Blocks.AIR);
+		for (int y=1;y<=h;y++) c.state(x,y,z-7,ladder);
+		c.box(x-1,h+1,z-6,x+1,h+1,z-6,OAK);
+		c.put(x,h+2,z-6,Blocks.LANTERN);
 	}
 
 	private void banner(int x, int z) {

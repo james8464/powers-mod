@@ -2,6 +2,7 @@ package com.powers.realm.worldgen;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -94,6 +95,32 @@ final class BoughPalace extends CrownLandmarks {
 		c.box(-3,31,33,3,32,33,c.roof);
 		c.put(0,32,33,c.lamp);
 		for (int i=-12; i<=12; i+=6) light(i,34,32,Math.abs(i)/3+3);
+		for (int s : SIDES) {
+			// Flower boxes follow the ascending stair cheek and the buttress carved out of the trunk.
+			for (int i=0;i<15;i++) {
+				int z=26+i, y=15-i;
+				c.box(15*s,y-1,z,16*s,y,z,BEAM);
+				c.put(15*s,y+1,z,i%3==0 ? FLOWERING_AZALEA_LEAVES : AZALEA_LEAVES);
+				c.put(16*s,y+1,z,i%4==0 ? LANTERN : DARK_OAK_SLAB);
+				if (i%4==0) c.box(16*s,1,z,16*s,y,z,FRAME);
+			}
+			for (int x=15; x<=21; x++) {
+				int d=Math.abs(18-x);
+				c.box(x*s,1,32,x*s,10-2*d,32,CHISELED_STONE_BRICKS);
+				c.box(x*s,11-2*d,32,x*s,13-2*d,32,BEAM);
+				c.put(x*s,14-2*d,32,c.roof);
+				c.put(x*s,12-2*d,33,d==0 ? c.lamp : SPRUCE_SLAB);
+			}
+			for (int y : new int[]{15,26}) {
+				c.box(15*s,y,31,21*s,y,33,FRAME);
+				for (int i=-2;i<=2;i++) {
+					int x=(18+i)*s, low=y-Math.floorMod(4*i+y,7);
+					c.box(x,low,34,x,y+1,34,AZALEA_LEAVES);
+					c.put(x,y+1,33,FLOWERING_AZALEA_LEAVES);
+					if (i%2==0) c.put(x,low-1,34,SHROOMLIGHT);
+				}
+			}
+		}
 	}
 
 	private void hall(int x, int y, int north, int south, int w, boolean gable) {
@@ -229,7 +256,35 @@ final class BoughPalace extends CrownLandmarks {
 			c.box(i,y+1,south-8,i,y+1,south-3,c.timber);
 			c.put(i,y+1,south-5,s>0 ? CARTOGRAPHY_TABLE : CRAFTING_TABLE);
 			c.put(i,y+2,south-3,LANTERN);
-			c.put(x+s*3,y+1,z,s>0 ? SMITHING_TABLE : LOOM);
+			c.put(x+s*3,y+1,z,x==0 ? CARTOGRAPHY_TABLE : x>0 ? SMITHING_TABLE : LOOM);
+			if (x==0 && y<78) {
+				// The stairs are staggered across the middle. Keep clear of their landings.
+				int aisle=(w-4)*s;
+				for (int j=2;j<=south-14;j+=6) {
+					c.box(aisle-1,y+1,j-1,aisle+1,y+1,j+1,BEAM);
+					if (y==36) {
+						c.box(aisle,y+2,j,aisle,y+5,j,FRAME);
+						c.box(aisle-1,y+6,j-1,aisle+1,y+7,j+1,AZALEA_LEAVES);
+						c.put(aisle,y+5,j+1,SHROOMLIGHT);
+						c.put(aisle,y+8,j,FLOWERING_AZALEA_LEAVES);
+					} else {
+						c.box(aisle,y+2,j-1,aisle,y+4,j+1,BOOKSHELF);
+						c.put(aisle,y+5,j,LANTERN);
+					}
+				}
+			} else if (x!=0 && s>0) {
+				for (int u=-3;u<=3;u++) {
+					int row=north+3;
+					if (x<0) {
+						c.put(x+u,y+1,row,SPRUCE_PLANKS);
+						c.box(x+u,y+2,row,x+u,y+2+Math.floorMod(u+y,3),row,
+								u<0 ? Blocks.WOOL.green() : u==0 ? Blocks.WOOL.white() : Blocks.WOOL.lime());
+					} else {
+						c.box(x+u,y+1,row,x+u,y+2,row,STONE_BRICKS);
+						c.put(x+u,y+3,row,u%2==0 ? Blocks.FLETCHING_TABLE : LANTERN);
+					}
+				}
+			}
 			for (int j=-2;j<=2;j+=2)
 				c.stair(x+j,y+1,z-3*s,s>0 ? DARK_OAK_STAIRS : SPRUCE_STAIRS,s>0 ? Direction.NORTH : Direction.SOUTH);
 			light(x+s*4,y+h,z,4);

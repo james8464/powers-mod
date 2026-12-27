@@ -30,6 +30,81 @@ final class TidePalace extends HighCourt {
 			}
 		}
 		waterGarden();
+		seaPorch();
+		roofLights();
+	}
+
+	// A projecting loggia catches the paths around the two pools.
+	private void seaPorch() {
+		if (!c.near(-35,22,35,37)) return;
+		for (int s : SIDES) {
+			for (int x : new int[]{8,20,32}) {
+				int u=s*x;
+				c.box(u-2,0,27,u+2,0,34,Blocks.PRISMARINE_BRICKS);
+				c.box(u-1,1,31,u+1,15,33,Blocks.QUARTZ_PILLAR);
+				c.box(u-2,1,30,u+2,3,34,c.trim);
+				c.box(u-2,13,30,u+2,14,34,c.base);
+				c.box(u-1,14,23,u+1,15,34,c.wall);
+				c.line(u,9,31,u,14,26,c.base);
+				c.put(u,6,34,c.lamp);
+				c.put(u,7,34,Blocks.PRISMARINE_BRICK_SLAB);
+				lantern(u,14,27,4);
+			}
+			for (int x : new int[]{14,26}) {
+				arch(s*x,10,32,6,false,c.wall);
+				c.box(s*(x-4),0,23,s*(x+4),0,33,Blocks.CUT_SANDSTONE);
+				for (int i=-5;i<=5;i++) {
+					int u=s*x+i;
+					c.put(u,17,34,Math.abs(i)%4==0 ? c.lamp : c.wall);
+					c.put(u,18,34,Blocks.PRISMARINE_WALL);
+				}
+				for (int u : new int[]{x-3,x+3}) {
+					c.put(u*s,1,31,Blocks.CUT_SANDSTONE);
+					c.put(u*s,2,31,Blocks.POTTED_FLOWERING_AZALEA);
+				}
+			}
+			for (int u=0;u<=34;u++) {
+				int x=u*s;
+				int peak=19+Math.max(0,10-u);
+				if (u>=10) {
+					c.box(x,16,23,x,16,34,c.trim);
+					c.box(x,17,23,x,17,33,Blocks.QUARTZ_BRICKS);
+					c.box(x,18,24,x,18,31,c.roof);
+				} else {
+					c.box(x,peak-1,23,x,peak,34,c.roof);
+					c.box(x,peak-2,34,x,peak,35,c.trim);
+					c.put(x,peak-1,36,c.wall);
+				}
+			}
+			c.box(9*s,16,32,9*s,20,34,c.wall);
+			finial(9*s,20,34,5);
+			for (int i=1;i<10;i++) {
+				int y=30-i;
+				if (i%3==0) lantern(i*s,22-i,33,3);
+				c.box(i*s,22-i,32,i*s,y-3,33,i%3==0 ? c.wall : c.glass);
+			}
+		}
+		arch(0,13,32,8,false,c.wall);
+		c.box(0,21,32,0,27,33,c.wall);
+		finial(0,29,34,8);
+	}
+
+	// Gabled windows set into the copper roof; the glazing follows the vent all the way through.
+	private void roofLights() {
+		for (int s : SIDES) for (int z : new int[]{-38,-14,10}) {
+			if (!c.near(s*22-10,z-7,s*22+10,z+7)) continue;
+			for (int i=-6;i<=6;i++) {
+				int y=55-Math.abs(i);
+				c.box(29*s,37,z+i,29*s,y,z+i,Math.abs(i)==6 ? c.trim : c.wall);
+				c.box(12*s,y,z+i,31*s,y+1,z+i,c.roof);
+				c.box(30*s,y-1,z+i,31*s,y+1,z+i,c.trim);
+				if (Math.abs(i)==6) c.box(17*s,39,z+i,29*s,y,z+i,c.wall);
+				if (Math.abs(i)<4) c.box(21*s,40,z+i,28*s,46,z+i,Blocks.AIR);
+			}
+			window(29*s,z,40,51,4,true);
+			c.box(30*s,39,z-4,30*s,39,z+4,c.base);
+			finial(30*s,56,z,5);
+		}
 	}
 
 	private void waterGarden() {

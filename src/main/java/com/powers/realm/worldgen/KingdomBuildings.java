@@ -1,7 +1,6 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** Livable guild houses, mills and covered walks. Stories are six blocks high. */
@@ -33,171 +32,81 @@ final class KingdomBuildings {
 	}
 
 	static void house(KingdomLot p, int w, int d, int levels, int seed) {
-		if (!p.near(-w-2,-d-2,w+2,d+3)) return;
+		if (!p.near(-w-1,-d-1,w+1,d+2)) return;
 		var c = p.c;
-		Block brick = switch (seed % 5) {
-			case 0 -> Blocks.MUD_BRICKS;
-			case 1 -> Blocks.BRICKS;
-			case 2 -> Blocks.POLISHED_TUFF;
-			default -> c.wall;
-		};
-		Block plaster = switch (seed % 4) {
-			case 0 -> Blocks.CALCITE;
-			case 1 -> Blocks.SMOOTH_SANDSTONE;
-			case 2 -> Blocks.STRIPPED_OAK_WOOD;
-			default -> c.wall;
-		};
-		boolean red = c.index == 0;
-		if (red) {
-			brick = seed%3==0 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS;
-			plaster = seed%2==0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS;
-		} else if (c.index == 1) {
-			brick = Blocks.COBBLESTONE;
-			plaster = Blocks.SMOOTH_QUARTZ;
-		}
-		Block beam = red ? Blocks.STONE_BRICKS : c.index==1 ? Blocks.DYED_TERRACOTTA.orange()
-				: c.index==2 ? Blocks.OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG;
-		Block light = red ? Blocks.STAINED_GLASS.red() : seed%3==0 ? Blocks.GLASS : c.glass;
 		p.box(-w,0,-d,w,0,d,c.base);
 		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
-		for (int level = 0; level < levels; level++) {
-			int y = level * 6;
-			for (int turn = 0; turn < 4; turn++) {
-				boolean front = turn == 0;
-				int span = turn % 2 == 0 ? w : d;
-				int reach = turn % 2 == 0 ? d : w;
+		for (int level=0; level<levels; level++) {
+			int y = level*6;
+			for (int turn=0; turn<4; turn++) {
+				int span = turn%2==0 ? w : d;
+				int reach = turn%2==0 ? d : w;
 				KingdomLot face = p.at(0,0,turn).at(0,reach,0);
-				if (!face.near(-span-1,0,span+1,2)) continue;
-				Block panel = level == 0 ? brick : plaster;
-				face.box(-span,y+1,0,span,y+5,0,panel);
-				face.box(-span,y+6,0,span,y+6,0,red ? Blocks.POLISHED_ANDESITE : c.timber);
-				if (level==0) face.box(-span,1,0,span,1,0,seed%3==0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
-				for (int x = -span; x <= span; x++) {
-					int a = Math.abs(x);
-					if (a == span || a == 2 || a == span-4 && a > 3) {
-						face.box(x,y+1,0,x,y+5,0,beam);
-						face.put(x,y+1,1,level == 0 ? Blocks.COBBLESTONE : beam);
-						face.stair(x,y+5,1,red ? Blocks.STONE_BRICK_STAIRS : Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-					} else if (a > 2 || !front && a <= 1) {
-						boolean shutter = red ? a%3!=0 : a==span-1 && span>=5 || a>4 && a%4==1;
-						if (red && shutter) {
-							face.put(x,y+3,0,(a+seed)%4==0 ? Blocks.COBBLESTONE : panel);
-							continue;
-						}
-						face.box(x,y+2,0,x,y+4,0,shutter ? Blocks.SPRUCE_PLANKS : light);
-						if (a == 0 || a % 4 == 0) face.put(x,y+4,0,beam);
-						if (shutter) {
-							face.stair(x,y+2,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-							face.stair(x,y+4,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-						}
-						if (level==0 && front && !shutter) {
-							face.put(x,1,1,Blocks.MOSS_BLOCK);
-							face.put(x,2,1,red ? Blocks.POPPY : (seed+x)%2==0 ? Blocks.ALLIUM : Blocks.AZURE_BLUET);
-						} else face.put(x,y+1,1,Blocks.SPRUCE_SLAB);
-					}
-				}
-				if (!front) continue;
-				face.box(-1,y+1,0,1,y+3,0,Blocks.AIR);
-				face.put(0,y+4,0,c.lamp);
-				face.box(-2,y+5,1,2,y+5,2,c.roof);
-				for (int x=-2; x<=2; x++) face.stair(x,y+5,2,p.tiles(),Direction.NORTH);
-				if (level==0) {
-					face.box(-2,2,1,-2,4,1,Blocks.OAK_FENCE);
-					face.box(2,2,1,2,4,1,Blocks.OAK_FENCE);
-					face.put(-1,4,1,Blocks.IRON_CHAIN);
-					face.put(-1,3,1,c.lamp);
-				}
-				if (level > 0) {
-					face.box(-3,y,1,3,y,2,Blocks.DARK_OAK_PLANKS);
-					face.box(-3,y+1,2,3,y+1,2,Blocks.DARK_OAK_SLAB);
-					face.put(-3,y+1,2,c.trim);
-					face.put(3,y+1,2,c.trim);
-				}
+				if (face.near(-span,0,span,turn==0 ? 2 : 1))
+					HouseFront.wall(face,span,y,turn,seed,level+1<levels);
 			}
 			furnish(p,w,d,y,seed+level);
 			if (level + 1 < levels) {
 				p.box(-w+1,y+6,-d+1,w-1,y+6,d-1,Blocks.SPRUCE_PLANKS);
-				p.box(-w+1,y+6,-2,-w+2,y+6,3,Blocks.AIR);
-				for (int step = 0; step < 6; step++) {
-					for (int x = -w+1; x <= -w+2; x++) {
-						p.stair(x,y+1+step,3-step,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-					}
-				}
+				flight(p,w,y);
 			}
 		}
-		gable(p, w, d, levels*6, seed);
+		HouseRoof.build(p,w,d,levels*6,seed);
+	}
+
+	static void flight(KingdomLot p, int w, int y) {
+		p.box(-w+1,y+6,-2,-w+2,y+6,3,Blocks.AIR);
+		for (int step=0; step<6; step++) {
+			for (int x=-w+1; x<=-w+2; x++)
+				p.stair(x,y+1+step,3-step,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+		}
 	}
 
 	private static void furnish(KingdomLot p, int w, int d, int y, int seed) {
+		// Leave both ends of the western stair free and a path behind the table.
 		var c = p.c;
-		// A runner follows the open doorway. Keep the left bay free for the stairs.
-		p.box(-1,y,1,1,y,d-1,p.cloth());
-		p.box(0,y,1,0,y,d-1,c.trim);
-		p.box(-1,y+1,-d+1,1,y+3,-d+1,Blocks.BOOKSHELF);
-		p.put(-2,y+1,-d+1,Blocks.CRAFTING_TABLE);
-		p.put(2,y+1,-d+1,switch (seed % 4) {
-			case 0 -> Blocks.CARTOGRAPHY_TABLE;
-			case 1 -> Blocks.SMITHING_TABLE;
-			case 2 -> Blocks.LOOM;
-			default -> Blocks.FLETCHING_TABLE;
-		});
-		p.box(w-1,y+1,-3,w-1,y+1,2,Blocks.SPRUCE_PLANKS);
-		p.put(w-1,y+2,2,Blocks.LANTERN);
-		p.box(1,y+1,-2,2,y+1,0,Blocks.DARK_OAK_SLAB);
-		p.stair(0,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.WEST);
-		p.stair(3,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.EAST);
-		p.put(0,y+5,0,Blocks.IRON_CHAIN);
-		p.put(0,y+4,0,c.lamp);
-		if (w >= 8) {
-			p.box(5,y+1,-d+1,w-1,y+3,-d+1,Blocks.BOOKSHELF);
-			for (int i = 0; i < 3; i++) p.stair(5+i,y+1,3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		p.box(-1,y,0,1,y,d-1,p.cloth());
+		p.box(0,y,1,0,y,d-1,c.timber);
+		p.box(-w+3,y+5,0,w-1,y+5,0,Blocks.STRIPPED_DARK_OAK_WOOD);
+		p.put(0,y+4,0,Blocks.IRON_CHAIN);
+		p.put(0,y+3,0,c.lamp);
+		if (y==0) {
+			p.put(-1,1,-d+1,Blocks.CRAFTING_TABLE);
+			p.put(0,1,-d+1,switch(c.index) {
+				case 0 -> Blocks.SMITHING_TABLE;
+				case 1 -> Blocks.LOOM;
+				case 2 -> Blocks.HAY_BLOCK;
+				case 3 -> Blocks.FLETCHING_TABLE;
+				case 4 -> Blocks.DRIED_KELP_BLOCK;
+				case 5 -> Blocks.CARTOGRAPHY_TABLE;
+				default -> Blocks.BOOKSHELF;
+			});
+			p.put(1,1,-d+1,c.timber);
+			p.put(1,2,-d+1,Blocks.LANTERN);
+			p.box(w-2,1,-d+1,w-1,4,-d+2,Blocks.BRICKS);
+			p.box(w-2,5,-d+1,w-1,6,-d+2,Blocks.STONE_BRICKS);
+			p.put(w-2,2,-d+2,Blocks.SHROOMLIGHT);
+			p.stair(w-2,1,-d+3,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+			p.box(w-1,1,1,w-1,1,d-1,c.timber);
+			p.put(w-1,2,d-2,HouseFront.pot(c.index));
+			p.put(w-1,2,1,Blocks.LANTERN);
+		} else {
+			p.box(-1,y+1,-d+1,w-1,y+3,-d+1,Blocks.BOOKSHELF);
+			p.box(w-1,y+1,1,w-1,y+1,d-1,Blocks.SPRUCE_PLANKS);
+			p.put(w-1,y+2,1,Blocks.LANTERN);
+			p.put(w-1,y+2,2,Blocks.POTTED_FERN);
+			p.stair(w-2,y+1,2,Blocks.CHERRY_STAIRS,Direction.WEST);
 		}
-	}
-
-	private static void gable(KingdomLot p, int w, int d, int y, int seed) {
-		var c = p.c;
-		boolean steep = c.index==0 || c.index==6 || seed%3==1;
-		Block tile = c.index!=0 && seed%5==2 ? Blocks.DARK_OAK_STAIRS : p.tiles();
-		Block panel = c.index==0 ? Blocks.DYED_TERRACOTTA.red() : c.roof;
-		Block frame = Blocks.DARK_OAK_WOOD;
-		int prev = y-1;
-		for (int i = 0; i<=w+1; i++) {
-			int h = y+i+(steep ? Math.max(0,i-2)/2 : 0);
-			int width = w+1-i;
-			for (int sign = -1; sign<=1; sign+=2) {
-				if (i>0) {
-					int z = sign*d;
-					p.box(-width,prev+1,z,width,h,z,seed%2==0 ? Blocks.SMOOTH_SANDSTONE : Blocks.STRIPPED_OAK_WOOD);
-					p.box(0,prev+1,z,0,h,z,frame);
-					if (i<=3 && width>2) {
-						p.put(-1,h,z,Blocks.GLASS);
-						p.put(1,h,z,Blocks.GLASS);
-					}
-					if (i==2) p.box(-width,h-1,z+sign,width,h-1,z+sign,frame);
-				}
-				int x = width*sign;
-				if (width==0 && sign>0 || !p.near(x,-d-1,x,d+1)) continue;
-				p.box(x,prev+1,-d-1,x,h,d+1,panel);
-				for (int z = -d-1; z<=d+1; z++) {
-					if (Math.abs(z)==d+1) p.box(x,prev,z,x,h,z,frame);
-					if (c.index==0 && z%4==0) p.put(x,h,z,frame);
-					if (width==0) {
-						p.put(x,h+1,z,panel);
-						if (Math.abs(z)==d+1) p.put(x,h+2,z,Blocks.SPRUCE_SLAB);
-					} else {
-						boolean rib = c.index==0 && z%4==0;
-						Block edge = Math.abs(z)==d+1 || rib ? Blocks.DARK_OAK_STAIRS : tile;
-						p.stair(x,h+1,z,edge,x<0 ? Direction.EAST : Direction.WEST);
-					}
-				}
-			}
-			prev = h;
+		if (w>=5) {
+			p.box(1,y+1,-1,2,y+1,0,Blocks.DARK_OAK_PLANKS);
+			p.put(2,y+2,0,seed%2==0 ? HouseFront.pot(c.index) : Blocks.FLOWER_POT);
+			p.stair(0,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.WEST);
+			p.stair(3,y+1,-1,Blocks.SPRUCE_STAIRS,Direction.EAST);
 		}
-		int x = seed%2==0 ? w-2 : 2-w;
-		int top = y+7+seed%3;
-		p.box(x,y+2,-d+2,x+1,top,-d+3,Blocks.BRICKS);
-		p.box(x,top+1,-d+2,x+1,top+1,-d+3,Blocks.STONE_BRICK_SLAB);
-		p.put(x,top+1,-d+2,Blocks.COBBLESTONE_WALL);
+		if (w>=8) {
+			p.box(4,y+1,-d+1,w-3,y+3,-d+1,Blocks.BOOKSHELF);
+			for (int i=0; i<3; i++) p.stair(5+i,y+1,3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		}
 	}
 
 	static void windmill(KingdomLot p, int style) {

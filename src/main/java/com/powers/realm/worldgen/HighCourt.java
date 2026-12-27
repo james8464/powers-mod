@@ -120,9 +120,14 @@ abstract class HighCourt extends CrownLandmarks {
 			for (int i=-2; i<=2; i++) c.stair(x+i,h,z+r,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
 		}
 		for (int i = -2; i <= 2; i++) {
-			c.box(x+i,3,z-1,x+i,9-Math.abs(i),z-1,Math.abs(i)==2 ? BEAM : Blocks.SPRUCE_PLANKS);
+			c.box(x+i,3,z-1,x+i,9-Math.abs(i),z-1,Math.abs(i)==2 ? BEAM : c.roof);
 			c.stair(x+i,3,z,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-			if (Math.abs(i)==2) c.box(x+i,3,z,x+i,4,z+1,BEAM);
+			if (Math.abs(i)==2) {
+				c.box(x+i,3,z,x+i,4,z+1,BEAM);
+				c.put(x+i,5,z+1,Blocks.LANTERN);
+			}
+			c.put(x+i,9-Math.abs(i),z-1,c.trim);
+			if (Math.abs(i)<=1) c.put(x+i,4,z-1,c.accent);
 		}
 	}
 
@@ -148,19 +153,14 @@ abstract class HighCourt extends CrownLandmarks {
 		}
 	}
 
-	/** Square stair tower with framed belfry and a steep shingled cap. */
+	/** Alternating flights between occupied landings, with the local crown above. */
 	void tower(int x,int z,int r,int h,Block roof) {
-		int e = r+2;
+		int e = r+3;
 		if (!c.near(x-e,z-e,x+e,z+e)) return;
 		c.box(x-r,0,z-r,x+r,0,z+r,STONE);
 		for (int s : SIDES) {
 			c.box(x-r,1,z+s*r,x+r,h,z+s*r,STONE);
 			c.box(x+s*r,1,z-r,x+s*r,h,z+r,STONE);
-			for (int t : SIDES) {
-				int a=x+r*s,b=z+r*t;
-				c.box(a-1,1,b-1,a+1,h+2,b+1,Blocks.COBBLESTONE);
-				finial(a,h+1,b,6);
-			}
 			for (int y=0; y<=h-10; y+=10) {
 				window(x,z+s*r,y+2,y+9,2,false);
 				window(x+s*r,z,y+2,y+9,2,true);
@@ -184,14 +184,43 @@ abstract class HighCourt extends CrownLandmarks {
 				}
 			}
 			lantern(x,y+10,z,3);
-			c.box(x-r+1,y+1,z-r+1,x-r+1,y+4,z-3,Blocks.BOOKSHELF);
+			landing(x,y,z,r);
 		}
 		c.box(x-2,1,z+r,x+2,5,z+r,Blocks.AIR);
-		for (int i=e;i>=0;i--) {
-			int y=h+1+2*(e-i);
-			c.box(x-i,y,z-i,x+i,y+1,z+i,i==e ? BEAM : roof);
+		new CourtBelfry(this,x,z,r,h).finish(roof);
+	}
+
+	// Keep the central ten blocks and the four balcony doorways free.
+	private void landing(int x,int y,int z,int r) {
+		int s=(y/10)%2==1 ? -1 : 1;
+		int edge=x+s*(r-1);
+		switch (c.index) {
+			case 4 -> {
+				c.box(edge,y+1,z-r+1,edge,y+2,z-5,Blocks.BARREL);
+				c.box(edge,y+1,z+3,edge,y+1,z+r-2,Blocks.BIRCH_PLANKS);
+				c.put(edge,y+1,z+4,Blocks.CARTOGRAPHY_TABLE);
+				c.put(edge,y+2,z+3,Blocks.LANTERN);
+				c.put(edge-s,y+1,z-4,Blocks.BARREL);
+			}
+			case 5 -> {
+				c.box(edge,y+1,z-r+1,edge,y+3,z-5,Blocks.SPRUCE_PLANKS);
+				c.box(edge,y+1,z-5,edge,y+1,z-3,STONE);
+				c.put(edge,y+1,z-4,y%20==0 ? Blocks.FLETCHING_TABLE : Blocks.SMITHING_TABLE);
+				c.put(edge,y+2,z-3,Blocks.LANTERN);
+				for (int i=4;i<r-1;i+=2) {
+					c.box(edge,y+1,z+i,edge,y+2,z+i,Blocks.SPRUCE_FENCE);
+					c.put(edge,y+3,z+i,Blocks.POLISHED_ANDESITE);
+				}
+			}
+			default -> {
+				c.box(edge,y+1,z-r+1,edge,y+5,z-3,Blocks.BOOKSHELF);
+				c.box(edge,y+1,z+3,edge,y+5,z+r-1,Blocks.BOOKSHELF);
+				c.box(edge-s,y+1,z+3,edge-s,y+1,z+r-3,Blocks.SPRUCE_PLANKS);
+				c.put(edge-s,y+1,z+4,Blocks.LECTERN);
+				c.put(edge-s,y+2,z+3,Blocks.LANTERN);
+				c.stair(edge-2*s,y+1,z+4,Blocks.SPRUCE_STAIRS,s>0?Direction.WEST:Direction.EAST);
+			}
 		}
-		finial(x,h+2*e+2,z,8);
 	}
 
 	/** Short sprays of coloured blossom at the ends of each lateral bough. */

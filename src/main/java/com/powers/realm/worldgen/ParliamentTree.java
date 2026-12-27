@@ -63,8 +63,76 @@ final class ParliamentTree extends CrownLandmarks {
 				foliage(22*s, 9, z, 5, 3);
 			}
 		}
-		chandelier(0, 57, Z, 34);
+		archive();
 		new BoughPalace(c).build();
+	}
+
+	// Leave a high lantern well beneath the canopy. Hold the reading deck up on the roots
+	// between the desks, leaving the two gaps for the stair landings and the dais open.
+	private void archive() {
+		if (!c.near(-26,Z-26,26,Z+26)) return;
+		for (int x=-18; x<=18; x++) {
+			int d=chord(18,x);
+			c.box(x,18,Z-d,x,29,Z+d,Blocks.AIR);
+			c.box(x,30,Z-d,x,30,Z+d,BARK);
+		}
+		for (int r=5; r<=18; r++) {
+			int y=29-(r-5)*(r-5)/26;
+			course(0,y,Z,r-1,r,r%4==1 ? c.roof : SAPWOOD);
+		}
+		for (int s : SIDES) {
+			// Root brackets curve in under the open floor. The forest side keeps a wider passage.
+			for (int dz : new int[]{-16,-6,6,16}) {
+				int x=(Math.abs(dz)==16 ? 14 : 21)*s, z=Z+dz;
+				c.box(x-1,1,z-1,x+1,2,z+1,c.base);
+				c.box(x-1,3,z-1,x+1,14,z+1,BARK);
+				c.box(x-s,3,z,x-s,10,z,c.trim);
+				c.put(x-s,6,z,c.lamp);
+				for (int t : SIDES) {
+					c.box(x,2,z+2*t,x,4,z+2*t,Blocks.MOSS_BLOCK);
+					c.put(x,5,z+2*t,Blocks.FLOWERING_AZALEA_LEAVES);
+					c.line(x,8,z,x,14,z+5*t,SAPWOOD);
+					c.line(x,9,z,x,15,z+5*t,c.trim);
+				}
+			}
+			for (int dz : new int[]{-15,-9,-2,5,11}) {
+				int x=chord(18,dz)*s, z=Z+dz;
+				int length=3+Math.floorMod(x*3+dz,6);
+				c.box(x,15,z,x,17,z,Blocks.DARK_OAK_WOOD);
+				c.put(x,18,z,Blocks.LANTERN);
+				c.box(x-s,16-length,z,x-s,16,z,Blocks.AZALEA_LEAVES);
+				c.box(x-s,14,z-1,x-s,16,z+1,Blocks.FLOWERING_AZALEA_LEAVES);
+				c.put(x-s,15-length,z,Blocks.SHROOMLIGHT);
+			}
+			for (int dz : new int[]{-19,-12,0,12,19}) {
+				int x=(chord(24,dz)-1)*s, z=Z+dz;
+				c.box(x,7,z,x,14,z,c.trim);
+				c.box(x-1,9,z-1,x+1,10,z+1,c.roof);
+				c.put(x,8,z,c.lamp);
+				c.box(x,16,z,x,21,z,Blocks.BOOKSHELF);
+				c.put(x,22,z,c.lamp);
+			}
+			for (int t : SIDES) {
+				c.line(s*5,17,Z+t*5,s*11,28,Z+t*11,BARK);
+				c.line(s*5,16,Z+t*5,s*11,27,Z+t*11,c.trim);
+				c.box(s*5,12,Z+t*5,s*5,16,Z+t*5,Blocks.IRON_CHAIN);
+				c.put(s*5,11,Z+t*5,Blocks.SHROOMLIGHT);
+			}
+		}
+		// A luminous acorn over the open aisle with a cupped crown of overlapping leaves.
+		c.box(0,18,Z,0,30,Z,BARK);
+		for (int h=0; h<=9; h++) {
+			int r=h<=4 ? 1+h : 8-h/2;
+			course(0,10+h,Z,0,r-1,h>=7 ? BARK : c.lamp);
+			course(0,10+h,Z,r,r,h>=7 ? c.roof : h==6 ? c.trim : Blocks.STAINED_GLASS.lime());
+			for (int s : SIDES) {
+				c.put(r*s,10+h,Z,SAPWOOD);
+				c.put(0,10+h,Z+r*s,SAPWOOD);
+			}
+		}
+		course(0,17,Z,5,7,Blocks.AZALEA_LEAVES);
+		course(0,18,Z,4,6,Blocks.FLOWERING_AZALEA_LEAVES);
+		c.put(0,9,Z,Blocks.SHROOMLIGHT);
 	}
 
 	private void trunk() {
