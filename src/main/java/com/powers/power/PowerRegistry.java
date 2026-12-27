@@ -10,7 +10,6 @@ import com.powers.power.abilities.EnergyDrainAbility;
 import com.powers.power.abilities.FireballAbility;
 import com.powers.power.abilities.FlightAbility;
 import com.powers.power.abilities.ForcefieldAbility;
-import com.powers.power.abilities.GravityDisplacementAbility;
 import com.powers.power.abilities.IceManipulationAbility;
 import com.powers.power.abilities.InvisibilityToggleAbility;
 import com.powers.power.abilities.LightningStrikeAbility;
@@ -68,7 +67,6 @@ public final class PowerRegistry {
 		register("invisibility", 0xAAAAAA, new InvisibilityToggleAbility());
 		register("time_freeze", 0x80DEEA, new TimeFreezeToggleAbility());
 		register("forcefield", 0x40C4FF, new ForcefieldAbility());
-		register("gravity_displacement", 0x7C4DFF, new GravityDisplacementAbility());
 		register("vessel_possession", 0xE040FB, new VesselPossessionAbility());
 		register("astral_projection", 0x7E57C2, new AstralProjectionAbility());
 		register("energy_drain", CastPalette.THORN, new EnergyDrainAbility(), PowerAffinity.DARKNESS);

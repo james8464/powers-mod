@@ -42,7 +42,7 @@ class PowerRegistryTest {
 				.map(power -> power.id().getPath())
 				.collect(Collectors.toSet());
 
-		assertEquals(23, ids.size());
+		assertEquals(22, ids.size());
 		assertFalse(ids.contains("cozy_campfire"));
 		assertFalse(ids.contains("frost_nova"));
 		assertFalse(ids.contains("elemental_blast"));

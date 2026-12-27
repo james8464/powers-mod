@@ -34,7 +34,7 @@ class BellwakeSkyTest {
 			assertTrue(full.vertices > reduced.vertices);
 			assertEquals(full.geometry, sample(new InvocationCue(0xFFF88A, seed, 2), .05, false).geometry);
 		}
-		assertEquals(23, paths.size());
+		assertEquals(22, paths.size());
 	}
 
 	private Frame sample(InvocationCue cue, double age, boolean reduced) {

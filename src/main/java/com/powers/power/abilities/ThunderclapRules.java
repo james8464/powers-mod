@@ -1,5 +1,7 @@
 package com.powers.power.abilities;
 
+import net.minecraft.world.phys.Vec3;
+
 /** Pure forward-cone geometry for the boss-scale Thunderclap shockwave. */
 public final class ThunderclapRules {
 	private static final double MINIMUM_DOT = Math.cos(Math.toRadians(70.0));
@@ -32,16 +34,16 @@ public final class ThunderclapRules {
 		return new HorizontalDirection(-Math.sin(yaw), Math.cos(yaw));
 	}
 
-	public static boolean inCone(double offsetX, double offsetZ,
-			double lookX, double lookZ, double range) {
-		double distanceSquared = offsetX * offsetX + offsetZ * offsetZ;
-		if (distanceSquared > range * range) return false;
-		if (distanceSquared <= MINIMUM_LENGTH_SQUARED) return true;
-		double lookLength = Math.sqrt(lookX * lookX + lookZ * lookZ);
-		if (lookLength <= Math.sqrt(MINIMUM_LENGTH_SQUARED)) return false;
-		double dot = (offsetX * lookX + offsetZ * lookZ)
-				/ (Math.sqrt(distanceSquared) * lookLength);
-		return dot >= MINIMUM_DOT;
+	/** Centreline pressure falls off with distance and loses force at the edges of the cone. */
+	public static double pressure(Vec3 offset, Vec3 aim, double range) {
+		double distance = offset.length();
+		if (!Double.isFinite(distance) || !Double.isFinite(range) || range <= 0 || distance > range) return 0;
+		if (distance < .001) return 1;
+		double dot = offset.dot(aim) / distance;
+		if (!Double.isFinite(dot) || dot < MINIMUM_DOT) return 0;
+		double alignment = Math.clamp((dot - MINIMUM_DOT) / (1 - MINIMUM_DOT), 0, 1);
+		double falloff = Math.max(0, 1 - distance / range);
+		return (.35 + .65 * alignment) * (.18 + .82 * falloff * falloff);
 	}
 
 	/** Requires a wall ahead, a ceiling, and at least one side wall. */

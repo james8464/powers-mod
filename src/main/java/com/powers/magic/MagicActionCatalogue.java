@@ -99,8 +99,6 @@ public final class MagicActionCatalogue {
 				MagicAspect.TIME);
 		add(actions, "forcefield", MagicOrigin.INNATE, MagicDelivery.AURA, MagicIntent.DEFENCE,
 				MagicAspect.PROTECTION, MagicAspect.FORCE);
-		add(actions, "gravity_displacement", MagicOrigin.INNATE, MagicDelivery.FIELD, MagicIntent.CONTROL,
-				MagicAspect.GRAVITY, MagicAspect.FORCE);
 		add(actions, "vessel_possession", MagicOrigin.INNATE, MagicDelivery.PROJECTION, MagicIntent.CONTROL,
 				MagicAspect.MIND, MagicAspect.SOUL);
 		add(actions, "astral_projection", MagicOrigin.INNATE, MagicDelivery.PROJECTION, MagicIntent.INFORMATION,
@@ -317,7 +315,7 @@ public final class MagicActionCatalogue {
 		}
 		if (id.equals("energy_drain")) return ActionTargetContract.PLAYER_OR_MOB_FALLBACK;
 		if (Set.of("starfall", "void_beam", "fireball", "lightning_strike", "thunderclap",
-				"telekinesis", "energy_beam", "breezy_bash", "gravity_displacement",
+				"telekinesis", "energy_beam", "breezy_bash",
 				"vessel_possession", "ice_manipulation", "plant_healing_acceleration", "inferno",
 				"life_bloom", "chrono_stop", "dreamwalking", "covenant_chain", "daybreak_wave",
 				"starbound_dark_lightning", "starbound_light_lightning", "dimensional_anchor",
@@ -346,7 +344,7 @@ public final class MagicActionCatalogue {
 		assign(values, MagicSignificance.STANDARD,
 				"size_morph", "time_shift", "flight", "starfall", "void_beam", "thunderclap", "speed_burst", "telekinesis",
 				"energy_beam", "super_speed", "breezy_bash", "invisibility",
-				"forcefield", "gravity_displacement", "vessel_possession", "astral_projection",
+				"forcefield", "vessel_possession", "astral_projection",
 				"energy_drain", "ice_manipulation", "plant_healing_acceleration", "double_health",
 				"inferno", "clone_swarm", "creativity_manifestation", "size_shift", "life_bloom",
 				"dreamwalking", "middleworld", "soul_link",

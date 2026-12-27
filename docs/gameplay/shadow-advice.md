@@ -10,13 +10,12 @@ These are the short answers Shadow gives when a question matches one of the 66 m
 | fireball | Tap for a quick shot. Hold to build a Cinderheart. Aim clear of a ward or the whole blast will die against the glass. |
 | flight | Turn Flight on and double-tap jump. Hold jump to rise, crouch to descend, and double-tap jump again to land. |
 | lightning_strike | Watch for rods and copper. The bolt can take a different path from the one you meant. A forcefield grounds the strike. |
-| telekinesis | Wait until a volley closes in. Aim back at the archer and release to throw the shots back. |
+| telekinesis | Lift a target and look where you want it. Cast again to throw, or sneak and cast to drop it. Aim into open air to catch a volley. |
 | ice_manipulation | Freeze your quarry, then hit the frost with an energy beam. A freezing ray can also turn water to ice and lava to obsidian. |
 | thunderclap | Face the crowd before you strike. The blast spreads in a cone and can turn aside incoming shots. |
 | starfall | Mark open ground. A roof can catch the falling stars. Watch the warning marks and keep moving. |
 | void_beam | Line them up. The beam can pierce several enemies, but each one takes some of its strength. |
-| energy_beam | Keep your aim on them through all four pulses. Freeze them first if they keep slipping away. |
-| gravity_displacement | Choose pull to gather a group, orbit to hold them close, or repel to clear your escape. Watch the paths of nearby arrows. |
+| energy_beam | Track them with your eyes and cast again to cut the beam. Watch your energy. Freeze them first if they keep slipping away. |
 | breezy_bash | Catch them near you. The wind lifts them before it slams them down. A target can escape between the two. |
 | speed_burst | Leave room to land. The rush ends in a shockwave. A wall will cut your dash short. |
 | super_speed | You have eight seconds of speed. Plan the turn before you start running. |

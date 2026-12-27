@@ -17,7 +17,7 @@ public final class BossActionResponseMatrix {
 
 	private static final java.util.Set<String> DIRECT_ACTIONS = java.util.Set.of(
 			"starfall", "void_beam", "fireball", "lightning_strike", "thunderclap",
-			"telekinesis", "energy_beam", "breezy_bash", "gravity_displacement",
+			"telekinesis", "energy_beam", "breezy_bash",
 			"energy_drain", "ice_manipulation");
 	private BossActionResponseMatrix() { }
 
@@ -39,11 +39,12 @@ public final class BossActionResponseMatrix {
 	}
 
 	public static Response responseFor(String actionId, Boss boss) {
+		// Both blades route shared abilities to the same implementation and boss contract.
+		if (actionId.startsWith("artifact/light/") && !actionId.startsWith("artifact/light/dominion/")) {
+			return responseFor("artifact/darkness/" + actionId.substring("artifact/light/".length()), boss);
+		}
 		if (actionId.startsWith("artifact/darkness/spell/")) {
 			return responseFor(actionId.substring("artifact/darkness/".length()), boss);
-		}
-		if (actionId.startsWith("artifact/darkness/dominion/")) {
-			return responseFor("artifact/light/" + actionId.substring("artifact/darkness/".length()), boss);
 		}
 		if (actionId.startsWith("artifact/darkness/rite/")) {
 			return switch (actionId.substring("artifact/darkness/rite/".length())) {
@@ -115,7 +116,6 @@ public final class BossActionResponseMatrix {
 		if (actionId.equals("artifact/darkness/innate/void_beam")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/darkness/innate/fireball")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/darkness/innate/breezy_bash")) return Response.EFFECTIVE;
-		if (actionId.equals("artifact/darkness/innate/gravity_displacement")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/darkness/innate/energy_drain")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/darkness/innate/ice_manipulation")) return Response.EFFECTIVE;
 		if (actionId.equals("artifact/light/innate/plant_healing_acceleration")

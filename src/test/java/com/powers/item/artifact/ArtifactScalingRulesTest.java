@@ -3,6 +3,7 @@ package com.powers.item.artifact;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ArtifactScalingRulesTest {
 	@Test
@@ -20,7 +21,18 @@ class ArtifactScalingRulesTest {
 	void artifactScalingIsDiscreteRatherThanLeakingEveryInnateRank() {
 		var rankZero = ArtifactScalingRules.profile(ArtifactAlignment.DARKNESS, 0);
 		var rankNine = ArtifactScalingRules.profile(ArtifactAlignment.DARKNESS, 9);
-		org.junit.jupiter.api.Assertions.assertEquals(rankZero, rankNine);
+		assertEquals(rankZero, rankNine);
 		assertFalse(rankNine.apotheosis());
+	}
+
+	@Test
+	void shadowMeleeSharesVanillaAttackStrengthAndCapsAtDoubleDamage() {
+		for (int rank = 0; rank <= 10; rank++) {
+			assertEquals(rank, ArtifactScalingRules.shadowMeleeBonus(10, rank), 0.001f);
+			assertEquals(rank * .25f, ArtifactScalingRules.shadowMeleeBonus(2.5f, rank), 0.001f);
+		}
+		assertEquals(10.0f, ArtifactScalingRules.shadowMeleeBonus(10, 100));
+		assertEquals(0.0f, ArtifactScalingRules.shadowMeleeBonus(10, -1));
+		assertEquals(0.0f, ArtifactScalingRules.shadowMeleeBonus(Float.NaN, 1));
 	}
 }

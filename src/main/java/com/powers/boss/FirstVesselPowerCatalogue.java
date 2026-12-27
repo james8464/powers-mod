@@ -30,7 +30,6 @@ public final class FirstVesselPowerCatalogue {
 			a("invisibility", DEFENSE, 160, 3, 1),
 			a("time_freeze", CONTROL, 240, 2, 2),
 			a("forcefield", DEFENSE, 180, 4, 0),
-			a("gravity_displacement", CONTROL, 120, 6, 1),
 			a("vessel_possession", CONTROL, 180, 3, 1),
 			a("astral_projection", MOBILITY, 140, 3, 1),
 			a("energy_drain", BEAM, 100, 6, 1),

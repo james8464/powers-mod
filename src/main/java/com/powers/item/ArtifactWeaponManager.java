@@ -23,7 +23,6 @@ import com.powers.network.PowersPackets;
 import com.powers.player.ArtifactSelectionState;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
-import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.Ability;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.ActivationCooldowns;
@@ -105,9 +104,12 @@ public final class ArtifactWeaponManager {
 	}
 
 	public static boolean isSwordSelection(ServerPlayer player, Ability ability) {
-		if (!holds(player, ArtifactAlignment.DARKNESS) || !authorized(player, ArtifactAlignment.DARKNESS)) return false;
-		Action action = selected(player, ArtifactAlignment.DARKNESS);
-		return action != null && action.ability() == ability;
+		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
+			if (!holds(player, alignment) || !authorized(player, alignment)) continue;
+			Action action = selected(player, alignment);
+			if (action != null && action.ability() == ability) return true;
+		}
+		return false;
 	}
 
 	public static boolean select(ServerPlayer player, ArtifactAlignment alignment,
@@ -148,18 +150,18 @@ public final class ArtifactWeaponManager {
 		}
 		// These two routes already own payment, reactivation and channel interruption.
 		if (action.ability() instanceof RiteCasting rite) {
-			return CastPalette.during(true, () -> rite.castFromSword(player))
+			return CastPalette.during(alignment == ArtifactAlignment.DARKNESS, () -> rite.castFromSword(player))
 					? AbilityActivationService.Result.ACTIVATED : AbilityActivationService.Result.FAILED;
 		}
 		if (action.ability() instanceof SwordSpell spell) {
-			return CastPalette.during(true, () -> spell.cast(player))
+			return CastPalette.during(alignment == ArtifactAlignment.DARKNESS, () -> spell.cast(player))
 					? AbilityActivationService.Result.ACTIVATED : AbilityActivationService.Result.FAILED;
 		}
 		if (action.ability().requiresInput()) {
 			ShadowSwordPackets.openTeleport(player, alignment);
 			return AbilityActivationService.Result.REQUIRES_INPUT;
 		}
-		boolean dismissing = action.ability() instanceof ForcefieldAbility ward && ward.isSelectionAction(player);
+		boolean dismissing = action.ability().isSelectionAction(player);
 		int cooldown = cooldown(player, alignment, action);
 		AbilityActivationService.Result result = CastPalette.during(alignment == ArtifactAlignment.DARKNESS,
 				() -> AbilityActivationService.activateWithCooldown(
@@ -189,7 +191,6 @@ public final class ArtifactWeaponManager {
 		boolean focus = ArtifactEnergyModifiers.carries(player, ArtifactRole.DESTRUCTIVE_FOCUS);
 		int rank = rank(player, alignment);
 		int sizeOption = data.getSizeMorphOption();
-		int gravityOption = com.powers.power.abilities.GravityDisplacementAbility.selectedModeOption(player.getUUID());
 		List<ArtifactActionSnapshot> snapshots = menuActions.stream().map(action -> {
 			if (action.ability() instanceof SwordSpell spell) {
 				var definition = action.definition();
@@ -203,7 +204,8 @@ public final class ArtifactWeaponManager {
 					() -> PowerEnergy.costBeforeArtifact(player, action.ability()));
 			ArtifactEnergyModifiers.Quote quote = ArtifactEnergyModifiers.quote(focus,
 					action.ability().id().getPath(), authoredCost);
-			boolean dismissing = (action.ability() instanceof ForcefieldAbility || action.ability() instanceof RiteCasting)
+			// Opening the wheel while sneaking is not a request to edit the creation blueprint.
+			boolean dismissing = !(action.ability() instanceof com.powers.power.crystals.CreativityManifestationAbility)
 					&& action.ability().isSelectionAction(player);
 			int maximum = dismissing || action.ability().isToggle() ? 0 : cooldown(player, alignment, action, rank);
 			int remaining = maximum <= 0 ? 0 : Math.min(maximum,
@@ -213,7 +215,7 @@ public final class ArtifactWeaponManager {
 			int variant = action.ability() instanceof com.powers.power.crystals.SizeShiftAbility
 					? com.powers.power.crystals.SizeShiftAbility.selectedOption(player)
 					: com.powers.item.artifact.ArtifactMenuRules.selectionVariant(
-					action.ability().id().getPath(), sizeOption, gravityOption);
+					action.ability().id().getPath(), sizeOption);
 			return new ArtifactActionSnapshot(action.definition().key(), action.definition().category(),
 					free || dismissing ? 0 : quote.cost(), free || dismissing ? 0 : quote.saved(), remaining, maximum, active, locked, variant);
 		}).toList();

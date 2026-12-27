@@ -20,8 +20,8 @@ class InnatePowerLevelsTest {
 	}
 
 	@Test
-	void allTwentyThreeInnatesHaveFiniteAuthoredValuesAtAllElevenLevels() {
-		assertEquals(23, InnatePowerLevels.powerIds().size());
+	void allTwentyTwoInnatesHaveFiniteAuthoredValuesAtAllElevenLevels() {
+		assertEquals(22, InnatePowerLevels.powerIds().size());
 		for (var power : PowerRegistry.getAll()) {
 			String id = power.id().getPath();
 			assertTrue(InnatePowerLevels.powerIds().contains(id), id);

@@ -36,12 +36,18 @@ class CelestialRuinPresentationTest {
 	}
 
 	@Test
-	void detonationFlashRevealsTheWorldAfterTwoTicks() {
-		assertEquals(42, CelestialRuinPresentation.FLASH_TICKS);
-		assertEquals(255, CelestialRuinPresentation.flashAlpha(42));
-		assertEquals(255, CelestialRuinPresentation.flashAlpha(41));
-		assertTrue(CelestialRuinPresentation.flashAlpha(39) < 255);
-		assertEquals(0, CelestialRuinPresentation.flashAlpha(0));
+	void flashHoldsUntilExcavationFinishesWithMinimumAndFailsafe() {
+		int pending = CelestialRuinPresentation.FLASH_TICKS;
+		int clear = pending;
+		for (int time = 1; time <= CelestialRuinPresentation.FLASH_TICKS; time++) {
+			pending = CelestialRuinPresentation.advanceFlash(pending, true);
+			clear = CelestialRuinPresentation.advanceFlash(clear, false);
+			if (time <= 100) assertEquals(255, CelestialRuinPresentation.flashAlpha(clear));
+			if (time <= 540) assertEquals(255, CelestialRuinPresentation.flashAlpha(pending));
+			if (time >= 160) assertEquals(0, clear);
+		}
+		assertEquals(0, pending);
+		assertEquals(60, CelestialRuinPresentation.advanceFlash(130, false));
 	}
 
 	@Test

@@ -37,7 +37,6 @@ Range is the interaction radius in blocks. Darkness Infusion and Purification ca
 | `flight` | INNATE | MOTION | TOGGLE | MOVEMENT | STANDARD | 0 | 5 | 8.000 | 600 | 18 | 0 | 100 | 10 | `motion` | `innate_motion` | `#D7F8FF / #D7F8FF` |
 | `forcefield` | INNATE | FORCE, PROTECTION | AURA | DEFENCE | STANDARD | 0 | 7 | 8.000 | 200 | 18 | 200 | 100 | 10 | `protection` | `innate_protection` | `#58C7FF / #B9E7FF` |
 | `grave_recall` | SPELL | MIND, SOUL | INSTANT | INFORMATION | RITUAL | 4 | 8 | 16.000 | 20 | 20 | 600 | 30 | 15 | `soul` | `spell_soul` | `#8FE9FF / #C27CFF` |
-| `gravity_displacement` | INNATE | FORCE, GRAVITY | FIELD | CONTROL | STANDARD | 2 | 8 | 12.000 | 200 | 26 | 200 | 100 | 10 | `gravity` | `innate_gravity` | `#8C66FF / #B9E7FF` |
 | `hearth_sanctuary` | SPELL | LIFE, PROTECTION | FIELD | DEFENCE | RITUAL | 4 | 10 | 12.000 | 200 | 20 | 600 | 100 | 15 | `life` | `spell_life` | `#78E06B / #58C7FF` |
 | `heaven_gate` | ARTIFACT | LIGHT, SPACE | TRAVEL | MOVEMENT | RITUAL | 4 | 19 | 48.000 | 40 | 40 | 800 | 20 | 22 | `light` | `artifact_light` | `#FFF2B0 / #5267D8` |
 | `host_heaven` | ARTIFACT | CREATION, LIGHT, SOUL | FIELD | SUPPORT | COSMIC | 6 | 21 | 12.000 | 200 | 40 | 800 | 100 | 22 | `light` | `artifact_light` | `#FFF2B0 / #FF9D42` |

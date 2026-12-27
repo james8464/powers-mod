@@ -125,12 +125,12 @@ public final class VesselCombat {
 			switch (entry.getValue()) {
 				case InfernoAbility a -> InfernoAbility.clear(id);
 				case EnergyBeamAbility a -> EnergyBeamAbility.clear(id);
+				case TelekinesisAbility a -> TelekinesisAbility.clear(id);
 				case EnergyDrainAbility a -> EnergyDrainAbility.cancelSource(id);
 				case VoidBeamAbility a -> VoidBeamAbility.clear(id);
 				case StarfallAbility a -> StarfallAbility.clear(server, id);
 				case SuperSpeedAbility a -> SuperSpeedAbility.clear(server, id);
 				case SpeedBurstAbility a -> SpeedBurstAbility.clear(id);
-				case GravityDisplacementAbility a -> GravityDisplacementAbility.cancelField(server, id);
 				case LightningStrikeAbility a -> LightningStrikeAbility.clear(server, id);
 				case SwordSpell spell -> {
 					if (spell.channeling(player)) SpellCastingManager.markDamaged(player);

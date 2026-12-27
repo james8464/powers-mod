@@ -37,31 +37,28 @@ public final class ArtifactSelectionMigration {
 	private ArtifactSelectionMigration() {
 	}
 
-	/**
-	 * Retains current catalogue keys and deterministically folds retired Darkness
-	 * originals into the three canonical choices without bypassing rank ten.
-	 */
+	/** Old saves may refer to a removed action. Restore a safe default without changing the other slots. */
 	public static String migrate(ArtifactAlignment alignment, String storedKey, int rank) {
-		if (ArtifactActionCatalogue.find(alignment, storedKey) != null) return storedKey;
-		String registryMigrated = registryAlias(alignment, storedKey);
+		String key = requested(alignment, storedKey, rank);
+		return key == null ? FALLBACK : key;
+	}
+
+	/** Only explicit, valid choices may change a slot. Do not silently bind a fallback on invalid input. */
+	public static String requested(ArtifactAlignment alignment, String key, int rank) {
+		if (alignment == null || key == null || key.isBlank() || key.length() > 96) return null;
+		if (ArtifactActionCatalogue.find(alignment, key) != null) return key;
+		String registryMigrated = registryAlias(alignment, key);
 		if (registryMigrated != null) return registryMigrated;
-		if (alignment == ArtifactAlignment.LIGHT) {
-			return RETIRED_LIGHT_ALIASES.getOrDefault(storedKey, FALLBACK);
-		}
-		if (storedKey == null) return FALLBACK;
-		String utility = UTILITY_ALIASES.get(storedKey);
+		if (alignment == ArtifactAlignment.LIGHT) return RETIRED_LIGHT_ALIASES.get(key);
+		String utility = UTILITY_ALIASES.get(key);
 		if (utility != null) return utility;
-		if (DESTRUCTIVE_ALIASES.contains(storedKey)) return rank >= 10 ? NIGHTFALL : CALL;
-		if (RETIRED_SAFE_ALIASES.contains(storedKey)) return CALL;
-		return FALLBACK;
+		if (DESTRUCTIVE_ALIASES.contains(key)) return rank >= 10 ? NIGHTFALL : CALL;
+		return RETIRED_SAFE_ALIASES.contains(key) ? CALL : null;
 	}
 
 	private static String registryAlias(ArtifactAlignment alignment, String storedKey) {
-		if (storedKey == null) return null;
 		String resolved = com.powers.magic.runtime.MagicRuntime.catalogue().snapshot().resolveKey(storedKey);
 		if (resolved == null || resolved.equals(storedKey)) return null;
-		return ArtifactActionCatalogue.forAlignment(alignment).stream()
-				.filter(action -> action.key().equals(resolved))
-				.map(ArtifactActionDefinition::key).findFirst().orElse(null);
+		return ArtifactActionCatalogue.find(alignment, resolved) == null ? null : resolved;
 	}
 }

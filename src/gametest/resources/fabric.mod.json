@@ -8,6 +8,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"com.powers.gametest.PowersGameTests",
+			"com.powers.gametest.TelekinesisGameTests",
+			"com.powers.gametest.FrostGameTests",
 			"com.powers.gametest.SkyImpactGameTests",
 			"com.powers.gametest.AstrolabeGameTests",
 			"com.powers.gametest.EarthRiteGameTests",

@@ -314,13 +314,16 @@ public final class PowersPackets {
 		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
 			Power power = data.getPower(slot);
 			Ability ability = power == null ? null : power.ability();
-			if (ability instanceof com.powers.power.abilities.ForcefieldAbility ward && ward.isSelectionAction(player)) {
+			boolean releasing = (ability instanceof com.powers.power.abilities.ForcefieldAbility
+					|| ability instanceof com.powers.power.abilities.TelekinesisAbility
+					|| ability instanceof com.powers.power.abilities.EnergyBeamAbility) && ability.isSelectionAction(player);
+			if (releasing) {
 				active = new ArrayList<>(active);
 				active.add(ability.id().toString());
 			}
-			cooldowns.add(ability == null || ability.isToggle()
+			cooldowns.add(releasing || ability == null || ability.isToggle()
 					? 0 : ActivationCooldowns.remainingTicks(player, ability));
-			cooldownMaximums.add(ability == null || ability.isToggle()
+			cooldownMaximums.add(releasing || ability == null || ability.isToggle()
 					? 0 : ability.cooldownTicksFor(player, data));
 			reactivations.add(ability == null || ability.isToggle()
 					? 0 : Math.max(0, ability.reactivationTicks(player, data)));

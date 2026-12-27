@@ -155,7 +155,7 @@ final class ShadowCompanionMessaging {
 	static Component chatLine(String owner, String line) {
 		return Component.literal("Shadow of " + owner + ": ")
 				.withStyle(ChatFormatting.BLACK, ChatFormatting.BOLD)
-				.append(Component.literal(line).withStyle(ChatFormatting.GRAY));
+				.append(Component.literal(line).withStyle(style -> style.withColor(ChatFormatting.GRAY).withBold(false)));
 	}
 
 	static String spokenAnswer(KnowledgeAnswer answer) {

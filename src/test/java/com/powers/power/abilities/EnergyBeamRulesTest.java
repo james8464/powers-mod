@@ -9,7 +9,6 @@ import static com.powers.power.abilities.EnergyBeamRules.Counterplay.AMETHYST;
 import static com.powers.power.abilities.EnergyBeamRules.Counterplay.KINETIC_WARD;
 import static com.powers.power.abilities.EnergyBeamRules.Counterplay.SURFACE;
 import static com.powers.power.abilities.EnergyBeamRules.Counterplay.WATER;
-import static com.powers.power.abilities.EnergyBeamRules.Phase.FINISHED;
 import static com.powers.power.abilities.EnergyBeamRules.Phase.FIRING;
 import static com.powers.power.abilities.EnergyBeamRules.Phase.FOCUS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,14 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Guards sunfire timing, escalation, finite terminal ordering, and bounded rank work. */
 class EnergyBeamRulesTest {
 	@Test
-	void focusAndFourDamageBeatsUseExactServerBoundaries() {
+	void focusAndRecurringDamageBeatsUseExactServerBoundaries() {
 		long start = 100L;
 
 		assertEquals(FOCUS, EnergyBeamRules.phase(start, 100L));
 		assertEquals(FOCUS, EnergyBeamRules.phase(start, 107L));
 		assertEquals(FIRING, EnergyBeamRules.phase(start, 108L));
 		assertEquals(FIRING, EnergyBeamRules.phase(start, 139L));
-		assertEquals(FINISHED, EnergyBeamRules.phase(start, 140L));
+		assertEquals(FIRING, EnergyBeamRules.phase(start, 140L));
 		assertEquals(8, EnergyBeamRules.focusRemaining(start, 100L));
 		assertEquals(1, EnergyBeamRules.focusRemaining(start, 107L));
 		assertEquals(0, EnergyBeamRules.focusRemaining(start, 108L));
@@ -38,6 +37,7 @@ class EnergyBeamRulesTest {
 		assertFalse(EnergyBeamRules.damageBeat(start, 107L));
 		assertFalse(EnergyBeamRules.damageBeat(start, 109L));
 		assertFalse(EnergyBeamRules.damageBeat(start, 140L));
+		assertTrue(EnergyBeamRules.damageBeat(start, 7308L));
 	}
 
 	@Test
@@ -45,12 +45,12 @@ class EnergyBeamRulesTest {
 		long start = 100L;
 		int visualFrames = 0;
 		int damageBeats = 0;
-		for (long tick = start; tick <= start + EnergyBeamRules.TOTAL_TICKS; tick++) {
+		for (long tick = start; tick < start + 200; tick++) {
 			if (EnergyBeamRules.visualFrame(start, tick)) visualFrames++;
 			if (EnergyBeamRules.damageBeat(start, tick)) damageBeats++;
 		}
-		assertEquals(32, visualFrames);
-		assertEquals(4, damageBeats);
+		assertEquals(192, visualFrames);
+		assertEquals(20, damageBeats);
 	}
 
 	@Test
@@ -119,20 +119,18 @@ class EnergyBeamRulesTest {
 	@Test
 	void lifecycleRequiresLiveUnsuppressedUnfrozenOwnerAndPower() {
 		assertTrue(EnergyBeamRules.channelContinues(
-				true, true, true, false, false, true, 139L, 140L));
+				true, true, true, false, false, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				false, true, true, false, false, true, 139L, 140L));
+				false, true, true, false, false, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				true, false, true, false, false, true, 139L, 140L));
+				true, false, true, false, false, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				true, true, false, false, false, true, 139L, 140L));
+				true, true, false, false, false, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				true, true, true, true, false, true, 139L, 140L));
+				true, true, true, true, false, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				true, true, true, false, true, true, 139L, 140L));
+				true, true, true, false, true, true));
 		assertFalse(EnergyBeamRules.channelContinues(
-				true, true, true, false, false, false, 139L, 140L));
-		assertFalse(EnergyBeamRules.channelContinues(
-				true, true, true, false, false, true, 140L, 140L));
+				true, true, true, false, false, false));
 	}
 }

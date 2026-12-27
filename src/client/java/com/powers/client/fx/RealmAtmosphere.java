@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** World-anchored volumes shared by all observers without spawning entities or ticking particles. */
 public enum RealmAtmosphere {
-	LIGHT(0xffdf87, 0xfffcde), DARK(0x020304, 0xa1a8aa), BETWEEN(0x6192a0, 0xe3fff9);
+	LIGHT(0xffedb6, 0xffffff), DARK(0x010101, 0x808284), BETWEEN(0x6192a0, 0xe3fff9);
 
 	private final int body;
 	private final int rim;
@@ -58,9 +58,9 @@ public enum RealmAtmosphere {
 					double dy = y * 24 + 4 + (seed >>> 16 & 255) / 16.0 - eye.y;
 					double alpha = fade * Math.clamp((24 - Math.abs(dy)) / 12, 0, 1);
 					if (alpha < 0.01) continue;
-					double phase = (seed >>> 24) * 0.19 + time * 0.008;
+					double phase = (seed >>> 24) * 0.19 + time * (this == DARK ? 0.004 : 0.008);
 					Vec3 origin = new Vec3(dx, dy, dz);
-					if ((seed & 3) != 0) veil(out, origin, across, phase, alpha);
+					if (this == LIGHT || (seed & 3) != 0) veil(out, origin, across, phase, alpha);
 					for (int j = 0; j < (scale < 0.5 ? 2 : 7); j++) {
 						double t = phase + j * 2.4;
 						double rise = Math.sin(t * 0.57) * 5;
@@ -93,14 +93,14 @@ public enum RealmAtmosphere {
 			double next = alpha * Math.sin(Math.PI * t);
 			if (last != null) {
 				Vec3 axis = this == BETWEEN ? new Vec3(0, 1, 0) : across;
-				double width = this == LIGHT ? 1.6 : 0.55;
-				double density = this == DARK ? 76 : 35;
+				double width = this == LIGHT ? 2.6 : this == DARK ? 1.2 : 0.55;
+				double density = this == DARK ? 108 : this == LIGHT ? 68 : 35;
 				for (int side = -1; side <= 1; side += 2) {
 					Vec3 edge = axis.scale(side * width);
 					strip(out, last, p, edge, body, strength * density, next * density, 0);
 				}
 				Vec3 line = axis.scale(width * 0.26);
-				double glint = this == DARK ? 36 : 90;
+				double glint = this == DARK ? 28 : this == LIGHT ? 128 : 90;
 				strip(out, last.add(line), p.add(line), axis.scale(this == DARK ? 0.068 : 0.046),
 						rim, strength * glint, next * glint, 1);
 			}

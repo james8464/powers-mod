@@ -12,7 +12,7 @@ public final class ArtifactEnergyModifiers {
 
 	private static final Set<String> DESTRUCTIVE_ACTIONS = Set.of(
 			"lightning_strike", "fireball", "energy_beam", "void_beam",
-			"thunderclap", "breezy_bash", "gravity_displacement", "starfall",
+			"thunderclap", "breezy_bash", "starfall",
 			"energy_drain", "celestial_ruin", "ward_breaking_ritual");
 
 	private ArtifactEnergyModifiers() {

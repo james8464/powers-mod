@@ -15,9 +15,8 @@ final class CelestialComfort {
 
 	static int afterglow(int ticks, double effectScale, boolean hideFlashes) {
 		if (hideFlashes || effectScale < 0.45) return 0;
-		// Opaque on impact. The fourth-power tail restores visibility before
-		// the last embers fade, without repeated flashes.
+		// A single smooth recovery avoids a bright edge at the terrain handover.
 		double light = CelestialRuinPresentation.flashAlpha(ticks) / 255.0;
-		return (int) Math.round(255 * Math.min(1, effectScale) * light * light * light * light);
+		return (int) Math.round(255 * Math.min(1, effectScale) * light * light * (3 - 2 * light));
 	}
 }

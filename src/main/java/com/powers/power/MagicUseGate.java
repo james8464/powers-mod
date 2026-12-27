@@ -36,8 +36,7 @@ public final class MagicUseGate {
 			MagicAttemptReporter.failure(player, actionId, MagicFailureReason.TIME_LOCKED);
 			return false;
 		}
-		AmethystDampening.update(player);
-		Block reason = reason(false, AmethystDampening.isDampened(player),
+		Block reason = reason(false, AmethystDampening.update(player),
 				EntityFreezeController.isFrozen(player));
 		if (reason == Block.AMETHYST) {
 			if (punishAmethyst) AmethystDampening.punish(player);

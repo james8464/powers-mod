@@ -8,9 +8,11 @@ import com.powers.PowersBlocks;
 import com.powers.boss.FirstVesselRitual;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.context.UseOnContext;
 
-/** Pure-darkness blade whose server-validated menu channels every registered power. */
+/** Pure-darkness blade whose server-validated menu channels shared and dark magic. */
 public final class ShadowSwordItem extends MythicArtifactItem {
 	public ShadowSwordItem(Properties properties) {
 		super(properties.stacksTo(1).fireResistant());
@@ -19,6 +21,16 @@ public final class ShadowSwordItem extends MythicArtifactItem {
 	@Override
 	public ArtifactAlignment alignment() {
 		return ArtifactAlignment.DARKNESS;
+	}
+
+	/** Scale the cooled vanilla hit before crits, armor and wards, without adding a second damage event. */
+	@Override
+	public float getAttackDamageBonus(Entity victim, float damage, DamageSource source) {
+		if (!(source.getDirectEntity() instanceof ServerPlayer owner)
+				|| !owner.getMainHandItem().is(this)
+				|| !ArtifactWeaponManager.authorized(owner, alignment())) return 0;
+		return com.powers.item.artifact.ArtifactScalingRules.shadowMeleeBonus(
+				damage, ArtifactWeaponManager.rank(owner, alignment()));
 	}
 
 	@Override

@@ -22,6 +22,7 @@ class MiddleworldLibraryTest {
 			var plan = MiddleworldLibrary.plan(outpost.id());
 			assertTrue(plan.size() > 500 && plan.size() <= 20 * MiddleworldOutpostRules.maxBlocksPerPulse());
 			assertTrue(plan.stream().anyMatch(tile -> tile.material() == Blocks.SEA_LANTERN));
+			assertTrue(plan.stream().noneMatch(tile -> tile.material() == Blocks.AMETHYST_BLOCK), outpost.id());
 			var seen = new HashSet<BlockPos>();
 			for (var tile : plan) {
 				var p = tile.offset();

@@ -22,7 +22,7 @@ public final class ShadowPowerCatalogue {
 		int expected = PowerRegistry.getAll().size() + UNIQUES.size();
 		List<ShadowPowerAction> current = cached;
 		if (current.size() == expected && expected > UNIQUES.size()) return current;
-		List<ShadowPowerAction> result = new ArrayList<>(26);
+		List<ShadowPowerAction> result = new ArrayList<>(expected);
 		for (Power power : PowerRegistry.getAll()) result.add(metadata(power.id().getPath()));
 		for (String unique : UNIQUES) result.add(metadata(unique));
 		current = List.copyOf(result);
@@ -36,7 +36,7 @@ public final class ShadowPowerCatalogue {
 
 	public static void requireComplete() {
 		List<ShadowPowerAction> actions = actions();
-		if (actions.size() != 26) throw new IllegalStateException("Shadow arsenal must contain 26 actions");
+		if (actions.size() != 25) throw new IllegalStateException("Shadow arsenal must contain 25 actions");
 		Set<String> unique = new HashSet<>();
 		for (ShadowPowerAction action : actions) {
 			if (!unique.add(action.id()) || ShadowPowerExecutor.handler(action.id())
@@ -51,7 +51,7 @@ public final class ShadowPowerCatalogue {
 			case "thunderclap", "breezy_bash", "speed_burst", "super_speed" -> ShadowPowerAction.RangeMode.CLOSE;
 			case "fireball", "lightning_strike", "starfall", "void_beam", "energy_beam",
 					"ice_manipulation" -> ShadowPowerAction.RangeMode.FAR;
-			case "telekinesis", "gravity_displacement", "energy_drain", "vessel_possession" -> ShadowPowerAction.RangeMode.MID;
+			case "telekinesis", "energy_drain", "vessel_possession" -> ShadowPowerAction.RangeMode.MID;
 			case "time_shift", "flight", "astral_projection" -> ShadowPowerAction.RangeMode.FLEXIBLE;
 			default -> ShadowPowerAction.RangeMode.SELF;
 		};
@@ -59,7 +59,7 @@ public final class ShadowPowerCatalogue {
 			case "time_shift", "flight", "speed_burst", "super_speed", "astral_projection" -> ShadowPowerAction.Intent.MOBILITY;
 			case "forcefield", "double_health", "size_shift" -> ShadowPowerAction.Intent.DEFENSE;
 			case "plant_healing_acceleration", "energy_drain" -> ShadowPowerAction.Intent.RECOVERY;
-			case "telekinesis", "gravity_displacement", "vessel_possession", "time_freeze",
+			case "telekinesis", "vessel_possession", "time_freeze",
 					"invisibility" -> ShadowPowerAction.Intent.CONTROL;
 			case "call_hollowed" -> ShadowPowerAction.Intent.SUMMON;
 			case "blight_ground" -> ShadowPowerAction.Intent.TERRAIN;

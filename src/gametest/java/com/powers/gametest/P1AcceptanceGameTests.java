@@ -4,6 +4,13 @@ import com.powers.entity.DarknessFireballProjectile;
 import com.powers.AmethystWardBlock;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
+import com.powers.PowersWeapons;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactAlignment;
+import com.powers.power.AbilityActivationService;
+import com.powers.power.AmethystDampening;
+import com.powers.power.MagicUseGate;
+import com.powers.testing.TestingOverrides;
 import com.powers.PowersEntities;
 import com.powers.ImportedPackItems;
 import com.powers.magic.MagicActionId;
@@ -35,6 +42,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
@@ -47,6 +55,94 @@ public final class P1AcceptanceGameTests {
 	private static final double FAR_OFFSET = 40.0;
 
 	public P1AcceptanceGameTests() {
+	}
+
+	@GameTest(maxTicks = 40)
+	public void amethystSuppressesCarriedAndEnvironmentalMagicEvenInTesting(GameTestHelper helper) {
+		ServerPlayer player = RiteTestPilot.survival(helper);
+		BlockPos origin = new BlockPos(2, 2, 2);
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(origin)), 0, 0);
+		for (boolean testing : new boolean[]{false, true}) {
+			TestingOverrides.setUnrestricted(player.getUUID(), testing);
+			try {
+				assertSuppression(helper, player, false, "clear position");
+				player.getInventory().setItem(28, new ItemStack(Items.AMETHYST_SHARD));
+				assertSuppression(helper, player, true, "inventory");
+				player.getInventory().setItem(28, ItemStack.EMPTY);
+				player.containerMenu.setCarried(new ItemStack(Items.AMETHYST_SHARD));
+				assertSuppression(helper, player, true, "inventory cursor");
+				player.containerMenu.setCarried(ItemStack.EMPTY);
+				player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.AMETHYST_BLOCK));
+				assertSuppression(helper, player, true, "offhand");
+				player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+				assertSuppression(helper, player, false, "empty inventory");
+
+				helper.setBlock(origin.below(), Blocks.AMETHYST_BLOCK);
+				assertSuppression(helper, player, true, "floor");
+				helper.setBlock(origin.below(), Blocks.STONE);
+				assertSuppression(helper, player, false, "replaced floor");
+
+				// Separate the ward from the six-block natural amethyst radius.
+				BlockPos ward = origin.offset(0, 0, 8);
+				helper.setBlock(ward, PowersBlocks.AMETHYST_WARD);
+				assertSuppression(helper, player, false, "distant dormant ward");
+				helper.setBlock(ward.above(), Blocks.REDSTONE_BLOCK);
+				helper.assertTrue(AmethystWardBlock.isPowered(helper.getBlockState(ward)), "Ward lost its signal");
+				assertSuppression(helper, player, true, "powered ward");
+				helper.setBlock(ward.above(), Blocks.AIR);
+				assertSuppression(helper, player, false, "signal removed");
+				helper.setBlock(ward, Blocks.AIR);
+			} finally {
+				TestingOverrides.clear(player.getUUID());
+			}
+		}
+		helper.succeed();
+	}
+
+	private static void assertSuppression(GameTestHelper helper, ServerPlayer player, boolean expected, String source) {
+		helper.assertTrue(MagicUseGate.passes(player, false) != expected
+				&& MagicUseGate.ongoingAllowed(player) != expected
+				&& AmethystDampening.isDampened(player) == expected,
+				"Amethyst failed at " + source + " in testing=" + TestingOverrides.unrestricted(player.getUUID()));
+	}
+
+	@GameTest(maxTicks = 40)
+	public void amethystStopsInnateAndSwordFlightAndPreventsAutomaticRestart(GameTestHelper helper) {
+		ServerPlayer player = RiteTestPilot.survival(helper);
+		player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))), 0, 0);
+		var data = PlayerPowers.get(player);
+		data.setSlots(player, java.util.List.of("powers:flight", "powers:forcefield", "powers:fireball"));
+		data.forceRestoreEnergy();
+		var flight = data.getPower(0);
+		for (boolean sword : new boolean[]{false, true}) {
+			TestingOverrides.setUnrestricted(player.getUUID(), sword);
+			try {
+				if (sword) {
+					player.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("lycanbane").getDefaultInstance());
+					helper.assertTrue(ArtifactWeaponManager.select(player, ArtifactAlignment.DARKNESS,
+							"innate/flight", -1), "Could not equip flight in testing");
+				}
+				java.util.function.Supplier<AbilityActivationService.Result> cast = () -> sword
+						? ArtifactWeaponManager.activateSelected(player, ArtifactAlignment.DARKNESS)
+						: AbilityActivationService.activate(player, flight.ability(), flight.id().toString());
+				helper.assertTrue(cast.get() == AbilityActivationService.Result.ACTIVATED
+						&& player.getAbilities().mayfly && !data.getActiveToggles().isEmpty(), "Flight did not activate, sword=" + sword);
+				player.getAbilities().flying = true;
+				player.getInventory().setItem(17, new ItemStack(Items.AMETHYST_SHARD));
+				helper.assertTrue(AmethystDampening.update(player)
+						&& !player.getAbilities().mayfly && !player.getAbilities().flying
+						&& data.getActiveToggles().isEmpty(), "Suppression left flight active, sword=" + sword);
+				helper.assertTrue(cast.get() == AbilityActivationService.Result.FAILED,
+						"Could start flight while suppressed, sword=" + sword);
+				player.getInventory().setItem(17, ItemStack.EMPTY);
+				helper.assertTrue(!AmethystDampening.update(player)
+						&& !player.getAbilities().mayfly && data.getActiveToggles().isEmpty(),
+						"Removing amethyst restarted flight");
+			} finally {
+				TestingOverrides.clear(player.getUUID());
+			}
+		}
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 40)

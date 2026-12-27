@@ -8,7 +8,7 @@ import com.powers.ai.PerceptionQueryProfile;
 import com.powers.ai.PerceptionSnapshotService;
 import com.powers.fx.PowerFx;
 import com.powers.item.artifact.ArtifactAlignment;
-import com.powers.player.SkillSystem;
+import com.powers.realm.RealmAffinity;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.protection.PowerProtection;
@@ -33,8 +33,8 @@ public final class GuardianAlignmentField {
 						&& candidate.position().distanceToSqr(guardian.position()) <= radius * radius,
 				PerceptionQueryProfile.GUARDIAN_FIELD)) {
 			LivingEntity target = PerceptionSnapshotService.resolve(level, observation);
-			if (target == null || target.distanceToSqr(guardian) > radius * radius) continue;
-			boolean targetDark = target.entityTags().contains(SkillSystem.DARKNESS_TAG);
+			if (target == null || target.isSpectator() || target.distanceToSqr(guardian) > radius * radius) continue;
+			boolean targetDark = RealmAffinity.dark(target);
 			if (guardian.guardianAlly(target)
 					|| !(target instanceof FirstVessel) && !GuardianFieldRules.hostile(alignment, targetDark)) {
 				if (alignment == ArtifactAlignment.LIGHT) target.heal(guardian.eliteGuardian() ? 8.0F : 4.0F);

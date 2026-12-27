@@ -54,7 +54,7 @@ public final class PowerEnergy {
 			case "lightning_strike", "fireball" -> 4;
 			case "speed_burst", "super_speed", "invisibility" -> 10;
 			case "energy_beam", "void_beam", "ice_manipulation" -> 22;
-			case "gravity_displacement", "breezy_bash", "thunderclap" -> 28;
+			case "breezy_bash", "thunderclap" -> 28;
 			case "forcefield" -> 35;
 			case "starfall", "time_freeze", "dimensional_anchor" -> 45;
 			case "telekinesis", "vessel_possession" -> 24;

@@ -136,12 +136,14 @@ public final class RealmLandscape {
 			if (radius == 13 || radius == 5 || cross == 0) return p.metal();
 			if (along + cross == 10 || along == 8 && cross <= 4) return p.seam();
 			if (dx == dz) return radius % 4 == 0 ? p.lamp() : p.carving();
-			return p.marble();
+			return realm == RealmAtlas.DARK ? p.turf() : p.marble();
 		}
 		if (cross <= 4) return RealmAvenues.paving(p, along, cross);
 		if (along == 47 || along == 46) return cross % 7 == 0 ? p.lamp() : p.trim();
 		if (cross == 6 || cross == 40 || along == 41) return p.seam();
 		int d = Math.abs((along % 12) - 6) + Math.abs((cross % 12) - 6);
+		if (realm == RealmAtlas.DARK && d >= 4) return p.turf();
+		if (realm == RealmAtlas.LIGHT && d == 3) return p.lamp();
 		return d == 0 ? p.lamp() : d == 1 ? p.carving() : d <= 4 ? p.paving() : p.marble();
 	}
 
@@ -149,8 +151,14 @@ public final class RealmLandscape {
 		if (realm == RealmAtlas.DARK) {
 			// Branching seams of black glass spread between patches of weathered stone.
 			double seam = Math.abs(noise(x, z, 19) + noise(x, z, 5) * .18);
-			if (seam < .045) return seed % 6 == 0 ? p.lamp() : Blocks.OBSIDIAN;
-			if (seam < .11) return Blocks.POLISHED_BASALT;
+			if (seam < .04) return seed % 18 == 0 ? p.lamp() : Blocks.OBSIDIAN;
+			if (seam < .10) return seed % 7 == 0 ? p.carving() : Blocks.POLISHED_BASALT;
+			return p.turf();
+		}
+		if (realm == RealmAtlas.LIGHT) {
+			double stream = Math.abs(noise(x, z, 28) - noise(x, z, 8) * .26);
+			if (stream < .085) return p.lamp();
+			if (stream < .19) return seed % 5 == 0 ? p.metal() : p.cliff();
 		}
 		if (seed % 17 == 0) return p.cliff();
 		return noise(x, z, 9) > .14 ? p.undergrowth() : p.turf();
@@ -158,6 +166,7 @@ public final class RealmLandscape {
 
 	private Block lake(int x, int z, int seed) {
 		double glint = noise(x, z, 9) + noise(x, z, 27);
+		if (realm == RealmAtlas.DARK) return glint > .62 ? p.pool() : p.turf();
 		if (seed % 43 == 0) return p.lamp();
 		if (glint > .38) return p.lens();
 		return glint < -.67 ? p.trim() : p.pool();

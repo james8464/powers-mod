@@ -6,15 +6,16 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 |---|---|---|---|---|
 | `blockstates/amethyst_ward.json` | blockstates | `4c823ebbcfa9` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/arcane_crucible.json` | blockstates | `29dec835b131` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `blockstates/darkness.json` | blockstates | `9a3e8bb90dd6` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/darkness.json` | blockstates | `b8c1070c5746` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `7ae3dd5e7e0d` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `70374eb57455` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible_active.json` | models | `5474925830ba` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/darkness.json` | models | `9ac7f87cddf9` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/dormant_darkness.json` | models | `774f885757aa` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/pure_light.json` | models | `52939669700e` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/eclipse.json` | particles | `e9b7e1861661` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/fracture.json` | particles | `913af2001863` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -24,13 +25,16 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `particles/root.json` | particles | `e09411967ede` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/shard.json` | particles | `aabb8e3d848a` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/spark.json` | particles | `ab031656cf84` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `sounds.json` | sounds.json | `12c479e964d5` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `sounds.json` | sounds.json | `48727cc8815f` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `sounds/magic/aftermath.ogg` | sounds | `8fde9be472a8` | integrity | Ogg/Vorbis, 1 channel(s), 172925 bytes; stream decoded. |
 | `sounds/magic/amethyst_fracture.ogg` | sounds | `e552395d52fe` | integrity | Ogg/Vorbis, 1 channel(s), 12362 bytes; stream decoded. |
 | `sounds/magic/beam_ring.ogg` | sounds | `516345f5e1b3` | integrity | Ogg/Vorbis, 1 channel(s), 12206 bytes; stream decoded. |
 | `sounds/magic/boss_impact_ring.ogg` | sounds | `96641279a2b4` | integrity | Ogg/Vorbis, 1 channel(s), 14693 bytes; stream decoded. |
 | `sounds/magic/celestial_ring.ogg` | sounds | `56359bbc7de6` | integrity | Ogg/Vorbis, 1 channel(s), 34301 bytes; stream decoded. |
 | `sounds/magic/crystal_resonate.ogg` | sounds | `092078709864` | integrity | Ogg/Vorbis, 1 channel(s), 15544 bytes; stream decoded. |
 | `sounds/magic/dark_whisper.ogg` | sounds | `0da6db6d2e77` | integrity | Ogg/Vorbis, 1 channel(s), 13921 bytes; stream decoded. |
+| `sounds/magic/frost_wind.ogg` | sounds | `85188d6ffbc2` | integrity | Ogg/Vorbis, 1 channel(s), 28574 bytes; stream decoded. |
+| `sounds/magic/grip.ogg` | sounds | `46bebc5830e9` | integrity | Ogg/Vorbis, 1 channel(s), 8994 bytes; stream decoded. |
 | `sounds/magic/heavenfall_descent.ogg` | sounds | `e24bc9ab4243` | integrity | Ogg/Vorbis, 1 channel(s), 55521 bytes; stream decoded. |
 | `sounds/magic/heavenfall_impact.ogg` | sounds | `0a0487dd9352` | integrity | Ogg/Vorbis, 1 channel(s), 97577 bytes; stream decoded. |
 | `sounds/magic/heavenfall_omen.ogg` | sounds | `dd648ddcbabf` | integrity | Ogg/Vorbis, 1 channel(s), 45118 bytes; stream decoded. |
@@ -91,10 +95,14 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `sounds/magic/rift_close.ogg` | sounds | `c51fe90edbf1` | integrity | Ogg/Vorbis, 1 channel(s), 10497 bytes; stream decoded. |
 | `sounds/magic/rift_open.ogg` | sounds | `cd7c3d7df8c2` | integrity | Ogg/Vorbis, 1 channel(s), 14008 bytes; stream decoded. |
 | `sounds/magic/rune_hum.ogg` | sounds | `b8114a7a109b` | integrity | Ogg/Vorbis, 1 channel(s), 9427 bytes; stream decoded. |
+| `sounds/magic/solar_beam.ogg` | sounds | `46d171e3056a` | integrity | Ogg/Vorbis, 1 channel(s), 13176 bytes; stream decoded. |
 | `sounds/magic/soul_tether.ogg` | sounds | `6b4b8c202d09` | integrity | Ogg/Vorbis, 1 channel(s), 14467 bytes; stream decoded. |
+| `sounds/magic/thunderclap.ogg` | sounds | `849de7c856a8` | integrity | Ogg/Vorbis, 1 channel(s), 20297 bytes; stream decoded. |
 | `sounds/magic/time_release.ogg` | sounds | `0d9ec1348f3f` | integrity | Ogg/Vorbis, 1 channel(s), 10936 bytes; stream decoded. |
 | `sounds/magic/time_suspend.ogg` | sounds | `70175e078172` | integrity | Ogg/Vorbis, 1 channel(s), 13947 bytes; stream decoded. |
 | `sounds/magic/ward_impact.ogg` | sounds | `b9bb3a2f2f76` | integrity | Ogg/Vorbis, 1 channel(s), 10726 bytes; stream decoded. |
+| `sounds/music/dark_realm.ogg` | sounds | `2f2f10c2f36c` | integrity | Ogg/Vorbis, 2 channel(s), 836272 bytes; stream decoded. |
+| `sounds/music/light_realm.ogg` | sounds | `b466290c85c5` | integrity | Ogg/Vorbis, 2 channel(s), 964880 bytes; stream decoded. |
 | `textures/block/amethyst_ward_side_off.png` | textures | `27b6fca2856e` | integrity | PNG 16×16, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/amethyst_ward_side_on.png` | textures | `c0628c5b5ada` | integrity | PNG 16×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/amethyst_ward_side_on.png.mcmeta` | textures | `4d3bcabd8318` | integrity | JSON decoded; references are covered by strict resource validation. |

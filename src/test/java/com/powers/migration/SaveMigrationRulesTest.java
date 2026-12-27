@@ -32,6 +32,16 @@ class SaveMigrationRulesTest {
 	}
 
 	@Test
+	void removingGravityKeepsTheRemainingChoicesAndFillsOnlyTheVacancy() {
+		var old = List.of("powers:flight", "powers:gravity_displacement", "powers:lightning_strike");
+		var now = SaveMigrationRules.canonicalPowerSlots(old, PowerAffinity.DARKNESS);
+		assertEquals(3, now.size());
+		assertTrue(now.containsAll(List.of("powers:flight", "powers:lightning_strike")));
+		assertFalse(now.contains("powers:gravity_displacement"));
+		assertEquals(now, SaveMigrationRules.canonicalPowerSlots(now, PowerAffinity.DARKNESS));
+	}
+
+	@Test
 	void bareAndNamespacedAliasesCannotDoubleChargeOneToggle() {
 		List<String> aliases = List.of("flight", "powers:flight", "powers:fireball");
 		assertFalse(SaveMigrationRules.hasDistinctPowers(aliases));

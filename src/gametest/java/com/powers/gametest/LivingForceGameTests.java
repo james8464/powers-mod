@@ -1,6 +1,12 @@
 package com.powers.gametest;
 
 import com.powers.PowersBlocks;
+import com.powers.PowersEntities;
+import com.powers.force.LivingForceBlock;
+import com.powers.realm.RealmAffinity;
+import com.powers.realm.RealmKind;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.effect.MobEffects;
 import com.powers.force.ForceGrowth;
 import com.powers.force.LivingForceKind;
 import com.powers.force.LivingForceManager;
@@ -192,5 +198,90 @@ public final class LivingForceGameTests {
 			helper.assertBlockPresent(Blocks.STONE, tip);
 		}
 		helper.succeed();
+	}
+
+	@GameTest
+	public void naturalRealmStoneNeverEntersTheFrontier(GameTestHelper helper) {
+		BlockPos origin = new BlockPos(2, 2, 2);
+		int clashes = LivingForceManager.diagnostics().activeClashes();
+		for (LivingForceKind force : LivingForceKind.values()) {
+			var state = LivingForceBlock.terrain(force);
+			helper.assertTrue(state.is(force.block()) && !state.isRandomlyTicking(), "Natural stone ticked");
+			helper.assertTrue(LivingForceKind.from(state) == null, "Terrain registered as living force");
+			helper.assertTrue(LivingForceKind.from(force.block().defaultBlockState()) == force, "Placed stone lost its force");
+			helper.setBlock(origin, state);
+			helper.setBlock(origin.above(), Blocks.STONE);
+			helper.setBlock(origin.east(), LivingForceBlock.terrain(force == LivingForceKind.DARKNESS
+					? LivingForceKind.PURE_LIGHT : LivingForceKind.DARKNESS));
+			for (int i = 0; i < 80; i++) helper.randomTick(origin);
+			helper.assertBlockPresent(Blocks.STONE, origin.above());
+			helper.assertFalse(LivingForceManager.isNearForce(helper.getLevel(), helper.absolutePos(origin), 1, force),
+					"Natural stone supplied an aura");
+		}
+		helper.assertTrue(clashes == LivingForceManager.diagnostics().activeClashes(), "Terrain caused a clash");
+		helper.succeed();
+	}
+
+	@GameTest
+	@SuppressWarnings("removal")
+	public void nativeStrengthFollowsAllegianceAndLeavesNoModifiers(GameTestHelper h) {
+		var player = h.makeMockServerPlayerInLevel();
+		for (var being : java.util.List.of(player,
+				h.spawn(PowersEntities.RADIANT_SENTINEL, new BlockPos(1, 2, 1)),
+				h.spawn(PowersEntities.DARKNESS_CREATURE, new BlockPos(3, 2, 1)),
+				h.spawn(PowersEntities.FIRST_VESSEL, new BlockPos(4, 2, 1)),
+				h.spawn(PowersEntities.DARK_HERALD, new BlockPos(5, 2, 1)),
+				h.spawn(PowersEntities.LIGHT_HERALD, new BlockPos(6, 2, 1)),
+				h.spawn(PowersEntities.SHADOW_COMPANION, new BlockPos(7, 2, 1)))) {
+			double damage = being.getAttributeValue(Attributes.ATTACK_DAMAGE);
+			double armor = being.getAttributeValue(Attributes.ARMOR);
+			double poise = being.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+			boolean dark = RealmAffinity.dark(being);
+			RealmKind home = dark ? RealmKind.DARK : RealmKind.LIGHT;
+			RealmAffinity.reconcile(being, home);
+			RealmAffinity.reconcile(being, home);
+			h.assertTrue(Math.abs(being.getAttributeValue(Attributes.ATTACK_DAMAGE) - damage * 1.2) < .001, "Melee stack or missing boost");
+			h.assertTrue(being.getAttributeValue(Attributes.ARMOR) == armor + 4, "Missing armor");
+			h.assertTrue(being.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= poise, "Lost poise");
+			RealmAffinity.reconcile(being, dark ? RealmKind.LIGHT : RealmKind.DARK);
+			h.assertTrue(being.getAttributeValue(Attributes.ATTACK_DAMAGE) == damage, "Enemy realm granted strength");
+			RealmAffinity.reconcile(being, home);
+			RealmAffinity.reconcile(being, null);
+			h.assertTrue(being.getAttributeValue(Attributes.ARMOR) == armor
+					&& being.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == poise, "Home bonuses followed traveller");
+		}
+		double base = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		RealmAffinity.reconcile(player, RealmKind.LIGHT);
+		player.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		RealmAffinity.reconcile(player, RealmKind.LIGHT);
+		h.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) == base, "Infection kept Light buffs");
+		RealmAffinity.reconcile(player, RealmKind.DARK);
+		h.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE) > base, "Tagged player had no home buff");
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 80)
+	@SuppressWarnings("removal")
+	public void aVisibleShadowBelongsToDarknessAndAHiddenOneIgnoresBothForces(GameTestHelper h) {
+		var pos = new BlockPos(2, 2, 2);
+		var owner = h.makeMockServerPlayerInLevel();
+		owner.snapTo(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(pos.west())));
+		var shadow = h.spawn(PowersEntities.SHADOW_COMPANION, pos.above());
+		shadow.setNoAi(true);
+		shadow.setRevealed(true);
+		shadow.setNoGravity(true);
+		h.setBlock(pos, PowersBlocks.DARKNESS);
+		h.runAtTickTime(25, () -> {
+			h.assertTrue(owner.hasEffect(MobEffects.WITHER), "Control never received a Darkness pulse");
+			h.assertTrue(shadow.isAlive() && shadow.revealed() && !shadow.hasEffect(MobEffects.WITHER), "Darkness harmed visible Shadow");
+			shadow.setRevealed(false);
+			h.setBlock(pos, Blocks.AIR);
+			h.setBlock(pos, PowersBlocks.PURE_LIGHT);
+		});
+		h.runAtTickTime(50, () -> {
+			h.assertTrue(shadow.isAlive() && !shadow.hasEffect(MobEffects.WITHER) && !shadow.hasEffect(MobEffects.REGENERATION),
+					"Ambient effects reached a hidden Shadow");
+			h.succeed();
+		});
 	}
 }

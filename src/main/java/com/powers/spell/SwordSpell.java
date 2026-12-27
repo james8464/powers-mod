@@ -2,10 +2,10 @@ package com.powers.spell;
 
 import com.powers.PowersMod;
 import com.powers.item.ArtifactWeaponManager;
-import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.power.Ability;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 
 /** A spell selected by the blade still uses its grimoire transaction and cooldown. */
 public final class SwordSpell extends Ability {
@@ -18,10 +18,14 @@ public final class SwordSpell extends Ability {
 	}
 
 	static SpellDefinition selected(ServerPlayer player) {
-		if (!ArtifactWeaponManager.holds(player, ArtifactAlignment.DARKNESS)
-				|| !ArtifactWeaponManager.authorized(player, ArtifactAlignment.DARKNESS)) return null;
-		var action = ArtifactWeaponManager.selected(player, ArtifactAlignment.DARKNESS);
-		return action != null && action.ability() instanceof SwordSpell route ? route.spell : null;
+		for (InteractionHand hand : InteractionHand.values()) {
+			var alignment = ArtifactWeaponManager.alignment(player.getItemInHand(hand));
+			if (alignment == null || !ArtifactWeaponManager.authorized(player, alignment)
+					|| !ArtifactWeaponManager.holds(player, alignment)) continue;
+			var action = ArtifactWeaponManager.selected(player, alignment);
+			if (action != null && action.ability() instanceof SwordSpell route) return route.spell;
+		}
+		return null;
 	}
 
 	public boolean cast(ServerPlayer player) {

@@ -24,14 +24,14 @@ class ArtifactDominionRulesTest {
 	}
 
 	@Test
-	void swordBorrowsAllEightLightRitesWithoutChangingTheirEffectsOrItsOwnBlight() {
+	void relicsRequireTheirOwnAlignment() {
 		for (String id : java.util.List.of("call_radiant", "consecrate_ground", "covenant_chain",
 				"daybreak_wave", "heaven_gate", "solar_firmament", "second_dawn", "host_heaven")) {
-			for (ArtifactAlignment source : ArtifactAlignment.values()) {
-				var binding = ArtifactDominionRules.Binding.of(ArtifactActionCatalogue.find(source, "dominion/" + id));
-				assertEquals(source, binding.source(), id);
-				assertEquals(ArtifactAlignment.LIGHT, binding.effect(), id);
-			}
+			var action = ArtifactActionCatalogue.find(ArtifactAlignment.LIGHT, "dominion/" + id);
+			var binding = ArtifactDominionRules.Binding.of(action);
+			assertEquals(ArtifactAlignment.LIGHT, binding.source(), id);
+			assertEquals(ArtifactAlignment.LIGHT, binding.effect(), id);
+			org.junit.jupiter.api.Assertions.assertNull(ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, action.key()));
 		}
 		for (String id : java.util.List.of("call_hollowed", "blight_ground")) {
 			var binding = ArtifactDominionRules.Binding.of(ArtifactActionCatalogue.find(

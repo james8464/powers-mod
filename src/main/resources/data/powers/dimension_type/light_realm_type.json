@@ -8,9 +8,36 @@
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/ambient_light_color": "#ffffff",
     "minecraft:visual/fog_color": "#ffffff",
-    "minecraft:visual/fog_end_distance": 368.0,
-    "minecraft:visual/fog_start_distance": 112.0,
-    "minecraft:visual/sky_color": "#ffffff"
+    "minecraft:visual/fog_end_distance": 132.0,
+    "minecraft:visual/sky_fog_end_distance": 132.0,
+    "minecraft:visual/fog_start_distance": 6.0,
+    "minecraft:visual/sky_color": "#ffffff",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "powers:light_realm",
+        "min_delay": 45,
+        "max_delay": 160,
+        "replace_current_music": true
+      },
+      "creative": {
+        "sound": "powers:light_realm",
+        "min_delay": 45,
+        "max_delay": 160,
+        "replace_current_music": true
+      }
+    },
+    "minecraft:audio/ambient_sounds": {
+      "additions": [
+        {
+          "sound": "minecraft:block.amethyst_block.chime",
+          "tick_chance": 0.007
+        },
+        {
+          "sound": "minecraft:block.beacon.ambient",
+          "tick_chance": 0.0015
+        }
+      ]
+    }
   },
   "cardinal_light": "nether",
   "coordinate_scale": 1.0,

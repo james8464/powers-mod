@@ -28,7 +28,7 @@ import java.util.List;
 public final class LiveActionAcceptanceGameTests {
 	private static final List<String> SAFE_ACTIONS = List.of(
 			"size_shift", "starfall", "thunderclap", "speed_burst", "telekinesis",
-			"super_speed", "breezy_bash", "invisibility", "gravity_displacement",
+			"super_speed", "breezy_bash", "invisibility",
 			"ice_manipulation", "double_health");
 
 	@GameTest(maxTicks = 120)

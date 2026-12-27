@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
 
-/** Immutable, closed silhouette definitions for the twenty-three rank-ten innate powers. */
+/** Immutable, closed silhouette definitions for the twenty-two rank-ten innate powers. */
 public final class RankTenSilhouetteProfile {
 	public static final int MAX_PRIMITIVES = 64;
 	private static final Palette RADIANT = new Palette(0xFFF6D6, 0xE6B65C, 0xFFF9EB, 0.52);
@@ -109,8 +109,6 @@ public final class RankTenSilhouetteProfile {
 		put(profiles, "time_freeze", 14, s(-1.4, -1.4, 1.4, -1.4), s(1.4, -1.4, 1.4, 1.4),
 				s(1.4, 1.4, -1.4, 1.4), s(-1.4, 1.4, -1.4, -1.4), s(0, 0, 0, 0.95));
 		put(profiles, "forcefield", 15, r(0, 0, 1.55, 6), d(0, 0, 0.35), r(0, 0, 0.72, 6));
-		put(profiles, "gravity_displacement", 16, r(-0.6, 0, 0.86, 8), r(0.6, 0, 0.86, 8),
-				r(0, 0.75, 0.86, 8), d(0, 0, 0.28));
 		put(profiles, "vessel_possession", 17, r(-0.75, 0.65, 0.48, 8), r(0.75, 0.65, 0.48, 8),
 				s(-0.75, 0.15, 0, -1.0), s(0, -1.0, 0.75, 0.15), r(0, -0.35, 0.25, 6));
 		put(profiles, "astral_projection", 18, r(-0.45, 0, 0.9, 10), r(0.45, 0.2, 0.9, 10),
@@ -123,7 +121,7 @@ public final class RankTenSilhouetteProfile {
 				s(0, 0.9, 1.5, 1.8), s(0, -1.2, -1.3, -1.9), s(0, -1.2, 1.3, -1.9), r(0, 1.45, 0.7, 8));
 		put(profiles, "double_health", 22, r(-0.55, 0.2, 0.72, 8), r(0.55, 0.2, 0.72, 8),
 				r(0, -0.35, 1.5, 12), s(0, 0.7, 0, -1.3));
-		if (!profiles.keySet().equals(InnatePowerLevels.powerIds()) || profiles.size() != 23) {
+		if (!profiles.keySet().equals(InnatePowerLevels.powerIds()) || profiles.size() != 22) {
 			throw new IllegalStateException("rank-ten catalogue must exactly match innate powers");
 		}
 		if (profiles.values().stream().map(RankTenSilhouetteProfile::primitiveSignature).distinct().count()

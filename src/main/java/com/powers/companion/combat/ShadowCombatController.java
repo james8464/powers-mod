@@ -10,6 +10,9 @@ import com.powers.player.SkillSystem;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.power.state.MagicShieldManager;
+import com.powers.power.abilities.HorizonProjectiles;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -70,7 +73,23 @@ public final class ShadowCombatController {
 				new RuntimeState(encodedLearning));
 		String updated = completeCredit(level, owner, shadow, state, serverTick);
 		boolean holding = ShadowCompanionStore.get(owner).stance() == ShadowStance.STAY && !shadow.followingAttackOrder();
+		boolean canRescue = serverTick >= state.rescueReadyAt && serverTick - state.lastCastAt >= CAST_INTERVAL;
+		boolean intercept = canRescue && shadow.revealed() && !holding && shadow.distanceToSqr(owner) <= 256
+				&& shadow.energy() >= ShadowPowerCatalogue.find("forcefield").cost()
+				&& !MagicShieldManager.global().active(owner.getUUID(), serverTick)
+				&& !com.powers.companion.ShadowMagicState.actionsSuppressed(shadow) && incoming(owner);
 		LivingEntity target = chooseTarget(level, owner, shadow, holding);
+		// A shot can arrive before its shooter is visible. Preserve any chosen target.
+		if ((intercept || canRescue && target != null && needsWard(ratio(owner), threatens(owner, target),
+				serverTick, state.rescueReadyAt)) && ShadowPowerExecutor.protectOwner(level, shadow, owner, serverTick)) {
+			state.rescueReadyAt = serverTick + 600L;
+			state.lastCastAt = serverTick;
+			state.lastRole = ShadowEncounterRole.RESCUE;
+			if (target != null && !holding) move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
+			return new TickResult(true, updated, new ShadowTacticalPlanner.Decision(state.lastRole,
+					ShadowEngagementMode.RESCUE, ShadowPowerCatalogue.find("forcefield"),
+					ShadowTacticalPlanner.Movement.INTERPOSE, 1, 1, 0));
+		}
 		if (target == null) {
 			if (shadow.getTarget() != null) {
 				shadow.setTarget(null);
@@ -86,23 +105,10 @@ public final class ShadowCombatController {
 		if (!holding) shadow.setTarget(target);
 		shadow.getLookControl().setLookAt(target, 45, 45);
 
-		// Spend this cast protecting the owner. Never refresh or overwrite another ward.
-		if (needsWard(ratio(owner), threatens(owner, target), serverTick, state.rescueReadyAt)
-				&& serverTick - state.lastCastAt >= CAST_INTERVAL
-				&& ShadowPowerExecutor.protectOwner(level, shadow, owner, serverTick)) {
-			state.rescueReadyAt = serverTick + 600L;
-			state.lastCastAt = serverTick;
-			state.lastRole = ShadowEncounterRole.RESCUE;
-			if (!holding) move(shadow, owner, target, ShadowTacticalPlanner.Movement.INTERPOSE);
-			return new TickResult(true, updated, new ShadowTacticalPlanner.Decision(state.lastRole,
-					ShadowEngagementMode.RESCUE, ShadowPowerCatalogue.find("forcefield"),
-					ShadowTacticalPlanner.Movement.INTERPOSE, 1, 1, 0));
-		}
-
 		boolean visible = shadow.hasLineOfSight(target);
 		boolean unsafeFiringLane = !visible || allyInLane(level, owner, shadow, target);
 		ShadowCombatFacts facts = facts(owner, shadow, target, preference, unsafeFiringLane);
-		List<ShadowPowerAction> legal = new ArrayList<>(26);
+		List<ShadowPowerAction> legal = new ArrayList<>(ShadowPowerCatalogue.actions().size());
 		boolean ownerWarded = MagicShieldManager.global().active(owner.getUUID(), serverTick);
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {
 			if (holding && action.intent() == ShadowPowerAction.Intent.MOBILITY) continue;
@@ -207,6 +213,22 @@ public final class ShadowCombatController {
 				ratio(owner), ratio(shadow));
 		state.creditTarget = null;
 		return state.learning.encode();
+	}
+
+	private static boolean incoming(ServerPlayer owner) {
+		AABB body = owner.getBoundingBox().inflate(.35);
+		for (var shot : HorizonProjectiles.nearby(owner, body.inflate(16))) {
+			Vec3 start = shot.position();
+			Vec3 velocity = shot.getDeltaMovement().subtract(owner.getDeltaMovement());
+			if (velocity.dot(body.getCenter().subtract(start)) <= 0) continue;
+			var hit = body.clip(start, start.add(velocity.scale(8)));
+			if (hit.isEmpty()) continue;
+			double time = start.distanceTo(hit.get()) / velocity.length();
+			Vec3 end = start.add(shot.getDeltaMovement().scale(time));
+			if (owner.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
+					ClipContext.Fluid.NONE, shot)).getType() == HitResult.Type.MISS) return true;
+		}
+		return false;
 	}
 
 	static boolean needsWard(double health, boolean threatened, long tick, long readyAt) {

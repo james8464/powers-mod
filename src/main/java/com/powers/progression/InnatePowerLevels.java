@@ -100,9 +100,6 @@ public final class InnatePowerLevels {
 				"clock_sense", "frozen_projectiles", "contested_time", "eternal_instant");
 		put(shapes, "forcefield", 2.0, 2.8, 3.0, 0, 8.0,
 				"shared_shell", "reflective_ward", "siege_barrier", "absolute_aegis");
-		put(shapes, "gravity_displacement", 6.0, 3.2, 2.8, 8, 5.0,
-				"stable_orbit", "collapse,empowered_impact", "projectile_curvature",
-				"singularity_court,ancient_mastery");
 		put(shapes, "vessel_possession", 2.0, 4.0, 4.0, 0, 3.5,
 				"creature_vessel", "deep_control", "shared_senses", "sovereign_mind");
 		put(shapes, "astral_projection", 2.0, 4.0, 4.0, 0, 4.0,

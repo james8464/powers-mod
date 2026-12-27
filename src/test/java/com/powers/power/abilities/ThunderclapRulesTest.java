@@ -1,5 +1,6 @@
 package com.powers.power.abilities;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,11 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ThunderclapRulesTest {
 	@Test
-	void waveIsWideForwardFacingAndRangeBounded() {
-		assertTrue(ThunderclapRules.inCone(0.0, 10.0, 0.0, 1.0, 32.0));
-		assertTrue(ThunderclapRules.inCone(8.0, 10.0, 0.0, 1.0, 32.0));
-		assertFalse(ThunderclapRules.inCone(0.0, -10.0, 0.0, 1.0, 32.0));
-		assertFalse(ThunderclapRules.inCone(0.0, 33.0, 0.0, 1.0, 32.0));
+	void pressureFollowsTheAimAndFadesWithDistanceAndAngle() {
+		Vec3 aim = new Vec3(0, 1, 0);
+		double near = ThunderclapRules.pressure(new Vec3(0, 2, 0), aim, 32);
+		double far = ThunderclapRules.pressure(new Vec3(0, 10, 0), aim, 32);
+		double edge = ThunderclapRules.pressure(new Vec3(8, 6, 0), aim, 32);
+		assertTrue(near > far && far > edge && edge > 0);
+		assertEquals(0, ThunderclapRules.pressure(new Vec3(0, -10, 0), aim, 32));
+		assertEquals(0, ThunderclapRules.pressure(new Vec3(0, 33, 0), aim, 32));
+		assertEquals(0, ThunderclapRules.pressure(new Vec3(0, 0, 2), aim, 32));
 	}
 
 	@Test

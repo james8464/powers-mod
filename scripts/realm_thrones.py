@@ -219,7 +219,7 @@ def detail(site, dark, blocks, put):
             if d == 2:
                 block(x, 5, z, glass)
     for y in range(1, 10):
-        orbit(0, y, 3, "amethyst_block" if y == 1 else shine if y in (2, 7) else glass)
+        orbit(0, y, 3, jewel if y == 1 else shine if y in (2, 7) else glass)
     for y, radius in enumerate((4, 5, 6, 7, 8, 8, 9), 6):
         for x in range(-radius, radius+1):
             for z in range(-radius, radius+1):

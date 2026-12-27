@@ -3,7 +3,6 @@ package com.powers.realm;
 import com.powers.fx.CastPalette;
 
 import com.powers.PowerStatusEffects;
-import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
@@ -34,11 +33,12 @@ public final class RealmMindscapeManager {
 		if (!pulse && RealmLandmarkConstruction.activeTaskCount() == 0) return;
 		Map<ServerLevel, RealmKind> activeRealms = new LinkedHashMap<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			RealmKind kind = kind(player);
+			RealmKind kind = RealmAffinity.kind(player.level());
 			if (kind == null) continue;
 			ServerLevel level = (ServerLevel) player.level();
 			activeRealms.put(level, kind);
 			if (!pulse || !GlobalTimeStopManager.mayAct(player)) continue;
+			RealmAffinity.reconcile(player, kind);
 			RealmEventManager.tickPlayer(player, level, kind);
 			enforceTether(player, level, kind);
 			discoverMemories(player, level, kind);
@@ -51,13 +51,6 @@ public final class RealmMindscapeManager {
 			RealmLandmarkConstruction.tick(entry.getKey(), entry.getValue(), data);
 			if (pulse) RealmHeraldManager.tick(entry.getKey(), entry.getValue());
 		}
-	}
-
-	private static RealmKind kind(ServerPlayer player) {
-		var id = player.level().dimension().identifier();
-		if (id.equals(PowersMod.id("light_realm"))) return RealmKind.LIGHT;
-		if (id.equals(PowersMod.id("dark_realm"))) return RealmKind.DARK;
-		return null;
 	}
 
 	private static void enforceTether(ServerPlayer player, ServerLevel level, RealmKind kind) {

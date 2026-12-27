@@ -50,7 +50,7 @@ public final class ShadowGuard {
 		if (target == null || !target.isAlive() || target.isRemoved() || target.isSpectator()
 				|| !PrivateCompanionRules.hasShadowSelf(SkillSystem.hasDarknessTag(target),
 						SkillSystem.effectiveLevel(target))) return false;
-		boolean protectedByBlade = ArtifactWeaponManager.carries(target, ArtifactAlignment.DARKNESS);
+		boolean protectedByBlade = !AmethystDampening.update(target) && ArtifactWeaponManager.carries(target, ArtifactAlignment.DARKNESS);
 		ShadowCalloutRuntime.purification(target, protectedByBlade);
 		return protectedByBlade;
 	}
@@ -78,7 +78,7 @@ public final class ShadowGuard {
 		boolean free = TestingOverrides.energyDisabled(id);
 		boolean ready = remaining <= 0 || TestingOverrides.cooldownsDisabled(id);
 		boolean holding = remaining > RECHARGE - HOLD && remaining <= RECHARGE;
-		if (!GlobalTimeStopManager.mayAct(owner) || AmethystDampening.isDampened(owner)
+		if (!GlobalTimeStopManager.mayAct(owner) || AmethystDampening.update(owner)
 				|| ShadowMagicState.actionsSuppressed(body)
 				|| body.revealed() && owner.distanceToSqr(body) > 24.0 * 24.0
 				|| !holding && (!ready || !free && body.energy() < COST)) {

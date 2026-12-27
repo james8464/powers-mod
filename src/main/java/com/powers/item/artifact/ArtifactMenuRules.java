@@ -32,16 +32,7 @@ public final class ArtifactMenuRules {
 	}
 
 	/** Returns the authored selector value for abilities that actually expose one. */
-	public static int selectionVariant(String abilityPath, int sizeOption, int gravityOption) {
-		return switch (abilityPath == null ? "" : abilityPath) {
-			case "size_shift" -> sizeOption;
-			case "gravity_displacement" -> normalizeGravityOption(gravityOption);
-			default -> -1;
-		};
-	}
-
-	/** Keeps malformed or absent selector state on the non-destructive orbit mode. */
-	public static int normalizeGravityOption(int option) {
-		return option >= 0 && option <= 2 ? option : 1;
+	public static int selectionVariant(String abilityPath, int sizeOption) {
+		return "size_shift".equals(abilityPath) ? sizeOption : -1;
 	}
 }

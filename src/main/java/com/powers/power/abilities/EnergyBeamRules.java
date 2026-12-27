@@ -9,7 +9,6 @@ import java.util.Optional;
 /** Pure, finite rules for the server-owned Sunfire Energy Beam channel. */
 public final class EnergyBeamRules {
 	public static final int FOCUS_TICKS = 8;
-	public static final int TOTAL_TICKS = 40;
 	private static final int DAMAGE_INTERVAL = 10;
 	private static final int MAX_STREAK = 3;
 	private static final int MAX_SPLITS = 2;
@@ -20,8 +19,7 @@ public final class EnergyBeamRules {
 	/** The authoritative lifecycle phase of one beam channel. */
 	public enum Phase {
 		FOCUS,
-		FIRING,
-		FINISHED
+		FIRING
 	}
 
 	/** A terminal material or ward that visibly transforms or stops the ray. */
@@ -49,8 +47,7 @@ public final class EnergyBeamRules {
 	public static Phase phase(long startedAt, long currentTick) {
 		long age = age(startedAt, currentTick);
 		if (age < FOCUS_TICKS) return Phase.FOCUS;
-		if (age < TOTAL_TICKS) return Phase.FIRING;
-		return Phase.FINISHED;
+		return Phase.FIRING;
 	}
 
 	/** Returns how many whole focus ticks remain before the first damage beat. */
@@ -63,10 +60,10 @@ public final class EnergyBeamRules {
 		return phase(startedAt, currentTick) == Phase.FIRING;
 	}
 
-	/** Returns true only for the four authored damage beats after focus. */
+	/** Returns true only for damage beats after focus. */
 	public static boolean damageBeat(long startedAt, long currentTick) {
 		long age = age(startedAt, currentTick);
-		return age >= FOCUS_TICKS && age < TOTAL_TICKS
+		return age >= FOCUS_TICKS
 				&& (age - FOCUS_TICKS) % DAMAGE_INTERVAL == 0L;
 	}
 
@@ -156,10 +153,9 @@ public final class EnergyBeamRules {
 
 	/** Keeps a channel alive only while all authority and suppression invariants hold. */
 	public static boolean channelContinues(boolean ownerPresent, boolean sameDimension,
-			boolean ownerAlive, boolean ownerDampened, boolean ownerFrozen, boolean ownsPower,
-			long currentTick, long expiresAt) {
+			boolean ownerAlive, boolean ownerDampened, boolean ownerFrozen, boolean ownsPower) {
 		return ownerPresent && sameDimension && ownerAlive && !ownerDampened && !ownerFrozen
-				&& ownsPower && currentTick < expiresAt;
+				&& ownsPower;
 	}
 
 	private static long age(long startedAt, long currentTick) {

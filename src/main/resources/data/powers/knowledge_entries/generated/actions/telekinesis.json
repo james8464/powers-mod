@@ -11,7 +11,7 @@
     "CHANNEL",
     "CONTROL"
   ],
-  "answer": "Wait until a volley closes in. Aim back at the archer and release to throw the shots back.",
+  "answer": "Lift a target and look where you want it. Cast again to throw, or sneak and cast to drop it. Aim into open air to catch a volley.",
   "sources": [
     "docs/gameplay/shadow-advice.md",
     "docs/interactions/action-catalogue.md"

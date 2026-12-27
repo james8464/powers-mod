@@ -7,6 +7,7 @@ import com.powers.power.abilities.VesselPossessionAbility;
 import com.powers.power.artifact.ArtifactGuardianSummons;
 import com.powers.power.state.PowerEntityState;
 import com.powers.realm.ArchivistLifecycle;
+import com.powers.realm.RealmAffinity;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -47,6 +48,10 @@ public final class EntityRuntimeLifecycle {
 						new PowerEntityState.ControlledShot(owner.getUUID(), host.getUUID()));
 			}
 			ArchivistLifecycle.loaded(entity, level);
+			if (entity instanceof LivingEntity living) {
+				var kind = RealmAffinity.kind(level);
+				if (kind != null || entity instanceof ServerPlayer) RealmAffinity.reconcile(living, kind);
+			}
 			NamedLivingTargetIndex.track(entity);
 			if (entity instanceof EchoClone echo && echo.ownerId() != null) {
 				ECHOES.computeIfAbsent(echo.ownerId(), ignored -> new HashSet<>()).add(echo);

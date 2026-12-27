@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased · Threshold
+## Unreleased · Penumbra
+
+- Amethyst suppresses magic even in testing mode. Items on your cursor and in equipment slots count. Dropping a toggle no longer leaves its powers running.
+- Each sword has one searchable list, strongest first. The Shadow Sword has 58 actions and gains 10% melee damage per Darkness rank. The Heavenly Partisan has 61 actions. Each keeps the other’s exclusive magic out.
+- Telekinesis catches incoming shots, moves targets, throws or releases them. It replaces Gravity Displacement. Existing loadouts keep their valid choices.
+- Energy Beam burns continuously for 18 energy per second until recast. Ice coats terrain and freezes targets. Cover, aim and distance now shape Thunderclap.
+- Shadow resists hits, has ten hearts and heals one heart every five ticks away from amethyst and Pure Light. Darkness no longer wounds him. He can ward an incoming shot and explain what is blocking your magic.
+- New terrain in the Dark Realm uses dormant Darkness. The Light Realm has a brighter sky and luminous terrain. Each has its own score and strengthens its native side. Old chunks retain their existing blocks.
+- Heavenfall cuts a deep centre with a sloped rim. Its flash follows excavation and its ringing fades over 34 seconds. Reduced flash and tinnitus controls remain available.
+
+### Threshold
 
 - Spend three Minecraft days as a guest in the Dark Realm to become infected. Leaving voluntarily clears exposure. Forced disconnects preserve progress.
 - Rank 8–10 sword wielders can infuse or purify a stationary player with 30 lightning strikes. A step, a forcefield or a long pause breaks the charge.

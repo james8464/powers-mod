@@ -3,8 +3,22 @@ package com.powers.item.artifact;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ArtifactSelectionMigrationTest {
+	@Test
+	void forbiddenAndRemovedKeysRepairSavesButCannotRebindTheWheel() {
+		for (ArtifactAlignment side : ArtifactAlignment.values()) {
+			String forbidden = side == ArtifactAlignment.DARKNESS ? "dominion/second_dawn" : "unique/blight_ground";
+			for (String key : java.util.List.of(forbidden, "innate/gravity_displacement", "bad/key")) {
+				assertEquals("innate/lightning_strike", ArtifactSelectionMigration.migrate(side, key, 10));
+				assertNull(ArtifactSelectionMigration.requested(side, key, 10));
+			}
+			assertEquals("innate/lightning_strike",
+					ArtifactSelectionMigration.requested(side, "innate/lightning_strike", 10));
+		}
+	}
+
 	@Test
 	void currentAndRoutedKeysAreStable() {
 		assertEquals("unique/blight_ground", ArtifactSelectionMigration.migrate(

@@ -35,7 +35,7 @@ def plan(output, short=False):
         innates = [s.replace("{NoAI:1b,PersistenceRequired:1b}",
                              "{NoAI:1b,NoGravity:1b,PersistenceRequired:1b}")
                    for s in archived("dark-routed-innates")]
-        # Reset the range after gravity, flight and destructive casts. Keep targets above craters.
+        # Reset the range after knockback, flight and destructive casts. Keep targets above craters.
         for tick in (2442, 2802, 2932, 3072):
             innates.extend([f"{tick}\tCOMMAND\tfill 798 100 798 802 100 806 minecraft:stone",
                             f"{tick+2}\tCOMMAND\tfill 798 101 798 802 105 806 minecraft:air",
@@ -117,7 +117,10 @@ def plan(output, short=False):
             (13120, "COMMAND", "item replace entity @s weapon.mainhand with powers:imported_book_grimoire_blight"),
             (13135, "GRIMOIRE", "book_grimoire_blight 0"), (13160, "USE", "main"),
             (13225, "SCREENSHOT", "paired-reading")]
-        offset = 86 + 50 * sum(op == "ARTIFACT" for _, op, _ in first)
+        # The archived Starfall, Plant Healing and Light Crystal groups each switch to
+        # the Partisan and back. live_menus waits 16 ticks per switch before binding.
+        blade_swaps = 3 * 2 * 16
+        offset = 86 + blade_swaps + 50 * sum(op == "ARTIFACT" for _, op, _ in first)
         first.extend((t - offset, op, arg) for t, op, arg in finale)
         # A second pass targets an actual consenting player, independent of mob positioning.
         duel = [

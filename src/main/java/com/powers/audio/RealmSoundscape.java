@@ -139,7 +139,7 @@ public final class RealmSoundscape {
 		}
 		voice.next = voice.beat < voice.scene.beats.size()
 				? voice.started + voice.scene.beats.get(voice.beat).delay
-				: now + (realm == null ? 1_000 : 190) + player.getRandom().nextInt(realm == null ? 1_200 : 260);
+				: now + (realm == null ? 1_000 : realm == RealmAtlas.DARK ? 80 : 140) + player.getRandom().nextInt(realm == null ? 1_200 : realm == RealmAtlas.DARK ? 135 : 205);
 	}
 
 	static Vec3 origin(Vec3 start, Vec3 facing, int side, Beat beat) {

@@ -18,7 +18,7 @@ public final class ShadowMagicState {
 	public static ShadowEnergyRules.TickResult tick(ServerPlayer owner,
 			ShadowCompanionEntity shadow) {
 		ServerLevel level = (ServerLevel) shadow.level();
-		boolean amethyst = shadow.revealed() && !TestingOverrides.unrestricted(owner.getUUID()) && AmethystDampening.update(shadow);
+		boolean amethyst = shadow.revealed() && AmethystDampening.update(shadow);
 		boolean channeling = ShadowConjurationManager.active(owner.getUUID());
 		boolean linked = !channeling && owner.level() == level
 				&& owner.distanceToSqr(shadow) <= 24.0 * 24.0;
@@ -30,6 +30,9 @@ public final class ShadowMagicState {
 				linked, darkness, pureLight, amethyst,
 				TestingOverrides.energyDisabled(owner.getUUID())));
 		shadow.setEnergy(result.energy());
+		// One heart per five-tick pulse. Pure Light and amethyst shut down the recovery.
+		if (shadow.isAlive() && shadow.getHealth() < shadow.getMaxHealth() && !pureLight && !amethyst
+				&& !AmethystDampening.isDampened(owner)) shadow.heal(2.0F);
 		if (result.pureLightHarm() && shadow.tickCount % 20 == 0 && shadow.isAlive()) {
 			shadow.hurtServer(level, shadow.damageSources().magic(), 3.0F);
 			PowerFx.coloredBurst(level, shadow.getEyePosition(), 0xFFF5C7, 10, 0.42);
@@ -41,7 +44,8 @@ public final class ShadowMagicState {
 	}
 
 	public static boolean actionsSuppressed(ShadowCompanionEntity shadow) {
-		return shadow.revealed() && !TestingOverrides.unrestricted(shadow.ownerId())
-				&& shadow.hasEffect(PowersEffects.AMETHYST_POISONING);
+		return (shadow.revealed() && shadow.hasEffect(PowersEffects.AMETHYST_POISONING))
+				|| shadow.ownerId() != null && shadow.level() instanceof ServerLevel level
+				&& AmethystDampening.isDampened(level.getServer().getPlayerList().getPlayer(shadow.ownerId()));
 	}
 }

@@ -702,7 +702,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		context.waitTick();
 		var all = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
-		if (!"ALL".equals(all.selectedCategoryTab()) || all.results() != snapshots.size()) {
+		if (!"rite/horizon".equals(all.firstActionKey()) || all.results() != snapshots.size()) {
 			throw new AssertionError("Sword catalogue did not open with all actions: " + all);
 		}
 		context.takeScreenshot("powers-shadow-library");
@@ -724,7 +724,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		context.waitTick();
 		var all = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
-		if (!"ALL".equals(all.selectedCategoryTab()) || all.results() != actions.size()) {
+		if (!"rite/horizon".equals(all.firstActionKey()) || all.results() != actions.size()) {
 			throw new AssertionError("Light catalogue did not show its full action list: " + all);
 		}
 		context.takeScreenshot("powers-light-library");
@@ -771,7 +771,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		ClientAcceptanceScreens.CatalogueProbe searched = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
 		if (searched.results() != 1 || searched.firstActionLabel().isBlank()
-				|| !searched.noCategoryTabSelected()) {
+				|| !"innate/invisibility".equals(searched.firstActionKey())) {
 			throw new AssertionError("Default-surface global search did not isolate unbound Invisibility: " + searched);
 		}
 		context.runOnClient(client -> ClientAcceptanceScreens.moveDown(
@@ -816,18 +816,12 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 		context.waitTick();
 		ClientAcceptanceScreens.CatalogueProbe cleared = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
-		if (!"FAVOURITES".equals(cleared.selectedCategoryTab())) {
-			throw new AssertionError("Clearing global search did not restore the chosen category tab: " + cleared);
+		if (cleared.results() != before.results() || !"rite/horizon".equals(cleared.firstActionKey())) {
+			throw new AssertionError("Clearing search did not restore the full ranked list: " + cleared);
 		}
-		context.clickScreenButton("Rites");
-		context.waitTick();
 		String riteKey = "rite/horizon";
 		context.runOnClient(client -> {
 			var screen = (ArtifactCatalogueScreen) client.gui.screen();
-			var rites = ClientAcceptanceScreens.catalogueProbe(screen);
-			if (rites.results() != com.powers.power.rites.Rite.DIAL.size()) {
-				throw new AssertionError("Incomplete rite tab: " + rites);
-			}
 			ClientAcceptanceScreens.selectResult(screen, "Event Horizon", riteKey);
 			ClientAcceptanceScreens.bindEighth(screen);
 		});
@@ -835,13 +829,8 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 				server.getPlayerList().getPlayers().getFirst(), ArtifactAlignment.DARKNESS).get(7).equals(riteKey));
 		context.waitFor(client -> client.gui.screen() instanceof ArtifactCatalogueScreen screen
 				&& riteKey.equals(ClientAcceptanceScreens.eighthSlot(screen)));
-		context.clickScreenButton("Spells");
-		context.waitTick();
 		context.runOnClient(client -> {
 			var screen = (ArtifactCatalogueScreen) client.gui.screen();
-			var spells = ClientAcceptanceScreens.catalogueProbe(screen);
-			int expected = SpellRegistry.defaults().definitions().stream().mapToInt(book -> book.spells().size()).sum();
-			if (spells.results() != expected) throw new AssertionError("Incomplete spells tab: " + spells);
 			ClientAcceptanceScreens.selectResult(screen, "Soul Compass", "spell/soul_compass");
 		});
 		context.clickScreenButton("Equip action");
@@ -891,7 +880,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 	private static void verifyTenThousandActionProductionScreen(ClientGameTestContext context) {
 		context.runOnClient(client -> client.gui.setScreen(ClientAcceptanceScreens.syntheticCatalogue(10_000)));
 		context.waitTick();
-		context.runOnClient(client -> ClientAcceptanceScreens.searchInnate(
+		context.runOnClient(client -> ClientAcceptanceScreens.searchDefault(
 				(ArtifactCatalogueScreen) client.gui.screen(), ""));
 		ClientAcceptanceScreens.CatalogueProbe before = context.computeOnClient(client ->
 				ClientAcceptanceScreens.catalogueProbe((ArtifactCatalogueScreen) client.gui.screen()));
@@ -904,7 +893,7 @@ public final class PowersClientGameTests implements FabricClientGameTest {
 			throw new AssertionError("10,000-action production wheel did not scroll without allocation: "
 					+ before + " -> " + scrolled);
 		}
-		context.runOnClient(client -> ClientAcceptanceScreens.searchInnate(
+		context.runOnClient(client -> ClientAcceptanceScreens.searchDefault(
 				(ArtifactCatalogueScreen) client.gui.screen(), "synthetic 9999"));
 		context.runOnClient(client -> ClientAcceptanceScreens.refreshSynthetic(
 				(ArtifactCatalogueScreen) client.gui.screen(), 101L));

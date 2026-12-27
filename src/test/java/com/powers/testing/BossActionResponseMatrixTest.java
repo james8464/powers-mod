@@ -185,14 +185,6 @@ class BossActionResponseMatrixTest {
 	}
 
 	@Test
-	void artifactGravityPullMovesEveryBoss() {
-		for (var boss : BossActionResponseMatrix.Boss.values()) {
-			assertEquals(BossActionResponseMatrix.Response.EFFECTIVE,
-					BossActionResponseMatrix.responseFor("artifact/darkness/innate/gravity_displacement", boss));
-		}
-	}
-
-	@Test
 	void artifactBreezyBashMovesEveryBoss() {
 		for (var boss : BossActionResponseMatrix.Boss.values()) {
 			assertEquals(BossActionResponseMatrix.Response.EFFECTIVE,

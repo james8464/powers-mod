@@ -15,7 +15,7 @@ GENERATED_DIRECTORY = Path("src/main/resources/data/powers/knowledge_entries/gen
 COVERAGE_REPORT = Path("docs/gameplay/knowledge-coverage.md")
 EXPECTED_COUNTS = {
     "items": 260,
-    "actions": 66,
+    "actions": 65,
     "ranks": 56,
     "realms": 3,
     "interaction_rules": 52,

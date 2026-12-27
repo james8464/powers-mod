@@ -10,6 +10,7 @@ import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.CombatTerrainImpact;
 import com.powers.power.abilities.CombatTerrainRules;
+import com.powers.power.abilities.ThunderclapAbility;
 import com.powers.power.abilities.ThunderclapEnvironment;
 import com.powers.power.abilities.ThunderclapRules;
 import com.powers.protection.PowerProtectionAdapters;
@@ -23,6 +24,23 @@ import net.minecraft.world.phys.Vec3;
 /** Live proof for rank-wide fragile terrain work and enclosure-gated directional echo. */
 public final class ThunderclapGameTests {
 	private static final String CLAIM_FIXTURE = "pwr011_claim_fixture";
+
+	@GameTest(padding = 48)
+	public void stoneCoverStopsThePressureWave(GameTestHelper h) {
+		var caster = RiteTestPilot.survival(h);
+		caster.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 3, 1))), 0, 0);
+		var open = h.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(2, 3, 6));
+		var covered = h.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 3, 6));
+		for (int y = 2; y <= 5; y++) {
+			for (int x = 4; x <= 6; x++) h.setBlock(new BlockPos(x, y, 4), Blocks.STONE);
+		}
+		float health = covered.getHealth();
+		h.assertTrue(new ThunderclapAbility().activate(caster, PlayerPowers.get(caster)), "Clap refused");
+		h.assertTrue(covered.getHealth() == health && covered.getDeltaMovement().equals(Vec3.ZERO),
+				"Clap punched through stone");
+		h.assertTrue(open.getHealth() < health, "Exposed bystander was missed");
+		h.succeed();
+	}
 
 	@GameTest
 	public void darknessArtifactThunderclapHitsEveryBoss(GameTestHelper helper) {

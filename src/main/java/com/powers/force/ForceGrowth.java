@@ -99,7 +99,7 @@ public final class ForceGrowth {
 		if (entry == null || entry.kind() != kind || entry.towardSource.isEmpty()) return 0;
 		BlockPos parent = pos.relative(entry.towardSource.get());
 		if (!LoadedChunks.contains(level, parent)) return -1;
-		if (level.getBlockState(parent).is(kind.block())) {
+		if (LivingForceKind.from(level.getBlockState(parent)) == kind) {
 			Imprint earlier = get(level, parent);
 			if (earlier == null || earlier.depth < entry.depth) return entry.depth;
 		}

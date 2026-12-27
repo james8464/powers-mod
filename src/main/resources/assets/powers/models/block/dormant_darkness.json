@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "powers:block/darkness",
+    "down": "powers:block/darkness",
+    "up": "minecraft:block/coal_block",
+    "north": "minecraft:block/basalt_side",
+    "south": "minecraft:block/basalt_side",
+    "west": "minecraft:block/basalt_side",
+    "east": "minecraft:block/basalt_side"
+  }
+}

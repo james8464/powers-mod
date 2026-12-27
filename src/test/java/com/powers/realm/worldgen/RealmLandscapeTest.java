@@ -87,6 +87,43 @@ class RealmLandscapeTest {
 		}
 	}
 
+	@Test
+	void darkBedrockCoursesAndWildernessSurfaceArePredominantlyRealmStone() {
+		// Replace the registered block with a marker in the bootstrap-only fixture.
+		var stone = Blocks.COAL_BLOCK.defaultBlockState();
+		int[] totals = new int[2];
+		int darkSurface = 0;
+		for (int x = -1248; x < -1168; x += 16) {
+			for (int z = -1120; z < -1040; z += 16) {
+				int[] ground = new int[256];
+				boolean[] surface = new boolean[256];
+				new RealmLandscape(RealmAtlas.DARK, x, z, (a, y, b, state) -> {
+					int i = (a & 15) * 16 + (b & 15);
+					if (state.is(Blocks.BEDROCK)) { ground[i] = y + 10; return; }
+					if (y > ground[i]) return;
+					boolean dark = RealmMaterials.terrain(RealmAtlas.DARK, state, stone, y) == stone;
+					totals[0]++;
+					if (dark) totals[1]++;
+					if (y == ground[i]) surface[i] = dark;
+				}, Blocks.SEA_LANTERN).paint();
+				for (boolean dark : surface) if (dark) darkSurface++;
+			}
+		}
+		assertTrue(totals[1] > totals[0] * .60);
+		assertTrue(darkSurface > 80 * 80 * .68);
+	}
+
+	@Test
+	void pathLampsAreDimAndTheRadiantRealmRetainsItsBrightness() {
+		var lamp = Blocks.PEARLESCENT_FROGLIGHT.defaultBlockState();
+		assertEquals(4, RealmMaterials.lamp(lamp, 64).getLightEmission());
+		assertEquals(8, RealmMaterials.lamp(lamp, 80).getLightEmission());
+		var sun = Blocks.SEA_LANTERN.defaultBlockState();
+		var marker = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+		assertEquals(marker, RealmMaterials.terrain(RealmAtlas.LIGHT, sun, marker, 64));
+		assertEquals(sun, RealmMaterials.terrain(RealmAtlas.BETWEEN, sun, marker, 64));
+	}
+
 	private static int[] tops(RealmAtlas realm, int x, int z) {
 		int[] result = new int[256];
 		Arrays.fill(result, -64);

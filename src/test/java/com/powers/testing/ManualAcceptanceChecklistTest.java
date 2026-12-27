@@ -40,7 +40,10 @@ class ManualAcceptanceChecklistTest {
 			assertTrue(text.contains("`" + entry.id() + "`"), entry.id());
 		}
 		assertEquals(260, text.lines().filter(line -> line.startsWith("| item | `powers:")).count());
-		assertEquals(23, text.lines().filter(line -> line.startsWith("| innate | ")).count());
+		assertEquals(22, text.lines().filter(line -> line.startsWith("| innate | ")).count());
+		assertEquals(com.powers.item.artifact.ArtifactActionCatalogue.all().size(),
+				text.lines().filter(line -> line.startsWith("| artifact | ")).count(),
+				"Removed and cross-allegiance routes must leave the checklist");
 		assertEquals(11, text.lines().filter(line -> line.startsWith("| screen | ")).count());
 		assertEquals(32, text.lines().filter(line -> line.startsWith("| command | ")).count());
 		assertFalse(text.lines().anyMatch(line -> line.startsWith("| ")

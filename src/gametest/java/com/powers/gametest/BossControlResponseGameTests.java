@@ -295,7 +295,7 @@ public final class BossControlResponseGameTests {
 	private static void telekinesis(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
 		var origin = helper.absolutePos(new BlockPos(4, 2, 4));
-		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+		caster.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(origin), 0, 0);
 		var data = PlayerPowers.get(caster);
 		data.setSlots(caster, List.of("powers:telekinesis", "powers:flight", "powers:forcefield"));
 		if (artifact) {
@@ -322,8 +322,12 @@ public final class BossControlResponseGameTests {
 				== AbilityActivationService.Result.ACTIVATED, "Actual Telekinesis activation failed");
 		helper.assertTrue(data.energy() < energy && ActivationCooldowns.remainingTicks(caster, ability) > 0,
 				"Telekinesis bypassed energy or cooldown");
-		double normal = ordinary.getDeltaMovement().length();
-		helper.assertTrue(normal > 0, "Ordinary control target was not moved");
+		double strength = Math.min(1.35, com.powers.progression.PowerScalingService
+				.forPlayer(caster, "telekinesis").potencyMultiplier());
+		double normal = Math.hypot(2.2, .7) * strength;
+		helper.assertTrue(ordinary.getDeltaMovement().lengthSqr() == 0,
+				"Unselected target behind the caster was moved");
+		helper.assertFalse(ability.isSelectionAction(caster), "Boss resistance allowed sustained control");
 		helper.assertTrue(Math.abs(boss.getDeltaMovement().length() - normal * 0.30) < 1.0e-6,
 				"Boss did not receive exactly 30% of the ordinary Telekinesis impulse");
 		helper.runAtTickTime(2, () -> {

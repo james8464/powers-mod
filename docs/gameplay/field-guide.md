@@ -1,17 +1,24 @@
 # Field guide to powers and counterplay
 
-## Set up the Shadow Sword
+## Penumbra checks
 
-Carry the sword as a Darkness player. Rank 1 opens the original catalogue. Darkness Infusion requires rank 8. Casting still needs energy, a ready cooldown, a valid target and permission to affect it.
+- Carry one amethyst shard or stand within six blocks of a cluster. Try a power key, sword and spell. Amethyst should stop them even in testing mode. Empty your cursor, equipment and inventory into a chest, then move clear. A powered ward reaches twenty blocks.
+- Reveal Shadow near active Darkness. Watch him recover one heart per quarter second after a hit. Pure Light or amethyst interrupts healing. Ask **Shadow, are you hurt?** or **Shadow, why can’t I cast?**. With Shadow close and following, let a skeleton shoot at you. He can raise a ward before the first hit, with thirty seconds between rescues.
+- Visit freshly generated areas of the two realms. Turn up Music for the separate scores. A native fighter gains 20% melee damage, four armour points and 15% knockback resistance in the matching realm.
+- Test Heavenfall in a disposable world. Expect an extended whiteout and a high ringing note. Use the reduced flash and tinnitus controls before casting if you prefer less intense effects.
 
-1. **Sneak and use the sword** to open the wheel. Click **Catalogue** or press Enter in the centre. Releasing Shift there leaves the wheel open on both weapons. Scan the columns of icons and names. **All** opens first. Search across schools or choose a tab. **Relics** includes both the sword and Partisan arts.
+## Set up the Shadow Sword or Heavenly Partisan
+
+Darkness players wield the **Shadow Sword**. Light players wield the **Heavenly Partisan**. Each weapon has its own wheel. Testing mode lets you try either weapon while keeping their catalogues distinct. In normal play, check rank, energy, cooldown, target and consent before casting.
+
+1. **Sneak and use** to open the wheel. Click **Catalogue** or press Enter in the centre. Releasing Shift there keeps the wheel open. Innate powers, crystal powers, relics and spells share one list, strongest first. Read down each column or type a name to search.
 2. **Equip one action** by double-clicking it, or select the row and click **Equip action**. Press Enter on a focused result to equip it. Use the sword normally to cast. Equipping leaves your eight saved slots alone.
-3. **Change the wheel** by selecting a row and clicking a numbered slot below. With the row focused, the number keys work too. If the action already occupies another slot, the two swap. Press Escape to inspect the saved wheel. **Saved** shows the current order and **Recent** recalls previous selections.
+3. **Change the wheel** by selecting a row and clicking a numbered slot below. With the row focused, the number keys work too. If the action already occupies another slot, the two swap. Press Escape to inspect the saved wheel.
 4. **In combat**, left-click a wheel icon or press 1–8 to equip. Right-click an icon to cast its crouching version immediately. Recast a held rite to end it. By default, releasing Shift over a power selects it. The optional release-to-cast control changes this to an immediate cast.
 
 In a disposable PvP world, have both players run `/powers consent teleport allow` to test forced movement. Use `/powers consent teleport deny` to opt out again.
 
-For a first duel, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Dispel, Last Thread** in that order. For a rescue, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom**. Keep the person you're rescuing clear of Inferno.
+For a first duel with either blade, try **Forcefield, Lightning Strike, Speed Burst, Ice Manipulation, Energy Beam, Red Grip, Time Freeze, Last Thread**. With the Partisan, swap Ice Manipulation and Energy Beam for **Hearth Sanctuary** and **Life Bloom** to rescue an ally. With the Shadow Sword, equip **Dispel** and **Unbinding** to break through defences.
 
 For a stationary armoured target, stand where it should appear and run `/powers testing actor spawn profile 10,darkness,false,true,false,fireball`. The six fields are rank, alignment, consent, armour, mobility and action. Set mobility to `true` for an opponent that can fight back. Use `/powers testing actor spawn Sparring` for a named opponent with the default settings.
 
@@ -67,12 +74,11 @@ Use **V**, **X** and **C** for your three innate slots. **B** opens progression.
 | Forcefield | Raise it before a volley. Nearby allies get separate shells. Watch the impact ripple and return fire. | Keep landing hits until it breaks. The breaking hit is absorbed. Crouch to decline a shared shield. |
 | Lightning Strike | Aim at a flier’s body or the Wither’s outer heads. Hit a wet group or strike Event Horizon with teammates. | Shelter under a roof. A rod grounds a chain. Spread out. |
 | Fireball | Chip a wall or floor with a quick shot, or crouch-cast to park a shot, cast standing to charge and crouch-cast again to launch. | Punch it back, raise a ward or move behind cover. |
-| Thunderclap | Turn into a charge and stun the group. Follow with a beam while the front line is exposed. | Flank the cone and keep a second attacker outside it. |
-| Energy Beam | Keep the twin eye beams on one moving target to build heat. Sweep a bridge after Ice slows the crossing. | Break sight between pulses or interpose a ward. |
+| Thunderclap | Aim at a charging group or up at a flier. The pressure wave knocks enemies back, deflects shots and shatters frost. | Solid cover stops the wave. The centre hits hardest at close range. |
+| Energy Beam | Cast once to fire twin eye beams. Track a target to build heat or ignite a block face. Recast to stop. Sneak on the first innate cast to mend a ward instead. | Firing costs 18 energy per second after startup. Break sight or raise a ward. Water turns the heat to steam. |
 | Void Beam | Line up several targets in a passage and deny the route with the scar. | Step sideways while it charges. Avoid walking back across the scar. |
 | Starfall | Aim at a creature to land the first star at its height. The rest fall across the area. | Leave the marked area while the constellation forms. A roof catches impacts. |
-| Gravity Displacement | Pull targets into an attack, orbit them to buy time or repel them from a doorway. | Move clear of the centre. A movement ward can prevent forced travel. |
-| Telekinesis | Clear a ledge and send nearby hostile shots along your aim. | Bait the release with one shot and stagger the rest. |
+| Telekinesis | Aim at one creature or player to lift it. Look to steer, sneak to pull it closer or sprint to extend your reach. Recast to throw. Sneak and recast to drop it. | Players can be held for up to three seconds. A ward or loss of movement consent breaks the grip. Major bosses take a weaker shove. |
 | Breezy Bash | Lift a group away from a teammate. Aim the follow-up where they come down. | Stay outside the initial capture and use movement protection. |
 | Speed Burst | Dash across the line of a beam. Save an unlocked second step for the return. | Put a solid obstacle across the dash and aim at the exit. |
 | Super Speed | Circle a slower opponent and cut off their retreat. | Force a narrow turn or draw the runner into water. |
@@ -84,9 +90,11 @@ Use **V**, **X** and **C** for your three innate slots. **B** opens progression.
 | Vessel Possession | Take control of an eligible host to cross hostile ground. Leave a guard beside your body. | Amethyst, consent rules and resistant hosts limit control. The body remains vulnerable. |
 | Astral Projection | Scout a cave junction while a friend protects your return point. | Right-click to return, or use `/powers return`. Opponents can find the body you left behind. |
 | Energy Drain | Siphon energy from players or vitality from mobs. With the innate power, crouch to offer energy to another player. | Hold crouch for eight consecutive ticks to resist a hostile drain. Break the tether. |
-| Ice Manipulation | Freeze water under a crossing, harden lava or slow a pursuer for a beam. | Heat breaks frost. Move clear of the resulting steam. |
+| Ice Manipulation | Freeze a patch of exposed stone or earth, cross water on frosted ice or harden lava. Freeze an enemy and follow with Thunderclap for extra damage. | A ward catches the hit. Heat breaks the frost and restores brittle armour. |
 | Plant and Healing Acceleration | Grow a crop at your aim. Crouch-cast to heal yourself and nearby players after a fight. | Separate from enemies before healing. The close-range pulse can help them too. |
 | Double Health | Turn it on before taking the front line. Heal into the extra capacity. | The initial heal has a ten-second lock. Turning it off preserves your health percentage. |
+
+**Catch a volley with Telekinesis.** Aim away from living targets and cast. For five seconds you can catch up to eight approaching shots. Turn to aim and cast again to send them back together. Sneak and recast to let them fall. With a blade, right-click the wheel icon for the crouching cast. Your own shots, tridents, fishing hooks and ender pearls pass through.
 
 ## Crystals
 
@@ -155,13 +163,27 @@ Choose with **H** and cast with **J**. Hold J for Hour Tide, Red Grip and Ember 
 
 ## Artifact arts
 
-The Shadow Sword can select every entry below. The Heavenly Partisan unlocks its own arts as Light rank rises. Its ordinary routes are Flight, Starfall, Lightning Strike, Thunderclap, Energy Beam, Forcefield, Plant and Healing Acceleration, Double Health, Creativity Manifestation, Life Bloom and the Light Crystal.
+Both blades carry Celestial and Deepbound spells, including Heavenfall. Both carry Event Horizon, the shared innate powers and the coloured crystal powers. The two realm gateways belong to their matching blades.
+
+| Weapon | Exclusive innate powers | Exclusive spells and rites |
+|---|---|---|
+| Shadow Sword | Void Beam, Energy Drain | Blighted and Abyssal spells, Hollow Print and Unbinding |
+| Heavenly Partisan | Starfall, Plant and Healing Acceleration | Verdant spells and Reclamation |
+
+A Shadow Sword melee hit gains **10% of its base damage per Darkness rank**, up to double at rank 10. Attack cooldown, critical hits and armour still apply. Darkness Infusion and Purification each require rank 8 on their own blade. See [infection and purification](#infection-and-purification).
+
+### Shadow Sword arts
 
 | Art | Practical use | Counter or limit |
 |---|---|---|
 | Call the Hollowed | Place a Darkness guard around an exposed caster. | Draw guards away from the objective. Summons have a cap. |
 | Blight Ground | Seed living Darkness around your position to start a spreading front. | Cut spreading branches off from their roots or use corruption relief. |
 | Nightfall Dominion | Sustain a close-range assault with strength, resistance and withering pressure. | Leave the aura and make the caster spend energy chasing you. |
+
+### Heavenly Partisan arts
+
+| Art | Practical use | Counter or limit |
+|---|---|---|
 | Call the Radiant | Bring sentinels into a fight before starting a vulnerable channel. | Separate the summoner from the guards or force the fight elsewhere. |
 | Consecrate Ground | Seed Pure Light around a foothold to contest spreading Darkness. | Defend the roots while the front spreads. It needs valid exposed ground. |
 | Covenant Chain | Target an ally to share incoming wounds or tether an enemy to restrict its escape. | Breaking sight or exceeding the tether range ends hostile control. The supporter takes real damage. |

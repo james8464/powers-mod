@@ -1,6 +1,5 @@
 package com.powers.power;
 
-import com.powers.testing.TestingOverrides;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersEffects;
 import com.powers.AmethystWardBlock;
@@ -77,15 +76,20 @@ public final class AmethystDampening {
 	/** Player-like entities share location/ward suppression; only real players carry inventories. */
 	public static boolean update(LivingEntity entity) {
 		if (!(entity.level() instanceof ServerLevel level)) return false;
-		boolean testing = entity instanceof ServerPlayer tester && TestingOverrides.unrestricted(tester.getUUID());
-		boolean dampened = !testing && (entity instanceof ServerPlayer player && hasAmethystItem(player)
+		boolean dampened = entity instanceof ServerPlayer player && hasAmethystItem(player)
 				|| com.powers.power.rites.EarthRites.silenced(entity)
 				|| naturalAmethystNearby(level, entity.blockPosition())
-				|| findPoweredWard(level, entity.blockPosition()).isPresent());
+				|| findPoweredWard(level, entity.blockPosition()).isPresent();
 		if (dampened) {
-			// 30 ticks is plenty because this effect gets refreshed on every update
-			entity.addEffect(PowerStatusEffects.hidden(
-					PowersEffects.AMETHYST_POISONING, 30, 0, true, true));
+			var effect = entity.getEffect(PowersEffects.AMETHYST_POISONING);
+			if (effect == null || effect.getDuration() <= 10) {
+				entity.addEffect(PowerStatusEffects.hidden(PowersEffects.AMETHYST_POISONING, 30, 0, true, true));
+			}
+			if (entity instanceof ServerPlayer owner && !com.powers.player.PlayerPowers.get(owner).getActiveToggles().isEmpty()) {
+				// Item effects have their own shutdown hooks. Run them before clearing innate keys.
+				com.powers.item.ArtifactInventoryRuntime.stopAllToggles(owner);
+				PowerAbilityRuntime.deactivateToggles(owner);
+			}
 		} else if (entity.hasEffect(PowersEffects.AMETHYST_POISONING)) {
 			entity.removeEffect(PowersEffects.AMETHYST_POISONING);
 		}
@@ -165,8 +169,7 @@ public final class AmethystDampening {
 
 	/** whether the entity is currently under the amethyst poisoning effect */
 	public static boolean isDampened(LivingEntity entity) {
-		return entity != null && entity.hasEffect(PowersEffects.AMETHYST_POISONING)
-				&& !(entity instanceof ServerPlayer player && TestingOverrides.unrestricted(player.getUUID()));
+		return entity != null && entity.hasEffect(PowersEffects.AMETHYST_POISONING);
 	}
 
 	/** Location-only suppression used by non-player tactical entities and rituals. */
@@ -273,11 +276,12 @@ public final class AmethystDampening {
 		PowerFx.sound(level, pos, SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.1f);
 	}
 
-	// Scan every carried slot so moving amethyst cannot bypass suppression.
-	private static boolean hasAmethystItem(ServerPlayer player) {
+	/** Includes the carried cursor, equipment and every inventory slot. */
+	public static boolean hasAmethystItem(ServerPlayer player) {
 		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
 			if (isAmethystItem(stack)) return true;
 		}
+		if (isAmethystItem(player.containerMenu.getCarried())) return true;
 		if (isAmethystItem(player.getOffhandItem())) return true;
 		if (isAmethystItem(player.getItemBySlot(EquipmentSlot.HEAD))) return true;
 		if (isAmethystItem(player.getItemBySlot(EquipmentSlot.CHEST))) return true;

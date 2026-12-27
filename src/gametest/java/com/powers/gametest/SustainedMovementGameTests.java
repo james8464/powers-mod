@@ -4,8 +4,6 @@ import com.powers.ImportedPackItems;
 import com.powers.PowersWeapons;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.player.PlayerPowers;
-import com.powers.power.abilities.GravityDisplacementAbility;
-import com.powers.power.abilities.GravityDisplacementRules;
 import com.powers.power.artifact.ArtifactChainManager;
 import com.powers.protection.ConsentKind;
 import com.powers.protection.ConsentOverrideRules;
@@ -25,7 +23,7 @@ public final class SustainedMovementGameTests {
 		player.setNoGravity(true);
 		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, z))), 0, 0);
 		var data = PlayerPowers.get(player);
-		data.setSlots(player, List.of("powers:gravity_displacement", "powers:lightning_strike", "powers:fireball"));
+		data.setSlots(player, List.of("powers:telekinesis", "powers:lightning_strike", "powers:fireball"));
 		data.setConsent(ConsentKind.TELEPORT, false);
 		data.forceRestoreEnergy();
 		return player;
@@ -64,34 +62,4 @@ public final class SustainedMovementGameTests {
 		});
 	}
 
-	@GameTest(padding = 32)
-	public void gravityPaysOnceAndHonoursWithdrawnConsent(GameTestHelper h) {
-		var caster = caster(h);
-		var target = player(h, 4);
-		var willing = player(h, 6);
-		PlayerPowers.get(willing).setConsent(ConsentKind.TELEPORT, true);
-		var data = PlayerPowers.get(caster);
-		int expected = data.energy() - ConsentOverrideRules.OVERRIDE_ENERGY_SURCHARGE;
-		h.assertTrue(new GravityDisplacementAbility().activate(caster, data) && data.energy() == expected,
-				"Initial field should charge only for the unwilling target");
-		PlayerPowers.get(willing).setConsent(ConsentKind.TELEPORT, false);
-		h.runAfterDelay(5, () -> {
-			var field = GravityDisplacementAbility.snapshots().stream().filter(f -> f.owner().equals(caster.getUUID()))
-					.findFirst().orElseThrow();
-			h.assertTrue(data.energy() >= expected && !field.stableResistance().containsKey(target.getUUID())
-					&& field.stableResistance().get(willing.getUUID()) == GravityDisplacementRules.CaptureDecision.PROTECTED,
-					"Gravity repurchased consent or ignored revocation");
-			caster.getInventory().setItem(7, ItemStack.EMPTY);
-		});
-		h.runAfterDelay(9, () -> {
-			try {
-				h.assertTrue(GravityDisplacementAbility.snapshots().stream().anyMatch(f -> f.owner().equals(caster.getUUID())
-						&& f.stableResistance().get(target.getUUID()) == GravityDisplacementRules.CaptureDecision.PROTECTED),
-						"Gravity retained permission without the Jewel");
-			} finally {
-				GravityDisplacementAbility.clear(h.getLevel().getServer(), caster.getUUID());
-			}
-			h.succeed();
-		});
-	}
 }

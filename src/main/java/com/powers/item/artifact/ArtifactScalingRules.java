@@ -20,6 +20,11 @@ public final class ArtifactScalingRules {
 	private ArtifactScalingRules() {
 	}
 
+	/** Each Darkness rank adds ten percent of the cooled melee hit, reaching double at rank ten. */
+	public static float shadowMeleeBonus(float damage, int rank) {
+		return Float.isFinite(damage) && damage > 0 ? damage * (Math.clamp(rank, 0, 10) / 10.0f) : 0.0f;
+	}
+
 	/** Rank ten unlocks one discrete apotheosis; ranks zero through nine share the relic baseline. */
 	public static Profile profile(ArtifactAlignment alignment, int rank) {
 		boolean apotheosis = rank >= 10;

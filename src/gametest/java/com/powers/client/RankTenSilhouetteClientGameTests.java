@@ -47,12 +47,12 @@ public final class RankTenSilhouetteClientGameTests implements FabricClientGameT
 			"size_shift", "time_shift", "flight", "starfall", "void_beam", "fireball",
 			"lightning_strike", "thunderclap", "speed_burst", "telekinesis", "energy_beam",
 			"super_speed", "breezy_bash", "invisibility", "time_freeze", "forcefield",
-			"gravity_displacement", "vessel_possession", "astral_projection", "energy_drain",
+			"vessel_possession", "astral_projection", "energy_drain",
 			"ice_manipulation", "plant_healing_acceleration", "double_health");
 	private static final List<String> ALIGNMENT_VARIANTS = List.of("flight", "forcefield");
 
 	static {
-		if (POWER_IDS.size() != 23 || !Set.copyOf(POWER_IDS).equals(RankTenSilhouetteProfile.powerIds())) {
+		if (POWER_IDS.size() != 22 || !Set.copyOf(POWER_IDS).equals(RankTenSilhouetteProfile.powerIds())) {
 			throw new IllegalStateException("VFX-005 gallery order drifted from the exact catalogue");
 		}
 	}

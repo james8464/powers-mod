@@ -4,6 +4,7 @@ import com.powers.companion.combat.ShadowPowerAction;
 import com.powers.player.PlayerPowers;
 import com.powers.power.ActivationCooldowns;
 import com.powers.power.PowerEnergy;
+import com.powers.power.AmethystDampening;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.testing.TestingOverrides;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,7 +68,13 @@ final class ShadowBattleMemory {
 
 	static String topic(String question) {
 		String q = question.strip().toLowerCase(Locale.ROOT).replace('’', (char) 39).replaceAll("[?.!]+$", "");
+		if (q.matches(".*\\b(?:can.t|cannot|won.t|unable to|stopped|blocked|suppress\\w*|not working|no longer|weak|weaker)\\b.*")
+				&& q.matches(".*\\b(?:cast|magic|powers?|abilities|spells?|ward|i|we|you)\\b.*")) return "blocked";
 		return switch (q) {
+			case "what's suppressing me", "what's blocking my powers", "where's the amethyst",
+					"what's draining us", "why am i powerless" -> "blocked";
+			case "how are you holding up", "how hurt are you", "are you hurt", "can you still fight",
+					"how badly are you hurt", "are you okay", "are you ok" -> "condition";
 			case "what did you do", "what did you just do", "what did you use", "what did you cast",
 					"how did we do", "what happened in that fight", "what happened back there",
 					"what happened", "how did you do that", "what was that move" -> "recall";
@@ -81,12 +88,33 @@ final class ShadowBattleMemory {
 		};
 	}
 
+	static String suppression(ServerPlayer owner) {
+		if (AmethystDampening.hasAmethystItem(owner))
+			return "You’re carrying amethyst. Stow it in a chest. Even your off hand will keep us bound.";
+		if (com.powers.power.rites.EarthRites.silenced(owner)) return "Someone laid a silence on you. We have to wait it out.";
+		var ward = AmethystDampening.findPoweredWard(owner.level(), owner.blockPosition());
+		if (ward.isPresent()) return "A powered ward is choking us. " + ShadowSenses.bearing(owner, net.minecraft.world.phys.Vec3.atCenterOf(ward.get())).replace(" me", " you")
+				+ " Cut its redstone or get twenty blocks clear.";
+		if (AmethystDampening.isDampened(owner)) return "There’s amethyst within six blocks of you. It may be behind stone. Move.";
+		return "I’m too close to amethyst. Call me back once you’re clear.";
+	}
+
 	String answer(ServerPlayer owner, ShadowCompanionEntity body, String question) {
 		String topic = topic(question);
 		if (topic.isEmpty()) return "";
 		long now = owner.level().getServer().getTickCount();
 		if ("recall".equals(topic)) return recent(now) || question.toLowerCase(Locale.ROOT).contains("cast") ? recall(now) : "";
 		if (body == null || !body.isAlive() || body.level() != owner.level()) return "";
+		if (topic.equals("plan") || topic.equals("blocked") || topic.equals("condition")) {
+			if (AmethystDampening.update(owner) || ShadowMagicState.actionsSuppressed(body)) return suppression(owner);
+			if (topic.equals("blocked")) return "";
+			if (topic.equals("condition")) {
+				String condition = body.getHealth() < 8 ? "I’m bleeding. Keep them off me for a moment."
+						: body.getHealth() < body.getMaxHealth() ? "I’ve had worse." : "They haven’t left a mark.";
+				return condition + " " + (int) Math.ceil(body.getHealth() / 2.0) + " hearts. "
+						+ (body.energy() < 600 ? "Stay close. I need your strength." : "I have enough strength to fight.");
+			}
+		}
 		if ("mark".equals(topic)) {
 			var session = PrivateCompanionManager.session(owner.getUUID());
 			if (session == null || session.lastOrderTarget == null) return "";
@@ -119,7 +147,9 @@ final class ShadowBattleMemory {
 					|| !ActivationCooldowns.isReady(owner, power.ability())) continue;
 			if (!TestingOverrides.energyDisabled(owner.getUUID()) && data.energy() < PowerEnergy.cost(owner, power.ability())) continue;
 			String id = power.id().getPath();
-			int value = switch (id) {
+			boolean shatter = seen && (id.equals("energy_beam") || id.equals("thunderclap") && owner.distanceToSqr(enemy) < 36)
+					&& com.powers.entity.CombatCombinations.chilled(enemy);
+			int value = shatter ? 9 : switch (id) {
 				case "forcefield" -> ward.isPresent() ? 0 : hurt ? 12 : 4;
 				case "plant_healing_acceleration", "double_health" -> hurt ? 10 : 0;
 				case "thunderclap", "telekinesis", "breezy_bash" -> seen && owner.distanceToSqr(enemy) < 36 ? 8 : 0;
@@ -128,7 +158,7 @@ final class ShadowBattleMemory {
 			};
 			if (value > score) {
 				score = value;
-				best = switch (id) {
+				best = shatter ? "The " + mark + " is frozen. Use " + id.replace('_', ' ') + " now, before it thaws." : switch (id) {
 					case "forcefield" -> "Raise your forcefield before you give them a clean shot.";
 					case "plant_healing_acceleration" -> "Crouch and use your healing pulse. No glory in bleeding out.";
 					case "double_health" -> "Use Double Health and find cover. Give yourself time to heal.";

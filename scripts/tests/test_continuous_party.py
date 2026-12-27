@@ -26,7 +26,9 @@ class ContinuousPartyTests(unittest.TestCase):
                 pages.update(arg for _, op, arg in steps if op == "GRIMOIRE")
                 artifacts.update(arg.split()[1] for _, op, arg in steps if op == "ARTIFACT")
             self.assertEqual(12, len(pages))
-            self.assertEqual(23, sum(key.startswith("innate/") for key in artifacts))
+            self.assertEqual(22, sum(key.startswith("innate/") for key in artifacts))
+            self.assertNotIn("innate/gravity_displacement", artifacts)
+            self.assertIn("innate/thunderclap", artifacts)
             self.assertEqual(11, sum(key.startswith("crystal/") for key in artifacts))
 
     def test_short_profile_uses_both_clients(self):
@@ -36,5 +38,5 @@ class ContinuousPartyTests(unittest.TestCase):
             self.assertIn("shadow, view", roster["Ally"].read_text())
 
     def test_partial_resolver_is_not_a_full_run(self):
-        with self.assertRaisesRegex(ValueError, "4,356"):
+        with self.assertRaisesRegex(ValueError, "4,225"):
             verify_multiplayer_matrix.verify(io.StringIO("first,second\na,b\n"), io.StringIO(), io.StringIO())

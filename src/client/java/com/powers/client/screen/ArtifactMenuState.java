@@ -113,8 +113,6 @@ public record ArtifactMenuState(
 	public int optionFor(ArtifactActionDefinition action) {
 		return switch (action.abilityId()) {
 			case "size_shift" -> action.key().equals("crystal/size_shift") ? -1 : sizeMorphOption;
-			case "gravity_displacement" -> com.powers.item.artifact.ArtifactMenuRules
-					.normalizeGravityOption(variant(action));
 			default -> -1;
 		};
 	}

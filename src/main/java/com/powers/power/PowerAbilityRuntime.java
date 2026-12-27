@@ -5,10 +5,10 @@ import com.powers.power.abilities.AstralProjectionAbility;
 import com.powers.power.abilities.BreezyBashAbility;
 import com.powers.power.abilities.BrittleArmorManager;
 import com.powers.power.abilities.EnergyBeamAbility;
+import com.powers.power.abilities.TelekinesisAbility;
 import com.powers.power.abilities.EnergyDrainAbility;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.abilities.FireballAbility;
-import com.powers.power.abilities.GravityDisplacementAbility;
 import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.abilities.SizeMorphAbility;
 import com.powers.power.abilities.SpeedBurstAbility;
@@ -78,7 +78,6 @@ public final class PowerAbilityRuntime {
 			}
 			case "time_freeze" -> TimeFreezeToggleAbility.clear(server, owner);
 			case "forcefield" -> ForcefieldAbility.clear(owner);
-			case "gravity_displacement" -> GravityDisplacementAbility.clear(server, owner);
 			case "breezy_bash" -> BreezyBashAbility.clear(server, owner);
 			case "fireball" -> FireballAbility.clear(server, owner);
 			case "lightning_strike" -> LightningStrikeAbility.clear(server, owner);
@@ -88,6 +87,7 @@ public final class PowerAbilityRuntime {
 			case "astral_projection" -> AstralProjectionAbility.clear(server, owner);
 			case "speed_burst" -> SpeedBurstAbility.clear(owner);
 			case "energy_beam" -> EnergyBeamAbility.clear(owner);
+			case "telekinesis" -> TelekinesisAbility.clear(owner);
 			case "void_beam" -> VoidBeamAbility.clear(owner);
 			case "energy_drain" -> EnergyDrainAbility.clear(owner);
 			default -> {
@@ -104,7 +104,6 @@ public final class PowerAbilityRuntime {
 		TimeFreezeToggleAbility.clear(server, owner);
 		clearRuntimeOnlyToggles(player);
 		ForcefieldAbility.clear(owner);
-		GravityDisplacementAbility.clear(server, owner);
 		BreezyBashAbility.clear(server, owner);
 		FireballAbility.clear(server, owner);
 		LightningStrikeAbility.clear(server, owner);
@@ -119,6 +118,7 @@ public final class PowerAbilityRuntime {
 		SizeMorphAbility.forget(owner);
 		SpeedBurstAbility.clear(owner);
 		EnergyBeamAbility.clear(owner);
+		TelekinesisAbility.clear(owner);
 		VoidBeamAbility.clear(owner);
 		MagicRayCollisionRuntime.clear(owner);
 		EnergyDrainAbility.clear(owner);
@@ -142,7 +142,6 @@ public final class PowerAbilityRuntime {
 		TeleportAbility.clearAllStorms(server);
 		TimeFreezeToggleAbility.clearAll(server);
 		ForcefieldAbility.clearAll();
-		GravityDisplacementAbility.clearAll(server);
 		BreezyBashAbility.clearAll(server);
 		FireballAbility.clearAll(server);
 		LightningStrikeAbility.clearAll(server);
@@ -162,6 +161,7 @@ public final class PowerAbilityRuntime {
 		SizeMorphAbility.clearAll();
 		SpeedBurstAbility.clearAll();
 		EnergyBeamAbility.clearAll();
+		TelekinesisAbility.clearAll();
 		VoidBeamAbility.clearAll();
 		MagicRayCollisionRuntime.clearAll();
 		BrittleArmorManager.clearAll(server);
@@ -177,8 +177,8 @@ public final class PowerAbilityRuntime {
 		EnergyDrainAbility.tickAll(server);
 		SpeedBurstAbility.tickAll(server);
 		EnergyBeamAbility.tickAll(server);
+		TelekinesisAbility.tickAll(server);
 		VoidBeamAbility.tickAll(server);
-		GravityDisplacementAbility.tickAll(server);
 		BreezyBashAbility.tickAll(server);
 		FireballAbility.tickAll(server);
 		LightningStrikeAbility.tickAll(server);

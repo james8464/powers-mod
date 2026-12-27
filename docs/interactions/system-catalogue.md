@@ -4,10 +4,12 @@ This document inventories the gameplay state that can meet at runtime and points
 
 ## Exhaustive evidence
 
-- [`action-catalogue.md`](action-catalogue.md) defines all 66 server-authoritative magical actions, including 23 innate powers, 12 spells, 11 crystals, 15 artifact actions, three amethyst counterforces, and two living realm forces.
-- [`interaction-matrix.csv`](interaction-matrix.csv) resolves all 2,211 unordered action pairs, including same-action resonance. Every row owns mechanics, potency, duration, range, a visual motif, a semantic sound, and blocking state.
-- [`lifecycle-matrix.csv`](lifecycle-matrix.csv) resolves all 672 combinations of eight forms, six cast sources, and fourteen termination events.
+- [`action-catalogue.md`](action-catalogue.md) defines all 65 server-authoritative magical actions, including 22 innate powers, 12 spells, 11 crystals, 15 artifact actions, three amethyst counterforces, and two living realm forces.
+- [`interaction-matrix.csv`](interaction-matrix.csv) resolves all 2,145 unordered action pairs, including same-action resonance. Every row owns mechanics, potency, duration, range, a visual motif, a semantic sound, and blocking state.
+- [`lifecycle-matrix.csv`](lifecycle-matrix.csv) resolves all 924 combinations of eleven forms, six cast sources, and fourteen termination events.
 - [`interaction-rules.md`](interaction-rules.md) explains exceptional physical and policy families in readable form.
+
+The 4,225 ordered action combinations each have 1,608 resolver contexts, for 6,793,800 checks. The multiplayer collision suite separately covers 1,115 physical pairs.
 
 The matrices are generated from production policy and are checked byte-for-byte by the build. They do not claim that a CSV alone proves Minecraft integration; critical physical families are also exercised by live GameTests.
 
@@ -46,7 +48,12 @@ Destinations pass world-border, collision, support, hazard, ward, dimensional-an
 
 ## Physical magic
 
-Persistent fields, projectiles, beams, force blocks, wards and realm matter publish spatially indexed presences. Ordinary casts resolve the 2,211-pair policy before payment and commit residue only after gameplay success.
+- Telekinesis holds one living target or intercepts up to eight incoming shots over five seconds. It checks movement permission throughout the grip. A ward or lost consent releases the target. Recast to throw, or crouch and recast to drop.
+- Energy Beam tracks the caster’s aim and pays 18 energy each second. A recast ends it. A hostile beam can ignite targets and exposed terrain, while a crouching innate cast stays in ward-mending mode even if the ward falls.
+- Ice Manipulation freezes exposed natural surfaces and chills unshielded targets. Thunderclap deals 25% extra damage against chilled bodies. Distance and angle reduce the impulse and solid cover blocks it.
+- Inside the matching realm, aligned players and native guardians gain 20% attack damage, four armour and 0.15 knockback resistance. These modifiers clear on exit or loss of alignment.
+
+Persistent fields, projectiles, beams, force blocks, wards and realm matter publish spatially indexed presences. Ordinary casts resolve the 2,145-pair policy before payment and commit residue only after gameplay success.
 
 - Crossing Sunfire Energy Beam and Void Beam ray capsules terminate at their first intersection. A no-grief pressure blast damages nearby admitted bodies, visual lightning marks both casters, and a short celestial ring plays once under a per-tick collision cap and pair cooldown.
 - Projectiles, fields and bodies independently check safe zones, consent, amethyst, powered wards, personal forcefields, time locks and solid geometry. One protection cannot be bypassed by chaining through another entity.
@@ -58,9 +65,9 @@ Persistent fields, projectiles, beams, force blocks, wards and realm matter publ
 
 Living-force spread, auras, Eclipse Scars, Whiteout/Dark Eclipse events, invasions, containment ceremonies, Heralds, landmarks and Celestial Ruin persist only the identifiers and coordinates required to resume safely. Chunk/entity scans use spatial indexes, rotating queues and hard tick caps rather than whole-world iteration.
 
-The Shadow Sword exposes routed innate/crystal actions plus exactly three unique invocations: Call the Hollowed, Blight Ground and Nightfall Dominion. The Heavenly Partisan uses its curated Light roster. Artifact attunements, soulstones, ritual implements, vitality relics, transmutation, travel relics, the flute, archaeological reagents and ordinary weapons have their purpose/acquisition status in the main README; deliberately deferred crystal recipes remain absent.
+The Shadow Sword offers 58 actions including Call the Hollowed, Blight Ground, Nightfall Dominion and Darkness Infusion. Its melee damage increases by 10% of base per Darkness rank. The Heavenly Partisan has 61 actions including Purification. Each blade lists 20 innate powers and ten crystal actions. Their opposite-alignment powers, gates, spells and exclusive actions stay separate in testing mode too. Artifact attunements, soulstones, ritual implements, vitality relics, transmutation, travel relics, the flute, archaeological reagents and ordinary weapons have their purpose/acquisition status in the main README; deliberately deferred crystal recipes remain absent.
 
-Shadow itself is a full magic participant with a separate 1,850-point Darkness pool. It may use all 23 innate actions and three Shadow Sword attacks. Conversion and crystal actions remain player-only. Its server-only planner evaluates at most 26 already-legal actions once per ten ticks, uses at most 64 hostile candidates and 16 firing-lane candidates, and casts at most once per twenty ticks. Owner-local contextual credit changes utility by at most ±25%, explores only within a 5% safe bound, stores at most 64 contexts/32 archetypes, and never bypasses energy, protection, suppression, terrain or workload policy.
+Shadow has 20 health and a separate 1,850-point Darkness pool. He recovers two health every five ticks unless Pure Light or amethyst suppresses recovery. His hidden body ignores Event Horizon and cannot be attacked. It may use all 22 innate actions and three Shadow Sword attacks. Conversion and crystal actions remain player-only. Its server-only planner evaluates at most 25 already-legal actions once per ten ticks, uses at most 64 hostile candidates and 16 firing-lane candidates, and casts at most once per twenty ticks. Owner-local contextual credit changes utility by at most ±25%, explores only within a 5% safe bound, stores at most 64 contexts/32 archetypes, and never bypasses energy, protection, suppression, terrain or workload policy.
 
 ## Resolution order for compound situations
 

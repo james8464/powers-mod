@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "dormant=false": {
       "model": "powers:block/darkness"
+    },
+    "dormant=true": {
+      "model": "powers:block/dormant_darkness"
     }
   }
 }

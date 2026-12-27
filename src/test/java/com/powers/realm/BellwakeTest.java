@@ -29,7 +29,7 @@ class BellwakeTest {
 			assertTrue(lines.add(lang.get("bellwake.echo." + power.id().getPath()).getAsString()));
 			assertTrue(lines.add(lang.get("bellwake.star." + power.id().getPath()).getAsString()));
 		}
-		assertEquals(46, lines.size());
+		assertEquals(44, lines.size());
 	}
 
 	@Test

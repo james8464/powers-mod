@@ -16,7 +16,7 @@ POWER_IDS = (
     "size_shift", "time_shift", "flight", "starfall", "void_beam", "fireball",
     "lightning_strike", "thunderclap", "speed_burst", "telekinesis", "energy_beam",
     "super_speed", "breezy_bash", "invisibility", "time_freeze", "forcefield",
-    "gravity_displacement", "vessel_possession", "astral_projection", "energy_drain",
+    "vessel_possession", "astral_projection", "energy_drain",
     "ice_manipulation", "plant_healing_acceleration", "double_health",
 )
 ALIGNMENT_VARIANT_IDS = ("flight", "forcefield")
@@ -43,7 +43,7 @@ MIN_BODY_COLUMN_COVERAGE = 36
 MIN_REDUCED_OUTLINE_JACCARD = 0.82
 MIN_ALIGNMENT_OUTLINE_JACCARD = 0.82
 MAX_BACKGROUND_DRIFT_PIXELS = 256
-EXPECTED_ROW_COUNT = 56
+EXPECTED_ROW_COUNT = 54
 BASE_EPOCH = 1_000_002
 DIMENSION_EPOCH = 1_000_004
 RECONNECT_EPOCH = 2_000_002
@@ -324,8 +324,8 @@ def validate(screenshots: Path, manifest: Path) -> dict[str, Any]:
         output_rows.append({"captureId": row["captureId"], "category": row["category"],
                             "imagePath": row["imagePath"], "sha256": _sha256(path),
                             "foregroundPixels": len(masks.get(row["captureId"], frozenset()))})
-    return {"schemaVersion": 2, "rowCount": len(rows), "farNormalCount": 23,
-            "farReducedCount": 23, "pairwiseComparisons": 253,
+    return {"schemaVersion": 2, "rowCount": len(rows), "farNormalCount": 22,
+            "farReducedCount": 22, "pairwiseComparisons": 231,
             "minimumReducedOutlineJaccard": min(outline_scores.values()),
             "minimumAlignmentOutlineJaccard": min(alignment_scores.values()),
             "minimumLifecycleOutlineJaccard": min(lifecycle_scores.values()),
@@ -349,7 +349,7 @@ def main() -> None:
     rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
     options.output.write_text(rendered, encoding="utf-8")
     print("VFX-005 captures passed: "
-          f"{result['rowCount']} rows; 253 pairwise masks; "
+          f"{result['rowCount']} rows; 231 pairwise masks; "
           f"reduced>={result['minimumReducedOutlineJaccard']:.4f}; "
           "crosshair=0; wall=0")
 

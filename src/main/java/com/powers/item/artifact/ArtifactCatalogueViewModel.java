@@ -1,6 +1,5 @@
 package com.powers.item.artifact;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -14,31 +13,26 @@ public final class ArtifactCatalogueViewModel {
 	private long revision;
 	private List<ArtifactActionDefinition> actions = List.of();
 	private Map<String, String> searchText = Map.of();
-	private List<String> favourites = List.of();
-	private List<String> recents = List.of();
 	private List<ArtifactActionDefinition> filtered = List.of();
-	private ArtifactCatalogueTab tab = ArtifactCatalogueTab.FAVOURITES;
 	private String query = "";
 	private String selectedKey;
 	private int firstVisibleIndex;
 
 	public ArtifactCatalogueViewModel(long revision, List<ArtifactActionDefinition> actions,
-			List<String> favourites, List<String> recents, String selectedKey,
+			String selectedKey,
 			Function<ArtifactActionDefinition, String> labelProvider, int columns, int rows) {
 		this.columns = Math.max(1, columns);
 		this.rows = Math.max(1, rows);
-		refresh(revision, actions, favourites, recents, selectedKey, labelProvider);
+		refresh(revision, actions, selectedKey, labelProvider);
 	}
 
 	/** Replaces one server-authored revision while preserving a still-canonical local selection. */
 	public void refresh(long revision, List<ArtifactActionDefinition> actions,
-			List<String> favourites, List<String> recents, String serverSelectedKey,
+			String serverSelectedKey,
 			Function<ArtifactActionDefinition, String> labelProvider) {
 		this.revision = revision;
-		this.actions = actions == null ? List.of() : List.copyOf(actions);
-		this.favourites = favourites == null ? List.of() : List.copyOf(favourites);
-		List<String> keys = this.actions.stream().map(ArtifactActionDefinition::key).toList();
-		this.recents = ArtifactRecentRules.reconcile(recents, keys);
+		this.actions = actions == null ? List.of() : actions.stream()
+				.sorted(ArtifactCatalogueRules.STRONGEST_FIRST).toList();
 		Map<String, String> indexed = new HashMap<>(Math.max(16, this.actions.size() * 2));
 		Function<ArtifactActionDefinition, String> labels = labelProvider == null
 				? ArtifactActionDefinition::abilityId : labelProvider;
@@ -52,8 +46,7 @@ public final class ArtifactCatalogueViewModel {
 		refilter(false);
 	}
 
-	public void setFilter(ArtifactCatalogueTab tab, String query) {
-		this.tab = tab == null ? ArtifactCatalogueTab.FAVOURITES : tab;
+	public void setFilter(String query) {
 		this.query = normalize(query);
 		refilter(true);
 	}
@@ -124,31 +117,13 @@ public final class ArtifactCatalogueViewModel {
 		return selectedKey;
 	}
 
-	public ArtifactCatalogueTab tab() {
-		return tab;
-	}
-
 	public String query() {
 		return query;
 	}
 
 	private void refilter(boolean resetScroll) {
-		Map<String, Integer> favouriteOrder = order(favourites);
-		Map<String, Integer> recentOrder = order(recents);
-		List<ArtifactActionDefinition> result = new ArrayList<>();
-		for (ArtifactActionDefinition action : actions) {
-			boolean inTab = !query.isEmpty() || tab.includes(action,
-					favouriteOrder.containsKey(action.key()), recentOrder.containsKey(action.key()));
-			if (inTab && (query.isEmpty() || searchText.getOrDefault(action.key(), "").contains(query))) {
-				result.add(action);
-			}
-		}
-		if (query.isEmpty() && tab == ArtifactCatalogueTab.FAVOURITES) {
-			result.sort(java.util.Comparator.comparingInt(action -> favouriteOrder.get(action.key())));
-		} else if (query.isEmpty() && tab == ArtifactCatalogueTab.RECENT) {
-			result.sort(java.util.Comparator.comparingInt(action -> recentOrder.get(action.key())));
-		}
-		filtered = List.copyOf(result);
+		filtered = query.isEmpty() ? actions : actions.stream()
+				.filter(action -> searchText.get(action.key()).contains(query)).toList();
 		if (resetScroll) firstVisibleIndex = 0;
 		else scrollRows(0);
 	}
@@ -159,12 +134,6 @@ public final class ArtifactCatalogueViewModel {
 			if (action.key().equals(key)) return action;
 		}
 		return null;
-	}
-
-	private static Map<String, Integer> order(List<String> keys) {
-		Map<String, Integer> result = new HashMap<>();
-		for (int index = 0; index < keys.size(); index++) result.putIfAbsent(keys.get(index), index);
-		return result;
 	}
 
 	private static String normalize(String value) {

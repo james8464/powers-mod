@@ -7,8 +7,8 @@ from pathlib import Path
 
 def verify(resolver, server, output):
     rows = list(csv.DictReader(resolver))
-    if len(rows) != 4356 or len({(r["first"], r["second"]) for r in rows}) != len(rows):
-        raise ValueError("Expected 4,356 distinct resolver orders")
+    if len(rows) != 4225 or len({(r["first"], r["second"]) for r in rows}) != len(rows):
+        raise ValueError("Expected 4,225 distinct resolver orders")
     log = server.read()
     if "All 1 required tests passed" not in log:
         raise ValueError("Missing isolated server pass")
@@ -27,7 +27,7 @@ def verify(resolver, server, output):
             raise ValueError(f"Missing or incorrect response for {key}: {outcome}, {motif}")
         row["live_pair_coverage"] = "server cast lifecycle with three embedded players"
         row["caller_decision"] = decision
-    if results or sum(r["caller_decision"] == "block" for r in rows) != 252:
+    if results or sum(r["caller_decision"] == "block" for r in rows) != 250:
         raise ValueError("Unexpected additional receipts or block count")
     writer = csv.DictWriter(output, fieldnames=list(rows[0]))
     writer.writeheader()

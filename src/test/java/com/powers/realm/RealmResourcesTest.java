@@ -16,6 +16,21 @@ class RealmResourcesTest {
 	private static final Path RESOURCES = Path.of(System.getProperty("user.dir"), "src/main/resources");
 
 	@Test
+	void mindscapesKeepTheirOppositeLightAndFogEvenAtNoon() throws IOException {
+		for (String realm : new String[] {"light", "dark"}) {
+			var data = json("data/powers/dimension_type/" + realm + "_realm_type.json");
+			double ambient = data.get("ambient_light").getAsDouble();
+			assertTrue(realm.equals("light") ? ambient == 1 : ambient <= 0.12);
+			assertFalse(data.get("has_skylight").getAsBoolean());
+			assertFalse(data.has("timelines"));
+			var visual = data.getAsJsonObject("attributes");
+			double start = visual.get("minecraft:visual/fog_start_distance").getAsDouble();
+			double end = visual.get("minecraft:visual/fog_end_distance").getAsDouble();
+			assertTrue(start >= 4 && start <= 16 && end >= 90 && end <= 165);
+		}
+	}
+
+	@Test
 	void lightRealmUsesAStaticWhiteOverworldSkyDisc() throws IOException {
 		JsonObject type = json("data/powers/dimension_type/light_realm_type.json");
 		JsonObject attributes = type.getAsJsonObject("attributes");

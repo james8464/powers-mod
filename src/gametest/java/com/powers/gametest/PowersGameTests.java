@@ -1202,7 +1202,7 @@ public final class PowersGameTests {
 				com.powers.companion.combat.ShadowPowerCatalogue.actions(), facts,
 				new com.powers.companion.combat.ShadowLearningState());
 		helper.assertTrue(plan.role() == com.powers.companion.combat.ShadowEncounterRole.PEEL
-				&& plan.evaluatedCount() <= 26 && plan.action() != null,
+				&& plan.evaluatedCount() <= 25 && plan.action() != null,
 				"Live planner did not expose its bounded peel-role decision");
 		PrivateCompanionManager.handleChat(owner, "shadow, leave me");
 		helper.succeed();
@@ -1460,19 +1460,29 @@ public final class PowersGameTests {
 		helper.assertTrue(com.powers.item.ArtifactInventoryRuntime.tickPlayer(player, 20)
 				&& data.energy() < balance && data.isToggleActive(key),
 				"Successful artifact upkeep did not request a HUD update from full energy");
-		var dawn = ArtifactActionCatalogue.find(ArtifactAlignment.DARKNESS, "dominion/second_dawn");
-		helper.assertTrue(ArtifactWorldActions.activate(player, dawn), "Sword could not arm Second Dawn");
-		ArtifactDeathWardManager.forget(player.getUUID(), ArtifactAlignment.LIGHT);
-		helper.assertTrue(ArtifactDeathWardManager.preventDeath(player, player.damageSources().fall())
-				&& Math.abs(player.getHealth() - player.getMaxHealth() * 0.45F) < 0.01F
-				&& player.hasEffect(MobEffects.ABSORPTION), "Sword lost Second Dawn's light restoration");
-		helper.assertTrue(ArtifactWorldActions.activate(player, dawn), "Sword could not rearm Second Dawn");
+		helper.assertFalse(ArtifactWeaponManager.select(player, ArtifactAlignment.DARKNESS,
+				"dominion/second_dawn", -1), "Shadow Sword borrowed Second Dawn");
 		player.getInventory().clearContent();
 		com.powers.item.ArtifactInventoryRuntime.reconcileOwnership(player);
-		helper.assertFalse(com.powers.player.PlayerPowers.get(player).isToggleActive(key),
-				"Artifact-routed flight survived loss of its owning sword");
+		helper.assertFalse(data.isToggleActive(key), "Flight survived loss of the Shadow Sword");
+
+		player.removeTag(SkillSystem.DARKNESS_TAG);
+		player.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
+		data.setSkillLevel(player, 9);
+		data.forceRestoreEnergy();
+		helper.assertTrue(ArtifactWeaponManager.select(player, ArtifactAlignment.LIGHT, "dominion/second_dawn", -1)
+				&& ArtifactWeaponManager.activateSelected(player, ArtifactAlignment.LIGHT) == AbilityActivationService.Result.ACTIVATED,
+				"Partisan could not arm Second Dawn");
+		ArtifactDeathWardManager.forget(player.getUUID(), ArtifactAlignment.DARKNESS);
+		helper.assertTrue(ArtifactDeathWardManager.preventDeath(player, player.damageSources().fall())
+				&& Math.abs(player.getHealth() - player.getMaxHealth() * 0.45F) < 0.01F
+				&& player.hasEffect(MobEffects.ABSORPTION), "Partisan lost Second Dawn's light restoration");
+		var dawn = ArtifactActionCatalogue.find(ArtifactAlignment.LIGHT, "dominion/second_dawn");
+		helper.assertTrue(ArtifactWorldActions.activate(player, dawn), "Partisan could not rearm Second Dawn");
+		player.getInventory().clearContent();
+		com.powers.item.ArtifactInventoryRuntime.reconcileOwnership(player);
 		helper.assertFalse(ArtifactDeathWardManager.preventDeath(player, player.damageSources().fall()),
-				"Second Dawn survived loss of its owning sword");
+				"Second Dawn survived loss of its Partisan");
 		helper.succeed();
 	}
 
@@ -1596,7 +1606,7 @@ public final class PowersGameTests {
 				"First Vessel rejected ordinary damage");
 		helper.assertTrue(boss.effectiveHealth() < vitality && boss.isAlive(),
 				"First Vessel vitality layer did not absorb damage");
-		helper.assertTrue(FirstVesselPowerCatalogue.actions().size() == 23,
+		helper.assertTrue(FirstVesselPowerCatalogue.actions().size() == 22,
 				"First Vessel did not adapt every innate power");
 		helper.assertTrue(boss.canAttack(target), "First Vessel could not target a survival player");
 		helper.succeed();
@@ -1668,9 +1678,9 @@ public final class PowersGameTests {
 				<= com.powers.spell.CelestialRuinRules.DAMAGE_RADIUS + 1.0,
 				"A distant scar escaped the authored event radius");
 		int samples = com.powers.spell.CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK;
-		helper.assertTrue(samples == 600 && samples * com.powers.spell.CelestialRuinRules.SURFACE_TICKS
+		helper.assertTrue(samples == 1_200 && samples * com.powers.spell.CelestialRuinRules.SURFACE_TICKS
 				== com.powers.spell.CelestialRuinRules.aftershockTotalSteps(),
-				"The 240-tick wave must cover all 144,000 samples at 600 per tick before throttling");
+				"The 120-tick wave must cover all 144,000 samples at 1,200 per tick before throttling");
 		helper.succeed();
 	}
 
@@ -2695,18 +2705,18 @@ public final class PowersGameTests {
 	}
 
 	@GameTest(maxTicks = 140)
-	public void darknessArtifactStarfallHitsDarkHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.DARK_HERALD, "starfall");
+	public void lightArtifactFireballHitsDarkHerald(GameTestHelper helper) {
+		verifyArtifactBossStrike(helper, ArtifactAlignment.LIGHT, com.powers.PowersEntities.DARK_HERALD, "fireball");
 	}
 
 	@GameTest(maxTicks = 140)
-	public void darknessArtifactStarfallHitsLightHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.LIGHT_HERALD, "starfall");
+	public void lightArtifactFireballHitsLightHerald(GameTestHelper helper) {
+		verifyArtifactBossStrike(helper, ArtifactAlignment.LIGHT, com.powers.PowersEntities.LIGHT_HERALD, "fireball");
 	}
 
 	@GameTest(maxTicks = 140)
-	public void darknessArtifactStarfallHitsFirstVessel(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.FIRST_VESSEL, "starfall");
+	public void lightArtifactFireballHitsFirstVessel(GameTestHelper helper) {
+		verifyArtifactBossStrike(helper, ArtifactAlignment.LIGHT, com.powers.PowersEntities.FIRST_VESSEL, "fireball");
 	}
 
 	@GameTest(maxTicks = 140)
@@ -2767,57 +2777,6 @@ public final class PowersGameTests {
 	@GameTest(maxTicks = 40)
 	public void darknessArtifactBreezyBashMovesFirstVessel(GameTestHelper helper) {
 		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.FIRST_VESSEL, "breezy_bash");
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityPullsDarkHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.DARK_HERALD, "gravity_displacement");
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityPullsLightHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.LIGHT_HERALD, "gravity_displacement");
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityPullsFirstVessel(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.FIRST_VESSEL, "gravity_displacement");
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityOrbitMovesDarkHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.DARK_HERALD,
-				"gravity_displacement", 1);
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityOrbitMovesLightHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.LIGHT_HERALD,
-				"gravity_displacement", 1);
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityOrbitMovesFirstVessel(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.FIRST_VESSEL,
-				"gravity_displacement", 1);
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityRepelMovesDarkHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.DARK_HERALD,
-				"gravity_displacement", 2);
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityRepelMovesLightHerald(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.LIGHT_HERALD,
-				"gravity_displacement", 2);
-	}
-
-	@GameTest(maxTicks = 40)
-	public void darknessArtifactGravityRepelMovesFirstVessel(GameTestHelper helper) {
-		verifyArtifactBossStrike(helper, ArtifactAlignment.DARKNESS, com.powers.PowersEntities.FIRST_VESSEL,
-				"gravity_displacement", 2);
 	}
 
 	@GameTest(maxTicks = 80)
@@ -2902,7 +2861,7 @@ public final class PowersGameTests {
 
 	private static void verifyArtifactBossStrike(GameTestHelper helper, ArtifactAlignment alignment,
 			net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, String action) {
-		verifyArtifactBossStrike(helper, alignment, type, action, action.equals("gravity_displacement") ? 0 : -1);
+		verifyArtifactBossStrike(helper, alignment, type, action, -1);
 	}
 
 	@SuppressWarnings("removal")
@@ -2940,7 +2899,6 @@ public final class PowersGameTests {
 				helper.getLevel().setBlockAndUpdate(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState());
 			}
 		}
-		boolean gravity = action.equals("gravity_displacement");
 		var movementSpeed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
 		double initialSpeed = caster.getAttributeValue(movementSpeed);
 		helper.assertTrue(ArtifactWeaponManager.select(caster, alignment, "innate/" + action, option),
@@ -3020,40 +2978,6 @@ public final class PowersGameTests {
 					helper.succeed();
 				} finally {
 					com.powers.power.abilities.EnergyDrainAbility.clear(caster.getUUID());
-				}
-			});
-			return;
-		}
-		if (gravity) {
-			boss.setNoAi(false);
-			double startDistance = boss.distanceToSqr(caster);
-			var startPosition = boss.position();
-			var impulse = boss.getDeltaMovement();
-			helper.assertTrue(switch (option) {
-				case 0 -> impulse.z < 0;
-				case 1 -> impulse.lengthSqr() > 0;
-				case 2 -> impulse.z > 0;
-				default -> false;
-			}, "Gravity mode " + option + " did not apply its initial steering: " + impulse);
-			// Orbit phase depends on the target UUID. Its path may cross the
-			// starting X again on the final tick, so measure the whole interval.
-			double[] lateral = {0.0};
-			if (option == 1) {
-				helper.onEachTick(() -> lateral[0] = Math.max(lateral[0],
-						Math.abs(boss.getX() - startPosition.x)));
-			}
-			helper.runAfterDelay(8, () -> {
-				try {
-					double distance = boss.distanceToSqr(caster);
-					helper.assertTrue(switch (option) {
-						case 0 -> distance < startDistance;
-						case 1 -> Math.max(lateral[0], Math.abs(boss.getX() - startPosition.x)) > 0.01;
-						case 2 -> distance > startDistance;
-						default -> false;
-					}, "Gravity mode " + option + " did not move the boss as expected");
-					helper.succeed();
-				} finally {
-					com.powers.power.abilities.GravityDisplacementAbility.clear(helper.getLevel().getServer(), caster.getUUID());
 				}
 			});
 			return;
@@ -3374,9 +3298,9 @@ public final class PowersGameTests {
 	}
 
 	@GameTest(maxTicks = 230)
-	public void darkArtifactReturnsFromLightRealm(GameTestHelper helper) {
-		verifyBossRealmRoundTrip(helper, PowersItems.LIGHT_CRYSTAL, "powers:light_realm",
-				ArtifactAlignment.DARKNESS, "crystal/light_crystal");
+	public void lightArtifactReturnsFromMiddleworld(GameTestHelper helper) {
+		verifyBossRealmRoundTrip(helper, PowersItems.INDIGO_CRYSTAL, "powers:middleworld",
+				ArtifactAlignment.LIGHT, "crystal/middleworld");
 	}
 
 	@GameTest(maxTicks = 230)
@@ -4359,7 +4283,7 @@ public final class PowersGameTests {
 
 	@GameTest
 	public void everyAdvertisedMagicRegistryResolvesInsideTheLiveServer(GameTestHelper helper) {
-		helper.assertTrue(PowerRegistry.getAll().size() == 23
+		helper.assertTrue(PowerRegistry.getAll().size() == 22
 				&& PowerRegistry.getAll().stream().allMatch(power -> power.ability() != null),
 				"The live innate-power registry was incomplete");
 		helper.assertTrue(CrystalPowerRegistry.allAbilities().size() == 11

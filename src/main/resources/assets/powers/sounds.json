@@ -1,4 +1,11 @@
 {
+  "dark_realm": {"subtitle": "subtitles.powers.dark_realm", "sounds": [{"name": "powers:music/dark_realm", "stream": true, "volume": 0.76}]},
+  "light_realm": {"subtitle": "subtitles.powers.light_realm", "sounds": [{"name": "powers:music/light_realm", "stream": true, "volume": 0.76}]},
+  "solar_beam": {"subtitle": "subtitles.powers.solar_beam", "sounds": [{"name": "powers:magic/solar_beam"}]},
+  "frost_wind": {"subtitle": "subtitles.powers.frost_wind", "sounds": [{"name": "powers:magic/frost_wind"}]},
+  "grip": {"subtitle": "subtitles.powers.grip", "sounds": [{"name": "powers:magic/grip"}]},
+  "thunderclap": {"subtitle": "subtitles.powers.thunderclap", "sounds": [{"name": "powers:magic/thunderclap", "attenuation_distance": 64}]},
+  "aftermath": {"subtitle": "subtitles.powers.aftermath", "sounds": [{"name": "powers:magic/aftermath", "stream": true}]},
   "amethyst_fracture": { "sounds": ["powers:magic/amethyst_fracture"] },
   "crystal_resonate": { "sounds": ["powers:magic/crystal_resonate"] },
   "dark_whisper": { "sounds": ["powers:magic/dark_whisper"] },

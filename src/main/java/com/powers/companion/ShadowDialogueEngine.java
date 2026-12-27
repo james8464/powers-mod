@@ -172,7 +172,6 @@ public final class ShadowDialogueEngine {
 			case "call_hollowed" -> "The Hollowed have answered. Let them hunt.";
 			case "blight_ground" -> "The rot has taken root.";
 			case "nightfall_dominion" -> "Now the night belongs to us.";
-			case "gravity_displacement" -> "Come closer, little one.";
 			case "void_beam" -> "A sliver of the void, straight through the dark.";
 			case "thunderclap" -> "I do love a loud entrance.";
 			case "starfall" -> "I brought the heavens down.";

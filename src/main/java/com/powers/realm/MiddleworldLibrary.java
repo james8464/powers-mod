@@ -15,7 +15,7 @@ final class MiddleworldLibrary {
 	private static final Map<String, List<Tile>> PLANS = Map.of(
 			"between_archive", design(5, Blocks.CHISELED_BOOKSHELF),
 			"between_scriptorium", design(4, Blocks.LECTERN),
-			"between_observatory", design(7, Blocks.AMETHYST_BLOCK));
+			"between_observatory", design(7, Blocks.LAPIS_BLOCK));
 
 	private MiddleworldLibrary() {}
 
@@ -30,7 +30,7 @@ final class MiddleworldLibrary {
 			int diamond = Math.abs(x) + Math.abs(z);
 			if (diamond > 6) continue;
 			blocks.put(new BlockPos(x, 0, z), radius == 4 ? Blocks.SMOOTH_QUARTZ
-					: x == 0 || z == 0 ? Blocks.AMETHYST_BLOCK : Blocks.CALCITE);
+					: x == 0 || z == 0 ? Blocks.DARK_PRISMARINE : Blocks.CALCITE);
 			if (radius == 3 && Math.min(Math.abs(x), Math.abs(z)) == 2) {
 				for (int y = 1; y < height; y++) {
 					blocks.put(new BlockPos(x, y, z), y == height - 1 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
@@ -46,13 +46,13 @@ final class MiddleworldLibrary {
 			} else if (radius == 2) {
 				blocks.put(new BlockPos(x, height + 1, z), Blocks.GLASS);
 			} else if (radius == 1) {
-				blocks.put(new BlockPos(x, height + 1, z), diamond == 1 ? Blocks.AMETHYST_BLOCK : Blocks.SEA_LANTERN);
+				blocks.put(new BlockPos(x, height + 1, z), diamond == 1 ? Blocks.STAINED_GLASS.cyan() : Blocks.SEA_LANTERN);
 			}
 		}
 		// An octagonal ambulatory around the original reading well. All four
 		// roads run beneath the galleries without steps or head-height fixtures.
 		boolean archive = desk == Blocks.CHISELED_BOOKSHELF;
-		boolean observatory = desk == Blocks.AMETHYST_BLOCK;
+		boolean observatory = desk == Blocks.LAPIS_BLOCK;
 		Block eave = archive ? Blocks.DARK_OAK_PLANKS : observatory ? Blocks.DEEPSLATE_TILES : Blocks.PRISMARINE_BRICKS;
 		Block lens = archive ? Blocks.STAINED_GLASS.orange() : observatory ? Blocks.STAINED_GLASS.lightBlue()
 				: Blocks.STAINED_GLASS.cyan();
@@ -60,7 +60,7 @@ final class MiddleworldLibrary {
 			int a = Math.max(Math.abs(x), Math.abs(z)), b = Math.min(Math.abs(x), Math.abs(z));
 			if (a + b > 12 || a < 4) continue;
 			boolean edge = a == 8 || a + b == 12;
-			blocks.put(new BlockPos(x, 0, z), edge ? Blocks.CHISELED_QUARTZ_BLOCK : b == 0 ? Blocks.AMETHYST_BLOCK
+			blocks.put(new BlockPos(x, 0, z), edge ? Blocks.CHISELED_QUARTZ_BLOCK : b == 0 ? Blocks.DARK_PRISMARINE
 					: b == 1 || a == 6 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_DIORITE);
 			if (a == 7 && (b == 2 || b == 4)) {
 				for (int y = 1; y <= height + 2; y++) {

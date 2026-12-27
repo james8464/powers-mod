@@ -4,7 +4,6 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TelekinesisRulesTest {
@@ -35,10 +34,13 @@ class TelekinesisRulesTest {
 	}
 
 	@Test
-	void castResolvesOnlyWhenSomethingMovedOrReflected() {
-		assertFalse(TelekinesisRules.resolved(0, 0));
-		assertFalse(TelekinesisRules.resolved(-1, -1));
-		assertTrue(TelekinesisRules.resolved(1, 0));
-		assertTrue(TelekinesisRules.resolved(0, 1));
+	void steeringConvergesInThreeDimensionsAndNeverExceedsTheSpeedCap() {
+		Vec3 near = TelekinesisRules.pull(Vec3.ZERO, new Vec3(0, 1, 0));
+		assertEquals(.38, near.y, 1.0E-8);
+		Vec3 far = TelekinesisRules.pull(Vec3.ZERO, new Vec3(100, 100, -100));
+		assertEquals(1.2, far.length(), 1.0E-8);
+		assertTrue(far.x > 0 && far.y > 0 && far.z < 0);
+		assertEquals(Vec3.ZERO, TelekinesisRules.pull(Vec3.ZERO, new Vec3(Double.NaN, 0, 0)));
+		assertEquals(Vec3.ZERO, TelekinesisRules.pull(near, near));
 	}
 }

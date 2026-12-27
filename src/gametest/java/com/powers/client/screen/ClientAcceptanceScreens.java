@@ -1,7 +1,6 @@
 package com.powers.client.screen;
 
 import com.powers.item.artifact.ArtifactActionSnapshot;
-import com.powers.item.artifact.ArtifactCatalogueTab;
 import com.powers.item.artifact.ArtifactActionCategory;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -48,7 +47,7 @@ public final class ClientAcceptanceScreens {
 	}
 
 	public static void selectResult(ArtifactCatalogueScreen screen, String query, String key) {
-		screen.verificationQuery(query, ArtifactCatalogueTab.ALL);
+		screen.verificationQuery(query);
 		screen.verificationKey(InputConstants.KEY_DOWN);
 		if (screen.filteredCount() != 1 || !key.equals(screen.focusedActionKey())) {
 			throw new AssertionError("Expected one result for " + query + ", got " + catalogueProbe(screen));
@@ -68,15 +67,11 @@ public final class ClientAcceptanceScreens {
 				screen.filteredCount(), screen.firstVisibleIndex(), screen.selectedKey(), screen.firstActionLabel(),
 				screen.focusedActionKey(), screen.focusedNarrationText(),
 				screen.hiddenActionHasFocus(), screen.favouriteKey(0), screen.lastBindNonOptimistic(),
-				screen.noCategoryTabSelected(), screen.selectedCategoryTab());
-	}
-
-	public static void searchInnate(ArtifactCatalogueScreen screen, String query) {
-		screen.verificationQuery(query, ArtifactCatalogueTab.INNATE);
+				screen.firstActionKey());
 	}
 
 	public static void searchDefault(ArtifactCatalogueScreen screen, String query) {
-		screen.verificationQuery(query, ArtifactCatalogueTab.FAVOURITES);
+		screen.verificationQuery(query);
 	}
 
 	public static void clearSearch(ArtifactCatalogueScreen screen) {
@@ -112,6 +107,6 @@ public final class ClientAcceptanceScreens {
 	public record CatalogueProbe(int widgets, int allocations, int results, int firstVisibleIndex,
 			String selectedKey, String firstActionLabel, String focusedActionKey,
 			String focusedNarrationText, boolean hiddenActionHasFocus, String firstFavouriteKey,
-			boolean lastBindNonOptimistic, boolean noCategoryTabSelected, String selectedCategoryTab) {
+			boolean lastBindNonOptimistic, String firstActionKey) {
 	}
 }

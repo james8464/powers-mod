@@ -6,23 +6,17 @@ import com.powers.power.rites.Rite;
 import com.powers.spell.SpellRegistry;
 import com.powers.power.crystals.CrystalAbilityCatalog;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
 /** Complete deterministic action roster for both opposed mythic artifacts. */
 public final class ArtifactActionCatalogue {
-	private static final List<String> INNATE_IDS = List.of(
-			"size_shift", "time_shift", "flight", "starfall", "void_beam", "fireball",
-			"lightning_strike", "thunderclap", "speed_burst", "telekinesis", "energy_beam",
-			"super_speed", "breezy_bash", "invisibility", "time_freeze",
-			"forcefield", "gravity_displacement", "vessel_possession", "astral_projection",
-			"energy_drain", "ice_manipulation", "plant_healing_acceleration", "double_health");
-	private static final List<String> LIGHT_INNATE_IDS = List.of(
-			"flight", "starfall", "lightning_strike", "thunderclap", "energy_beam",
-			"forcefield", "plant_healing_acceleration", "double_health");
-	private static final List<String> LIGHT_CRYSTAL_IDS = List.of(
-			"creativity_manifestation", "life_bloom", "light_crystal");
+	private static final List<String> SHARED_INNATE_IDS = List.of(
+			"size_shift", "time_shift", "flight", "fireball", "lightning_strike", "thunderclap",
+			"speed_burst", "telekinesis", "energy_beam", "super_speed", "breezy_bash", "invisibility",
+			"time_freeze", "forcefield", "vessel_possession", "astral_projection", "ice_manipulation", "double_health");
 	private static final Map<ArtifactAlignment, List<ArtifactActionDefinition>> BY_ALIGNMENT = build();
 	private static final Map<ArtifactAlignment, Map<String, ArtifactActionDefinition>> INDEX = index();
 
@@ -54,25 +48,26 @@ public final class ArtifactActionCatalogue {
 				new EnumMap<>(ArtifactAlignment.class);
 		for (ArtifactAlignment alignment : ArtifactAlignment.values()) {
 			List<ArtifactActionDefinition> actions = new ArrayList<>();
-			List<String> innateIds = alignment == ArtifactAlignment.DARKNESS
-					? INNATE_IDS : LIGHT_INNATE_IDS;
-			for (String id : innateIds) actions.add(routed(alignment, id,
-					ArtifactActionCategory.ROUTED_POWER));
-			java.util.stream.Stream<String> crystalIds = alignment == ArtifactAlignment.DARKNESS
-					? CrystalAbilityCatalog.defaults().values().stream().flatMap(List::stream).distinct()
-					: LIGHT_CRYSTAL_IDS.stream();
-			crystalIds.forEach(id -> actions.add(routed(alignment, id,
-					ArtifactActionCategory.ROUTED_CRYSTAL)));
-			if (alignment == ArtifactAlignment.DARKNESS) addDarkness(actions);
-			addPartisan(actions, alignment);
-			// Append the opposed rites after all existing actions to preserve menu order and bindings.
 			boolean dark = alignment == ArtifactAlignment.DARKNESS;
+			for (String id : SHARED_INNATE_IDS) actions.add(routed(alignment, id, ArtifactActionCategory.ROUTED_POWER));
+			for (String id : dark ? List.of("void_beam", "energy_drain")
+					: List.of("starfall", "plant_healing_acceleration")) {
+				actions.add(routed(alignment, id, ArtifactActionCategory.ROUTED_POWER));
+			}
+			String forbiddenGate = dark ? "light_crystal" : "dark_crystal";
+			CrystalAbilityCatalog.defaults().values().stream().flatMap(List::stream).distinct().sorted()
+					.filter(id -> !id.equals(forbiddenGate))
+					.forEach(id -> actions.add(routed(alignment, id, ArtifactActionCategory.ROUTED_CRYSTAL)));
+			addMagic(actions, alignment);
+			if (dark) addDarkness(actions);
+			else addPartisan(actions);
 			String rite = dark ? "darkness_infusion" : "purification";
 			add(actions, alignment, (dark ? "unique/" : "dominion/") + rite, rite,
 					8, PowerEnergy.baseCost(rite), 6, MagicSignificance.MINIMAL);
 			result.put(alignment, List.copyOf(actions));
 		}
-		return Map.copyOf(result);
+		// Preserve EnumMap order across JVMs so generated checklists and scenario IDs stay stable.
+		return Collections.unmodifiableMap(result);
 	}
 
 	private static ArtifactActionDefinition routed(ArtifactAlignment alignment, String id,
@@ -89,22 +84,34 @@ public final class ArtifactActionCatalogue {
 				1, 20, 240, MagicSignificance.STANDARD);
 		add(actions, ArtifactAlignment.DARKNESS, "unique/nightfall_dominion", "nightfall_dominion",
 				1, 100, 0, MagicSignificance.COSMIC);
+	}
+
+	private static void addMagic(List<ArtifactActionDefinition> actions, ArtifactAlignment alignment) {
+		boolean dark = alignment == ArtifactAlignment.DARKNESS;
 		for (Rite rite : Rite.DIAL) {
+			if (dark ? rite == Rite.RECLAIM : rite == Rite.EFFIGY || rite == Rite.SUNDER) continue;
 			actions.add(new ArtifactActionDefinition("rite/" + rite.key, rite.key,
-					ArtifactActionCategory.ROUTED_RITE, ArtifactAlignment.DARKNESS, 1,
+					ArtifactActionCategory.ROUTED_RITE, alignment, 1,
 					rite.cost, rite.recovery * 20, MagicSignificance.RITUAL));
 		}
 		for (var book : SpellRegistry.defaults().definitions()) {
+			boolean permitted = switch (book.key()) {
+				case "book_grimoire_abyssal", "book_grimoire_blight" -> dark;
+				case "book_grimoire_wild" -> !dark;
+				case "book_grimoire_celestial", "book_grimoire_deep" -> true;
+				default -> false;
+			};
+			if (!permitted) continue;
 			for (var spell : book.spells()) {
 				actions.add(new ArtifactActionDefinition("spell/" + spell.id(), spell.id(),
-						ArtifactActionCategory.ROUTED_SPELL, ArtifactAlignment.DARKNESS, 1,
+						ArtifactActionCategory.ROUTED_SPELL, alignment, 1,
 						spell.energyCost(), spell.cooldownTicks(), MagicSignificance.RITUAL));
 			}
 		}
 	}
 
-	private static void addPartisan(List<ArtifactActionDefinition> actions, ArtifactAlignment alignment) {
-		addDominionSet(actions, alignment, List.of(
+	private static void addPartisan(List<ArtifactActionDefinition> actions) {
+		for (Dominion definition : List.of(
 				new Dominion("call_radiant", 1, 18, 400, MagicSignificance.STANDARD),
 				new Dominion("consecrate_ground", 2, 20, 240, MagicSignificance.STANDARD),
 				new Dominion("covenant_chain", 4, 25, 360, MagicSignificance.STANDARD),
@@ -112,14 +119,9 @@ public final class ArtifactActionCatalogue {
 				new Dominion("heaven_gate", 6, 40, 900, MagicSignificance.RITUAL),
 				new Dominion("solar_firmament", 8, 60, 1200, MagicSignificance.COSMIC),
 				new Dominion("second_dawn", 9, 80, 2400, MagicSignificance.RITUAL),
-				new Dominion("host_heaven", 10, 100, 3600, MagicSignificance.COSMIC)));
-	}
-
-	private static void addDominionSet(List<ArtifactActionDefinition> actions,
-			ArtifactAlignment alignment, List<Dominion> definitions) {
-		for (Dominion definition : definitions) {
-			add(actions, alignment, "dominion/" + definition.id, definition.id,
-					alignment == ArtifactAlignment.DARKNESS ? 1 : definition.rank, definition.cost, definition.cooldown, definition.significance);
+				new Dominion("host_heaven", 10, 100, 3600, MagicSignificance.COSMIC))) {
+			add(actions, ArtifactAlignment.LIGHT, "dominion/" + definition.id, definition.id,
+					definition.rank, definition.cost, definition.cooldown, definition.significance);
 		}
 	}
 

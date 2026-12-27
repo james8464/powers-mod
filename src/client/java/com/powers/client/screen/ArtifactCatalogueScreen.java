@@ -4,7 +4,6 @@ import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.artifact.ArtifactCatalogueRules;
-import com.powers.item.artifact.ArtifactCatalogueTab;
 import com.powers.item.artifact.ArtifactCatalogueViewModel;
 import com.powers.item.artifact.ArtifactFavouriteRules;
 import com.powers.network.ShadowSwordPackets;
@@ -19,8 +18,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.stream.IntStream;
 /** Fixed-widget virtual catalogue and server-authoritative eight-slot loadout editor. */
 public final class ArtifactCatalogueScreen extends Screen {
@@ -29,40 +26,31 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private ArtifactCatalogueViewModel model;
 	private List<String> favourites;
 	private ArtifactActionDefinition selected;
-	private final List<ArtifactCatalogueTab> tabs;
-	private ArtifactCatalogueTab tab = ArtifactCatalogueTab.ALL;
 	private final List<CatalogueActionButton> actionButtons = new ArrayList<>();
-	private final List<Button> tabButtons = new ArrayList<>();
 	private final List<CatalogueSlotButton> favouriteButtons = new ArrayList<>();
 	private EditBox searchBox;
 	private CatalogueHeader header;
 	private CycleButton<Integer> sizeMorphControl;
-	private CycleButton<Integer> gravityControl;
 	private Button selectButton;
 	private String query = "";
 	private int sizeMorphOption;
-	private int gravityOption;
 	private int actionWidgetAllocations;
 	private int openTicks;
 	private boolean lastBindNonOptimistic = true;
 	ArtifactCatalogueScreen(ArtifactMenuState state) {
 		super(Component.translatable("screen.powers.artifact.catalogue.title"));
 		this.state = state;
-		this.tabs = ArtifactCatalogueTab.forActions(state.actions());
 		this.sizeMorphOption = state.sizeMorphOption();
-		this.gravityOption = gravityOption(state);
 		this.favourites = state.favourites();
 	}
 	@Override
 	protected void init() {
 		layout = ArtifactCatalogueRules.layout(width, height, state.actions().size());
 		String preservedSelection = model == null ? state.selectedKey() : model.selectedKey();
-		ArtifactCatalogueTab preservedTab = model == null ? tab : model.tab();
-		model = new ArtifactCatalogueViewModel(state.revision(), byName(state), favourites,
-				state.recents(), preservedSelection, action -> ArtifactMenuState.plainName(action).getString(),
+		model = new ArtifactCatalogueViewModel(state.revision(), state.actions(),
+				preservedSelection, action -> ArtifactMenuState.plainName(action).getString(),
 				layout.columns(), layout.rows());
-		model.setFilter(preservedTab, query);
-		tab = preservedTab;
+		model.setFilter(query);
 		int left = layout.panelX();
 		int top = layout.panelY();
 		EditBox previousSearch = searchBox;
@@ -73,26 +61,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 		if (previousSearch == null) searchBox.setValue(query);
 		searchBox.setMaxLength(48);
 		searchBox.setHint(Component.translatable("screen.powers.artifact.catalogue.search_hint"));
-		tabButtons.clear();
-		int tabY = top + 28;
-		int tabX = left + 8;
-		int gap = layout.panelWidth() >= 400 ? 3 : 1;
-		int usable = layout.panelWidth() - 16 - gap * (tabs.size() - 1);
-		List<Component> labels = tabs.stream().map(ArtifactCatalogueScreen::tabLabel).toList();
-		int extra = usable - labels.stream().mapToInt(label -> font.width(label)).sum();
-		for (int index = 0; index < tabs.size(); index++) {
-			ArtifactCatalogueTab value = tabs.get(index);
-			int tabWidth = extra < 0 ? usable / tabs.size()
-					: font.width(labels.get(index)) + extra / tabs.size() + (index < extra % tabs.size() ? 1 : 0);
-			Button button = addRenderableWidget(new CatalogueTabButton(font, tabX, tabY, tabWidth,
-					labels.get(index), () -> {
-				searchBox.setValue("");
-				query = "";
-				setTab(value);
-			}));
-			tabX += tabWidth + gap;
-			tabButtons.add(button);
-		}
 		actionButtons.clear();
 		actionWidgetAllocations = 0;
 		int contentLeft = left + 8;
@@ -135,7 +103,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void refreshSearch() {
 		if (searchBox != null && !searchBox.getValue().equals(query)) {
 			query = searchBox.getValue();
-			model.setFilter(tab, query);
+			model.setFilter(query);
 			refreshWidgets();
 		}
 	}
@@ -203,26 +171,12 @@ public final class ArtifactCatalogueScreen extends Screen {
 		openTicks = 0;
 		favourites = next.favourites();
 		sizeMorphOption = next.sizeMorphOption();
-		gravityOption = gravityOption(next);
 		if (model != null) {
-			model.refresh(next.revision(), byName(next), favourites, next.recents(),
+			model.refresh(next.revision(), next.actions(),
 					next.selectedKey(), action -> ArtifactMenuState.plainName(action).getString());
 			refreshWidgets();
 		}
 		return true;
-	}
-
-	/** Sort localized names only on open or server refresh. Saved and Recent keep their own ordering. */
-	private static List<ArtifactActionDefinition> byName(ArtifactMenuState state) {
-		return state.actions().stream().map(action -> Map.entry(action, ArtifactMenuState.plainName(action).getString()))
-				.sorted(Map.Entry.comparingByValue(String.CASE_INSENSITIVE_ORDER))
-				.map(Map.Entry::getKey).toList();
-	}
-
-	private void setTab(ArtifactCatalogueTab value) {
-		tab = value;
-		model.setFilter(tab, query);
-		refreshWidgets();
 	}
 
 	private void addSelectionControls(int left, int y) {
@@ -233,15 +187,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 				.displayOnlyValue().create(left + 8, y, panelWidth / 2 - 12, 18,
 						Component.translatable("screen.powers.shadow_sword.variant"),
 						(button, option) -> sizeMorphOption = option));
-		gravityControl = addRenderableWidget(CycleButton.<Integer>builder(
-				option -> Component.translatable(switch (option) {
-					case 0 -> "ability.powers.gravity_displacement.mode.pull";
-					case 1 -> "ability.powers.gravity_displacement.mode.orbit";
-					default -> "ability.powers.gravity_displacement.mode.repel";
-				}), () -> gravityOption).withValues(List.of(0, 1, 2)).displayOnlyValue()
-				.create(left + 8, y, panelWidth / 2 - 12, 18,
-						Component.translatable("screen.powers.shadow_sword.variant"),
-						(button, option) -> gravityOption = option));
 		selectButton = addRenderableWidget(Button.builder(
 				Component.translatable("screen.powers.artifact.catalogue.select"), ignored -> choose())
 				.bounds(left + panelWidth - 8 - CatalogueHeader.EQUIP_WIDTH, y, CatalogueHeader.EQUIP_WIDTH, 18).build());
@@ -266,7 +211,6 @@ public final class ArtifactCatalogueScreen extends Screen {
 		if (selected == null || state.locked(selected)) return;
 		int option = switch (selected.abilityId()) {
 			case "size_shift" -> selected.key().equals("crystal/size_shift") ? -1 : sizeMorphOption;
-			case "gravity_displacement" -> gravityOption;
 			default -> -1;
 		};
 		ClientPlayNetworking.send(new ShadowSwordPackets.SelectPayload(
@@ -277,16 +221,10 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private void refreshWidgets() {
 		selected = model.selected();
 		refreshActionWidgets();
-		for (int index = 0; index < tabButtons.size(); index++) {
-			tabButtons.get(index).active = !query.isBlank()
-					|| tabs.get(index) != tab;
-		}
 		boolean selectable = selected != null && !state.locked(selected);
 		if (selectButton != null) selectButton.active = selectable;
 		if (sizeMorphControl != null) sizeMorphControl.setVisible(selected != null
 				&& selected.key().equals("innate/size_shift"));
-		if (gravityControl != null) gravityControl.setVisible(selected != null
-				&& selected.abilityId().equals("gravity_displacement"));
 		for (var slot : favouriteButtons) slot.refresh(state, selected, selectable);
 	}
 
@@ -346,10 +284,11 @@ public final class ArtifactCatalogueScreen extends Screen {
 				? "" : actionButtons.getFirst().getMessage().getString();
 	}
 
-	void verificationQuery(String value, ArtifactCatalogueTab filter) {
+	void verificationQuery(String value) {
 		query = value == null ? "" : value;
 		if (searchBox != null) searchBox.setValue(query);
-		setTab(filter);
+		model.setFilter(query);
+		refreshWidgets();
 	}
 
 	void verificationSearchValue(String value) {
@@ -377,15 +316,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	boolean lastBindNonOptimistic() { return lastBindNonOptimistic; }
 
-	boolean noCategoryTabSelected() {
-		return !tabButtons.isEmpty() && tabButtons.stream().allMatch(button -> button.active);
-	}
-
-	String selectedCategoryTab() {
-		for (int index = 0; index < tabButtons.size(); index++) {
-			if (!tabButtons.get(index).active) return tabs.get(index).name();
-		}
-		return "";
+	String firstActionKey() {
+		return model.visible().isEmpty() ? "" : model.visible().getFirst().key();
 	}
 
 	void verificationKey(int key) {
@@ -403,18 +335,4 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private int accent() {
 		return state.alignment() == ArtifactAlignment.DARKNESS ? 0xFFCECECE : 0xFFFFE7A0;
 	}
-
-	private static Component tabLabel(ArtifactCatalogueTab value) {
-		return Component.translatable("screen.powers.artifact.catalogue.tab."
-				+ value.name().toLowerCase(Locale.ROOT));
-	}
-
-	private static int gravityOption(ArtifactMenuState state) {
-		ArtifactActionDefinition gravity = state.actions().stream()
-				.filter(action -> action.abilityId().equals("gravity_displacement"))
-				.findFirst().orElse(null);
-		return gravity == null ? 1 : com.powers.item.artifact.ArtifactMenuRules
-				.normalizeGravityOption(state.variant(gravity));
-	}
-
 }

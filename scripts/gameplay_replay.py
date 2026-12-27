@@ -93,23 +93,73 @@ def partisan_errors(text):
     return errors
 
 
+def targeted_fixture(step):
+    if step.startswith("140\tCOMMAND\tfill "):
+        return [step, "145\tCOMMAND\tgamerule random_tick_speed 0"]
+    if step.startswith("350\tCOMMAND\tsummon "):
+        # NoAI freezes travel even when a real impulse is applied. Disable walking only.
+        return [step.replace("NoAI:1b", "NoAI:0b"),
+                "351\tCOMMAND\tattribute @e[type=minecraft:husk,limit=1] minecraft:movement_speed base set 0",
+                "352\tCOMMAND\tattribute @e[type=minecraft:husk,limit=1] minecraft:max_health base set 600",
+                "355\tCOMMAND\tdata merge entity @e[type=minecraft:husk,limit=1] {Health:600f}"]
+    if step.startswith("420\tCOMMAND\tdata get entity"):
+        return [step, "425\tCOMMAND\texecute positioned 950.5 101 954.5 if entity "
+                "@e[type=minecraft:husk,distance=1..64] run say THUNDERCLAP_MOVED"]
+    if step.startswith("790\tCOMMAND\tdata get block"):
+        return ["790\tCOMMAND\texecute if block 950 101 954 minecraft:wheat unless block "
+                "950 101 954 minecraft:wheat[age=0] run say PARTISAN_PLANT_GREW"]
+    if step.startswith("800\tCOMMAND\texecute unless block"):
+        return []
+    if step.startswith("750\tLOOK"):
+        return [step, "760\tCOMMAND\texecute if block 950 101 954 minecraft:wheat[age=0] run say PARTISAN_PLANTED"]
+    return [step]
+
+
 def live_menus(script, home, role):
     """Fetch menu snapshots before using entries from the archived client recordings."""
     steps = instructions(script)
     if home.name == "light-partisan":
         steps = [line for step in steps for line in partisan_fixture(step)]
+    if home.name == "targeted-routed-innates":
+        steps = [line for step in steps for line in targeted_fixture(step)]
     actors = set()
+    swapped_blade = False
     output, shift, has_revision = [], 0, False
     if not any("\tCLOSE\t" in s.upper() for s in steps) and int(steps[0].split("\t")[0]) > 80:
         output.append("80\tCLOSE\tscreen")
-    for step in steps:
+    for index, step in enumerate(steps):
         raw, action, arg = step.split("\t", 2)
+        # Keep a level runway for possession and crop targeting after the rank-ten clap.
+        if (home.name in {"dark-routed-innates", "targeted-routed-innates", "3491749-innates", "86a45d1-retry"}
+                and action == "COMMAND" and arg.startswith("fill ") and arg.endswith(" minecraft:stone")):
+            arg = arg.replace("minecraft:stone", "minecraft:bedrock")
+        # Keep the archived knockback checks. Thunderclap replaces Gravity's Repel mode.
+        if action == "ARTIFACT" and arg == "darkness innate/gravity_displacement 2":
+            arg = "darkness innate/thunderclap -1"
+        if action == "COMMAND" and arg == "powers assign @s gravity_displacement 0":
+            arg = "powers assign @s thunderclap 0"
+        if action == "SELECT" and index and steps[index - 1].endswith("powers assign @s gravity_displacement 0"):
+            continue
+        if action == "SCREENSHOT":
+            arg = arg.replace("gravity-repel", "thunderclap-repel").replace("gravity-isolated", "thunderclap-isolated")
         tick = int(raw) + shift
         action = action.upper()
         if action == "COMMAND":
             if arg.startswith("powers testing actor spawn "):
                 actors.add(arg.split()[4])
             arg = actor_mobility(arg, actors)
+        # Old recordings routed three Light actions through a Shadow Sword.
+        # Equip the real Partisan before opening those menus, then restore the blade on the next dark action.
+        if action == "ARTIFACT" and arg.startswith("darkness "):
+            radiant = arg.split()[1] in {"innate/starfall", "innate/plant_healing_acceleration", "crystal/light_crystal"}
+            if radiant != swapped_blade:
+                weapon = "heavenly_partisan" if radiant else "lycanbane"
+                output.append(f"{tick}\tCOMMAND\titem replace entity @s weapon.mainhand with powers:{weapon}")
+                tick += 16
+                shift += 16
+                swapped_blade = radiant
+            if radiant:
+                arg = "light " + arg.removeprefix("darkness ")
         if action == "ARTIFACT" and not has_revision:
             # Allow the initial dimension, equipment and rank updates to reach slow clients.
             shift += 50
@@ -315,8 +365,15 @@ def replay(name, scripts, inputs, output):
                 if ("entity data: 3" not in entered or "proxies=1;" not in entered
                         or "entity data: 0" not in returned or "proxies=0;" not in returned):
                     rejected.append("Astral right-click did not return to Survival and release the body")
-            if name == "light-partisan":
+            if name in {"light-partisan", "targeted-routed-innates"}:
                 rejected.extend(partisan_errors(text))
+            if name == "targeted-routed-innates":
+                if not any("[CHAT]" in row and row.endswith("] THUNDERCLAP_MOVED") for row in text.splitlines()):
+                    rejected.append("Thunderclap failed to move the target")
+                entry = text.partition("executed ARTIFACT [darkness innate/vessel_possession -1]")[2]
+                entered, _, returned = entry.partition("executed USE [main]")
+                if "entity data: 3" not in entered or "entity data: 0" not in returned:
+                    rejected.append("Sword possession failed to enter and return to Survival")
             if name == "scenario-ruin-cancel":
                 start = text.find("celestialEvents=1")
                 if start < 0 or "celestialEvents=0" not in text[start:]:

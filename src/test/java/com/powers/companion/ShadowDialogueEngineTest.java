@@ -77,6 +77,8 @@ class ShadowDialogueEngineTest {
 		var line = ShadowCompanionMessaging.chatLine("Morgan", "At your word.");
 		assertEquals("Shadow of Morgan: At your word.", line.getString());
 		assertEquals(TextColor.BLACK, line.getStyle().getColor());
+		assertTrue(line.getStyle().isBold());
+		assertFalse(line.getSiblings().getFirst().getStyle().applyTo(line.getStyle()).isBold());
 		assertEquals(TextColor.GRAY, line.getSiblings().getFirst().getStyle().getColor());
 	}
 

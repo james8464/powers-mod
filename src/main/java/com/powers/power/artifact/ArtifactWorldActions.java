@@ -6,6 +6,8 @@ import com.powers.fx.AstralSign;
 import com.powers.fx.CastPalette;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.artifact.ArtifactActionCatalogue;
 import com.powers.item.artifact.ArtifactActionDefinition;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.player.SkillSystem;
@@ -41,6 +43,10 @@ public final class ArtifactWorldActions {
 	}
 
 	public static boolean activate(ServerPlayer player, ArtifactActionDefinition action) {
+		if (action == null || !action.equals(ArtifactActionCatalogue.find(action.alignment(), action.key()))
+				|| !ArtifactWeaponManager.holds(player, action.alignment())
+				|| !ArtifactWeaponManager.authorized(player, action.alignment())
+				|| ArtifactWeaponManager.rank(player, action.alignment()) < action.requiredRank()) return false;
 		var binding = ArtifactDominionRules.Binding.of(action);
 		boolean cast = switch (action.abilityId()) {
 			case "call_hollowed", "call_radiant" -> ArtifactGuardianSummons.summon(

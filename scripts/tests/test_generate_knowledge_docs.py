@@ -23,12 +23,12 @@ class GenerateKnowledgeDocsTest(unittest.TestCase):
         inventory = generator.build_inventory(ROOT)
 
         self.assertEqual(
-            {"items": 260, "actions": 66, "ranks": 56, "realms": 3, "interaction_rules": 52},
+            {"items": 260, "actions": 65, "ranks": 56, "realms": 3, "interaction_rules": 52},
             {domain: len(entries) for domain, entries in inventory.items()},
         )
-        self.assertEqual(437, sum(len(entries) for entries in inventory.values()))
+        self.assertEqual(436, sum(len(entries) for entries in inventory.values()))
         actions = {row["id"]: row["answer"] for row in inventory["actions"]}
-        self.assertEqual(66, len(set(actions.values())))
+        self.assertEqual(65, len(set(actions.values())))
         self.assertIn("same control", actions["generated/actions/forcefield"])
         self.assertIn("32 blocks", actions["generated/actions/hearth_sanctuary"])
         for action, weapon in (("darkness_infusion", "Shadow Sword"), ("purification", "Heavenly Partisan")):

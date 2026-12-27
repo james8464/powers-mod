@@ -42,7 +42,7 @@ public final class GameplayAcceptanceCatalogue {
 		SpellRegistry.defaults().definitions().stream().flatMap(book -> book.spells().stream())
 				.forEach(spell -> entries.add(new Entry(Family.SPELL, spell.id(),
 						Proof.LIVE_REGISTRY, LIVE_REGISTRY)));
-		CrystalAbilityCatalog.defaults().values().stream().flatMap(List::stream).distinct()
+		CrystalAbilityCatalog.defaults().values().stream().flatMap(List::stream).distinct().sorted()
 				.forEach(id -> entries.add(new Entry(Family.CRYSTAL, id,
 						Proof.LIVE_REGISTRY, LIVE_REGISTRY)));
 		ArtifactActionCatalogue.all().forEach(action -> {
@@ -51,11 +51,9 @@ public final class GameplayAcceptanceCatalogue {
 			if (action.abilityId().equals("darkness_infusion") || action.abilityId().equals("purification")) {
 				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_BEHAVIOR,
 						"ShadowSwordGameTests#conversionRequiresTheMatchingBladeAndRank (rank, selection and binding)"));
-			} else if (action.alignment() == com.powers.item.artifact.ArtifactAlignment.DARKNESS) {
+			} else {
 				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_BEHAVIOR,
 						"ShadowSwordGameTests#bladeCanEquipAndRebindEveryEntry (equip and wheel binding)"));
-			} else {
-				entries.add(new Entry(Family.ARTIFACT, key, Proof.LIVE_REGISTRY, LIVE_REGISTRY));
 			}
 		});
 

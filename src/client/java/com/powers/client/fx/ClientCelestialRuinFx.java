@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
 import com.powers.client.audio.ClientLayeredAudioMixer;
+import com.powers.client.audio.ClientAudioComfortConfig;
 import com.powers.network.CelestialRuinPackets;
 import com.powers.spell.CelestialRuinPresentation;
 import com.powers.spell.CelestialRuinRules;
@@ -36,6 +37,7 @@ public final class ClientCelestialRuinFx {
 	private static final DustParticleOptions INK = new DustParticleOptions(0x030303, 4.0F);
 	private static final DustParticleOptions ASH = new DustParticleOptions(0x353535, 3.5F);
 	private static int flashTicks;
+	private static SoundInstance impactTone;
 	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> flashDimension;
 	private static int clientTick;
 
@@ -50,6 +52,8 @@ public final class ClientCelestialRuinFx {
 		long key = key(dimension.identifier().hashCode(), payload.x(), payload.y(), payload.z());
 		if (payload.phase() == CelestialRuinPackets.Phase.END) {
 			stop(COLUMNS.remove(key));
+			Ringing event = RINGING_EVENTS.get(key);
+			if (event != null) event.excavating = false;
 			return;
 		}
 		if (payload.phase() == CelestialRuinPackets.Phase.DETONATE) {
@@ -57,6 +61,14 @@ public final class ClientCelestialRuinFx {
 			play(PowersSounds.HEAVENFALL_IMPACT, origin, 1.0F, payload.dark() ? 0.77F : 1.0F);
 			flashTicks = CelestialRuinPresentation.FLASH_TICKS;
 			flashDimension = dimension;
+			if (!ClientAudioComfortConfig.reducedTinnitus()) {
+				stopTone(client);
+				// Head-relative, unattenuated and non-stacking, even when two blasts overlap.
+				impactTone = new SimpleSoundInstance(PowersSounds.AFTERMATH.location(), SoundSource.PLAYERS,
+						0.88F * CelestialRuinPresentation.audioGain(payload.lod()), 1.0F,
+						SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+				client.getSoundManager().play(impactTone);
+			}
 			while (RINGING_EVENTS.size() >= MAX_RINGING_EVENTS) {
 				RINGING_EVENTS.remove(RINGING_EVENTS.keySet().iterator().next());
 			}
@@ -142,6 +154,11 @@ public final class ClientCelestialRuinFx {
 				chosen.dark, time - chosen.start, chosen.lease);
 	}
 
+	private static void stopTone(Minecraft client) {
+		if (impactTone != null) client.getSoundManager().stop(impactTone);
+		impactTone = null;
+	}
+
 	public static void tick() {
 		clientTick++;
 		Minecraft client = Minecraft.getInstance();
@@ -151,13 +168,22 @@ public final class ClientCelestialRuinFx {
 			RINGING_EVENTS.clear();
 			AFTERMATH_EVENTS.clear();
 			flashTicks = 0;
+			stopTone(client);
 			flashDimension = null;
 			return;
 		}
 		if (flashDimension != null && !flashDimension.equals(client.level.dimension())) {
 			flashTicks = 0;
+			stopTone(client);
 			flashDimension = null;
-		} else if (flashTicks > 0) flashTicks--;
+		} else if (flashTicks > 0) {
+			boolean pending = false;
+			for (Ringing event : RINGING_EVENTS.values()) {
+				if (event.excavating && event.dimension.equals(flashDimension)) pending = true;
+			}
+			flashTicks = CelestialRuinPresentation.advanceFlash(flashTicks, pending);
+		}
+		if (impactTone != null && ClientAudioComfortConfig.reducedTinnitus()) stopTone(client);
 		tickRinging(client);
 		tickAftermath(client);
 		for (Iterator<Column> iterator = COLUMNS.values().iterator(); iterator.hasNext();) {
@@ -264,7 +290,7 @@ public final class ClientCelestialRuinFx {
 		}
 		if (strongestVolume > 0.0F && strongestOrigin != null) {
 			ClientLayeredAudioMixer.playLocalCelestial(strongestOrigin,
-					0.5F * strongestVolume, strongestPitch, true);
+					0.10F * strongestVolume, strongestPitch, true);
 		}
 	}
 
@@ -322,6 +348,7 @@ public final class ClientCelestialRuinFx {
 		AFTERMATH_EVENTS.clear();
 		flashTicks = 0;
 		flashDimension = null;
+		stopTone(Minecraft.getInstance());
 		clientTick = 0;
 	}
 
@@ -361,6 +388,7 @@ public final class ClientCelestialRuinFx {
 	}
 
 	private static final class Ringing {
+		private boolean excavating = true;
 		private final Vec3 center;
 		private int remainingTicks;
 		private final com.powers.fx.FxLodTier lod;

@@ -31,6 +31,6 @@ class ShadowEnergyRulesTest {
 		var result = ShadowEnergyRules.tick(new ShadowEnergyRules.EnergyFacts(
 				-50, true, true, false, true, true));
 		assertEquals(1850, result.energy());
-		assertEquals(false, result.actionsSuppressed());
+		assertEquals(true, result.actionsSuppressed());
 	}
 }

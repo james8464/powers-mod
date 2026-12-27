@@ -10,11 +10,12 @@ public final class CelestialRuinPresentation {
 	public static final int BEAM_VERTICAL_SLICES = 12;
 	public static final int BEAM_PARTICLES_PER_SLICE = 8;
 	public static final int BEAM_BOUNDARY_PARTICLES = 24;
-	public static final int FLASH_TICKS = 42;
-	public static final int RINGING_TICKS = 500;
+	public static final int FLASH_TICKS = 600;
+	public static final int FADE_TICKS = 60;
+	private static final int MIN_WHITEOUT = 100;
+	public static final int RINGING_TICKS = 680;
 	public static final int AFTERMATH_TICKS = 600;
 	public static final int MAX_AFTERMATH_EVENTS = 4;
-	private static final int OPAQUE_TICKS = 2;
 
 	private CelestialRuinPresentation() {
 	}
@@ -30,9 +31,16 @@ public final class CelestialRuinPresentation {
 		return left <= 880 ? 1 : 0;
 	}
 
+	/** Wait for terrain sync before the fade, bounded even if the final packet never arrives. */
+	public static int advanceFlash(int remaining, boolean excavating) {
+		int next = Math.max(0, remaining - 1);
+		if (excavating || next > FLASH_TICKS - MIN_WHITEOUT) return next;
+		return Math.min(FADE_TICKS, next);
+	}
+
 	public static int flashAlpha(int remainingTicks) {
 		if (remainingTicks <= 0) return 0;
-		int fadeTicks = FLASH_TICKS - OPAQUE_TICKS;
+		int fadeTicks = FADE_TICKS;
 		if (remainingTicks > fadeTicks) return 255;
 		return Math.clamp((int) Math.round(255.0 * remainingTicks / fadeTicks), 0, 255);
 	}

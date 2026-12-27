@@ -141,6 +141,10 @@ final class ShadowOrders {
 			ShadowCommandRuntime.execute(owner, ShadowRequestParser.parse("shadow, " + part, memory, ShadowCommandRuntime.names()));
 			return PrivateCompanionManager.session(owner.getUUID()) != session;
 		}
+		if (com.powers.power.AmethystDampening.update(owner) || ShadowMagicState.actionsSuppressed(session.body)) {
+			fail(owner, ShadowBattleMemory.suppression(owner));
+			return false;
+		}
 		if (tool.equals("home")) {
 			returningToBody = PlayerPowers.get(owner).mindBody() != null;
 			if (owner.level().dimension() == Level.OVERWORLD && PlayerPowers.get(owner).mindBody() == null) {

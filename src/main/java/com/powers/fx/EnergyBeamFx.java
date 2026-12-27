@@ -31,11 +31,9 @@ public final class EnergyBeamFx {
 	/** Both eyes share one terminal and one budgeted update per tick. */
 	public static void ray(ServerLevel level, ServerPlayer owner, Vec3 to, int age, boolean mending) {
 		ServerFxTransport.heatVision(level, owner, to, age, mending);
-		if (age == EnergyBeamRules.FOCUS_TICKS) {
+		if ((age - EnergyBeamRules.FOCUS_TICKS) % 20 == 0) {
 			PowerFx.sound(level, owner.getEyePosition(),
-					mending ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BLAZE_SHOOT.value(), 0.72F, 1.55F);
-		} else if (EnergyBeamRules.damageBeat(0, age)) {
-			PowerFx.sound(level, owner.getEyePosition(), PowersSounds.RUNE_HUM, 0.34F, 1.63F);
+					mending ? SoundEvents.BEACON_ACTIVATE : PowersSounds.SOLAR_BEAM, 0.76F, 1F);
 		}
 	}
 
@@ -46,7 +44,7 @@ public final class EnergyBeamFx {
 		PowerFx.burst(level, point, CastPalette.corrupted() ? PowersParticles.ECLIPSE : ParticleTypes.FLAME,
 				3 + tier * 2, 0.08, 0.052 + tier * 0.013);
 		PowerFx.coloredBurst(level, point, tier == 3 ? SUN_WHITE : EMBER, 2 + tier, 0.11);
-		PowerFx.sound(level, point, SoundEvents.FIRE_EXTINGUISH, 0.32F, 1.17F + tier * 0.14F);
+		PowerFx.sound(level, point, SoundEvents.FIRE_EXTINGUISH, 0.20F, 1.17F + tier * 0.14F);
 	}
 
 	/** Transforms a water-grounded damage beat into a readable steam pressure bloom. */

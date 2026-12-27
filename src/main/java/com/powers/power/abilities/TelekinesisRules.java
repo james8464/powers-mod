@@ -2,7 +2,7 @@ package com.powers.power.abilities;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Pure direction and transaction rules for a telekinetic radial release. */
+/** Bounded steering and impulse math for a telekinetic grip. */
 public final class TelekinesisRules {
 	private static final double MIN_HORIZONTAL_DISTANCE_SQUARED = 1.0E-6;
 
@@ -26,9 +26,12 @@ public final class TelekinesisRules {
 		return new Vec3(dx * scale, verticalStrength, dz * scale);
 	}
 
-	/** A cast commits only when at least one server-approved target actually changed. */
-	public static boolean resolved(int movedEntities, int reflectedProjectiles) {
-		return movedEntities > 0 || reflectedProjectiles > 0;
+	/** Proportional steering with a speed cap. */
+	public static Vec3 pull(Vec3 center, Vec3 goal) {
+		if (center == null || goal == null || !finite(center) || !finite(goal)) return Vec3.ZERO;
+		Vec3 motion = goal.subtract(center).scale(.38);
+		if (!finite(motion)) return Vec3.ZERO;
+		return motion.lengthSqr() > 1.44 ? motion.normalize().scale(1.2) : motion;
 	}
 
 	private static boolean finite(Vec3 vector) {

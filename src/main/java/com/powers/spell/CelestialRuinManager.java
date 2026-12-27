@@ -105,7 +105,7 @@ public final class CelestialRuinManager {
 		Ritual ritual = new Ritual(level, center.immutable(), caster.getUUID(),
 				SkillSystem.hasDarknessTag(caster), true,
 				CelestialRuinRules.COUNTDOWN_TICKS, false, null, 0,
-				"", null, 0, -1, 0, SkillSystem.effectiveLevel(caster));
+				"", null, 0, -1, 0, Math.max(1, SkillSystem.effectiveLevel(caster)));
 		ACTIVE.computeIfAbsent(level.getServer(), ignored -> new ArrayList<>()).add(ritual);
 		persist(level.getServer());
 		CastPalette.run(ritual.dark, () -> CelestialRuinFx.begins(
@@ -308,6 +308,7 @@ public final class CelestialRuinManager {
 			}
 			var policy = ResolvedPowerPolicy.resolve(level);
 			if (!policy.allowTerrainDamage()) {
+				CelestialRuinFx.cancel(level, Vec3.atCenterOf(center), dark, rank);
 				removeTicket();
 				return true;
 			}

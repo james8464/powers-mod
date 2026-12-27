@@ -81,6 +81,7 @@ class GenerateRealmStructuresTest(unittest.TestCase):
             for site in GENERATOR.SITES:
                 layout = GENERATOR.authored(alignment, site)
                 self.assertLessEqual(len(layout), GENERATOR.MAX_SITE_BLOCKS)
+                self.assertFalse(any('amethyst' in b.name for b in layout), (alignment, site))
                 cells = {(b.x, b.y, b.z): b for b in layout}
                 self.assertEqual(len(layout), len(cells))
                 self.assertEqual("minecraft:chest", cells[2, 1, 2].name)

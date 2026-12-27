@@ -9,75 +9,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArtifactCatalogueRulesTest {
 	@Test
-	void eachWeaponShowsOnlyItsSchoolsAndBothPersonalTabs() {
-		assertEquals(List.of(ArtifactCatalogueTab.values()), ArtifactCatalogueTab.forActions(
-				ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS)));
-		assertEquals(List.of(ArtifactCatalogueTab.ALL, ArtifactCatalogueTab.INNATE,
-				ArtifactCatalogueTab.CRYSTALS, ArtifactCatalogueTab.SWORD,
-				ArtifactCatalogueTab.FAVOURITES, ArtifactCatalogueTab.RECENT),
-				ArtifactCatalogueTab.forActions(ArtifactActionCatalogue.forAlignment(ArtifactAlignment.LIGHT)));
-	}
-
-	@Test
-	void nonBlankQuerySearchesGloballyFromTheDefaultFavouritesTab() {
-		List<ArtifactActionDefinition> actions = ArtifactActionCatalogue.forAlignment(
-				ArtifactAlignment.DARKNESS);
-		List<ArtifactActionDefinition> result = ArtifactCatalogueRules.filter(actions,
-				ArtifactCatalogueTab.FAVOURITES, List.of("innate/lightning_strike"),
-				"invisibility", ArtifactActionDefinition::abilityId);
-
-		assertEquals(List.of("innate/invisibility"), result.stream()
-				.map(ArtifactActionDefinition::key).toList());
-	}
-
-	@Test
 	void virtualSlotsRetainTheReleasedColumnMajorReadingMap() {
 		assertEquals(0, ArtifactCatalogueRules.columnForSlot(0, 6));
 		assertEquals(5, ArtifactCatalogueRules.rowForSlot(5, 6));
 		assertEquals(1, ArtifactCatalogueRules.columnForSlot(6, 6));
 		assertEquals(0, ArtifactCatalogueRules.rowForSlot(6, 6));
 	}
-	@Test
-	void searchMatchesLocalizedLabelsStableIdsAndSelectedTab() {
-		List<ArtifactActionDefinition> actions = ArtifactActionCatalogue.forAlignment(
-				ArtifactAlignment.DARKNESS);
-		var lightning = ArtifactCatalogueRules.filter(actions,
-				ArtifactActionCategory.ROUTED_POWER, "storm bolt",
-				action -> action.abilityId().equals("lightning_strike") ? "Storm Bolt" : "Other");
-		assertEquals(List.of("lightning_strike"), lightning.stream()
-				.map(ArtifactActionDefinition::abilityId).toList());
-
-		var dominion = ArtifactCatalogueRules.filter(actions,
-				ArtifactActionCategory.DOMINION, "nightfall-dominion",
-				action -> action.abilityId());
-		assertEquals(List.of("nightfall_dominion"), dominion.stream()
-				.map(ArtifactActionDefinition::abilityId).toList());
-	}
 
 	@Test
-	void combatTabsSeparateFavouritesInnateCrystalsAndSwordActions() {
-		List<ArtifactActionDefinition> actions = ArtifactActionCatalogue.forAlignment(
-				ArtifactAlignment.DARKNESS);
-		List<String> favourites = List.of("unique/blight_ground", "innate/lightning_strike");
-
-		assertEquals(List.of("unique/blight_ground", "innate/lightning_strike"),
-				ArtifactCatalogueRules.filter(actions, ArtifactCatalogueTab.FAVOURITES,
-						favourites, "", ArtifactActionDefinition::abilityId).stream()
-						.map(ArtifactActionDefinition::key).toList());
-		assertEquals(List.of("innate/lightning_strike", "unique/blight_ground"),
-				ArtifactCatalogueRules.filter(actions, ArtifactCatalogueTab.RECENT,
-						favourites, List.of("innate/lightning_strike", "unique/blight_ground"),
-						"", ArtifactActionDefinition::abilityId).stream()
-						.map(ArtifactActionDefinition::key).toList());
-		assertTrue(ArtifactCatalogueRules.filter(actions, ArtifactCatalogueTab.INNATE,
-				favourites, "", ArtifactActionDefinition::abilityId).stream()
-				.allMatch(action -> action.category() == ArtifactActionCategory.ROUTED_POWER));
-		assertTrue(ArtifactCatalogueRules.filter(actions, ArtifactCatalogueTab.CRYSTALS,
-				favourites, "", ArtifactActionDefinition::abilityId).stream()
-				.allMatch(action -> action.category() == ArtifactActionCategory.ROUTED_CRYSTAL));
-		assertTrue(ArtifactCatalogueRules.filter(actions, ArtifactCatalogueTab.SWORD,
-				favourites, "", ArtifactActionDefinition::abilityId).stream()
-				.allMatch(action -> action.category() == ArtifactActionCategory.DOMINION));
+	void searchMatchesLocalizedLabelsAndQualifiedActionKeys() {
+		var model = new ArtifactCatalogueViewModel(1,
+				ArtifactActionCatalogue.forAlignment(ArtifactAlignment.DARKNESS), null,
+				action -> action.abilityId().equals("lightning_strike") ? "Storm Bolt" : "Other", 2, 8);
+		model.setFilter("storm bolt");
+		assertEquals(List.of("innate/lightning_strike"), model.visible().stream()
+				.map(ArtifactActionDefinition::key).toList());
+		model.setFilter("unique/nightfall-dominion");
+		assertEquals(List.of("unique/nightfall_dominion"), model.visible().stream()
+				.map(ArtifactActionDefinition::key).toList());
 	}
 
 	@Test

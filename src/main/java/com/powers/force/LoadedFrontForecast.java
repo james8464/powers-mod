@@ -38,7 +38,7 @@ public record LoadedFrontForecast(int observedFronts, int nearestDistanceBlocks,
 		for (long packed : candidates) {
 			BlockPos position = BlockPos.of(packed);
 			if (!LoadedChunks.contains(level, position)) continue;
-			if (!level.getBlockState(position).is(kind.block())) {
+			if (LivingForceKind.from(level.getBlockState(position)) != kind) {
 				index.removeStale(packed);
 				continue;
 			}

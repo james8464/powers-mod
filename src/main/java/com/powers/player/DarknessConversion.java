@@ -5,6 +5,7 @@ import com.powers.fx.PowerFx;
 import com.powers.item.ArtifactInventoryRuntime;
 import com.powers.network.PowersPackets;
 import com.powers.network.ShadowSwordPackets;
+import com.powers.realm.RealmAffinity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -29,6 +30,7 @@ public final class DarknessConversion {
 
 	private static void finish(ServerPlayer player, boolean dark) {
 		DarkRealmExposure.reset(player);
+		RealmAffinity.reconcile(player, RealmAffinity.kind(player.level()));
 		PrivateCompanionManager.reconcileEligibility(player);
 		ArtifactInventoryRuntime.reconcileOwnership(player);
 		SkillSystem.refresh(player);

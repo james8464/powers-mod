@@ -2,7 +2,6 @@ package com.powers.client.fx;
 
 import com.powers.fx.CastPalette;
 import com.powers.fx.HeatVision;
-import com.powers.power.abilities.EnergyBeamRules;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -12,13 +11,14 @@ class HeatVisionPathTest {
 	@Test
 	void separatePlayersAndFocusFramesSurviveTheWireId() {
 		for (int caster : new int[]{1, 39, Integer.MIN_VALUE, Integer.MAX_VALUE}) {
-			for (int age = 0; age < EnergyBeamRules.TOTAL_TICKS; age++) {
+			for (int age = 0; age < 64; age++) {
 				long id = HeatVision.eventId(caster, -1, age);
 				assertEquals(caster, HeatVision.caster(id));
 				assertEquals(age, HeatVision.age(id));
 				assertNotEquals(HeatVision.eventId(caster, 0, age), id);
 			}
 		}
+		assertEquals(63, HeatVision.age(HeatVision.eventId(1, 600, 512)));
 		assertEquals(CastPalette.DARK, HeatVision.tint(true, false));
 		assertEquals(HeatVision.SUNFIRE, HeatVision.tint(false, false));
 		assertEquals(HeatVision.MENDING, HeatVision.tint(false, true));

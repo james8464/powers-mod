@@ -34,7 +34,7 @@ public final class ArtifactSelectionState {
 	public static boolean select(ServerPlayer player, ArtifactAlignment alignment, String key) {
 		if (key == null || key.length() > 96) return false;
 		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
-		String canonical = ArtifactSelectionMigration.migrate(alignment, key, rank);
+		String canonical = ArtifactSelectionMigration.requested(alignment, key, rank);
 		if (ArtifactActionCatalogue.find(alignment, canonical) == null) return false;
 		if (alignment == ArtifactAlignment.DARKNESS) {
 			player.setAttached(PlayerPowerAttachments.SHADOW_SWORD_SELECTION, canonical);
@@ -60,7 +60,7 @@ public final class ArtifactSelectionState {
 	public static boolean bindFavourite(ServerPlayer player, ArtifactAlignment alignment,
 			int slot, String key) {
 		int rank = com.powers.item.ArtifactWeaponManager.rank(player, alignment);
-		String canonical = ArtifactSelectionMigration.migrate(alignment, key, rank);
+		String canonical = ArtifactSelectionMigration.requested(alignment, key, rank);
 		var definition = ArtifactActionCatalogue.find(alignment, canonical);
 		if (slot < 0 || slot >= ArtifactFavouriteRules.SLOT_COUNT || definition == null
 				|| !ArtifactSelectionRules.maySelect(definition, alignment, rank)) return false;

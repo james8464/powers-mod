@@ -17,8 +17,7 @@ record CatalogueHeader(String title, String hint, Component empty) {
 		String title = Component.translatable(state.alignment() == ArtifactAlignment.DARKNESS
 				? "item.powers.lycanbane" : "item.powers.heavenly_partisan").getString();
 		var selected = model.selected();
-		boolean variant = selected != null && (selected.key().equals("innate/size_shift")
-				|| selected.abilityId().equals("gravity_displacement"));
+		boolean variant = selected != null && selected.key().equals("innate/size_shift");
 		String save = Component.translatable("screen.powers.artifact.catalogue.favourites").getString();
 		String equip = Component.translatable("screen.powers.artifact.catalogue.shortcut").getString();
 		int space = layout.panelWidth() - 24 - EQUIP_WIDTH;

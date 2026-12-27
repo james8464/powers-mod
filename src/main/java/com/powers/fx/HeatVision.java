@@ -11,9 +11,9 @@ public final class HeatVision {
 		return dark ? CastPalette.DARK : mending ? MENDING : SUNFIRE;
 	}
 
-	/** The high word holds the caster. The low word holds 26 clock bits and the 40-tick channel age. */
+	/** The high word holds the caster. The low word holds 26 clock bits and a saturating age so the focus phase never repeats. */
 	public static long eventId(int caster, int tick, int age) {
-		return ((long) caster << 32) | ((tick & 0x03FF_FFFFL) << 6) | (age & 63);
+		return ((long) caster << 32) | ((tick & 0x03FF_FFFFL) << 6) | Math.clamp(age, 0, 63);
 	}
 
 	public static int caster(long id) {

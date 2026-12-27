@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,7 +68,10 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 
 	public ShadowCompanionEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
+		setConstitution();
+		setHealth(getMaxHealth());
 		setCanPickUpLoot(false);
+		addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
 	}
 
 	/** The owner stores the persistent identity. A chunk must never resurrect an earlier projection. */
@@ -92,6 +96,14 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		setCustomNameVisible(false);
 		setPersistenceRequired();
 		setRevealed(data.revealed());
+	}
+
+	// The shared player-shaped mob defaults belong to the summoned guardians, not Shadow.
+	private void setConstitution() {
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(20.0);
+		getAttribute(Attributes.ARMOR).setBaseValue(20.0);
+		getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(12.0);
+		getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.8);
 	}
 
 	public UUID ownerId() {
@@ -179,7 +191,9 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 		if (revealed()) super.knockback(strength, x, z, source, damage, force);
 	}
 	@Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-		if (!revealed() || !super.hurtServer(level, source, amount)) return false;
+		if (!revealed()) return false;
+		if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_RESISTANCE)) amount *= 0.60F;
+		if (!super.hurtServer(level, source, amount)) return false;
 		// A projectile’s causing entity is its shooter. Do not chase arrows or abandon a live order.
 		if (isAlive() && ownerId != null && source.getEntity() instanceof LivingEntity attacker
 				&& level.getEntity(ownerId) instanceof ServerPlayer owner
@@ -259,6 +273,8 @@ public final class ShadowCompanionEntity extends AbstractPlayerLikeMob implement
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
+		setConstitution();
+		if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
 		String owner = input.getStringOr(OWNER_KEY, "");
 		try {
 			ownerId = owner.isBlank() ? null : UUID.fromString(owner);

@@ -66,7 +66,7 @@ public final class ShadowPowerExecutor {
 			case "fireball", "lightning_strike" -> Handler.PROJECTILE;
 			case "void_beam", "energy_beam", "ice_manipulation" -> Handler.BEAM;
 			case "starfall", "thunderclap" -> Handler.AREA;
-			case "telekinesis", "breezy_bash", "gravity_displacement", "time_freeze" -> Handler.CONTROL;
+			case "telekinesis", "breezy_bash", "time_freeze" -> Handler.CONTROL;
 			case "forcefield", "double_health" -> Handler.DEFENSE;
 			case "plant_healing_acceleration", "energy_drain" -> Handler.RECOVERY;
 			case "size_shift", "invisibility" -> Handler.TOGGLE;
@@ -82,7 +82,7 @@ public final class ShadowPowerExecutor {
 			LivingEntity target, ShadowPowerAction action, ExecutionContext context) {
 		Handler handler = handler(action.id());
 		if (handler == Handler.UNSUPPORTED) return failed("unsupported", handler);
-		if (ShadowMagicState.actionsSuppressed(shadow)) {
+		if (AmethystDampening.update(context.owner()) || ShadowMagicState.actionsSuppressed(shadow)) {
 			AmethystDampening.punish(shadow);
 			return failed("amethyst_suppressed", handler);
 		}
@@ -179,7 +179,7 @@ public final class ShadowPowerExecutor {
 	private static boolean beam(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id, ExecutionContext context) {
 		if (!shadow.hasLineOfSight(target) || !PowerProtection.mayHarm(context.owner(), target)) return false;
-		int color = id.equals("void_beam") ? 0x48105F
+		int color = id.equals("void_beam") ? com.powers.fx.CastPalette.DARK
 				: id.equals("ice_manipulation") ? 0x8BE9FF : 0xA1222C;
 		float base = id.equals("void_beam") ? 92.0F : id.equals("energy_beam") ? 82.0F : 66.0F;
 		boolean hit = harm(level, shadow, target, bossDamage(target, base, 0.2F));
@@ -223,9 +223,9 @@ public final class ShadowPowerExecutor {
 		if (!mayControl(level, shadow, target) || !PowerProtection.mayForceMove(context.owner(), target)
 				|| !id.equals("breezy_bash") && ShadowGuard.intercept(context.owner(), target, ShadowGuard.Threat.GRIP)) return false;
 		Vec3 delta = target.position().subtract(shadow.position());
-		if (id.equals("gravity_displacement")) {
+		if (id.equals("telekinesis")) {
 			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO
-					: delta.normalize().scale(-1.25).add(0.0, 1.6, 0.0));
+					: delta.normalize().scale(delta.lengthSqr() > 64 ? -1.25 : 1.2).add(0.0, 0.7, 0.0));
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 100, 5, false, true));
 		} else {
 			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO

@@ -33,7 +33,6 @@ final class BellwakeSky {
 		add(charts, "invisibility", "0888 4813010813 4873818873 1321 7361"); // Curtain
 		add(charts, "time_freeze", "1223364856637212 324052 4748"); // Bell
 		add(charts, "forcefield", "042748678464442404 48413222"); // Umbrella
-		add(charts, "gravity_displacement", "2060 4048 1676 16022216 76528276"); // Scales
 		add(charts, "vessel_possession", "07468772411207 15263415 54667554 3353"); // Mask
 		add(charts, "astral_projection", "08445776856381502131421308"); // Bird
 		add(charts, "energy_drain", "1777533317 67857464 4340 2060"); // Empty cup

@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Locks the shared rank-ten catalogue to the authoritative innate registry. */
 class RankTenSilhouetteProfileTest {
 	@Test
-	void catalogueExactlyMatchesAllTwentyThreeInnatesWithUniqueMonochromeOutlines() {
+	void catalogueExactlyMatchesAllTwentyTwoInnatesWithUniqueMonochromeOutlines() {
 		assertEquals(InnatePowerLevels.powerIds(), RankTenSilhouetteProfile.powerIds());
-		assertEquals(23, RankTenSilhouetteProfile.powerIds().size());
-		assertEquals(23, RankTenSilhouetteProfile.powerIds().stream()
+		assertEquals(22, RankTenSilhouetteProfile.powerIds().size());
+		assertEquals(22, RankTenSilhouetteProfile.powerIds().stream()
 				.map(id -> RankTenSilhouetteProfile.forPower(id).orElseThrow().primitiveSignature())
 				.distinct().count());
 		for (String id : RankTenSilhouetteProfile.powerIds()) {
@@ -36,6 +36,7 @@ class RankTenSilhouetteProfileTest {
 				RankTenSilhouetteProfile.forPower("size_morph"));
 		assertTrue(RankTenSilhouetteProfile.forPower("not_an_innate").isEmpty());
 		assertTrue(RankTenSilhouetteProfile.fromNetworkId(-1).isEmpty());
+		assertTrue(RankTenSilhouetteProfile.fromNetworkId(16).isEmpty());
 		assertTrue(RankTenSilhouetteProfile.fromNetworkId(23).isEmpty());
 	}
 
@@ -64,7 +65,7 @@ class RankTenSilhouetteProfileTest {
 		assertThrows(UnsupportedOperationException.class,
 				() -> profile.primitives().add(profile.primitives().getFirst()));
 		assertEquals(List.copyOf(profile.primitives()), profile.primitives());
-		assertEquals(23, RankTenSilhouetteProfile.powerIds().stream().map(
+		assertEquals(22, RankTenSilhouetteProfile.powerIds().stream().map(
 				id -> RankTenSilhouetteProfile.forPower(id).orElseThrow().networkId())
 				.collect(Collectors.toSet()).size());
 	}

@@ -167,13 +167,6 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 				yield SizeMorphRules.isValidOption(status.variant())
 						? " " + SizeMorphRules.scale(status.variant()) + "×" : "";
 			}
-			case "gravity_displacement" -> status.variant() >= 0
-					? " " + Component.translatable(switch (com.powers.item.artifact.ArtifactMenuRules
-							.normalizeGravityOption(status.variant())) {
-						case 0 -> "ability.powers.gravity_displacement.mode.pull";
-						case 1 -> "ability.powers.gravity_displacement.mode.orbit";
-						default -> "ability.powers.gravity_displacement.mode.repel";
-					}).getString() : "";
 			default -> "";
 		};
 		return name + variant + "  " + Component.translatable("screen.powers.artifact.row.cost", status.cost()).getString();

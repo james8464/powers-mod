@@ -107,9 +107,9 @@ class Vfx005CaptureVerifierTest(unittest.TestCase):
             first = VERIFY.validate(screenshots, manifest)
             second = VERIFY.validate(screenshots, manifest)
             self.assertEqual(first, second)
-            self.assertEqual(23, first["farNormalCount"])
-            self.assertEqual(23, first["farReducedCount"])
-            self.assertEqual(56, first["rowCount"])
+            self.assertEqual(22, first["farNormalCount"])
+            self.assertEqual(22, first["farReducedCount"])
+            self.assertEqual(54, first["rowCount"])
             self.assertEqual(1.0, first["minimumAlignmentOutlineJaccard"])
             self.assertEqual(json.dumps(first, sort_keys=True),
                              json.dumps(second, sort_keys=True))

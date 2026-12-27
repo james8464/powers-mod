@@ -13,6 +13,13 @@ import java.util.Optional;
 
 /** Registers the original compact sound bank used by semantic magic cues. */
 public final class PowersSounds {
+	public static final SoundEvent DARK_REALM = register("dark_realm");
+	public static final SoundEvent LIGHT_REALM = register("light_realm");
+	public static final SoundEvent SOLAR_BEAM = register("solar_beam");
+	public static final SoundEvent GRIP = register("grip");
+	public static final SoundEvent FROST_WIND = register("frost_wind");
+	public static final SoundEvent THUNDERCLAP = register("thunderclap");
+	public static final SoundEvent AFTERMATH = register("aftermath");
 	public static final SoundEvent RUNE_HUM = register("rune_hum");
 	public static final SoundEvent CRYSTAL_RESONATE = register("crystal_resonate");
 	public static final SoundEvent AMETHYST_FRACTURE = register("amethyst_fracture");

@@ -14,10 +14,9 @@ public enum LivingForceKind {
 		return this == DARKNESS ? PowersBlocks.DARKNESS : PowersBlocks.PURE_LIGHT;
 	}
 
-	/** Resolves a force block state, or {@code null} for ordinary terrain. */
+	/** Resolves only active force. Atlas terrain cannot supply a branch, trigger a clash or enter the aura index. */
 	public static LivingForceKind from(BlockState state) {
-		if (state.is(PowersBlocks.DARKNESS)) return DARKNESS;
-		if (state.is(PowersBlocks.PURE_LIGHT)) return PURE_LIGHT;
-		return null;
+		if (!(state.getBlock() instanceof LivingForceBlock) || LivingForceBlock.dormant(state)) return null;
+		return state.is(PowersBlocks.DARKNESS) ? DARKNESS : PURE_LIGHT;
 	}
 }

@@ -17,12 +17,12 @@ final class CelestialRuinTerrain {
 	// Neighbour propagation across the loaded perimeter can synchronously generate chunks.
 	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS
 			| Block.UPDATE_SKIP_ON_PLACE | Block.UPDATE_KNOWN_SHAPE;
-	static final int COLUMNS_PER_TICK = 768;
-	private static final int BOWL_WRITES = 12_288;
-	private static final long BOWL_NANOS = 6_000_000L;
-	private static final int CORE_WRITES = 8_192;
-	private static final int FRONT_WRITES = 4_608;
-	private static final long SLICE_NANOS = 3_000_000L;
+	static final int COLUMNS_PER_TICK = 1_536;
+	private static final int BOWL_WRITES = 28_672;
+	private static final long BOWL_NANOS = 10_000_000L;
+	private static final int CORE_WRITES = 14_336;
+	private static final int FRONT_WRITES = 9_216;
+	private static final long SLICE_NANOS = 5_000_000L;
 	private final ServerLevel level;
 	private final BlockPos center;
 	private final ResolvedPowerPolicy policy;
@@ -95,7 +95,8 @@ final class CelestialRuinTerrain {
 		var chunk = chunk(x, z, ticketed);
 		if (chunk == null) return;
 		int floor = Math.max(level.getMinY(), center.getY() - depth);
-		int ceiling = Math.min(level.getMaxY() - 1, center.getY() + depth);
+		int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+		int ceiling = Math.min(top + 1, center.getY() + depth);
 		// A flat test world may have just three layers above bedrock. Keep the
 		// lowest replaceable layer for the burn, even if the wave arrived first.
 		while (floor < ceiling && chunk.getBlockState(target.setY(floor)).is(Blocks.BEDROCK)) floor++;
@@ -118,11 +119,16 @@ final class CelestialRuinTerrain {
 		int end = Math.min(windowEnd, step + CelestialRuinRules.AFTERSHOCK_WORK_PER_TICK);
 		long start = System.nanoTime();
 		writes = 0;
-		while (step < end && writes < FRONT_WRITES) {
+		// The core and surface share one tick budget. Transfer the freed core
+		// slice to the outward wave as soon as all ticketed columns are done.
+		boolean coreDone = expanded && bowlStep >= CelestialRuinFront.CORE_COLUMNS;
+		long nanos = SLICE_NANOS + (coreDone ? BOWL_NANOS : 0);
+		int limit = FRONT_WRITES + (coreDone ? BOWL_WRITES : 0);
+		while (step < end && writes < limit) {
 			if (expanded && policy.celestialRuinTerrainDamage()) {
 				int stop = CelestialRuinFront.start(step + 1);
 				// Lagging surface work must never dig away a finished floor.
-				for (int i = Math.max(bowlStep, CelestialRuinFront.start(step)); i < stop; i++) {
+				for (int i = Math.max(bowlStep >= 0 ? CelestialRuinFront.CORE_COLUMNS : 0, CelestialRuinFront.start(step)); i < stop; i++) {
 					int dx = CelestialRuinFront.x(i), dz = CelestialRuinFront.z(i);
 					int radius = CelestialRuinRules.craterRadius(rank);
 					// Only the original core is ticketed. Sample larger rims in loaded chunks.
@@ -149,7 +155,7 @@ final class CelestialRuinTerrain {
 				}
 			}
 			step++;
-			if ((step & 3) == 0 && System.nanoTime() - start >= SLICE_NANOS) break;
+			if ((step & 3) == 0 && System.nanoTime() - start >= nanos) break;
 		}
 		return step;
 	}
@@ -195,13 +201,17 @@ final class CelestialRuinTerrain {
 			return;
 		}
 		int x = target.getX(), z = target.getZ();
-		boolean burn = HeavenfallBowl.burns(x, z, core);
-		Block rock = burn ? Blocks.SOUL_SOIL : switch (HeavenfallBowl.mix(x, z) >>> 28) {
-			case 0, 1 -> Blocks.OBSIDIAN;
-			case 2, 3 -> Blocks.MAGMA_BLOCK;
-			case 4, 5, 6 -> Blocks.BASALT;
-			default -> Blocks.BLACKSTONE;
-		};
+		double vein = HeavenfallBowl.vein(x, z);
+		double seam = Math.abs(vein);
+		int grain = HeavenfallBowl.mix(x, z) & 255;
+		boolean burn = rank == 0 ? HeavenfallBowl.burns(x, z, core)
+				: seam < .09 && grain < (core ? 66 : 22);
+		Block rock;
+		if (burn) rock = Blocks.SOUL_SOIL;
+		else if (seam < .045 + grain * .00012) rock = Blocks.MAGMA_BLOCK;
+		else if (seam < .19 + grain * .0003) rock = Blocks.OBSIDIAN;
+		else if (vein > .58 + grain * .0009) rock = Blocks.BASALT;
+		else rock = Blocks.BLACKSTONE;
 		if (!replace(chunk, rock.defaultBlockState()) || !burn || !chunk.getBlockState(target).is(rock)) return;
 		if (floor + 1 >= level.getMaxY()) return;
 		target.setY(floor + 1);

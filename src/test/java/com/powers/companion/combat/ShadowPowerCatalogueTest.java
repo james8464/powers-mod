@@ -22,9 +22,9 @@ class ShadowPowerCatalogueTest {
 	void manifestMatchesEveryInnateAndExactlyThreeSwordUniquesWithoutCrystals() {
 		var ids = ShadowPowerCatalogue.actions().stream().map(ShadowPowerAction::id).toList();
 		assertEquals(PowerRegistry.getAll().stream().map(power -> power.id().getPath()).toList(),
-				ids.subList(0, 23));
+				ids.subList(0, 22));
 		assertEquals(List.of("call_hollowed", "blight_ground", "nightfall_dominion"),
-				ids.subList(23, 26));
+				ids.subList(22, 25));
 		Set<String> crystals = CrystalAbilityCatalog.defaults().values().stream()
 				.flatMap(List::stream).collect(Collectors.toSet());
 		Set<String> innate = PowerRegistry.getAll().stream()

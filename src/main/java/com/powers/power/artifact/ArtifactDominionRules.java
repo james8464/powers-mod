@@ -10,15 +10,18 @@ public final class ArtifactDominionRules {
 	public static final int MAX_ELITE_GUARDIANS = 2;
 	public static final int MAX_LOADED_GUARDIANS = 64;
 
-	/** The carrier grants permission. The original rite determines what it does. */
-	record Binding(ArtifactAlignment source, ArtifactAlignment effect) {
+	/** Sustained relics keep the alignment of their source until they expire. */
+	record Binding(ArtifactAlignment source) {
+		ArtifactAlignment effect() {
+			return source;
+		}
+
 		static Binding direct(ArtifactAlignment alignment) {
-			return new Binding(alignment, alignment);
+			return new Binding(alignment);
 		}
 
 		static Binding of(ArtifactActionDefinition action) {
-			return new Binding(action.alignment(),
-					action.key().startsWith("dominion/") ? ArtifactAlignment.LIGHT : action.alignment());
+			return direct(action.alignment());
 		}
 	}
 

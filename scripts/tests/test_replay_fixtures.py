@@ -29,6 +29,54 @@ class ReplayFixturesTest(unittest.TestCase):
             ticks = [int(line.split()[0]) for line in script.splitlines()]
             self.assertEqual(sorted(ticks), ticks)
 
+    def test_archived_opposite_actions_switch_to_the_correct_blade_before_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("dark-crystals-uniques", "dark-routed-innates", "realm-return", "targeted-routed-innates"):
+                source = next(iter(replay.scenarios()[name].values()))
+                script = replay.live_menus(source, Path(tmp), "Tester")
+                blade = None
+                radiant = 0
+                for line in replay.instructions(script):
+                    _, action, arg = line.split("\t", 2)
+                    if action == "COMMAND" and arg.startswith("item replace entity @s weapon.mainhand with "):
+                        blade = arg.split(":")[-1]
+                    if action in ("BIND", "ARTIFACT"):
+                        side, key, _ = arg.split()
+                        self.assertEqual("heavenly_partisan" if side == "light" else "lycanbane", blade, name)
+                        if key in {"innate/starfall", "innate/plant_healing_acceleration", "crystal/light_crystal"}:
+                            self.assertEqual("light", side)
+                            radiant += 1
+                self.assertGreater(radiant, 0, name)
+
+    def test_retired_gravity_replays_use_thunderclap_without_mode_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("dark-routed-innates", "targeted-routed-innates", "3491749-innates", "86a45d1-retry"):
+                source = next(iter(replay.scenarios()[name].values()))
+                folder = Path(tmp) / name
+                folder.mkdir()
+                script = replay.live_menus(source, folder, "Tester").read_text()
+                self.assertIn("minecraft:bedrock", script)
+                self.assertNotIn("gravity", script)
+                if "routed-" in name:
+                    self.assertIn("ARTIFACT\tdarkness innate/thunderclap -1", script)
+                else:
+                    self.assertIn("powers assign @s thunderclap 0", script)
+                    self.assertNotRegex(script, "thunderclap 0\n[0-9]+\tSELECT")
+
+    def test_cross_blade_fixture_protects_runway_and_checks_the_actual_crop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "targeted-routed-innates"
+            folder.mkdir()
+            source = next(iter(replay.scenarios()[folder.name].values()))
+            script = replay.live_menus(source, folder, "Tester").read_text()
+            self.assertIn("THUNDERCLAP_MOVED", script)
+            self.assertIn("gamerule random_tick_speed 0", script)
+            self.assertIn("if block 950 101 954 minecraft:wheat unless block", script)
+            self.assertNotIn("data get block", script)
+            cast = script.index("ARTIFACT\tlight innate/plant_healing_acceleration")
+            self.assertLess(script.index("PARTISAN_PLANTED"), cast)
+            self.assertLess(cast, script.index("PARTISAN_PLANT_GREW"))
+
     def test_crop_checks_require_before_and_after_server_messages(self):
         planted = '[CHAT] [Tester] PARTISAN_PLANTED\n'
         cast = 'executed ARTIFACT [light innate/plant_healing_acceleration -1]\n'

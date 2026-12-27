@@ -62,7 +62,7 @@ public final class FirstVesselCombat {
 			case "invisibility" -> veil(level, boss);
 			case "time_freeze" -> freeze(level, boss, target);
 			case "forcefield", "double_health" -> ward(level, boss, 1.0F, 180);
-			case "gravity_displacement", "vessel_possession" -> crush(level, boss, target);
+			case "vessel_possession" -> crush(level, boss, target);
 			case "energy_drain" -> drain(level, boss, target);
 			case "ice_manipulation" -> iceLance(level, boss, target);
 			default -> fallback(level, boss, target, action.kind());

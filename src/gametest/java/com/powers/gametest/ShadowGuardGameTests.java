@@ -15,7 +15,6 @@ import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.abilities.DimensionalAnchorAbility;
 import com.powers.power.abilities.EnergyDrainAbility;
-import com.powers.power.abilities.GravityDisplacementAbility;
 import com.powers.power.abilities.TelekinesisAbility;
 import com.powers.power.abilities.VesselPossessionAbility;
 import com.powers.power.artifact.ArtifactChainManager;
@@ -207,7 +206,7 @@ public final class ShadowGuardGameTests {
 		data.setConsent(ConsentKind.TELEPORT, true);
 		data.setConsent(ConsentKind.POSSESSION, true);
 		data.setSlots(pilot, List.of("powers:vessel_possession", "powers:energy_drain",
-				"powers:gravity_displacement"));
+				"powers:telekinesis"));
 		data.forceRestoreEnergy();
 		return pilot;
 	}
@@ -276,7 +275,7 @@ public final class ShadowGuardGameTests {
 			float health = owner.getHealth();
 			var position = attacker.position();
 			for (String power : List.of("vessel_possession", "astral_projection", "energy_drain",
-					"telekinesis", "gravity_displacement")) {
+					"telekinesis")) {
 				data.clearCooldown("shadow_guard");
 				defender.setEnergy(1800);
 				var result = ShadowPowerExecutor.execute(helper.getLevel(), attacker, owner,
@@ -305,16 +304,10 @@ public final class ShadowGuardGameTests {
 			new TelekinesisAbility().activate(caster, data);
 			helper.assertTrue(shadow.energy() == 1200 && owner.getDeltaMovement().lengthSqr() == 0,
 					"Telekinesis bypassed the mental guard");
-			PlayerPowers.get(owner).clearCooldown("shadow_guard");
-			helper.assertTrue(new GravityDisplacementAbility().activate(caster, data)
-					&& shadow.energy() == 600 && owner.getDeltaMovement().lengthSqr() == 0,
-					"Gravity field captured the protected owner");
-			PlayerPowers.get(owner).clearCooldown("shadow_guard");
-			GravityDisplacementAbility.tickAll(server);
-			helper.assertTrue(shadow.energy() == 600 && owner.getDeltaMovement().lengthSqr() == 0,
-					"Repeated gravity scan charged again or broke the original resistance");
+			new TelekinesisAbility().activate(caster, data);
+			helper.assertTrue(shadow.energy() == 1200 && owner.getDeltaMovement().lengthSqr() == 0,
+					"Repeated attempt charged twice during the same guard window");
 		} finally {
-			GravityDisplacementAbility.clear(server, caster.getUUID());
 			PrivateCompanionManager.forget(owner);
 		}
 		helper.succeed();

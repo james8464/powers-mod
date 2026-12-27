@@ -43,6 +43,7 @@ final class PlayerPowerTicker {
 		}
 		// Publish after all regeneration and upkeep so the HUD shows the spendable balance.
 		boolean sync = cadence.passiveRefresh();
+		if (cadence.fiveTick()) AmethystDampening.update(player);
 		com.powers.player.DarkRealmExposure.tick(player);
 		sync |= ArtifactInventoryRuntime.tickPlayer(player, tick);
 		sync |= ImportedArtifactRuntime.tickPlayer(player, tick);
@@ -75,7 +76,6 @@ final class PlayerPowerTicker {
 		}
 		if (cadence.fiveTick()) {
 			RealmSoundscape.tick(player);
-			if (cadence.second()) AmethystDampening.update(player);
 			sync |= drainExhaustionEnergy(player, data);
 		}
 		if (cadence.second()) sync |= drainToggleEnergy(player, data);

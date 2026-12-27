@@ -11,11 +11,14 @@ import com.powers.magic.runtime.CastSource;
 import com.powers.magic.runtime.MagicRayCollisionRuntime;
 import com.powers.magic.runtime.ServerCastLifecycle;
 import com.powers.mind.BodyProxyManager;
+import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
 import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
-import com.powers.power.Power;
+import com.powers.thermal.ThermalInfluence;
+import com.powers.thermal.ThermalWorldService;
+import com.powers.util.LoadedChunks;
 import com.powers.power.PowerDamage;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.progression.ScaledMagicValues;
@@ -40,7 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Channels four live-aim Sunfire beats with material, ward, and rank counterplay. */
+/** Sustain a live-aim pair of eye beams until release, suppression or exhaustion. */
 public final class EnergyBeamAbility extends Ability {
 	private static final Identifier POWER_ID = PowersMod.id("energy_beam");
 	private static final double BASE_RANGE = 48.0;
@@ -50,23 +53,35 @@ public final class EnergyBeamAbility extends Ability {
 	private static final double FLARE_RADIUS = 3.5;
 	private static final double SPLIT_RADIUS = 5.0;
 	private static final double STEAM_FORCE = 0.8;
+	private static final int UPKEEP = 18;
 	private static final int MAX_ACTIVE_CHANNELS = 64;
 	private static final Map<UUID, Channel> ACTIVE = new LinkedHashMap<>();
 
 	public EnergyBeamAbility() {
 		super(POWER_ID, net.minecraft.network.chat.Component.translatable(
-				"ability.powers.energy_beam"), 80, false);
+				"ability.powers.energy_beam"), 12, false);
+	}
+
+	/** A second press is a free release, even before the startup cooldown finishes. */
+	@Override
+	public boolean isSelectionAction(ServerPlayer player) {
+		return player != null && ACTIVE.containsKey(player.getUUID());
 	}
 
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
 		UUID owner = player.getUUID();
-		if (ACTIVE.containsKey(owner) || ACTIVE.size() >= MAX_ACTIVE_CHANNELS) return false;
+		Channel previous = ACTIVE.remove(owner);
+		if (previous != null) {
+			EnergyBeamFx.complete(player.level(), player.getEyePosition(), previous.ancientMastery);
+			return true;
+		}
+		if (ACTIVE.size() >= MAX_ACTIVE_CHANNELS) return false;
 		ScaledMagicValues scaled = scaling(player);
 		Set<String> variants = scaled.unlockedVariants();
 		long now = player.level().getServer().getTickCount();
 		Channel channel = new Channel(player.level().dimension(), CastScalingContext.currentSource(), now,
-				now + EnergyBeamRules.TOTAL_TICKS,
+				VesselCombat.castingAs(player),
 				Math.min(96.0, BASE_RANGE * scaled.rangeMultiplier()),
 				(float) (BASE_DAMAGE * scaled.potencyMultiplier()),
 				Math.max(20, (int) Math.round(BASE_BURN_TICKS * scaled.durationMultiplier())),
@@ -91,36 +106,38 @@ public final class EnergyBeamAbility extends Ability {
 			Channel channel = entry.getValue();
 			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
 			ServerLevel originalLevel = server.getLevel(channel.dimension);
-			if (now >= channel.expiresAt) {
-				if (originalLevel != null) {
-					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.complete(
-							originalLevel, channel.lastVisualPoint, channel.ancientMastery));
-				}
-				iterator.remove();
-				continue;
-			}
-
 			boolean sameDimension = owner != null
 					&& owner.level().dimension().equals(channel.dimension);
 			boolean dampened = owner != null && AmethystDampening.isDampened(owner);
 			boolean frozen = MagicUseGate.timeLocked(owner);
-			boolean ownsPower = owner != null && ServerCastLifecycle.mayContinue(
-					owner, channel.castSource, ownsPower(owner));
+			boolean ownsPower = owner != null && !owner.isSpectator() && !owner.isSleeping()
+					&& ServerCastLifecycle.mayContinue(owner, channel.castSource, POWER_ID)
+					&& channel.borrowed == VesselPossessionAbility.isControlledPlayer(owner.getUUID());
 			if (!EnergyBeamRules.channelContinues(owner != null, sameDimension,
-					owner != null && owner.isAlive(), dampened, frozen, ownsPower,
-					now, channel.expiresAt)) {
+					owner != null && owner.isAlive(), dampened, frozen, ownsPower)) {
 				if (originalLevel != null) {
 					Vec3 point = sameDimension && owner != null
 							? owner.getEyePosition() : channel.lastVisualPoint;
 					CastPalette.run(channel.corrupted, () -> EnergyBeamFx.interrupted(originalLevel, point, dampened));
 				}
 				iterator.remove();
+				if (owner != null && !owner.isRemoved()) PowersPackets.syncTo(owner);
 				continue;
 			}
 
 			ServerLevel level = (ServerLevel) owner.level();
 			channel.lastVisualPoint = owner.getEyePosition();
 			long age = Math.max(0L, now - channel.startedAt);
+			if (age > 0 && age % 20 == 0) {
+				if (!PlayerPowers.get(owner).consumeEnergy(UPKEEP)) {
+					EnergyBeamFx.complete(level, channel.lastVisualPoint, channel.ancientMastery);
+					PowerMessages.send(owner, "energy.powers.empty", 6);
+					iterator.remove();
+					PowersPackets.syncTo(owner);
+					continue;
+				}
+				PowersPackets.syncTo(owner);
+			}
 			if ((age & 1L) == 0L) {
 				owner.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS,
 						4, 0, true, false));
@@ -199,9 +216,8 @@ public final class EnergyBeamAbility extends Ability {
 			if (ray.surfaceSupport() != null && ray.surfaceFace() != null) {
 				requestScorch(level, caster, channel, ray.surfaceSupport(), ray.surfaceFace(),
 						ray.endpoint());
+				burnSurface(level, caster, ray.surfaceSupport(), ray.surfaceFace(), ray.endpoint(), channel.terrainTier);
 			}
-			CombatTerrainImpact.rayScar(level, caster, caster.getEyePosition(),
-					ray.endpoint(), channel.terrainTier, 0xFFD166);
 			EnergyBeamFx.impact(level, ray.endpoint(), 1);
 			return;
 		}
@@ -241,8 +257,12 @@ public final class EnergyBeamAbility extends Ability {
 		channel.streak = streak;
 		BlockPos scorchSupport = ray.target().blockPosition().below();
 		requestScorch(level, caster, channel, scorchSupport, Direction.UP, ray.endpoint());
-		ray.target().setRemainingFireTicks(Math.max(ray.target().getRemainingFireTicks(),
-				EnergyBeamRules.burnTicks(channel.baseBurnTicks, streak)));
+		if (ray.target().getTicksFrozen() > 0) com.powers.entity.CombatCombinations.breakFrost(level, ray.target());
+		BrittleArmorManager.breakWithFire(ray.target(), true);
+		if (!ray.target().fireImmune() && !ray.target().isInWater()) {
+			ray.target().setRemainingFireTicks(Math.max(ray.target().getRemainingFireTicks(),
+					EnergyBeamRules.burnTicks(channel.baseBurnTicks, streak)));
+		}
 		EnergyBeamFx.impact(level, ray.endpoint(), streak);
 
 		if (EnergyBeamRules.flareReady(channel.empoweredImpact, streak,
@@ -353,13 +373,23 @@ public final class EnergyBeamAbility extends Ability {
 		}
 	}
 
-	private static boolean ownsPower(ServerPlayer player) {
-		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
-		for (int slot = 0; slot < PlayerPowers.SLOT_COUNT; slot++) {
-			Power power = data.getPower(slot);
-			if (power != null && power.id().equals(POWER_ID)) return true;
+	/** Ignite a supported contact, never a cell behind a ward or inside a protected block. */
+	private static void burnSurface(ServerLevel level, ServerPlayer caster, BlockPos pos, Direction face,
+			Vec3 contact, int tier) {
+		if (!LoadedChunks.contains(level, pos) || !PowerProtection.mayAffectBlock(caster, level, pos)) return;
+		var state = level.getBlockState(pos);
+		if (state.hasBlockEntity() || !state.getFluidState().isEmpty()
+				|| state.getDestroySpeed(level, pos) < 0) return;
+		if (state.is(net.minecraft.tags.BlockTags.ICE) || state.is(net.minecraft.tags.BlockTags.SNOW)) {
+			ThermalWorldService.apply(caster, level, pos, ThermalInfluence.FIREBALL);
+			return;
 		}
-		return false;
+		CombatTerrainImpact.rayScar(level, caster, caster.getEyePosition(), contact, tier, 0xFFD166);
+		// A cutting beam may have already removed the block. Kindle the exposed cut itself.
+		BlockPos fire = level.isEmptyBlock(pos) ? pos : pos.relative(face);
+		if (LoadedChunks.contains(level, fire) && level.isEmptyBlock(fire)) {
+			ThermalWorldService.apply(caster, level, fire, ThermalInfluence.FIREBALL);
+		}
 	}
 
 	private static void resetStreak(Channel channel) {
@@ -374,7 +404,7 @@ public final class EnergyBeamAbility extends Ability {
 		private final ResourceKey<Level> dimension;
 		private final CastSource castSource;
 		private final long startedAt;
-		private final long expiresAt;
+		private final boolean borrowed;
 		private final double range;
 		private final float baseDamage;
 		private final int baseBurnTicks;
@@ -390,13 +420,13 @@ public final class EnergyBeamAbility extends Ability {
 		private int scorchRequests;
 
 		private Channel(ResourceKey<Level> dimension, CastSource castSource,
-				long startedAt, long expiresAt,
+				long startedAt, boolean borrowed,
 				double range, float baseDamage, int baseBurnTicks, boolean empoweredImpact,
 				boolean ancientMastery, int terrainTier, Vec3 lastVisualPoint) {
 			this.dimension = dimension;
 			this.castSource = castSource;
 			this.startedAt = startedAt;
-			this.expiresAt = expiresAt;
+			this.borrowed = borrowed;
 			this.range = range;
 			this.baseDamage = baseDamage;
 			this.baseBurnTicks = baseBurnTicks;

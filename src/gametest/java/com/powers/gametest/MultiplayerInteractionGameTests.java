@@ -54,14 +54,14 @@ import java.util.Map;
 public final class MultiplayerInteractionGameTests {
 	private static final int ADAPTER_CASES_PER_TICK = 2;
 	private static final int PHYSICAL_CASES_PER_TICK = 1;
-	// 36 fields × 28 non-field bodies, 131 pairs with force blocks, 3 beam pairs and 3 projectile pairs.
-	private static final int SUPPORTED_PHYSICAL_PAIRS = 36 * 28 + 131 + 3 + 3;
+	// 35 fields × 28 non-field bodies, 129 pairs with force blocks, 3 beam pairs and 3 projectile pairs.
+	private static final int SUPPORTED_PHYSICAL_PAIRS = 35 * 28 + 129 + 3 + 3;
 	private static final Map<InteractionOutcome, Integer> REVIEWED_OUTCOME_TOTALS = Map.of(
-			InteractionOutcome.COEXIST, 923,
-			InteractionOutcome.RESONATE, 578,
-			InteractionOutcome.DAMPEN, 270,
+			InteractionOutcome.COEXIST, 879,
+			InteractionOutcome.RESONATE, 563,
+			InteractionOutcome.DAMPEN, 265,
 			InteractionOutcome.CONTEST, 165,
-			InteractionOutcome.CANCEL, 144,
+			InteractionOutcome.CANCEL, 142,
 			InteractionOutcome.CONSUME, 106,
 			InteractionOutcome.DESTABILIZE, 16,
 			InteractionOutcome.AMPLIFY, 6,
@@ -169,7 +169,7 @@ public final class MultiplayerInteractionGameTests {
 
 	@GameTest(maxTicks = 160, padding = 48)
 	@SuppressWarnings("removal")
-	public void shadowChatExecutesAndStopsItsCompleteTwentySixPowerArsenal(
+	public void shadowChatExecutesAndStopsItsCompleteTwentyFivePowerArsenal(
 			GameTestHelper helper) {
 		// Padding separates tests but does not guarantee ticking outside the structure.
 		// Keep every radial guardian landing site in one loaded and ticking chunk.
@@ -209,8 +209,8 @@ public final class MultiplayerInteractionGameTests {
 			shield.remove(shadow.getUUID());
 			List<ShadowPowerAction> actions = ShadowPowerCatalogue.actions().stream()
 					.sorted(Comparator.comparing(ShadowPowerAction::id)).toList();
-			helper.assertTrue(actions.size() == 26,
-					"Live Shadow arsenal contained " + actions.size() + " rather than 26 powers");
+			helper.assertTrue(actions.size() == 25,
+					"Live Shadow arsenal contained " + actions.size() + " rather than 25 powers");
 			for (ShadowPowerAction action : actions) {
 				prepareShadowArena(helper.getLevel(), shadow, origin);
 				PowerTestActor target = PowersEntities.POWER_TEST_ACTOR.create(
@@ -532,11 +532,11 @@ public final class MultiplayerInteractionGameTests {
 	private static void assertAdapterTotals(GameTestHelper helper,
 			EnumMap<InteractionOutcome, Integer> outcomes, int scenarios, int invocations,
 			int blocked) {
-		helper.assertTrue(scenarios == 2_211,
-				"Production adapter covered " + scenarios + " of 2,211 action pairs");
-		helper.assertTrue(invocations == 4_356,
-				"Production adapter covered " + invocations + " of 4,356 cast orientations");
-		helper.assertTrue(blocked == 188,
+		helper.assertTrue(scenarios == 2_145,
+				"Production adapter covered " + scenarios + " of 2,145 action pairs");
+		helper.assertTrue(invocations == 4_225,
+				"Production adapter covered " + invocations + " of 4,225 cast orientations");
+		helper.assertTrue(blocked == 186,
 				"Caller-order blocking total drifted from the reviewed matrix: " + blocked);
 		for (var expected : REVIEWED_OUTCOME_TOTALS.entrySet()) {
 			helper.assertTrue(outcomes.getOrDefault(expected.getKey(), 0).equals(expected.getValue()),

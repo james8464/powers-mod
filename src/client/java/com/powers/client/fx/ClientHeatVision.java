@@ -45,7 +45,6 @@ final class ClientHeatVision {
 
 	static void accept(Minecraft client, BeamFxPayload packet, Vec3 origin, Vec3 end) {
 		int age = HeatVision.age(packet.eventId());
-		if (age >= EnergyBeamRules.TOTAL_TICKS) return;
 		update(client, HeatVision.caster(packet.eventId()), age, packet.color(), origin, end);
 	}
 

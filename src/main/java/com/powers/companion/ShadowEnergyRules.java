@@ -19,7 +19,7 @@ public final class ShadowEnergyRules {
 		int before = ShadowCompanionRules.energy(facts.energy());
 		if (facts.testing()) {
 			return new TickResult(ShadowCompanionRules.MAX_ENERGY,
-					ShadowCompanionRules.MAX_ENERGY - before, false, false);
+					ShadowCompanionRules.MAX_ENERGY - before, facts.amethyst(), facts.nearPureLight());
 		}
 		int delta = 0;
 		if (facts.linked()) delta += LINKED_REFILL_PER_PULSE;

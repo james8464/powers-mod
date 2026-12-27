@@ -35,7 +35,7 @@ public final class RankTenSilhouetteGameTests {
 		RankTenSilhouetteService.clear(helper.getLevel().getServer());
 		try {
 			Set<String> exactIds = InnatePowerLevels.powerIds();
-			helper.assertTrue(exactIds.size() == 23, "Rank-ten catalogue did not contain 23 IDs");
+			helper.assertTrue(exactIds.size() == 22, "Rank-ten catalogue did not contain 22 IDs");
 			RankTenSilhouetteService.PolicyState profilePolicy =
 					RankTenSilhouetteService.initialPolicy(1);
 			int profileIndex = 0;

@@ -52,6 +52,72 @@ public final class ShadowWatchGameTests {
 	}
 
 	@GameTest(padding = 48)
+	public void interceptsThreatWithoutWastingWardOnMisses(GameTestHelper helper) {
+		var owner = setup(helper);
+		try {
+			var body = PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(helper, owner, body);
+			body.setEnergy(1850);
+			var level = helper.getLevel();
+			var skeleton = helper.spawn(EntityTypes.SKELETON, new BlockPos(10, 1, 2));
+			var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(EntityTypes.ARROW, level);
+			arrow.setOwner(skeleton);
+			arrow.setPos(owner.position().add(6, 1, 0));
+			arrow.setDeltaMovement(1, 0, 0);
+			level.addFreshEntity(arrow);
+			skeleton.setPos(owner.position().add(40, 0, 0));
+			int tick = level.getServer().getTickCount();
+			var wards = com.powers.power.state.MagicShieldManager.global();
+			ShadowCombatController.tick(level, body, owner, tick, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(!wards.active(owner.getUUID(), tick), "Spent ward on receding arrow");
+			arrow.setDeltaMovement(-1, 0, 0);
+			helper.setBlock(new BlockPos(5, 2, 2), Blocks.STONE);
+			ShadowCombatController.tick(level, body, owner, tick + 10, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(!wards.active(owner.getUUID(), tick + 10), "Spent ward through cover");
+			helper.setBlock(new BlockPos(5, 2, 2), Blocks.AIR);
+			var cast = ShadowCombatController.tick(level, body, owner, tick + 20, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(cast.acted() && wards.active(owner.getUUID(), tick + 20)
+					&& body.energy() < 1850 && arrow.isAlive(), "No ward before an unobserved archer’s shot");
+			int left = body.energy();
+			ShadowCombatController.tick(level, body, owner, tick + 50, tick, ShadowRequestRange.AUTO, "");
+			helper.assertTrue(body.energy() == left, "Double charged the same rescue");
+			skeleton.discard();
+		} finally {
+			com.powers.power.abilities.ForcefieldAbility.clear(owner.getUUID());
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
+	public void shadowReportsLiveInjuryAndSuppression(GameTestHelper helper) {
+		var owner = setup(helper);
+		try {
+			var session = PrivateCompanionManager.session(owner.getUUID());
+			var body = session.body;
+			clearArena(helper, owner, body);
+			helper.assertTrue(body.getMaxHealth() == 20 && body.getHealth() == 20, "Shadow needs ten full hearts");
+			body.hurtServer(owner.level(), body.damageSources().magic(), 10);
+			helper.assertTrue(body.getHealth() > 10 && body.getHealth() < 20, "Revealed Shadow did not resist damage");
+			body.setHealth(6);
+			helper.assertTrue(session.battle.answer(owner, body, "Are you hurt?").contains("3 hearts"), "Stale report");
+			ShadowMagicState.tick(owner, body);
+			helper.assertTrue(body.getHealth() == 8, "Recovery pulse missed");
+			owner.getInventory().add(net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+			String blocked = session.battle.answer(owner, body, "Why can’t I cast anything?");
+			helper.assertTrue(blocked.contains("carrying amethyst"), "Misdiagnosed carried amethyst: " + blocked);
+			ShadowMagicState.tick(owner, body);
+			helper.assertTrue(body.getHealth() == 8, "Regenerated through amethyst");
+			owner.getInventory().clearContent();
+			helper.setBlock(new BlockPos(4, 1, 3), Blocks.AMETHYST_BLOCK);
+			helper.assertTrue(session.battle.answer(owner, body, "what should I use?").contains("six blocks"), "Advised a suppressed cast");
+		} finally {
+			PrivateCompanionManager.dismiss(owner);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(padding = 48)
 	public void mobOrdersUseAimSpeciesAndFreshMarks(GameTestHelper helper) {
 		var owner = setup(helper);
 		try {

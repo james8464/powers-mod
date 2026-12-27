@@ -13,7 +13,7 @@ class ControlResistanceCoverageTest {
 	@Test
 	void everyInnateControlImplementationUsesTheSharedOutcome() throws Exception {
 		Path root = Path.of(System.getProperty("user.dir"), "src/main/java/com/powers/power/abilities");
-		for (String file : List.of("TelekinesisAbility.java", "GravityDisplacementAbility.java",
+		for (String file : List.of("TelekinesisAbility.java",
 				"BreezyBashAbility.java", "ThunderclapAbility.java", "EnergyBeamAbility.java",
 				"StarfallImpactResolver.java", "SpeedBurstAbility.java", "SuperSpeedAbility.java",
 				"DimensionalAnchorAbility.java")) {

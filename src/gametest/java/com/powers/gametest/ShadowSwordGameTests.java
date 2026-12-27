@@ -10,12 +10,14 @@ import com.powers.power.AbilityActivationService;
 import com.powers.power.rites.RiteCasting;
 import com.powers.spell.CelestialSearchMode;
 import com.powers.spell.SpellCastingManager;
+import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,7 +29,7 @@ public final class ShadowSwordGameTests {
 	public void bladeCanEquipAndRebindEveryEntry(GameTestHelper h) {
 		var p = wielder(h);
 		var entries = ArtifactWeaponManager.actions(DARK);
-		h.assertTrue(entries.size() == 74, "Missing a sword route");
+		h.assertTrue(entries.size() == 58, "Missing a sword route");
 		int index = 0;
 		for (var entry : entries) {
 			String key = entry.definition().key();
@@ -49,7 +51,57 @@ public final class ShadowSwordGameTests {
 		h.assertTrue(bindings.equals(ArtifactSelectionState.favourites(p, DARK)), "Re-equipping reset slots");
 		h.assertFalse(ArtifactWeaponManager.select(p, DARK, "rite/fireball", -1), "Unknown route");
 		h.assertFalse(ArtifactWeaponManager.select(p, ArtifactAlignment.LIGHT, "spell/augury", -1), "Wrong alignment");
+		var light = ArtifactAlignment.LIGHT;
+		var other = partisan(h);
+		PlayerPowers.get(other).setSkillLevel(other, 10);
+		var radiant = ArtifactWeaponManager.actions(light);
+		h.assertTrue(radiant.size() == 61, "Missing a Partisan route");
+		for (var entry : radiant) {
+			String key = entry.definition().key();
+			int slot = index++ % 8;
+			h.assertTrue(ArtifactWeaponManager.select(other, light, key, -1)
+					&& ArtifactWeaponManager.selected(other, light) == entry, "Partisan selection " + key);
+			h.assertTrue(ArtifactSelectionState.bindFavourite(other, light, slot, key)
+					&& ArtifactSelectionState.favourites(other, light).get(slot).equals(key), "Partisan binding " + key);
+		}
+		rejectOpposite(h, p, DARK, light);
+		rejectOpposite(h, other, light, DARK);
+		verifyMelee(h);
 		h.succeed();
+	}
+
+	private static void rejectOpposite(GameTestHelper h, ServerPlayer player,
+			ArtifactAlignment blade, ArtifactAlignment opposite) {
+		var original = ArtifactSelectionState.favourites(player, blade);
+		TestingOverrides.setUnrestricted(player.getUUID(), true);
+		try {
+			for (var action : ArtifactWeaponManager.actions(opposite)) {
+				String key = action.definition().key();
+				if (ArtifactWeaponManager.action(blade, key) != null) continue;
+				h.assertFalse(ArtifactWeaponManager.select(player, blade, key, -1)
+						|| ArtifactSelectionState.bindFavourite(player, blade, 1, key), "Accepted opposite action " + key);
+			}
+			h.assertTrue(original.equals(ArtifactSelectionState.favourites(player, blade)), "Rejection overwrote wheel");
+		} finally {
+			TestingOverrides.clear(player.getUUID());
+		}
+	}
+
+	private static void verifyMelee(GameTestHelper h) {
+		float previous = 0;
+		for (int rank : new int[]{0, 1, 5, 10}) {
+			var fighter = wielder(h);
+			if (rank == 0) fighter.removeTag(SkillSystem.DARKNESS_TAG);
+			else PlayerPowers.get(fighter).setDarknessLevel(fighter, rank);
+			var target = h.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 3, 5));
+			float before = target.getHealth();
+			fighter.attack(target);
+			float damage = before - target.getHealth();
+			target.discard();
+			h.assertTrue(damage > previous, "Melee damage failed to increase at rank " + rank
+					+ " from " + previous + " to " + damage);
+			previous = damage;
+		}
 	}
 
 	@GameTest
@@ -117,7 +169,32 @@ public final class ShadowSwordGameTests {
 			SpellCastingManager.clear(p);
 			RiteCasting.clear(p.getUUID());
 		}
+		var light = partisan(h);
+		var path = ArtifactAlignment.LIGHT;
+		try {
+			h.assertTrue(ArtifactWeaponManager.select(light, path, "rite/stillstride", -1)
+					&& ArtifactWeaponManager.activateSelected(light, path) == AbilityActivationService.Result.ACTIVATED
+					&& ArtifactWeaponManager.activateSelected(light, path) == AbilityActivationService.Result.ACTIVATED,
+					"Partisan lost a shared channel");
+			h.assertTrue(ArtifactWeaponManager.select(light, path, "spell/augury", -1)
+					&& ArtifactWeaponManager.activateSelected(light, path) == AbilityActivationService.Result.ACTIVATED
+					&& SpellCastingManager.isChanneling(light.getUUID()), "Partisan could not channel a shared spell");
+			light.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			SpellCastingManager.tick(light.level().getServer());
+			h.assertFalse(SpellCastingManager.isChanneling(light.getUUID()), "Unequipped Partisan kept channel");
+		} finally {
+			SpellCastingManager.clear(light);
+			RiteCasting.clear(light.getUUID());
+		}
 		h.succeed();
+	}
+
+	private static ServerPlayer partisan(GameTestHelper h) {
+		var p = RiteTestPilot.survival(h);
+		PlayerPowers.get(p).setSkillLevel(p, 1);
+		PlayerPowers.get(p).forceRestoreEnergy();
+		p.setItemInHand(InteractionHand.MAIN_HAND, PowersWeapons.weapon("heavenly_partisan").getDefaultInstance());
+		return p;
 	}
 
 	private static void select(GameTestHelper h, ServerPlayer p, String key) {

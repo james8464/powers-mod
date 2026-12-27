@@ -264,4 +264,47 @@ public final class EnergyBeamGameTests {
 			}
 		});
 	}
+
+	@GameTest(maxTicks = 100, padding = 48)
+	public void heldBeamBurnsPastTwoSecondsAndStopsOnRecast(GameTestHelper h) {
+		var player = RiteTestPilot.survival(h);
+		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 3, 2))), 0, -40);
+		player.setNoGravity(true);
+		var data = PlayerPowers.get(player);
+		data.setSlots(player, List.of("powers:energy_beam", "powers:flight", "powers:forcefield"));
+		data.forceRestoreEnergy();
+		var beam = new EnergyBeamAbility();
+		h.runBeforeTestEnd(() -> EnergyBeamAbility.clear(player.getUUID()));
+		h.assertTrue(AbilityActivationService.activate(player, beam, beam.id().toString())
+				== AbilityActivationService.Result.ACTIVATED, "Could not start beam");
+		int afterCast = data.energy();
+		h.runAfterDelay(72, () -> {
+			h.assertTrue(EnergyBeamAbility.diagnosticsForTest(player.getUUID()).damageBeats() >= 6,
+					"Beam went out after four pulses");
+			h.assertTrue(data.energy() < afterCast - 30, "Beam did not consume ongoing energy");
+			int before = data.energy();
+			h.assertTrue(AbilityActivationService.activate(player, beam, beam.id().toString())
+					== AbilityActivationService.Result.ACTIVATED, "Could not end beam");
+			h.assertFalse(beam.isSelectionAction(player), "Beam survived release");
+			h.assertTrue(before == data.energy(), "Release consumed energy");
+			h.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40, padding = 48)
+	public void emptyEnergyStopsTheBeamBeforeTheNextUnpaidHit(GameTestHelper h) {
+		var player = RiteTestPilot.survival(h);
+		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 3, 2))), 0, -40);
+		player.setNoGravity(true);
+		var data = PlayerPowers.get(player);
+		data.setSlots(player, List.of("powers:energy_beam", "powers:flight", "powers:forcefield"));
+		var beam = new EnergyBeamAbility();
+		h.runBeforeTestEnd(() -> EnergyBeamAbility.clear(player.getUUID()));
+		h.assertTrue(beam.activate(player, data), "Could not start beam");
+		data.drainEnergy(data.energy());
+		h.runAfterDelay(26, () -> {
+			h.assertFalse(beam.isSelectionAction(player), "Unpaid beam continued");
+			h.succeed();
+		});
+	}
 }

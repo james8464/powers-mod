@@ -20,7 +20,14 @@ final class HeavenfallBowl {
 		double weathering = (1 - square / (double) (radius * radius)) * distortion;
 		double shear = Math.sqrt(Math.max(0, square - weathering * 2_900));
 		int chisel = ((mix(x, z) >>> 4) & 3) + (mix(x >> 2, z >> 2) & 3);
-		return Math.max(0, (int) shear - chisel);
+		// Leave existing unranked saves on their original profile. New impacts
+		// keep a deep throat, then taper to fractured shelves instead of a vertical wall.
+		if (rank <= 0) return Math.max(0, (int) shear - chisel);
+		double distance = Math.sqrt(radius * radius - square);
+		double shoulder = Math.clamp(1.0 - distance / radius + (distortion - .5) * .09, 0, 1);
+		double slope = shoulder * shoulder;
+		double cut = (radius - 15) * slope * slope * shoulder + 15 * shoulder;
+		return Math.clamp((int) (cut + 1.5 - chisel * .45), 0, (int) Math.ceil(shear));
 	}
 
 	/** Fire pools along split seams, with scattered sparks on the distant shelves. */
@@ -28,6 +35,13 @@ final class HeavenfallBowl {
 		int roll = mix(x, z) & 255;
 		boolean seam = (mix(x >> 2, z >> 2) & 7) == 0;
 		return roll < (core ? seam ? 91 : 18 : seam ? 24 : 3);
+	}
+
+	/** Contours in world space join adjacent chunks without a checkerboard of hot blocks. */
+	static double vein(int x, int z) {
+		double fold = Math.sin(.043 * x + .062 * z);
+		return Math.sin(.13 * x + 1.8 * fold + Math.sin(.12 * z))
+				+ .73 * Math.sin(.092 * z - .7 * fold) + .12 * Math.sin(.57 * x - .23 * z);
 	}
 
 	static int mix(int x, int z) {

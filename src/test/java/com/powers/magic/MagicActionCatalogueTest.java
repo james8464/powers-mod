@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagicActionCatalogueTest {
 	private static final Map<MagicOrigin, Integer> EXPECTED_ORIGIN_COUNTS = Map.of(
-			MagicOrigin.INNATE, 23,
+			MagicOrigin.INNATE, 22,
 			MagicOrigin.CRYSTAL, 11,
 			MagicOrigin.ARTIFACT, 15,
 			MagicOrigin.SPELL, 12,
@@ -26,8 +26,8 @@ class MagicActionCatalogueTest {
 		catalogue.definitions().forEach(definition ->
 				actualCounts.merge(definition.origin(), 1, Integer::sum));
 
-		assertEquals(66, catalogue.definitions().size());
-		assertEquals(66, catalogue.definitions().stream()
+		assertEquals(65, catalogue.definitions().size());
+		assertEquals(65, catalogue.definitions().stream()
 				.map(MagicActionDefinition::id).distinct().count());
 		assertEquals(EXPECTED_ORIGIN_COUNTS, actualCounts);
 		assertTrue(catalogue.definitions().stream().allMatch(MagicActionDefinition::isComplete));
@@ -44,7 +44,7 @@ class MagicActionCatalogueTest {
 				"size_morph", "time_shift", "flight", "starfall", "void_beam", "fireball", "lightning_strike",
 				"thunderclap", "speed_burst", "telekinesis", "energy_beam", "super_speed",
 				"breezy_bash", "invisibility", "time_freeze", "forcefield",
-				"gravity_displacement", "vessel_possession", "astral_projection", "energy_drain",
+				"vessel_possession", "astral_projection", "energy_drain",
 				"ice_manipulation", "plant_healing_acceleration", "double_health",
 				"inferno", "clone_swarm", "creativity_manifestation", "size_shift", "life_bloom",
 				"chrono_stop", "dreamwalking", "middleworld",
@@ -103,7 +103,7 @@ class MagicActionCatalogueTest {
 	@Test
 	void everyRegisteredActionDeclaresAnEntityTargetContract() {
 		MagicActionCatalogue catalogue = MagicActionCatalogue.defaults();
-		assertEquals(66, catalogue.definitions().stream()
+		assertEquals(65, catalogue.definitions().stream()
 				.filter(definition -> definition.targetContract() != null).count());
 		assertEquals(ActionTargetContract.PLAYER_OR_MOB_FALLBACK,
 				catalogue.definition(new MagicActionId("energy_drain")).targetContract());

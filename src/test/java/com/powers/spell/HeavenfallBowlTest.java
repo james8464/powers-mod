@@ -43,6 +43,23 @@ class HeavenfallBowlTest {
 	}
 
 	@Test
+	void rankedCraterGrowsWithoutMakingTheOuterShelfAsDeepAsTheCore() {
+		int volume = 0;
+		for (int x = -200; x <= 200; x++) for (int z = -200; z <= 200; z++) {
+			int previous = 0;
+			for (int rank = 1; rank <= 10; rank++) {
+				int depth = HeavenfallBowl.depth(x, z, 151 + x, z - 120, rank);
+				assertTrue(depth >= previous);
+				previous = depth;
+			}
+			volume += previous;
+			if (x * x + z * z > 120 * 120) assertTrue(previous < 16);
+		}
+		assertTrue(volume > 1_000_000 && volume < 2_000_000);
+		assertTrue(HeavenfallBowl.depth(0, 0, 151, -120, 10) > 170);
+	}
+
+	@Test
 	void outskirtsContainMeaningfulFracturesUpToTheRaggedEdge() {
 		int area = 0;
 		int scar = 0;

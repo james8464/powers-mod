@@ -5,7 +5,7 @@ import com.powers.PowerStatusEffects;
 import com.powers.PowersParticles;
 import com.powers.PowersSounds;
 import com.powers.player.PlayerPowers;
-import com.powers.player.SkillSystem;
+import com.powers.realm.RealmAffinity;
 import com.powers.power.AmethystDampening;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.progression.PowerScalingService;
@@ -35,7 +35,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -318,7 +317,7 @@ public final class LivingForceManager {
 	private static void damageClashEntities(ServerLevel level, Vec3 center, int radius) {
 		AABB bounds = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
 		List<LivingEntity> candidates = BoundedEntityCandidates.living(level, bounds,
-				LivingForceRules.clashEntityInspectionLimit(), Entity::isAlive,
+				LivingForceRules.clashEntityInspectionLimit(), entity -> entity.isAlive() && !entity.isSpectator(),
 				Comparator.comparingDouble((LivingEntity entity) ->
 						entity.position().distanceToSqr(center)).thenComparing(
 						entity -> entity.getStringUUID()));
@@ -354,7 +353,7 @@ public final class LivingForceManager {
 				BoundedEntityCandidates.Batch<LivingEntity> batch =
 						BoundedEntityCandidates.collectBatch(level,
 						net.minecraft.world.level.entity.EntityTypeTest.forClass(LivingEntity.class),
-						bounds, allowance, Entity::isAlive);
+						bounds, allowance, entity -> entity.isAlive() && !entity.isSpectator());
 				budget.recordInspections(batch.inspected());
 				for (LivingEntity living : batch.candidates()) {
 					if (!visited.add(living.getUUID())) continue;
@@ -375,14 +374,14 @@ public final class LivingForceManager {
 			BlockPos pos = BlockPos.of(packed);
 			var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
 			if (chunk == null) return LivingForceIndex.Presence.UNLOADED;
-			return chunk.getBlockState(pos).is(kind.block())
+			return LivingForceKind.from(chunk.getBlockState(pos)) == kind
 					? LivingForceIndex.Presence.PRESENT : LivingForceIndex.Presence.STALE;
 		});
 	}
 
 	private static void applyForceAffinity(ServerLevel level, LivingEntity entity,
 			PowersConfig.LivingForces policy, LivingForceKind kind) {
-		boolean darknessTagged = entity.entityTags().contains(SkillSystem.DARKNESS_TAG);
+		boolean darknessTagged = RealmAffinity.dark(entity);
 		LivingForceRules.Affinity affinity = LivingForceRules.affinity(darknessTagged, kind);
 		Vec3 center = entity.position().add(0.0, entity.getBbHeight() * 0.55, 0.0);
 		if (affinity == LivingForceRules.Affinity.WITHER) {
