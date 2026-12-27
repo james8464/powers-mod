@@ -12,7 +12,6 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.state.PowerEntityState;
-import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.MindscapeMobReturnTracker;
 import com.powers.power.travel.TravelKind;
 import com.powers.power.travel.WorldBoundaryRules;
@@ -45,7 +44,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** Owns vulnerable, skin-matched bodies left behind by mind and spirit travel. */
