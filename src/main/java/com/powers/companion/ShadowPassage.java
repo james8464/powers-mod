@@ -82,6 +82,10 @@ record ShadowPassage(List<String> subjects, String destination) {
 				BlockPos.containing(destination), "shadow_passage", (current, id) -> {
 					var session = PrivateCompanionManager.session(id);
 					if (session == null || session.orders != orders || current.getPlayerList().getPlayer(id) != owner) return;
+					if (ShadowMagicState.blockedNow(owner, session.body)) {
+						orders.fail(owner, ShadowBattleMemory.suppression(owner));
+						return;
+					}
 					if (!ShadowOrders.privileged(owner) || !PrivateCompanionManager.eligible(owner) || !owner.isAlive()) {
 						orders.fail(owner, "The passage closed before the crossing.");
 						return;

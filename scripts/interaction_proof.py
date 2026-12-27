@@ -10,7 +10,7 @@ def verify(log):
     print("FireTarget health", health)
     failures = [marker for marker in ("VERIFIED_DROP", "VERIFIED_SHELL_BLAST", "VERIFIED_WARD", "VERIFIED_BROKEN", "VERIFIED_REFLECT",
                                      "VERIFIED_GROWTH", "VERIFIED_LAMP", "VERIFIED_FRAME",
-                                     "VERIFIED_COPPER", "VERIFIED_ROD", "VERIFIED_STORM_TERRAIN", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
+                                     "VERIFIED_COPPER", "VERIFIED_ROD", "VERIFIED_STORM_TERRAIN", "VERIFIED_GRIP", "VERIFIED_FLING", "VERIFIED_LIFT", "VERIFIED_SPIRIT", "VERIFIED_BODY")
                 if not any(row.endswith("] " + marker) for row in chat.splitlines())]
     if len(health) != 2 or health[0] != 100 or not 0 < health[1] < health[0]:
         failures.append("fireball damage")

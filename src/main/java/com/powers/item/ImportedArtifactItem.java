@@ -120,7 +120,8 @@ public final class ImportedArtifactItem extends Item {
 		if (!level.isClientSide() && user instanceof ServerPlayer player) {
 			ImportedArtifactRules.HeartSpecialization specialization =
 					ImportedArtifactRules.heartSpecialization(texture);
-			if (!mayEatHeart(player, specialization)) return stack;
+			// A player can pick up amethyst or enter a ward during the eating animation.
+			if (!mayEatHeart(player, specialization) || !MagicUseGate.passes(player, true)) return stack;
 			if (specialization == ImportedArtifactRules.HeartSpecialization.LIVING) {
 				if (TestingOverrides.unrestricted(player.getUUID()) || PlayerPowers.get(player).isDarknessUser()) {
 					// Use vanilla nutrition and effects, leaving consumption to the heart itself.

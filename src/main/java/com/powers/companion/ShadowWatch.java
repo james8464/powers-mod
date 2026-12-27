@@ -70,7 +70,7 @@ final class ShadowWatch {
 		if (session == null || session.body == null || !session.body.isAlive() || session.body.level() != owner.level())
 			return reject(session, "I can’t reach you from here.");
 		var body = session.body;
-		if (ShadowMagicState.actionsSuppressed(body)) return reject(session, "Amethyst blinds me here.");
+		if (ShadowMagicState.blockedNow(owner, body)) return reject(session, ShadowBattleMemory.suppression(owner));
 		int now = owner.level().getServer().getTickCount();
 		if (subject.startsWith("track:")) {
 			var found = NamedLivingTargetIndex.resolve(owner.level().getServer(), subject.substring(6));

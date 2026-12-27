@@ -27,6 +27,7 @@ public final class ShadowSight {
 		}
 		if (end) return "You already see through your own eyes.";
 		if (session == null || session.body == null) return "Call me to your side first.";
+		if (ShadowMagicState.blockedNow(owner, session.body)) return ShadowBattleMemory.suppression(owner);
 		if (!canWatch(owner, session.body)) return "Come closer. I can’t lend you my eyes across that divide.";
 		session.viewing = session.body;
 		session.resendView = session.body.tickCount < 4;

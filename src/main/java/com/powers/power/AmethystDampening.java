@@ -172,6 +172,11 @@ public final class AmethystDampening {
 		return entity != null && entity.hasEffect(PowersEffects.AMETHYST_POISONING);
 	}
 
+	/** A shard picked up between field checks protects immediately, without a world scan per hit. */
+	public static boolean blocksPowerImpact(LivingEntity entity) {
+		return isDampened(entity) || entity instanceof ServerPlayer player && hasAmethystItem(player);
+	}
+
 	/** Location-only suppression used by non-player tactical entities and rituals. */
 	public static boolean isDampenedAt(ServerLevel level, BlockPos position) {
 		return level != null && position != null

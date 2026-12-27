@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 public final class CrystalSizeShiftGameTests {
 	@GameTest
 	@SuppressWarnings("removal")
-	public void newlyInfectedSwordOwnerCanSelectEveryInnateAndCrystalPower(GameTestHelper helper) {
+	public void newlyInfectedSwordOwnerCanOnlySelectCompatibleInnateAndCrystalPowers(GameTestHelper helper) {
 		var owner = helper.makeMockServerPlayerInLevel();
 		owner.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
 		owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
@@ -26,13 +26,21 @@ public final class CrystalSizeShiftGameTests {
 		var dark = ArtifactAlignment.DARKNESS;
 		for (var power : PowerRegistry.getAll()) {
 			String key = "innate/" + power.id().getPath();
-			helper.assertTrue(ArtifactWeaponManager.select(owner, dark, key, -1)
-					&& ArtifactWeaponManager.selected(owner, dark).ability() == power.ability(), key);
+			boolean selected = ArtifactWeaponManager.select(owner, dark, key, -1);
+			if (key.equals("innate/starfall") || key.equals("innate/plant_healing_acceleration")) {
+				helper.assertFalse(selected, "Radiant innate leaked into Darkness: " + key);
+			} else {
+				helper.assertTrue(selected && ArtifactWeaponManager.selected(owner, dark).ability() == power.ability(), key);
+			}
 		}
 		for (var crystal : CrystalPowerRegistry.allAbilities().entrySet()) {
 			String key = "crystal/" + crystal.getKey();
-			helper.assertTrue(ArtifactWeaponManager.select(owner, dark, key, -1)
-					&& ArtifactWeaponManager.selected(owner, dark).ability() == crystal.getValue(), key);
+			boolean selected = ArtifactWeaponManager.select(owner, dark, key, -1);
+			if (key.equals("crystal/light_crystal")) {
+				helper.assertFalse(selected, "Light realm access leaked into Darkness");
+			} else {
+				helper.assertTrue(selected && ArtifactWeaponManager.selected(owner, dark).ability() == crystal.getValue(), key);
+			}
 		}
 		helper.assertTrue(ArtifactWeaponManager.select(owner, dark, "crystal/size_shift", 5)
 				&& SizeShiftAbility.selectedOption(owner) == 5, "Crystal and innate size options collided");

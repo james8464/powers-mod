@@ -78,8 +78,7 @@ public final class ShadowGuard {
 		boolean free = TestingOverrides.energyDisabled(id);
 		boolean ready = remaining <= 0 || TestingOverrides.cooldownsDisabled(id);
 		boolean holding = remaining > RECHARGE - HOLD && remaining <= RECHARGE;
-		if (!GlobalTimeStopManager.mayAct(owner) || AmethystDampening.update(owner)
-				|| ShadowMagicState.actionsSuppressed(body)
+		if (!GlobalTimeStopManager.mayAct(owner) || ShadowMagicState.blockedNow(owner, body)
 				|| body.revealed() && owner.distanceToSqr(body) > 24.0 * 24.0
 				|| !holding && (!ready || !free && body.energy() < COST)) {
 			ShadowCalloutRuntime.alert(owner, ShadowCalloutPolicy.Kind.GUARD_DOWN);

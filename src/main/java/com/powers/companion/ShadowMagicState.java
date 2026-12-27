@@ -43,6 +43,12 @@ public final class ShadowMagicState {
 		return result;
 	}
 
+	/** Recheck both ends only when committing an action. Passive observations can use the pulse. */
+	public static boolean blockedNow(ServerPlayer owner, ShadowCompanionEntity shadow) {
+		return owner == null || shadow == null || AmethystDampening.update(owner)
+				|| shadow.revealed() && AmethystDampening.update(shadow);
+	}
+
 	public static boolean actionsSuppressed(ShadowCompanionEntity shadow) {
 		return (shadow.revealed() && shadow.hasEffect(PowersEffects.AMETHYST_POISONING))
 				|| shadow.ownerId() != null && shadow.level() instanceof ServerLevel level

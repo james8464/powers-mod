@@ -141,7 +141,7 @@ final class ShadowOrders {
 			ShadowCommandRuntime.execute(owner, ShadowRequestParser.parse("shadow, " + part, memory, ShadowCommandRuntime.names()));
 			return PrivateCompanionManager.session(owner.getUUID()) != session;
 		}
-		if (com.powers.power.AmethystDampening.update(owner) || ShadowMagicState.actionsSuppressed(session.body)) {
+		if (ShadowMagicState.blockedNow(owner, session.body)) {
 			fail(owner, ShadowBattleMemory.suppression(owner));
 			return false;
 		}

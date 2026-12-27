@@ -96,7 +96,10 @@ final class CelestialRuinTerrain {
 		if (chunk == null) return;
 		int floor = Math.max(level.getMinY(), center.getY() - depth);
 		int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
-		int ceiling = Math.min(top + 1, center.getY() + depth);
+		// A shallow lip can still sever a village at street level. Include its roofs
+		// without scanning empty sky or extending the blast below ground.
+		int overhead = rank > 0 ? Math.max(24, depth) : depth;
+		int ceiling = Math.min(level.getMaxY() - 1, Math.min(top + 1, center.getY() + overhead));
 		// A flat test world may have just three layers above bedrock. Keep the
 		// lowest replaceable layer for the burn, even if the wave arrived first.
 		while (floor < ceiling && chunk.getBlockState(target.setY(floor)).is(Blocks.BEDROCK)) floor++;

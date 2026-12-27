@@ -198,7 +198,7 @@ Random assignment guarantees one allegiance-exclusive option and never duplicate
 | Plant & Healing Acceleration | Normal use grows an aimed bonemealable plant. Crouching emits a zero-cooldown heal for the caster and injured players in an inclusive two-block radius. |
 | Double Health | Owned maximum-health toggle with a real 2× baseline that grows to the authored 6× rank-10 capacity, continuous drain, proportional cleanup, a clear extra-heart-row pulse, heal-to-cap rules, anti-toggle healing lock, and no removal of unrelated attribute modifiers. |
 
-Every innate has authored transformations at ranks 3, 6, 9, and 10 rather than only generic percentages. The exact 253 level profiles, capstone damage/range/duration, destruction tier, capacity, and transformation names are in [Innate power levels](docs/gameplay/innate-levels.md).
+Every innate has authored transformations at ranks 3, 6, 9, and 10 rather than only generic percentages. The exact 242 level profiles, capstone damage/range/duration, destruction tier, capacity, and transformation names are in [Innate power levels](docs/gameplay/innate-levels.md).
 
 Two different players casting the same aligned innate within 12 blocks and 40 ticks create an **Umbral** or **Radiant Concord**: both regain the greater of 50 energy or 20% capacity, receive ten seconds of protection, and release a 48-damage aligned impact against nearby opposed beings. Each pair has a ten-second resonance cooldown.
 
@@ -525,7 +525,7 @@ Administrator travel resolves the registered dimension, loads only its fixed ent
 
 Optional Fabric Permissions API providers may grant the independent nodes `powers.command.diagnose`, `powers.command.testing`, `powers.command.travel`, `powers.command.assign`, `powers.command.recover`, and `powers.command.boss`; without a provider, the configured vanilla operator tier remains authoritative.
 
-Use /powers testing on for temporary rank 10 on both paths. All Rank Maze nodes are available, either allegiance can equip either artifact and any innate power, and Shadow can answer a Darkness player without the sword. Testing still requires the Darkness tag for Shadow. Use `/tag @s add darkness` in a test world. Personal energy costs, recovery timers, amethyst suppression and realm rank requirements are waived. Activate the items normally. Use /give for supplies. The individual energy and cooldown switches alone do not unlock ranks.
+Use /powers testing on for temporary rank 10 on both paths. All Rank Maze nodes are available, either allegiance can equip either artifact and any innate power, and Shadow can answer a Darkness player without the sword. Testing still requires the Darkness tag for Shadow. Use `/tag @s add darkness` in a test world. Personal energy costs, recovery timers and realm rank requirements are waived. Amethyst still suppresses magic in testing mode. Activate the items normally. Use /give for supplies. The individual energy and cooldown switches alone do not unlock ranks.
 
 Use /powers testing off or /powers testing reset to restore earned ranks and reconcile incompatible powers. Disconnecting also clears the session. Real casts, inventory changes, discoveries and damage to the world remain. Operator permissions, other players’ consent, valid targets, shared world protections, safe landing checks, cast channels and exclusive control sessions still apply.
 

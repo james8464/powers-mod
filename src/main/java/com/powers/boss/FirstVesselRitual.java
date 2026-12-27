@@ -9,6 +9,7 @@ import com.powers.entity.FirstVessel;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
+import com.powers.power.MagicUseGate;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
@@ -47,6 +48,7 @@ public final class FirstVesselRitual {
 			PowerMessages.overlay(player, Component.translatable("boss.powers.first_vessel.ritual_pattern"));
 			return false;
 		}
+		if (!MagicUseGate.passes(player, true)) return false;
 		Vec3 center = Vec3.atCenterOf(altar);
 		if (!BoundedEntityCandidates.ofClass(level, FirstVessel.class,
 				AABB.ofSize(center, 256.0, 256.0, 256.0), 1,

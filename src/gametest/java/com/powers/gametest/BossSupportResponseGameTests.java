@@ -424,7 +424,7 @@ public final class BossSupportResponseGameTests {
 	}
 
 	@GameTest
-	public void darknessArtifactPlantHealingSupportsPlayersNearBosses(GameTestHelper helper) {
+	public void darknessArtifactRejectsPlantHealingNearBosses(GameTestHelper helper) {
 		verifyArtifactPlantHealing(helper, ArtifactAlignment.DARKNESS, "lycanbane");
 	}
 
@@ -460,6 +460,14 @@ public final class BossSupportResponseGameTests {
 			boss.setHealth(boss.getMaxHealth() * 0.5F);
 		}
 		var initialHealth = bosses.stream().map(Mob::getHealth).toList();
+		if (alignment == ArtifactAlignment.DARKNESS) {
+			helper.assertFalse(ArtifactWeaponManager.select(caster, alignment, "innate/plant_healing_acceleration", -1),
+					"Darkness gained a Light-exclusive heal");
+			helper.assertTrue(data.energy() == energy && caster.getHealth() == 4 && ally.getHealth() == 5
+					&& bosses.stream().map(Mob::getHealth).toList().equals(initialHealth), "Rejected healing changed combat");
+			helper.succeed();
+			return;
+		}
 		helper.assertTrue(ArtifactWeaponManager.select(caster, alignment, "innate/plant_healing_acceleration", -1),
 				"Artifact refused Plant Healing selection");
 		helper.assertTrue(ArtifactWeaponManager.activateSelected(caster, alignment)

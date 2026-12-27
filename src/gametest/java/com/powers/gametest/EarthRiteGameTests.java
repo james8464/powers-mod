@@ -79,7 +79,8 @@ public final class EarthRiteGameTests {
 		var warded = h.spawn(EntityTypes.COW, new BlockPos(3, 2, 1));
 		try {
 			int x = -2;
-			for (var mob : java.util.List.of(plain, frozen, warded)) {
+			// Compare equal distance and incidence angle under directional falloff.
+			for (var mob : java.util.List.of(plain, warded, frozen)) {
 				mob.setPos(p.position().add(x, 0, 5));
 				mob.setDeltaMovement(Vec3.ZERO);
 				mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);

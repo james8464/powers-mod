@@ -194,7 +194,7 @@ def check(home, short=False):
         with (ROOT / "docs/verification/1.0.9-coverage.csv").open() as register:
             expected = {r["interaction-matrix.csv action"] for r in csv.DictReader(register)
                         if r["type"] in ("innate", "crystal", "spell")}
-        if len(expected) != 46 or expected - counts.keys():
+        if len(expected) != 45 or expected - counts.keys():
             raise RuntimeError(f"Missing server-confirmed casts {sorted(expected - counts.keys())}")
     if not records or not counts:
         raise RuntimeError("No server-confirmed successful casts recorded")

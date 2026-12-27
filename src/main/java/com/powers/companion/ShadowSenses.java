@@ -105,8 +105,8 @@ public final class ShadowSenses {
 	public static String report(ServerPlayer owner, ShadowCompanionEntity shadow, String subject) {
 		if (!bound(owner, shadow)) return "Call me out of the blade first.";
 		String query = subject == null ? "" : subject.strip().toLowerCase(Locale.ROOT);
+		if (ShadowMagicState.blockedNow(owner, shadow)) return ShadowBattleMemory.suppression(owner);
 		if (query.equals("sight")) return describeSight(owner, shadow);
-		if (ShadowMagicState.actionsSuppressed(shadow)) return "Amethyst has blinded the dark. Lead me away.";
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		long tick = owner.level().getServer().getTickCount();
 		if (query.equals("watch report")) {
@@ -252,7 +252,7 @@ public final class ShadowSenses {
 	public static String scout(ServerPlayer owner, ShadowCompanionEntity shadow) {
 		var session = PrivateCompanionManager.session(owner.getUUID());
 		if (!bound(owner, shadow) || session == null || session.body != shadow) return "Summon me first.";
-		if (ShadowMagicState.actionsSuppressed(shadow)) return "Amethyst dulls my senses.";
+		if (ShadowMagicState.blockedNow(owner, shadow)) return ShadowBattleMemory.suppression(owner);
 		cancel(owner);
 		ServerLevel level = (ServerLevel) owner.level();
 		var look = owner.getLookAngle();

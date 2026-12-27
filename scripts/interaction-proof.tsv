@@ -58,14 +58,20 @@
 970	COMMAND	data get entity @e[tag=storm_proof,limit=1] Health
 980	COMMAND	execute if blocks -4 100 -11 4 101 -3 6 100 -21 all run say VERIFIED_STORM_TERRAIN
 990	COMMAND	kill @e[tag=storm_proof]
-1010	COMMAND	tp @s 0.5 101 10.5 0 0
+1010	COMMAND	tp @s 0.5 101 10.5 0 14
 1020	COMMAND	summon minecraft:cow 0.5 101 13.5 {CustomName:'FlingTarget',Tags:["fling_proof"],PersistenceRequired:1b}
 1030	COMMAND	attribute @e[tag=fling_proof,limit=1] minecraft:movement_speed base set 0
 1040	COMMAND	powers assign @s telekinesis 0
+1050	LOOK	0 14
 1060	ACTIVATE	0
-1065	COMMAND	execute if entity @e[tag=fling_proof,distance=6..] run say VERIFIED_FLING
-1070	SCREENSHOT	fling
-1080	COMMAND	kill @e[tag=fling_proof]
+1065	LOOK	0 -24
+1075	COMMAND	execute if entity @e[tag=fling_proof,x=-1,y=103,z=11,dx=3,dy=4,dz=6] run say VERIFIED_GRIP
+1076	SCREENSHOT	grip
+1080	ACTIVATE	0
+1089	COMMAND	execute if entity @e[tag=fling_proof,distance=8..] run say VERIFIED_FLING
+1090	SCREENSHOT	fling
+1096	COMMAND	kill @e[tag=fling_proof]
+1098	LOOK	0 0
 1100	COMMAND	summon minecraft:cow 0.5 101 13.5 {CustomName:'BashTarget',Tags:["bash_proof"],PersistenceRequired:1b}
 1110	COMMAND	attribute @e[tag=bash_proof,limit=1] minecraft:movement_speed base set 0
 1120	COMMAND	powers assign @s breezy_bash 0

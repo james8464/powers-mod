@@ -142,6 +142,9 @@ def live_menus(script, home, role):
             continue
         if action == "SCREENSHOT":
             arg = arg.replace("gravity-repel", "thunderclap-repel").replace("gravity-isolated", "thunderclap-isolated")
+            arg = {"dark-artifact-starfall": "partisan-starfall",
+                   "dark-artifact-plant-isolated": "partisan-plant-isolated",
+                   "artifact-light-realm-via-sword": "artifact-light-realm-via-partisan"}.get(arg, arg)
         tick = int(raw) + shift
         action = action.upper()
         if action == "COMMAND":
@@ -187,6 +190,10 @@ def live_menus(script, home, role):
         output.append(f"{tick}\t{action}\t{arg}")
         if action == "ARTIFACT":
             output.append(f"{tick+1}\tKEY\tsneak off")
+        # These recordings predate sustained beams. Release the equipped action after
+        # capturing its frame, before a later target or crop can enter the line of fire.
+        if action == "SCREENSHOT" and arg in ("dark-artifact-energy-beam", "partisan-energy-beam"):
+            output.append(f"{tick+4}\tUSE\tmain")
     path = home / f"{role}.tsv"
     path.write_text("\n".join(output) + "\n")
     return path
@@ -248,6 +255,11 @@ def replay(name, scripts, inputs, output):
                 # The allegiance-exclusive power is reconciled into the last slot.
                 live = script.read_text().replace("assign @s starfall 0", "assign @s starfall 2")
                 if name == "3491749-innates":
+                    # Flight grants vanilla double-jump. Check the actual flying flag instead
+                    # of matching the obsolete custom velocity and Slow Falling effect.
+                    live = live.replace("350\tKEY\tjump on", "350\tKEY\tjump on\n353\tKEY\tjump off\n355\tKEY\tjump on")
+                    live = live.replace("400\tSCREENSHOT", "390\tCOMMAND\texecute if entity @s[nbt={abilities:{flying:1b}}] run say FLIGHT_ACTIVE\n400\tSCREENSHOT")
+                    live = live.replace("490\tCOMMAND", "485\tCOMMAND\texecute if entity @s[nbt={abilities:{flying:0b,mayfly:0b}}] run say FLIGHT_RELEASED\n490\tCOMMAND")
                     live = live.replace("\n580\tACTIVATE\t0", "\n580\tACTIVATE\t2")
                     live = live.replace("assign @s energy_drain 0", "assign @s energy_drain 2")
                     live = live.replace("\n2260\tACTIVATE\t0", "\n2260\tACTIVATE\t2")

@@ -5,6 +5,7 @@ import com.powers.item.ArtifactEnergyReservoir;
 import com.powers.item.ArtifactRole;
 import com.powers.item.ImportedArtifactItem;
 import com.powers.player.PlayerPowers;
+import com.powers.power.MagicUseGate;
 import com.powers.power.Power;
 import com.powers.power.PowerEnergy;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -77,7 +78,8 @@ public final class RelicPackets {
 	private static void transfer(ServerPlayer player, TransferReservoirPayload payload) {
 		if (payload.slot() < 0 || payload.slot() >= player.getInventory().getContainerSize()) return;
 		ItemStack stack = player.getInventory().getItem(payload.slot());
-		if (!isReservoir(stack)) return;
+		// The player may enter suppression while a previously opened menu is still visible.
+		if (!isReservoir(stack) || !MagicUseGate.passes(player, false)) return;
 		ImportedArtifactItem relic = (ImportedArtifactItem) stack.getItem();
 		PlayerPowers.PlayerPowersData data = PlayerPowers.get(player);
 		ArtifactEnergyReservoir.Transfer result = ArtifactEnergyReservoir.transferStep(

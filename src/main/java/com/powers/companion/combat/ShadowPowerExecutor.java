@@ -82,7 +82,7 @@ public final class ShadowPowerExecutor {
 			LivingEntity target, ShadowPowerAction action, ExecutionContext context) {
 		Handler handler = handler(action.id());
 		if (handler == Handler.UNSUPPORTED) return failed("unsupported", handler);
-		if (AmethystDampening.update(context.owner()) || ShadowMagicState.actionsSuppressed(shadow)) {
+		if (ShadowMagicState.blockedNow(context.owner(), shadow)) {
 			AmethystDampening.punish(shadow);
 			return failed("amethyst_suppressed", handler);
 		}
@@ -238,7 +238,7 @@ public final class ShadowPowerExecutor {
 	static boolean protectOwner(ServerLevel level, ShadowCompanionEntity shadow, ServerPlayer owner, long tick) {
 		if (owner.level() != level || !owner.isAlive() || owner.isSpectator()
 				|| shadow.distanceToSqr(owner) > 16 * 16 || MagicShieldManager.global().active(owner.getUUID(), tick)
-				|| ShadowMagicState.actionsSuppressed(shadow) || AmethystDampening.isDampened(owner)
+				|| ShadowMagicState.blockedNow(owner, shadow)
 				|| !shadow.hasLineOfSight(owner)) return false;
 		ShadowPowerAction ward = ShadowPowerCatalogue.find("forcefield");
 		if (ward == null || shadow.energy() < ward.cost() || !ShadowPowerRuntime.tryReserve(ward.workClass(), tick)

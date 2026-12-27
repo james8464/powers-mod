@@ -1004,8 +1004,8 @@ public final class PowersGameTests {
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void generatedShadowKnowledgeLoadsAndAnswersEveryRequiredDomain(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		helper.assertTrue(KnowledgeService.entryCount() == 451,
-				"Shadow did not load fourteen authored plus 437 generated knowledge entries");
+		helper.assertTrue(KnowledgeService.entryCount() == 450,
+				"Shadow did not load fourteen authored plus 436 generated knowledge entries");
 		var item = KnowledgeService.answer(player,
 				"How do I get powers:imported_food_wisdomfruit?");
 		var action = KnowledgeService.answer(player,
@@ -4299,14 +4299,14 @@ public final class PowersGameTests {
 							.allMatch(action -> action.ability() != null),
 					"An artifact route failed to resolve for " + alignment);
 		}
-		helper.assertTrue(MagicRuntime.catalogue().definitions().size() == 67
-				&& MagicRuntime.global().interactionCount() == 2_278,
+		helper.assertTrue(MagicRuntime.catalogue().definitions().size() == 66
+				&& MagicRuntime.global().interactionCount() == 2_211,
 				"The exhaustive live magic-collision kernel was incomplete");
 		helper.succeed();
 	}
 
 	@GameTest
-	public void allTwoHundredFiftyThreeInnateRankProfilesResolveLive(GameTestHelper helper) {
+	public void allRegisteredInnateRankProfilesResolveLive(GameTestHelper helper) {
 		var actions = com.powers.magic.MagicActionCatalogue.defaults();
 		int scenarios = 0;
 		for (var power : PowerRegistry.getAll()) {
@@ -4324,7 +4324,7 @@ public final class PowersGameTests {
 				scenarios++;
 			}
 		}
-		helper.assertTrue(scenarios == 253, "Expected 253 live innate rank scenarios, got " + scenarios);
+		helper.assertTrue(scenarios == 242, "Expected 242 live innate rank scenarios, got " + scenarios);
 		helper.succeed();
 	}
 

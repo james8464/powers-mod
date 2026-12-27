@@ -5,6 +5,9 @@ import com.powers.AmethystWardBlock;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
 import com.powers.PowersWeapons;
+import com.powers.boss.FirstVesselRitual;
+import com.powers.item.ArtifactEnergyReservoir;
+import com.powers.network.RelicPackets;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.power.AbilityActivationService;
@@ -55,6 +58,90 @@ public final class P1AcceptanceGameTests {
 	private static final double FAR_OFFSET = 40.0;
 
 	public P1AcceptanceGameTests() {
+	}
+
+	@GameTest(maxTicks = 40)
+	public void freshAmethystStopsPowerDamageBeforeTheNextFieldTick(GameTestHelper helper) {
+		var player = RiteTestPilot.survival(helper);
+		var attacker = helper.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+		var source = com.powers.power.PowerDamage.source(attacker);
+		float before = player.getHealth();
+		player.getInventory().setItem(18, new ItemStack(Items.AMETHYST_SHARD));
+		helper.assertFalse(player.hurtServer(helper.getLevel(), source, 5), "Fresh shard allowed a power hit");
+		helper.assertTrue(player.getHealth() == before, "Blocked hit still injured the player");
+		player.getInventory().setItem(18, ItemStack.EMPTY);
+		helper.assertTrue(player.hurtServer(helper.getLevel(), source, 5) && player.getHealth() < before,
+				"Power hit did not land on the unprotected control");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void amethystInterruptsHeartUseAndOpenReservoirTransactions(GameTestHelper helper)
+			throws ReflectiveOperationException {
+		var player = RiteTestPilot.survival(helper);
+		var heart = ImportedPackItems.item("imported_artifact_heart_mechanism").getDefaultInstance();
+		player.setItemInHand(InteractionHand.MAIN_HAND, heart);
+		heart.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		helper.assertTrue(player.isUsingItem(), "The heart never began its use animation");
+		player.getInventory().setItem(18, new ItemStack(Items.AMETHYST_SHARD));
+		var result = heart.getItem().finishUsingItem(heart, helper.getLevel(), player);
+		helper.assertTrue(result.getCount() == 1 && !player.hasEffect(MobEffects.ABSORPTION)
+				&& player.getAbsorptionAmount() == 0, "Suppressed heart was spent or granted absorption");
+		player.stopUsingItem();
+
+		player.getInventory().setItem(18, ItemStack.EMPTY);
+		var matrix = ImportedPackItems.item("imported_artifact_soulmatrix").getDefaultInstance();
+		ArtifactEnergyReservoir.setStored(matrix, 100);
+		player.setItemInHand(InteractionHand.MAIN_HAND, matrix);
+		var data = PlayerPowers.get(player);
+		data.transferEnergyBalance(data.energyCapacity() / 2);
+		int before = data.energy();
+		helper.assertTrue(matrix.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND).consumesAction(),
+				"Reservoir menu failed to open before suppression");
+		var transfer = RelicPackets.class.getDeclaredMethod("transfer", ServerPlayer.class,
+				RelicPackets.TransferReservoirPayload.class);
+		transfer.setAccessible(true);
+		int slot = player.getInventory().getSelectedSlot();
+		player.getInventory().setItem(18, new ItemStack(Items.AMETHYST_SHARD));
+		for (boolean release : new boolean[]{true, false}) {
+			transfer.invoke(null, player, new RelicPackets.TransferReservoirPayload(slot, release));
+			helper.assertTrue(data.energy() == before && ArtifactEnergyReservoir.stored(matrix) == 100,
+					"An open reservoir bypassed amethyst, release=" + release);
+		}
+		player.getInventory().setItem(18, ItemStack.EMPTY);
+		transfer.invoke(null, player, new RelicPackets.TransferReservoirPayload(slot, false));
+		helper.assertTrue(data.energy() < before && ArtifactEnergyReservoir.stored(matrix) > 100,
+				"Reservoir did not resume after removing amethyst");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void amethystBlocksCrouchingSwordRitualWithoutSpendingAnchors(GameTestHelper helper) {
+		var altar = new BlockPos(5, 1, 5);
+		helper.setBlock(altar, PowersBlocks.ARCANE_CRUCIBLE);
+		for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			helper.setBlock(altar.relative(side, 3), PowersBlocks.DARKNESS);
+			helper.setBlock(altar.relative(side, 2).relative(side.getClockWise(), 2), PowersBlocks.PURE_LIGHT);
+		}
+		var player = RiteTestPilot.survival(helper);
+		var origin = helper.absolutePos(altar);
+		player.snapTo(Vec3.atBottomCenterOf(origin.offset(1, 1, 0)), 0, 0);
+		player.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		PlayerPowers.get(player).setDarknessLevel(player, 10);
+		var blade = PowersWeapons.weapon("lycanbane");
+		player.setItemInHand(InteractionHand.MAIN_HAND, blade.getDefaultInstance());
+		player.setShiftKeyDown(true);
+		player.getInventory().setItem(18, new ItemStack(Items.AMETHYST_SHARD));
+		var hit = new BlockHitResult(Vec3.atCenterOf(origin), net.minecraft.core.Direction.UP, origin, false);
+		var context = new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND, hit);
+		helper.assertTrue(FirstVesselRitual.matches(helper.getLevel(), origin), "Invalid altar fixture");
+		helper.assertTrue(blade.useOn(context) == net.minecraft.world.InteractionResult.FAIL
+				&& AmethystDampening.isDampened(player) && FirstVesselRitual.matches(helper.getLevel(), origin),
+				"Suppressed ritual bypassed the gate or consumed its anchors");
+		player.getInventory().setItem(18, ItemStack.EMPTY);
+		helper.assertTrue(blade.useOn(context).consumesAction(), "Ready ritual was rejected after removing amethyst");
+		helper.assertEntityPresent(PowersEntities.FIRST_VESSEL, altar.above(), 3.0);
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 40)

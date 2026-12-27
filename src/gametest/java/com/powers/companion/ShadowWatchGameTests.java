@@ -104,11 +104,19 @@ public final class ShadowWatchGameTests {
 			ShadowMagicState.tick(owner, body);
 			helper.assertTrue(body.getHealth() == 8, "Recovery pulse missed");
 			owner.getInventory().add(net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+			int reserve = body.energy();
+			var result = ShadowConjurationManager.begin(owner, body, net.minecraft.world.item.Items.DIRT, 1);
+			helper.assertTrue(!result.accepted() && "amethyst_suppressed".equals(result.reason())
+					&& body.energy() == reserve, "Conjured between inventory change and next pulse");
 			String blocked = session.battle.answer(owner, body, "Why can’t I cast anything?");
 			helper.assertTrue(blocked.contains("carrying amethyst"), "Misdiagnosed carried amethyst: " + blocked);
 			ShadowMagicState.tick(owner, body);
 			helper.assertTrue(body.getHealth() == 8, "Regenerated through amethyst");
 			owner.getInventory().clearContent();
+			helper.setBlock(new BlockPos(2, 1, 9), Blocks.AMETHYST_BLOCK);
+			result = ShadowConjurationManager.begin(owner, body, net.minecraft.world.item.Items.DIRT, 1);
+			helper.assertTrue(!result.accepted() && "amethyst_suppressed".equals(result.reason())
+					&& !com.powers.power.AmethystDampening.isDampened(owner), "Revealed body bypassed local amethyst");
 			helper.setBlock(new BlockPos(4, 1, 3), Blocks.AMETHYST_BLOCK);
 			helper.assertTrue(session.battle.answer(owner, body, "what should I use?").contains("six blocks"), "Advised a suppressed cast");
 		} finally {

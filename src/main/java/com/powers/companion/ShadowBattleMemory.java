@@ -106,7 +106,7 @@ final class ShadowBattleMemory {
 		if ("recall".equals(topic)) return recent(now) || question.toLowerCase(Locale.ROOT).contains("cast") ? recall(now) : "";
 		if (body == null || !body.isAlive() || body.level() != owner.level()) return "";
 		if (topic.equals("plan") || topic.equals("blocked") || topic.equals("condition")) {
-			if (AmethystDampening.update(owner) || ShadowMagicState.actionsSuppressed(body)) return suppression(owner);
+			if (ShadowMagicState.blockedNow(owner, body)) return suppression(owner);
 			if (topic.equals("blocked")) return "";
 			if (topic.equals("condition")) {
 				String condition = body.getHealth() < 8 ? "I’m bleeding. Keep them off me for a moment."

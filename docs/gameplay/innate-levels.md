@@ -22,7 +22,6 @@ Between levels 0 and 10 each value advances deterministically toward the capston
 | Invisibility | 1× / 2× / 4× | 0 | 4× | Quiet Veil → Afterimage → Hostile Forgetting → Perfect Absence |
 | Time Freeze | 1.5× / 1.5× / 2.5× | 0 | 4× | Clock Sense → Frozen Projectiles → Contested Time → Eternal Instant |
 | Forcefield | 2× / 2.8× / 3× | 0 | 8× integrity | Shared Shell → Reflective Ward → Siege Barrier → Absolute Aegis |
-| Gravity Displacement | 6× / 3.2× / 2.8× | 8 | 5× | Stable Orbit → Collapse → Projectile Curvature → Singularity Court |
 | Vessel Possession | 2× / 4× / 4× | 0 | 3.5× | Creature Vessel → Deep Control → Shared Senses → Sovereign Mind |
 | Astral Projection | 2× / 4× / 4× | 0 | 4× | Astral Reach → Phase Sight → Soul Echo → Unbound Spirit |
 | Energy Drain | 6× / 3.2× / 2.8× | 4 | 6× | Deeper Well → Soul Echo → Mass Siphon → Endless Hunger |

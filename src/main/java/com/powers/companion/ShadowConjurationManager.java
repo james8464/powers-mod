@@ -59,7 +59,7 @@ public final class ShadowConjurationManager {
 
 	public static Outcome begin(ServerPlayer owner, ShadowCompanionEntity shadow,
 			Item item, int requestedCount) {
-		if (ShadowMagicState.actionsSuppressed(shadow)) {
+		if (ShadowMagicState.blockedNow(owner, shadow)) {
 			return new Outcome(false, false, "amethyst_suppressed", 0, 0);
 		}
 		boolean testing = TestingOverrides.energyDisabled(owner.getUUID());
@@ -109,7 +109,7 @@ public final class ShadowConjurationManager {
 		boolean energyChanged = !TestingOverrides.energyDisabled(owner.getUUID())
 				&& (rite.reservation().energy == 0 || shadow.energy() > 0);
 		if (interrupts(bodyLost, !owner.isAlive(), dimensionMismatch,
-				energyChanged || ShadowMagicState.actionsSuppressed(shadow) || movedOrHurt)) {
+				energyChanged || ShadowMagicState.blockedNow(owner, shadow) || movedOrHurt)) {
 			return interrupt(owner, shadow, "rite_interrupted");
 		}
 		ServerLevel level = (ServerLevel) shadow.level();

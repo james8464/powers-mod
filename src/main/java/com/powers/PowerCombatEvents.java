@@ -50,7 +50,7 @@ final class PowerCombatEvents {
 			if (PowerDamage.isPowerDamage(source)) {
 				if (!PowerProtection.mayPowerDamage(source.getEntity(), entity)) return false;
 				// Suppression prevents a forbidden impact from consuming shield integrity.
-				if (AmethystDampening.isDampened(entity)) return false;
+				if (AmethystDampening.blocksPowerImpact(entity)) return false;
 			}
 			if (ForcefieldAbility.absorbDamage(entity, source, wardAmount)) return false;
 			// Mindscape avatars keep their ordinary health while their proxy body is
