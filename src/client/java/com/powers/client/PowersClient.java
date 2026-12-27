@@ -217,8 +217,7 @@ public class PowersClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(CrystalSelectorPackets.OpenPayload.TYPE,
 				(payload, context) -> context.client().execute(() -> {
 					if (!ClientActionRegistry.accept(payload.revision())) return;
-					Minecraft.getInstance().gui.setScreen(new RainbowConvergenceScreen(
-							payload.revision(), payload.modes(), payload.discovered(), payload.selected()));
+					Minecraft.getInstance().gui.setScreen(new RainbowConvergenceScreen(payload));
 				}));
 		ClientPlayNetworking.registerGlobalReceiver(CelestialRuinPackets.Payload.TYPE,
 				(payload, context) -> context.client().execute(() -> ClientCelestialRuinFx.handle(payload)));

@@ -22,6 +22,7 @@ import java.util.stream.IntStream;
 /** Fixed-widget virtual catalogue and server-authoritative eight-slot loadout editor. */
 public final class ArtifactCatalogueScreen extends Screen {
 	private ArtifactMenuState state;
+	private final WheelSource source;
 	private ArtifactCatalogueRules.Layout layout;
 	private ArtifactCatalogueViewModel model;
 	private List<String> favourites;
@@ -38,7 +39,11 @@ public final class ArtifactCatalogueScreen extends Screen {
 	private int openTicks;
 	private boolean lastBindNonOptimistic = true;
 	ArtifactCatalogueScreen(ArtifactMenuState state) {
+		this(state, WheelSource.PREVIEW);
+	}
+	ArtifactCatalogueScreen(ArtifactMenuState state, WheelSource source) {
 		super(Component.translatable("screen.powers.artifact.catalogue.title"));
+		this.source = source;
 		this.state = state;
 		this.sizeMorphOption = state.sizeMorphOption();
 		this.favourites = state.favourites();
@@ -95,6 +100,10 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	@Override
 	public void tick() {
+		if (!source.available(minecraft, state.revision())) {
+			minecraft.gui.setScreen(null);
+			return;
+		}
 		openTicks++;
 		for (CatalogueActionButton row : actionButtons) row.updateCooldown(openTicks);
 		refreshSearch();
@@ -199,6 +208,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	private void assign(int slot) {
+		if (!source.available(minecraft, state.revision())) return;
 		ArtifactCatalogueViewModel.BindingIntent binding = model.bind(slot);
 		if (binding == null || selected == null || state.locked(selected)) return;
 		List<String> beforeSend = favourites;
@@ -208,6 +218,7 @@ public final class ArtifactCatalogueScreen extends Screen {
 	}
 
 	private void choose() {
+		if (!source.available(minecraft, state.revision())) return;
 		if (selected == null || state.locked(selected)) return;
 		int option = switch (selected.abilityId()) {
 			case "size_shift" -> selected.key().equals("crystal/size_shift") ? -1 : sizeMorphOption;
@@ -255,7 +266,8 @@ public final class ArtifactCatalogueScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		minecraft.gui.setScreen(new ShadowSwordScreen(state.advanced(openTicks)));
+		minecraft.gui.setScreen(source.available(minecraft, state.revision())
+				? new ShadowSwordScreen(state.advanced(openTicks), source) : null);
 	}
 
 	@Override

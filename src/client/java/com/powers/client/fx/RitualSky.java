@@ -14,6 +14,27 @@ import java.util.List;
 record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double age, double opacity, Stage stage) {
 	enum Stage { GATHER, RELEASE, WARNING, IMPACT }
 
+	// Match the footprint and lifetime of the nearby caster cue. A utility cast
+	// should never build up into a second, distant weather system.
+	private static int localSpan(AstralSign sign) {
+		return switch (sign) {
+			case EYE -> 14;
+			case HOURGLASS -> 9;
+			case SUN -> 8;
+			case SPROUT -> 7;
+			case UNBIND -> 6;
+			default -> 0;
+		};
+	}
+
+	static boolean hasCanopy(AstralSign sign) {
+		return sign.skyVisible() && localSpan(sign) == 0;
+	}
+
+	boolean local() {
+		return localSpan(sign) > 0;
+	}
+
 	static RitualSky nearest(List<ClientAstralRenderer.Bloom> blooms, ResourceKey<Level> dimension,
 			Vec3 camera, double time) {
 		ClientAstralRenderer.Bloom chosen = null;
@@ -22,7 +43,8 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 			var sign = bloom.sign();
 			if (!sign.skyVisible() || !dimension.equals(bloom.dimension()) || bloom.expired((long) time)) continue;
 			double distance = camera.distanceToSqr(bloom.center());
-			if (distance <= sign.viewRange() * sign.viewRange() && distance <= best) {
+			double range = ClientAstralRenderer.viewRange(sign);
+			if (distance <= range * range && distance <= best) {
 				best = distance;
 				chosen = bloom;
 			}
@@ -30,7 +52,8 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 		if (chosen == null) return null;
 		boolean channel = chosen.channel();
 		double elapsed = time - chosen.start();
-		double fade = smooth((chosen.until() - time) / (channel ? 5 : 32));
+		int fadeTicks = channel ? 5 : hasCanopy(chosen.sign()) ? 32 : 13;
+		double fade = smooth((chosen.until() - time) / fadeTicks);
 		double strength = channel ? 0.48 * smooth(elapsed / 14) : 0.48 + 0.52 * smooth(elapsed / 8);
 		return new RitualSky(chosen.sign(), chosen.center().subtract(camera), chosen.shape().phase() < 0,
 				chosen.shape().color(), elapsed, fade * strength, channel ? Stage.GATHER : Stage.RELEASE);
@@ -53,6 +76,7 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 
 	/** Grow the outer storm in the final ten seconds without speeding up its rotation. */
 	double span(boolean reduced) {
+		if (local()) return localSpan(sign);
 		return switch (stage) {
 			case WARNING -> reduced ? 142 : 142 + 58 * smooth((age - CelestialRuinRules.COUNTDOWN_TICKS + 200) / 200);
 			case IMPACT -> reduced ? 200 : 200 + 260 * smooth(age / 94);
@@ -61,7 +85,7 @@ record RitualSky(AstralSign sign, Vec3 origin, boolean dark, int tint, double ag
 				double extent = switch (sign) {
 					case COMET -> 112;
 					case HOST, DAWN, PHOENIX -> 124;
-					case STAR, SUN, BREACH, HERALD, SEAL -> 104;
+					case STAR, BREACH, HERALD, SEAL -> 104;
 					default -> 76;
 				};
 				double first = sign == AstralSign.COMET ? 34 : 42;

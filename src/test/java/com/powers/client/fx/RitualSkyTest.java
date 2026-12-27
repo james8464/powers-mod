@@ -52,9 +52,43 @@ class RitualSkyTest {
 				var frame = draw(sky, false);
 				assertTrue(frame.vertices > 1000 && frame.vertices <= 5400);
 				assertEquals(!dark, frame.chromatic);
-				assertTrue(frame.extent > 42);
+				if (sky.local()) {
+					assertTrue(frame.extent >= 2 && frame.extent <= sky.span(false) * 1.15, sign.name());
+					assertTrue(frame.vertices <= 3600, sign.name());
+				} else assertTrue(frame.extent > 42, sign.name());
 				assertTrue(draw(sky, true).vertices <= 300);
 			}
+		}
+	}
+
+	@Test
+	void nearbyUtilitySpellsStayGroundedAndYieldTheSkyWhenTheirLocalCuesEnd() {
+		var reducedShapes = new java.util.HashSet<Long>();
+		for (var sign : new AstralSign[] {AstralSign.EYE, AstralSign.SUN, AstralSign.SPROUT,
+				AstralSign.HOURGLASS, AstralSign.UNBIND}) {
+			var list = new ArrayList<ClientAstralRenderer.Bloom>();
+			add(list, sign, 48, false);
+			assertFalse(list.getFirst().expired(51));
+			assertTrue(list.getFirst().expired(52));
+			var sky = RitualSky.nearest(list, Level.OVERWORLD, Vec3.ZERO, 18);
+			assertNotNull(sky);
+			assertTrue(sky.local());
+			assertTrue(sky.span(false) <= 14);
+			assertEquals(sky.span(false), sky.span(true));
+			if (sign == AstralSign.SUN) assertEquals(8, sky.span(false));
+			if (sign == AstralSign.SPROUT) assertEquals(7, sky.span(false));
+			assertNull(RitualSky.nearest(list, Level.OVERWORLD, Vec3.ZERO, 52));
+			assertNull(RitualSky.nearest(list, Level.OVERWORLD, new Vec3(-.01, 0, 0), 18));
+			var late = RitualSky.nearest(list, Level.OVERWORLD, Vec3.ZERO, 49);
+			assertNotNull(late);
+			assertTrue(late.opacity() < .2);
+			assertEquals(sky.span(false), late.span(false));
+			var reduced = draw(sky, true);
+			assertTrue(reduced.vertices > 0 && reduced.vertices <= 300);
+			assertTrue(reducedShapes.add(reduced.fingerprint), sign.name());
+			assertEquals(reduced.fingerprint, draw(late, true).fingerprint);
+			add(list, AstralSign.COMET, 95, false);
+			assertEquals(AstralSign.COMET, RitualSky.nearest(list, Level.OVERWORLD, Vec3.ZERO, 52).sign());
 		}
 	}
 

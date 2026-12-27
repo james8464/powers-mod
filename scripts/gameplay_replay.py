@@ -122,9 +122,30 @@ def projection_returns(steps):
     return [s.split("\t", 1)[0] + "\tUSE\tmain" if s in returns else s for s in steps]
 
 
+def heavenfall_fixture(steps):
+    """Keep the original cast and respawn check, then look into the crater after the flash."""
+    cast = next(int(s.split("\t", 1)[0]) for s in steps if s.endswith("\tUSE\tmain"))
+    impact = cast + 200 + 1200  # channel and countdown, before live_menus adds the grimoire delay
+    timing = {"impact-whiteout": impact + 35, "whiteout-side": impact + 35,
+              "aftermath": impact + 740, "aftermath-side": impact + 740}
+    # The rank-ten crater consumes the original lookout and world spawn. Stay in Survival.
+    result = ["113\tCOMMAND\tfill 118 112 -2 122 112 2 minecraft:bedrock",
+              "116\tCOMMAND\tspawnpoint @s 120 113 0",
+              "1740\tCOMMAND\texecute positioned 120.5 113 0.5 if entity @s[distance=..5] run say VERIFIED_LOOKOUT",
+              f"{impact + 680}\tLOOK\t90 25"]
+    for step in steps:
+        _, action, arg = step.split("\t", 2)
+        if action == "SCREENSHOT" and arg in timing:
+            step = f"{timing[arg]}\t{action}\t{arg}"
+        result.append(step)
+    return sorted(result, key=lambda s: int(s.split("\t", 1)[0]))
+
+
 def live_menus(script, home, role):
     """Fetch menu snapshots before using entries from the archived client recordings."""
     steps = instructions(script)
+    if home.name in {"visual-scenario", "functional-scenario"}:
+        steps = heavenfall_fixture(steps)
     if home.name == "dark-routed-innates":
         steps = projection_returns(steps)
     if home.name == "light-partisan":
@@ -133,6 +154,7 @@ def live_menus(script, home, role):
         steps = [line for step in steps for line in targeted_fixture(step)]
     actors = set()
     swapped_blade = False
+    orange = choosing_plan = False
     output, shift, has_revision = [], 0, False
     if not any("\tCLOSE\t" in s.upper() for s in steps) and int(steps[0].split("\t")[0]) > 80:
         output.append("80\tCLOSE\tscreen")
@@ -157,9 +179,19 @@ def live_menus(script, home, role):
         tick = int(raw) + shift
         action = action.upper()
         if action == "COMMAND":
+            if arg.startswith("item replace entity @s weapon.mainhand with "):
+                orange = arg.endswith(" with powers:orange_crystal")
+                choosing_plan = False
             if arg.startswith("powers testing actor spawn "):
                 actors.add(arg.split()[4])
             arg = actor_mobility(arg, actors)
+        # Both Orange recordings sneak-use once to enter Creation. Pick Amber Atelier
+        # on that open wheel before the next cast, without the Rainbow menu opener below.
+        if orange and action == "KEY" and arg == "sneak off":
+            choosing_plan = True
+        if choosing_plan and action == "USE":
+            output.append(f"{tick-10}\tCRYSTAL\t1")
+            choosing_plan = False
         # Old recordings routed three Light actions through a Shadow Sword.
         # Equip the real Partisan before opening those menus, then restore the blade on the next dark action.
         if action == "ARTIFACT" and arg.startswith("darkness "):
@@ -212,7 +244,8 @@ def replay(name, scripts, inputs, output):
     home = output / name
     runtime = home / "server"
     runtime.mkdir(parents=True)
-    height = 153 if name in ("functional-scenario", "visual-scenario") else (
+    heavenfall = name in ("functional-scenario", "visual-scenario")
+    height = 153 if heavenfall else (
         137 if name in ("scenario-body-travel", "scenario-ruin-cancel") else
         211 if name in ("cartographer-scenario", "soul-scenario") else 164)
     (runtime / "server.properties").write_text(
@@ -220,7 +253,7 @@ def replay(name, scripts, inputs, output):
         "enforce-secure-profile=false\nlevel-type=minecraft:flat\ngenerate-structures=false\n"
         'generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock",'
         '"height":1},{"block":"minecraft:stone","height":' + str(height) + '}]}\n'
-        "view-distance=5\nsimulation-distance=5\nmax-players=2\n")
+        f"view-distance={10 if heavenfall else 5}\nsimulation-distance=5\nmax-players=2\n")
     lines, source = [], queue.Queue()
     with ExitStack() as stack:
         log = stack.enter_context((home / "server.log").open("w"))
@@ -259,7 +292,7 @@ def replay(name, scripts, inputs, output):
             folder = home / role
             folder.mkdir()
             (folder / "options.txt").write_text(
-                "pauseOnLostFocus:false\nmaxFps:30\nrenderDistance:4\ntutorialStep:none\nguiScale:2\n")
+                f"pauseOnLostFocus:false\nmaxFps:30\nrenderDistance:{10 if heavenfall else 4}\ntutorialStep:none\nguiScale:2\n")
             if name in {"3491749-innates", "86a45d1-retry"}:
                 # The allegiance-exclusive power is reconciled into the last slot.
                 live = script.read_text().replace("assign @s starfall 0", "assign @s starfall 2")
@@ -290,16 +323,6 @@ def replay(name, scripts, inputs, output):
                 script = home / "live.tsv"
                 script.write_text(live.replace("2780\tCOMMAND\tpowers diagnose",
                                               "2780\tCOMMAND\tpowers diagnose\n2785\tSCREENSHOT\tastral-return"))
-            if name in {"visual-scenario", "functional-scenario"}:
-                # The rank-10 crater consumes the original lookout and world spawn.
-                # Keep the caster in Survival through the impact and check respawn.
-                start = 130 if name == "visual-scenario" else 120
-                live = script.read_text().replace(f"{start}\tCOMMAND\ttp @s", (
-                    "113\tCOMMAND\tfill 118 112 -2 122 112 2 minecraft:bedrock\n"
-                    "116\tCOMMAND\tspawnpoint @s 120 113 0\n"
-                    f"{start}\tCOMMAND\ttp @s"))
-                script = home / "live.tsv"
-                script.write_text(live.rstrip() + "\n1740\tCOMMAND\texecute positioned 120.5 113 0.5 if entity @s[distance=..5] run say VERIFIED_LOOKOUT\n")
             if name == "dark-crystals-uniques":
                 # Keep the original evidence intact. Aim straight down at the chamber origin.
                 source_text = script.read_text().replace("1425.5 0 34", "1425.5 0 90")

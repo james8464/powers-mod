@@ -58,6 +58,11 @@ public final class PowerFx {
 				protectFirstPersonClarity);
 	}
 
+	/** A private sighting must never be broadcast to the rest of the arena. */
+	public static void sighting(net.minecraft.server.level.ServerPlayer viewer, Vec3 at) {
+		ServerFxTransport.sighting(viewer, at);
+	}
+
 	/** Creates a colourable magic particle without Minecraft's potion-effect cloud. */
 	public static DustParticleOptions dust(int rgb, float scale) {
 		return new DustParticleOptions(rgb & 0xFFFFFF, Math.clamp(scale, 0.01F, 4.0F));

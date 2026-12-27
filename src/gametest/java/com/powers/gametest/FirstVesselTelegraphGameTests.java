@@ -36,6 +36,7 @@ public final class FirstVesselTelegraphGameTests {
 			float initial = target.getHealth();
 			herald.tickCount = 80;
 			tick.invoke(herald, helper.getLevel(), profile);
+			helper.assertTrue(!herald.doHurtTarget(helper.getLevel(), target), "Herald hit during the locked windup");
 			helper.assertTrue(target.getHealth() == initial, "Beam fired before its warning");
 			target.setPos(target.position().add(0, 0, 3));
 			herald.tickCount = 100;

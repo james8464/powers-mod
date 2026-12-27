@@ -12,6 +12,7 @@ final class ShadowHunt {
 	private final ArrayDeque<UUID> pending = new ArrayDeque<>();
 	private List<UUID> marked = List.of();
 	private long marksUntil;
+	private long nextCue;
 	private boolean awaitingOrder;
 	private long deadline;
 	private long reportUntil;
@@ -47,12 +48,18 @@ final class ShadowHunt {
 		if (query == null || !query.valid()) return "Give me between one and twelve marks.";
 		var targets = query.select(owner, body);
 		if (targets.isEmpty()) return "I see none of those in your sightline.";
+		if (!ShadowMagicState.actionsSuppressed(body)) targets.forEach(target -> cue(owner, target));
+		nextCue = now + 15;
 		marked = targets.stream().map(LivingEntity::getUUID).toList();
 		return switch (targets.size()) {
 			case 1 -> "I’ve got that one in my sights. Just say the word.";
 			case 2 -> "I see both of them. Say the word and I’ll cut them down.";
 			default -> "I count " + targets.size() + ". I’ll remember their faces. Say when.";
 		};
+	}
+
+	private static void cue(ServerPlayer owner, LivingEntity target) {
+		com.powers.fx.PowerFx.sighting(owner, target.position().add(0, target.getBbHeight() + .38, 0));
 	}
 
 	/** Resolve every identity now. A missed mark is never replaced by a new arrival. */
@@ -127,7 +134,19 @@ final class ShadowHunt {
 
 	/** Run before the normal combat pulse so the fallback AI cannot substitute a bystander. */
 	void tick(ServerPlayer owner, PrivateCompanionSession session, long now) {
-		if (!active()) return;
+		if (!active()) {
+			// Repeat briefly for moving targets. Never reveal a mark through a wall or after suppression.
+			if (!marked.isEmpty() && now >= nextCue && marksUntil - now > 330) {
+				nextCue = now + 15;
+				if (!ShadowMagicState.actionsSuppressed(session.body)) {
+					for (UUID id : marked) {
+						if (owner.level().getEntity(id) instanceof LivingEntity target && ShadowQuarry.wild(target)
+								&& ShadowSenses.observable(owner, target) && owner.hasLineOfSight(target)) cue(owner, target);
+					}
+				}
+			}
+			return;
+		}
 		var body = session.body;
 		boolean suppressed = ShadowMagicState.blockedNow(owner, body);
 		if (now >= deadline || owner.level() != body.level() || suppressed) {

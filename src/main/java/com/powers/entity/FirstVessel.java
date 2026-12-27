@@ -141,7 +141,11 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		updateBossState(level);
 		if (melee.blocksPlanning(this, bossEvent, phase.name())) return;
 		if (pendingAction != null || pendingTechnique != null) {
-			if (tickCount < pendingCastAt) return;
+			if (tickCount < pendingCastAt) {
+				// Hold the casting stance without cancelling knockback or other external movement.
+				getNavigation().stop();
+				return;
+			}
 			showPhase();
 			if (pendingTechnique != null) {
 				String technique = pendingTechnique;

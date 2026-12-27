@@ -32,6 +32,15 @@ record HeatVisionPath(Vec3 left, Vec3 right, Vec3 side, Vec3 up, Vec3 contact, b
 		return contact.subtract(left).dot(side.cross(up)) > .04 * scale;
 	}
 
+	/** Perspective-correct progress keeps a glint visible as it traverses a long ray near the camera. */
+	double along(Vec3 eye, double progress) {
+		if (!firstPerson) return progress;
+		Vec3 forward = side.cross(up);
+		double near = eye.dot(forward);
+		double far = Math.max(near, contact.dot(forward));
+		return progress * near / ((1 - progress) * far + progress * near);
+	}
+
 	double startWidth() {
 		return (firstPerson ? .0028 : .031) * scale;
 	}

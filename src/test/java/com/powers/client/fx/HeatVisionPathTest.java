@@ -62,4 +62,20 @@ class HeatVisionPathTest {
 		var close = HeatVisionPath.firstPerson(view, new Vec3(0, 0, -.21));
 		assertTrue(close.endWidth() <= close.startWidth());
 	}
+
+	@Test
+	void crestTravelsAtAnEvenOnscreenRateAndStopsAtContact() {
+		var view = new CombatVision(new org.joml.Quaternionf(), 1.25f, .8f);
+		for (double distance : new double[]{.2, 4, 96}) {
+			var path = HeatVisionPath.firstPerson(view, new Vec3(0, 0, -distance));
+			for (var eye : new Vec3[]{path.left(), path.right()}) {
+				for (double fraction : new double[]{0, .25, .5, .75, 1}) {
+					double along = path.along(eye, fraction);
+					assertTrue(along >= 0 && along <= 1);
+					Vec3 point = eye.lerp(path.contact(), along);
+					assertEquals(1 - fraction, (point.x / point.z) / (eye.x / eye.z), 1e-6);
+				}
+			}
+		}
+	}
 }

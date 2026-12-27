@@ -192,12 +192,12 @@ public class VesselPossessionAbility extends Ability {
 		VesselControlPackets.sendState(player, sessionId, target);
 		com.powers.fx.PowerFx.beam(targetLevel, player.getEyePosition(), target.getEyePosition(),
 				com.powers.fx.PowerFx.dust(kind == PossessionRules.SessionKind.DREAMWALK
-						? 0x7986CB : 0xBCA7FF, 0.9F), 14);
-		com.powers.fx.PowerFx.burst(targetLevel, target.position().add(0, 1, 0),
-				com.powers.PowersParticles.ECLIPSE, 18, 0.5, 0.01);
+						? 0x7986CB : 0x393939, 0.9F), 14);
+		com.powers.fx.PowerFx.clarityBurst(targetLevel, target.position().add(0, target.getBbHeight() * .16, 0),
+				com.powers.PowersParticles.ECLIPSE, 14, Math.min(.32, target.getBbHeight() * .12), 0.01);
 		com.powers.fx.PowerFx.sound(targetLevel, target.position(),
 				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, 0.8f, 0.6f);
-		com.powers.fx.PowerFx.rune(sourceLevel, bodyPosition, 1.5, 0xC27CFF, 22, 0.0);
+		com.powers.fx.PowerFx.rune(sourceLevel, bodyPosition, 1.5, kind == PossessionRules.SessionKind.DREAMWALK ? 0x7986CB : 0x393939, 22, 0.0);
 		com.powers.fx.PowerFx.rune(targetLevel, target.position(), 1.5, 0x8FE9FF, 22, Math.PI);
 		return true;
 	}

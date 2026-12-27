@@ -148,6 +148,11 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		tickBeam(level, updateCourtState(level));
 	}
 
+	@Override
+	public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
+		return beamWarning == null && super.doHurtTarget(level, target);
+	}
+
 	private void tickBeam(ServerLevel level, RealmHeraldCourtRules.Profile profile) {
 		LivingEntity target = getTarget();
 		int color = realmKind() == RealmKind.LIGHT ? 0xFFF2A8 : CastPalette.DARK;
@@ -165,6 +170,8 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		}
 		BeamWarning warning = beamWarning;
 		if (tickCount < warning.releaseAt()) {
+			// Commit to the marked ground. Chasing into the camera hides the escape ring.
+			getNavigation().stop();
 			if ((warning.releaseAt() - tickCount) % 5 == 0) {
 				PowerFx.ring(level, warning.center().add(0, 0.1, 0), BEAM_RADIUS, color, 16, tickCount * 0.1);
 			}

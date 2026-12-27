@@ -19,6 +19,7 @@ import java.util.List;
 /** Grounded rituals and a spell-specific chart that writes itself above the ritual. */
 public final class ClientAstralRenderer {
 	private static final int LIMIT = 12;
+	private static final int LOCAL_RANGE = 48;
 	private static final List<Bloom> ACTIVE = new ArrayList<>(LIMIT);
 
 	record Bloom(AstralSign sign, ShapeFxPayload shape, ResourceKey<Level> dimension, Vec3 center,
@@ -51,7 +52,8 @@ public final class ClientAstralRenderer {
 		var sign = AstralSign.decode(p.phase());
 		if (sign == null) return;
 		Vec3 center = new Vec3(p.x(), p.y(), p.z());
-		if (!(center.distanceToSqr(client.gameRenderer.mainCamera().position()) <= sign.viewRange() * sign.viewRange())) return;
+		double range = viewRange(sign);
+		if (!(center.distanceToSqr(client.gameRenderer.mainCamera().position()) <= range * range)) return;
 		double heading = client.player == null ? 0 : Math.toRadians(client.player.getYRot());
 		add(ACTIVE, p, center, client.level.dimension(), client.level.getGameTime(), heading);
 	}
@@ -74,7 +76,8 @@ public final class ClientAstralRenderer {
 			break;
 		}
 		if (active.size() == LIMIT) active.removeFirst();
-		active.add(new Bloom(sign, p, dimension, center, start, now + (channel ? 11 : sign.skyVisible() ? 90 : 34), heading));
+		int ticks = channel ? 11 : RitualSky.hasCanopy(sign) ? 90 : localLifetime(sign);
+		active.add(new Bloom(sign, p, dimension, center, start, now + ticks, heading));
 	}
 
 	private static void render(LevelSubmitContext context) {
@@ -100,21 +103,25 @@ public final class ClientAstralRenderer {
 			for (Bloom bloom : snapshot) {
 				if (!world.equals(bloom.dimension) || bloom.expired((long) time)) continue;
 				Vec3 origin = bloom.center.subtract(camera);
-				if (origin.lengthSqr() > 48 * 48 || !bloom.channel() && time - bloom.start >= localLifetime(bloom)) continue;
+				if (origin.lengthSqr() > LOCAL_RANGE * LOCAL_RANGE || !bloom.channel() && time - bloom.start >= localLifetime(bloom.sign)) continue;
 				draw(out, bloom, origin, time, scale, reduced);
 			}
 		});
 	}
 
-	private static int localLifetime(Bloom bloom) {
-		return bloom.sign.skyVisible() ? 52 : 34;
+	static double viewRange(AstralSign sign) {
+		return RitualSky.hasCanopy(sign) ? sign.viewRange() : LOCAL_RANGE;
+	}
+
+	private static int localLifetime(AstralSign sign) {
+		return sign.skyVisible() ? 52 : 34;
 	}
 
 	static void draw(VertexConsumer out, Bloom bloom, Vec3 origin, double time, double scale, boolean reduced) {
 		double age = time - bloom.start;
 		boolean dark = bloom.shape.phase() < 0;
 		boolean channel = bloom.channel();
-		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (localLifetime(bloom) - age) / 13));
+		double fade = scale * Math.min(1, Math.min(age / 3, channel ? (bloom.until - time) / 5 : (localLifetime(bloom.sign) - age) / 13));
 		double t = reduced ? 0 : age;
 		double spin = t * (dark ? -1 : 1) * (channel ? 0.065 : 0.113);
 		double beat = 0;

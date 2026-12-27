@@ -59,6 +59,18 @@ final class ServerFxTransport {
 	private ServerFxTransport() {
 	}
 
+	static void sighting(ServerPlayer viewer, Vec3 at) {
+		ServerLevel level = viewer.level();
+		long tick = level.getServer().getTickCount();
+		double distance = viewer.getEyePosition().distanceToSqr(at);
+		if (distance < 1 || distance > 64 * 64) return;
+		int count = budget(level).claim(tick, viewer.getUUID(), viewer.getId(), 5, distance);
+		if (count <= 0) return;
+		ServerRuntimeMetrics.recordParticles(level.getServer(), tick, count);
+		level.sendParticles(viewer, PowerFx.dust(CastPalette.INK, 1.35F), false, false,
+				at.x, at.y, at.z, count, .07, .09, .07, 0);
+	}
+
 	static void burst(ServerLevel level, Vec3 position, ParticleOptions particle,
 			int count, double spread, double speed, boolean protectFirstPerson) {
 		if (count <= 0) return;

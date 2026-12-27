@@ -32,7 +32,7 @@ final class ClientHeatVision {
 	private static final Map<Integer, Cue> ACTIVE = new HashMap<>();
 
 	private record Cue(ResourceKey<Level> dimension, long received, int age, int tint, Vec3 origin, Vec3 end, Burn burn) {}
-	private record Frame(HeatVisionPath path, int tint, double brightness, boolean firing) {}
+	private record Frame(HeatVisionPath path, int tint, double brightness, boolean firing, double phase) {}
 
 	private ClientHeatVision() {}
 
@@ -137,7 +137,7 @@ final class ClientHeatVision {
 						player.getViewYRot(partial), player.getScale());
 			}
 			double focus = firing ? 1 : Math.min(1, .22 + .78 * (cue.age + elapsed) / EnergyBeamRules.FOCUS_TICKS);
-			frames.add(new Frame(path, cue.tint, scale * focus * Math.min(1, TTL - elapsed), firing));
+			frames.add(new Frame(path, cue.tint, scale * focus * Math.min(1, TTL - elapsed), firing, (now % 14 + partial) / 14.0));
 		}
 		if (frames.isEmpty()) return;
 		context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
@@ -152,10 +152,10 @@ final class ClientHeatVision {
 	private static void draw(VertexConsumer out, Frame frame, Vec3 eye, boolean reduced) {
 		HeatVisionPath path = frame.path;
 		boolean dark = CastPalette.isDark(frame.tint);
-		int rim = dark ? CastPalette.THORN : frame.tint;
+		int rim = dark ? 0x999999 : frame.tint;
 		int core = dark ? CastPalette.INK : frame.tint == HeatVision.MENDING ? 0xECFFF7 : 0xFFF3CF;
 		int glow = (int) (frame.brightness * 52) << 24 | rim;
-		int edge = (int) (frame.brightness * 218) << 24 | rim;
+		int edge = (int) (frame.brightness * (dark ? 160 : 218)) << 24 | rim;
 		int hot = (int) (frame.brightness * 255) << 24 | core;
 		if (!path.firstPerson()) {
 			// A pair of glowing skin pixels, aligned to the head even when looking straight up.
@@ -173,8 +173,21 @@ final class ClientHeatVision {
 		if (normal.lengthSqr() < .5) normal = path.up();
 		double a = path.startWidth();
 		double b = path.endWidth();
-		if (!reduced) strip(out, eye, end, normal, a * 2.5, b * 2.5, glow);
+		if (!reduced) {
+			strip(out, eye, end, normal, a * 3.8, b * 2.8, (int) (frame.brightness * 24) << 24 | rim);
+			strip(out, eye, end, normal, a * 2.1, b * 1.9, glow);
+		}
 		strip(out, eye, end, normal, a, b, edge);
-		strip(out, eye, end, normal, a * .4, b * .4, hot);
+		if (!reduced) {
+			// A travelling crest, clipped to the server's contact. Keep the black channel legible on snow and stone.
+			double progress = frame.phase * 1.28;
+			double tail = path.along(eye, Math.max(0, progress - .28));
+			double tip = path.along(eye, Math.min(1, progress));
+			int crest = (int) (frame.brightness * 175) << 24 | (dark ? 0xEFEFEF : core);
+			strip(out, eye.lerp(end, tail), eye.lerp(end, tip), normal,
+					(a + (b - a) * tail) * .5, (a + (b - a) * tip) * 1.6, crest);
+		}
+		double width = dark ? .64 : .42;
+		strip(out, eye, end, normal, a * width, b * width, hot);
 	}
 }

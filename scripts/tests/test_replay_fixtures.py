@@ -8,6 +8,41 @@ import gameplay_replay as replay
 
 
 class ReplayFixturesTest(unittest.TestCase):
+    def test_orange_creation_selects_the_atelier_once_between_opening_and_casting(self):
+        plans = sorted((replay.ROOT / "src/main/resources/data/powers/creation_blueprints").glob("*.json"))
+        source = replay.scenarios()["crystals"]["Tester"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for script in (source, replay.ROOT / "scripts/interaction-proof.tsv"):
+                path = replay.live_menus(script, Path(tmp), "Tester")
+                steps = replay.instructions(path)
+                self.assertEqual(sum("\tSCREENSHOT\t" in s for s in replay.instructions(script)),
+                                 sum("\tSCREENSHOT\t" in s for s in steps))
+                selection, = [i for i, s in enumerate(steps) if "\tCRYSTAL\t" in s]
+                self.assertEqual("orange_chamber", plans[int(steps[selection].split("\t")[2])].stem)
+                self.assertTrue(steps[selection + 1].endswith("\tUSE\tmain"))
+                self.assertTrue(any(s.endswith("\tKEY\tsneak off") for s in steps[selection-2:selection]))
+                ticks = [int(s.split("\t")[0]) for s in steps]
+                self.assertEqual(ticks, sorted(ticks))
+
+    def test_heavenfall_photos_span_the_flash_and_the_recovered_lookout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("visual-scenario", "functional-scenario"):
+                folder = Path(tmp) / name
+                folder.mkdir()
+                script = replay.scenarios()[name]["Tester"]
+                steps = replay.instructions(replay.live_menus(script, folder, "Tester"))
+                ticks = [int(s.split("\t")[0]) for s in steps]
+                self.assertEqual(ticks, sorted(ticks))
+                impact = next(t for t, s in zip(ticks, steps) if s.endswith("\tUSE\tmain")) + 1400
+                flash, = [t for t, s in zip(ticks, steps) if "whiteout" in s]
+                self.assertTrue(impact < flash < impact + 100)
+                self.assertGreater(ticks[-1], impact + 600)
+                self.assertIn("\tSCREENSHOT\taftermath", steps[-1])
+                self.assertTrue(steps[-2].endswith("\tLOOK\t90 25"))
+                self.assertIn("VERIFIED_LOOKOUT", steps[-3])
+                self.assertEqual(1 + sum("\tSCREENSHOT\t" in s for s in replay.instructions(script)),
+                                 sum("\tSCREENSHOT\t" in s for s in steps))
+
     def test_mobility_follows_noai_only_for_test_actors(self):
         cmd = 'data merge entity @e[name=Dummy,limit=1] {NoAI:1b,Glowing:1b}'
         self.assertEqual(cmd, replay.actor_mobility(cmd, {'Dummy2'}))

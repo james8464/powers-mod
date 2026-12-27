@@ -3,7 +3,10 @@ package com.powers.client.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.powers.client.AbilityGlyphRenderer;
 import com.powers.client.ClientInteractionPreferences;
+import com.powers.client.ClientPowerState;
 import com.powers.item.artifact.ArtifactWheelRules;
+import com.powers.player.PlayerPowers;
+import com.powers.power.Power;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,9 +27,12 @@ abstract class CastingWheelScreen extends Screen {
 	private int lastMouseY = Integer.MIN_VALUE;
 	private int headerY;
 	private int headerWidth;
+	private Component heading;
 	private String instruction;
 	private String centerText;
 	private String alternateHint;
+	private Power[] loadout;
+	protected WheelSource source = WheelSource.PREVIEW;
 	protected int openTicks;
 
 	protected CastingWheelScreen(Component title) {
@@ -34,11 +40,16 @@ abstract class CastingWheelScreen extends Screen {
 	}
 
 	protected abstract int slots();
+	protected abstract long revision();
 	protected abstract int accent();
 	protected abstract Component centerLabel();
 	protected abstract Component hint();
 	protected abstract Component name(int slot);
 	protected abstract String glyph(int slot);
+	protected String shortName(int slot, String full) {
+		String id = glyph(slot);
+		return id == null ? full : Component.translatableWithFallback("screen.powers.wheel.short." + id, full).getString();
+	}
 	protected void drawGlyph(GuiGraphicsExtractor graphics, int slot, int x, int y, int tint) {
 		AbilityGlyphRenderer.draw(graphics, glyph(slot), x, y, tint);
 	}
@@ -53,13 +64,30 @@ abstract class CastingWheelScreen extends Screen {
 	protected void drawStatus(GuiGraphicsExtractor graphics, int slot, int x, int y) {}
 
 	@Override public boolean isPauseScreen() { return false; }
-	@Override public void tick() { openTicks++; }
+	@Override public void tick() {
+		openTicks++;
+		if (!available()) onClose();
+	}
+
+	protected final boolean available() {
+		if (!source.available(minecraft, revision())) return false;
+		if (loadout != null) {
+			for (int i = 0; i < loadout.length; i++) {
+				if (ClientPowerState.getPower(i) != loadout[i]) return false;
+			}
+		}
+		return true;
+	}
 	@Override public void extractBackground(GuiGraphicsExtractor graphics) {
 		graphics.fill(0, 0, width, height, 0x90080808);
 	}
 
 	@Override
 	protected void init() {
+		if (source != WheelSource.PREVIEW && loadout == null) {
+			loadout = new Power[PlayerPowers.SLOT_COUNT];
+			for (int i = 0; i < loadout.length; i++) loadout[i] = ClientPowerState.getPower(i);
+		}
 		var layout = ArtifactWheelRules.layout(width, height);
 		hovered = ArtifactWheelRules.NONE;
 		focused = -1;
@@ -68,6 +96,7 @@ abstract class CastingWheelScreen extends Screen {
 		instruction = shorten(hint().getString(), width - 28);
 		centerText = shorten(centerLabel().getString(), 56);
 		int labelWidth = layout.showSegmentNames() ? layout.nameWidth() : Math.min(58, layout.nameWidth());
+		heading = title;
 		headerWidth = Math.max(font.width(title), font.width(instruction));
 		if (quickCast()) {
 			alternateHint = shorten(Component.translatable("screen.powers.artifact.wheel.crouch").getString(), width - 28);
@@ -79,12 +108,12 @@ abstract class CastingWheelScreen extends Screen {
 			int x = width / 2 + (int) Math.round(Math.sin(angle) * layout.glyphRadius());
 			int y = height / 2 - (int) Math.round(Math.cos(angle) * layout.verticalGlyphRadius());
 			String full = name(i).getString();
-			String label = full;
-			if (font.width(full) > labelWidth && glyph(i) != null) {
-				String key = "screen.powers.wheel.short." + glyph(i);
-				label = Component.translatableWithFallback(key, full).getString();
+			String label = font.width(full) > labelWidth ? shorten(shortName(i, full), labelWidth) : full;
+			if (selected(i) && !label.equals(full)) {
+				Component current = Component.translatable("screen.powers.wheel.current", title, full);
+				heading = font.width(current) <= width - 28 ? current : Component.literal(shorten(full, width - 28));
+				headerWidth = Math.max(headerWidth, font.width(heading));
 			}
-			label = shorten(label, labelWidth);
 			String detail = shorten(detail(i, full), width - 28);
 			headerWidth = Math.max(headerWidth, font.width(detail));
 			segments[i] = new Segment(x, y, Integer.toString(i + 1), label, (font.width(label) + 1) / 2 + 3, detail);
@@ -183,7 +212,7 @@ abstract class CastingWheelScreen extends Screen {
 		mouseMoved(graphics.mouseX(), graphics.mouseY());
 		PowersMenuChrome.frame(graphics, cx - headerWidth / 2, headerY, headerWidth, quickCast() ? 44 : 34);
 		if (quickCast()) graphics.centeredText(font, alternateHint, cx, headerY + 30, 0xFFCBCBCB);
-		graphics.centeredText(font, title, cx, headerY + 7, accent());
+		graphics.centeredText(font, hovered >= 0 ? title : heading, cx, headerY + 7, accent());
 		graphics.centeredText(font, hovered >= 0 ? segments[hovered].detail() : instruction,
 				cx, headerY + 19, hovered >= 0 ? detailColor(hovered) : 0xFFE0E0E0);
 		for (int i = 0; i < segments.length; i++) {

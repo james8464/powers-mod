@@ -60,21 +60,24 @@ final class RitualSkyMesh {
 	void draw() {
 		AstralSign sign = sky.sign();
 		if (sign == AstralSign.EYE) eye();
+		else if (reduced && sky.local()) finale(sign, 32);
 		else if (reduced || sign == AstralSign.COMET) lens();
 		if (reduced) return;
 		boolean release = sky.stage() == RitualSky.Stage.RELEASE;
 		boolean ritual = sky.stage() == RitualSky.Stage.GATHER || release;
-		if (ritual) canopy();
+		if (ritual && !sky.local()) canopy();
 		if (sign == AstralSign.COMET) {
 			aurora(ritual ? 2 * stride : stride);
 			shower();
 			return;
 		}
 		new RitualIcon(this, sky, time, stride, core, rim, haze).draw();
-		if (release && sign != AstralSign.HOST) {
-			new RitualRelease(this, time, stride, color(core, 0.97), color(rim, 0.78), color(haze, 0.27), rim)
-					.draw(sign, sky.dark());
-		}
+		if (release && sign != AstralSign.HOST) finale(sign, time);
+	}
+
+	private void finale(AstralSign sign, double age) {
+		new RitualRelease(this, age, stride, color(core, 0.97), color(rim, 0.78), color(haze, 0.27), rim)
+				.draw(sign, sky.dark());
 	}
 
 	/** Tangent coordinates at the crown. The third axis gives relief to the silhouettes. */
@@ -92,10 +95,10 @@ final class RitualSkyMesh {
 	private void canopy() {
 		AstralSign sign = sky.sign();
 		boolean host = sign == AstralSign.HOST;
-		boolean inward = sky.stage() == RitualSky.Stage.GATHER || sign == AstralSign.UNBIND;
+		boolean inward = sky.stage() == RitualSky.Stage.GATHER;
 		boolean broken = sign == AstralSign.BREACH || sign == AstralSign.COMET;
 		int ribs = switch (sign) {
-			case STAR, EYE, HOURGLASS -> 5;
+			case STAR -> 5;
 			case COMET -> 12;
 			default -> 7;
 		};
@@ -109,9 +112,9 @@ final class RitualSkyMesh {
 			default -> 0.54;
 		};
 		double spin = switch (sign) {
-			case SPROUT, HEARTH -> 1.04;
+			case HEARTH -> 1.04;
 			case SEAL, DOME, HOST, DAWN -> 0.08;
-			case BREACH, UNBIND -> -1.25;
+			case BREACH -> -1.25;
 			default -> 0.56;
 		};
 		int footing = color(haze, 0.70), hot = color(core, 0.89);
@@ -134,10 +137,8 @@ final class RitualSkyMesh {
 				double wave = Math.sin(Math.PI * progress);
 				double angle = bearing + arc * progress * progress;
 				double r = switch (sign) {
-					case HOURGLASS -> 0.036 + 0.48 * Math.abs(progress * 2 - 1);
-					case SUN, SEAL, DOME, HEARTH -> start * Math.sqrt(1 - progress * progress);
+					case SEAL, DOME, HEARTH -> start * Math.sqrt(1 - progress * progress);
 					case PHOENIX, HERALD -> start * (1 - progress) + 0.35 * wave;
-					case SPROUT -> start * (1 - progress) + 0.18 * Math.sin(Math.TAU * progress);
 					case HOST -> start * (1 - progress * progress) + 0.055 * wave;
 					default -> start * (1 - progress);
 				};
@@ -389,7 +390,7 @@ final class RitualSkyMesh {
 		}
 	}
 
-	private void star(double sx, double sy, double sz, double w, int tip) {
+	void star(double sx, double sy, double sz, double w, int tip) {
 		// Crossed diamonds taper into the sky on both sides of the spark.
 		for (int i = 0; i < 2; i++) {
 			double a = i == 0 ? w : 0, b = i == 1 ? w : 0;

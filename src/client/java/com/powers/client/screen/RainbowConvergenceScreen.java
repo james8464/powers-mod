@@ -26,6 +26,11 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 		this(revision, modes, modes, selected);
 	}
 
+	public RainbowConvergenceScreen(CrystalSelectorPackets.OpenPayload payload) {
+		this(payload.revision(), payload.modes(), payload.discovered(), payload.selected());
+		source = WheelSource.RAINBOW;
+	}
+
 	public RainbowConvergenceScreen(long revision, List<String> modes,
 			List<String> discovered, int selected) {
 		super(Component.translatable("screen.powers.crystal_selector.title"));
@@ -40,6 +45,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	public RainbowConvergenceScreen(CrystalSelectorPackets.OptionsPayload payload) {
 		super(Component.translatable("ability.powers." + payload.action()));
 		this.options = payload;
+		source = payload.action().equals("size_shift") ? WheelSource.SIZE : WheelSource.CREATION;
 		this.revision = payload.revision();
 		this.modes = payload.keys();
 		this.discovered = Set.of();
@@ -50,6 +56,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	}
 
 	@Override protected int slots() { return Math.min(8, modes.size() - page * 8); }
+	@Override protected long revision() { return revision; }
 	@Override protected int accent() { return options == null ? 0xFFF9D3F8 : 0xFFFFCB6F; }
 
 	@Override protected int color(int slot) {
@@ -120,6 +127,13 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 		return discovered.contains(abilityId) ? abilityId : "unknown";
 	}
 
+	@Override protected String shortName(int slot, String full) {
+		if (options == null) return super.shortName(slot, full);
+		if (planIcons.isEmpty()) return full;
+		String key = "screen.powers.wheel.short.blueprint." + modes.get(page * 8 + slot).replace(':', '.');
+		return Component.translatableWithFallback(key, full).getString();
+	}
+
 	@Override protected Component name(int slot) {
 		if (options != null) return Component.literal(options.names().get(page * 8 + slot));
 		String id = modes.get(page * 8 + slot);
@@ -135,6 +149,10 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	}
 
 	@Override protected void choose(int slot, boolean cast) {
+		if (!available()) {
+			onClose();
+			return;
+		}
 		if (slot < 0 || slot >= slots()) return;
 		String key = modes.get(page * 8 + slot);
 		if (options != null) key = options.action() + "#" + key;

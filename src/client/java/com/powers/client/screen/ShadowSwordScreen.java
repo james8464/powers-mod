@@ -37,11 +37,12 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 			int sizeMorphOption, int energy, List<String> favourites, List<String> recents,
 			List<ArtifactActionSnapshot> snapshots) {
 		this(ArtifactMenuState.fromPacket(revision, alignment, initialKey, rank,
-				sizeMorphOption, energy, favourites, recents, snapshots));
+				sizeMorphOption, energy, favourites, recents, snapshots), WheelSource.PREVIEW);
 	}
 
-	ShadowSwordScreen(ArtifactMenuState state) {
+	ShadowSwordScreen(ArtifactMenuState state, WheelSource source) {
 		super(Component.translatable("screen.powers.artifact.wheel.title"));
+		this.source = source;
 		this.state = state;
 		this.favourites = state.favourites();
 		this.actions = new ArtifactActionDefinition[favourites.size()];
@@ -64,6 +65,7 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 	}
 
 	@Override protected int slots() { return favourites.size(); }
+	@Override protected long revision() { return state.revision(); }
 	@Override protected boolean quickCast() { return true; }
 
 	@Override
@@ -77,6 +79,10 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 	}
 
 	private void choose(int slot, boolean cast, boolean crouching) {
+		if (!available()) {
+			onClose();
+			return;
+		}
 		if (slot < 0 || slot >= favourites.size()) return;
 		ArtifactActionDefinition action = actions[slot];
 		if (action == null || statuses[slot].locked()) return;
@@ -102,7 +108,7 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 		// A late bind reply must not reopen a closed catalogue or replace another screen.
 		if (!payload.refreshOnly() || minecraft.gui.screen() instanceof ShadowSwordScreen wheel
 				&& wheel.matchesAlignment(payload.alignment())) {
-			minecraft.gui.setScreen(new ShadowSwordScreen(state));
+			minecraft.gui.setScreen(new ShadowSwordScreen(state, WheelSource.weapon(state.alignment())));
 		}
 	}
 
@@ -118,7 +124,7 @@ public final class ShadowSwordScreen extends CastingWheelScreen {
 
 	@Override
 	protected void center() {
-		minecraft.gui.setScreen(new ArtifactCatalogueScreen(state.advanced(openTicks)));
+		minecraft.gui.setScreen(available() ? new ArtifactCatalogueScreen(state.advanced(openTicks), source) : null);
 	}
 
 	@Override protected Component centerLabel() {

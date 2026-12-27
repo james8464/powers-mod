@@ -46,6 +46,7 @@ final class RitualIcon {
 			case HOURGLASS -> passage();
 			default -> throw new IllegalArgumentException("No sky figure for " + sky.sign());
 		}
+		if (sky.local()) return;
 		// The lower edge of each constellation reaches the horizon, below the caster's crosshair.
 		for (int i = 0; i < 48; i += stride) {
 			double a = i * 2.39996 + .04 * Math.sin(turn * .08 + i);

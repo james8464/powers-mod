@@ -65,15 +65,15 @@ final class RitualForeground {
 	}
 
 	private void petals(boolean dawn) {
-		int count = detail ? 13 : 7;
+		int count = dawn ? (detail ? 13 : 7) : (detail ? 7 : 4);
 		for (int i = 0; i < count; i++) {
 			turn(i * 2.39996 + .17);
 			double opening = RitualSky.smooth((age - i * .63) / 14);
 			double reach = radius * (.53 + opening * .66 + .15 * Math.cos(i * 4.7));
-			double height = lift * (dawn ? 2.7 + .94 * x : 1.32 + .74 * Math.sin(i * 3.6));
+			double height = lift * (dawn ? 2.7 + .94 * x : .36 + .19 * Math.sin(i * 3.6));
 			double curl = polarity * (.24 + .21 * opening);
 			facet(.33 * radius,0,0, reach,height,curl,.31);
-			facet(reach,height,curl, reach + .32,height + .78,-.13,.14);
+			facet(reach,height,curl, reach + .32,height + (dawn ? .78 : .24),-.13,.14);
 			if (detail) facet(reach*.86,height*.4,curl,reach+.64,height*.45,curl*1.4,.093);
 		}
 	}
@@ -83,7 +83,7 @@ final class RitualForeground {
 		for (int i = 0; i < count; i++) {
 			turn(i * 2.39996);
 			double a = radius * (.63 + .13 * Math.sin(i*4));
-			double h = lift * (1.7 + .74 * Math.cos(i*2.8));
+			double h = lift * (.62 + .26 * Math.cos(i*2.8));
 			double v = polarity * (.22 + .12 * Math.sin(i*7));
 			facet(.28,0,0,a,.28,v,.16);
 			facet(a,.28,v,a+.43,h,v*2,.11);
@@ -118,7 +118,7 @@ final class RitualForeground {
 	private static final int[] SIDES = {-1,1};
 
 	private void threads(AstralSign sign) {
-		int n = detail ? 9 : 5;
+		int n = sign == AstralSign.EYE ? (detail ? 4 : 2) : (detail ? 9 : 5);
 		for (int i=0; i<n; i++) {
 			turn(i * 2.39996 + .09 * polarity);
 			double r = radius * (.77+.21*Math.sin(i*7.2));
@@ -146,12 +146,14 @@ final class RitualForeground {
 	}
 
 	private void shards(AstralSign sign) {
-		for (int i=0; i<(detail ? 21 : 10); i++) {
+		int count = sign == AstralSign.UNBIND ? (detail ? 8 : 4) : (detail ? 21 : 10);
+		for (int i=0; i<count; i++) {
 			double t = RitualSky.smooth((age - (i*13%11))/23);
 			boolean inward = sign == AstralSign.COMET;
 			turn(i*2.39996 + polarity*t*(inward ? 1.9 : .41));
 			double r = radius * (.47+(inward ? 1-t : t)*(.88+.23*Math.sin(i*6.7)));
 			double h = .26+(i*19%23)*.082 + (inward ? t*t*4 : Math.sin(t*Math.PI)*1.55);
+			if (sign == AstralSign.UNBIND) h *= .47;
 			double tilt = polarity * (.25+.4*Math.cos(i*7.7+age*.11));
 			double len = sign == AstralSign.BREACH ? 1.42 : .67;
 			facet(r,h,0,r+tilt,h+len,tilt,.16);
