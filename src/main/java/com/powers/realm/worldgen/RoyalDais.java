@@ -49,6 +49,10 @@ final class RoyalDais {
 		if (c.near(-10,-25,10,8)) room.audience();
 	}
 
+	private Block device() {
+		return c.index==2 ? Blocks.POLISHED_BLACKSTONE_BRICKS : k.edge;
+	}
+
 	private void procession() {
 		// Outside the doors the runner gives way to paved wheel tracks and an inlaid threshold.
 		for (int x = -5; x <= 5; x++) {
@@ -61,7 +65,7 @@ final class RoyalDais {
 				int band = Math.abs(row - 3);
 				Block tile = a == 5 ? k.frame : a == 4 ? k.edge : hall ? k.cloth : c.base;
 				if (a <= 3) {
-					if (band <= 3) tile = k.seal[row].charAt(x+3)=='X' ? k.edge : k.cloth;
+					if (band <= 3) tile = k.seal[row].charAt(x+3)=='X' ? device() : k.cloth;
 					else if (band == 4 || z == 18 || z == 19) tile = k.edge;
 					else if (!hall && a <= 2) tile = a == 2 ? c.trim : c.index == 3 ? c.timber : Blocks.POLISHED_ANDESITE;
 					else if (a == 3 && Math.floorMod(z,6) < 2) tile = hall ? c.roof : c.accent;
@@ -84,7 +88,7 @@ final class RoyalDais {
 			c.box(x,4,-39,x,12,-39,k.frame);
 			if (a<=3) {
 				for (int j=0; j<7; j++) {
-					c.put(x,12-j,-38,k.seal[j].charAt(x+3)=='X' ? k.edge : k.cloth);
+					c.put(x,12-j,-38,k.seal[j].charAt(x+3)=='X' ? device() : k.cloth);
 				}
 			} else c.box(x,4,-38,x,13,-38,k.edge);
 			if (a<=1) {

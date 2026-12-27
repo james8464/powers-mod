@@ -16,6 +16,7 @@ final class NoonCourt extends CastleStone {
 	@Override void build() {
 		paving(31,-59,24,Blocks.ANDESITE);
 		hall();
+		apse();
 		for (int s : SIDES) {
 			library(s);
 			watch(35*s,26,s<0 ? 77 : 89);
@@ -118,6 +119,48 @@ final class NoonCourt extends CastleStone {
 		}
 		arch(0,15,24,9,false,Blocks.CUT_SANDSTONE);
 		for (int z=-56;z<=20;z+=19) finial(0,85,z,6);
+	}
+
+	// A rose in the west end sits above an ambulatory. Its smaller rays align with the stone mullions.
+	private void apse() {
+		if (!c.near(-32,-69,32,-54)) return;
+		for (int x=-13;x<=13;x++) for (int j=-13;j<=13;j++) {
+			int d=x*x+j*j;
+			if (d>166) continue;
+			int y=54+j;
+			boolean spoke=x==0 || j==0 || Math.abs(x)==Math.abs(j);
+			boolean border=d>=115 || d<23 || spoke;
+			var tile=border ? Blocks.CUT_SANDSTONE : Math.abs(x*j)%5==1 ?
+					Blocks.STAINED_GLASS.orange() : c.glass;
+			c.box(x,y,-60,x,y,-57,tile);
+			if (d>=142) c.box(x,y,-62,x,y,-60,STONE);
+			else if (spoke || d>=119) c.put(x,y,-61,Blocks.SMOOTH_SANDSTONE);
+			if (d>13 && d<24 || d>=81 && d<=100 && spoke) c.put(x,y,-61,c.lamp);
+			if (d<=9) c.put(x,y,-61,Blocks.GOLD_BLOCK);
+		}
+		for (int i=-2;i<=2;i++) {
+			int x=i*12;
+			arch(x,9,-66,6,false,Blocks.POLISHED_ANDESITE);
+			for (int s : SIDES) {
+				int a=x+6*s;
+				int h=75-Math.abs(a)*3/2;
+				c.box(a-1,1,-67,a+1,9,-65,STONE);
+				c.box(a-1,1,-62,a+1,Math.min(h,39),-59,ASH);
+				c.box(a,4,-63,a,Math.min(h,35),-63,Blocks.CUT_SANDSTONE);
+				c.line(a,9,-66,a,23,-61,STONE);
+				c.line(a,10,-66,a,24,-61,Blocks.CUT_SANDSTONE);
+				if (Math.abs(a)>12) {
+					c.box(a-1,21,-61,a+1,h,-59,STONE);
+					finial(a,h,-61,6);
+				}
+			}
+		}
+		c.box(-30,0,-68,30,0,-59,Blocks.ANDESITE);
+		for (int t=0;t<7;t++) c.box(-31,16+t,-67+t,31,17+t,-67+t,t==0 ? BEAM : GOLD);
+		for (int x=-24;x<=24;x+=12) {
+			c.box(x,12,-64,x,18,-64,Blocks.IRON_CHAIN);
+			c.put(x,11,-64,c.lamp);
+		}
 	}
 
 	private void library(int s) {

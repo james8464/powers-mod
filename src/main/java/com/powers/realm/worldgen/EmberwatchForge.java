@@ -292,11 +292,13 @@ final class EmberwatchForge {
 			p.box(14,1,z,16,2,z,ASH);
 			p.box(15,3,z,15,19,z,OAK);
 			p.line(15,6,z,19,2,z,OAK);
+			p.line(15,5,z,18,2,z,OAK);
 			p.box(19,1,z,19,2,z,STONE);
 		}
 		p.box(15,17,8,15,18,12,OAK);
 		p.box(5,15,10,21,16,10,OAK);
 		p.line(15,7,10,7,15,10,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.line(15,8,10,8,15,10,OAK);
 		p.line(15,19,10,5,16,10,Blocks.DARK_OAK_WOOD);
 		p.box(15,6,10,15,19,10,OAK);
 		p.box(19,13,9,21,15,11,STONE);
