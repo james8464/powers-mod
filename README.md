@@ -132,15 +132,27 @@ The open passages between the coloured arches lead to the village, gardens and p
 
 | Gate from the well | Kingdom and centre X, Z | Look for | Watch power | Market |
 | --- | --- | --- | --- | --- |
-| North · Red | Emberwatch · 8, −4216 | Bell keep, rose window and archery range | Ignites attackers | Weaponsmith |
-| Northeast · Orange | Coppercross · 1160, −4216 | White arcade, gilded gallery and dye yards | Pushes enemies back or shatters frost | Shepherd |
-| East · Yellow | Sunspire · 1160, −3064 | Pointed throne hall, libraries and windmills | Lightning strike | Farmer |
+| North · Red | Emberwatch · 8, −4216 | Bell keep, falconry and armoury bridge | Ignites attackers | Weaponsmith |
+| Northeast · Orange | Coppercross · 1160, −4216 | Citrus gallery and west bell tower | Pushes enemies back or shatters frost | Shepherd |
+| East · Yellow | Sunspire · 1160, −3064 | Clock tower, vaulted crossing and libraries | Lightning strike | Farmer |
 | Southeast · Green | Elderbough · 1160, −1912 | Treetop halls, four bridges and orchards | Roots a foe and heals the defender | Fletcher |
-| Southwest · Blue | Tidehaven · −1144, −1912 | Twin belfries, covered gardens and lock basins | Extinguishes fire and chills vulnerable foes | Fisherman |
+| Southwest · Blue | Tidehaven · −1144, −1912 | Belfries, spillway and domed water garden | Extinguishes fire and chills vulnerable foes | Fisherman |
 | West · Indigo | Nightglass · −1144, −3064 | Snow ridge, stair terraces and chart galleries | Weakness and brief magic suppression | Cartographer |
-| Northwest · Violet | Irisfall · −1144, −4216 | Oak reading rooms, book market and cloisters | Lifts attackers off the ground | Cleric |
+| Northwest · Violet | Irisfall · −1144, −4216 | Glazed conservatory, book market and scriptorium | Lifts attackers off the ground | Cleric |
 
 Each walled town spans 481 blocks. Follow the north road from the arrival gate to the throne. The surrounding quarters have eight guard posts and eight merchants. Residents settle once when their chunks load with mob spawning enabled. The watch fights hostile mobs and respects the Middleworld truce. Amethyst suppresses its powers.
+
+Each kingdom has a workshop district beside the outer ring road. Its landmark sits 123 blocks along each of the two axes from the throne hall’s centre. Coordinates below are X and Z in Middleworld. The structures are scenery with walkable rooms and vanilla workstations. The wheel, crane, clocks and telescope are static.
+
+| Kingdom | Landmark X, Z | What to try |
+| --- | --- | --- |
+| Red | 131, −4093 | Walk beneath the loading crane to the forge. Take the west stair to the armourers’ gallery. |
+| Orange | 1037, −4093 | Pass between the dye vats and follow the hanging fabric up to the drying terrace. |
+| Yellow | 1037, −3187 | Climb the street stair through the grain exchange to its clock tower. |
+| Green | 1283, −2035 | Trace the mill wheel’s axle into the barn. Look for the grindstone in the loft. |
+| Blue | −1021, −1789 | Climb the gangway over the repair trench to the ship’s deck. |
+| Indigo | −1267, −3187 | Follow the two stair flights around the observatory to the telescope. |
+| Violet | −1267, −4093 | Cross the garden bridge below the moon gate and find the tea pavilion. |
 
 **Existing saves** need unexplored chunks at the hub and destination. The generator leaves your builds alone. If a gate is missing or its landing is blocked, travel fails safely. For a complete tour use a fresh test world.
 

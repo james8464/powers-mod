@@ -25,7 +25,9 @@ abstract class CrownLandmarks {
 			case 6 -> new PetalCrown(c);
 			default -> throw new IllegalArgumentException("Unknown crown " + c.index);
 		};
+		PalaceGrounds.lay(c);
 		seat.build();
+		CastleRoof.fit(c);
 		CrownForecourts.paint(c);
 		RoyalDais.paint(c);
 	}

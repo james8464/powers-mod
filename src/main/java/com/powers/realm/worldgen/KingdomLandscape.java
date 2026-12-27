@@ -79,16 +79,42 @@ final class KingdomLandscape {
 					c.put(x,y+1,z,seed%29<3 ? POPPY : SHORT_GRASS);
 			}
 		}
-		if (hub) PrismCourt.paint(c);
+		if (hub) PrismCourt.paint(c.finished());
 		else if (town != null) {
-			var streets = new KingdomCanvas(c.index,c.minX,c.minZ,
-					(x,y,z,state) -> land.state(cx+x, FLOOR+y+town[index(x,z)], cz+z, state));
-			KingdomStreets.paint(streets);
-			CrownLandmarks.paint(c);
+			boolean[] used=new boolean[256];
+			var streets = new KingdomCanvas(c.index,c.minX,c.minZ,(x,y,z,state) -> {
+				int cell=index(x,z);
+				if (y>=0 && y<=3) used[cell]=true;
+				land.state(cx+x, FLOOR+y+town[cell], cz+z, state);
+			});
+			KingdomStreets.paint(streets.finished());
+			verges(c,town,used,cx,cz);
+			CrownLandmarks.paint(c.finished());
 			PrismCourt.gate(c,0,ColourKingdom.RETURN_Z,0,1,c.accent,c.glass);
 			KingdomGardens.plant(c);
 		}
 		woodland(c,hub,cx,cz);
+	}
+
+	// Only untouched turf takes ground cover. Doorsteps, canal banks and all paved cells stay bare.
+	private static void verges(KingdomCanvas c,int[] town,boolean[] used,int cx,int cz) {
+		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
+			int d=Math.min(Math.abs(x),Math.abs(z)), r=Math.max(Math.abs(x),Math.abs(z));
+			int cell=index(x,z);
+			if (used[cell] || d<24 || r<87 || r>=217) continue;
+			int seed=hash(x+cx,z+cz);
+			double density=noise(x+cx,z+cz,6)+noise(x,z,14)*.6;
+			if (density<-.15 || seed%8>2+density*3) continue;
+			Block turf=streetGround(c,x,z,seed);
+			if (turf!=GRASS_BLOCK && turf!=MOSS_BLOCK && turf!=DIRT) continue;
+			int y=town[cell]+1;
+			if (density>.64 && seed%3!=1) {
+				Block leaves=c.index==5 ? Blocks.SPRUCE_LEAVES :
+						c.index==6 && seed%4==0 ? CHERRY_LEAVES : Blocks.AZALEA_LEAVES;
+				c.box(x,y,z,x,y+(density>.9 && seed%2==0 ? 1 : 0),z,leaves);
+			} else c.put(x,y,z,seed%7==1 ? KingdomGardens.flower(c.index) :
+					seed%5==1 ? Blocks.FERN : SHORT_GRASS);
+		}
 	}
 
 	private static int index(int x, int z) {

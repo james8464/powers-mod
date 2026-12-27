@@ -46,7 +46,7 @@ final class KingdomGardens {
 		}
 	}
 
-	private static Block flower(int index) {
+	static Block flower(int index) {
 		return switch (index) {
 			case 0 -> Blocks.POPPY;
 			case 1 -> Blocks.ORANGE_TULIP;

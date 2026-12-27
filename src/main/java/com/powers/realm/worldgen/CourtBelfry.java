@@ -102,7 +102,7 @@ final class CourtBelfry {
 		}
 	}
 
-	/** Open lantern chamber, suspended bronze bell and shallow copper dome. */
+	/** A shallow copper dome shelters the bell, leaving the lantern visible from the canal. */
 	private void lighthouse(Block roof) {
 		int e=r+2;
 		court.course(x,h,z,r,e,c.trim);

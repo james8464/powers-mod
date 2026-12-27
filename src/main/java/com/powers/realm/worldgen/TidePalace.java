@@ -12,7 +12,7 @@ final class TidePalace extends HighCourt {
 	@Override void build() {
 		hall(34,c.roof);
 		for (int s : SIDES) {
-			tower(46*s,12,11,80,Blocks.DARK_PRISMARINE);
+			tower(46*s,12,11,s<0 ? 60 : 80,Blocks.DARK_PRISMARINE);
 			tower(43*s,-43,8,40,c.roof);
 			walk(s);
 			garden(s);
@@ -32,6 +32,7 @@ final class TidePalace extends HighCourt {
 		waterGarden();
 		seaPorch();
 		roofLights();
+		new TideLoggia(c).build();
 	}
 
 	// A projecting loggia catches the paths around the two pools.

@@ -9,13 +9,13 @@ final class KingdomStreets {
 	private KingdomStreets() {}
 
 	private static final String[][] QUARTERS = {
-			{"MFHRRFHA", "RHFAHRFR", "FHRFFRHA", "HRMFRAFH"}, // ironworks and tournament grounds
-			{"MMHARMDH", "HMDHMHFR", "DMHMMRHD", "MHAMDHFM"}, // dyers' steps and cloth fairs
-			{"MWAHGWHG", "WHMGWAHG", "GAHWHGWW", "HWMAGWHG"}, // grain exchange
-			{"MGHGAGWG", "GGHAHGCG", "HGWGGHAW", "AGHMGGHC"}, // garden courts
-			{"MDHDMDHC", "DHMDHDCM", "DDHMMHDD", "HDCMDHMD"}, // lock basins
-			{"MOHCOHAC", "CHOGCOHA", "OHCAHOCO", "AOHCAMHO"}, // chart houses
-			{"MCGHCGAC", "HGCCGHOM", "CAGHCGHC", "GCAMHCGO"}  // cloisters
+			{"MFHRXFHA", "RHFAHBFR", "FHRBFRHA", "HRMFRABH"}, // ironworks and tournament grounds
+			{"MMHARBDH", "HMDHXHFR", "DMHMMRHD", "MHAMDHFM"}, // dyers' steps and cloth fairs
+			{"MBAHGWHG", "WHMGBAHG", "GAHWXGMB", "HBMAGWHG"}, // grain exchange
+			{"MGHGAGBG", "GBHAHGCG", "HGBGGHAW", "AGHMXGHC"}, // garden courts
+			{"MDHDXBHC", "DHMDBHCM", "BDHMAGHD", "HBCMDHMD"}, // lock basins
+			{"MOHCBHAC", "CHBGCBHA", "OHCAXBCM", "AGHCAMHO"}, // chart houses
+			{"MCGHBGAC", "HGBGXHOM", "CABHCGHC", "GCAMHBGO"}  // cloisters
 	};
 	private static final int[] X = {48, 48, 123, 187, 123, 187, 123, 187};
 	private static final int[] Z = {123, 187, 48, 48, 123, 123, 187, 187};
@@ -32,6 +32,10 @@ final class KingdomStreets {
 			if (q.near(24, 24, 214, 214)) {
 				String plan = QUARTERS[c.index][side];
 				for (int n = 0; n < X.length; n++) {
+					if (plan.charAt(n)=='X') {
+						if (q.near(100,100,146,154)) landmark(q.at(123,123,0));
+						continue;
+					}
 					int style = 31 * c.index + 11 * side + n;
 					int salt = RealmLandscape.hash(style, side);
 					int x = X[n] + (X[n] == 48 ? salt%3-1 : salt%5-2);
@@ -49,8 +53,32 @@ final class KingdomStreets {
 		}
 	}
 
+	// The lane beyond each workshop steps down to the old wall road at local z=155.
+	static void landmark(KingdomLot p) {
+		for (int v=24;v<=31;v++) {
+			int bend=(v-24)/3;
+			for (int u=-3;u<=3;u++) {
+				int x=u+bend;
+				p.put(x,0,v,Math.abs(u)==3 ? p.c.base : RealmLandscape.hash(x,v)%5==1 ?
+						Blocks.COBBLESTONE : Blocks.STONE_BRICKS);
+				p.box(x,1,v,x,3,v,Blocks.AIR);
+			}
+		}
+		if (!p.near(-23,-23,23,23)) return;
+		switch (p.c.index) {
+			case 0 -> EmberwatchForge.paint(p);
+			case 1 -> CoppercrossDyers.paint(p);
+			case 2 -> SunspireExchange.paint(p);
+			case 3 -> ElderboughMill.paint(p);
+			case 4 -> TidehavenShipyard.paint(p);
+			case 5 -> NightglassObservatory.paint(p);
+			case 6 -> IrisfallGarden.paint(p);
+		}
+	}
+
 	private static void district(KingdomLot p, char plan, int style) {
 		switch (plan) {
+			case 'B' -> BakersClose.paint(p, style);
 			case 'M' -> KingdomCourts.bazaar(p, style);
 			case 'H' -> KingdomBuildings.row(p, style);
 			case 'A' -> KingdomBuildings.guild(p, style);

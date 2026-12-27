@@ -34,6 +34,11 @@ final class KingdomLot {
 
 	void put(int u, int y, int v, Block b) { c.put(x(u,v), y, z(u,v), b); }
 
+	/** A source is placed separately at the spring. The drop below it must not generate more sources. */
+	void fallingWater(int u, int y, int v) {
+		c.state(x(u,v), y, z(u,v), Blocks.WATER.defaultBlockState().setValue(BlockStateProperties.LEVEL, 8));
+	}
+
 	void workstation(int u, int y, int v, Block block) {
 		var state = block.defaultBlockState();
 		Direction front = Direction.SOUTH;

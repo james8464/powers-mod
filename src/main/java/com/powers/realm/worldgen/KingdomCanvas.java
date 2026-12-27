@@ -66,6 +66,10 @@ final class KingdomCanvas {
 	final Block base, wall, trim, roof, accent, glass, lamp, timber;
 	private final RealmLandscape.Painter output;
 
+	KingdomCanvas finished() {
+		return new KingdomCanvas(index,minX,minZ,KingdomMasonry.finish(index,output));
+	}
+
 	KingdomCanvas(int index, int minX, int minZ, RealmLandscape.Painter output) {
 		this.index = index;
 		this.minX = minX;

@@ -28,6 +28,7 @@ final class PetalCrown extends HighCourt {
 			grove(50*s,-56,19);
 			grove(68*s,-50,16);
 		}
+		IrisfallWings.paint(this);
 		portico();
 		rose();
 		for (int s : SIDES) {

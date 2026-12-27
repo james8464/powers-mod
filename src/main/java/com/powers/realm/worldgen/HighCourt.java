@@ -241,10 +241,10 @@ abstract class HighCourt extends CrownLandmarks {
 				int d=dx*dx+dz*dz+seed%4;
 				if (d>18) continue;
 				int low=y-(d<10?2:seed%3);
-				Block leaf = blue ? Blocks.WARPED_WART_BLOCK : Blocks.CHERRY_LEAVES;
+				Block leaf = blue ? (i%3==1 ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES) : Blocks.CHERRY_LEAVES;
 				c.box(u+dx,low,v+dz,u+dx,y+(d<9?3:1),v+dz,leaf);
 				if (seed%3==0) c.box(u+dx,low-1,v+dz,u+dx,low+1,v+dz,
-						blue ? Blocks.WOOL.lightBlue() : Blocks.WOOL.purple());
+						blue ? (seed%4==0 ? Blocks.WARPED_WART_BLOCK : Blocks.FLOWERING_AZALEA_LEAVES) : Blocks.CHERRY_LEAVES);
 				if (seed%31==0) c.put(u+dx,low,v+dz,c.lamp);
 			}
 		}

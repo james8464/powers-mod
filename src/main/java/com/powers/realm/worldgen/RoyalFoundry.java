@@ -66,6 +66,7 @@ final class RoyalFoundry extends CastleStone {
 		residence();
 		upperGarden();
 		belvedere();
+		CopperCampanile.paint(c);
 	}
 
 	// Paint the coffers and their reflections together. The central row of lamps
@@ -326,6 +327,42 @@ final class RoyalFoundry extends CastleStone {
 			c.box(w,48+i,Z-d,w-1,48+i,Z+d,block);
 		}
 		terrace(0,62,Z,16,23);
+		for (int s : SIDES) sideGallery(s);
+	}
+
+	// The outer arcade throws the tall windows into shadow. Each bay has a low
+	// seat beneath the sill and a carved bracket at the turn of the copper roof.
+	private void sideGallery(int s) {
+		if (!c.near(28*s-5,-56,28*s+5,12)) return;
+		for (int z=-47;z<=3;z+=10) {
+			int x=29*s;
+			column(x,22,z,23);
+			c.box(x,25,z,x+s,43,z,COPPER);
+			c.box(25*s,23,z,28*s,46,z,Blocks.QUARTZ_PILLAR);
+			c.box(26*s,24,z,28*s,40,z,TILE);
+			for (int i=0;i<=3;i++) c.box((29+i)*s,41+i,z,(29+i)*s,46,z,Blocks.CUT_SANDSTONE);
+			c.put(32*s,45,z,c.lamp);
+			if (z==3) break;
+			arch(x,37,z+5,5,true,Blocks.CUT_SANDSTONE);
+			c.box(26*s,23,z+2,26*s,23,z+8,Blocks.SMOOTH_SANDSTONE);
+			c.box(27*s,23,z+3,27*s,23,z+7,Blocks.QUARTZ_SLAB);
+			for (int d=2;d<=8;d+=6) c.put(26*s,24,z+d,Blocks.LANTERN);
+			c.box(26*s,41,z+5,26*s,45,z+5,Blocks.IRON_CHAIN);
+			c.put(26*s,40,z+5,c.lamp);
+		}
+		c.box(24*s,45,-47,31*s,46,3,Blocks.CHISELED_QUARTZ_BLOCK);
+		c.box(24*s,47,-47,32*s,47,3,COPPER);
+		c.box(29*s,48,-47,31*s,48,3,TILE);
+		for (int z=-45;z<3;z+=3) c.box(30*s,44,z,31*s,45,z,IVORY);
+		for (int t : SIDES) {
+			int v=Z+t*30;
+			c.box(29*s,24,v-2,29*s,54,v+2,IVORY);
+			c.box(29*s,28,v-1,30*s,44,v+1,TILE);
+			c.box(30*s,29,v,30*s,43,v,Blocks.QUARTZ_PILLAR);
+			c.box(29*s,45,v-3,31*s,46,v+3,COPPER);
+			c.box(29*s,50,v-2,29*s,54,v+2,c.glass);
+			c.put(30*s,52,v,c.lamp);
+		}
 	}
 
 	private void belvedere() {
@@ -366,7 +403,7 @@ final class RoyalFoundry extends CastleStone {
 		c.box(x-3,1,z+9,x+3,9,z+13,Blocks.AIR);
 		arch(x,8,z+13,4,false,IVORY);
 		battlements(x,h,z,14,IVORY);
-		pennon(x,h+1,z,Blocks.WOOL.orange());
+		if (x!=-65 || z!=50) pennon(x,h+1,z,Blocks.WOOL.orange());
 		chandelier(x,h,z,h/2);
 		for (int s : SIDES) {
 			for (int t : SIDES) {
