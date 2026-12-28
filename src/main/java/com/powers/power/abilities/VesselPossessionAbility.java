@@ -196,7 +196,7 @@ public class VesselPossessionAbility extends Ability {
 		com.powers.fx.PowerFx.clarityBurst(targetLevel, target.position().add(0, target.getBbHeight() * .16, 0),
 				com.powers.PowersParticles.ECLIPSE, 14, Math.min(.32, target.getBbHeight() * .12), 0.01);
 		com.powers.fx.PowerFx.sound(targetLevel, target.position(),
-				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, 0.8f, 0.6f);
+				com.powers.PowersSounds.SOUL_TETHER, .72F, kind == PossessionRules.SessionKind.DREAMWALK ? 1.16F : .84F);
 		com.powers.fx.PowerFx.rune(sourceLevel, bodyPosition, 1.5, kind == PossessionRules.SessionKind.DREAMWALK ? 0x7986CB : 0x393939, 22, 0.0);
 		com.powers.fx.PowerFx.rune(targetLevel, target.position(), 1.5, 0x8FE9FF, 22, Math.PI);
 		return true;

@@ -139,6 +139,7 @@ public final class ServerMagicCasts {
 				presentation.soundCue(), origin.x, origin.y, origin.z, dark ? CastPalette.DARK : signature.primaryColor(),
 				dark ? CastPalette.THORN : signature.secondaryColor(), signature.glyphSeed(), presentation.intensity(),
 				presentation.genericBeatCount()));
+		if (!MagicCastPresentation.needsGenericSound(cast.definition())) return;
 		float volume = 0.45F + presentation.intensity() * 0.12F;
 		float pitch = 0.84F + presentation.intensity() * 0.035F
 				+ Math.floorMod(signature.glyphSeed(), 7) * 0.01F;

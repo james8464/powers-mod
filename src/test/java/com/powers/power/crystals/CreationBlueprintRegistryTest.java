@@ -12,6 +12,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CreationBlueprintRegistryTest {
 	@Test
+	void rejectsTruncatedOffsetsAndPropertiesThatDoNotFitTheBlock() {
+		String json = """
+				{"name":"Workshop","blocks":[{"pos":[%s,0,0],"block":"minecraft:%s","orientation":"%s"}]}
+				""";
+		for (var value : List.of("1.8", "1.0000000000000001", "1e-900", "-2147483648", "4294967296", "true", "\"1\"")) {
+			assertThrows(IllegalArgumentException.class, () -> CreationBlueprintParser.parse(
+					"powers:unsafe", object(json.formatted(value, "stone", ""))), value);
+		}
+		for (var invalid : List.of("north", "top", "z", "up")) {
+			assertThrows(IllegalArgumentException.class, () -> CreationBlueprintParser.parse(
+					"powers:unsafe", object(json.formatted("1", "stone", invalid))));
+		}
+		var ladder = CreationBlueprintParser.parse("powers:gallery", object(json.formatted("-2", "ladder", "east")));
+		assertEquals("east", ladder.blocks().getFirst().orientation());
+	}
+
+	@Test
 	void datapackBlockBlueprintEnforcesBudgetsAndMaterialAllowlist() {
 		var valid = CreationBlueprintParser.parse("powers:test", object("""
 				{"name":"Test shelter","blocks":[

@@ -1,7 +1,6 @@
 package com.powers.power.abilities;
 
 import com.powers.power.AmethystDampening;
-import com.powers.power.state.MagicShieldManager;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import net.minecraft.core.BlockPos;
@@ -31,8 +30,7 @@ final class LightningStrikeBodyResolver {
 				|| crossedSanctuary;
 		boolean kineticWard = ward != null
 				&& ward.counterplay() == VoidBeamRules.Counterplay.KINETIC_WARD;
-		boolean forcefield = includeForcefield
-				&& MagicShieldManager.global().active(target.getUUID(), now);
+		boolean forcefield = includeForcefield && ForcefieldAbility.wardOwner(target, now) != null;
 		return decide(new Protections(PowerProtection.mayHarm(caster, target),
 				bodyAmethyst(level, target), sanctuary, kineticWard, forcefield));
 	}

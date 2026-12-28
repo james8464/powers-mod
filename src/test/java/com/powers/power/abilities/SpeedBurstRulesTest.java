@@ -92,4 +92,12 @@ class SpeedBurstRulesTest {
 		assertTrue(SpeedBurstRules.traceFinished(false, false, -1));
 		assertFalse(SpeedBurstRules.traceFinished(false, false, 1));
 	}
+
+	@Test
+	void traceEndsAtATeleportOrInvalidSample() {
+		assertTrue(SpeedBurstRules.continuous(Vec3.ZERO, new Vec3(0, 0, 12)));
+		assertFalse(SpeedBurstRules.continuous(Vec3.ZERO, new Vec3(0, 12.001, 0)));
+		assertFalse(SpeedBurstRules.continuous(Vec3.ZERO, new Vec3(Double.NaN, 0, 0)));
+		assertFalse(SpeedBurstRules.continuous(new Vec3(0, Double.POSITIVE_INFINITY, 0), Vec3.ZERO));
+	}
 }

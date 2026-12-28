@@ -13,6 +13,23 @@ class BellwakeRubbingsTest {
 	}
 
 	@Test
+	void theSevenReceiptsStayIndependentAndFitOnVanillaPages() {
+		var log = new ArrayList<String>();
+		var book = SevenFares.book();
+		assertEquals(8, book.pages().size());
+		for (var k : ColourKingdom.ALL) {
+			assertTrue(SevenFares.journal(log).contains(k.title()));
+			assertFalse(log.contains(SevenFares.key(k)));
+			log.add(SevenFares.key(k));
+			String text = book.pages().get(k.ordinal()).raw().getString();
+			assertTrue(text.startsWith(k.title()));
+		}
+		for (var page : book.pages()) assertTrue(page.raw().getString().length() <= 171);
+		assertTrue(SevenFares.journal(log).contains("complete"));
+		assertFalse(Bellwake.complete(log));
+	}
+
+	@Test
 	void allNinePagesFitAndEachRealmHasAnIndependentBook() {
 		var keys = new HashSet<String>();
 		var pages = new HashSet<String>();

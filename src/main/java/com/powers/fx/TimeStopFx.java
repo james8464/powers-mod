@@ -5,6 +5,9 @@ import com.powers.PowersSounds;
 import com.powers.audio.LayeredAudioCue;
 import com.powers.audio.LayeredAudioService;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -50,8 +53,7 @@ public final class TimeStopFx {
 				crystal ? PowersParticles.FRACTURE : com.powers.PowersParticles.MOTE,
 				crystal ? 5 : 3, crystal ? 0.65 : 0.35, 0.018);
 		if (tick % 40 == 0) {
-			PowerFx.sound(level, center, PowersSounds.RUNE_HUM, 0.28F,
-					crystal ? 0.64F : 0.82F);
+			PowerFx.sound(level, center, PowersSounds.TIME_TICK, .31F, crystal ? 1.15F : .92F);
 		}
 	}
 
@@ -106,7 +108,13 @@ public final class TimeStopFx {
 				color, crystal ? 34 : 24, -phase * 1.7);
 		PowerFx.clarityBurst(level, observer.add(0.0, 6.0, 0.0),
 				PowersParticles.FRACTURE, 5, 1.6, 0.01);
-		LayeredAudioService.privateCue(player, observer, LayeredAudioCue.RUNE_HUM, 0.26F, 0.58F);
+		// This method already runs once per listener. Keep the escapement private.
+		if (player.connection != null) {
+			float pitch = (tick / 20 & 1L) == 0 ? 1.04F : .89F;
+			player.connection.send(new ClientboundSoundPacket(
+					BuiltInRegistries.SOUND_EVENT.wrapAsHolder(PowersSounds.TIME_TICK), SoundSource.PLAYERS,
+					player.getX(), player.getEyeY(), player.getZ(), .26F, pitch, tick));
+		}
 	}
 
 	/** Reverses the global clock around each observer when ordinary time resumes. */

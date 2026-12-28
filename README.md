@@ -166,6 +166,20 @@ One merchant from each kingdom meets at the Hub. Follow the flowers and the colo
 
 Inside a kingdom, take the north road from the arrival gate to the throne. The walls enclose a 481-block town. The cross streets climb to workshops and descend into garden courts. Stone and timber stairs flank the steeper stretches. The tallest and lowest plots inside the walls differ by 17–22 blocks, depending on the kingdom.
 
+**The Eighth Fare** · In each palace, stand on the copper tile immediately in front of the throne. Look down and hold use with a vanilla brush for two seconds. The tile is at the kingdom's centre X, Y 67, centre Z minus 35. Take the seven rubbings in any order. Each passenger remembers a different part of the crossing. The last rubbing binds their accounts and Iven’s tally into one written book. Each player keeps a separate collection. Run `/powers bellwake journey` for your next missing tile. This side story leaves your main campaign choices intact.
+
+| Kingdom | Throne hall | East workshop |
+| --- | --- | --- |
+| Emberwatch | Bronze phoenix, shielded braziers | Foundry |
+| Coppercross | Loom with a copper wheel and hanging cloth | Kiln |
+| Sunspire | Tiered organ pipes and choir | Granary |
+| Elderbough | Forked living tree and seed cabinet | Conservatory |
+| Tidehaven | Glass-covered tide pools | Sail loft |
+| Nightglass | Gilt astrolabe | Lens workshop |
+| Irisfall | Cherry branches and tea screen | Tea pavilion |
+
+The east workshops are 16 blocks east and 108 south of each kingdom’s centre. Look for the workbench downstairs and the living quarters above. Chambers, market courts and streets generate with their chunks. Existing chunks keep their original blocks. For the new buildings, inscriptions and working bell, barrel and furnace data, explore fresh chunks or use a new save.
+
 Two springs feed the old woodland inside each capital. In Emberwatch, head east to X 136, Z −4172 and take the gravel path below the rocky ridge. The hills, stream banks and palace gardens use a height map sculpted in WorldEdit and bundled with the mod. WorldEdit is optional. Use a fresh world to see the complete landscape without seams between old and new chunks.
 
 Cross any moat bridge and follow the steps through the pass. The four outer wards extend the inhabited area to roughly 1,000 blocks across. Look for the stream and footbridges between the two rows of workshops. One road in each kingdom passes through a clock tower. Take the south road in Emberwatch, west in Coppercross and Tidehaven, east in Sunspire and Nightglass, north in Elderbough and Irisfall.
@@ -234,6 +248,8 @@ The Vessel starts with **5,000 vitality**, gaining 55% per extra nearby particip
 | Reconstitution · below 50% | Once per fight it can recover a quarter of maximum vitality. Deal 8% of its maximum in five seconds, place amethyst at its feet or use a Light dominion to interrupt. |
 | Last Covenant · 35% | The Orrery choice returns for 15 seconds and the Registry choice for 20 if you completed the ferry. Listen for the name of the power you used to answer Iven. |
 | Last Firmament · below 15% | Get behind a wall or more than 32 blocks away before the wave throws you. |
+
+**Breaking the seals** · The boss bar counts down the lightning hits left during each two-second warning. Aim Lightning Strike directly at the Vessel. World Suture needs two damaging primary strikes, Last Firmament needs three. Allies share the count. Leave time for the eight-tick charge and the boss’s damage immunity between hits. Conducted arcs, splash damage, blocked bolts and mastery repeats do not count. A rising impact note marks each remaining seal. A final clash and a message confirm the interruption.
 
 **Drops** · Miniportal, Nether Star and a one-in-three chance of an Animated Artifact Star.
 
@@ -329,7 +345,7 @@ The first roll guarantees one alignment-exclusive option and no duplicate slots.
 | Astral Projection · `astral_projection` | 32 | Scout within 150 blocks. Follow the tether display back or use `/powers return`. Guard the body. |
 | Energy Drain · `energy_drain` | 30 | Darkness only. Hold a two-second tether to take player energy or mob health. A player can crouch for eight consecutive ticks to resist. Crouch-cast to offer energy. |
 | Ice Manipulation · `ice_manipulation` | 22 | Freeze exposed stone or soil, cross water on frosted ice or harden lava. Slow targets, embrittle armour and freeze susceptible mobs. |
-| Plant and Healing Acceleration · `plant_healing_acceleration` | 24 | Light only. Aim at a plant to grow it. Crouch-cast to heal yourself and injured players within two blocks, including enemies. |
+| Plant and Healing Acceleration · `plant_healing_acceleration` | 24 | Light only. Aim at a plant to grow it. Crouch-cast to heal yourself, visible players within two blocks (including enemies) and your own injured pets. Leftover healing repairs Light wards up to their original strength. Amethyst blocks the pulse. |
 | Double Health · `double_health` | 24 | Toggle 2× maximum health, reaching 6× at rank 10. Deactivation preserves health percentage. The starting heal has a ten-second lock. |
 
 <details>
@@ -379,7 +395,20 @@ All ten recipes are shapeless. For the first seven combine **one amethyst cluste
 | Light | Amethyst cluster + ghast tear + glowstone + gold block | **Light Realm** leads to the Concord. |
 | Dark | Amethyst cluster + echo shard + crying obsidian + soul sand | **Dark Realm** takes an infected guide and nearby companions into Darkness. |
 
-**Orange plans** · Desert Shelter, Amber Atelier, Pilgrim Bridge, Plains Shelter, Roseglass Library, Saffron Court, Astral Watchtower and Blossom Conservatory. Check the footprint and claim permissions.
+**Crystal sight** · Raise a vanilla spyglass in your main hand with a crystal in your offhand. Hold it steady for half a second. Light reads visible targets within 48 blocks, including the Vessel’s full raid vitality. Darkness wielders can use the Dark Crystal to spot an invisible target or a creature hunting them within 32 blocks in a narrow forward cone. Only the viewer gets the reading. Walls, amethyst, protected zones and locator consent still apply.
+
+**Orange plans** · Choose Creativity Manifestation, then sneak and use while looking steeply up to open the plans. Stand outside the footprint and aim at clear ground. Entrances face you. For the bridge, aim where the near end should start. If any required block is occupied or protected, the cast leaves the site unchanged. The numbers below include roof overhangs and foundation steps.
+
+| Plan | Width × depth × height | Inside |
+| --- | --- | --- |
+| Amber Atelier | 11 × 11 × 12 | Twin stonecutters and an amber work light |
+| Pilgrim Bridge | 7 × 16 × 7 | Roofed crossing with two deck lights |
+| Roseglass Library | 13 × 13 × 13 | Glazed reading room with a ladder to the stacks |
+| Astral Watchtower | 11 × 11 × 16 | A lit mast leads up to the observation deck |
+| Blossom Conservatory | 11 × 14 × 10 | Planted beds and a potting bench |
+| Saffron Court | 11 × 11 × 10 | Two entrances and a sun mosaic |
+| Desert Shelter | 9 × 10 × 13 | Wind tower and recessed seating |
+| Plains Shelter | 13 × 11 × 12 | Hearth, chimney and sheltered porch |
 
 <details>
 <summary><strong>The ten crystal inscriptions</strong></summary>
@@ -539,6 +568,9 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, take me to the Overworld` · `Shadow, follow` · `Shadow, stay` | Travel, recall or wait. Operators and unrestricted testers can also request safe group teleports, healing and XP. |
 | `Shadow, what should I use?` · `Shadow, why did you use that?` | Get a recommendation or ask about his last combat choice. |
 | `Shadow, why didn’t that work?` · `Shadow, are you hurt?` | Identify a failed cast or check his condition. |
+| `Shadow, what’s the Vessel casting?` · `Shadow, how do I stop him?` | Read the visible Vessel’s wind-up, remaining lightning seals or counterplay. |
+| `Shadow, where is my next fare?` · `Shadow, directions to the Tidehaven throne` | Get a private route to a missing rubbing or a specific throne. |
+| `Shadow, how badly hurt is the mob I’m aiming at?` | Check a visible creature’s condition without leaving combat. |
 | `Shadow, who made Darkness?` · `Shadow, go on` | Hear his account of Bellwake. His answers change with your discoveries and decisions. |
 | `Shadow, reveal yourself` · `Shadow, hide yourself` · `Shadow, dismiss` | Make him physically present, return him to your mind or end the manifestation. |
 
@@ -801,5 +833,7 @@ The pair table counts each combination once, including self-pairs. Testing both 
 Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source code is available under the [MIT Licence](LICENSE). The [adapted community maps and author credits](src/main/resources/monuments/CREDITS.md) are distributed separately within the JAR under [CC BY-SA 4.0](src/main/resources/monuments/LICENSE.md).
 
 ### Combat compatibility and stress tests
+
+See [Afterlight testing and episode references](docs/quality/afterlight.md) for current checks, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

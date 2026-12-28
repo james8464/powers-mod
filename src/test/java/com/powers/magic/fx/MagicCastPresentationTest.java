@@ -53,6 +53,19 @@ class MagicCastPresentationTest {
 	}
 
 	@Test
+	void dedicatedCastsKeepTheirBeatsWithoutDoublingTheOpeningSound() {
+		var catalogue = MagicActionCatalogue.defaults();
+		for (String id : java.util.List.of("time_freeze", "chrono_stop", "thunderclap",
+				"ice_manipulation", "energy_drain", "vessel_possession", "astral_projection",
+				"lightning_strike", "fireball")) {
+			var action = catalogue.definition(new MagicActionId(id));
+			org.junit.jupiter.api.Assertions.assertFalse(MagicCastPresentation.needsGenericSound(action), id);
+		}
+		assertEquals(6, profile(catalogue, "time_freeze").genericBeatCount());
+		assertTrue(MagicCastPresentation.needsGenericSound(catalogue.definition(new MagicActionId("dimensional_anchor"))));
+	}
+
+	@Test
 	void mechanicalAspectsChooseDistinctSoundLanguages() {
 		MagicActionCatalogue catalogue = MagicActionCatalogue.defaults();
 

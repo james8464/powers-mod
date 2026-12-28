@@ -227,6 +227,48 @@ final class HouseFront {
 			p.put(a,y+2,2,Blocks.AZALEA_LEAVES);
 			p.box(a,y-1,2,a,y,2,Blocks.OAK_LEAVES);
 		}
+		// The gallery and the matching trade floor share an independent canopy.
+		// Narrow balconies retain an open view across the road.
+		if (b-a<5 || (seed+y/6)%3==1) return;
+		switch (p.c.index) {
+			case 0,5 -> {
+				// Projecting king-post truss with two corner braces.
+				p.box(a,y+5,1,b,y+5,2,m.post());
+				p.box(0,y+4,2,0,y+5,2,m.timber());
+				p.box(a+1,y+2,2,a+1,y+5,2,m.post());
+				p.box(b-1,y+2,2,b-1,y+5,2,m.post());
+				p.corbel(a+2,y+4,2,m.stair(),Direction.WEST);
+				p.corbel(b-2,y+4,2,m.stair(),Direction.EAST);
+				p.put(0,y+1,2,p.c.index==0 ? Blocks.STRIPPED_OAK_WOOD : Blocks.CHISELED_TUFF_BRICKS);
+				if (p.c.index==0) {
+					p.box(a+1,y+2,2,a+1,y+3,2,Blocks.RED_NETHER_BRICKS);
+					p.box(b-1,y+2,2,b-1,y+3,2,Blocks.RED_NETHER_BRICKS);
+				}
+			}
+			case 1,2 -> {
+				// A striped, scalloped sun shade set into the balcony lintel.
+				for(int x=a;x<=b;x++) {
+					Block dye=(x-a)%3==0 ? Blocks.WOOL.white() : p.cloth();
+					p.box(x,y+5,1,x,y+5,2,dye);
+					if ((x-a)%3!=0) p.put(x,y+4,2,dye);
+				}
+			}
+			case 3,6 -> {
+				p.box(a,y+1,2,a,y+5,2,m.post());
+				p.box(a,y+5,1,a+3,y+5,2,m.timber());
+				p.box(a+1,y+4,2,a+2,y+4,2,Blocks.FLOWERING_AZALEA_LEAVES);
+				p.box(a,y+3,2,a+1,y+3,2,p.c.index==6 ? Blocks.CHERRY_LEAVES : Blocks.AZALEA_LEAVES);
+				p.put(a+1,y+2,2,Blocks.FLOWERING_AZALEA_LEAVES);
+			}
+			case 4 -> {
+				// A split signal flag, visible from the quay between the rails.
+				p.box(a+1,y+5,1,b-1,y+5,2,m.post());
+				p.box(a+1,y+3,2,a+2,y+4,2,Blocks.WOOL.white());
+				p.box(a+2,y+3,2,a+3,y+4,2,p.cloth());
+				p.put(a+1,y+2,2,Blocks.WOOL.white());
+				p.put(a+3,y+2,2,p.cloth());
+			}
+		}
 	}
 
 	private static void arcade(KingdomLot p, int w, int seed, HouseStyle m) {

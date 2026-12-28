@@ -77,8 +77,8 @@ public final class BossCreationGameTests {
 		var caster = helper.makeMockServerPlayerInLevel();
 		caster.setGameMode(GameType.SURVIVAL);
 		caster.setNoGravity(true);
-		// Keep the caster outside the new seven-block lantern spire and inside the casting range.
-		caster.setPos(center.getX() + 0.5, 109, center.getZ() + 0.5);
+		// Hover just above the Atelier's lightning rod. The clicked stone stays below the new floor.
+		caster.setPos(center.getX() + 0.5, 112, center.getZ() + 0.5);
 		var data = PlayerPowers.get(caster);
 		if (alignment != null) {
 			if (alignment == ArtifactAlignment.DARKNESS) caster.addTag(SkillSystem.DARKNESS_TAG);
@@ -119,8 +119,13 @@ public final class BossCreationGameTests {
 		helper.assertTrue(data.energy() < energy && ActivationCooldowns.remainingTicks(caster, ability) == 200,
 				"Creation bypassed payment or cooldown");
 		var colour = alignment == ArtifactAlignment.DARKNESS ? DyeColor.BLACK : DyeColor.ORANGE;
-		helper.assertTrue(level.getBlockState(center.offset(-2, 0, -2)).is(Blocks.CONCRETE.pick(colour))
-				&& level.getBlockState(center.above(2)).is(Blocks.GLOWSTONE), "Selected route did not place the authored chamber");
+		helper.assertTrue(level.getBlockState(center.offset(-2, 1, -2)).is(Blocks.CONCRETE.pick(colour))
+				&& level.getBlockState(center.above(3)).is(Blocks.GLOWSTONE)
+				&& level.getBlockState(center.below()).is(Blocks.STONE)
+				&& level.getBlockState(center).is(alignment == ArtifactAlignment.DARKNESS
+						? Blocks.DEEPSLATE_BRICKS : Blocks.CUT_SANDSTONE)
+				&& level.getBlockState(center.above(11)).is(Blocks.LIGHTNING_ROD.weathering().unaffected()),
+				"Missing Atelier floor, pier, lamp or finial");
 		helper.runAfterDelay(5, () -> {
 			helper.assertTrue(boss.isAlive() && boss.getHealth() == health, "Creation damaged an adjacent encounter boss");
 			helper.succeed();

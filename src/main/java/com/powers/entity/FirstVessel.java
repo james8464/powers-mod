@@ -8,10 +8,8 @@ import com.powers.animation.CastingPoseService;
 import com.powers.animation.CastingStyle;
 import com.powers.boss.FirstVesselCombat;
 import com.powers.boss.FirstVesselPhase;
-import com.powers.boss.FirstVesselPowerAction;
 import com.powers.boss.FirstVesselPowerCatalogue;
 import com.powers.boss.FirstVesselRules;
-import com.powers.boss.FirstVesselTelegraphRules;
 import com.powers.boss.FirstVesselEncounterSnapshot;
 import com.powers.boss.FirstVesselTacticalPlanner;
 import com.powers.boss.BossReactionRules;
@@ -46,7 +44,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Player-shaped tactical raid boss whose 28 adapters mirror every innate power.
+ * Player-shaped tactical raid boss whose adapters mirror the innate powers.
  * The planner inspects a maximum of 24 actions on a ten-tick cadence and all
  * area queries use the same hard entity cap.
  */
@@ -72,12 +70,10 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	private boolean lastFirmamentUsed;
 	private long lastBossReactionAt = Long.MIN_VALUE;
 
-	private FirstVesselPowerAction pendingAction;
-	private java.util.UUID pendingTarget;
+	private FirstVesselWindup windup;
 	private java.util.UUID previousTarget;
 	private final FirstVesselMelee melee = new FirstVesselMelee();
-	private String pendingTechnique;
-	private int pendingCastAt;
+
 	public FirstVessel(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
 		setPersistenceRequired();
@@ -131,7 +127,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	@Override
 	public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
 		return melee.ready(this, target, level, bossEvent, phase.name(),
-				pendingAction != null || pendingTechnique != null || reconstitutionTicks > 0)
+				windup != null || reconstitutionTicks > 0)
 				&& super.doHurtTarget(level, target);
 	}
 
@@ -140,16 +136,17 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		super.customServerAiStep(level);
 		updateBossState(level);
 		if (melee.blocksPlanning(this, bossEvent, phase.name())) return;
-		if (pendingAction != null || pendingTechnique != null) {
-			if (tickCount < pendingCastAt) {
+		if (windup != null) {
+			if (tickCount < windup.releaseTick) {
 				// Hold the casting stance without cancelling knockback or other external movement.
 				getNavigation().stop();
 				return;
 			}
 			showPhase();
-			if (pendingTechnique != null) {
-				String technique = pendingTechnique;
-				pendingTechnique = null;
+			var cast = windup;
+			windup = null;
+			if (cast.technique != null) {
+				String technique = cast.technique;
 				if ("world_suture".equals(technique)) FirstVesselCombat.worldSuture(level, this);
 				else FirstVesselCombat.lastFirmament(level, this);
 				previousTarget = null;
@@ -157,10 +154,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				return;
 			}
 			LivingEntity target = getTarget();
-			FirstVesselPowerAction action = pendingAction;
-			pendingAction = null;
-			boolean warned = target != null && target.getUUID().equals(pendingTarget);
-			pendingTarget = null;
+			var action = cast.action;
+			boolean warned = target != null && target.getUUID().equals(cast.target);
 			if (warned && FirstVesselCombat.cast(level, this, target, action, phase)) {
 				lastActionAt.put(action.powerId(), tickCount);
 				previousAction = action.powerId();
@@ -207,7 +202,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		FirstVesselPhase nextPhase = FirstVesselRules.phase(ratio);
 		if (nextPhase != phase) {
 			phase = nextPhase;
-			showPhase();
+			if (windup == null) showPhase();
+			else if (windup.technique != null) windup.showSeals(bossEvent);
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.phase_"
 					+ phase.name().toLowerCase(java.util.Locale.ROOT));
 			announceLore(level, "phase_" + phase.name().toLowerCase(java.util.Locale.ROOT));
@@ -248,28 +244,19 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (decision.action().requiresSight() && !getSensing().hasLineOfSight(target)) return false;
 		if (!FirstVesselRules.ready(phase, tickCount - lastCastAt, sameExchange ? previousAction : "none",
 				decision.action().powerId(), CombatCombinations.chilled(target))) return false;
-		beginTelegraph(level, decision.action());
+		windup = FirstVesselWindup.aim(this, level, bossEvent, phase, decision.action());
 		return true;
 	}
-	private void beginTelegraph(ServerLevel level, FirstVesselPowerAction action) {
-		pendingAction = action;
-		pendingTarget = getTarget() == null ? null : getTarget().getUUID();
-		pendingCastAt = tickCount + FirstVesselTelegraphRules.warningTicks(action);
-		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " · "
-				+ action.powerId().replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
-		if (action.requiresSight()) {
-			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.windup");
-		}
-		CastingPoseService.start(this, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL,
-				CastingHand.BOTH, FirstVesselTelegraphRules.warningTicks(action));
-	}
 	private void beginTechniqueTelegraph(ServerLevel level, String technique) {
-		pendingTechnique = technique;
-		pendingCastAt = tickCount + 40;
-		bossEvent.setName(Component.literal(phase.name().replace('_', ' ') + " · "
-				+ technique.replace('_', ' ').toUpperCase(java.util.Locale.ROOT)));
-		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel." + technique);
-		CastingPoseService.start(this, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, 40);
+		windup = FirstVesselWindup.technique(this, level, bossEvent, technique);
+	}
+
+	/** Only the primary hit of an aimed strike can break one seal. */
+	public void breakStormSeal(ServerLevel level) {
+		if (windup == null || !isAlive() || level != level() || !windup.interrupt(this, level, bossEvent)) return;
+		windup = null;
+		lastCastAt = tickCount;
+		showPhase();
 	}
 
 	private boolean castStolenPower(ServerLevel level, ServerPlayer target) {
@@ -277,7 +264,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				lastActionAt, tickCount, hasLineOfSight(target));
 		if (action == null) return false;
 		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.power_theft");
-		beginTelegraph(level, action);
+		windup = FirstVesselWindup.aim(this, level, bossEvent, phase, action);
 		return true;
 	}
 
@@ -371,6 +358,14 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (amount <= 0.0F) return;
 		effectiveHealth = Math.min(effectiveMaximumHealth, effectiveHealth + amount);
 		super.heal(Math.min(amount, getMaxHealth() - getHealth()));
+	}
+
+	/** A public wind-up, without the target, the deck or any future action. */
+	public record Telegraph(String power, int seals, boolean requiresSight) {}
+
+	public Telegraph telegraph() {
+		if (reconstitutionTicks > 0) return new Telegraph("reconstitution", 0, false);
+		return windup == null || tickCount >= windup.releaseTick ? null : windup.read();
 	}
 
 	public float effectiveHealth() { return effectiveHealth; }

@@ -167,9 +167,12 @@ final class PalaceThresholds extends CrownWing {
 				if(i%2==0)c.box(x,h+5,37,x,h+5,47,Blocks.SANDSTONE_SLAB);
 			}
 			int x=9*s;
-			c.box(x,3,43,x,3,45,HONEY);
-			c.box(x,1,43,x,2,45,ALABASTER);
-			c.put(x,4,44,Blocks.LECTERN);
+			c.box(x,1,43,x,1,45,ALABASTER);
+			c.put(x,2,43,HONEY);
+			c.put(x,2,45,HONEY);
+			// The lists are read from the processional side of the pier.
+			c.box(7*s,1,43,8*s,1,45,HONEY);
+			c.put(7*s,2,44,Blocks.LECTERN);
 			c.box(x,10,42,x,11,43,BRASS);
 			c.box(x,11,39,x,11,46,IVORY);
 			lamp(x,9,43,4);

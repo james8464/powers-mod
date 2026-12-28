@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -191,8 +190,8 @@ public final class SizeMorphAbility extends ToggleAbility {
 	private static void showChange(ServerPlayer player, double scale) {
 		if (!(player.level() instanceof ServerLevel level)) return;
 		PowerFx.burst(level, player.position().add(0, 0.6, 0), ParticleTypes.POOF, 3, 0.25, 0.03);
-		PowerFx.sound(level, player.position(), SoundEvents.PLAYER_HURT_FREEZE, 0.8f,
-				(float) Math.max(0.55, Math.min(1.6, 1.25 / scale)));
+		PowerFx.sound(level, player.position(), com.powers.PowersSounds.SIZE_SHIFT, .76F,
+				(float) Math.clamp(1 / Math.sqrt(scale), .61, 1.53));
 	}
 
 }

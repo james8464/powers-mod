@@ -60,7 +60,7 @@ final class KingdomLandscape {
 			int seed = hash(x+cx,z+cz);
 			if (r <= (hub ? 81 : 240)) {
 				Block turf = hub ? GRASS_BLOCK : streetGround(c,x,z,seed);
-				int height = hub ? 0 : terrace(c.index,x,z);
+				int height = hub ? 0 : StreetCut.level(c.index,x,z);
 				if (town != null) town[index(x,z)] = height;
 				column(c,x,z,height,turf);
 			} else if (!hub && c.index==4 && bay(x,z)>0) {

@@ -22,11 +22,11 @@ final class FirstStreet {
 		plan.raise(p,5,6,city==0 || city==5 ? 3 : 2, switch(city) {
 			case 0 -> 6; case 1 -> 15; case 2 -> 9; case 3 -> 18;
 			case 4 -> 12; case 5 -> 21; default -> 3;
-		});
+		},true);
 
 		// A broad opening cut into the shopfront, with an unobstructed loading aisle.
 		p.box(-4,1,6,4,5,8,Blocks.AIR);
-		p.box(-2,1,-5,4,4,3,Blocks.AIR);
+		p.box(-2,5,0,4,5,0,m.post());
 		p.box(-5,0,6,5,0,8,m.foot());
 		p.box(-1,0,6,1,0,12,m.timber());
 		p.box(-1,1,6,1,2,12,Blocks.AIR);

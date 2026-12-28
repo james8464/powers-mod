@@ -6,7 +6,6 @@ import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
 import com.powers.magic.participant.MagicParticipant.Alignment;
 import com.powers.power.damage.LayeredDamageLedger;
-import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.power.state.PowerEntityState;
@@ -52,7 +51,7 @@ public final class WardProjectileCollision {
 	 */
 	public static boolean shard(Projectile shot, EntityHitResult contact) {
 		if (!(shot.level() instanceof ServerLevel level) || MagicShieldManager.global().isEmpty()
-				|| !shot.typeHolder().is(WARD_SHARDS) || shot.isRemoved()
+				|| !shot.typeHolder().is(WARD_SHARDS) || !ProjectileControl.available(shot)
 				|| !(contact.getEntity() instanceof LivingEntity target) || target == shot.getOwner()) return false;
 		var owner = ForcefieldAbility.wardOwner(target, level.getServer().getTickCount());
 		if (owner == null || owner == shot.getOwner()) return false;
@@ -79,11 +78,9 @@ public final class WardProjectileCollision {
 				|| !(arrow.getOwner() instanceof LivingEntity attacker)
 				|| PowerProtection.mayPowerDamage(hit.target(), attacker))
 				&& PowerEntityState.tryReflect(arrow, 1)) {
-			var pickup = arrow.pickup;
-			arrow.setOwner(hit.target());
-			arrow.pickup = pickup;
+			ProjectileControl.transferOwner(arrow, hit.target());
 			arrow.setDeltaMovement(arrow.getDeltaMovement().scale(-1.15));
-			PowerFx.sound(level, hit.point(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.85f);
+			if (impact.audible()) PowerFx.sound(level, hit.point(), SoundEvents.AMETHYST_BLOCK_CHIME, .52F, 1.85F);
 			return Result.RETURN;
 		}
 		arrow.clearFire();
@@ -111,13 +108,13 @@ public final class WardProjectileCollision {
 		PowerFx.burst(level, hit.point(), ParticleTypes.EXPLOSION, 1, 0, 0);
 		PowerFx.burst(level, hit.point(), impact.dark() || attack == Alignment.DARKNESS
 				? PowerFx.dust(CastPalette.DARK, 1.0F) : ParticleTypes.SOUL_FIRE_FLAME, 10, 0.16, 0.08);
-		PowerFx.sound(level, hit.point(), SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 1.55F);
+		if (impact.audible()) PowerFx.sound(level, hit.point(), SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 1.55F);
 		return true;
 	}
 
 	private static Contact first(ServerLevel level, Projectile shot) {
 		var shields = MagicShieldManager.global();
-		if (shields.isEmpty() || shot.isRemoved() || EntityFreezeController.isFrozen(shot)) return null;
+		if (shields.isEmpty() || !ProjectileControl.available(shot)) return null;
 		Vec3 start = shot.position();
 		Vec3 motion = shot.getDeltaMovement();
 		double length = motion.length();

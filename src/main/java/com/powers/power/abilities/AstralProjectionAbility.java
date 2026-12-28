@@ -69,7 +69,8 @@ public class AstralProjectionAbility extends Ability {
 				player.getYRot(), player.getXRot(), TeleportTransition.DO_NOTHING));
 		PowerFx.rune(level, origin, 1.8, 0x7C4DFF, 28, 0.0);
 		PowerFx.burst(level, origin.add(0, 1, 0), com.powers.PowersParticles.MOTE, 24, 0.8, 0.03);
-		PowerFx.sound(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.2f);
+		PowerFx.sound(level, origin, projection.dark() ? com.powers.PowersSounds.DARK_WHISPER
+				: com.powers.PowersSounds.RIFT_OPEN, .67F, 1.25F);
 		PowerMessages.send(player, "ability.powers.astral_started", 3);
 		return true;
 	}

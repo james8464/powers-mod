@@ -1,6 +1,10 @@
 package com.powers.gametest;
 
 import com.powers.PowersEntities;
+import com.powers.player.PlayerPowers;
+import com.powers.power.abilities.LightningStrikeAbility;
+import com.powers.power.AbilityActivationService;
+import net.minecraft.world.phys.Vec3;
 import com.powers.boss.FirstVesselCombat;
 import com.powers.boss.FirstVesselPhase;
 import com.powers.boss.FirstVesselPowerCatalogue;
@@ -17,6 +21,51 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 /** Live target, counterplay and damage checks for bosses and Shadow. */
 public final class FirstVesselTelegraphGameTests {
+	@GameTest(maxTicks = 80, padding = 32)
+	public void twoAimedBoltsBreakWorldSutureBeforeRelease(GameTestHelper h) throws Exception {
+		var level = h.getLevel();
+		var spot = new BlockPos(3, 50, 7);
+		h.setBlock(spot.below(), Blocks.STONE);
+		var boss = h.spawn(PowersEntities.FIRST_VESSEL, spot);
+		boss.setNoAi(true);
+		boss.setNoGravity(true);
+		var north = RiteTestPilot.survival(h);
+		var south = RiteTestPilot.survival(h);
+		north.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.north(5))), 0, 0);
+		south.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.south(5))), 180, 0);
+		for (var player : java.util.List.of(north, south)) {
+			player.setNoGravity(true);
+			var data = PlayerPowers.get(player);
+			data.setSlots(player, java.util.List.of("powers:lightning_strike"));
+			data.forceRestoreEnergy();
+			h.runBeforeTestEnd(() -> LightningStrikeAbility.clear(level.getServer(), player.getUUID()));
+		}
+		h.runBeforeTestEnd(() -> {
+			CastingPoseService.clear(boss);
+			boss.discard();
+			h.setBlock(spot.below(), Blocks.AIR);
+		});
+		var begin = com.powers.entity.FirstVessel.class.getDeclaredMethod("beginTechniqueTelegraph",
+				net.minecraft.server.level.ServerLevel.class, String.class);
+		begin.setAccessible(true);
+		begin.invoke(boss, level, "world_suture");
+		float before = boss.effectiveHealth();
+		h.assertTrue(AbilityActivationService.activate(north, new LightningStrikeAbility(), "powers:lightning_strike")
+				== AbilityActivationService.Result.ACTIVATED, "North pilot failed to cast");
+		h.runAfterDelay(14, () -> {
+			h.assertTrue(boss.effectiveHealth() < before, "First bolt failed to land");
+			h.assertTrue(CastingPoseService.current(boss.getUUID(), level.getGameTime()).isPresent(),
+					"A single strike cancelled both seals");
+			h.assertTrue(AbilityActivationService.activate(south, new LightningStrikeAbility(), "powers:lightning_strike")
+					== AbilityActivationService.Result.ACTIVATED, "South pilot failed to cast");
+		});
+		h.runAfterDelay(27, () -> {
+			h.assertTrue(CastingPoseService.current(boss.getUUID(), level.getGameTime()).isEmpty(),
+					"The two casters did not interrupt the same warning");
+			h.succeed();
+		});
+	}
+
 	@GameTest
 	public void bothHeraldsLockBeamBeforeDamage(GameTestHelper helper) throws Exception {
 		var tick = com.powers.entity.RealmHerald.class.getDeclaredMethod("tickBeam",

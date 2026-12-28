@@ -20,9 +20,9 @@ import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.mind.BodyProxyManager;
 import com.powers.power.state.EntityFreezeController;
-import com.powers.power.state.MagicShieldManager;
 import com.powers.util.PowerMessages;
 import com.powers.util.BoundedEntityCandidates;
+import com.powers.util.LoadedChunks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -38,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -80,7 +81,8 @@ public final class SpeedBurstAbility extends Ability {
 		if (followUp) SECOND_STEPS.remove(player.getUUID());
 
 		DashTrace previous = DASHES.remove(player.getUUID());
-		if (previous != null && previous.dimension().equals(level.dimension())) {
+		if (previous != null && previous.dimension().equals(level.dimension())
+				&& SpeedBurstRules.continuous(previous.lastPosition(), player.position())) {
 			emitImpact(level, player, player.position(), previous);
 		}
 
@@ -132,15 +134,21 @@ public final class SpeedBurstAbility extends Ability {
 	/** Advances all short kinetic wakes and evicts expired ranked follow-ups. */
 	public static void tickAll(MinecraftServer server) {
 		tickWindows(server);
-		Iterator<Map.Entry<UUID, DashTrace>> traces = DASHES.entrySet().iterator();
-		while (traces.hasNext()) {
-			Map.Entry<UUID, DashTrace> entry = traces.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			DashTrace trace = entry.getValue();
+		if (DASHES.isEmpty()) return;
+		// Damage hooks can clear another player's dash or start a new one.
+		for (UUID owner : List.copyOf(DASHES.keySet())) {
+			ServerPlayer player = server.getPlayerList().getPlayer(owner);
+			DashTrace trace = DASHES.get(owner);
+			if (trace == null) continue;
 			if (player == null || !player.isAlive() || !trace.dimension().equals(player.level().dimension())
 					|| !MagicUseGate.ongoingAllowed(player)
 					|| !ServerCastLifecycle.mayContinue(player, trace.castSource(), ownsPower(player))) {
-				traces.remove();
+				DASHES.remove(owner);
+				continue;
+			}
+			if (!SpeedBurstRules.continuous(trace.lastPosition(), player.position())) {
+				DASHES.remove(owner);
+				if (SECOND_STEPS.remove(owner) != null) PowersPackets.syncTo(player);
 				continue;
 			}
 			ServerLevel level = (ServerLevel) player.level();
@@ -150,10 +158,10 @@ public final class SpeedBurstAbility extends Ability {
 					current, trace.followUp(), TRACE_TICKS - remaining));
 			if (SpeedBurstRules.traceFinished(
 					trace.predictedObstruction(), player.horizontalCollision, remaining)) {
+				DASHES.remove(owner);
 				emitImpact(level, player, current, trace);
-				traces.remove();
 			} else {
-				entry.setValue(trace.advance(current, remaining));
+				DASHES.put(owner, trace.advance(current, remaining));
 			}
 		}
 	}
@@ -246,7 +254,8 @@ public final class SpeedBurstAbility extends Ability {
 		AABB body = player.getBoundingBox();
 		for (int sample = 0; sample < COLLISION_SAMPLES; sample++) {
 			double progress = (sample + 1.0) / COLLISION_SAMPLES;
-			clear[sample] = level.noBlockCollision(player, body.move(impulse.scale(progress)));
+			AABB step = body.move(impulse.scale(progress));
+			clear[sample] = LoadedChunks.insideWorld(level, step) && level.noBlockCollision(player, step);
 			if (!clear[sample]) break;
 		}
 		return SpeedBurstRules.lastSafeFraction(clear);
@@ -258,47 +267,40 @@ public final class SpeedBurstAbility extends Ability {
 				center.add(0.0, 0.35, 0.0), trace.followUp()));
 		AABB area = AABB.ofSize(center, IMPACT_RADIUS * 2.0,
 				IMPACT_RADIUS * 2.0, IMPACT_RADIUS * 2.0);
-		BoundedEntityCandidates.living(level, area, 64,
-				entity -> validImpactTarget(caster, entity))
-				.stream()
-				.sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center)))
-				.limit(MAX_IMPACT_TARGETS)
-				.forEach(target -> applyImpact(level, caster, target, center, trace));
-	}
-
-	/** Requires exposure and at least one permitted harm or movement outcome. */
-	private static boolean validImpactTarget(ServerPlayer caster, LivingEntity target) {
-		return target != caster && target.isAlive() && !AmethystDampening.isDampened(target)
-				&& caster.hasLineOfSight(target)
-				&& (mayDamage((ServerLevel) caster.level(), caster, target)
-				|| mayMove((ServerLevel) caster.level(), caster, target));
-	}
-
-	/** Keeps damage and forced movement as independent protection-policy decisions. */
-	private static void applyImpact(ServerLevel level, ServerPlayer caster, LivingEntity target,
-			Vec3 center, DashTrace trace) {
-		if (mayDamage(level, caster, target)) {
-			target.hurtServer(level, PowerDamage.source(caster), trace.damage());
+		var targets = BoundedEntityCandidates.living(level, area, 64, target ->
+				target != caster && target.isAlive() && !target.isSpectator()
+						&& target.getBoundingBox().distanceToSqr(center) <= IMPACT_RADIUS * IMPACT_RADIUS);
+		targets.sort(Comparator.comparingDouble(target -> target.getBoundingBox().distanceToSqr(center)));
+		int hits = 0;
+		for (var target : targets) {
+			if (!target.isAlive() || !caster.hasLineOfSight(target) || AmethystDampening.isDampened(target)) continue;
+			if (applyImpact(level, caster, target, center, trace) && ++hits >= MAX_IMPACT_TARGETS) break;
 		}
-		if (!mayMove(level, caster, target)) return;
+	}
+
+	/** Snapshot ward protection before a breaking hit. Never bill movement consent for a blocked shove. */
+	private static boolean applyImpact(ServerLevel level, ServerPlayer caster, LivingEntity target,
+			Vec3 center, DashTrace trace) {
+		if (!PowerProtection.hostileTarget(caster, target) || !mayDamage(level, caster, target)) return false;
+		boolean blocked = ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null;
+		boolean harm = target.hurtServer(level, PowerDamage.source(caster), trace.damage());
+		if (blocked) return true;
+		if (!harm) return false;
+		if (!target.isAlive() || target.level() != level || target.isPassenger()
+				|| BodyProxyManager.isProxy(target) || EntityFreezeController.isFrozen(target)
+				|| SpellFieldManager.blocksForcedMovement(level, target, caster.getUUID())) return true;
 		Vec3 impulse = SpeedBurstRules.impactImpulse(center, target.position(), trace.force());
 		impulse = ControlResistance.adjustImpulse(impulse, ControlResistance.outcome(target));
-		if (impulse.lengthSqr() == 0.0) return;
+		if (impulse.lengthSqr() == 0.0 || !PowerProtection.maySteer(caster, target, target.position().add(impulse))
+				|| !PowerProtection.mayForceMove(caster, target)) return true;
 		target.push(impulse.x, impulse.y, impulse.z);
 		target.syncVelocity = true;
+		return true;
 	}
 
 	private static boolean mayDamage(ServerLevel level, ServerPlayer caster, LivingEntity target) {
 		return PowerProtection.mayHarm(caster, target)
 				&& !SpellFieldManager.isSanctuaryProtected(level, target);
-	}
-
-	private static boolean mayMove(ServerLevel level, ServerPlayer caster, LivingEntity target) {
-		return !BodyProxyManager.isProxy(target) && !EntityFreezeController.isFrozen(target)
-				&& PowerProtection.mayForceMove(caster, target)
-				&& !SpellFieldManager.blocksForcedMovement(level, target, caster.getUUID())
-				&& !MagicShieldManager.global().active(
-						target.getUUID(), level.getServer().getTickCount());
 	}
 
 	/** Immutable wake state snapshots potency while the prepared cast adjustment is active. */

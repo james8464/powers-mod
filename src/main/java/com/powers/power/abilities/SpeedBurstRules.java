@@ -70,4 +70,9 @@ public final class SpeedBurstRules {
 	private static boolean finite(Vec3 vector) {
 		return Double.isFinite(vector.x) && Double.isFinite(vector.y) && Double.isFinite(vector.z);
 	}
+
+	/** Same-world teleports must not move a pending dash impact to an unrelated destination. */
+	public static boolean continuous(Vec3 last, Vec3 current) {
+		return last != null && current != null && last.distanceToSqr(current) <= 12.0 * 12.0;
+	}
 }

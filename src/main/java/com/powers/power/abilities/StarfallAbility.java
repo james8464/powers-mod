@@ -292,7 +292,7 @@ public final class StarfallAbility extends Ability {
 				storm.stormRadius * 2.0, 8.0, storm.stormRadius * 2.0);
 		List<Projectile> projectiles = BoundedEntityCandidates.ofClass(level, Projectile.class,
 				bounds, 128,
-				projectile -> projectile.isAlive()
+				projectile -> ProjectileControl.available(projectile)
 						&& (projectile.getOwner() == null
 								|| !projectile.getOwner().getUUID().equals(storm.owner))
 						&& projectile.position().distanceToSqr(storm.center)

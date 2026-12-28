@@ -1,5 +1,13 @@
 package com.powers.gametest;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.util.ReferenceCountUtil;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
+import java.util.UUID;
 import com.powers.magic.runtime.MagicRayCollisionRuntime;
 import com.powers.magic.runtime.MagicRuntime;
 import com.powers.performance.ServerTickProfiler;
@@ -167,12 +175,30 @@ public final class ConnectedBotProfileGameTests {
 		return success;
 	}
 
-	@SuppressWarnings("removal")
+	// GameTestHelper's mock holds every outbound message until the entire run ends.
+	// Consume writes at the client boundary so a long session measures the server's live set.
+	private static ServerPlayer connect(GameTestHelper helper, int index) {
+		var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "profile-" + index), false);
+		var level = helper.getLevel();
+		var bot = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
+			@Override public GameType gameMode() { return GameType.CREATIVE; }
+		};
+		var connection = new Connection(PacketFlow.SERVERBOUND);
+		var channel = new EmbeddedChannel(connection) {
+			@Override protected void handleOutboundMessage(Object message) {
+				ReferenceCountUtil.release(message);
+			}
+		};
+		helper.runBeforeTestEnd(channel::finishAndReleaseAll);
+		level.getServer().getPlayerList().placeNewPlayer(connection, bot, cookie);
+		return bot;
+	}
+
 	private static void connectUntil(GameTestHelper helper, List<ServerPlayer> bots, int target) {
 		Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
 		while (bots.size() < target) {
-			ServerPlayer bot = helper.makeMockServerPlayerInLevel();
 			int index = bots.size();
+			ServerPlayer bot = connect(helper, index);
 			bot.snapTo(origin.add(index % 10, 0.0, index / 10), 0.0F, 0.0F);
 			bot.setPermanentlyInvulnerable(true);
 			PlayerPowers.PlayerPowersData data = PlayerPowers.get(bot);

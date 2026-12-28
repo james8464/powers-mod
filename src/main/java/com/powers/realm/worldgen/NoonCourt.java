@@ -160,6 +160,17 @@ final class NoonCourt extends CastleStone {
 		for (int z=-48;z<=20;z+=4) c.box(81*s,23,z,81*s,24,z+1,STONE);
 		for (int x=49;x<=80;x+=4) c.box(x*s,23,21,(x+1)*s,24,22,STONE);
 		for (int x=55;x<=79;x+=12) standard(x*s,23,19);
+		// A sandstone path in the roof keeps the reading gallery legible
+		// from the top of the steps. The sun inlay repeats between bays.
+		for (int z=-41;z<=12;z++) {
+			int phase=Math.abs(Math.floorMod(z,10)-5);
+			for (int u=-3;u<=3;u++) {
+				int d=Math.abs(u);
+				Block tile=d==3 ? BEAM : d==2 ? ASH : d+phase==0 ? c.lamp :
+						d+phase==1 ? GOLD : Blocks.SMOOTH_SANDSTONE;
+				c.put((63+u)*s,20,z,tile);
+			}
+		}
 		// A sheltered desk runs along the wall walk. The roof stops before the
 		// north tower, leaving a clear passage behind the last reading bay.
 		for (int z=-40;z<=10;z+=10) {
@@ -174,6 +185,10 @@ final class NoonCourt extends CastleStone {
 				c.box(69*s,21,z+1,70*s,21,z+8,BEAM);
 				c.put(69*s,21,z+4,Blocks.CARTOGRAPHY_TABLE);
 				c.put(69*s,22,z+1,Blocks.LANTERN);
+				c.box(72*s,21,z+1,72*s,23,z+3,Blocks.BOOKSHELF);
+				c.box(72*s,24,z+1,72*s,24,z+3,Blocks.SPRUCE_SLAB);
+				c.put(70*s,22,z+6,z%20==0 ? Blocks.POTTED_DANDELION : Blocks.POTTED_OAK_SAPLING);
+				c.put(70*s,22,z+2,Blocks.FLOWER_POT);
 				for (int i=3;i<=5;i++) c.stair(67*s,21,z+i,Blocks.SPRUCE_STAIRS,
 						s==1 ? Direction.WEST : Direction.EAST);
 			}
@@ -183,7 +198,15 @@ final class NoonCourt extends CastleStone {
 			c.box((65+x)*s,y,-43,(65+x)*s,y+1,13,x%8==0 ? OAK : GOLD);
 			for (int z=-42;z<=12;z+=18) c.box((65+x)*s,y-1,z,(65+x)*s,y+2,z,OAK);
 		}
+		// The library stair enters beside the bell tower, then cuts through
+		// the cornice at the top. The outer two treads rest on an open gallery.
+		c.box(46*s,0,20,54*s,0,21,ASH);
+		c.box(46*s,1,20,54*s,4,21,Blocks.AIR);
+		c.box(46*s,5,20,53*s,5,21,BEAM);
+		c.put(51*s,5,20,c.lamp);
+		c.box(46*s,19,-1,48*s,20,-1,STONE);
 		for (int i=1;i<=20;i++) {
+			c.box(46*s,i+1,20-i,49*s,i+4,20-i,Blocks.AIR);
 			if (i>1) c.box(46*s,1,20-i,49*s,i-1,20-i,ASH);
 			for (int x=46;x<=49;x++) c.stair(x*s,i,20-i,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
 		}

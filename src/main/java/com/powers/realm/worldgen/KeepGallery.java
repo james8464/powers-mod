@@ -13,6 +13,7 @@ final class KeepGallery extends CastleStone {
 	KeepGallery(KingdomCanvas c) { super(c); }
 
 	@Override void build() {
+		belfry();
 		if (c.near(-64,19,-32,52)) passage();
 		if (c.near(47,35,77,65)) falconry();
 		if (c.near(-18,-78,18,-42)) bellStages();
@@ -101,6 +102,42 @@ final class KeepGallery extends CastleStone {
 		}
 		spire(x,56,z,12,25,TILE);
 		pennon(x,81,z,Blocks.WOOL.red());
+	}
+
+	/** The bell shaft precedes the projecting stages so their beams key into its masonry. */
+	private void belfry() {
+		if (!c.near(-19,-77,19,-43)) return;
+		for (int s : SIDES) {
+			c.box(-13,1,-60+13*s,13,83,-60+14*s,PALE);
+			c.box(13*s,1,-74,14*s,83,-46,PALE);
+			for (int h=14; h<=80; h+=16) {
+				lancet(0,h,-60+13*s,false,3,12,c.glass,STONE);
+				lancet(13*s,h,-60,true,3,12,c.glass,STONE);
+			}
+			for (int t : SIDES) {
+				int x=13*s, z=-60+13*t;
+				c.box(x-2,1,z-2,x+2,88,z+2,STONE);
+				spire(x,88,z,4,14,BladeKeep.ROOF);
+			}
+		}
+		c.box(-4,1,-54,4,10,-45,Blocks.AIR);
+		arch(0,8,-46,5,false,STONE);
+		for (int s : SIDES) {
+			c.box(10*s,1,-69,11*s,6,-51,Blocks.BOOKSHELF);
+			bench(s*7,-60,Blocks.CARTOGRAPHY_TABLE);
+		}
+		chandelier(0,82,-60,65);
+		battlements(0,83,-60,15,PALE);
+		for (int x=-10;x<=10;x+=5) for (int s : SIDES) {
+			c.box(x-1,84,-60+s*10,x+1,95,-60+s*10,OAK);
+			c.box(s*10,84,-60+x-1,s*10,95,-60+x+1,OAK);
+		}
+		c.box(-11,95,-71,11,96,-49,OAK);
+		c.box(-3,87,-63,3,91,-57,c.trim);
+		c.box(-4,86,-64,4,87,-56,Blocks.RAW_GOLD_BLOCK);
+		c.box(0,91,-60,0,95,-60,Blocks.IRON_CHAIN);
+		spire(0,97,-60,16,26,BladeKeep.ROOF);
+		pennon(0,123,-60,Blocks.WOOL.red());
 	}
 
 	private void bellStages() {

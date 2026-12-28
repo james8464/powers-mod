@@ -214,13 +214,16 @@ final class GuildGables extends CrownWing {
 		for(int s:SIDES) {
 			// A choir stall overlooking the organ pipes. The lower arcade stays open.
 			int u=x+8*s;
-			c.box(u-s,10,33,u+s,10,57,PINE);
-			c.box(u-s,11,33,u-s,11,57,Blocks.SPRUCE_FENCE);
+			// Leave a continuous aisle between the lecterns and the rail.
+			c.box(u-2*s,10,33,u+s,10,57,PINE);
+			c.box(u-s,11,33,u-s,13,57,AIR);
+			c.box(u-2*s,11,33,u-2*s,11,57,Blocks.SPRUCE_FENCE);
 			for(int z:new int[]{33,41,49,57}) {
 				c.box(u,1,z,u,10,z,OAK);
 				c.box(u,11,z,u,16,z,IVORY);
-				c.box(u-s,11,z,u-s,12,z,BRASS);
-				c.put(u-s,13,z,Blocks.LANTERN);
+				c.box(u-2*s,11,z,u-2*s,12,z,BRASS);
+				c.put(u-2*s,13,z,Blocks.LANTERN);
+				brace(u,8,z,u-2*s,10,z,PINE);
 				brace(u,7,z,u,10,z+3,PINE);
 				if(z>33)brace(u,7,z,u,10,z-3,PINE);
 				if(z<57)c.box(u,16,z,u,16,z+8,HONEY);

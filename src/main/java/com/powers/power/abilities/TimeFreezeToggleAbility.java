@@ -4,6 +4,7 @@ import com.powers.PowersMod;
 import com.powers.player.PlayerPowers;
 import com.powers.power.ToggleAbility;
 import com.powers.power.state.GlobalTimeStopManager;
+import com.powers.testing.TestingOverrides;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,9 +27,11 @@ public class TimeFreezeToggleAbility extends ToggleAbility {
 		double mspt = player.level().getServer().getAverageTickTimeNanos() / 1_000_000.0;
 		TimeFreezeDrainRules.Forecast forecast = TimeFreezeDrainRules.forecast(
 				data.energy(), data.energyCapacity(), mspt);
-		player.sendSystemMessage(Component.translatable(
-				"ability.powers.time_freeze.forecast",
-				forecast.energyPerSecond(), forecast.safeSeconds()));
+		if (!TestingOverrides.energyDisabled(player.getUUID())) {
+			player.sendSystemMessage(Component.translatable(
+					"ability.powers.time_freeze.forecast",
+					forecast.energyPerSecond(), forecast.safeSeconds()));
+		}
 		if (forecast.lowTpsWarning()) {
 			player.sendSystemMessage(Component.translatable(
 					"ability.powers.time_freeze.low_tps", String.format(

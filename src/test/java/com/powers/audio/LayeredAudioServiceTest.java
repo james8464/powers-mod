@@ -51,9 +51,9 @@ final class LayeredAudioServiceTest {
 		long second = runtime.sent.get(1).payload().eventId();
 		assertNotEquals(first, second);
 
-		runtime.gameTime = 8L;
+		runtime.gameTime = (second >>> LayeredAudioService.EVENT_SEQUENCE_BITS) + 1;
 		LayeredAudioService.deliver(runtime, new Vec3(0, 64, 0), LayeredAudioCue.RUNE_HUM, 1, 1);
-		assertEquals(8L << LayeredAudioService.EVENT_SEQUENCE_BITS,
+		assertEquals(runtime.gameTime << LayeredAudioService.EVENT_SEQUENCE_BITS,
 				runtime.sent.get(2).payload().eventId());
 	}
 
@@ -69,6 +69,21 @@ final class LayeredAudioServiceTest {
 			var cue = runtime.sent.removeLast().payload();
 			assertEquals(runtime.gameTime, cue.emittedGameTime());
 			if (i > 0) assertEquals(previous + 1, cue.eventId());
+			previous = cue.eventId();
+		}
+	}
+
+	@Test
+	void aDifferentDimensionWithAnOlderClockCannotReplayAnEarlierEventId() {
+		var runtime = new FakeRuntime(600L,
+				List.of(new LayeredAudioService.Observer(NEAR, OVERWORLD, 0, 64, 0)));
+		long previous = -1;
+		for (long worldTime : new long[]{600, 41, 600, 42, 601}) {
+			runtime.gameTime = worldTime;
+			LayeredAudioService.deliver(runtime, Vec3.ZERO, LayeredAudioCue.RUNE_HUM, 1, 1);
+			var cue = runtime.sent.removeLast().payload();
+			assertEquals(worldTime, cue.emittedGameTime());
+			org.junit.jupiter.api.Assertions.assertTrue(cue.eventId() > previous);
 			previous = cue.eventId();
 		}
 	}

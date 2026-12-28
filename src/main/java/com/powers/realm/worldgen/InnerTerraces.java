@@ -13,14 +13,16 @@ public final class InnerTerraces {
 
 	// South-east, south-west, north-east and north-west. Allow flood basins and
 	// raised citadel districts in one town without mirroring the contours.
+	// The fourteen-block saddle has two flights of at most six risers and
+	// a level centre. Keep neighbouring floors within twelve blocks.
 	private static final int[][][] SHELVES={
 			{{12,5,3,-3},{-7,3,-4,2},{10,-2,5,4},{6,-5,0,-4}},
 			{{7,-3,4,-2},{11,3,-1,5},{-8,-5,4,2},{10,5,2,-4}},
 			{{10,0,5,-2},{5,-4,4,-3},{11,3,5,1},{-6,5,-4,3}},
-			{{11,5,-1,4},{-8,-5,1,-4},{12,2,5,-2},{9,4,-4,3}},
+			{{11,5,-1,4},{-8,-5,1,-4},{12,2,5,-2},{9,4,-3,3}},
 			{{-9,-5,2,-4},{-11,-3,-5,1},{6,5,-3,-2},{-7,4,-4,5}},
-			{{-10,3,-5,-2},{10,5,-1,4},{-8,-4,5,-1},{12,-2,4,-5}},
-			{{10,5,-3,4},{-9,-4,3,-5},{8,-4,5,2},{12,4,-1,5}}
+			{{-10,2,-5,-2},{10,5,-1,4},{-8,-4,4,-1},{12,0,4,-5}},
+			{{10,5,-2,4},{-9,-4,3,-5},{8,-4,5,2},{12,4,0,5}}
 	};
 
 	public static int height(int colour,int x,int z) {
@@ -46,12 +48,7 @@ public final class InnerTerraces {
 		int city=q.c.index;
 		int dx=side==0 ? 1 : side==2 ? -1 : 0;
 		int dz=side==1 ? 1 : side==3 ? -1 : 0;
-		Block stair=switch (city) {
-			case 1,2 -> Blocks.SMOOTH_SANDSTONE_STAIRS;
-			case 3,4 -> Blocks.SPRUCE_STAIRS;
-			case 5 -> Blocks.TUFF_BRICK_STAIRS;
-			default -> Blocks.STONE_BRICK_STAIRS;
-		};
+		Block stair=StreetCut.tread(city);
 		for (int d=14;d<=214;d++) {
 			int u=sign*d;
 			if (!q.near(u,radius-5,u,radius+5)) continue;
@@ -63,7 +60,9 @@ public final class InnerTerraces {
 			double ridge=Quarry.relief(city,x,z);
 			double drift=3.6*ridge+1.35*noise(x+city*37,z+93,9);
 			double ease=Math.min(1,Math.min(door/6.0,Math.max(0,junction-3)/6.0));
-			double bend=Math.clamp(drift,-2.65,2.65)*ease;
+			double bend=Math.clamp(drift,-1.6,1.6)*ease;
+			int spur=Math.min(Math.abs(d-48),Math.min(Math.abs(d-123),Math.abs(d-187)));
+			bend*=Math.clamp((spur-5)/6.,0,1);
 			double width=1.68+.86*(1-ease)+.29*noise(x-3,z+51,5);
 			if (d<25) {
 				bend*=Math.max(0,d-19)/6.0;
@@ -75,11 +74,11 @@ public final class InnerTerraces {
 				int wx=x-i*dz,wz=z+i*dx;
 				double course=noise(wx+79,wz-57,4);
 				double edge=Math.abs(i-bend)-Math.max(1.52,width+.25*course);
-				if (edge>0) continue;
-				int h=height(city,wx,wz);
+				if (edge>0 && Math.abs(i)>1) continue;
+				int h=StreetCut.level(city,wx,wz);
 				boolean landing=door<=1 && Math.abs(i)<=1;
-				if (!landing && h>height(city,wx-dx,wz-dz)) q.stair(u,0,v,stair,Direction.EAST);
-				else if (!landing && h>height(city,wx+dx,wz+dz)) q.stair(u,0,v,stair,Direction.WEST);
+				if (!landing && h>StreetCut.level(city,wx-dx,wz-dz)) q.stair(u,0,v,stair,Direction.EAST);
+				else if (!landing && h>StreetCut.level(city,wx+dx,wz+dz)) q.stair(u,0,v,stair,Direction.WEST);
 				else q.put(u,0,v,paving(city,course,edge,ridge));
 			}
 		}
@@ -105,6 +104,7 @@ public final class InnerTerraces {
 	static void verge(KingdomCanvas c,int x,int z,int h,int seed,Block turf,int clearance) {
 		int a=Math.abs(x),b=Math.abs(z),city=c.index;
 		int d=Math.min(a,b),r=Math.max(a,b);
+		if (StreetBanks.shape(c,x,z,h,seed,clearance)) return;
 		int reach=Math.min(clearance-1,Math.min(d-24,Math.min(r-86,217-r)));
 		if (reach<=0) return;
 

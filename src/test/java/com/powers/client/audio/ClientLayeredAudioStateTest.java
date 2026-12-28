@@ -20,6 +20,23 @@ final class ClientLayeredAudioStateTest {
 	}
 
 	@Test
+	void repeatedPulsesReachTheListenerDuringAnIndefiniteTimeFreeze() {
+		var state = new ClientLayeredAudioState();
+		long frozen = 42;
+		for (int elapsed = 0; elapsed < 400; elapsed++) {
+			assertTrue(state.acceptTimedEvent(elapsed, frozen, frozen));
+			var expected = elapsed % 4 == 0 ? ClientLayeredAudioState.AdmissionResult.ADMITTED
+					: ClientLayeredAudioState.AdmissionResult.COALESCED;
+			assertEquals(expected, state.admitNow(LayeredAudioCue.RUNE_HUM, 1, 65, 2).result());
+			state.tickListener();
+		}
+		assertEquals(100, state.metrics().admittedOffers());
+		assertFalse(state.acceptTimedEvent(399, frozen, frozen));
+		assertEquals(ClientLayeredAudioState.AdmissionResult.ADMITTED,
+				state.admitNow(LayeredAudioCue.TIME_RELEASE, 1, 65, 2).result());
+	}
+
+	@Test
 	void duplicateAndOlderEventIdsAreIgnored() {
 		var state = new ClientLayeredAudioState();
 		assertTrue(state.acceptEvent(10));

@@ -41,6 +41,12 @@ final class ShadowCompanionMessaging {
 			owner.sendSystemMessage(Component.literal(ShadowLocalDialogue.status()));
 			return;
 		}
+		String briefing = ShadowFieldGuide.answer(owner, question);
+		if (!briefing.isEmpty()) {
+			// Live observations and the owner's journal stay out of shared chat and later model prompts.
+			replyPrivate(owner, briefing);
+			return;
+		}
 		var session = PrivateCompanionManager.session(ownerId);
 		if (session != null) {
 			String advice = session.hunt.answer(question, owner.level().getServer().getTickCount());

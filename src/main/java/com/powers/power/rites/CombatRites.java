@@ -42,7 +42,6 @@ public final class CombatRites {
 		int age, dive, cuts, nextBurn;
 		float lastPitch, lastYaw;
 		double reach = 4.5;
-		boolean borrowed;
 
 		Channel(ServerPlayer owner, String id, boolean dark, LivingEntity target, int life) {
 			player = owner;
@@ -65,16 +64,15 @@ public final class CombatRites {
 		}
 
 		void fly() {
-			if (!player.getAbilities().mayfly) {
-				FLIGHT.tickActive(player, PlayerPowers.get(player));
-				borrowed |= player.getAbilities().mayfly;
-			}
+			if (!player.getAbilities().mayfly) FLIGHT.tickActive(player, PlayerPowers.get(player));
 		}
 
 		void release() {
-			if (!borrowed || ToggleKeyRules.anyOwnsAbility(PlayerPowers.get(player).getActiveToggles(), FLIGHT.id())) return;
+			if (!id.equals("stormheart")) return;
+			var data = PlayerPowers.get(player);
+			if (data.flightSnapshot() < 0 || ToggleKeyRules.anyOwnsAbility(data.getActiveToggles(), FLIGHT.id())) return;
 			FlightAbility.restore(player);
-			if (!player.onGround() && player.isAlive() && !player.isRemoved()) {
+			if (!player.getAbilities().mayfly && !player.onGround() && player.isAlive() && !player.isRemoved()) {
 				player.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING, 100, 0, true, false));
 			}
 		}

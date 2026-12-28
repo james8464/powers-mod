@@ -292,7 +292,7 @@ public final class LightningStrikeAbility extends Ability {
 		int scanLimit = LightningStrikeRules.rankCandidateLimit();
 		List<Projectile> projectiles = BoundedEntityCandidates.collect(level,
 				PROJECTILE_TYPE, bounds, scanLimit,
-				projectile -> projectile.isAlive()
+				projectile -> ProjectileControl.available(projectile)
 						&& !tribunal.groundedProjectiles.contains(projectile.getUUID())
 						&& (projectile.getOwner() == null
 								|| !projectile.getOwner().getUUID().equals(tribunal.owner))

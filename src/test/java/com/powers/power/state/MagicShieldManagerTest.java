@@ -12,6 +12,40 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MagicShieldManagerTest {
 	@Test
+	void shardVolleyPaysEveryHitButOnlySoundsTheFirstContactAndEachFracture() {
+		var manager = new MagicShieldManager();
+		var owner = UUID.randomUUID();
+		manager.raise(owner, 500, 1000);
+		int sounds = 0;
+		for (int i = 0; i < 100; i++) {
+			var impact = manager.absorb(owner, 5, 10);
+			assertTrue(impact.blocked());
+			assertEquals(5, impact.integritySpent());
+			if (impact.audible()) sounds++;
+			assertEquals(i == 99, impact.shattered());
+		}
+		assertEquals(4, sounds);
+		assertFalse(manager.absorb(owner, 1, 10).audible());
+		manager.raise(owner, 100, 1000);
+		assertTrue(manager.absorb(owner, 1, 10).audible());
+	}
+
+	@Test
+	void volleyCadenceIsPerOwnerAndSurvivesRepairs() {
+		var manager = new MagicShieldManager();
+		for (int p = 0; p < 4; p++) {
+			var owner = UUID.randomUUID();
+			manager.raise(owner, 100, 1000);
+			assertTrue(manager.absorb(owner, 1, 0).audible());
+			assertEquals(1, manager.mend(owner, 1, false, 1));
+			assertFalse(manager.absorb(owner, 1, 2).audible());
+			manager.raise(owner, 100, 1000);
+			assertFalse(manager.absorb(owner, 1, 3).audible());
+			assertTrue(manager.absorb(owner, 1, 4).audible());
+		}
+	}
+
+	@Test
 	void sharingRequiresAPlayerCompatibleTarget() {
 		assertTrue(com.powers.power.abilities.ForcefieldRules.mayShare(true, false, 1.0));
 		assertFalse(com.powers.power.abilities.ForcefieldRules.mayShare(false, false, 1.0));

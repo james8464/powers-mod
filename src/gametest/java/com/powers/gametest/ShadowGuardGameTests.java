@@ -14,7 +14,11 @@ import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.AmethystDampening;
+import com.powers.power.abilities.ControlResistance;
+import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.abilities.DimensionalAnchorAbility;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
 import com.powers.power.abilities.EnergyDrainAbility;
 import com.powers.power.abilities.TelekinesisAbility;
 import com.powers.power.abilities.VesselPossessionAbility;
@@ -59,6 +63,39 @@ public final class ShadowGuardGameTests {
 	private static ShadowCompanionEntity defender(ServerPlayer owner) {
 		summon(owner);
 		return PrivateCompanionManager.body(owner.getUUID()).orElseThrow();
+	}
+
+	@GameTest(padding = 48)
+	public void shadowGripRespectsBreakingShellsAndBossResistance(GameTestHelper helper) {
+		var caster = survival(helper, 1);
+		var target = survival(helper, 5);
+		var level = helper.getLevel();
+		var boss = helper.spawn(EntityTypes.RAVAGER, new BlockPos(4, 2, 4));
+		boss.setNoAi(true);
+		boss.addTag(ControlResistance.RESISTED_TAG);
+		try {
+			var shadow = arm(caster, true);
+			var context = new ShadowPowerExecutor.ExecutionContext(caster, false, level.getServer().getTickCount(), true);
+			var grip = ShadowPowerCatalogue.find("telekinesis");
+			float health = target.getHealth();
+			helper.assertTrue(ForcefieldAbility.grantWard(target, target, 1, false), "Ward did not start");
+			var impact = ShadowPowerExecutor.execute(level, shadow, target, grip, context);
+			helper.assertTrue(impact.success() && ForcefieldAbility.wardOwner(target, context.serverTick()) == null,
+					"Breaking a ward should cost Shadow one cast");
+			helper.assertTrue(target.getHealth() == health && target.getDeltaMovement().lengthSqr() == 0
+					&& !target.hasEffect(MobEffects.SLOWNESS), "Last point of ward let damage or control through");
+			shadow.setEnergy(1800);
+			var hit = ShadowPowerExecutor.execute(level, shadow, boss, grip, context);
+			var slow = boss.getEffect(MobEffects.SLOWNESS);
+			helper.assertTrue(hit.success() && slow != null && slow.getDuration() == 30
+					&& boss.getDeltaMovement().length() > .3 && boss.getDeltaMovement().length() < .5,
+					"Shadow ignored the boss's reduced stun or impulse");
+		} finally {
+			boss.discard();
+			ForcefieldAbility.clear(target.getUUID());
+			PrivateCompanionManager.forget(caster);
+		}
+		helper.succeed();
 	}
 
 	@GameTest(padding = 48)

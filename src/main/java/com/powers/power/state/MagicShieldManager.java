@@ -16,6 +16,7 @@ import java.util.Optional;
  */
 public final class MagicShieldManager {
 	private static final MagicShieldManager GLOBAL = new MagicShieldManager();
+	private static final int WARD_SOUND_INTERVAL = 4;
 	private static final Impact MISSED = new Impact(false, false, 0.0f, 0, false,
 			0.0F, 0.0F, false);
 	private final Map<UUID, ShieldState> shields = new HashMap<>();
@@ -52,9 +53,9 @@ public final class MagicShieldManager {
 			float maximum = Math.max(current.maximum(), integrity);
 			float repaired = Math.min(maximum, current.integrity() + integrity);
 			shields.put(owner, new ShieldState(sourceOwner, maximum, repaired,
-					Math.max(current.expiresAt(), expiresAt), current.reflective() || reflective, dark));
+					Math.max(current.expiresAt(), expiresAt), current.reflective() || reflective, dark, current.nextSound()));
 		} else {
-			shields.put(owner, new ShieldState(sourceOwner, integrity, integrity, expiresAt, reflective, dark));
+			shields.put(owner, new ShieldState(sourceOwner, integrity, integrity, expiresAt, reflective, dark, Long.MIN_VALUE));
 		}
 		return true;
 	}
@@ -78,12 +79,17 @@ public final class MagicShieldManager {
 				cost, state.integrity(), true);
 		float remaining = decision.remainingIntegrity();
 		boolean shattered = decision.shattered();
+		// Let the first contact ring once per volley, retaining the warning at each fracture.
+		// The damage ledger and projectile callbacks still see every contact.
+		int stage = fractureStage(state.maximum(), remaining);
+		boolean audible = shattered || stage != fractureStage(state.maximum(), state.integrity())
+				|| currentTick >= state.nextSound();
 		if (shattered) shields.remove(owner);
 		else shields.put(owner, new ShieldState(state.sourceOwner(), state.maximum(), remaining,
-				state.expiresAt(), state.reflective(), state.dark()));
+				state.expiresAt(), state.reflective(), state.dark(),
+				audible ? currentTick + WARD_SOUND_INTERVAL : state.nextSound()));
 		return new Impact(true, shattered, remaining,
-				fractureStage(state.maximum(), remaining), state.reflective(),
-				damage, decision.integritySpent(), state.dark());
+				stage, state.reflective(), damage, decision.integritySpent(), state.dark(), audible);
 	}
 
 	/** A matching donor can mend damage but cannot take over or extend a ward. */
@@ -93,7 +99,7 @@ public final class MagicShieldManager {
 		float restored = Math.min(offered, state.maximum - state.integrity);
 		if (restored <= 0) return 0;
 		shields.put(owner, new ShieldState(state.sourceOwner, state.maximum, state.integrity + restored,
-				state.expiresAt, state.reflective, dark));
+				state.expiresAt, state.reflective, dark, state.nextSound()));
 		return restored;
 	}
 
@@ -165,12 +171,18 @@ public final class MagicShieldManager {
 	/** Result of an attempted impact absorption. */
 	public record Impact(boolean blocked, boolean shattered, float integrity,
 			int fractureStage, boolean reflective, float blockedDamage,
-			float integritySpent, boolean dark) {
+			float integritySpent, boolean dark, boolean audible) {
+		/** Preserves the original constructor for external callers without volley timing. */
+		public Impact(boolean blocked, boolean shattered, float integrity, int fractureStage, boolean reflective,
+				float blockedDamage, float integritySpent, boolean dark) {
+			this(blocked, shattered, integrity, fractureStage, reflective, blockedDamage, integritySpent, dark, blocked);
+		}
 	}
 
 	public record ShieldSnapshot(UUID sourceOwner, float maximum, float integrity, long expiresAt,
 			boolean reflective, int fractureStage, boolean dark) { }
 
-	private record ShieldState(UUID sourceOwner, float maximum, float integrity, long expiresAt, boolean reflective, boolean dark) {
+	private record ShieldState(UUID sourceOwner, float maximum, float integrity, long expiresAt,
+			boolean reflective, boolean dark, long nextSound) {
 	}
 }

@@ -15,6 +15,7 @@ import com.powers.fx.PowerFx;
 import com.powers.magic.fx.MagicFxEvent;
 import com.powers.network.MagicFxPackets;
 import com.powers.power.AmethystDampening;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.power.abilities.ThunderclapRules;
 import com.powers.power.PowerDamage;
 import com.powers.protection.PowerProtection;
@@ -93,8 +94,7 @@ public final class FirstVesselCombat {
 		Vec3 center = boss.position();
 		for (Projectile projectile : BoundedEntityCandidates.ofClass(level, Projectile.class,
 				AABB.ofSize(center, 48.0, 48.0, 48.0), FirstVesselRules.MAX_CANDIDATES,
-				projectile -> projectile.isAlive() && projectile.getOwner() != boss
-						&& projectile.getType() != net.minecraft.world.entity.EntityTypes.TRIDENT
+				projectile -> ProjectileControl.available(projectile) && projectile.getOwner() != boss
 						&& projectile.distanceToSqr(center) <= 24.0 * 24.0
 						&& !PowerProtection.isSafeZone(level, projectile.position()))) {
 			if (!boss.hasLineOfSight(projectile)) continue;

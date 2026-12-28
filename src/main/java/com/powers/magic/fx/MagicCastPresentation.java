@@ -40,6 +40,15 @@ public record MagicCastPresentation(String soundCue, int intensity, int genericB
 				|| "darkness_infusion".equals(actionId) || "purification".equals(actionId);
 	}
 
+	/** Keep ceremony visuals when the ability already plays its own cast sound. */
+	public static boolean needsGenericSound(MagicActionDefinition action) {
+		return action.genericCeremony() && switch (action.id().value()) {
+			case "time_freeze", "chrono_stop", "thunderclap", "ice_manipulation", "energy_drain",
+					"vessel_possession", "astral_projection" -> false;
+			default -> true;
+		};
+	}
+
 	/** Resolves a bounded profile from immutable action mechanics. */
 	public static MagicCastPresentation forAction(MagicActionDefinition action) {
 		return forAction(action, 0, Set.of());

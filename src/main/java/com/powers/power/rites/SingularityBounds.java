@@ -19,12 +19,7 @@ final class SingularityBounds {
 	}
 
 	static boolean loaded(ServerLevel level, AABB area) {
-		if (!level.getWorldBorder().isWithinBounds(area) || area.minY < level.getMinY() || area.maxY >= level.getMaxY())
-			return false;
-		for (int x = (int) Math.floor(area.minX) >> 4; x <= (int) Math.floor(area.maxX) >> 4; x++)
-			for (int z = (int) Math.floor(area.minZ) >> 4; z <= (int) Math.floor(area.maxZ) >> 4; z++)
-				if (level.getChunkSource().getChunkNow(x, z) == null) return false;
-		return true;
+		return LoadedChunks.insideWorld(level, area);
 	}
 
 	static boolean permitted(ServerLevel level, ServerPlayer owner, Vec3 center) {

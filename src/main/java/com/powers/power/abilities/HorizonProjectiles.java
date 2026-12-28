@@ -1,7 +1,6 @@
 package com.powers.power.abilities;
 
 import com.powers.power.AmethystDampening;
-import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.protection.PowerProtection;
 import com.powers.util.BoundedEntityCandidates;
@@ -29,7 +28,7 @@ public final class HorizonProjectiles {
 	}
 
 	private static boolean eligible(ServerPlayer owner, Projectile shot) {
-		if (shot.isRemoved() || shot.isPassenger() || shot.isVehicle() || EntityFreezeController.isFrozen(shot)
+		if (!ProjectileControl.available(shot)
 				|| !(shot instanceof Arrow || shot instanceof SpectralArrow
 				|| shot instanceof LargeFireball || shot instanceof SmallFireball)) return false;
 		double speed = shot.getDeltaMovement().lengthSqr();

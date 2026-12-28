@@ -2,6 +2,7 @@ package com.powers.boss;
 
 import com.powers.entity.FirstVessel;
 import com.powers.power.AmethystDampening;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
@@ -46,7 +47,7 @@ public final class FirstVesselEncounterSnapshot {
 		var center = vessel.getBoundingBox().getCenter();
 		int incoming = BoundedEntityCandidates.ofClass(level, Projectile.class,
 				AABB.ofSize(vessel.position(), 24.0, 24.0, 24.0), FirstVesselRules.MAX_CANDIDATES,
-				projectile -> projectile.isAlive() && projectile.getOwner() != vessel
+				projectile -> ProjectileControl.available(projectile) && projectile.getOwner() != vessel
 						&& onCourse(center.subtract(projectile.position()), projectile.getDeltaMovement())).size();
 		boolean lineOfSight = vessel.getSensing().hasLineOfSight(target);
 		boolean warded = PowerProtection.isSafeZone(level, target.position())

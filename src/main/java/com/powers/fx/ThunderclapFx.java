@@ -17,8 +17,8 @@ public final class ThunderclapFx {
 	public static void release(ServerLevel level, Vec3 origin, Vec3 direction, double range,
 			ThunderclapRules.Echo echo, Vec3 echoPoint) {
 		boolean cave = echo == ThunderclapRules.Echo.CAVE;
-		PowerFx.sound(level, origin, PowersSounds.THUNDERCLAP, 2.2F, cave ? .87F : 1F);
-		PowerFx.sound(level, origin, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, .78F);
+		PowerFx.sound(level, origin, PowersSounds.THUNDERCLAP, .97F, cave ? .91F : 1F);
+		PowerFx.sound(level, origin, SoundEvents.GENERIC_EXPLODE.value(), .44F, .84F);
 		PowerFx.clarityBurst(level, origin, ParticleTypes.GUST, 2, .28, .035);
 		Vec3 side = new Vec3(-direction.z, 0, direction.x).normalize();
 		for (double d = 2; d < Math.min(range - 1.5, 18); d += 3) {
@@ -39,6 +39,6 @@ public final class ThunderclapFx {
 				}
 			}
 		}
-		if (cave) PowerFx.sound(level, echoPoint, SoundEvents.GENERIC_EXPLODE.value(), .5F, .52F);
+		if (cave) PowerFx.sound(level, echoPoint, PowersSounds.THUNDER_ECHO, .62F, .95F);
 	}
 }

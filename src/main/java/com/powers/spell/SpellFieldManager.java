@@ -3,6 +3,7 @@ package com.powers.spell;
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
 import com.powers.fx.VisualLightning;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.power.abilities.VoidBeamRules;
 import com.powers.power.state.PowerEntityState;
 import com.powers.magic.MagicActionId;
@@ -310,14 +311,15 @@ public final class SpellFieldManager {
 		AABB area = AABB.ofSize(field.center(), field.radius() * 2, 5, field.radius() * 2);
 		if (field.kind() == SpellFieldKind.KINETIC_WARD) {
 			for (Projectile projectile : BoundedEntityCandidates.ofClass(level, Projectile.class,
-					area, 128, Projectile::isAlive)) {
+					area, 128, ProjectileControl::available)) {
 				if (projectile.getOwner() != null && projectile.getOwner().getUUID().equals(field.owner())) continue;
 				// One projectile may cross several ticks of the ring, but may only
 				// reverse once; this prevents jitter and reflection ping-pong.
 				if (!PowerEntityState.tryReflect(projectile, 1)) continue;
 				projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.65));
 				ServerPlayer owner = level.getServer().getPlayerList().getPlayer(field.owner());
-				if (owner != null) projectile.setOwner(owner);
+				if (owner != null) ProjectileControl.transferOwner(projectile, owner);
+				projectile.syncVelocity = true;
 				PowerFx.burst(level, projectile.position(), ParticleTypes.ELECTRIC_SPARK, 2, 0.1, 0.03);
 			}
 		}

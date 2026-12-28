@@ -53,6 +53,8 @@ public final class BellwakeCampaign {
 	public static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 10 != 0) return;
 		for (var player : server.getPlayerList().getPlayers()) {
+			if (player.getZ() < -1800 && player.getUseItem().is(net.minecraft.world.item.Items.BRUSH)
+					&& canListen(player)) SevenFares.brush(player);
 			if (Math.abs(player.getX() - X) > 85 || Math.abs(player.getZ() - Z) > 85) continue;
 			var realm = RealmAtlas.of(player.level());
 			if (realm == null || !canListen(player)) continue;
@@ -144,6 +146,7 @@ public final class BellwakeCampaign {
 			if (decision == 0) guide(player, story, log);
 			else if (log.contains("bellwake_reunion")) say(player, story, story.memory(log));
 		}
+		note(player, SevenFares.journal(log));
 		if (FERRY.decision(log) != 0) conclusion(player, log);
 		return 1;
 	}

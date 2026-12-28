@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.mind.BodyProxyManager;
 import com.powers.PowersBlocks;
 import com.powers.config.ResolvedPowerPolicy;
 import com.powers.magic.participant.MagicParticipants;
@@ -53,7 +54,7 @@ public final class ShadowSenses {
 
 	private ShadowSenses() {}
 
-	private static boolean bound(ServerPlayer owner, ShadowCompanionEntity body) {
+	static boolean bound(ServerPlayer owner, ShadowCompanionEntity body) {
 		return body != null && body.isAlive() && owner.getUUID().equals(body.ownerId())
 				&& owner.isAlive() && owner.level() == body.level();
 	}
@@ -155,7 +156,8 @@ public final class ShadowSenses {
 
 	// Sensing must never spend the owner's Empyrean Jewel surcharge merely by sweeping a crowd.
 	static boolean observable(ServerPlayer owner, LivingEntity target) {
-		if (target.isInvisible() || target.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY)
+		if (BodyProxyManager.isProxy(target) || target.isInvisible()
+				|| target.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY)
 				|| target.isSpectator() || !observable(owner, target.blockPosition(), target.getUUID())) return false;
 		if (target instanceof ServerPlayer player) {
 			return !ResolvedPowerPolicy.resolve((ServerLevel) player.level()).requireLocatorConsent()
@@ -192,7 +194,7 @@ public final class ShadowSenses {
 		};
 	}
 
-	private static String name(LivingEntity target) {
+	static String name(LivingEntity target) {
 		String text = target.getName().getString().replaceAll("[\\p{Cntrl}§]", "").strip();
 		return text.substring(0, Math.min(48, text.length()));
 	}

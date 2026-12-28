@@ -1,0 +1,130 @@
+package com.powers.companion;
+
+import com.powers.entity.CombatCombinations;
+import com.powers.entity.FirstVessel;
+import com.powers.player.PlayerPowers;
+import com.powers.realm.ColourKingdom;
+import com.powers.realm.SevenFares;
+import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.util.BoundedEntityCandidates;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
+final class ShadowFieldGuide {
+	enum Topic { NONE, VESSEL, FARE, THRONE, CREATURE, NEAREST }
+
+	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|can|could|is|are|"
+			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
+	private static final Pattern FOE = Pattern.compile("\\b(?:vessel|boss|he|him|his|seals?|world suture|last firmament)\\b");
+	private static final Pattern MOVE = Pattern.compile("\\b(?:cast(?:ing)?|channel(?:ling|ing)?|charging|winding up|"
+			+ "doing|up to|attack|preparing|spell|interrupt|stop|break|counter|beat|survive|seals?|lightning|bolts?|weakness)\\b");
+	private static final Pattern BODY = Pattern.compile("\\b(?:mob|creature|enemy|monster|target|beast|looking at|aiming at)\\b");
+
+	private ShadowFieldGuide() {}
+
+	static boolean privateQuestion(ShadowRequest request) {
+		return request.kind() == ShadowRequest.Kind.CONVERSE && topic(request.original()) != Topic.NONE;
+	}
+
+	static Topic topic(String line) {
+		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
+		String q = line.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceAll("\\s+", " ");
+		if (!QUESTION.matcher(q).find()) return Topic.NONE;
+		if (q.matches(".*\\b(?:fares?|ferry receipts?|ferry tickets?)\\b.*")) return Topic.FARE;
+		if (q.matches(".*\\bthrones?\\b.*")) return Topic.THRONE;
+		if (FOE.matcher(q).find() && MOVE.matcher(q).find()) return Topic.VESSEL;
+		if (BODY.matcher(q).find() && q.matches(".*\\b(?:health|hp|hearts?|hurt|wounded|status|condition|"
+				+ "burning|frozen|weak|shielded|attacking|doing|looking at|aiming at)\\b.*")) {
+			return q.matches(".*\\b(?:nearest|closest|nearby)\\b.*") ? Topic.NEAREST : Topic.CREATURE;
+		}
+		return Topic.NONE;
+	}
+
+	static String answer(ServerPlayer owner, String question) {
+		Topic topic = topic(question);
+		if (topic == Topic.NONE) return "";
+		if (topic == Topic.FARE || topic == Topic.THRONE) {
+			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
+					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
+		}
+		var shadow = PrivateCompanionManager.body(owner.getUUID()).orElse(null);
+		if (!ShadowSenses.bound(owner, shadow)) return "Call me out of the blade. I need a look at them.";
+		if (ShadowMagicState.blockedNow(owner, shadow)) return ShadowBattleMemory.suppression(owner);
+		if (topic == Topic.CREATURE) {
+			var aimed = ShadowSenses.sight(owner).entity();
+			return aimed instanceof Mob mob && visible(owner, mob) ? condition(owner, mob)
+					: "Put a creature in your sights. I’ll tell you where it hurts.";
+		}
+		if (topic == Topic.VESSEL) {
+			var vessel = nearest(owner, FirstVessel.class);
+			return vessel != null ? warning(vessel.telegraph())
+					: "I need a clear look at the First Vessel. Keep him within thirty-two blocks.";
+		}
+		var mob = nearest(owner, Mob.class);
+		return mob == null ? "No creature I can read within thirty-two blocks." : condition(owner, mob);
+	}
+
+	private static <T extends Mob> T nearest(ServerPlayer owner, Class<T> type) {
+		return BoundedEntityCandidates.ofClass(owner.level(), type, owner.getBoundingBox().inflate(32), 32,
+				mob -> visible(owner, mob)).stream()
+				.min(Comparator.comparingDouble((T mob) -> owner.distanceToSqr(mob))).orElse(null);
+	}
+
+	private static boolean visible(ServerPlayer owner, Mob mob) {
+		return mob.isAlive() && !(mob instanceof ShadowCompanionEntity) && owner.distanceToSqr(mob) <= 32 * 32
+				&& ShadowSenses.observable(owner, mob) && ShadowSenses.loaded(owner.level(), owner.position(), mob.position())
+				&& owner.hasLineOfSight(mob);
+	}
+
+	private static String condition(ServerPlayer owner, Mob mob) {
+		double health = mob instanceof FirstVessel v ? v.effectiveHealth() : mob.getHealth();
+		double max = mob instanceof FirstVessel v ? v.effectiveMaximumHealth() : mob.getMaxHealth();
+		float ward = CombatCombinations.wardIntegrity(owner.level(), mob);
+		return ShadowSenses.name(mob) + " has " + (int) Math.ceil(health) + "/" + (int) Math.ceil(max) + " HP."
+				+ (ward > 0 ? " Ward at " + (int) Math.ceil(ward) + "." : "")
+				+ (mob.getTarget() == owner ? " It wants you." : "")
+				+ (mob.isOnFire() ? " It’s burning." : "")
+				+ (CombatCombinations.chilled(mob) ? " Chilled. Shatter it." : "");
+	}
+
+	static String warning(FirstVessel.Telegraph cast) {
+		if (cast == null) return "His hands are quiet. When the seals appear, hit him with Lightning Strike. One bolt per seal.";
+		if (cast.seals() > 0) {
+			String move = cast.power().equals("world_suture") ? "World Suture" : "Last Firmament";
+			return move + ". " + (cast.seals() == 1 ? "One seal left." : cast.seals() + " seals left.")
+					+ " Land one direct Lightning Strike per seal. If you’re late, get behind stone.";
+		}
+		if (cast.power().equals("reconstitution")) return "Reconstitution. He wants a quarter of his life back. "
+				+ "Cost him 8% of his maximum health during the ritual or catch him in a Light field.";
+		String name = cast.power().replace('_', ' ');
+		return "He’s casting " + name + ". " + (cast.requiresSight()
+				? "Break his line of sight before he finishes." : "No storm seals. Save your lightning.");
+	}
+
+	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		String words = " " + question.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", " ") + " ";
+		ColourKingdom goal = null;
+		for (var city : ColourKingdom.ALL) {
+			String name = city.title().substring(city.title().lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
+			if (words.contains(" " + city.id() + " ") || words.contains(" " + name + " ")) {
+				goal = city;
+				break;
+			}
+			if (topic == Topic.THRONE && middle && Math.hypot(x - city.x(), z - city.z()) <= 512) goal = city;
+		}
+		if (goal == null && topic == Topic.THRONE) return "Seven thrones. Give me a colour.";
+		if (goal == null) goal = SevenFares.next(log).orElse(null);
+		if (goal == null) return "You have all seven fares. Iven counted eight passengers. Read his last page.";
+		boolean local = middle && Math.hypot(x - goal.x(), z - goal.z()) <= 512;
+		String approach = local ? "" : "Take the " + goal.id() + " gate in Middleworld’s Rainbow Hub at "
+				+ (ColourKingdom.HUB_X + goal.gateX()) + ", 65, " + (ColourKingdom.HUB_Z + goal.gateZ()) + ". ";
+		return approach + goal.title() + ". " + (topic == Topic.FARE ? "Brush the copper" : "Look for the copper")
+				+ " at " + SevenFares.copper(goal) + ", at the foot of the throne.";
+	}
+}

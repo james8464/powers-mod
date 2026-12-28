@@ -63,6 +63,28 @@ class HouseLayoutTest {
 	}
 
 	@Test
+	void mansardWorkroomsKeepFullHeadroomOnBothStepsAndAtTheLanding() {
+		for(int[] size:FOOTPRINTS) {
+			int w=size[0],d=size[1];
+			Volume lot=new Volume(-w-1,w+1,-d-1,d+2);
+			for(int city=0;city<7;city++) for(int seed=0;seed<12;seed++) {
+				if (!HouseLoft.fits(city,w,12,seed,false)) continue;
+				int key=seed;
+				lot.compare("loft "+city+" "+key,city,p->HousePlan.HALL.raise(p,w,d,2,key));
+				for(int x=1-w;x<=2-w;x++) {
+					for(int step=0;step<6;step++) {
+						assertTrue(lot.block(x,7+step,3-step).is(Blocks.SPRUCE_STAIRS));
+						lot.clear(x,7+step,3-step);
+					}
+					lot.clear(x,12,-3);
+				}
+				for(int x=1-w;x<=0;x++) lot.clear(x,12,-3);
+				for(int z=-3;z<=d-2;z++) lot.clear(0,12,z);
+			}
+		}
+	}
+
+	@Test
 	void avenueFrontsLeaveBothTravelLanesAndAllPostApproachesOpen() {
 		Volume bank=new Volume(-24,24,85,216);
 		for (int colour=0; colour<7; colour++) {
@@ -76,6 +98,7 @@ class HouseLayoutTest {
 		int seed=17*colour+31*side+13*sign+16;
 		String name="avenue "+colour+" side "+side+" bank "+sign;
 		bank.compare(name,colour,p -> VillageFronts.bank(p,sign,side,seed));
+		HouseFurnitureTest.verifySupport(name,bank.blocks,bank.width,bank.area,bank.left,-1,bank.front);
 		for (int z=86; z<=216; z++) for (int x=-2; x<=2; x++) bank.clear(x,0,z);
 		for (int x=3; x<=6; x++) {
 			bank.clear(-x,0,124);

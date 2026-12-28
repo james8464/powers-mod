@@ -8,6 +8,7 @@ import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.FlightAbility;
+import com.powers.power.rites.CombatRites;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.GameType;
@@ -72,6 +73,52 @@ public final class FlightGameTests {
 			GameTestHelper helper) {
 		survivalPilot(helper, player -> verifyPermissions(helper, player));
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 30)
+	public void stormheartAndFlightShareOneSurvivalGrant(GameTestHelper helper) {
+		survivalPilot(helper, player -> {
+			var data = PlayerPowers.get(player);
+			data.setSlots(player, java.util.List.of("powers:flight", "powers:fireball", "powers:forcefield"));
+			data.forceRestoreEnergy();
+			var flight = new FlightAbility();
+			var flags = player.getAbilities();
+			String key = flight.id().toString();
+			var success = AbilityActivationService.Result.ACTIVATED;
+			try {
+				helper.assertTrue(AbilityActivationService.activate(player, flight, key) == success, "Flight failed");
+				helper.assertTrue(CombatRites.cast(player, "stormheart", false), "Stormheart failed");
+				helper.assertTrue(AbilityActivationService.activate(player, flight, key) == success
+						&& flags.mayfly && flags.flying, "Flight shutdown broke Stormheart hover");
+				CombatRites.clear(player.getUUID());
+				helper.assertTrue(!flags.mayfly && !flags.flying, "Stormheart left a flight grant behind");
+
+				helper.assertTrue(CombatRites.cast(player, "stormheart", true), "Dark Stormheart failed");
+				helper.assertTrue(AbilityActivationService.activate(player, flight, key) == success, "Flight restart failed");
+				CombatRites.clear(player.getUUID());
+				helper.assertTrue(flags.mayfly && flags.flying, "Stormheart shutdown broke Flight hover");
+				helper.assertTrue(AbilityActivationService.activate(player, flight, key) == success
+						&& !flags.mayfly && !flags.flying, "Flight left a Stormheart grant behind");
+			} finally {
+				CombatRites.clear(player.getUUID());
+			}
+		});
+		helper.succeed();
+	}
+
+	@GameTest(padding = 26, maxTicks = 80)
+	public void teleportCannotCarryDashDamage(GameTestHelper helper) {
+		MovementInteractionChecks.teleport(helper);
+	}
+
+	@GameTest(padding = 48)
+	public void overdriveAndDashRespectTeams(GameTestHelper helper) {
+		MovementInteractionChecks.protectedContact(helper);
+	}
+
+	@GameTest(padding = 18, maxTicks = 40)
+	public void overdriveBendsOnlyExposedIncomingShots(GameTestHelper helper) {
+		MovementInteractionChecks.deflection(helper);
 	}
 
 	private static void survivalPilot(GameTestHelper helper, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> verify) {

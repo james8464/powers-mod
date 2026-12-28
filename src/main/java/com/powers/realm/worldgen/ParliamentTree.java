@@ -103,6 +103,13 @@ final class ParliamentTree extends CrownLandmarks {
 			course(0,y,Z,r-1,r,r%4==1 ? c.roof : SAPWOOD);
 		}
 		for (int s : SIDES) {
+			// Two shoots open from the side lintel above the old root tunnel.
+			for (int t:SIDES) {
+				HallGlass.bud(c,25*s,Z+3*t);
+				c.box(24*s,8,Z+t,24*s,8,Z+5*t,SAPWOOD);
+				c.box(24*s,9,Z+5*t,24*s,14,Z+5*t,BARK);
+				c.put(24*s,13,Z+4*t,c.trim);
+			}
 			// Root brackets curve in under the open floor. The forest side keeps a wider passage.
 			for (int dz : new int[]{-16,-6,6,16}) {
 				int x=(Math.abs(dz)==16 ? 14 : 21)*s, z=Z+dz;

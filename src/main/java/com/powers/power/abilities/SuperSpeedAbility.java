@@ -15,12 +15,12 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
 import com.powers.power.Power;
 import com.powers.power.state.EntityFreezeController;
-import com.powers.power.state.MagicShieldManager;
 import com.powers.progression.ScaledMagicValues;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.PowerMessages;
 import com.powers.util.BoundedEntityCandidates;
+import com.powers.util.LoadedChunks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -33,7 +33,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -65,9 +64,6 @@ public final class SuperSpeedAbility extends Ability {
 	private static final double PRESSURE_STRENGTH = 1.0;
 	private static final double PRESSURE_LIFT = 0.18;
 	private static final double AFTERIMAGE_RADIUS = 8.0;
-	private static final double PROJECTILE_RADIUS = 5.0;
-	private static final double PROJECTILE_CURVE = 0.35;
-	private static final double MAX_PROJECTILE_SPEED = 2.2;
 	private static final Map<UUID, Overdrive> ACTIVE = new LinkedHashMap<>();
 
 	public SuperSpeedAbility() {
@@ -155,12 +151,14 @@ public final class SuperSpeedAbility extends Ability {
 			int age = (int) Math.max(0L, now - overdrive.startedAt);
 			CastPalette.run(overdrive.dark, () -> {
 				tickWake(level, owner, overdrive, inWater, age);
-				tickCollision(level, owner, overdrive, now);
+				if (SpeedBurstRules.continuous(overdrive.lastPosition, owner.position())) {
+					tickCollision(level, owner, overdrive, now);
+				}
 				if (overdrive.afterimage && age > 0 && age % AFTERIMAGE_INTERVAL == 0) {
 					slipHostileMemories(level, owner, overdrive);
 				}
 				if (overdrive.ancientMastery && (age & 1) == 0) {
-					curveHostileProjectiles(level, owner, overdrive);
+					OverdriveDeflection.apply(level, owner, overdrive.curvedProjectiles);
 				}
 			});
 			owner.fallDistance = 0.0F;
@@ -225,8 +223,7 @@ public final class SuperSpeedAbility extends Ability {
 			Overdrive overdrive, Vec3 from) {
 		Vec3 rebound = SuperSpeedRules.rebound(
 				owner.getLookAngle(), REBOUND_BACKWARD, REBOUND_UPWARD);
-		if (rebound.equals(Vec3.ZERO)
-				|| !level.noBlockCollision(owner, owner.getBoundingBox().move(rebound))) return;
+		if (rebound.equals(Vec3.ZERO) || !clearPath(level, owner, rebound)) return;
 		overdrive.secondStepSpent = true;
 		owner.setDeltaMovement(rebound);
 		owner.syncVelocity = true;
@@ -255,21 +252,27 @@ public final class SuperSpeedAbility extends Ability {
 		for (int index = 0; index < Math.min(MAX_PRESSURE_SCAN, candidates.size()); index++) {
 			if (moved >= limit) break;
 			LivingEntity target = candidates.get(index);
+			if (!PowerProtection.hostileTarget(owner, target) || !owner.hasLineOfSight(target)
+					|| !PowerProtection.mayHarm(owner, target)) continue;
 			Vec3 impulse = SuperSpeedRules.pressureImpulse(
 					center, target.position(), PRESSURE_STRENGTH, PRESSURE_LIFT);
-			Vec3 velocity = target.getDeltaMovement().scale(0.35).add(impulse);
-			boolean clearPath = !impulse.equals(Vec3.ZERO)
-					&& level.noBlockCollision(target, target.getBoundingBox().move(velocity));
-			boolean forcefield = MagicShieldManager.global().active(
-					target.getUUID(), level.getServer().getTickCount());
+			Vec3 velocity = ControlResistance.adjustImpulse(
+					target.getDeltaMovement().scale(.35).add(impulse), ControlResistance.outcome(target));
+			boolean clearPath = !impulse.equals(Vec3.ZERO) && clearPath(level, target, velocity);
+			boolean forcefield = ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null;
 			SuperSpeedRules.PressureDecision decision = SuperSpeedRules.pressureDecision(
-					PowerProtection.mayForceMove(owner, target),
+					true,
 					AmethystDampening.isDampened(target), BodyProxyManager.isProxy(target),
 					forcefield, SpellFieldManager.blocksForcedMovement(
 							level, target, owner.getUUID()),
 					EntityFreezeController.isFrozen(target), clearPath);
+			// Movement consent may consume a paid override. Ask only when the push can resolve.
+			if (decision == SuperSpeedRules.PressureDecision.MOVE
+					&& (!PowerProtection.maySteer(owner, target, target.position().add(velocity))
+					|| !PowerProtection.mayForceMove(owner, target))) {
+				decision = SuperSpeedRules.PressureDecision.PROTECTED;
+			}
 			if (decision == SuperSpeedRules.PressureDecision.MOVE) {
-				velocity = ControlResistance.adjustImpulse(velocity, ControlResistance.outcome(target));
 				target.setDeltaMovement(velocity);
 				target.syncVelocity = true;
 				target.fallDistance = 0.0F;
@@ -280,6 +283,13 @@ public final class SuperSpeedAbility extends Ability {
 			}
 		}
 		return moved;
+	}
+
+	private static boolean clearPath(ServerLevel level, LivingEntity entity, Vec3 motion) {
+		double speed = motion.lengthSqr();
+		if (!(speed > 1.0E-8 && speed <= 16)) return false;
+		var swept = entity.getBoundingBox().expandTowards(motion);
+		return LoadedChunks.insideWorld(level, swept) && level.noBlockCollision(entity, swept);
 	}
 
 	/** Clears the runner from only nearby hostile target memories that currently see them. */
@@ -300,44 +310,6 @@ public final class SuperSpeedAbility extends Ability {
 			Mob mob = mobs.get(index);
 			mob.setTarget(null);
 			SuperSpeedFx.memorySlip(level, owner.position(), mob.position(), index);
-		}
-	}
-
-	/** Curves at most sixteen approaching non-owner projectiles once per cast. */
-	private static void curveHostileProjectiles(ServerLevel level, ServerPlayer owner,
-			Overdrive overdrive) {
-		int limit = SuperSpeedRules.projectileLimit(overdrive.ancientMastery);
-		if (limit <= 0 || overdrive.curvedProjectiles.size() >= limit) return;
-		Vec3 center = owner.position().add(0.0, 0.8, 0.0);
-		AABB area = AABB.ofSize(center, PROJECTILE_RADIUS * 2.0,
-				PROJECTILE_RADIUS * 2.0, PROJECTILE_RADIUS * 2.0);
-		List<Projectile> projectiles = BoundedEntityCandidates.ofClass(level, Projectile.class,
-				area, 128,
-				projectile -> projectile.isAlive()
-						&& !overdrive.curvedProjectiles.contains(projectile.getUUID())
-						&& (projectile.getOwner() == null
-								|| (!projectile.getOwner().getUUID().equals(overdrive.owner)
-										&& !owner.isAlliedTo(projectile.getOwner())))
-						&& !PowerProtection.isSafeZone(level, projectile.position())
-						&& projectile.position().distanceToSqr(center)
-								<= PROJECTILE_RADIUS * PROJECTILE_RADIUS
-						&& projectile.getDeltaMovement().dot(
-								center.subtract(projectile.position())) > 0.0);
-		projectiles.sort(Comparator.comparingDouble(
-				projectile -> projectile.position().distanceToSqr(center)));
-		for (Projectile projectile : projectiles) {
-			if (overdrive.curvedProjectiles.size() >= limit) break;
-			Vec3 curved = SuperSpeedRules.curveProjectile(projectile.position(),
-					projectile.getDeltaMovement(), center,
-					PROJECTILE_CURVE, MAX_PROJECTILE_SPEED);
-			if (curved.equals(Vec3.ZERO)
-					|| !level.noBlockCollision(projectile,
-							projectile.getBoundingBox().move(curved))) continue;
-			projectile.setDeltaMovement(curved);
-			projectile.syncVelocity = true;
-			overdrive.curvedProjectiles.add(projectile.getUUID());
-			SuperSpeedFx.projectileCurve(level, projectile.position(), curved,
-					overdrive.curvedProjectiles.size() - 1);
 		}
 	}
 

@@ -1,13 +1,17 @@
 package com.powers.power.abilities;
 
+import com.powers.PowersMod;
 import com.powers.entity.FirstVessel;
 import com.powers.entity.RealmHerald;
 import com.powers.fx.PowerFx;
 import com.powers.power.PowerDamage;
 import com.powers.util.PowerMessages;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,6 +25,10 @@ public final class ControlResistance {
 	public static final String IMMUNE_TAG = "powers.control_immune";
 	public static final String REFLECTED_TAG = "powers.control_reflected";
 	private static final int FEEDBACK_COOLDOWN_TICKS = 20;
+	private static final TagKey<EntityType<?>> IMMUNE_TYPES =
+			TagKey.create(Registries.ENTITY_TYPE, PowersMod.id("control_immune"));
+	private static final TagKey<EntityType<?>> RESISTED_TYPES =
+			TagKey.create(Registries.ENTITY_TYPE, PowersMod.id("control_resisted"));
 	private static final int MAX_FEEDBACK_TARGETS = 256;
 	private static final Map<UUID, Long> LAST_FEEDBACK = new LinkedHashMap<>();
 
@@ -38,9 +46,10 @@ public final class ControlResistance {
 	/** Resolves explicit tags first; major bosses resist instead of silently ignoring control. */
 	public static Outcome outcome(LivingEntity target) {
 		var tags = target.entityTags();
-		return fromFlags(tags.contains(REFLECTED_TAG), tags.contains(IMMUNE_TAG),
-				tags.contains(RESISTED_TAG) || target instanceof FirstVessel
-						|| target instanceof RealmHerald);
+		var type = target.typeHolder();
+		return fromFlags(tags.contains(REFLECTED_TAG), tags.contains(IMMUNE_TAG) || type.is(IMMUNE_TYPES),
+				tags.contains(RESISTED_TAG) || type.is(RESISTED_TYPES)
+						|| target instanceof FirstVessel || target instanceof RealmHerald);
 	}
 
 	/** Pure priority rule used by tests and custom boss integrations. */

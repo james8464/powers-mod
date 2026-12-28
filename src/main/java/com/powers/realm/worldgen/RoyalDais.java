@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import static com.powers.realm.worldgen.CrownLandmarks.SIDES;
 
-/** The device woven at each end of the carpet is repeated in the back of the sovereign's chair. */
+/** Heraldry on the ceremonial carpets and a different approach to each sovereign's chair. */
 final class RoyalDais {
 	private record Court(Block cloth, Block edge, Block frame, Block stair, Block slab, String[] seal) {}
 
@@ -33,6 +33,18 @@ final class RoyalDais {
 					Blocks.CHERRY_STAIRS, Blocks.CHERRY_SLAB,
 					new String[]{"..XXX..", "X..X..X", "XXXXXXX", ".X.X.X.", "..XXX..", "...X...", "..X.X.."})
 	};
+	// Recession of the front edge, measured from the centre line to each side.
+	// The three steps on the processional way always lead to the same floor.
+	private static final int[][] TREADS={
+			{0,0,0,0,0,1,1,2,2,2,3}, // broad armourers' platform
+			{0,0,0,1,1,2,2,1,1,2,3}, // flared textile court
+			{0,0,0,0,0,1,1,2,3,4,5}, // half-round choir
+			{0,0,0,1,2,2,1,1,2,3,3}, // roots
+			{0,0,0,1,2,3,4,4,4,5,5}, // ship's bow
+			{0,0,0,0,1,2,3,3,3,4,5}, // octagonal gallery
+			{0,0,0,2,2,3,3,3,3,3,4}  // narrow bridge to the screen
+	};
+	private static final int[] HALF_WIDTH={4,3,5,2,2,3,2};
 	private final KingdomCanvas c;
 	private final Court k;
 
@@ -47,6 +59,9 @@ final class RoyalDais {
 		room.procession();
 		if (c.near(-10,-43,10,-26)) room.chair();
 		new ThroneCanopies(c).build();
+		new ThroneCraft(c).build();
+		// A worn ferry ticket inset flush with the top tread, readable with a brush.
+		c.put(0,3,-35,Blocks.CUT_COPPER.waxed().exposed());
 		if (c.near(-12,-25,12,11)) new PalaceRooms(c).furnish();
 	}
 
@@ -103,90 +118,29 @@ final class RoyalDais {
 	}
 
 	private void chair() {
-		for (int i=1; i<=3; i++) {
-			int w=11-i, z=-26-i;
-			c.box(-w,i,-43,w,i,z,i==2 ? k.edge : k.frame);
-			for (int x=-5; x<=5; x++) c.stair(x,i,z,k.stair,Direction.NORTH);
-		}
-		c.box(-4,3,-40,4,3,-30,k.edge);
-		c.box(-3,3,-39,3,3,-30,k.cloth);
-		for (int x=-4; x<=4; x++) {
-			int a=Math.abs(x);
-			c.box(x,4,-39,x,12,-39,k.frame);
-			if (a<=3) {
-				for (int j=0; j<7; j++) {
-					c.put(x,12-j,-38,k.seal[j].charAt(x+3)=='X' ? device() : k.cloth);
-				}
-			} else c.box(x,4,-38,x,13,-38,k.edge);
-			if (a<=1) {
+		for (int x=-10;x<=10;x++) {
+			int wing=Math.abs(x);
+			int edge=-27-TREADS[c.index][wing];
+			if (c.index==3 && x<=-5) edge+=2;
+			for (int y=1;y<=3;y++) {
+				int lip=edge-y+1;
+				c.box(x,y,-43,x,y,lip,y==2 ? k.edge : k.frame);
+				if (wing<=HALF_WIDTH[c.index]) c.stair(x,y,lip,k.stair,Direction.NORTH);
+				else if (y<3) c.put(x,y+1,lip,k.slab);
+			}
+			if (wing<=4) c.box(x,3,-40,x,3,Math.min(-30,edge-3),wing==4 ? k.edge : k.cloth);
+			if (wing<=1) {
 				c.stair(x,4,-36,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-				c.box(x,4,-37,x,6-a,-37,k.cloth);
+				c.box(x,4,-37,x,6-wing,-37,k.cloth);
+				c.box(x,4,-38,x,7-wing,-38,k.frame);
+				c.put(x,7-wing,-37,wing==0 ? c.lamp : k.edge);
 			}
 		}
-		for (int s : SIDES) {
+		for (int s:SIDES) {
 			c.box(2*s,4,-37,2*s,5,-35,k.frame);
 			c.put(2*s,6,-35,k.slab);
-			c.put(2*s,6,-37,k.edge);
-			c.box(4*s,4,-37,4*s,5,-36,k.frame);
-			c.put(4*s,6,-36,Blocks.LANTERN);
-			wing(s);
+			c.box(2*s,6,-37,2*s,7,-37,k.edge);
+			c.put(2*s,8,-37,k.slab);
 		}
-		crown();
-	}
-
-	private void crown() {
-		for (int i=-5; i<=5; i++) {
-			int a=Math.abs(i);
-			int extra=switch (c.index) {
-				case 0 -> a%2==0 ? 2 : 0;
-				case 1 -> a>=4 ? 2 : 0;
-				case 2 -> 5-a;
-				case 3 -> a<=1 ? 3 : a==5 ? 1 : 2;
-				case 4 -> a==4 || a==0 ? 3 : a==2 ? 1 : 2;
-				case 5 -> a==5 ? 4 : (5-a)/2;
-				default -> a==0 ? 3 : a<=2 ? 2 : 1;
-			};
-			int h = 13+extra;
-			int lip = c.index==1 || c.index==6 ? -34 : -37;
-			c.box(i,13,-39,i,h,-38,k.frame);
-			c.box(i,h,-39,i,h,lip,k.edge);
-			c.box(i,h+1,-39,i,h+1,lip,k.slab);
-			if (a==4 && lip==-34) c.box(i,4,lip,i,h-1,lip,k.frame);
-			if (a==0) c.put(i,h,lip,c.lamp);
-		}
-	}
-
-	private void wing(int s) {
-		int x=7*s;
-		Direction inward=s<0 ? Direction.EAST : Direction.WEST;
-		switch (c.index) {
-			case 0, 5 -> {
-				c.box(x,4,-37,x,16,-37,k.frame);
-				c.box(x-2,15,-37,x+2,15,-37,k.edge);
-				for (int j=-1; j<=1; j++) {
-					c.box(x+j,7+Math.abs(j),-36,x+j,15,-36,k.cloth);
-					c.put(x+j,10+Math.abs(j),-36,k.edge);
-				}
-				c.put(x,17,-37,c.lamp);
-			}
-			case 3, 6 -> {
-				c.box(x-1,4,-39,x+1,8,-39,Blocks.BOOKSHELF);
-				c.box(x-1,9,-39,x+1,9,-39,k.slab);
-				c.box(x,4,-36,x,11,-36,Blocks.DARK_OAK_LOG);
-				for (int d=-2; d<=2; d++) c.box(x+d,10,-37,x+d,13-Math.abs(d),-35,
-						c.index==3 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.CHERRY_LEAVES);
-			}
-			default -> {
-				for (int d=0; d<3; d++) {
-					int u=x+s*(d-1), h=(c.index==2 ? 14-2*d : 8+d*2);
-					c.box(u,4,-38+d,u,h,-38+d,c.trim);
-					c.put(u,h+1,-38+d,c.lamp);
-					c.put(u,h+2,-38+d,Blocks.END_ROD);
-				}
-			}
-		}
-		c.stair(x,4,-32,k.stair,inward);
-		c.put(x,4,-31,k.frame);
-		c.put(x,5,-31,Blocks.LANTERN);
 	}
 }

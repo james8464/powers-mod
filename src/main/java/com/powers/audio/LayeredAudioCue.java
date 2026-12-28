@@ -22,7 +22,8 @@ public enum LayeredAudioCue {
 	RANK_AWAKEN(14, "rank_awaken", LayeredAudioProfile.WORLD, MixGroup.RITUAL, false),
 	INTERACTION_CLASH(15, "interaction_clash", LayeredAudioProfile.STANDARD, MixGroup.IMPACT, false);
 
-	private static final Map<String, LayeredAudioCue> BY_NAME = java.util.Arrays.stream(values())
+	private static final LayeredAudioCue[] BY_ID = values();
+	private static final Map<String, LayeredAudioCue> BY_NAME = java.util.Arrays.stream(BY_ID)
 			.collect(java.util.stream.Collectors.toUnmodifiableMap(
 					LayeredAudioCue::semanticName, cue -> cue));
 	private final int networkId;
@@ -72,8 +73,8 @@ public enum LayeredAudioCue {
 	}
 
 	public static Optional<LayeredAudioCue> fromNetworkId(int networkId) {
-		return networkId >= 0 && networkId < values().length
-				? Optional.of(values()[networkId]) : Optional.empty();
+		return networkId >= 0 && networkId < BY_ID.length
+				? Optional.of(BY_ID[networkId]) : Optional.empty();
 	}
 
 	public static Optional<LayeredAudioCue> forSemanticName(String semanticName) {

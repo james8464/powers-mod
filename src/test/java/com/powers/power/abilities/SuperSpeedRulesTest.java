@@ -133,4 +133,20 @@ class SuperSpeedRulesTest {
 		assertFalse(SuperSpeedRules.overdriveContinues(
 				true, true, true, false, false, true, 260L, 260L));
 	}
+
+	@Test
+	void fastHeadOnAndOverheadShotsVeerClearWithoutReflecting() {
+		for (var from : java.util.List.of(new Vec3(0, 0, 4), new Vec3(5, 0, 0),
+				new Vec3(0, 4, 0), new Vec3(-3, 1, -2))) {
+			Vec3 curved = SuperSpeedRules.curveProjectile(from, from.scale(-1), Vec3.ZERO, .35, 2.2);
+			assertTrue(curved.dot(from) < 0 && curved.length() <= 2.200001);
+			double closest = -from.dot(curved) / curved.lengthSqr();
+			assertTrue(from.add(curved.scale(closest)).length() > 1.2);
+		}
+		for (double side : new double[] { -.1, .1 }) {
+			var curved = SuperSpeedRules.curveProjectile(new Vec3(0, 0, 3), new Vec3(side, 0, -2),
+					Vec3.ZERO, .35, 2.2);
+			assertTrue(side * curved.x > 0);
+		}
+	}
 }

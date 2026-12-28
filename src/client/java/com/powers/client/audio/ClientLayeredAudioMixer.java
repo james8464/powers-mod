@@ -3,6 +3,7 @@ package com.powers.client.audio;
 import com.powers.PowersSounds;
 import com.powers.PowersMod;
 import com.powers.audio.LayeredAudioCue;
+import com.powers.audio.LayeredAudioLayer;
 import com.powers.audio.LayeredAudioRules;
 import com.powers.network.LayeredAudioPackets;
 import net.minecraft.client.Minecraft;
@@ -33,8 +34,8 @@ public final class ClientLayeredAudioMixer {
 		Vec3 origin = new Vec3(payload.x(), payload.y(), payload.z());
 		Vec3 camera = minecraft.gameRenderer.mainCamera().position();
 		double distance = camera.distanceTo(origin);
-		var rawLayer = payload.cue().profile().layer(distance).orElse(
-				com.powers.audio.LayeredAudioLayer.FAR);
+		var layer = payload.cue().profile().layer(distance);
+		var rawLayer = layer.orElse(LayeredAudioLayer.FAR);
 		Identifier dimension = minecraft.level.dimension().identifier();
 		if (!dimension.equals(payload.dimension())) {
 			record(payload, rawLayer, distance, false, 0.0F, false, "dropped");
@@ -46,19 +47,19 @@ public final class ClientLayeredAudioMixer {
 			return;
 		}
 
-		if (payload.cue().profile().layer(distance).isEmpty()) {
+		if (layer.isEmpty()) {
 			record(payload, rawLayer, distance, false, 0.0F, false, "dropped");
 			return;
 		}
-		Spatial spatial = spatial(minecraft, payload.cue(), origin);
-		boolean obstructed = spatial.obstructed();
-		ClientLayeredAudioState.Admission admission = STATE.admit(payload.cue(),
-				payload.x(), payload.y(), payload.z(), gameTime);
+		ClientLayeredAudioState.Admission admission = STATE.admitNow(payload.cue(),
+				payload.x(), payload.y(), payload.z());
 		if (admission.result() != ClientLayeredAudioState.AdmissionResult.ADMITTED) {
-			record(payload, rawLayer, distance, obstructed, 0.0F, false, "dropped");
+			record(payload, rawLayer, distance, false, 0.0F, false, "dropped");
 			return;
 		}
-		LayeredAudioRules.ResolvedLayer resolved = LayeredAudioRules.resolve(payload.cue(), spatial.distance(),
+		// Burst rejections need no world raycast.
+		boolean obstructed = spatial(minecraft, camera, origin, distance).obstructed();
+		LayeredAudioRules.ResolvedLayer resolved = LayeredAudioRules.resolve(payload.cue(), distance,
 				obstructed, ClientAudioComfortConfig.reducedTinnitus(), payload.gain(),
 				admission.concurrentGlobal()).orElse(null);
 		if (resolved == null) {
@@ -93,24 +94,24 @@ public final class ClientLayeredAudioMixer {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (origin == null || minecraft.player == null || minecraft.level == null || !Float.isFinite(pitch)
 				|| pitch < 0.25F || pitch > 4.0F) return;
-		Spatial spatial = ringing ? new Spatial(0, false) : spatial(minecraft, LayeredAudioCue.CELESTIAL_RING, origin);
-		if (LayeredAudioCue.CELESTIAL_RING.profile().layer(spatial.distance()).isEmpty()) return;
-		long gameTime = minecraft.level.getGameTime();
-		ClientLayeredAudioState.Admission admission = STATE.admit(LayeredAudioCue.CELESTIAL_RING,
-				origin.x, origin.y, origin.z, gameTime);
+		Vec3 camera = minecraft.gameRenderer.mainCamera().position();
+		double distance = ringing ? 0 : camera.distanceTo(origin);
+		if (LayeredAudioCue.CELESTIAL_RING.profile().layer(distance).isEmpty()) return;
+		ClientLayeredAudioState.Admission admission = STATE.admitNow(LayeredAudioCue.CELESTIAL_RING,
+				origin.x, origin.y, origin.z);
 		if (admission.result() != ClientLayeredAudioState.AdmissionResult.ADMITTED) return;
+		Spatial spatial = spatial(minecraft, camera, origin, distance);
 		LayeredAudioRules.ResolvedLayer resolved = LayeredAudioRules.resolve(
 				LayeredAudioCue.CELESTIAL_RING, spatial.distance(), spatial.obstructed(),
 				ClientAudioComfortConfig.reducedTinnitus(), gain,
 				admission.concurrentGlobal()).orElse(null);
 		if (resolved != null) play(minecraft, LayeredAudioCue.CELESTIAL_RING, resolved,
 				ringing && resolved.reducedTinnitus() ? 1.0F : pitch,
-				ringing ? minecraft.gameRenderer.mainCamera().position() : origin);
+				ringing ? camera : origin);
 	}
 
-	private static Spatial spatial(Minecraft minecraft, LayeredAudioCue cue, Vec3 origin) {
-		Vec3 camera = minecraft.gameRenderer.mainCamera().position();
-		double distance = camera.distanceTo(origin);
+	private static Spatial spatial(Minecraft minecraft, Vec3 camera, Vec3 origin, double distance) {
+		if (distance == 0) return new Spatial(0, false);
 		HitResult obstruction = minecraft.level.clip(new ClipContext(camera, origin,
 				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, minecraft.player));
 		return new Spatial(distance, obstruction.getType() != HitResult.Type.MISS);
@@ -155,6 +156,7 @@ public final class ClientLayeredAudioMixer {
 		Identifier dimension = minecraft.level == null ? null : minecraft.level.dimension().identifier();
 		if (lastDimension != null && !lastDimension.equals(dimension)) resetConnectionEpoch();
 		lastDimension = dimension;
+		if (dimension != null && !minecraft.isPaused()) STATE.tickListener();
 	}
 
 	public static ClientLayeredAudioState.Metrics metrics() {

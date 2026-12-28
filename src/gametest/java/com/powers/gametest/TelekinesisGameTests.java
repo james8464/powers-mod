@@ -3,6 +3,8 @@ package com.powers.gametest;
 import com.powers.PowersEntities;
 import com.powers.player.PlayerPowers;
 import com.powers.power.AbilityActivationService;
+import com.powers.power.abilities.ControlResistance;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.power.abilities.TelekinesisAbility;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.protection.ConsentKind;
@@ -40,6 +42,11 @@ public final class TelekinesisGameTests {
 	@GameTest(padding = 48)
 	public void telekinesisSteersOnlyTheChosenMobAndRecastsForFree(GameTestHelper h) {
 		var player = pilot(h, 1);
+		var stand = h.spawn(EntityTypes.ARMOR_STAND, new BlockPos(3, 3, 4));
+		h.assertTrue(ControlResistance.outcome(stand) == ControlResistance.Outcome.IMMUNE,
+				"Immobile display ignored control immunity");
+		h.assertFalse(press(player), "Grabbed an immobile display");
+		stand.discard();
 		var target = h.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(3, 3, 4));
 		var bystander = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 3, 4));
 		target.setNoGravity(true);
@@ -84,8 +91,17 @@ public final class TelekinesisGameTests {
 		var player = pilot(h, 1);
 		var arrow = h.spawn(EntityTypes.ARROW, new BlockPos(3, 4, 5));
 		arrow.setDeltaMovement(0, 0, -1.5);
+		var pickup = arrow.pickup;
+		var pearl = h.spawn(EntityTypes.ENDER_PEARL, new BlockPos(4, 4, 5));
+		pearl.setDeltaMovement(0, 0, -.5);
+		var diverted = h.spawn(EntityTypes.ARROW, new BlockPos(2, 4, 5));
+		diverted.setDeltaMovement(0, 0, -1);
 		Vec3 start = arrow.position();
 		h.assertTrue(press(player) && TelekinesisAbility.suspended(arrow), "Incoming shot escaped capture");
+		h.assertFalse(ProjectileControl.available(arrow), "Another ward could claim an already held arrow");
+		h.assertTrue(!ProjectileControl.available(pearl) && !TelekinesisAbility.suspended(pearl)
+				&& pearl.isAlive() && pearl.getDeltaMovement().z == -.5, "Utility projectile was disturbed");
+		pearl.discard();
 		var shooter = h.spawn(PowersEntities.POWER_TEST_ACTOR, new BlockPos(5, 3, 6));
 		shooter.setNoAi(true);
 		var fireball = new LargeFireball(h.getLevel(), shooter, new Vec3(0, 0, -1), 1);
@@ -97,10 +113,17 @@ public final class TelekinesisGameTests {
 					"Projectile moved before release");
 			h.assertTrue(TelekinesisAbility.suspended(fireball) && fireball.getDeltaMovement().equals(Vec3.ZERO),
 					"A fireball arriving after activation did not stop");
+			h.assertTrue(TelekinesisAbility.suspended(diverted), "Second arrow escaped capture");
+			Vec3 redirected = new Vec3(.125, 0, 0);
+			diverted.setOwner(shooter);
+			diverted.setDeltaMovement(redirected);
 			player.setYRot(-45);
 			h.assertTrue(press(player) && !TelekinesisAbility.suspended(arrow), "Shot stuck");
 			h.assertTrue(arrow.getOwner() == player && arrow.getDeltaMovement().x > 0 && !arrow.isNoGravity(),
 					"Return shot retained its shooter, path or suspended gravity");
+			h.assertTrue(arrow.pickup == pickup, "Reflection changed arrow pickup permission");
+			h.assertTrue(!TelekinesisAbility.suspended(diverted) && diverted.getOwner() == shooter
+					&& diverted.getDeltaMovement().equals(redirected), "Recast stole an external deflection");
 			h.assertTrue(fireball.getOwner() == player && fireball.getDeltaMovement().x > 0,
 					"The fireball did not join the returned volley");
 			h.succeed();

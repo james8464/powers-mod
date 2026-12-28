@@ -46,6 +46,16 @@ final class LayeredAudioProductionBoundaryTest {
 	}
 
 	@Test
+	void warningRefreshesStaySilentAndWardVolleysRespectTheContactBudget() throws Exception {
+		String sky = Files.readString(MAIN.resolve("com/powers/fx/CelestialRuinFx.java"));
+		String renew = sky.substring(sky.indexOf("public static void beam("), sky.indexOf("public static void detonates("));
+		assertTrue(renew.contains("CelestialRuinPackets.Phase.SUSTAIN"));
+		assertFalse(renew.contains("PowerFx.sound("));
+		String ward = Files.readString(MAIN.resolve("com/powers/power/abilities/WardProjectileCollision.java"));
+		assertTrue(ward.contains("if (impact.audible()) PowerFx.sound(level, hit.point(), SoundEvents.GENERIC_EXPLODE"));
+	}
+
+	@Test
 	void everyCatalogueCueHasAProductionOrAcceptanceEmissionPath() throws Exception {
 		StringBuilder consumers = new StringBuilder();
 		for (Path source : productionSources()) {

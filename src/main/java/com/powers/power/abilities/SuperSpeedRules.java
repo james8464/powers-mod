@@ -130,9 +130,20 @@ public final class SuperSpeedRules {
 		if (!finite(position) || !finite(velocity) || !finite(center)
 				|| !Double.isFinite(outwardStrength) || outwardStrength <= 0.0
 				|| !Double.isFinite(maximumSpeed) || maximumSpeed <= 0.0) return Vec3.ZERO;
-		Vec3 radial = new Vec3(position.x - center.x, 0.0, position.z - center.z);
-		if (radial.lengthSqr() <= MIN_LENGTH_SQUARED) return Vec3.ZERO;
-		Vec3 result = velocity.scale(0.82).add(radial.normalize().scale(outwardStrength));
+		Vec3 offset = position.subtract(center);
+		double distance = offset.length();
+		if (!(distance > 1.0E-6) || !Double.isFinite(distance)) return Vec3.ZERO;
+		Vec3 radial = offset.scale(1.0 / distance);
+		Vec3 result = velocity.scale(0.82).add(radial.scale(outwardStrength));
+		double closing = -result.dot(radial);
+		if (closing > 0) {
+			// A radial shove merely slows a head-on arrow. Bend toward its existing passing side.
+			Vec3 side = new Vec3(-radial.z, 0, radial.x);
+			side = side.lengthSqr() > MIN_LENGTH_SQUARED ? side.normalize() : new Vec3(1, 0, 0);
+			double lateral = result.dot(side);
+			double required = 1.4 * closing / Math.max(.5, distance);
+			result = result.add(side.scale(Math.copySign(Math.max(0, required - Math.abs(lateral)), lateral)));
+		}
 		double lengthSquared = result.lengthSqr();
 		if (!Double.isFinite(lengthSquared) || lengthSquared <= MIN_LENGTH_SQUARED) return Vec3.ZERO;
 		if (lengthSquared <= maximumSpeed * maximumSpeed) return result;

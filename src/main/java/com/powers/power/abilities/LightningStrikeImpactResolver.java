@@ -151,6 +151,20 @@ final class LightningStrikeImpactResolver {
 		return new StrikeSite(sky, point, support, counterplay);
 	}
 
+	/** An aimed bolt lands at the feet on solid ground, even for a boss taller than the blast diameter. */
+	private static double impactDistanceSqr(LivingEntity body, Vec3 point, UUID trackedTarget) {
+		return body.getUUID().equals(trackedTarget)
+				? body.getBoundingBox().distanceToSqr(point) : bodyCenter(body).distanceToSqr(point);
+	}
+
+	/** A breaking ward spent this beat. A chain or fork cannot immediately hit the exposed body. */
+	private static void strikeWard(ServerLevel level, ServerPlayer caster, LivingEntity body,
+			float damage, Set<UUID> struck) {
+		if (damage > 0 && struck.add(body.getUUID())) {
+			body.hurtServer(level, new PowerDamage.Lightning(caster), damage);
+		}
+	}
+
 	/** Applies deterministic nearest-first body work and finds one legal wet source. */
 	private static DamageResult damageTargets(ServerLevel level, ServerPlayer caster,
 			StormTribunal tribunal, StrikeSite site, double radius,
@@ -160,9 +174,9 @@ final class LightningStrikeImpactResolver {
 		List<LivingEntity> candidates = BoundedEntityCandidates.living(level, bounds,
 				LightningStrikeRules.directCandidateLimit(),
 				entity -> entity.isAlive() && entity != caster && !entity.isSpectator()
-						&& bodyCenter(entity).distanceToSqr(site.point()) <= radius * radius,
+						&& impactDistanceSqr(entity, site.point(), tribunal.trackedTarget) <= radius * radius,
 				Comparator.comparingDouble((LivingEntity entity) ->
-						bodyCenter(entity).distanceToSqr(site.point())).thenComparing(
+						impactDistanceSqr(entity, site.point(), tribunal.trackedTarget)).thenComparing(
 						entity -> entity.getStringUUID()));
 
 		int limit = Math.min(LightningStrikeRules.targetLimit(
@@ -180,12 +194,12 @@ final class LightningStrikeImpactResolver {
 			}
 			LightningStrikeRules.Counterplay counter = LightningStrikeBodyResolver.resolve(
 					level, caster, target, site.point(), now, true);
-			double distance = Math.sqrt(bodyCenter(target).distanceToSqr(site.point()));
+			double distance = Math.sqrt(impactDistanceSqr(target, site.point(), tribunal.trackedTarget));
 			float damage = (float) (centreDamage
 					* LightningStrikeRules.falloff(distance, radius));
 			if (counter != LightningStrikeRules.Counterplay.STRIKE) {
-				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD && damage > 0.0F) {
-					target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
+				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
+					strikeWard(level, caster, target, damage, struck);
 				}
 				continue;
 			}
@@ -193,6 +207,10 @@ final class LightningStrikeImpactResolver {
 					&& target.hurtServer(level, new PowerDamage.Lightning(caster), damage);
 			if (!hurt) {
 				continue;
+			}
+			if (beat == LightningStrikeRules.Beat.PRIMARY && target instanceof com.powers.entity.FirstVessel vessel
+					&& target.getUUID().equals(tribunal.trackedTarget)) {
+				vessel.breakStormSeal(level);
 			}
 			recordHit(tribunal, target.getUUID());
 			struck.add(target.getUUID());
@@ -244,7 +262,7 @@ final class LightningStrikeImpactResolver {
 				if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
 					float attempted = (float) (tribunal.baseDamage
 							* LightningStrikeRules.chainDamageMultiplier(link, medium));
-					next.hurtServer(level, new PowerDamage.Lightning(caster), attempted);
+					strikeWard(level, caster, next, attempted, struck);
 				}
 				break;
 			}
@@ -292,10 +310,10 @@ final class LightningStrikeImpactResolver {
 				LoadedChunks.contains(level, target.blockPosition()),
 				struck.contains(target.getUUID()), origin.distanceTo(target), range, counter)) {
 			if (counter == LightningStrikeRules.Counterplay.FORCEFIELD) {
-				target.hurtServer(level, new PowerDamage.Lightning(caster),
-						(float) (tribunal.baseDamage
-								* LightningStrikeRules.forkDamageMultiplier()
-								* LightningStrikeRules.conductanceDamageScale(medium)));
+				float attempted = (float) (tribunal.baseDamage
+						* LightningStrikeRules.forkDamageMultiplier()
+						* LightningStrikeRules.conductanceDamageScale(medium));
+				strikeWard(level, caster, target, attempted, struck);
 			}
 			return 0;
 		}

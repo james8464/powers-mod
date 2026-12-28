@@ -28,6 +28,38 @@ import java.util.Set;
 
 /** Real gate polling, channel revalidation, destination checks and the arrival latch on a server pilot. */
 public final class KingdomPassageGameTests {
+	@GameTest(maxTicks = 340)
+	public void sevenThronesYieldOnePersonalFareBook(GameTestHelper h) {
+		var reader = RiteTestPilot.survival(h);
+		var bystander = RiteTestPilot.survival(h);
+		var middle = h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		h.assertTrue(middle != null, "Missing Middleworld");
+		var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+		reader.setItemInHand(hand, net.minecraft.world.item.Items.BRUSH.getDefaultInstance());
+		int n = 0;
+		for (var city : List.of(ColourKingdom.ORANGE, ColourKingdom.VIOLET, ColourKingdom.INDIGO,
+				ColourKingdom.RED, ColourKingdom.BLUE, ColourKingdom.YELLOW, ColourKingdom.GREEN, ColourKingdom.GREEN)) {
+			h.runAfterDelay(1 + n++ * 35, () -> {
+				var pos = new BlockPos(city.x(), 67, city.z() - 35);
+				reader.stopUsingItem();
+				reader.teleportTo(middle, pos.getX()+.5, 68, pos.getZ()+.5, Set.of(), 0, 90, false);
+				h.assertTrue(middle.getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed()), city.title());
+				reader.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+				reader.startUsingItem(hand);
+				for (int j = 0; j < 18; j++) reader.doTick();
+			});
+		}
+		h.runAfterDelay(285, () -> {
+			var log = PlayerPowers.get(reader).realmMemories();
+			h.assertTrue(log.stream().filter(id -> id.startsWith("bellwake_fare_")).count() == 7, "Missing receipt " + log);
+			h.assertTrue(reader.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK) == 1,
+					"Repeated plate duplicated the book");
+			h.assertTrue(PlayerPowers.get(bystander).realmMemories().stream().noneMatch(id -> id.startsWith("bellwake_fare_")),
+					"Receipts belong to the person holding the brush");
+			h.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 1500)
 	public void rainbowPassageRechecksBothEndsAndRequiresAFreshApproachToReturn(GameTestHelper h) {
 		var server = h.getLevel().getServer();

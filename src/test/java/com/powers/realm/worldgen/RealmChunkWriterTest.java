@@ -44,6 +44,49 @@ class RealmChunkWriterTest {
 		return chunk;
 	}
 
+	@Test void queuesOnlyFinalBlockEntitiesForVanillaChunkPromotion() {
+		var containers=factory();
+		for (boolean primed : new boolean[]{false,true}) {
+			var pos=new ChunkPos(-14,-11);
+			var batch=primed ? chunk(containers,pos) :
+					new ProtoChunk(pos,UpgradeData.EMPTY,LevelHeightAccessor.create(-64,384),containers,null);
+			var slot=pos.getBlockAt(3,64,7);
+			var overwritten=slot.east();
+			try (var writer=new RealmChunkWriter(batch)) {
+				writer.set(slot.getX(),slot.getY(),slot.getZ(),Blocks.BELL.defaultBlockState());
+				writer.set(overwritten.getX(),64,overwritten.getZ(),Blocks.BARREL.defaultBlockState());
+				writer.set(overwritten.getX(),64,overwritten.getZ(),Blocks.OAK_PLANKS.defaultBlockState());
+				writer.set(slot.getX(),64,slot.getZ(),Blocks.BLAST_FURNACE.defaultBlockState());
+				writer.set(slot.getX(),65,slot.getZ(),Blocks.BELL.defaultBlockState());
+			}
+			assertEquals(java.util.Set.of(slot,slot.above()),batch.getBlockEntitiesPos());
+			assertTrue(batch.getBlockEntities().isEmpty(),"Block entities are created during promotion");
+			for (BlockPos key : batch.getBlockEntitiesPos()) {
+				var nbt=batch.getBlockEntityNbt(key);
+				assertEquals("DUMMY",nbt.getStringOr("id",""));
+				assertEquals(key.getX(),nbt.getIntOr("x",0));
+				assertEquals(key.getY(),nbt.getIntOr("y",0));
+				assertEquals(key.getZ(),nbt.getIntOr("z",0));
+				assertTrue(batch.getBlockState(key).hasBlockEntity());
+			}
+		}
+	}
+
+	@Test void everyShopFixtureSurvivesTheTerrainStage() {
+		var pos=new ChunkPos(25 >> 4,-4106 >> 4);
+		var batch=chunk(factory(),pos);
+		try (var writer=new RealmChunkWriter(batch)) {
+			new RealmLandscape(RealmAtlas.BETWEEN,pos.getMinBlockX(),pos.getMinBlockZ(),writer,Blocks.QUARTZ_BLOCK).paint();
+		}
+		var expected=new java.util.HashSet<BlockPos>();
+		for (int x=0;x<16;x++) for (int z=0;z<16;z++) for (int y=64;y<112;y++) {
+			var key=pos.getBlockAt(x,y,z);
+			if (batch.getBlockState(key).hasBlockEntity()) expected.add(key);
+		}
+		assertTrue(expected.contains(new BlockPos(25,66,-4106)),"Foundry bell missing");
+		assertEquals(expected,batch.getBlockEntitiesPos());
+	}
+
 	@Test void clearingAnOldPeakAndTransientAirAboveWaterMatchVanilla() {
 		var factory = factory();
 		var pos = new ChunkPos(-2, 60);

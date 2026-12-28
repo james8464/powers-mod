@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.PowersSounds;
 import com.powers.config.ResolvedPowerPolicy;
 import com.powers.mind.BodyProxyManager;
 import com.powers.fx.PowerFx;
@@ -57,7 +58,7 @@ public class ForcefieldAbility extends Ability {
 			clear(player.getUUID());
 			PowerFx.wardImpact(level, player.position().add(0, 1, 0), new Vec3(0, 1, 0),
 					ward.dark() ? CastPalette.DARK : CastPalette.LIGHT, true);
-			PowerFx.sound(level, player.position(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, 0.65f, 1.4f);
+			PowerFx.sound(level, player.position(), PowersSounds.WARD_FOLD, .7F, ward.dark() ? .81F : 1.06F);
 			PowerMessages.overlay(player, Component.translatable("ability.powers.toggle_off", name()));
 			return true;
 		}
@@ -81,7 +82,7 @@ public class ForcefieldAbility extends Ability {
 			}
 		}
 		com.powers.fx.PowerFx.sound(level,
-				player.position(), net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 0.8f, 0.5f);
+				player.position(), dark ? PowersSounds.WARD_SHADOW : PowersSounds.WARD_RAISE, .82F, 1F);
 		return true;
 	}
 
@@ -160,12 +161,13 @@ public class ForcefieldAbility extends Ability {
 		if (lightning) com.powers.fx.WardGrounding.discharge(level, center);
 		Vec3 contact = center.add(normal.scale(RADIUS));
 		if (impact.reflective()) {
-			if (direct instanceof Projectile projectile && PowerEntityState.tryReflect(projectile, 1)) {
+			if (direct instanceof Projectile projectile && ProjectileControl.available(projectile)
+					&& PowerEntityState.tryReflect(projectile, 1)) {
 				if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) {
 					((com.powers.power.state.WardReflection) arrow).powers$markWardReturn(visualTarget);
 				}
-				projectile.setOwner(shieldOwner);
-				PowerFx.sound(level, contact, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.85f);
+				ProjectileControl.transferOwner(projectile, shieldOwner);
+				if (impact.audible()) PowerFx.sound(level, contact, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .52F, 1.85F);
 				PowerFx.beam(level, contact, contact.add(normal.scale(1.6)), PowerFx.dust(impact.dark() ? CastPalette.DARK : 0xABFFFF, 0.65f), 8);
 				projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.15));
 				projectile.syncVelocity = true;
@@ -177,7 +179,7 @@ public class ForcefieldAbility extends Ability {
 					&& !SpellFieldManager.blocksForcedMovement(level, living, player.getUUID())) {
 				Vec3 away = attacker.position().subtract(visualTarget.position()).normalize().scale(0.65);
 				attacker.push(away.x, 0.25, away.z);
-				com.powers.fx.PowerFx.clash(level, center, attacker.position().add(0, 1, 0),
+				if (impact.audible()) PowerFx.clash(level, center, attacker.position().add(0, 1, 0),
 						impact.dark() ? CastPalette.DARK : 0x40C4FF, impact.dark() ? CastPalette.THORN : 0xFFFFFF);
 			}
 		}
@@ -220,10 +222,13 @@ public class ForcefieldAbility extends Ability {
 		PowerFx.burst(level, contact, impact.dark()
 				? PowerFx.dust(CastPalette.THORN, 1.0F) : net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
 				impact.shattered() ? 16 : 5, 0.16, 0.08);
-		PowerFx.sound(level, contact, impact.shattered()
-				? net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value()
-				: net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE,
-				0.95f, impact.shattered() ? 0.65f : 1.5f - 0.28f * impact.fractureStage());
+		if (impact.shattered()) {
+			PowerFx.sound(level, contact, net.minecraft.sounds.SoundEvents.GLASS.breakSound().orElseThrow().value(),
+					.95F, impact.dark() ? .56F : .74F);
+		} else if (impact.audible()) {
+			float pitch = (impact.dark() ? 1.01F : 1.27F) - .17F * impact.fractureStage();
+			PowerFx.sound(level, contact, PowersSounds.WARD_IMPACT, .78F, pitch);
+		}
 		return impact;
 	}
 

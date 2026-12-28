@@ -44,10 +44,6 @@ public final class CelestialRuinFx {
 					Math.min(level.getMaxY() - 2.0, center.y + 126.0), from.z);
 			PowerFx.beam(level, from, to, com.powers.PowersParticles.GLYPH, 6);
 		}
-		if (age % 20 == 0) {
-			PowerFx.sound(level, center, PowersSounds.RUNE_HUM,
-					1.8F, 0.52F + (age % 200) / 1000.0F);
-		}
 	}
 
 	/** Releases the lethal light and first expanding ruin wave. */

@@ -25,8 +25,12 @@ public final class CombatCombinations {
 	}
 
 	public static void chill(LivingEntity target) {
-		if (target.isAlive() && target.canFreeze() && !target.isOnFire()) {
-			target.setTicksFrozen(Math.max(target.getTicksFrozen(), 160));
+		chill(target, 160);
+	}
+
+	public static void chill(LivingEntity target, int duration) {
+		if (duration > 0 && target.isAlive() && target.canFreeze() && !target.isOnFire()) {
+			target.setTicksFrozen(Math.max(target.getTicksFrozen(), duration));
 		}
 	}
 

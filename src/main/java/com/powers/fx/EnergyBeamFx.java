@@ -23,8 +23,8 @@ public final class EnergyBeamFx {
 		Vec3 eye = owner.getEyePosition();
 		ServerFxTransport.heatVision(level, owner, eye.add(owner.getLookAngle()), age, mending);
 		if (age == 0) {
-			PowerFx.sound(level, eye, PowersSounds.RUNE_HUM, 0.58F, 1.36F);
-			PowerFx.sound(level, eye, SoundEvents.BEACON_POWER_SELECT, 0.44F, 1.72F);
+			if (mending) PowerFx.sound(level, eye, PowersSounds.RUNE_HUM, .56F, 1.36F);
+			else PowerFx.sound(level, eye, PowersSounds.SOLAR_FOCUS, .8F, 1F);
 		}
 	}
 

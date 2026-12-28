@@ -24,7 +24,7 @@ final class VillageFronts {
 			if (side==0) FirstStreet.shop(q.at(-16,101,3));
 			else cottage(q,s,101+seed%3,5,seed,height(west,0,side),HousePlan.street(cross,side,0));
 			KingdomCourts.tree(q,-9,114,seed,4);
-			plot(q.at(-18,117,turn),seed);
+			HouseYards.paint(q.at(-18,117,turn),side,false);
 			cottage(q,s,134,4,seed+3,height(west,1,side),HousePlan.street(cross,side,1));
 			KingdomCourts.tree(q,-8,142,seed+21,4);
 			cottage(q,s,176,5,seed+8,height(west,2,side),HousePlan.street(cross,side,2));
@@ -34,9 +34,10 @@ final class VillageFronts {
 		} else {
 			String east=EAST[cross];
 			KingdomCourts.tree(q,9,97,seed,4);
-			cottage(q,s,108+seed%2,5,seed,height(east,0,side),HousePlan.street(cross,side,5));
+			if (side==0) HouseTrades.paint(q.at(16,108,1));
+			else cottage(q,s,108+seed%2,5,seed,height(east,0,side),HousePlan.street(cross,side,5));
 			cottage(q,s,122,5,seed+2,height(east,1,side),HousePlan.street(cross,side,6));
-			plot(q.at(17,136,turn),seed+3);
+			HouseYards.paint(q.at(17,136,turn),side,true);
 			KingdomCourts.tree(q,9,145,seed+6,5);
 			cottage(q,s,175,4,seed+1,height(east,2,side),HousePlan.street(cross,side,7));
 			cottage(q,s,189,5,seed+9,height(east,3,side),HousePlan.street(cross,side,8));
@@ -113,6 +114,7 @@ final class VillageFronts {
 		HouseStyle m=HouseStyle.of(p);
 		int corner=w*s;
 		p.box(2*s,0,reach+1,corner,0,0,m.foot());
+		if (HouseFittings.at(p,seed).frontYard(p,s,w,reach,m)) return;
 		switch (p.c.index) {
 			case 0 -> {
 				// A sloping pentice shelters the hearth, cooling trough and swage.

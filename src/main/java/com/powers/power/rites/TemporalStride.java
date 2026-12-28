@@ -6,6 +6,8 @@ import com.powers.fx.PowerFx;
 import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
 import com.powers.power.abilities.ControlResistance;
+import com.powers.power.abilities.ProjectileControl;
+import com.powers.power.abilities.TelekinesisAbility;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.protection.PowerProtection;
@@ -104,7 +106,7 @@ final class TemporalStride {
 		var area = owner.getBoundingBox().inflate(RADIUS);
 		Set<UUID> found = new HashSet<>();
 		for (var shot : BoundedEntityCandidates.ofClass(level, Projectile.class, area, LIMIT,
-				p -> p.isAlive() && p.getOwner() != owner && !p.isPassenger() && !p.isVehicle()
+				p -> p.getOwner() != owner && ProjectileControl.eligible(p) && !TelekinesisAbility.suspended(p)
 						&& p.distanceToSqr(owner) <= RADIUS * RADIUS && !PowerProtection.isSafeZone(level, p.position()))) {
 			freeze(shot, found);
 		}

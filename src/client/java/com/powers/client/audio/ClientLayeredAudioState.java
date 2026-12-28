@@ -16,6 +16,7 @@ public final class ClientLayeredAudioState {
 	private final LinkedHashMap<Long, Boolean> remembered =
 			new LinkedHashMap<>(MAX_REMEMBERED_EVENTS + 1, 0.75F, true);
 	private final ArrayDeque<BurstOffer> burst = new ArrayDeque<>(MAX_GLOBAL_OFFERS);
+	private long listenerTick;
 	private long newestEventId = -1L;
 	private long acceptedEvents;
 	private long duplicateEvents;
@@ -53,6 +54,15 @@ public final class ClientLayeredAudioState {
 		return true;
 	}
 
+	/** A frozen world still has a listening player. Age burst slots by active client ticks. */
+	void tickListener() {
+		listenerTick++;
+	}
+
+	Admission admitNow(LayeredAudioCue cue, double x, double y, double z) {
+		return admit(cue, x, y, z, listenerTick);
+	}
+
 	/** Applies exact-cell coalescing followed by per-group and global admission limits. */
 	public Admission admit(LayeredAudioCue cue, double x, double y, double z, long gameTime) {
 		if (cue == null || gameTime < 0 || !Double.isFinite(x)
@@ -86,6 +96,7 @@ public final class ClientLayeredAudioState {
 	public void reset() {
 		remembered.clear();
 		burst.clear();
+		listenerTick = 0;
 		newestEventId = -1L;
 		acceptedEvents = 0;
 		duplicateEvents = 0;

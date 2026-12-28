@@ -62,7 +62,8 @@ abstract class HighCourt extends CrownLandmarks {
 			arch(0,eave-3,z,17,false,STONE);
 			c.box(-17,eave-2,z,17,eave-2,z,BEAM);
 			c.box(0,eave-1,z,0,eave+w,z,BEAM);
-			chandelier(0,eave-2,z,z < -29 ? 4 : eave-14);
+			// Keep the suspended brass rings above the sight line to the astrolabe.
+			chandelier(0,eave-2,z,z < -29 ? 4 : c.index==5 && z==-20 ? 11 : eave-14);
 		}
 	}
 
@@ -107,12 +108,39 @@ abstract class HighCourt extends CrownLandmarks {
 			lantern((w-6)*s,y-1,z,2);
 			c.put((w-11)*s,y+2,z,Blocks.LANTERN);
 		}
+		for (int z=-44;z<22;z+=12) galleryBay(s,w,y,z);
 		for (int i = 1; i <= y; i++) {
 			int z = 17-i;
 			c.box((w-9)*s,1,z,(w-4)*s,y,z,Blocks.AIR);
 			if (i>1) c.box((w-9)*s,1,z,(w-4)*s,i-1,z,STONE);
 			for (int side : new int[]{w-10,w-3}) c.box(side*s,1,z,side*s,i, z,Blocks.TUFF_BRICKS);
 			for (int x = w-9; x <= w-4; x++) c.stair(x*s,i,z,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+		}
+	}
+
+	// The coloured glass stays in the outer wall. Its hood and sill project
+	// one block over the shelves, clear of the stairs and the inner railing.
+	private void galleryBay(int s,int w,int deck,int z) {
+		int x=(w-1)*s;
+		if (!c.near(x,z-4,x,z+4)) return;
+		Block dark=c.index==4 ? Blocks.DARK_PRISMARINE : c.index==5 ? Blocks.DEEPSLATE_BRICKS : BEAM;
+		Block trim=c.index==4 ? Blocks.SMOOTH_QUARTZ : c.index==5 ? Blocks.POLISHED_ANDESITE : Blocks.CHERRY_PLANKS;
+		Block lip=c.index==4 ? Blocks.QUARTZ_SLAB : c.index==5 ? Blocks.TUFF_BRICK_SLAB : Blocks.CHERRY_SLAB;
+		int top=c.index==6 ? 19 : 30;
+		for (int i=-4;i<=4;i++) {
+			int d=Math.abs(i);
+			int crown=top-2*d;
+			c.box(x,crown,z+i,x,crown+1,z+i,d==0 ? c.trim : trim);
+			c.put(x,crown+2,z+i,d==0 ? c.lamp : lip);
+			if (d==4) c.box(x,deck+2,z+i,x,crown-1,z+i,dark);
+			if (d<=3) c.put(x,deck+1,z+i,d==0 ? c.trim : lip);
+			// A shallow cabinet below each light breaks the run of shelves.
+			if (d>2) continue;
+			c.put(x,1,z+i,dark);
+			c.put(x,deck-2,z+i,trim);
+			if (d==2) c.box(x,2,z+i,x,deck-3,z+i,dark);
+			else if (d==1) c.box(x,2,z+i,x,deck-3,z+i,c.index==6 ? Blocks.STAINED_GLASS.pink() : c.glass);
+			else c.put(x,3,z,c.lamp);
 		}
 	}
 
@@ -154,6 +182,7 @@ abstract class HighCourt extends CrownLandmarks {
 						: ((y+Math.abs(i))/6)%2==0 ? c.glass : accent);
 			}
 		}
+		HallGlass.gallery(c,x,bottom,z,side,radius,peak-bottom);
 	}
 
 	/** Alternating flights between occupied landings, with the local crown above. */
@@ -197,7 +226,20 @@ abstract class HighCourt extends CrownLandmarks {
 	// Keep the central ten blocks and the four balcony doorways free.
 	private void landing(int x,int y,int z,int r) {
 		int s=(y/10)%2==1 ? -1 : 1;
+		// On the harbour's rear ground floors the nave buttresses project
+		// into the inner corners. Place the map desks against the sea wall.
+		if (c.index==4 && r==8 && y==0) s=Integer.signum(x);
 		int edge=x+s*(r-1);
+		// The stair flights turn two blocks from the centre. Only decorate
+		// the strip of continuous floor between the two openings.
+		if (c.index==4 || c.index==6) {
+			Block border=c.index==4 ? Blocks.DARK_PRISMARINE : Blocks.STRIPPED_DARK_OAK_WOOD;
+			Block inlay=c.index==4 ? Blocks.SMOOTH_QUARTZ : Blocks.CHERRY_PLANKS;
+			for (int v=1-r;v<r;v++) {
+				c.put(x,y,z+v,v==0 ? c.lamp : Math.abs(v)==2 ? border : inlay);
+				for (int t:SIDES) c.put(x+t,y,z+v,Math.abs(v)==1 ? inlay : border);
+			}
+		}
 		switch (c.index) {
 			case 4 -> {
 				c.box(edge,y+1,z-r+1,edge,y+2,z-5,Blocks.BARREL);
@@ -205,6 +247,16 @@ abstract class HighCourt extends CrownLandmarks {
 				c.put(edge,y+1,z+4,Blocks.CARTOGRAPHY_TABLE);
 				c.put(edge,y+2,z+3,Blocks.LANTERN);
 				c.put(edge-s,y+1,z-4,Blocks.BARREL);
+				// Brass-tipped stanchions carry a shelf of charts above the desk.
+				c.box(edge,y+3,z-r+1,edge,y+3,z-5,Blocks.DARK_PRISMARINE_SLAB);
+				c.box(edge,y+1,z+r-1,edge,y+6,z+r-1,Blocks.DARK_PRISMARINE);
+				c.box(edge,y+5,z+3,edge,y+5,z+r-2,Blocks.STRIPPED_BIRCH_WOOD);
+				c.box(edge,y+6,z+3,edge,y+6,z+r-2,Blocks.BOOKSHELF);
+				c.box(edge,y+7,z+3,edge,y+7,z+r-1,Blocks.DARK_PRISMARINE_SLAB);
+				c.put(edge,y+6,z+4,Blocks.SEA_LANTERN);
+				c.put(edge,y+5,z+3,Blocks.CUT_COPPER.waxed().weathered());
+				c.box(edge-s,y+1,z+r-1,edge-2*s,y+1,z+r-1,Blocks.BIRCH_PLANKS);
+				c.put(edge-2*s,y+2,z+r-1,Blocks.FLOWER_POT);
 			}
 			case 5 -> {
 				c.box(edge,y+1,z-r+1,edge,y+3,z-5,Blocks.SPRUCE_PLANKS);
@@ -223,6 +275,16 @@ abstract class HighCourt extends CrownLandmarks {
 				c.put(edge-s,y+1,z+4,Blocks.LECTERN);
 				c.put(edge-s,y+2,z+3,Blocks.LANTERN);
 				c.stair(edge-2*s,y+1,z+4,Blocks.SPRUCE_STAIRS,s>0?Direction.WEST:Direction.EAST);
+				// Turn the shelves around the back corner. Alternating landings
+				// have a vase of poppies or orchids on the low writing desk.
+				int north=z-r+1;
+				c.box(edge,y+1,north,edge-4*s,y+5,north,Blocks.BOOKSHELF);
+				c.box(edge,y+6,north,edge-4*s,y+6,north,Blocks.DARK_OAK_SLAB);
+				c.box(edge-4*s,y+1,north,edge-4*s,y+5,north,Blocks.STRIPPED_CHERRY_WOOD);
+				c.box(edge-s,y+1,north+1,edge-4*s,y+1,north+1,Blocks.CHERRY_PLANKS);
+				c.put(edge-4*s,y+2,north+1,s>0 ? Blocks.POTTED_POPPY : Blocks.POTTED_BLUE_ORCHID);
+				c.put(edge-s,y+2,north+1,Blocks.LANTERN);
+				c.box(edge,y+6,z+3,edge,y+6,z+r-1,Blocks.CHERRY_SLAB);
 			}
 		}
 	}

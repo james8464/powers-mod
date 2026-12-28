@@ -29,6 +29,8 @@ import static com.powers.client.fx.ClientBeamRenderer.strip;
 final class ClientHeatVision {
 	private static final int LIMIT = 24;
 	private static final int TTL = 3;
+	private static final int FADE_TICKS = 2;
+	private static final int REPLAY_CHECK_TICKS = 4;
 	private static final Map<Integer, Cue> ACTIVE = new HashMap<>();
 
 	private record Cue(ResourceKey<Level> dimension, long received, int age, int tint, Vec3 origin, Vec3 end, Burn burn) {}
@@ -40,7 +42,7 @@ final class ClientHeatVision {
 	// packet or an interrupted caster cannot leave it playing indefinitely.
 	private static final class Burn extends AbstractTickableSoundInstance {
 		private int quietTicks;
-		private int renewals;
+		private long lastPlaybackCheck = -REPLAY_CHECK_TICKS;
 
 		Burn() {
 			super(PowersSounds.SOLAR_BEAM, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
@@ -53,27 +55,55 @@ final class ClientHeatVision {
 			y = source.y;
 			z = source.z;
 			quietTicks = 0;
+			// The sound engine can drop a voice on reload. Count local ticks, not queued packets.
+			long now = client.player.tickCount;
+			if (!checkPlayback(now, lastPlaybackCheck)) return;
+			lastPlaybackCheck = now;
 			var sounds = client.getSoundManager();
-			if (renewals++ % 20 == 0 && !sounds.isActive(this)) sounds.play(this);
+			if (!sounds.isActive(this)) sounds.play(this);
+		}
+
+		void retire() {
+			if (isStopped()) return;
+			stop();
+			Minecraft.getInstance().getSoundManager().stop(this);
 		}
 
 		@Override
 		public void tick() {
-			if (++quietTicks > TTL + 1) stop();
+			if (++quietTicks >= TTL + FADE_TICKS) stop();
 			else if (quietTicks >= TTL) volume *= .5F;
 			else volume = Math.min(.72F, volume + .17F);
 		}
 	}
 
+	static boolean checkPlayback(long now, long last) {
+		return now < last || now - last >= REPLAY_CHECK_TICKS;
+	}
+
+	// The picture expires at TTL. Keep its voice reachable until its two-tick fade ends.
+	static boolean expired(long elapsed, boolean fading) {
+		return elapsed < 0 || elapsed >= TTL + (fading ? FADE_TICKS : 0);
+	}
+
+	private static void retire(Cue cue) {
+		if (cue.burn != null) cue.burn.retire();
+	}
+
 	static void reset() {
+		ACTIVE.values().forEach(ClientHeatVision::retire);
 		ACTIVE.clear();
 	}
 
 	static void tick(Minecraft client) {
 		if (ACTIVE.isEmpty()) return;
 		long now = client.level.getGameTime();
-		ACTIVE.values().removeIf(cue -> !client.level.dimension().equals(cue.dimension)
-				|| now < cue.received || now - cue.received >= TTL);
+		ACTIVE.values().removeIf(cue -> {
+			if (client.level.dimension().equals(cue.dimension)
+					&& !expired(now - cue.received, cue.burn != null && !cue.burn.isStopped())) return false;
+			retire(cue);
+			return true;
+		});
 	}
 
 	static void accept(Minecraft client, BeamFxPayload packet, Vec3 origin, Vec3 end) {
@@ -88,15 +118,21 @@ final class ClientHeatVision {
 
 	private static void update(Minecraft client, int id, int age, int tint, Vec3 origin, Vec3 end, boolean burns) {
 		if (origin.distanceToSqr(end) > 97 * 97) return;
-		if (ACTIVE.size() >= LIMIT && !ACTIVE.containsKey(id)) {
-			if (client.player == null || client.player.getId() != id) return;
-			ACTIVE.remove(ACTIVE.keySet().iterator().next());
+		Cue previous = ACTIVE.get(id);
+		if (previous != null && !previous.dimension.equals(client.level.dimension())) {
+			retire(ACTIVE.remove(id));
+			previous = null;
 		}
-		Burn burn = null;
+		if (ACTIVE.size() >= LIMIT && previous == null) {
+			if (client.player == null || client.player.getId() != id) return;
+			retire(ACTIVE.remove(ACTIVE.keySet().iterator().next()));
+		}
+		// Ember Eyes can share the caster with Sunfire. Its visual packets must neither
+		// refresh the burn nor orphan the loop the next Sunfire packet should reuse.
+		Burn burn = previous == null ? null : previous.burn;
+		if (burn != null && burn.isStopped()) burn = null;
 		if (burns && client.player != null && client.player.distanceToSqr(origin) < 16 * 16) {
-			Cue previous = ACTIVE.get(id);
-			if (previous != null && previous.dimension == client.level.dimension()) burn = previous.burn;
-			if (burn == null || burn.isStopped()) burn = new Burn();
+			if (burn == null) burn = new Burn();
 			burn.renew(client, origin);
 		}
 		ACTIVE.put(id, new Cue(client.level.dimension(), client.level.getGameTime(), age, tint, origin, end, burn));

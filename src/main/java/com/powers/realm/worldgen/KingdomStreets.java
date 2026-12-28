@@ -55,14 +55,9 @@ final class KingdomStreets {
 
 	// The lane beyond each workshop steps down to the old wall road at local z=155.
 	static void landmark(KingdomLot p) {
-		for (int v=24;v<=31;v++) {
-			int bend=(v-24)/3;
-			for (int u=-3;u<=3;u++) {
-				int x=u+bend;
-				p.put(x,0,v,Math.abs(u)==3 ? p.c.base : RealmLandscape.hash(x,v)%5==1 ?
-						Blocks.COBBLESTONE : Blocks.STONE_BRICKS);
-				p.box(x,1,v,x,3,v,Blocks.AIR);
-			}
+		for (int side=0;side<4;side++) if (QUARTERS[p.c.index][side].indexOf('X')>=0) {
+			GuildSteps.plant(p,side);
+			break;
 		}
 		if (!p.near(-23,-23,23,23)) return;
 		switch (p.c.index) {
@@ -202,5 +197,6 @@ final class KingdomStreets {
 				else KingdomBuildings.house(q.at(x,z,0),4+style%3,5,1+style%2,style);
 			}
 		}
+		StreetCut.spurs(q,radius,side);
 	}
 }

@@ -22,7 +22,11 @@ final class RoyalFoundry extends CastleStone {
 		for (int s : SIDES) {
 			for (int z=-49; z<=11; z+=12) {
 				column(30*s,0,z,20);
-				if (z<11) arch(30*s,12,z+6,6,true,IVORY);
+				if (z<11) {
+					arch(30*s,12,z+6,6,true,IVORY);
+					// Just the head of each arch is glazed. Keep the garden open.
+					HallGlass.fan(c,30*s,z+6);
+				}
 				bench(22*s,z,s<0 ? Blocks.CRAFTING_TABLE : Blocks.CARTOGRAPHY_TABLE);
 			}
 			for (int x=6; x<=30; x+=12) {

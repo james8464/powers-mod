@@ -37,7 +37,7 @@ final class HouseRooms {
 		} else {
 			hearth(p,w,d,m,seed);
 			if (last && w>=5) berth(p.at(w-2,d-3,2),0,m,false);
-			else dining(p,w,d,y,m,seed);
+			else HouseFittings.at(p,seed).furnish(p,w,d,m,seed);
 		}
 	}
 
@@ -173,7 +173,7 @@ final class HouseRooms {
 		p.stair(w-3,1,d-2,m.stair(),Direction.SOUTH);
 	}
 
-	private static void dining(KingdomLot p,int w,int d,int y,HouseStyle m,int seed) {
+	static void dining(KingdomLot p,int w,int d,int y,HouseStyle m,int seed) {
 		p.box(w-1,y+1,1,w-1,y+1,d-1,m.timber());
 		p.put(w-1,y+2,d-2,HouseFront.pot(p.c.index));
 		p.put(w-1,y+2,1,Blocks.LANTERN);

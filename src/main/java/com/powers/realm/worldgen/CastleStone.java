@@ -55,10 +55,11 @@ abstract class CastleStone extends CrownLandmarks {
 	void lancet(int x, int y, int z, boolean side, int r, int height, Block glass, Block frame) {
 		if (!c.near(x-r-2,z-r-2,x+r+2,z+r+2)) return;
 		int a = side ? 0 : 1, b = 1-a;
+		boolean stained=c.index==1 && r==3 && height>=13 || c.index==2 && r==4 && height>=22;
 		for (int i=-r; i<=r; i++) {
 			int u=x+i*a, v=z+i*b;
 			int top=y+height-2*Math.abs(i);
-			Block fill = Math.abs(i)==r ? frame : i==0 && r>2 ? STONE : glass;
+			Block fill = Math.abs(i)==r ? frame : i==0 && r>2 && !stained ? STONE : glass;
 			// The glass sits one block back on each side, under the stone hood.
 			if (fill==glass) {
 				c.box(u-b,y,v-a,u+b,top,v+a,Blocks.AIR);
@@ -71,8 +72,13 @@ abstract class CastleStone extends CrownLandmarks {
 				c.put(u,y+1,v,c.lamp);
 				c.put(u,top-2,v,c.lamp);
 			}
-			c.box(u-b,y+height/3,v-a,u+b,y+height/3,v+a,frame);
+			if (!stained) c.box(u-b,y+height/3,v-a,u+b,y+height/3,v+a,frame);
+			else {
+				c.put(u-b,y-1,v-a,Blocks.CHISELED_SANDSTONE);
+				c.put(u+b,y-1,v+a,Blocks.CHISELED_SANDSTONE);
+			}
 		}
+		if (stained) HallGlass.lancet(c,x,y,z,side);
 	}
 
 	void garden(int x, int z, int r, int h, Block leaf) {

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ender_pearl",
+    "minecraft:fishing_bobber",
+    "minecraft:trident",
+    "minecraft:experience_bottle",
+    "minecraft:firework_rocket"
+  ]
+}

@@ -31,6 +31,59 @@ public final class LiveActionAcceptanceGameTests {
 			"super_speed", "breezy_bash", "invisibility",
 			"ice_manipulation", "double_health");
 
+	@GameTest(maxTicks = 40, padding = 20)
+	public void healingMendsLightAndRecognisesOwnedCompanions(GameTestHelper h) {
+		var player = RiteTestPilot.survival(h);
+		var other = RiteTestPilot.survival(h);
+		var origin = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 4, 3)));
+		player.snapTo(origin, 0, 0);
+		other.snapTo(origin.add(1, 0, 0), 0, 0);
+		var own = h.spawn(EntityTypes.WOLF, new BlockPos(3, 4, 4));
+		var foreign = h.spawn(EntityTypes.WOLF, new BlockPos(3, 4, 2));
+		own.tame(player);
+		foreign.tame(other);
+		own.setHealth(3);
+		foreign.setHealth(3);
+		player.setShiftKeyDown(true);
+		var wards = com.powers.power.state.MagicShieldManager.global();
+		var tick = h.getLevel().getServer().getTickCount();
+		for (var p : List.of(player, other)) {
+			wards.raise(p.getUUID(), p.getUUID(), 60, tick + 300, true, p == other);
+			wards.absorb(p.getUUID(), 30, tick);
+			h.runBeforeTestEnd(() -> wards.remove(p.getUUID()));
+		}
+		var spell = new com.powers.power.abilities.PlantHealingAbility();
+		h.assertTrue(spell.activate(player, PlayerPowers.get(player)), "A wounded pet and a cracked ward were missed");
+		h.assertTrue(own.getHealth() > 3 && foreign.getHealth() == 3, "Wrong pet healed");
+		var light = wards.snapshot(player.getUUID(), tick).orElseThrow();
+		h.assertTrue(light.integrity() > 30 && light.integrity() <= 60 && light.expiresAt() == tick + 300,
+				"Light did not mend within its original limits");
+		h.assertTrue(wards.snapshot(other.getUUID(), tick).orElseThrow().integrity() == 30, "Mended opposing ward");
+		wards.remove(player.getUUID());
+		own.setHealth(own.getMaxHealth());
+		h.assertFalse(spell.activate(player, PlayerPowers.get(player)), "An empty pulse spent power");
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40, padding = 16)
+	public void crystalSightHonoursConsentAndAmethyst(GameTestHelper h) {
+		var p = RiteTestPilot.survival(h);
+		var peer = RiteTestPilot.survival(h);
+		p.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 3, 1))), 0, 0);
+		peer.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 3, 7))), 180, 0);
+		com.powers.power.crystals.CrystalSightChecks.checkConsent(h, p, peer);
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 40, padding = 16)
+	public void crystalSightHonoursCoverAndProjectileOwnership(GameTestHelper h) {
+		var p = RiteTestPilot.survival(h);
+		p.snapTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 3, 1))), 0, 0);
+		var subject = h.spawn(EntityTypes.HUSK, new BlockPos(3, 3, 7));
+		com.powers.power.crystals.CrystalSightChecks.verify(h, p, subject);
+		h.succeed();
+	}
+
 	@GameTest(maxTicks = 120)
 	@SuppressWarnings("removal")
 	public void testingCommandGrantsTemporaryAccessOnlyToExecutor(GameTestHelper helper) {

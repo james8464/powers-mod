@@ -112,6 +112,8 @@ public class EnergyDrainAbility extends Ability {
 					caster.level().dimension(), CastSource.INNATE,
 					new ChannelState(end, caster.getX(), caster.getY(), caster.getZ(), "energy_drain", false),
 					EnergyGift.REACH * EnergyGift.REACH, 0, 0, 0, 0, 0, cap));
+			PowerFx.sound((ServerLevel) caster.level(), caster.position(),
+					com.powers.PowersSounds.CRYSTAL_RESONATE, .58F, 1.19F);
 			PowerMessages.overlay(receiver, Component.literal("Receiving energy. Stand to stop."));
 			return true;
 		}
@@ -129,7 +131,7 @@ public class EnergyDrainAbility extends Ability {
 				0, PlayerLikeTarget.isCompatible(target) ? 0
 						: EnergyDrainRules.mobConversionCap(target.getMaxHealth()), 0, 0));
 		PowerFx.sound((ServerLevel) caster.level(), target.position(),
-				net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, 1.2f, 0.45f);
+				com.powers.PowersSounds.SIPHON, .92F, .91F);
 		if (target instanceof ServerPlayer targetPlayer) {
 			PowerMessages.overlay(targetPlayer, Component.translatable(
 					"ability.powers.energy_drain.resist", EnergyDrainRules.RESISTANCE_TICKS));

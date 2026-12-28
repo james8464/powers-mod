@@ -14,6 +14,7 @@ import com.powers.player.SkillSystem;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
 import com.powers.power.PowerTargeting;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.PurificationModeRules;
 import com.powers.spell.SpellFieldManager;
@@ -181,7 +182,7 @@ public final class ArtifactWorldActions {
 		}
 		List<Projectile> projectiles = BoundedEntityCandidates.collect(level,
 				EntityTypeTest.forClass(Projectile.class), bounds, 128,
-				projectile -> inCone(origin, look, projectile.position())
+				projectile -> ProjectileControl.available(projectile) && inCone(origin, look, projectile.position())
 						&& !PowerProtection.isSafeZone(level, projectile.position()),
 				Comparator.comparingDouble(player::distanceToSqr));
 		for (Projectile projectile : projectiles) {

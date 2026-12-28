@@ -30,9 +30,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
@@ -54,7 +52,7 @@ public final class TelekinesisAbility extends Ability {
 	private static final Map<UUID, Grip> ACTIVE = new HashMap<>();
 	private static final Map<UUID, UUID> HELD = new HashMap<>();
 
-	private record Shot(Projectile entity, double speed) { }
+	private record Shot(Projectile entity, Entity shooter, double speed) { }
 
 	private record Grip(ServerLevel level, CastSource source, boolean borrowed, int color,
 			double strength, double range, int end, LivingEntity target, UUID paid, List<Shot> shots) {
@@ -92,7 +90,7 @@ public final class TelekinesisAbility extends Ability {
 			boolean held = active.target != null || !active.shots.isEmpty();
 			release(active, thrower);
 			if (held && thrower != null) {
-				PowerFx.sound(level, player.getEyePosition(), SoundEvents.BREEZE_SHOOT, .7F, 1.25F);
+				PowerFx.sound(level, player.getEyePosition(), PowersSounds.GRIP_RELEASE, .78F, 1F);
 			}
 			return true;
 		}
@@ -133,7 +131,7 @@ public final class TelekinesisAbility extends Ability {
 		ACTIVE.put(owner, grip);
 		player.sendSystemMessage(Component.translatable(target == null ? "ability.powers.telekinesis.catch"
 				: "ability.powers.telekinesis.hold"), true);
-		PowerFx.sound(level, player.getEyePosition(), PowersSounds.GRIP, .85F, 1F);
+		PowerFx.sound(level, player.getEyePosition(), PowersSounds.GRIP, .85F, target == null ? 1.21F : 1F);
 		return true;
 	}
 
@@ -158,7 +156,8 @@ public final class TelekinesisAbility extends Ability {
 			}
 			if (grip.target == null) {
 				grip.shots.removeIf(shot -> {
-					if (!canRedirect(owner, shot.entity) || owner.distanceToSqr(shot.entity) >= 144) {
+					if (shot.entity.getOwner() != shot.shooter || !canRedirect(owner, shot.entity)
+							|| owner.distanceToSqr(shot.entity) >= 144) {
 						releaseShot(shot, null, null);
 						return true;
 					}
@@ -188,7 +187,7 @@ public final class TelekinesisAbility extends Ability {
 
 	private static boolean available(ServerPlayer owner, LivingEntity target) {
 		return target.level() == owner.level() && target.isAlive() && !target.isRemoved() && target != owner
-				&& !target.isSpectator() && !target.isPassenger() && !target.isVehicle()
+				&& !target.isSpectator() && target.isPushable() && !target.isPassenger() && !target.isVehicle()
 				&& !AmethystDampening.isDampened(target) && !BodyProxyManager.isProxy(target)
 				&& !EntityFreezeController.isFrozen(target) && !VesselPossessionAbility.isControlledPlayer(target.getUUID())
 				&& !SpellFieldManager.blocksForcedMovement(owner.level(), target, owner.getUUID())
@@ -223,11 +222,9 @@ public final class TelekinesisAbility extends Ability {
 		var bounds = owner.getBoundingBox().inflate(CATCH_RADIUS);
 		for (var shot : BoundedEntityCandidates.ofClass(grip.level, Projectile.class, bounds, 48, candidate ->
 				!suspended(candidate) && candidate.getOwner() != owner
-						&& candidate.getType() != EntityTypes.ENDER_PEARL && candidate.getType() != EntityTypes.FISHING_BOBBER
-						&& candidate.getType() != EntityTypes.TRIDENT
 						&& candidate.getDeltaMovement().dot(owner.getEyePosition().subtract(candidate.position())) > .01)) {
 			if (!canRedirect(owner, shot) || !visible(owner, shot.position())) continue;
-			grip.shots.add(new Shot(shot, shot.getDeltaMovement().length()));
+			grip.shots.add(new Shot(shot, shot.getOwner(), shot.getDeltaMovement().length()));
 			HELD.put(shot.getUUID(), owner.getUUID());
 			shot.setDeltaMovement(Vec3.ZERO);
 			shot.syncVelocity = true;
@@ -237,7 +234,7 @@ public final class TelekinesisAbility extends Ability {
 	}
 
 	static boolean canRedirect(ServerPlayer owner, Projectile shot) {
-		return shot.level() == owner.level() && shot.isAlive() && !shot.isRemoved() && !shot.isPassenger()
+		return shot.level() == owner.level() && ProjectileControl.eligible(shot)
 				&& !EntityFreezeController.isFrozen(shot) && !PowerProtection.isSafeZone(owner.level(), shot.position())
 				&& PowerProtectionAdapters.allows(new ProtectionQuery(ProtectionAction.MOVEMENT,
 						owner.level(), shot.blockPosition(), owner.getUUID(), shot.getUUID()));
@@ -267,13 +264,15 @@ public final class TelekinesisAbility extends Ability {
 	private static void releaseShot(Shot held, ServerPlayer thrower, Vec3 aim) {
 		Projectile shot = held.entity;
 		HELD.remove(shot.getUUID());
-		if (!shot.isAlive() || shot.isRemoved() || EntityFreezeController.isFrozen(shot)) return;
+		// Another deflection or a mod may have claimed the shot while it was held.
+		if (shot.getOwner() != held.shooter || !ProjectileControl.available(shot)) return;
 		Vec3 launch = new Vec3(0, -.12, 0);
-		if (thrower != null && canRedirect(thrower, shot) && visible(thrower, shot.position())
+		if (thrower != null && thrower.distanceToSqr(shot) < 144
+				&& canRedirect(thrower, shot) && visible(thrower, shot.position())
 				&& PowerEntityState.tryReflect(shot, 1)) {
 			Vec3 direction = aim.subtract(shot.position());
 			if (direction.lengthSqr() < .25) direction = thrower.getLookAngle();
-			shot.setOwner(thrower);
+			ProjectileControl.transferOwner(shot, thrower);
 			launch = direction.normalize().scale(Math.clamp(held.speed, 1.8, 3.5));
 		}
 		shot.setDeltaMovement(launch);

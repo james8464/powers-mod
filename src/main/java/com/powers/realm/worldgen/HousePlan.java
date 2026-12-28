@@ -40,6 +40,11 @@ enum HousePlan {
 	}
 
 	void raise(KingdomLot p,int w,int d,int levels,int seed) {
+		raise(p,w,d,levels,seed,false);
+	}
+
+	// First Street fits its own shop from the threshold to the back wall.
+	void raise(KingdomLot p,int w,int d,int levels,int seed,boolean shop) {
 		if (!p.near(-w-1,-d-1,w+1,d+2)) return;
 		var m=HouseStyle.of(p);
 		boolean terrace=p.c.index==1 && seed%4!=0;
@@ -66,7 +71,7 @@ enum HousePlan {
 					HouseFront.wall(face,span,y,turn,seed,!top);
 			}
 			if (top && sideRoof) attic(p,w,right,d,y,m,seed);
-			else HouseRooms.build(p,w,d,y,seed+level,top);
+			else if (!shop || y>0) HouseRooms.build(p,w,d,y,seed+level,top);
 			if (!top) {
 				p.box(-w+1,y+6,-d+1,w-1,y+6,d-1,Blocks.SPRUCE_PLANKS);
 				KingdomBuildings.flight(p,w,y);
@@ -77,7 +82,8 @@ enum HousePlan {
 		HouseRoof.build(crown,w-offset,d,height,seed,twin);
 		if (sideRoof) pentice(p,w,w-2*offset,d,height-6,m);
 		HouseRoof.chimney(p,w,d,sideRoof ? height-3 : height,seed);
-		if (!twin) HouseWings.build(crown,w-offset,d,levels,seed,this==HALL);
+		if (!twin && !HouseLoft.fits(p.c.index,w-offset,height,seed,false))
+			HouseWings.build(crown,w-offset,d,levels,seed,this==HALL);
 	}
 
 	// A full-height opening cut back from the eaves, with a service hatch on one

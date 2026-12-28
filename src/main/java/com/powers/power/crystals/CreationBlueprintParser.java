@@ -1,6 +1,7 @@
 package com.powers.power.crystals;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.Identifier;
 
@@ -14,6 +15,9 @@ public final class CreationBlueprintParser {
 	public static final int MAX_BLOCKS = 640;
 	public static final int MAX_SPAN = 16;
 	private static final Set<String> SAFE_BLOCKS = Set.of(
+			"minecraft:dark_oak_planks", "minecraft:stripped_spruce_log", "minecraft:stripped_oak_log",
+			"minecraft:ladder", "minecraft:lightning_rod", "minecraft:copper_bulb", "minecraft:stonecutter",
+			"minecraft:flower_pot",
 			"minecraft:amethyst_block", "minecraft:azalea", "minecraft:bookshelf",
 			"minecraft:calcite", "minecraft:cherry_log", "minecraft:chiseled_sandstone",
 			"minecraft:chiseled_stone_bricks", "minecraft:cut_copper", "minecraft:cut_sandstone",
@@ -64,7 +68,7 @@ public final class CreationBlueprintParser {
 			JsonArray pos = block.getAsJsonArray("pos");
 			if (pos == null || pos.size() != 3) throw new IllegalArgumentException("Invalid pos in " + id);
 			var offset = new CreationBlueprintDefinition.Offset(
-					pos.get(0).getAsInt(), pos.get(1).getAsInt(), pos.get(2).getAsInt());
+					coordinate(pos.get(0)), coordinate(pos.get(1)), coordinate(pos.get(2)));
 			if (Math.abs((long) offset.x()) >= MAX_SPAN || Math.abs((long) offset.y()) >= MAX_SPAN
 					|| Math.abs((long) offset.z()) >= MAX_SPAN) {
 				throw new IllegalArgumentException("Blueprint offset exceeds origin budget in " + id);
@@ -74,7 +78,17 @@ public final class CreationBlueprintParser {
 			if (!SAFE_BLOCKS.contains(blockId)) {
 				throw new IllegalArgumentException("Block is not an approved construction material: " + blockId);
 			}
-			blocks.add(new CreationBlueprintDefinition.BlockEntry(offset, Identifier.parse(blockId)));
+			String orientation = block.has("orientation") ? requiredString(block, "orientation") : "";
+			boolean valid = switch (orientation) {
+				case "" -> true;
+				case "east", "west", "north", "south" -> blockId.endsWith("_stairs")
+						|| blockId.equals("minecraft:ladder") || blockId.equals("minecraft:stonecutter");
+				case "x", "z" -> blockId.endsWith("_log");
+				case "top" -> blockId.endsWith("_slab");
+				default -> false;
+			};
+			if (!valid) throw new IllegalArgumentException("Invalid orientation for " + blockId);
+			blocks.add(new CreationBlueprintDefinition.BlockEntry(offset, Identifier.parse(blockId), orientation));
 		}
 		validateSpan(id, occupied);
 		return new CreationBlueprintDefinition(id, name, blocks, null);
@@ -95,6 +109,18 @@ public final class CreationBlueprintParser {
 		if (maxX - minX + 1 > MAX_SPAN || maxY - minY + 1 > MAX_SPAN || maxZ - minZ + 1 > MAX_SPAN) {
 			throw new IllegalArgumentException("Blueprint exceeds " + MAX_SPAN + " block span in " + id);
 		}
+	}
+
+	private static int coordinate(JsonElement value) {
+		if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+			try {
+				int number = value.getAsBigDecimal().intValueExact();
+				if (Math.abs((long) number) < MAX_SPAN) return number;
+			} catch (ArithmeticException | NumberFormatException e) {
+				throw new IllegalArgumentException("Expected a whole block offset", e);
+			}
+		}
+		throw new IllegalArgumentException("Expected a whole block offset inside the blueprint");
 	}
 
 	private static String requiredString(JsonObject json, String key) {

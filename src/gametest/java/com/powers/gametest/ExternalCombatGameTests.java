@@ -2,6 +2,7 @@ package com.powers.gametest;
 
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
+import com.powers.power.abilities.ControlResistance;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.BrittleArmorManager;
 import com.powers.power.abilities.EnergyBeamAbility;
@@ -78,6 +79,14 @@ public final class ExternalCombatGameTests {
 		shot.setOwner(boss);
 		shot.setDeltaMovement(0, 0, -1);
 		return shot;
+	}
+
+	@GameTest(maxTicks = 40, padding = 16)
+	public void crystalSightRecognisesExternalPursuit(GameTestHelper h) {
+		var p = pilot(h, 3);
+		var subject = mob(h, "iceologermod:frost_emperor", 3, 7);
+		com.powers.power.crystals.CrystalSightChecks.verify(h, p, subject);
+		h.succeed();
 	}
 
 	@GameTest(padding = 18, maxTicks = 80)
@@ -176,6 +185,8 @@ public final class ExternalCombatGameTests {
 			var player = pilot(h, x);
 			String id = ids.get(i);
 			var boss = mob(h, id, x, 6);
+			h.assertTrue(ControlResistance.outcome(boss) == ControlResistance.Outcome.RESISTED,
+					id + " should resist hard control");
 			float before = boss.getHealth();
 			cast(h, player, new IceManipulationAbility());
 			float after = boss.getHealth();
@@ -257,6 +268,11 @@ public final class ExternalCombatGameTests {
 		cast(h, p, new IceManipulationAbility());
 		h.assertTrue(boss.getHealth() < before && p.entityTags().contains("svm_ep.fire_user"), "Frost lost SVM state or missed boss");
 		h.succeed();
+	}
+
+	@GameTest(padding = 18, maxTicks = 100)
+	public void newExternalGrantsSurviveMovementShutdown(GameTestHelper h) {
+		ExternalMovementChecks.run(h, pilot(h, 3), ExternalCombatGameTests::command);
 	}
 
 	@GameTest(padding = 18, maxTicks = 80)

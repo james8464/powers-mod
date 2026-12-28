@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "com.powers.mixin",
+	"plugin": "com.powers.mixin.OptionalPowerMixins",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"EntityMixin",

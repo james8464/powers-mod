@@ -16,7 +16,6 @@ import java.util.UUID;
 public final class LayeredAudioService {
 	public static final int EVENT_SEQUENCE_BITS = 16;
 	private static long lastEventId = -1;
-	private static long sequenceTick = Long.MIN_VALUE;
 
 	private LayeredAudioService() {
 	}
@@ -90,8 +89,9 @@ public final class LayeredAudioService {
 		// A stopped world clock can carry more than 65,536 cues. Borrow subsequent IDs
 		// and keep the actual world time in emittedGameTime for the client's age check.
 		long base = gameTime << EVENT_SEQUENCE_BITS;
-		if (gameTime < sequenceTick || lastEventId == Long.MAX_VALUE) lastEventId = -1;
-		sequenceTick = gameTime;
+		// Dimensions can have different clocks. Rewinding the sequence when another
+		// dimension emits an earlier timestamp causes duplicate IDs on return.
+		if (lastEventId == Long.MAX_VALUE) lastEventId = -1;
 		lastEventId = Math.max(base, lastEventId + 1);
 		return lastEventId;
 	}

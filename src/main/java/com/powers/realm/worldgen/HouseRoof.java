@@ -13,7 +13,9 @@ final class HouseRoof {
 		HouseStyle m=HouseStyle.of(p);
 		int city=p.c.index;
 		p.box(-w+1,y,-d+1,w-1,y,d-1,Blocks.SPRUCE_PLANKS);
-		if (city==1 && seed%4!=0) {
+		if (HouseLoft.fits(city,w,y,seed,twin)) {
+			HouseLoft.raise(p,w,d,y,seed,m);
+		} else if (city==1 && seed%4!=0) {
 			KingdomBuildings.flight(p,w,y-6);
 			terrace(p,w,d,y,seed,m);
 		} else {
@@ -48,8 +50,12 @@ final class HouseRoof {
 		loft(p,join,w+1,d,3-overlap,y,0,m);
 		for (int z=1-d;z<=d;z++) p.put(join,y+1,z,m.ridge());
 		p.put(join,y,d+1,m.post());
-		p.put(join,y-1,d+1,Blocks.IRON_CHAIN);
-		p.hanging(join,y-2,d+1);
+		// On a one-storey shop the canopy already carries a lantern at y=3.
+		// A second lantern under the gutter would knock out its bracket.
+		if (y>6) {
+			p.put(join,y-1,d+1,Blocks.IRON_CHAIN);
+			p.hanging(join,y-2,d+1);
+		}
 	}
 
 	private static void loft(KingdomLot p,int left,int right,int d,int projection,int y,int lift,HouseStyle m) {
@@ -76,7 +82,8 @@ final class HouseRoof {
 				}
 				if (i==1) {
 					p.box(x,y-1,d+1,x,y,front+1,m.post());
-					p.corbel(x,y-2,front+1,m.stair(),Direction.NORTH);
+					if (y==6 && Math.abs(x)<=2) p.put(x,y-2,front+1,m.post());
+					else p.corbel(x,y-2,front+1,m.stair(),Direction.NORTH);
 				}
 			}
 			int prev=Math.max(0,i-1);
@@ -228,7 +235,7 @@ final class HouseRoof {
 					}
 					if (edge && stepped) {
 						p.put(x,h+1,v,m.upper());
-						p.put(x,h+2,v,colour==5 ? Blocks.SNOW : m.ridge());
+						p.put(x,h+2,v,colour==5 ? Blocks.POLISHED_TUFF_SLAB : m.ridge());
 					} else if (a==0) {
 						p.put(x,h+1,v,m.post());
 						p.put(x,h+2,v,colour==5 ? Blocks.SNOW : m.ridge());
@@ -260,12 +267,11 @@ final class HouseRoof {
 		}
 	}
 
-	// A lee pocket under a high ridge, with snow caught by the lower eaves.
-	// Both positions have solid tiles under the snow, never a stair.
+	// Keep actual snow above the dormers and outside the path of the flues.
+	// At the lower eaves their counterflashing can change a full block into a slab.
 	private static boolean drift(int seed,int course,int v,int side,int span) {
 		int offset=side*(seed%5-2);
-		if (course==0) return v>offset-4 && v<offset+3;
-		if (course<span-2) return false;
+		if (course<Math.max(5,span-1)) return false;
 		int reach=span-course+1;
 		return Math.abs(v+offset)<reach+1 && StoneAtlas.tone(seed,32+course,v)<=5;
 	}
@@ -280,7 +286,7 @@ final class HouseRoof {
 		dormer(p.at(offset,0,0),y,0,m);
 		if (p.c.index==5) {
 			p.box(-offset+2,y+1,1,offset-2,y+1,1,m.post());
-			p.box(-offset+2,y+2,1,offset-2,y+2,1,Blocks.SNOW);
+			p.box(-offset+2,y+2,1,offset-2,y+2,1,Blocks.POLISHED_TUFF_SLAB);
 		}
 	}
 

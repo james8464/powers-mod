@@ -1,5 +1,7 @@
 package com.powers.protection;
 
+import com.powers.companion.ShadowCompanionEntity;
+import com.powers.mind.BodyProxyManager;
 import com.powers.config.PowersConfig;
 import com.powers.config.PowersConfigLoader;
 import com.powers.config.ResolvedPowerPolicy;
@@ -108,6 +110,20 @@ public final class PowerProtection {
 	/** Revalidate the current claim, resistance and consent without charging an admission fee again. */
 	public static boolean mayContinueForceMove(ServerPlayer caster, LivingEntity target, UUID overrideRecipient) {
 		return caster == target || targetAccess(caster, target, ConsentKind.TELEPORT, true, overrideRecipient);
+	}
+
+	/** Hostile contact must respect the person behind a projected body, even on pressure-only hits. */
+	public static boolean hostileTarget(ServerPlayer caster, LivingEntity target) {
+		if (caster == target || caster.level() != target.level() || !target.isAlive() || target.isSpectator()
+				|| caster.isAlliedTo(target)) return false;
+		if (target instanceof ShadowCompanionEntity shadow
+				&& (!shadow.revealed() || caster.getUUID().equals(shadow.ownerId()))) return false;
+		if (BodyProxyManager.isProxy(target)) {
+			var owner = caster.level().getServer().getPlayerList().getPlayer(BodyProxyManager.mindIdentity(target));
+			return owner != null && caster != owner && !owner.isCreative()
+					&& !caster.isAlliedTo(owner) && caster.canHarmPlayer(owner);
+		}
+		return !(target instanceof ServerPlayer other) || !other.isCreative() && caster.canHarmPlayer(other);
 	}
 
 	/** Safe zones prevent offensive power damage regardless of target type. */

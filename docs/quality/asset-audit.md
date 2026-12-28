@@ -12,7 +12,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/still_mirror.json` | blockstates | `45dad1d90dd3` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `0c66b408b6d1` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `86dd36ef4aba` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -66,7 +66,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `particles/root.json` | particles | `e09411967ede` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/shard.json` | particles | `aabb8e3d848a` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/spark.json` | particles | `ab031656cf84` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `sounds.json` | sounds.json | `48727cc8815f` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `sounds.json` | sounds.json | `2922ff0654ba` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `sounds/magic/aftermath.ogg` | sounds | `8fde9be472a8` | integrity | Ogg/Vorbis, 1 channel(s), 172925 bytes; stream decoded. |
 | `sounds/magic/amethyst_fracture.ogg` | sounds | `e552395d52fe` | integrity | Ogg/Vorbis, 1 channel(s), 12362 bytes; stream decoded. |
 | `sounds/magic/beam_ring.ogg` | sounds | `516345f5e1b3` | integrity | Ogg/Vorbis, 1 channel(s), 12206 bytes; stream decoded. |
@@ -74,8 +74,10 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `sounds/magic/celestial_ring.ogg` | sounds | `56359bbc7de6` | integrity | Ogg/Vorbis, 1 channel(s), 34301 bytes; stream decoded. |
 | `sounds/magic/crystal_resonate.ogg` | sounds | `092078709864` | integrity | Ogg/Vorbis, 1 channel(s), 15544 bytes; stream decoded. |
 | `sounds/magic/dark_whisper.ogg` | sounds | `0da6db6d2e77` | integrity | Ogg/Vorbis, 1 channel(s), 13921 bytes; stream decoded. |
-| `sounds/magic/frost_wind.ogg` | sounds | `85188d6ffbc2` | integrity | Ogg/Vorbis, 1 channel(s), 28574 bytes; stream decoded. |
-| `sounds/magic/grip.ogg` | sounds | `46bebc5830e9` | integrity | Ogg/Vorbis, 1 channel(s), 8994 bytes; stream decoded. |
+| `sounds/magic/frost_wind.ogg` | sounds | `5e14c02a60d0` | integrity | Ogg/Vorbis, 1 channel(s), 22288 bytes; stream decoded. |
+| `sounds/magic/frost_wind_alt.ogg` | sounds | `d62b5f40fab9` | integrity | Ogg/Vorbis, 1 channel(s), 21874 bytes; stream decoded. |
+| `sounds/magic/grip.ogg` | sounds | `5b87389de1c7` | integrity | Ogg/Vorbis, 1 channel(s), 9560 bytes; stream decoded. |
+| `sounds/magic/grip_release.ogg` | sounds | `54e619143d22` | integrity | Ogg/Vorbis, 1 channel(s), 9334 bytes; stream decoded. |
 | `sounds/magic/heavenfall_descent.ogg` | sounds | `e24bc9ab4243` | integrity | Ogg/Vorbis, 1 channel(s), 55521 bytes; stream decoded. |
 | `sounds/magic/heavenfall_impact.ogg` | sounds | `0a0487dd9352` | integrity | Ogg/Vorbis, 1 channel(s), 97577 bytes; stream decoded. |
 | `sounds/magic/heavenfall_omen.ogg` | sounds | `dd648ddcbabf` | integrity | Ogg/Vorbis, 1 channel(s), 45118 bytes; stream decoded. |
@@ -136,12 +138,22 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `sounds/magic/rift_close.ogg` | sounds | `c51fe90edbf1` | integrity | Ogg/Vorbis, 1 channel(s), 10497 bytes; stream decoded. |
 | `sounds/magic/rift_open.ogg` | sounds | `cd7c3d7df8c2` | integrity | Ogg/Vorbis, 1 channel(s), 14008 bytes; stream decoded. |
 | `sounds/magic/rune_hum.ogg` | sounds | `b8114a7a109b` | integrity | Ogg/Vorbis, 1 channel(s), 9427 bytes; stream decoded. |
-| `sounds/magic/solar_beam.ogg` | sounds | `99c039cbe049` | integrity | Ogg/Vorbis, 1 channel(s), 30396 bytes; stream decoded. |
+| `sounds/magic/siphon.ogg` | sounds | `f06344fab67a` | integrity | Ogg/Vorbis, 1 channel(s), 12199 bytes; stream decoded. |
+| `sounds/magic/size_shift.ogg` | sounds | `8ff8839e0083` | integrity | Ogg/Vorbis, 1 channel(s), 9084 bytes; stream decoded. |
+| `sounds/magic/solar_beam.ogg` | sounds | `9116562ef88e` | integrity | Ogg/Vorbis, 1 channel(s), 35779 bytes; stream decoded. |
+| `sounds/magic/solar_focus.ogg` | sounds | `eed7a8af4554` | integrity | Ogg/Vorbis, 1 channel(s), 10622 bytes; stream decoded. |
 | `sounds/magic/soul_tether.ogg` | sounds | `6b4b8c202d09` | integrity | Ogg/Vorbis, 1 channel(s), 14467 bytes; stream decoded. |
-| `sounds/magic/thunderclap.ogg` | sounds | `849de7c856a8` | integrity | Ogg/Vorbis, 1 channel(s), 20297 bytes; stream decoded. |
+| `sounds/magic/thunder_echo.ogg` | sounds | `6a989a1b2357` | integrity | Ogg/Vorbis, 1 channel(s), 14946 bytes; stream decoded. |
+| `sounds/magic/thunderclap.ogg` | sounds | `e68c9743554a` | integrity | Ogg/Vorbis, 1 channel(s), 21191 bytes; stream decoded. |
+| `sounds/magic/thunderclap_alt.ogg` | sounds | `525a6efab11a` | integrity | Ogg/Vorbis, 1 channel(s), 21112 bytes; stream decoded. |
 | `sounds/magic/time_release.ogg` | sounds | `0d9ec1348f3f` | integrity | Ogg/Vorbis, 1 channel(s), 10936 bytes; stream decoded. |
 | `sounds/magic/time_suspend.ogg` | sounds | `70175e078172` | integrity | Ogg/Vorbis, 1 channel(s), 13947 bytes; stream decoded. |
+| `sounds/magic/time_tick.ogg` | sounds | `6d92ac84b18b` | integrity | Ogg/Vorbis, 1 channel(s), 6173 bytes; stream decoded. |
+| `sounds/magic/veil.ogg` | sounds | `ecfaeb28124d` | integrity | Ogg/Vorbis, 1 channel(s), 7465 bytes; stream decoded. |
+| `sounds/magic/ward_fold.ogg` | sounds | `0af0430aefb2` | integrity | Ogg/Vorbis, 1 channel(s), 8101 bytes; stream decoded. |
 | `sounds/magic/ward_impact.ogg` | sounds | `b9bb3a2f2f76` | integrity | Ogg/Vorbis, 1 channel(s), 10726 bytes; stream decoded. |
+| `sounds/magic/ward_raise.ogg` | sounds | `b8a7e8e3b7fe` | integrity | Ogg/Vorbis, 1 channel(s), 13421 bytes; stream decoded. |
+| `sounds/magic/ward_shadow.ogg` | sounds | `7fcd1a5aa16f` | integrity | Ogg/Vorbis, 1 channel(s), 12939 bytes; stream decoded. |
 | `sounds/music/dark_realm.ogg` | sounds | `2f2f10c2f36c` | integrity | Ogg/Vorbis, 2 channel(s), 836272 bytes; stream decoded. |
 | `sounds/music/light_realm.ogg` | sounds | `b466290c85c5` | integrity | Ogg/Vorbis, 2 channel(s), 964880 bytes; stream decoded. |
 | `textures/block/amethyst_ward_side_off.png` | textures | `27b6fca2856e` | integrity | PNG 16×16, alpha; decoded for structural/pixel evidence only. |

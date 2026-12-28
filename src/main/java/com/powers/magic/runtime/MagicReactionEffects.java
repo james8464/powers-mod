@@ -11,6 +11,7 @@ import com.powers.power.AmethystDampening;
 import com.powers.power.abilities.InvisibilityToggleAbility;
 import com.powers.power.crystals.SoulLinkAbility;
 import com.powers.power.state.MagicShieldManager;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.power.state.PowerEntityState;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellCastingManager;
@@ -113,7 +114,7 @@ final class MagicReactionEffects {
 		int removed = 0;
 		for (Projectile projectile : BoundedEntityCandidates.ofClass(level, Projectile.class,
 				bounds(midpoint, radius), MAX_AFFECTED_ENTITIES * 4, Projectile::isAlive)) {
-			if (!PowerEntityState.isPowerProjectile(projectile)) continue;
+			if (!PowerEntityState.isPowerProjectile(projectile) || !ProjectileControl.available(projectile)) continue;
 			if (showEffects) PowerFx.burst(level, projectile.position(), com.powers.PowersParticles.ECLIPSE, 8, 0.2, 0.02);
 			projectile.discard();
 			if (++removed >= MAX_AFFECTED_ENTITIES) break;

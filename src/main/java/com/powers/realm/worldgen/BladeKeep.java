@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.LadderBlock;
 
 /** Red. The bell tower rises behind a steep-roofed muster hall. Stairways on both flanks reach the battlements. */
 final class BladeKeep extends CastleStone {
-	private static final Block ROOF = Blocks.DYED_TERRACOTTA.red();
+	static final Block ROOF = Blocks.DYED_TERRACOTTA.red();
 	private static final Block RED = Blocks.RED_NETHER_BRICKS;
 
 	BladeKeep(KingdomCanvas c) { super(c); }
@@ -31,9 +31,17 @@ final class BladeKeep extends CastleStone {
 				arch(23*s, 18, z+6, 6, true, RED);
 				if (z < 12) {
 					c.box(33*s, 1, z, 34*s, 30, z+12, PALE);
-					c.box(33*s, 6, z+3, 34*s, 22, z+9, c.glass);
-					c.box(33*s, 4, z+6, 35*s, 26, z+6, c.trim);
-					c.box(33*s, 15, z+2, 35*s, 16, z+10, c.base);
+					c.box(33*s,6,z+3,33*s,22,z+9,Blocks.AIR);
+					HallGlass.blade(c,34*s,z+6);
+					c.box(33*s,5,z+2,35*s,5,z+10,c.base);
+					c.box(33*s,15,z+2,35*s,16,z+10,c.base);
+					c.box(33*s,23,z+3,35*s,23,z+9,RED);
+					for (int t:SIDES) {
+						int jamb=z+6+4*t;
+						c.box(33*s,6,jamb,35*s,22,jamb,Blocks.POLISHED_ANDESITE);
+						c.box(33*s,21,jamb,33*s,22,jamb-t,RED);
+						c.put(33*s,16,jamb,Blocks.CHISELED_STONE_BRICKS);
+					}
 					c.line(46*s, 1, z, 35*s, 24, z, RED);
 					c.line(47*s, 1, z, 35*s, 26, z, c.trim);
 					bench(18*s, z+6, s < 0 ? Blocks.FLETCHING_TABLE : Blocks.CRAFTING_TABLE);
@@ -75,7 +83,6 @@ final class BladeKeep extends CastleStone {
 		}
 		for (int z=-48; z<=12; z+=12) truss(z);
 		roseWindow();
-		belfry();
 		new KeepGallery(c).build();
 	}
 
@@ -138,7 +145,7 @@ final class BladeKeep extends CastleStone {
 			int mid=z+6;
 			// The raised walkway crosses the lower lights. Stone arches frame the upper row.
 			arch(32*s,19,mid,5,true,STONE);
-			c.box(32*s,6,mid,32*s,23,mid,c.wall);
+			c.box(32*s,12,mid,32*s,15,mid,c.wall);
 			c.box(32*s,16,mid-3,32*s,16,mid+3,OAK);
 			c.box(25*s,14,mid-2,25*s,14,mid+2,c.timber);
 			c.put(25*s,15,mid,c.lamp);
@@ -221,6 +228,15 @@ final class BladeKeep extends CastleStone {
 		int x = 62*s;
 		c.box(x-3, 1, -41, x+3, 10, 37, STONE);
 		c.box(x-4, 10, -41, x+4, 10, 37, Blocks.COBBLESTONE);
+		// A vaulted postern beneath the walk joins the north tower doorway.
+		// Keep the arrow ports on the outer face intact.
+		c.box(x-1,1,-41,x+1,5,-36,Blocks.AIR);
+		c.box(58*s,1,-38,x,5,-36,Blocks.AIR);
+		c.box(58*s,0,-38,x,0,-36,Blocks.POLISHED_ANDESITE);
+		c.box(x-1,0,-42,x+1,0,-36,Blocks.POLISHED_ANDESITE);
+		arch(59*s,4,-37,2,true,RED);
+		c.put(58*s,7,-37,c.lamp);
+		c.put(x,6,-37,c.lamp);
 		c.box(x+4*s, 11, -41, x+4*s, 12, 37, RED);
 		for (int z = -40; z <= 36; z += 4) c.box(x+4*s, 13, z, x+4*s, 14, z+1, c.base);
 		for (int i = 1; i <= 10; i++) {
@@ -307,17 +323,38 @@ final class BladeKeep extends CastleStone {
 			course(x,y+1,z,5,5,OAK);
 			for (int s : SIDES) {
 				c.box(x+s*9,y+1,z-3,x+s*9,y+1,z+3,OAK);
-				c.put(x+s*9,y+1,z,Blocks.FLETCHING_TABLE);
+				if (z<0 && y==40 && x*s<0) {
+					// The inward-facing slit here is blocked by the high gallery.
+					// The fletchers work under the north window instead.
+					c.put(x+s*8,y+1,z-5,OAK);
+					c.put(x+s*7,y+1,z-5,Blocks.FLETCHING_TABLE);
+				} else {
+					c.put(x+s*9,y+1,z,Blocks.FLETCHING_TABLE);
+					// Recess the fletcher's rack beneath the arrow slit. Keep
+					// the central pane clear for the lookout behind the bench.
+					int frame=x+s*10;
+					c.box(frame,y+1,z-4,frame,y+1,z+4,RED);
+					c.box(frame,y+5,z-4,frame,y+5,z+4,OAK);
+					for (int t:SIDES) {
+						c.box(frame,y+2,z+4*t,frame,y+4,z+4*t,Blocks.STRIPPED_OAK_WOOD);
+						c.box(frame,y+2,z+2*t,frame,y+4,z+3*t,Blocks.BOOKSHELF);
+						c.put(frame,y+3,z+2*t,t==s ? Blocks.TARGET : Blocks.CHISELED_STONE_BRICKS);
+						c.put(frame,y+4,z+t,RED);
+					}
+					c.put(frame,y+5,z,c.lamp);
+				}
 				c.put(x+s*9,y+2,z+3,Blocks.LANTERN);
 				c.box(x+s*8,y-2,z,x+s*10,y-1,z,OAK);
 			}
 		}
+		// Offset the inner shafts from the nave's two intersecting buttresses.
+		int shaft=z==19 ? x+5*Integer.signum(x) : x;
 		var ladder=Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.SOUTH);
-		c.box(x,1,z-8,x,h,z-8,OAK);
-		c.box(x,h+1,z-7,x,h+3,z-7,Blocks.AIR);
-		for (int y=1;y<=h;y++) c.state(x,y,z-7,ladder);
-		c.box(x-1,h+1,z-6,x+1,h+1,z-6,OAK);
-		c.put(x,h+2,z-6,Blocks.LANTERN);
+		c.box(shaft,1,z-8,shaft,h,z-8,OAK);
+		c.box(shaft,h+1,z-7,shaft,h+3,z-7,Blocks.AIR);
+		for (int y=1;y<=h;y++) c.state(shaft,y,z-7,ladder);
+		c.box(shaft-1,h+1,z-6,shaft+1,h+1,z-6,OAK);
+		c.put(shaft,h+2,z-6,Blocks.LANTERN);
 	}
 
 	// The hoardings project beyond the curtain, with downward slots between paired braces.
@@ -388,40 +425,5 @@ final class BladeKeep extends CastleStone {
 			c.put(x+i, 17-Math.abs(i), z, c.trim);
 			c.put(x+i, 11+Math.abs(i), z, c.trim);
 		}
-	}
-
-	private void belfry() {
-		if (!c.near(-19,-77,19,-43)) return;
-		for (int s : SIDES) {
-			c.box(-13,1,-60+13*s,13,83,-60+14*s,PALE);
-			c.box(13*s,1,-74,14*s,83,-46,PALE);
-			for (int h=14; h<=80; h+=16) {
-				lancet(0,h,-60+13*s,false,3,12,c.glass,STONE);
-				lancet(13*s,h,-60,true,3,12,c.glass,STONE);
-			}
-			for (int t : SIDES) {
-				int x=13*s, z=-60+13*t;
-				c.box(x-2,1,z-2,x+2,88,z+2,STONE);
-				spire(x,88,z,4,14,ROOF);
-			}
-		}
-		c.box(-4,1,-54,4,10,-45,Blocks.AIR);
-		arch(0,8,-46,5,false,STONE);
-		for (int s : SIDES) {
-			c.box(10*s,1,-69,11*s,6,-51,Blocks.BOOKSHELF);
-			bench(s*7,-60,Blocks.CARTOGRAPHY_TABLE);
-		}
-		chandelier(0,82,-60,65);
-		battlements(0,83,-60,15,PALE);
-		for (int x=-10;x<=10;x+=5) for (int s : SIDES) {
-			c.box(x-1,84,-60+s*10,x+1,95,-60+s*10,OAK);
-			c.box(s*10,84,-60+x-1,s*10,95,-60+x+1,OAK);
-		}
-		c.box(-11,95,-71,11,96,-49,OAK);
-		c.box(-3,87,-63,3,91,-57,c.trim);
-		c.box(-4,86,-64,4,87,-56,Blocks.RAW_GOLD_BLOCK);
-		c.box(0,91,-60,0,95,-60,Blocks.IRON_CHAIN);
-		spire(0,97,-60,16,26,ROOF);
-		pennon(0,123,-60,Blocks.WOOL.red());
 	}
 }

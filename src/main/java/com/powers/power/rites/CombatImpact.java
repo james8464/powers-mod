@@ -78,12 +78,8 @@ final class CombatImpact {
 
 	static boolean allowed(ServerPlayer player, LivingEntity target) {
 		ServerLevel level = (ServerLevel) player.level();
-		return target != player && target.level() == level && target.isAlive() && !target.isSpectator()
-				&& !player.isAlliedTo(target) && !BodyProxyManager.isProxy(target)
-				&& !(target instanceof ShadowCompanionEntity shadow
-						&& (!shadow.revealed() || player.getUUID().equals(shadow.ownerId())))
+		return PowerProtection.hostileTarget(player, target) && !BodyProxyManager.isProxy(target)
 				&& !PowerProtection.isSafeZone(level, player.position())
-				&& (!(target instanceof ServerPlayer other) || !other.isCreative() && player.canHarmPlayer(other))
 				&& !EntityFreezeController.isFrozen(target) && !AmethystDampening.isDampened(target)
 				&& PowerProtection.mayHarm(player, target) && !SpellFieldManager.isSanctuaryProtected(level, target)
 				&& SpellFieldManager.firstHarmfulRayIntercept(level, player.getUUID(), player.getEyePosition(),

@@ -8,7 +8,11 @@ import java.util.List;
 public record CreationBlueprintDefinition(
 		String id, String name, List<BlockEntry> blocks, Identifier template) {
 	public record Offset(int x, int y, int z) { }
-	public record BlockEntry(Offset offset, Identifier block) { }
+	public record BlockEntry(Offset offset, Identifier block, String orientation) {
+		public BlockEntry(Offset offset, Identifier block) {
+			this(offset, block, "");
+		}
+	}
 
 	public CreationBlueprintDefinition {
 		blocks = List.copyOf(blocks);

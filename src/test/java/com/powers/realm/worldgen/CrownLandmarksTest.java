@@ -5,6 +5,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,8 @@ class CrownLandmarksTest {
 			}
 			assertTrue(volume > 40_000, name);
 			checkSupports(blocks,volume,name);
+			checkGalleries(blocks,name);
+			checkRoyalCraft(index,blocks);
 			assertTrue(materials.size() >= 13, name);
 			assertTrue(Arrays.stream(skyline).max().orElseThrow() >= 105, name);
 			assertTrue(Arrays.stream(skyline).filter(h -> h >= 4).count() >= 125, name);
@@ -103,10 +106,18 @@ class CrownLandmarksTest {
 			switch (index) {
 				case 0 -> {
 					checkLadder(blocks,46,40,1,11);
+					checkLadder(blocks,-62,-62,1,67);
+					checkLadder(blocks,62,-62,1,59);
+					for (int u:new int[]{-38,38}) checkLadder(blocks,u,12,1,46);
 					for(int u:new int[]{-10,10}) checkLadder(blocks,u,26,1,30);
 				}
 				case 2 -> {
 					for(int u:new int[]{-69,-53}) checkLadder(blocks,u,59,1,10);
+					for (int s:new int[]{-1,1}) for (int x=46;x<=49;x++) for (int step=1;step<=20;step++) {
+						int p=at(x*s,20-step)+step*AREA;
+						assertEquals(Direction.NORTH,blocks[p].getValue(StairBlock.FACING));
+						for (int h=1;h<=3;h++) assertNull(blocks[p+AREA*h],"library stair blocked at "+position(p));
+					}
 				}
 				case 3 -> {
 					checkLadder(blocks,-60,48,1,12);
@@ -186,6 +197,80 @@ class CrownLandmarksTest {
 
 	// The surrounding ground is supplied separately. Above it every beam, branch and
 	// fixture should have a six-face connection back to one of the ground-floor blocks.
+	private static void checkRoyalCraft(int city,BlockState[] blocks) {
+		switch (city) {
+			case 0 -> assertTrue(blocks[at(5,-32)+7*AREA].is(Blocks.SHROOMLIGHT));
+			case 1 -> assertTrue(blocks[at(5,-38)+14*AREA].is(Blocks.GOLD_BLOCK));
+			case 2 -> assertTrue(blocks[at(-4,-34)+6*AREA].is(Blocks.LECTERN));
+			case 3 -> assertTrue(blocks[at(6,-32)+5*AREA].is(Blocks.POTTED_AZALEA));
+			case 4 -> {
+				for (int s:new int[]{-1,1}) for (int u=3;u<=6;u++) for (int z=-39;z<=-32;z++) {
+					int p=at(s*u,z);
+					boolean rim=u==3 || u==6 || z==-39 || z==-32;
+					assertTrue(blocks[p+AREA].is(Blocks.SEA_LANTERN) || blocks[p+AREA].is(Blocks.DARK_PRISMARINE));
+					assertTrue(blocks[p+2*AREA].is(rim ? Blocks.DARK_PRISMARINE : Blocks.WATER));
+					assertTrue(blocks[p+3*AREA].is(rim ? Blocks.PRISMARINE_BRICKS : Blocks.STAINED_GLASS.lightBlue()));
+				}
+			}
+			case 5 -> assertTrue(blocks[at(0,-38)+14*AREA].is(Blocks.STAINED_GLASS.lightBlue()));
+			case 6 -> assertTrue(blocks[at(-4,-33)+5*AREA].is(Blocks.POTTED_PINK_TULIP));
+		}
+	}
+
+	// Travel on foot, allowing one-block steps and the ladder shafts. This exercises
+	// the occupied upper galleries as well as the walk at street level.
+	private static void checkGalleries(BlockState[] blocks,String name) {
+		Set<Block> stations=Set.of(Blocks.CARTOGRAPHY_TABLE,Blocks.FLETCHING_TABLE,Blocks.CRAFTING_TABLE,
+				Blocks.SMITHING_TABLE,Blocks.SMOKER,Blocks.LOOM,Blocks.COMPOSTER,Blocks.GRINDSTONE,
+				Blocks.ANVIL,Blocks.STONECUTTER,Blocks.BREWING_STAND,Blocks.FURNACE,Blocks.LECTERN);
+		int[] steps={1,-1,WIDTH,-WIDTH};
+		BitSet visited=new BitSet();
+		ArrayDeque<Integer> queue=new ArrayDeque<>();
+		queue.add(at(0,76)+AREA);
+		while (!queue.isEmpty()) {
+			int i=queue.removeFirst();
+			if (i<AREA || i>=blocks.length-AREA || visited.get(i)) continue;
+			BlockState ground=blocks[i-AREA];
+			boolean shaft=isRung(blocks[i]) || isRung(ground);
+			// Empty y=0 cells outside the wings are filled by the city surface.
+			if (!shaft && i>=2*AREA && (ground==null || !(ground.isSolidRender()
+					|| ground.getBlock() instanceof StairBlock || ground.getBlock() instanceof SlabBlock))) continue;
+			if (solid(blocks[i]) || solid(blocks[i+AREA])) continue;
+			visited.set(i);
+			if (isRung(blocks[i])) queue.add(i+AREA);
+			if (isRung(ground)) queue.add(i-AREA);
+			for (int d:steps) {
+				int j=i+d;
+				if (j/AREA!=i/AREA || Math.abs(j%WIDTH-i%WIDTH)>1) continue;
+				queue.add(j);
+				if (!solid(blocks[j+AREA])) queue.add(j-AREA);
+				if (i+2*AREA<blocks.length && !solid(blocks[i+2*AREA])) queue.add(j+AREA);
+			}
+		}
+		for (int i=AREA;i<blocks.length;i++) {
+			if (blocks[i]==null) continue;
+			if (isRung(blocks[i]) && !isRung(blocks[i-AREA]) && !visited.get(i))
+				fail(name+" blocked ladder at "+position(i));
+			if (!stations.contains(blocks[i].getBlock())) continue;
+			boolean open=false;
+			for (int d:steps) {
+				for (int dy=-2;dy<=1;dy++) {
+					int p=i+d+dy*AREA;
+					if (p>=AREA && visited.get(p)) open=true;
+				}
+			}
+			if (!open) fail(name+" unreachable "+blocks[i].getBlock()+" at "+position(i));
+		}
+	}
+
+	private static boolean isRung(BlockState state) {
+		return state!=null && state.is(Blocks.LADDER);
+	}
+
+	private static boolean solid(BlockState state) {
+		return state!=null && !isRung(state) && !state.is(Blocks.SPRUCE_DOOR);
+	}
+
 	private static void checkSupports(BlockState[] blocks,int volume,String name) {
 		BitSet visited=new BitSet(blocks.length);
 		int[] queue=new int[volume],steps={1,-1,WIDTH,-WIDTH,AREA,-AREA};

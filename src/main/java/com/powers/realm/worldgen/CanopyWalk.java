@@ -2,6 +2,7 @@ package com.powers.realm.worldgen;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import static net.minecraft.world.level.block.Blocks.AIR;
 import static net.minecraft.world.level.block.Blocks.AZALEA_LEAVES;
 import static net.minecraft.world.level.block.Blocks.BOOKSHELF;
@@ -132,6 +133,16 @@ final class CanopyWalk extends CrownSculpture {
 		course(x,y+7,z,0,2,SHROOMLIGHT);
 		c.box(x-3,y+1,z+4,x+3,y+1,z+4,BARK);
 		c.put(x,y+1,z+4,CARTOGRAPHY_TABLE);
+		// The two reading pods share a fern and bark inlay. The surveyor
+		// works in the lower pod and keeps the seed register in the other.
+		c.box(x-3,y,z+1,x+3,y,z+5,SAP);
+		c.box(x-2,y,z+1,x+2,y,z+3,Blocks.WOOL.green());
+		c.put(x,y,z+1,Blocks.WOOL.lime());
+		c.stair(x,y+1,z+2,SPRUCE_STAIRS,Direction.NORTH);
+		c.put(x-3,y+2,z+4,x>0 ? Blocks.POTTED_OAK_SAPLING : Blocks.POTTED_FERN);
+		c.put(x+3,y+2,z+4,LANTERN);
+		c.put(x+2,y+1,z+4,x>0 ? Blocks.BARREL : Blocks.LECTERN);
+		c.box(x-2,y+1,z+6,x+2,y+1,z+6,Blocks.SPRUCE_SLAB);
 		for (int s:SIDES) {
 			c.box(x+s*4,y+1,z+1,x+s*4,y+3,z+3,BOOKSHELF);
 			c.put(x+s*4,y+4,z+2,LANTERN);

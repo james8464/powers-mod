@@ -36,6 +36,7 @@ final class ShadowCommandRuntime {
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());
 		if (ShadowOrders.route(owner, request, names())) return true;
 		if (PrivateCompanionManager.isRevealed(owner.getUUID()) && request.kind() != ShadowRequest.Kind.SENSE
+				&& !ShadowFieldGuide.privateQuestion(request)
 				&& request.kind() != ShadowRequest.Kind.GUARD && request.kind() != ShadowRequest.Kind.GO_TO_PLACE
 				&& request.kind() != ShadowRequest.Kind.VIEW && request.kind() != ShadowRequest.Kind.RETURN_VIEW) {
 			ShadowCompanionMessaging.broadcastAddress(owner, request.original());

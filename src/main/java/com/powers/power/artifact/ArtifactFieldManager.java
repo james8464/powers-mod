@@ -7,6 +7,7 @@ import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
@@ -91,7 +92,7 @@ public final class ArtifactFieldManager {
 		AABB bounds = AABB.ofSize(field.center(), RADIUS * 2.0, RADIUS * 2.0, RADIUS * 2.0);
 		for (Projectile projectile : BoundedEntityCandidates.collect(level,
 				EntityTypeTest.forClass(Projectile.class), bounds, 128,
-				projectile -> projectile.distanceToSqr(field.center()) <= RADIUS * RADIUS
+				projectile -> ProjectileControl.available(projectile) && projectile.distanceToSqr(field.center()) <= RADIUS * RADIUS
 						&& !PowerProtection.isSafeZone(level, projectile.position()),
 				Comparator.comparingDouble(projectile -> projectile.distanceToSqr(field.center())))) {
 			if (!visible(level, owner, field.center(), projectile.position())) continue;

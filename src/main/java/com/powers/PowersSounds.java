@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 import java.util.EnumMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,14 +16,24 @@ import java.util.Optional;
 public final class PowersSounds {
 	public static final SoundEvent DARK_REALM = register("dark_realm");
 	public static final SoundEvent LIGHT_REALM = register("light_realm");
+	public static final SoundEvent SOLAR_FOCUS = register("solar_focus");
+	public static final SoundEvent GRIP_RELEASE = register("grip_release");
+	public static final SoundEvent WARD_RAISE = register("ward_raise");
+	public static final SoundEvent WARD_SHADOW = register("ward_shadow");
+	public static final SoundEvent WARD_FOLD = register("ward_fold");
+	public static final SoundEvent SIZE_SHIFT = register("size_shift");
+	public static final SoundEvent VEIL = register("veil");
+	public static final SoundEvent SIPHON = register("siphon", 48);
 	public static final SoundEvent SOLAR_BEAM = register("solar_beam");
 	public static final SoundEvent GRIP = register("grip");
-	public static final SoundEvent FROST_WIND = register("frost_wind");
-	public static final SoundEvent THUNDERCLAP = register("thunderclap");
+	public static final SoundEvent FROST_WIND = register("frost_wind", 30);
+	public static final SoundEvent THUNDERCLAP = register("thunderclap", 64);
+	public static final SoundEvent THUNDER_ECHO = register("thunder_echo", 28);
 	public static final SoundEvent AFTERMATH = register("aftermath");
 	public static final SoundEvent RUNE_HUM = register("rune_hum");
 	public static final SoundEvent CRYSTAL_RESONATE = register("crystal_resonate");
 	public static final SoundEvent AMETHYST_FRACTURE = register("amethyst_fracture");
+	public static final SoundEvent TIME_TICK = register("time_tick");
 	public static final SoundEvent TIME_SUSPEND = register("time_suspend");
 	public static final SoundEvent HEAVENFALL_OMEN = register("heavenfall_omen");
 	public static final SoundEvent HEAVENFALL_DESCENT = register("heavenfall_descent");
@@ -50,6 +61,7 @@ public final class PowersSounds {
 			Map.entry("light_chorus", LIGHT_CHORUS), Map.entry("dark_whisper", DARK_WHISPER),
 			Map.entry("ward_impact", WARD_IMPACT), Map.entry("rank_awaken", RANK_AWAKEN),
 			Map.entry("interaction_clash", INTERACTION_CLASH));
+	private static final Map<SoundEvent, LayeredAudioCue> SEMANTIC = semanticIndex();
 	private static final Map<LayeredAudioCue, Map<LayeredAudioLayer, SoundEvent>> LAYERED = layered();
 	private static final Map<LayeredAudioLayer, SoundEvent> REDUCED_CELESTIAL = reducedCelestial();
 
@@ -77,11 +89,15 @@ public final class PowersSounds {
 
 	/** Maps only the original compatibility events back to their finite semantic identity. */
 	public static Optional<LayeredAudioCue> fromSound(SoundEvent sound) {
-		if (sound == null) return Optional.empty();
-		return LayeredAudioCue.forSemanticName(BY_CUE.entrySet().stream()
-				.filter(entry -> entry.getValue() == sound)
-				.map(Map.Entry::getKey)
-				.findFirst().orElse(null));
+		return Optional.ofNullable(SEMANTIC.get(sound));
+	}
+
+	private static Map<SoundEvent, LayeredAudioCue> semanticIndex() {
+		var index = new IdentityHashMap<SoundEvent, LayeredAudioCue>();
+		for (var cue : LayeredAudioCue.values()) {
+			index.put(java.util.Objects.requireNonNull(BY_CUE.get(cue.semanticName())), cue);
+		}
+		return index;
 	}
 
 	private static Map<LayeredAudioCue, Map<LayeredAudioLayer, SoundEvent>> layered() {
@@ -103,6 +119,13 @@ public final class PowersSounds {
 			result.put(layer, register(LayeredAudioCue.CELESTIAL_RING.eventPath(layer, true)));
 		}
 		return Map.copyOf(result);
+	}
+
+	// The target can be much farther from the caster than vanilla's sixteen-block
+	// broadcast. Match the sound's authored range without increasing gain.
+	private static SoundEvent register(String path, float radius) {
+		Identifier id = PowersMod.id(path);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createFixedRangeEvent(id, radius));
 	}
 
 	private static SoundEvent register(String path) {

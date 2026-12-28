@@ -1,6 +1,7 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -37,7 +38,9 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 	@Override
 	public void set(int x, int y, int z, BlockState state) {
 		if (locked == null) {
-			chunk.setBlockState(cursor.set(x, y, z), state, 0);
+			var old = chunk.setBlockState(cursor.set(x, y, z), state, 0);
+			if (chunk.getClass() == ProtoChunk.class && old != null && old != state)
+				queueFixture(x, y, z, old, state);
 			return;
 		}
 		if (chunk.isOutsideBuildHeight(y)) return;
@@ -51,8 +54,24 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 		// The normal section setter maintains fluid, block and random tick counts.
 		var old = section.setBlockState(x & 15, y & 15, z & 15, state, false);
 		if (old == state) return;
+		queueFixture(x, y, z, old, state);
 		int column = (z & 15) * 16 + (x & 15);
 		highest[column] = Math.max(highest[column], y);
+	}
+
+	// ProtoChunk stores the state but does not register block entities. Mirror
+	// WorldGenRegion's pending record so vanilla creates them during promotion.
+	// A later pass may replace a stall with a road or turn a barrel into a furnace.
+	private void queueFixture(int x, int y, int z, BlockState old, BlockState state) {
+		if (old.getBlock() == state.getBlock()) return;
+		if (old.hasBlockEntity()) chunk.removeBlockEntity(cursor.set(x, y, z));
+		if (!state.hasBlockEntity()) return;
+		var tag = new CompoundTag();
+		tag.putInt("x", x);
+		tag.putInt("y", y);
+		tag.putInt("z", z);
+		tag.putString("id", "DUMMY");
+		chunk.setBlockEntityNbt(tag);
 	}
 
 	@Override

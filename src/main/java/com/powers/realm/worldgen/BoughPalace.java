@@ -193,7 +193,7 @@ final class BoughPalace extends CrownLandmarks {
 		c.put(x,y+3,z,c.timber);
 		c.put(x+dx,y+3,z+dz,SPRUCE_SLAB);
 		c.put(x-dx,y+1,z-dz,SPRUCE_PLANKS);
-		c.put(x,y+7,z,BEAM);
+		HallGlass.leaf(c,x,y,z,u);
 		c.put(x,y+h-1,z,FRAME);
 		if (Math.floorMod(u,5)==1 || Math.floorMod(u,5)==4)
 			c.box(x,y+h-3,z,x,y+h-2,z,STRIPPED_OAK_WOOD);

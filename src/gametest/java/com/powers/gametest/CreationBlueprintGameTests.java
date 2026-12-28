@@ -1,6 +1,11 @@
 package com.powers.gametest;
 
 import com.powers.power.crystals.CreationBlueprintReloadListener;
+import com.powers.power.crystals.CreationBlueprintDefinition;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.resources.Identifier;
+import java.util.List;
 import com.powers.power.crystals.CreationBlueprintService;
 import com.powers.player.CreationBlueprintSelectionStore;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -26,21 +31,43 @@ public final class CreationBlueprintGameTests {
 			helper.assertTrue(CreationBlueprintSelectionStore.select(player, registry.ids(), plan.id()),
 					"Known plan was not selected: " + plan.name());
 			BlockPos origin = helper.absolutePos(new BlockPos((index % 3) * 20 + 8, 30, (index / 3) * 25 + 8));
-			for (var entry : plan.blocks()) {
-				var offset = entry.offset();
-				helper.getLevel().getChunkAt(origin.offset(offset.x(), offset.y(), offset.z()));
+			for (int i = 0; i < 8; i++) {
+				boolean dark = i >= 4;
+				player.setYRot((i % 4) * 90);
+				var rotation = Rotation.values()[i % 4];
+				var site = origin.above(i * 20);
+				for (var entry : plan.blocks()) {
+					var offset = entry.offset();
+					var pos = site.offset(new BlockPos(offset.x(), offset.y(), offset.z()).rotate(rotation));
+					helper.getLevel().getChunkAt(pos);
+				}
+				helper.assertTrue(com.powers.fx.CastPalette.during(dark,
+						() -> CreationBlueprintService.place(player, helper.getLevel(), site, plan)), plan.name() + " " + i);
+				for (var entry : plan.blocks()) {
+					var offset = entry.offset();
+					var pos = site.offset(new BlockPos(offset.x(), offset.y(), offset.z()).rotate(rotation));
+					var state = helper.getLevel().getBlockState(pos);
+					helper.assertFalse(state.isAir(), plan.name() + " lost " + entry.block() + " at " + pos);
+					if (state.is(Blocks.LADDER) || state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN)) {
+						helper.assertTrue(state.canSurvive(helper.getLevel(), pos), plan.name() + " unsupported at " + pos);
+					}
+					if (state.is(Blocks.LADDER)) {
+						var facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+						helper.assertTrue(facing == rotation.rotate(net.minecraft.core.Direction.NORTH), "Ladder facing");
+					}
+					if (entry.orientation().equals("top")) {
+						helper.assertTrue(state.getValue(BlockStateProperties.SLAB_TYPE)
+								== net.minecraft.world.level.block.state.properties.SlabType.TOP, "Slab flipped");
+					}
+					if (entry.block().getPath().equals("orange_concrete")) {
+						helper.assertTrue(state.is(Blocks.CONCRETE.pick(dark ? DyeColor.BLACK : DyeColor.ORANGE)),
+								"Corruption finish lost");
+					}
+				}
 			}
-			boolean dark = (index++ & 1) != 0;
-			helper.assertTrue(com.powers.fx.CastPalette.during(dark,
-					() -> CreationBlueprintService.place(player, helper.getLevel(), origin, plan)), plan.name());
-			for (var entry : plan.blocks()) {
-				var offset = entry.offset();
-				var pos = origin.offset(offset.x(), offset.y(), offset.z());
-				helper.assertFalse(helper.getLevel().getBlockState(pos).isAir(),
-						plan.name() + " lost " + entry.block() + " at " + pos);
-			}
+			index++;
 		}
-		helper.assertTrue(index >= 6, "Missing authored Orange plans");
+		helper.assertTrue(index >= 8, "Missing authored Orange plans");
 		helper.succeed();
 	}
 
@@ -98,9 +125,11 @@ public final class CreationBlueprintGameTests {
 			}
 		}
 		int entitiesBefore = entityCount(helper);
-		var plains = registry.findOrFirst("powers:plains_shelter");
-		var desert = registry.findOrFirst("powers:desert_shelter");
-		helper.assertTrue(plains != null && desert != null, "Approved vanilla templates were not published");
+		// Both shipped shelters now have their own plans. Exercise the optional template path explicitly.
+		var plains = new CreationBlueprintDefinition("powers:plains", "Plains", List.of(),
+				Identifier.parse("minecraft:village/plains/houses/plains_small_house_1"));
+		var desert = new CreationBlueprintDefinition("powers:desert", "Desert", List.of(),
+				Identifier.parse("minecraft:village/desert/houses/desert_small_house_1"));
 		helper.assertTrue(CreationBlueprintService.place(player, helper.getLevel(),
 				helper.absolutePos(new BlockPos(16, 3, 4)), plains),
 				"Approved plains template failed its live bounded placement path");

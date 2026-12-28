@@ -14,6 +14,9 @@ import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.magic.participant.MagicParticipants;
 import com.powers.power.AmethystDampening;
 import com.powers.power.PowerDamage;
+import com.powers.mind.BodyProxyManager;
+import com.powers.power.abilities.ControlResistance;
+import com.powers.power.state.EntityFreezeController;
 import com.powers.power.abilities.CombatTerrainImpact;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.artifact.ArtifactGuardianSummons;
@@ -181,14 +184,19 @@ public final class ShadowPowerExecutor {
 		if (!shadow.hasLineOfSight(target) || !PowerProtection.mayHarm(context.owner(), target)) return false;
 		int color = id.equals("void_beam") ? com.powers.fx.CastPalette.DARK
 				: id.equals("ice_manipulation") ? 0x8BE9FF : 0xA1222C;
+		boolean protectedBody = preventsMotion(level, context.owner(), target);
 		boolean hit = harm(level, shadow, target, directDamage(id, target.getMaxHealth()));
-		if (hit && mayControl(level, shadow, target)) {
+		if (hit && !protectedBody && target.isAlive() && mayControl(level, shadow, target)) {
 			if (id.equals("ice_manipulation")) {
-				CombatCombinations.chill(target);
-				target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 160, 5, false, true));
-			} else if (id.equals("energy_beam") && CombatCombinations.chilled(target)
-					&& PowerProtection.mayForceMove(context.owner(), target)) {
-				CombatCombinations.shatter(level, shadow, target);
+				int duration = ControlResistance.adjustDuration(160, ControlResistance.outcome(target));
+				if (duration > 0) {
+					CombatCombinations.chill(target, duration);
+					target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, duration, 5, false, true));
+				}
+			} else if (id.equals("energy_beam") && CombatCombinations.chilled(target)) {
+				Vec3 away = target.position().subtract(shadow.position()).multiply(1, 0, 1);
+				if (away.lengthSqr() > 1.0E-6 && displace(context.owner(), target,
+						away.normalize().scale(1.25).add(0, .35, 0), 0)) CombatCombinations.breakFrost(level, target);
 			}
 		}
 		PowerFx.beam(level, shadow.getEyePosition(), target.getEyePosition(),
@@ -204,11 +212,12 @@ public final class ShadowPowerExecutor {
 		double radius = id.equals("thunderclap") ? 14.0 : 11.0;
 		int hits = 0;
 		for (LivingEntity affected : nearby(level, shadow, context.owner(), center, radius, target)) {
+			boolean blocked = preventsMotion(level, context.owner(), affected);
 			if (!harm(level, shadow, affected, bossDamage(affected, 68.0F, 0.16F))) continue;
 			Vec3 away = affected.position().subtract(center);
-			if (away.lengthSqr() > 1.0E-6 && PowerProtection.mayForceMove(context.owner(), affected)) {
-				affected.setDeltaMovement(
-						away.normalize().scale(1.7).add(0.0, id.equals("starfall") ? 1.3 : 0.45, 0.0));
+			if (!blocked && away.lengthSqr() > 1.0E-6 && mayControl(level, shadow, affected)) {
+				displace(context.owner(), affected,
+						away.normalize().scale(1.7).add(0.0, id.equals("starfall") ? 1.3 : 0.45, 0.0), 0);
 			}
 			hits++;
 		}
@@ -219,18 +228,38 @@ public final class ShadowPowerExecutor {
 	private static boolean control(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id, ExecutionContext context) {
 		if (id.equals("time_freeze")) return GlobalTimeStopManager.startShadow(context.owner(), shadow);
-		if (!mayControl(level, shadow, target) || !PowerProtection.mayForceMove(context.owner(), target)
-				|| !id.equals("breezy_bash") && ShadowGuard.intercept(context.owner(), target, ShadowGuard.Threat.GRIP)) return false;
+		if (!mayControl(level, shadow, target)) return false;
+		boolean blocked = preventsMotion(level, context.owner(), target);
+		boolean grip = id.equals("telekinesis");
+		if (!blocked && grip && ShadowGuard.intercept(context.owner(), target, ShadowGuard.Threat.GRIP)) return false;
 		Vec3 delta = target.position().subtract(shadow.position());
-		if (id.equals("telekinesis")) {
-			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO
-					: delta.normalize().scale(delta.lengthSqr() > 64 ? -1.25 : 1.2).add(0.0, 0.7, 0.0));
-			target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 100, 5, false, true));
-		} else {
-			target.setDeltaMovement(delta.lengthSqr() < 1.0E-6 ? Vec3.ZERO
-					: delta.normalize().scale(2.1).add(0.0, 1.0, 0.0));
+		boolean hit = harm(level, shadow, target, bossDamage(target, 54.0F, 0.12F));
+		if (hit && !blocked && delta.lengthSqr() > 1.0E-6) {
+			double speed = grip ? (delta.lengthSqr() > 64 ? -1.25 : 1.2) : 2.1;
+			displace(context.owner(), target,
+					delta.normalize().scale(speed).add(0, grip ? .7 : 1, 0), grip ? 100 : 0);
 		}
-		return harm(level, shadow, target, bossDamage(target, 54.0F, 0.12F));
+		return hit;
+	}
+
+	/** Snapshot the shell before damage so even its last point absorbs the entire shove. */
+	private static boolean preventsMotion(ServerLevel level, ServerPlayer owner, LivingEntity target) {
+		return target.isPassenger() || BodyProxyManager.isProxy(target) || EntityFreezeController.isFrozen(target)
+				|| ForcefieldAbility.wardOwner(target, level.getServer().getTickCount()) != null
+				|| SpellFieldManager.blocksForcedMovement(level, target, owner.getUUID());
+	}
+
+	private static boolean displace(ServerPlayer owner, LivingEntity target, Vec3 impulse, int slowTicks) {
+		if (!target.isAlive() || target.level() != owner.level()) return false;
+		var resistance = ControlResistance.outcome(target);
+		Vec3 force = ControlResistance.adjustImpulse(impulse, resistance);
+		if (force.lengthSqr() < 1.0E-6 || !PowerProtection.maySteer(owner, target, target.position().add(force))
+				|| !PowerProtection.mayForceMove(owner, target)) return false;
+		target.setDeltaMovement(force);
+		target.syncVelocity = true;
+		int duration = ControlResistance.adjustDuration(slowTicks, resistance);
+		if (duration > 0) target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, duration, 5, false, true));
+		return true;
 	}
 
 	/** An independent gift to the owner, paid for by Shadow rather than a self-toggle. */
