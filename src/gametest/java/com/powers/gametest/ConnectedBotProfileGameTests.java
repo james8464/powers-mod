@@ -41,7 +41,13 @@ public final class ConnectedBotProfileGameTests {
 	/** All ordered input pairs, including the second click on the same ability. */
 	@GameTest(maxTicks = 1500, padding = 64)
 	public void orderedInnatePairsSurviveDisconnect(GameTestHelper helper) {
-		InnatePairSweep.start(helper);
+		InnatePairSweep.start(helper, false);
+	}
+
+	/** Repeat with enough headroom and health for follow-ups after a damaging first hit. */
+	@GameTest(maxTicks = 1500, padding = 64)
+	public void durableTargetPairsSurviveDisconnect(GameTestHelper helper) {
+		InnatePairSweep.start(helper, true);
 	}
 
 	@GameTest(maxTicks = 300, padding = 64)

@@ -20,7 +20,8 @@ import net.minecraft.world.level.GameType;
 
 /** Real selected Yellow/relic routes preserve fixed scale and finite encounter support. */
 public final class BossSizeShiftGameTests {
-	@GameTest
+	// Baseline potency and duration require room beyond neighbouring casts’ resonance radii.
+	@GameTest(padding = 48)
 	@SuppressWarnings("removal")
 	public void innateArtifactSizeMorphChangesCasterReachNearEveryBoss(GameTestHelper helper) {
 		var caster = helper.makeMockServerPlayerInLevel();
@@ -58,17 +59,17 @@ public final class BossSizeShiftGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void yellowSupportsLightHeraldEncounter(GameTestHelper helper) { shift(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void yellowSupportsDarkHeraldEncounter(GameTestHelper helper) { shift(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void yellowSupportsFirstVesselEncounter(GameTestHelper helper) { shift(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void artifactSupportsLightHeraldEncounter(GameTestHelper helper) { shift(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void artifactSupportsDarkHeraldEncounter(GameTestHelper helper) { shift(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 600)
+	@GameTest(padding = 48, maxTicks = 600)
 	public void artifactSupportsFirstVesselEncounter(GameTestHelper helper) { shift(helper, PowersEntities.FIRST_VESSEL, true); }
 
 	@SuppressWarnings("removal")

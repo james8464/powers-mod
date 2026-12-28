@@ -10,6 +10,7 @@ import com.powers.fx.PowerFx;
 import com.powers.magic.runtime.CastScalingContext;
 import com.powers.magic.runtime.CastSource;
 import com.powers.magic.runtime.ServerCastLifecycle;
+import com.powers.mind.BodyProxyManager;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
 import com.powers.power.AbilityArithmetic;
@@ -84,7 +85,8 @@ public class EnergyDrainAbility extends Ability {
 	public boolean activate(ServerPlayer caster, PlayerPowers.PlayerPowersData data) {
 		boolean giving = CastScalingContext.currentSource() == CastSource.INNATE && caster.isShiftKeyDown();
 		LivingEntity target = PowerTargeting.findLivingTarget(caster, giving ? EnergyGift.REACH : scaledRange(caster, 32.0));
-		if (target == null || target == caster || !target.isAlive()) {
+		// A Time Shift leaves the caster standing inside their own vulnerable proxy.
+		if (target == null || !target.isAlive() || caster.getUUID().equals(BodyProxyManager.mindIdentity(target))) {
 			com.powers.knowledge.MagicAttemptReporter.failure(caster, "energy_drain",
 					com.powers.knowledge.MagicFailureReason.NO_TARGET);
 			PowerMessages.send(caster, "ability.powers.no_living_target", 4);
@@ -218,8 +220,12 @@ public class EnergyDrainAbility extends Ability {
 					target.addEffect(PowerStatusEffects.hidden(PowersEffects.EXHAUSTION,
 							ritual.exhaustionTicks(), 0, false, true));
 				} else {
-					target.hurtServer(level, PowerDamage.source(caster),
-							EnergyDrainRules.mobCompletionDamage(target.getMaxHealth()));
+					// The hit itself can shatter a ward. Only an accepted hit earns conversion and Wither.
+					if (!target.hurtServer(level, PowerDamage.source(caster),
+							EnergyDrainRules.mobCompletionDamage(target.getMaxHealth()))) {
+						it.remove();
+						continue;
+					}
 					target.addEffect(PowerStatusEffects.hidden(net.minecraft.world.effect.MobEffects.WITHER,
 							200, 3, false, true));
 					int grant = EnergyDrainRules.conversionGrant(120, ritual.convertedEnergy(),

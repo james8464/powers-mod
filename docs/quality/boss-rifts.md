@@ -10,7 +10,7 @@ Two disposable Minecraft 26.4.1 dedicated GameTest servers used Java 25, Fabric 
 | --- | --- |
 | Boss Rifts with POWERS 1.0.9 and the [combat stack](external-combat.md) | Failed during Boss Rifts initialization. |
 | Boss Rifts with only the Fabric runtime and API | Failed at the same location before tests started. |
-| POWERS and the combat stack without Boss Rifts | All 11 combat tests passed. |
+| POWERS and the combat stack without Boss Rifts | All 13 combat tests passed. |
 
 The error starts in `BossRifts.onInitialize`. Particle registration initializes the platform services, which try to construct `FabricClientHooksHelper`. That provider needs a class absent from the dedicated server.
 
@@ -18,6 +18,10 @@ The error starts in `BossRifts.onInitialize`. Particle registration initializes 
 java.lang.NoClassDefFoundError: net/minecraft/client/resources/model/geometry/ItemQuads
     at io.github.jodlodi.bossrifts.platform.FabricClientHooksHelper.<init>(FabricClientHooksHelper.java:19)
 ```
+
+## Integrated server
+
+In a disposable singleplayer world with POWERS, a player held a Rift Pearl close to a Rift Aggregator. A player-attributed kill of a tagged Wither changed the held pearl's item data. The check required the same item type before and after the hit, a successful damage command and removal of the tagged Wither. This covers the kill hook only. The test did not attempt a return journey.
 
 ## Retest criteria
 

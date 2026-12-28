@@ -22,7 +22,8 @@ import net.minecraft.world.level.GameType;
 
 /** Real opened nonces and registered selection handlers, not payment-only locator substitutes. */
 public final class BossLocatorGameTests {
-	@GameTest(maxTicks = 100)
+	// Baseline potency and duration require room beyond neighbouring casts’ resonance radii.
+	@GameTest(padding = 48, maxTicks = 100)
 	@SuppressWarnings("removal")
 	public void soulCompassPreservesAnExistingBossViewingSession(GameTestHelper helper) {
 		var owner = helper.makeMockServerPlayerInLevel();
@@ -69,7 +70,7 @@ public final class BossLocatorGameTests {
 		});
 	}
 
-	@GameTest
+	@GameTest(padding = 48)
 	@SuppressWarnings("removal")
 	public void soulCompassAdmissionFailureRefundsPayment(GameTestHelper helper) {
 		var caster = helper.makeMockServerPlayerInLevel();
@@ -100,17 +101,17 @@ public final class BossLocatorGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void soulCompassObservesLightHerald(GameTestHelper helper) { locator(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void soulCompassObservesDarkHerald(GameTestHelper helper) { locator(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void soulCompassObservesFirstVessel(GameTestHelper helper) { locator(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void cartographerSearchesNearLightHerald(GameTestHelper helper) { locator(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void cartographerSearchesNearDarkHerald(GameTestHelper helper) { locator(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void cartographerSearchesNearFirstVessel(GameTestHelper helper) { locator(helper, PowersEntities.FIRST_VESSEL, true); }
 
 	@SuppressWarnings("removal")
@@ -130,7 +131,7 @@ public final class BossLocatorGameTests {
 		boss.setNoGravity(true);
 		boss.setHealth(37F);
 		// The documented locator contract requires a custom name, not the entity-type title.
-		if (!world) boss.setCustomName(net.minecraft.network.chat.Component.literal("Locator Witness"));
+		if (!world) boss.setCustomName(net.minecraft.network.chat.Component.literal("Locator Witness " + boss.getId()));
 		var payloads = PacketFaultGameTests.capture(caster);
 		var messages = BossControlResponseGameTests.capture(caster);
 		String biome = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME)

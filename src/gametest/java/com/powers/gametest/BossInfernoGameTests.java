@@ -22,17 +22,17 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Registered crystal/relic routing must deliver damage and retire its finite firestorm. */
 public final class BossInfernoGameTests {
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void redCrystalBurnsLightHerald(GameTestHelper helper) { inferno(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void redCrystalBurnsDarkHerald(GameTestHelper helper) { inferno(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void redCrystalBurnsFirstVessel(GameTestHelper helper) { inferno(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void darkArtifactBurnsLightHerald(GameTestHelper helper) { inferno(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void darkArtifactBurnsDarkHerald(GameTestHelper helper) { inferno(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 300, padding = 48)
 	public void darkArtifactBurnsFirstVessel(GameTestHelper helper) { inferno(helper, PowersEntities.FIRST_VESSEL, true); }
 
 	@SuppressWarnings("removal")

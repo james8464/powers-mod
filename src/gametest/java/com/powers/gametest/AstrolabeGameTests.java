@@ -267,7 +267,8 @@ public final class AstrolabeGameTests {
 		return mob;
 	}
 
-	@GameTest(padding = 48)
+	// The server shares a terrain ray budget per real tick. Other fast-forwarded wells would exhaust it.
+	@GameTest(environment = "powers:horizon_terrain_isolated", padding = 48)
 	public void growingHorizonConsumesTerrainAndRespectsWards(GameTestHelper helper) {
 		var p = player(helper, 3);
 		var level = helper.getLevel();
@@ -310,7 +311,8 @@ public final class AstrolabeGameTests {
 		return OrbitArts.strike(source, eye, focus.subtract(eye), 32);
 	}
 
-	@GameTest(padding = 48)
+	// The 96-strike scenario fast-forwards every loaded well. This one must remain at stage two.
+	@GameTest(environment = "powers:horizon_contributions_isolated", padding = 48)
 	public void lightningContributionsPersistAcrossGrowth(GameTestHelper helper) {
 		var owner = player(helper, 1);
 		var second = player(helper, 2);

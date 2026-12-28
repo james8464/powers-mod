@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.Blocks;
 
-/** West of the lists the armoury connects to the old keep on the diagonal, above the firing line. */
+/** Guard routes through the keep, its lookout towers and the armoury above the firing line. */
 final class KeepGallery extends CastleStone {
 	private static final Block TILE = Blocks.RED_NETHER_BRICKS;
 	private static final Block BEAM = Blocks.STRIPPED_SPRUCE_WOOD;
@@ -17,6 +17,185 @@ final class KeepGallery extends CastleStone {
 		if (c.near(-64,19,-32,52)) passage();
 		if (c.near(47,35,77,65)) falconry();
 		if (c.near(-18,-78,18,-42)) bellStages();
+	}
+
+	/** The patrol path curves round the roots of the oak, then meets the stair on the level. */
+	private static int path(int z) {
+		return Math.clamp(45-z/2,47,54);
+	}
+
+	/** Reserve the sloping shoulders before the banks and their surface litter are laid. */
+	static boolean footway(int x,int z) {
+		return z>=-39 && z<=-5 && Math.abs(x-path(z))<=2 || Math.abs(z)<=4 && x<=58;
+	}
+
+	/** Tie the lintel and its bracketed roof to the curtain, leaving the turn beneath it clear. */
+	void postern(int s) {
+		if (!c.near(Math.min(45*s,65*s),-42,Math.max(45*s,65*s),35)) return;
+		for (int z=-39;z<=-5;z++) {
+			for (int d=-2;d<=2;d++) {
+				int x=(path(z)+d)*s;
+				int grain=RealmLandscape.hash(x,z);
+				Block worn=grain%4==0?Blocks.ANDESITE:Blocks.POLISHED_ANDESITE;
+				if (Math.abs(d)==2) worn=grain%3==0?Blocks.MOSSY_COBBLESTONE:Blocks.TUFF_BRICKS;
+				c.put(x,0,z,worn);
+				c.box(x,1,z,x,3,z,Blocks.AIR);
+			}
+		}
+		for(int z=-4;z<=4;z++) {
+			c.box(46*s,0,z,48*s,0,z,Math.abs(z)==4?Blocks.TUFF_BRICKS:Blocks.POLISHED_ANDESITE);
+		}
+		// The paving crosses the threshold and turns into the tower. A narrow red
+		// course repeats the bend, with a lit grille on the outside of the elbow.
+		c.box(54*s,0,-38,59*s,0,-36,Blocks.POLISHED_ANDESITE);
+		c.box(57*s,0,-37,62*s,0,-37,TILE);
+		c.box(62*s,0,-42,62*s,0,-37,TILE);
+		c.put(62*s,0,-37,Blocks.CHISELED_STONE_BRICKS);
+		var gate=new KingdomLot(c,59*s,-37,s==1?1:3);
+		gate.box(-1,1,-5,1,5,-5,OAK);
+		gate.box(0,2,-6,0,4,-6,c.lamp);
+		for(int y=2;y<=4;y++) gate.across(0,y,-5,Blocks.IRON_BARS);
+		for(int t:SIDES) {
+			gate.box(2*t,1,0,3*t,2,2,Blocks.TUFF_BRICKS);
+			gate.box(2*t,2,1,3*t,5,1,TILE);
+			gate.box(3*t,2,2,3*t,6,2,BEAM);
+			gate.put(3*t,1,3,Blocks.MOSSY_STONE_BRICKS);
+			gate.stair(3*t,2,3,Blocks.TUFF_BRICK_STAIRS,Direction.NORTH);
+			gate.put(2*t,4,2,Blocks.CHISELED_STONE_BRICKS);
+			gate.corbel(2*t,5,2,Blocks.RED_NETHER_BRICK_STAIRS,Direction.NORTH);
+			gate.box(3*t,7,1,3*t,7,3,OAK);
+			gate.put(3*t,6,3,Blocks.IRON_CHAIN);
+			gate.hanging(3*t,5,3);
+			gate.box(2*t,7,2,2*t,8,2,OAK);
+			gate.stair(2*t,9,2,Blocks.DARK_OAK_STAIRS,t<0?Direction.EAST:Direction.WEST);
+			gate.box(2*t,1,0,2*t,4,t==s?-3:-1,BEAM);
+		}
+		// Cover the arch with a projecting, stepped drip course.
+		for(int u=-4;u<=4;u++) {
+			int y=10-Math.abs(u)/2;
+			gate.box(u,y-1,1,u,y-1,2,OAK);
+			gate.box(u,y,1,u,y,2,TILE);
+			gate.stair(u,y,3,Blocks.RED_NETHER_BRICK_STAIRS,Direction.NORTH);
+		}
+		gate.box(0,7,2,0,8,2,c.trim);
+		gate.put(0,7,2,c.lamp);
+		guardWalk(s);
+	}
+
+	/** Splayed piers carry the walkway. Recesses underneath shelter the lamp niches. */
+	private void guardWalk(int s) {
+		var wall=new KingdomLot(c,59*s,0,s==1?1:3);
+		for(int z=-34;z<=-6;z++) {
+			int u=z*s;
+			wall.put(u,1,0,z%3==0?Blocks.MOSSY_STONE_BRICKS:Blocks.TUFF_BRICKS);
+			wall.put(u,2,0,Blocks.ANDESITE);
+			wall.put(u,9,0,OAK);
+			wall.put(u,10,1,BEAM);
+			if ((z+34)%9==0) {
+				wall.box(u-1,1,1,u+1,2,2,Blocks.TUFF_BRICKS);
+				wall.box(u,3,1,u,8,1,Blocks.POLISHED_ANDESITE);
+				wall.stair(u,3,2,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+				wall.box(u,7,1,u,9,2,OAK);
+				wall.corbel(u,6,2,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+				wall.put(u,8,2,c.trim);
+			} else if ((z+34)%9==4) {
+				wall.box(u-1,3,0,u+1,7,0,TILE);
+				wall.box(u,4,-1,u,6,-1,c.lamp);
+				for (int y=4;y<=6;y++) wall.across(u,y,0,Blocks.IRON_BARS);
+				wall.put(u,8,0,c.trim);
+				for (int d=-1;d<=1;d++) {
+					wall.stair(u+d,3,1,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+					wall.corbel(u+d,7-Math.abs(d),1,Blocks.RED_NETHER_BRICK_STAIRS,Direction.NORTH);
+				}
+			}
+		}
+		for(int z=-39;z<=35;z++) {
+			if (Math.abs(z)<=3) continue;
+			if (z%6==0 || Math.abs(z)==4) wall.put(z*s,11,1,OAK);
+			else wall.across(z*s,11,1,Blocks.DARK_OAK_FENCE);
+		}
+		for(int t:SIDES) for(int i=1;i<=10;i++) {
+			int x=(48+i)*s;
+			c.box(x,1,4*t,x,i,4*t,i%3==1?Blocks.TUFF_BRICKS:STONE);
+			c.put(x,i,4*t,TILE);
+			c.stair(x,i+1,4*t,Blocks.DARK_OAK_STAIRS,s>0?Direction.EAST:Direction.WEST);
+			if (i==1 || i==10) {
+				c.put(x,i+1,4*t,OAK);
+				c.put(x,i+2,4*t,Blocks.LANTERN);
+			}
+		}
+	}
+
+	/** Repeat the four structural bays around the ladder and the open lantern shaft.
+	 * Lower the braces on the top floor so they sit under the parapet. */
+	void lookout(int x,int y,int z,int h) {
+		if (!c.near(x-11,z-11,x+11,z+11)) return;
+		int tie=Math.min(y+10,h-1);
+		course(x,y,z,6,6,BEAM);
+		course(x,y,z,8,8,Blocks.SPRUCE_PLANKS);
+		course(x,tie,z,9,10,OAK);
+		for(int side=0;side<4;side++) {
+			var p=new KingdomLot(c,x,z,side);
+			// A brass-bound newel at each turn, with a low rail between them.
+			for(int i=-2;i<=2;i++) p.across(i,y+1,-5,Blocks.DARK_OAK_FENCE);
+			for(int t:SIDES) {
+				p.put(3*t,y+1,-5,BEAM);
+				p.put(3*t,y+1,-4,OAK);
+				p.put(4*t,y,-6,c.trim);
+				p.box(5*t,y+1,-9,5*t,tie,-9,OAK);
+				p.box(5*t,y+2,-9,5*t,tie-2,-9,BEAM);
+				p.box(5*t,tie-2,-9,5*t,tie-1,-8,OAK);
+				p.put(5*t,tie-2,-8,c.trim);
+				p.corbel(4*t,tie-1,-9,Blocks.DARK_OAK_STAIRS,t>0?Direction.EAST:Direction.WEST);
+			}
+			p.put(4,y+1,-4,Blocks.CUT_COPPER.waxed().exposed());
+			p.put(4,y+2,-4,Blocks.DARK_OAK_SLAB);
+			// Carry the stepped diagonal window on an oak sill. Red side lights
+			// soften the exposed lamp without sealing the centre of the window.
+			p.box(6,y+1,-8,8,y+1,-6,OAK);
+			p.box(6,y+2,-8,8,y+2,-8,BEAM);
+			p.box(8,y+2,-8,8,y+2,-6,BEAM);
+			p.box(7,y+2,-8,7,tie-1,-8,c.glass);
+			p.box(8,y+2,-7,8,tie-1,-7,c.glass);
+			p.box(6,y+2,-8,6,tie,-8,OAK);
+			p.box(8,y+2,-6,8,tie,-6,OAK);
+			p.box(7,tie-1,-8,8,tie-1,-7,TILE);
+			p.put(7,y+2,-7,Blocks.SPRUCE_SLAB);
+			window(p,y,tie,(side&1)==1);
+		}
+	}
+
+	/** A shuttered lower opening behind each workbench. The other bays have
+	 * benches below the slit and a red and gold shield between the shutters. */
+	private void window(KingdomLot p,int y,int tie,boolean rack) {
+		if (!rack) {
+			p.box(-4,y+1,-10,4,y+1,-10,OAK);
+			p.box(-4,y+2,-10,4,y+4,-10,BEAM);
+			for(int i=-2;i<=2;i++) {
+				p.box(i,y+2+Math.abs(i)/2,-10,i,y+4,-10,i==0?c.trim:TILE);
+				if (i!=0) p.stair(i,y+1,-9,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			}
+			p.put(0,y+3,-10,Blocks.CHISELED_STONE_BRICKS);
+			p.box(-4,y+5,-10,4,y+5,-10,OAK);
+		} else {
+			p.box(-1,y+1,-10,1,y+3,-10,BEAM);
+			p.box(0,y+2,-10,0,y+3,-10,c.glass);
+			p.put(0,y+3,-11,c.lamp);
+			p.put(0,y+4,-10,c.trim);
+		}
+		for(int t:SIDES) {
+			p.shutter(t,y+2,-9,Blocks.SPRUCE_TRAPDOOR);
+			p.shutter(t,y+3,-9,Blocks.SPRUCE_TRAPDOOR);
+			p.corbel(3*t,y+5,-9,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+			if(tie<=y+5) continue;
+			p.box(2*t,y+6,-10,2*t,tie,-10,BEAM);
+			p.box(3*t,y+6,-10,4*t,tie,-10,TILE);
+			p.put(3*t,y+6,-10,c.trim);
+			if(tie>y+7) {
+				p.stair(3*t,y+6,-9,Blocks.RED_NETHER_BRICK_STAIRS,Direction.NORTH);
+				p.corbel(t,tie-1,-10,Blocks.DARK_OAK_STAIRS,t>0?Direction.EAST:Direction.WEST);
+			}
+		}
 	}
 
 	private void passage() {

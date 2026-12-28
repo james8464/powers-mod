@@ -49,9 +49,12 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_568_server_tests(self):
-        # 567 registered server cases plus the vanilla bootstrap test.
-        self.assertEqual(568, len(RUNNER.discover_test_ids(ROOT)))
+    def test_repository_inventory_matches_the_registered_570_server_tests(self):
+        # 569 registered server cases plus the vanilla bootstrap test.
+        registered = RUNNER.discover_test_ids(ROOT)
+        self.assertEqual(570, len(registered))
+        self.assertIn("powers-gametest:powers_game_tests_energy_drain_cannot_siphon_its_own_body", registered)
+        self.assertIn("powers-gametest:powers_game_tests_energy_drain_rejected_finish_gives_no_energy_or_wither", registered)
 
     def test_identifier_conversion_matches_fabric_lower_to_upper_boundaries(self):
         self.assertEqual("p1acceptance_game_tests",

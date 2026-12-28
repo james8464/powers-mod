@@ -3,6 +3,8 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
 import static net.minecraft.world.level.block.Blocks.AIR;
 import static net.minecraft.world.level.block.Blocks.AZALEA_LEAVES;
 import static net.minecraft.world.level.block.Blocks.BOOKSHELF;
@@ -129,26 +131,70 @@ final class CanopyWalk extends CrownSculpture {
 			c.box(x+u/5,h,z+v/5,x+u/5,y-r+2,z+v/5,AZALEA_LEAVES);
 			if (i==1 || i==5) c.put(x+u/5,h-1,z+v/5,SHROOMLIGHT);
 		}
-		c.box(x,y+8,z,x,y+12,z,IRON_CHAIN);
-		course(x,y+7,z,0,2,SHROOMLIGHT);
-		c.box(x-3,y+1,z+4,x+3,y+1,z+4,BARK);
-		c.put(x,y+1,z+4,CARTOGRAPHY_TABLE);
-		// The two reading pods share a fern and bark inlay. The surveyor
-		// works in the lower pod and keeps the seed register in the other.
-		c.box(x-3,y,z+1,x+3,y,z+5,SAP);
-		c.box(x-2,y,z+1,x+2,y,z+3,Blocks.WOOL.green());
-		c.put(x,y,z+1,Blocks.WOOL.lime());
-		c.stair(x,y+1,z+2,SPRUCE_STAIRS,Direction.NORTH);
-		c.put(x-3,y+2,z+4,x>0 ? Blocks.POTTED_OAK_SAPLING : Blocks.POTTED_FERN);
-		c.put(x+3,y+2,z+4,LANTERN);
-		c.put(x+2,y+1,z+4,x>0 ? Blocks.BARREL : Blocks.LECTERN);
-		c.box(x-2,y+1,z+6,x+2,y+1,z+6,Blocks.SPRUCE_SLAB);
+		readingPod(x,y,z,r);
 		for (int s:SIDES) {
-			c.box(x+s*4,y+1,z+1,x+s*4,y+3,z+3,BOOKSHELF);
-			c.put(x+s*4,y+4,z+2,LANTERN);
 			taper(BARK,x+3*s,y+26,z,1,x+5*s,y+12,z+3*s,1);
 			taper(BARK,x+5*s,y+12,z+3*s,1,x+s*r,y,z,1);
 		}
+	}
+
+	// The lower lookout keeps a survey desk. The larger upper pod houses
+	// the seed register. Both have a single lamp over the reader's shoulder.
+	private void readingPod(int x,int y,int z,int r) {
+		int south=z+r-4;
+		c.box(x-3,y+1,z+4,x+3,y+1,z+4,BARK);
+		c.put(x,y+1,z+4,CARTOGRAPHY_TABLE);
+		c.put(x+2,y+1,z+4,x>0 ? Blocks.BARREL : Blocks.LECTERN);
+		c.put(x-3,y+2,z+4,x>0 ? Blocks.POTTED_OAK_SAPLING : Blocks.POTTED_FERN);
+		c.put(x+3,y+2,z+4,LANTERN);
+		c.box(x-3,y,z+1,x+3,y,z+5,SAP);
+		c.box(x-2,y,z+1,x+2,y,z+3,Blocks.DYED_TERRACOTTA.green());
+		c.put(x,y,z+1,Blocks.STRIPPED_BIRCH_WOOD);
+		c.stair(x,y+1,z+2,SPRUCE_STAIRS,Direction.NORTH);
+		c.box(x-2,y+1,south-1,x+2,y+1,south-1,Blocks.SPRUCE_SLAB);
+		for (int s:SIDES) {
+			int u=x+s*4;
+			c.box(x+s*3,y,z+1,x+s*3,y,z+3,BARK);
+			c.put(x+s*2,y,z+1,Blocks.STRIPPED_BIRCH_WOOD);
+			c.put(x+s,y,z+2,Blocks.MOSS_BLOCK);
+			// Two stepped bookcases with a deeper map press on the left.
+			int height=s<0 ? 4 : 3;
+			c.box(u,y+1,z+1,u,y+height,z+3,BOOKSHELF);
+			c.box(u,y+1,z,u,y+height-1,z,BONE);
+			c.put(u,y+height,z,Blocks.DARK_OAK_SLAB);
+			c.box(u,y+1,z+4,u,y+height+1,z+4,BARK);
+			c.box(u,y+height+1,z+1,u,y+height+1,z+3,SAP);
+			c.put(u,y+height+2,z+2,s<0 ? Blocks.POTTED_FERN : Blocks.POTTED_AZALEA);
+			if (s<0) {
+				c.box(u,y+1,z+1,u,y+1,z+3,Blocks.BARREL);
+				c.put(u,y+2,z+4,Blocks.CHISELED_BOOKSHELF);
+			}
+			// A pair of curved brackets carries the soffit between the windows.
+			c.box(x+3*s,y+6,south-1,x+3*s,y+9,south-1,BARK);
+			c.box(x+2*s,y+8,south-1,x+2*s,y+9,south-1,BONE);
+			c.box(x+s,y+9,south-1,x+s,y+9,south,BARK);
+			c.box(x+3*s,y+6,south-1,x+4*s,y+6,south-1,AZALEA_LEAVES);
+			c.put(x+3*s,y+5,south-1,s>0 ? FLOWERING_AZALEA_LEAVES : AZALEA_LEAVES);
+		}
+		c.box(x,y+3,south,x,y+8,south,BARK);
+		c.put(x,y+6,south-1,Blocks.VERDANT_FROGLIGHT);
+		c.put(x,y+6,south-2,Blocks.STAINED_GLASS.lime());
+		c.put(x,y+7,south-1,Blocks.SPRUCE_SLAB);
+		c.put(x,y+5,south-1,SAP);
+
+		// A cut branch suspended from the roof, with a slim chain and a real
+		// hanging lantern. Keep the sight line beneath it open from the bridge.
+		c.box(x+2,y+10,z+3,x+2,y+12,z+3,BARK);
+		c.box(x-2,y+10,z+3,x-2,y+12,z+3,BARK);
+		c.box(x-2,y+9,z+3,x+2,y+9,z+3,BONE);
+		c.box(x,y+9,z+2,x,y+9,z+3,BARK);
+		c.put(x-2,y+9,z+2,AZALEA_LEAVES);
+		c.put(x-3,y+9,z+2,FLOWERING_AZALEA_LEAVES);
+		c.put(x-3,y+8,z+2,AZALEA_LEAVES);
+		c.put(x+2,y+9,z+2,AZALEA_LEAVES);
+		c.put(x+2,y+8,z+2,FLOWERING_AZALEA_LEAVES);
+		c.put(x,y+8,z+2,IRON_CHAIN);
+		c.state(x,y+7,z+2,LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
 	}
 
 	private static int sag(int i) {

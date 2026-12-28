@@ -155,7 +155,7 @@ final class PalaceGrounds {
 	// Keep the underlying earth out of tower interiors, landings and their south doors.
 	private static boolean interior(int city,int x,int z) {
 		return switch (city) {
-			case 0 -> x<48 || Math.abs(x-62)<=12 && (Math.abs(z-50)<=12 || Math.abs(z+55)<=12
+			case 0 -> x<48 || KeepGallery.footway(x,z) || Math.abs(x-62)<=12 && (Math.abs(z-50)<=12 || Math.abs(z+55)<=12
 					|| Math.abs(x-62)<=6 && (z>=50 || z>=-55 && z<=-34));
 			case 1 -> x<=60 && z<25 || Math.abs(x-65)<=12 && z>=38 && z<=62 || Math.abs(x-65)<=6 && z>=62;
 			case 2 -> x<=34 && z<=26 && z>=-60 || x>=45 && z>=-52 && z<=22

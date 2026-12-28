@@ -28,6 +28,11 @@ public enum BeamFxStyle {
 	COLORED,
 	HEAT_VISION;
 
+	/** Two casters aiming at one boss in one chunk each need their own looping sound. */
+	public String phaseKey(long eventId) {
+		return this == HEAT_VISION ? "sustain/" + HeatVision.caster(eventId) : "sustain";
+	}
+
 	public int networkId() {
 		return ordinal();
 	}

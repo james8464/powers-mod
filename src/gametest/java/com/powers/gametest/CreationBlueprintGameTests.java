@@ -17,7 +17,7 @@ import net.minecraft.world.item.DyeColor;
 
 /** Live-world proof that creation blueprints reject partial placement. */
 public final class CreationBlueprintGameTests {
-	@GameTest(maxTicks = 40, padding = 100)
+	@GameTest(maxTicks = 40, padding = 128)
 	@SuppressWarnings("removal")
 	public void everyWorkshopDesignBuildsFromAValidatedKey(GameTestHelper helper) {
 		var registry = CreationBlueprintReloadListener.registry();
@@ -30,7 +30,8 @@ public final class CreationBlueprintGameTests {
 			if (plan.isVanillaTemplate()) continue;
 			helper.assertTrue(CreationBlueprintSelectionStore.select(player, registry.ids(), plan.id()),
 					"Known plan was not selected: " + plan.name());
-			BlockPos origin = helper.absolutePos(new BlockPos((index % 3) * 20 + 8, 30, (index / 3) * 25 + 8));
+			// A rotated bridge extends 15 blocks from its casting point. Keep neighbouring plans disjoint.
+			BlockPos origin = helper.absolutePos(new BlockPos((index % 3) * 34 + 16, 30, (index / 3) * 34 + 16));
 			for (int i = 0; i < 8; i++) {
 				boolean dark = i >= 4;
 				player.setYRot((i % 4) * 90);

@@ -89,7 +89,7 @@ class StreetInteriorsTest {
 				case INDIGO -> Blocks.POLISHED_BLACKSTONE_STAIRS;
 				case VIOLET -> Blocks.CHERRY_STAIRS;
 			};
-			assertTrue(routes.add(walkShop(room,stair,k.id())),"Repeated stair route in "+k.id());
+			assertTrue(routes.add(walkShop(room,stair,k)),"Repeated stair route in "+k.id());
 			var trade=switch(k) {
 				case RED -> Blocks.BELL;
 				case ORANGE -> Blocks.CLAY;
@@ -115,7 +115,8 @@ class StreetInteriorsTest {
 	// Ascend in the direction of each stair, allowing a turn across a solid
 	// landing. Every riser in both lanes and the upstairs gallery must
 	// be reachable from the public entrance without jumping or breaking blocks.
-	private static Set<BlockPos> walkShop(Map<BlockPos,BlockState> room,Block stair,String city) {
+	private static Set<BlockPos> walkShop(Map<BlockPos,BlockState> room,Block stair,ColourKingdom kingdom) {
+		String city=kingdom.id();
 		var treads=new HashSet<BlockPos>();
 		room.forEach((pos,state)->{
 			if (Math.abs(pos.getX())<=4 && Math.abs(pos.getZ())<=5 && pos.getY()<=6
@@ -146,6 +147,28 @@ class StreetInteriorsTest {
 		}
 		for(var tread:treads) assertTrue(reached.contains(tread),city+" inaccessible stair "+tread);
 		assertTrue(reached.contains(new BlockPos(0,6,4)),city+" inaccessible loft");
+		if (kingdom==ColourKingdom.YELLOW) {
+			for(int x=-3;x<=-2;x++) {
+				assertTrue(room.get(new BlockPos(x,1,-3)).is(Blocks.SMOKER));
+				assertTrue(reached.contains(new BlockPos(x,0,-2)),"The kiln loading aisle is blocked");
+			}
+			assertTrue(room.get(new BlockPos(-1,1,2)).is(Blocks.CRAFTING_TABLE));
+			assertTrue(reached.contains(new BlockPos(0,0,2)),"The malt bench is blocked");
+		}
+		if (kingdom==ColourKingdom.BLUE) {
+			assertTrue(room.get(new BlockPos(0,3,-4)).is(Blocks.LODESTONE));
+			assertTrue(reached.contains(new BlockPos(0,0,-3)),"The compass station is blocked");
+			assertTrue(reached.contains(new BlockPos(-1,0,2)),"The chart desk is blocked");
+		}
+		if (kingdom==ColourKingdom.INDIGO) {
+			assertTrue(room.get(new BlockPos(1,1,-3)).is(Blocks.SMITHING_TABLE));
+			assertTrue(reached.contains(new BlockPos(1,0,-2)),"The glassworker's bench is blocked");
+			assertTrue(reached.contains(new BlockPos(1,0,1)),"The grinding wheel is blocked");
+		}
+		if (kingdom==ColourKingdom.VIOLET) {
+			for (int z : new int[]{-2,3}) assertTrue(reached.contains(new BlockPos(0,0,z)),"Tea service blocked");
+			assertTrue(reached.contains(new BlockPos(3,0,4)),"The tea cabinet obstructs the stair");
+		}
 		return treads;
 	}
 

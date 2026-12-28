@@ -1,6 +1,8 @@
 package com.powers.network;
 
 import com.powers.fx.ShapeFxKind;
+import com.powers.fx.HeatVision;
+import com.powers.fx.BeamFxStyle;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -10,6 +12,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FxPacketCoalescerTest {
+	@Test
+	void sharedTargetRenewsEachPairOfEyesOncePerTick() {
+		var packets = new FxPacketCoalescer(8);
+		var viewer = UUID.randomUUID();
+		for (int tick=40;tick<=45;tick++) {
+			for (int id : new int[]{7, 8}) {
+				String phase = BeamFxStyle.HEAT_VISION.phaseKey(HeatVision.eventId(id,tick,tick-30));
+				assertEquals("sustain/"+id,phase);
+				assertTrue(packets.allow(tick,viewer,"world",0,0,"beam:HEAT_VISION",phase,64));
+				assertFalse(packets.allow(tick,viewer,"world",0,0,"beam:HEAT_VISION",phase,64));
+			}
+		}
+		assertEquals("sustain", BeamFxStyle.MOTE.phaseKey(123));
+	}
+
 	@Test
 	void independentWardsInOneChunkRefreshTogether() {
 		var first = new MagicFxPackets.ShapeFxPayload(1, ShapeFxKind.WARD, 0, 1, 0, 1.32, 0, 1, 0, 17);

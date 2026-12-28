@@ -37,7 +37,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /** Actual activation, boss impulse, and clientbound resistance feedback for each boss. */
 public final class BossControlResponseGameTests {
-	@GameTest(maxTicks = 240)
+	// Baseline potency and duration require room beyond neighbouring casts’ resonance radii.
+	@GameTest(padding = 48, maxTicks = 240)
 	@SuppressWarnings("removal")
 	public void immuneBossViewOnlyCameraKeepsFullLeaseWithoutHostControl(GameTestHelper helper) {
 		for (int x = 0; x <= 8; x++) for (int z = 0; z <= 8; z++) {
@@ -102,45 +103,45 @@ public final class BossControlResponseGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void blueDreamwalkResistsLightHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.LIGHT_HERALD, 180, true, "blue");
 	}
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void blueDreamwalkResistsDarkHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.DARK_HERALD, 180, true, "blue");
 	}
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void blueDreamwalkResistsFirstVessel(GameTestHelper helper) {
 		possession(helper, PowersEntities.FIRST_VESSEL, 180, true, "blue");
 	}
 	// The shared thirty-second control ceiling applies before 30% boss resistance.
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void artifactDreamwalkResistsLightHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.LIGHT_HERALD, 180, true, "artifact_dreamwalk");
 	}
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void artifactDreamwalkResistsDarkHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.DARK_HERALD, 180, true, "artifact_dreamwalk");
 	}
-	@GameTest(maxTicks = 220)
+	@GameTest(padding = 48, maxTicks = 220)
 	public void artifactDreamwalkResistsFirstVessel(GameTestHelper helper) {
 		possession(helper, PowersEntities.FIRST_VESSEL, 180, true, "artifact_dreamwalk");
 	}
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void artifactPossessionResistsLightHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.LIGHT_HERALD, 84, true, "artifact_possession");
 	}
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void artifactPossessionResistsDarkHerald(GameTestHelper helper) {
 		possession(helper, PowersEntities.DARK_HERALD, 84, true, "artifact_possession");
 	}
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void artifactPossessionResistsFirstVessel(GameTestHelper helper) {
 		possession(helper, PowersEntities.FIRST_VESSEL, 84, true, "artifact_possession");
 	}
 
-	@GameTest
+	@GameTest(padding = 48)
 	@SuppressWarnings("removal")
 	public void dreamwalkingRejectsImmuneAndReflectedBossControl(GameTestHelper helper) {
 		for (var type : List.of(PowersEntities.LIGHT_HERALD, PowersEntities.DARK_HERALD,
@@ -165,22 +166,22 @@ public final class BossControlResponseGameTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 240)
+	@GameTest(padding = 48, maxTicks = 240)
 	public void ordinaryHostRetainsFullPossessionDuration(GameTestHelper helper) {
 		possession(helper, PowersEntities.POWER_TEST_ACTOR, 200, false);
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void lightHeraldResistsPossessionDuration(GameTestHelper helper) {
 		possession(helper, PowersEntities.LIGHT_HERALD);
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void darkHeraldResistsPossessionDuration(GameTestHelper helper) {
 		possession(helper, PowersEntities.DARK_HERALD);
 	}
 
-	@GameTest(maxTicks = 100)
+	@GameTest(padding = 48, maxTicks = 100)
 	public void firstVesselResistsPossessionDuration(GameTestHelper helper) {
 		possession(helper, PowersEntities.FIRST_VESSEL);
 	}
@@ -278,32 +279,32 @@ public final class BossControlResponseGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void lightHeraldResistsArtifactTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.LIGHT_HERALD, true);
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void darkHeraldResistsArtifactTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.DARK_HERALD, true);
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void firstVesselResistsArtifactTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.FIRST_VESSEL, true);
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void lightHeraldResistsTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.LIGHT_HERALD);
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void darkHeraldResistsTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.DARK_HERALD);
 	}
 
-	@GameTest(maxTicks = 30)
+	@GameTest(padding = 48, maxTicks = 30)
 	public void firstVesselResistsTelekinesisWithFeedback(GameTestHelper helper) {
 		telekinesis(helper, PowersEntities.FIRST_VESSEL);
 	}

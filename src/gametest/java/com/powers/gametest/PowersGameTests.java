@@ -1323,7 +1323,8 @@ public final class PowersGameTests {
 				.thenSucceed();
 	}
 
-	@GameTest(maxTicks = 60)
+	// Arrival notifies every nearby host. Global counters here measure one session and its observer.
+	@GameTest(environment = "powers:shadow_callouts_isolated", maxTicks = 60)
 	@SuppressWarnings("removal")
 	public void shadowCalloutsPreserveCriticalWarningsPrivacyAndFrequencyModes(
 			GameTestHelper helper) {
@@ -1376,14 +1377,19 @@ public final class PowersGameTests {
 						+ engaged.summary() + ", after=" + revealed.summary());
 
 		com.powers.companion.ShadowCalloutRuntime.dreamAttempt(owner);
+		var dream = PrivateCompanionManager.diagnostics();
+		helper.assertTrue(dream.privateCallouts() == revealed.privateCallouts() + 1
+				&& dream.globalCallouts() == revealed.globalCallouts(), "Dream warning was missing or public");
 		com.powers.companion.ShadowCalloutRuntime.dreamAttempt(owner);
 		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(helper.getLevel(), owner.position(), owner);
+		var quiet = PrivateCompanionManager.diagnostics();
+		helper.assertTrue(quiet.privateCallouts() == dream.privateCallouts()
+				&& quiet.globalCallouts() == dream.globalCallouts(), "Duplicate dream or self travel triggered a warning");
 		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(helper.getLevel(), owner.position(),
 				helper.makeMockServerPlayerInLevel());
 		var alerts = PrivateCompanionManager.diagnostics();
-		helper.assertTrue(alerts.privateCallouts() == revealed.privateCallouts() + 2
-				&& alerts.globalCallouts() == revealed.globalCallouts(),
-				"Shadow disclosed sensitive alerts, repeated a warning or warned on self travel");
+		helper.assertTrue(alerts.privateCallouts() == quiet.privateCallouts() + 1
+				&& alerts.globalCallouts() == quiet.globalCallouts(), "Incoming traveller warning was missing or public");
 
 		PrivateCompanionManager.handleChat(owner, "shadow, leave me");
 		helper.succeed();
@@ -2327,6 +2333,67 @@ public final class PowersGameTests {
 			EnergyDrainAbility.clear(caster.getUUID());
 			helper.succeed();
 		});
+	}
+
+	@GameTest(maxTicks = 80, padding = 24)
+	public void energyDrainRejectedFinishGivesNoEnergyOrWither(GameTestHelper helper) {
+		var caster = RiteTestPilot.survival(helper);
+		caster.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))), 0, 0);
+		caster.setNoGravity(true);
+		caster.addTag(SkillSystem.DARKNESS_TAG);
+		var data = com.powers.player.PlayerPowers.get(caster);
+		data.setSlots(caster, java.util.List.of("powers:energy_drain", "powers:flight", "powers:void_beam"));
+		data.emptyEnergy();
+		var golem = helper.spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, new BlockPos(2, 2, 6));
+		golem.setNoAi(true);
+		golem.setNoGravity(true);
+		var shields = MagicShieldManager.global();
+		// Four 2% pulses cannot break this ward. The 30% finishing hit must spend it.
+		shields.raise(golem.getUUID(), 16F, Long.MAX_VALUE);
+		helper.runBeforeTestEnd(() -> {
+			shields.remove(golem.getUUID());
+			EnergyDrainAbility.clear(caster.getUUID());
+		});
+		var refund = com.powers.player.EnergyHistorySource.REFUND;
+		long before = com.powers.player.PlayerEnergyHistory.snapshot(caster).amount(refund);
+		helper.assertTrue(new EnergyDrainAbility().activate(caster, data), "Could not tether the warded mob");
+		helper.runAfterDelay(45, () -> {
+			helper.assertFalse(EnergyDrainAbility.isChanneling(caster.getUUID()), "Blocked finisher left a live tether");
+			helper.assertFalse(shields.active(golem.getUUID(), caster.level().getServer().getTickCount()),
+					"The finishing hit never reached the ward");
+			helper.assertTrue(golem.getHealth() == golem.getMaxHealth() && !golem.hasEffect(MobEffects.WITHER),
+					"Finishing hit bypassed the breaking ward");
+			helper.assertTrue(com.powers.player.PlayerEnergyHistory.snapshot(caster).amount(refund) == before,
+					"Rejected damage yielded conversion energy");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(padding = 24)
+	public void energyDrainCannotSiphonItsOwnBody(GameTestHelper helper) {
+		var owner = RiteTestPilot.survival(helper);
+		var other = RiteTestPilot.survival(helper);
+		var origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 5)));
+		owner.snapTo(origin, 0, 0);
+		other.snapTo(origin.add(0, 0, -4), 0, 0);
+		helper.assertTrue(BodyProxyManager.start(owner, BodyProxyKind.MARKING), "Time Shift body was not created");
+		try {
+			var body = helper.getLevel().getEntity(BodyProxyManager.bodyIdForOwner(owner.getUUID()));
+			helper.assertTrue(body != null && com.powers.power.PowerTargeting.findLivingTarget(owner, 8) == body,
+					"The marking body did not overlap its caster's ray");
+			var drain = new EnergyDrainAbility();
+			helper.assertFalse(drain.activate(owner, com.powers.player.PlayerPowers.get(owner))
+					|| EnergyDrainAbility.isChanneling(owner.getUUID()), "Tethered the caster's own body");
+			owner.setPos(origin.add(3, 0, 0));
+			helper.assertTrue(com.powers.power.PowerTargeting.findLivingTarget(other, 8) == body
+					&& drain.activate(other, com.powers.player.PlayerPowers.get(other)),
+					"Another player could no longer target the exposed body");
+		} finally {
+			EnergyDrainAbility.clear(owner.getUUID());
+			EnergyDrainAbility.clear(other.getUUID());
+			BodyProxyManager.finish(owner);
+		}
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 80)

@@ -342,7 +342,7 @@ public final class MagicFxPackets {
 		int chunkX = ((int) Math.floor((payload.fromX() + payload.toX()) * 0.5)) >> 4;
 		int chunkZ = ((int) Math.floor((payload.fromZ() + payload.toZ()) * 0.5)) >> 4;
 		if (COALESCER.allow(tick, observer.getUUID(), observer.level().dimension().identifier().toString(),
-				chunkX, chunkZ, "beam:" + payload.style().name(), "sustain",
+				chunkX, chunkZ, "beam:" + payload.style().name(), payload.style().phaseKey(payload.eventId()),
 				encodedBodyBytes(payload))) {
 			deliver(observer, BatchEntry.beam(payload), encodedBodyBytes(payload));
 		}

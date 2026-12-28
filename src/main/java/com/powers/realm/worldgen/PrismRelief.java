@@ -103,33 +103,70 @@ final class PrismRelief {
 				moss<-.4 ? ANDESITE : moss<.13 ? COBBLESTONE : STONE_BRICKS;
 	}
 
-	// A climbing rose trained up each jamb. The two stems part at different heights,
-	// with a mix of open flowers and buds. Petals stand clear of the green espalier.
+	// A different piece of leaded glass above each gate garden. The front layer carries
+	// the colour, the lamps sit behind the glass, and the leaves return into the stone.
+	// Read from the parapet down. P = petal, W = highlight, o = lens, + = calyx.
+	private static final String[][] WINDOWS = {
+			// Emberwatch, fire lily
+			{"...P...", "...W.P.", ".P.W.P.", ".WPPPWP", "PWPooWP", ".PPoPP.", "..WPP..", "..++..."},
+			// Coppercross, bell flower
+			{"..++...", "..P+PP.", ".PWPPW.", ".WPooP.", ".WPoPP.", "PPPPWPP", "...o...", "...W..."},
+			// Sunspire, sun wheel
+			{"...W...", ".P.P.P.", "..WWW..", "WPWoWPW", "..WWW..", ".P.P.P.", "...W...", "...+..."},
+			// Elderbough, oak leaf
+			{"...PP..", "..PWW..", ".PWoWP.", "..PoPP.", "PPWoWPP", ".PP+PP.", "..++...", "..+...."},
+			// Tidehaven, breaking wave
+			{".......", "...WWP.", "..WPPPW", ".WPo..W", ".WP....", "WPPW..P", "WPoWWPP", "PPPPPP."},
+			// Nightglass, crescent
+			{"...PPP.", "..PW...", ".PW....", ".Po..o.", ".Po....", ".PWP...", "..PPPP.", "...WP.."},
+			// Irisfall, three-petalled iris
+			{"...W...", "..PWP..", "P.PoP.P", "WWPoPWW", ".WPPPWP", "...+...", "..W+W..", ".P.+.P."},
+			// Heartway, crossed oars
+			{"WW...WW", "WP...PW", ".PP.PP.", "..PoP..", "...o...", "..P.P..", ".P...P.", "W.....W"}
+	};
+
+	private static final String[] BUD = {"..P.P..", "..WPW..", "..PoP..", "...+..."};
+	private static final String[] SHOOT = {"...+..+", "++.+.++", ".+++.++", "..+++..", "...+..."};
+	private static final int[] HEIGHT = {21, 23, 20, 22, 24, 21, 23, 20};
+	private static final int[] FORK = {11, 10, 9, 11, 13, 8, 12, 9};
+
 	private static void garden(KingdomCanvas c,int x,int z,int offset,int d,int hue,Block stone,Block glass) {
-		int u=Math.abs(offset),seed=RealmLandscape.hash(x,z);
-		if(d< -5) {
+		int u=Math.abs(offset), seed=RealmLandscape.hash(x,z);
+		if(d < -5) {
 			c.put(x,0,z,MOSS_BLOCK);
 			c.put(x,1,z,d==-6 ? AZALEA_LEAVES : seed%4==0 ? OXEYE_DAISY : SHORT_GRASS);
 			if(d==-6 && u!=16) c.put(x,2,z,seed%6==0 ? FLOWERING_AZALEA_LEAVES : OAK_LEAVES);
 			return;
 		}
-		int high=offset<0 ? 20+hue%4 : 24-(hue+1)%5;
-		int fork=offset<0 ? 10-hue%3 : 12+hue%3;
-		for (int y=1;y<=high+3;y++) {
-			int stalk=13+(int)Math.round(1.48*Math.sin((y+2*hue+offset/9)*.36));
-			if(d>=-4 && d<=-2 && y<=high && Math.abs(stalk-u)<= (d==-4 ? 0 : 1)) {
-				c.put(x,y,z,d==-2 ? MOSS_BLOCK : OAK_LEAVES);
-			}
-			if(d>=-4 && (y==fork-3 || y==high-4) && u>=11 && u<=15)
-				c.put(x,y,z,d==-4 ? AZALEA_LEAVES : MOSS_BLOCK);
-			int a=Math.abs(u-(offset<0 ? 12 : 14)), b=Math.abs(y-high);
-			int e=Math.abs(u-(offset<0 ? 14 : 11)), f=Math.abs(y-fork);
-			if(b>f) { a=e; b=f; }
-			if(a*a+b*b>6 || d==0) continue;
-			if(d==-5 && a+b>1) continue;
-			Block petal=d==-5 ? glass : d==-4 && a+b<2 ? SEA_LANTERN :
-					d==-4 && a*b>0 ? PETALS[hue] : stone;
-			c.put(x,y,z,petal);
+		if (d==0) return;
+		boolean west = offset < 0;
+		int high = HEIGHT[hue] + (west ? 0 : -4);
+		int fork = FORK[hue] + (west ? 0 : -2);
+		int col = west ? u-10 : 15-u;
+		if (col < 0 || col >= 7) return;
+		for (int y = 1; y <= high+4; y++) {
+			int bend = y < fork-1 ? 2 : y < fork+3 ? 3 : y < high-4 ? 4 : 3;
+			int shift = y == fork-1 || y == fork+3 || y == high-4 ? 1 : 0;
+			if (d >= -3 && y <= high && Math.abs(col-bend) <= shift)
+				c.put(x,y,z,d==-1 ? MOSS_BLOCK : OAK_LEAVES);
+			// New leaves curl towards the opening. Only one high window per destination.
+			char cut = cell(SHOOT, fork+1-y, col);
+			if (cut=='.') cut=cell(SHOOT, high-2-y, 6-col);
+			if (cut=='+' && d>=-4) c.put(x,y,z,d==-4 ? AZALEA_LEAVES : MOSS_BLOCK);
+			char petal = cell(west ? WINDOWS[hue] : BUD, high+(west ? 4 : 2)-y, col);
+			if (petal=='.' && west) petal=cell(BUD,fork+4-y,col+1);
+			if (petal=='.' || d==-5 && petal!='o') continue;
+			Block face = switch (petal) {
+				case 'o' -> d==-5 ? glass : SEA_LANTERN;
+				case '+' -> MOSS_BLOCK;
+				case 'W' -> d==-4 ? PETALS[hue] : stone;
+				default -> stone;
+			};
+			c.put(x,y,z,face);
 		}
+	}
+
+	private static char cell(String[] pattern, int row, int col) {
+		return row < 0 || row >= pattern.length || col < 0 || col >= 7 ? '.' : pattern[row].charAt(col);
 	}
 }

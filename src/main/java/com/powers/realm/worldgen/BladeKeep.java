@@ -10,7 +10,12 @@ final class BladeKeep extends CastleStone {
 	static final Block ROOF = Blocks.DYED_TERRACOTTA.red();
 	private static final Block RED = Blocks.RED_NETHER_BRICKS;
 
-	BladeKeep(KingdomCanvas c) { super(c); }
+	private final KeepGallery galleries;
+
+	BladeKeep(KingdomCanvas c) {
+		super(c);
+		galleries = new KeepGallery(c);
+	}
 
 	@Override void build() {
 		paving(34,-52,16,Blocks.POLISHED_ANDESITE);
@@ -83,7 +88,7 @@ final class BladeKeep extends CastleStone {
 		}
 		for (int z=-48; z<=12; z+=12) truss(z);
 		roseWindow();
-		new KeepGallery(c).build();
+		galleries.build();
 	}
 
 	// The trusses tie into the two lines of piers. A pair of short hammer beams
@@ -245,6 +250,7 @@ final class BladeKeep extends CastleStone {
 			for (int z = -3; z <= 3; z++) c.stair(u, i, z, Blocks.DEEPSLATE_BRICK_STAIRS,
 					s > 0 ? Direction.EAST : Direction.WEST);
 		}
+		galleries.postern(s);
 	}
 
 	private void fort(int x, int z, int h) {
@@ -346,6 +352,7 @@ final class BladeKeep extends CastleStone {
 				c.put(x+s*9,y+2,z+3,Blocks.LANTERN);
 				c.box(x+s*8,y-2,z,x+s*10,y-1,z,OAK);
 			}
+			galleries.lookout(x,y,z,h);
 		}
 		// Offset the inner shafts from the nave's two intersecting buttresses.
 		int shaft=z==19 ? x+5*Integer.signum(x) : x;

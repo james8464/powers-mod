@@ -4,8 +4,10 @@ import com.powers.PowersMod;
 import com.powers.magic.runtime.CastSource;
 import com.powers.magic.runtime.MagicRuntime;
 import com.powers.player.PlayerPowers;
+import com.powers.player.SkillSystem;
 import com.powers.power.Ability;
 import com.powers.power.AbilityActivationService;
+import com.powers.power.ActivationCooldowns;
 import com.powers.power.PowerRegistry;
 import com.powers.power.ToggleAbility;
 import com.powers.progression.InnatePowerLevels;
@@ -29,11 +31,9 @@ public final class RankTenSilhouetteGameTests {
 	@SuppressWarnings("removal")
 	public void everyExactRankTenInnateIdUsesItsRegisteredProductionRoute(GameTestHelper helper) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		var data = PlayerPowers.get(caster);
-		data.setSkillLevel(caster, 10);
-		TestingOverrides.setAll(caster.getUUID(), true);
 		RankTenSilhouetteService.clear(helper.getLevel().getServer());
 		try {
+			enableRankTen(helper, caster);
 			Set<String> exactIds = InnatePowerLevels.powerIds();
 			helper.assertTrue(exactIds.size() == 22, "Rank-ten catalogue did not contain 22 IDs");
 			RankTenSilhouetteService.PolicyState profilePolicy =
@@ -90,11 +90,9 @@ public final class RankTenSilhouetteGameTests {
 	@SuppressWarnings("removal")
 	public void inputToggleAndFailureRoutesRetainExactEmissionBoundaries(GameTestHelper helper) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		var data = PlayerPowers.get(caster);
-		data.setSkillLevel(caster, 10);
-		TestingOverrides.setAll(caster.getUUID(), true);
 		RankTenSilhouetteService.clear(helper.getLevel().getServer());
 		try {
+			enableRankTen(helper, caster);
 			ProbeAbility input = new ProbeAbility("time_shift", 0, true, true);
 			helper.assertTrue(AbilityActivationService.activateInput(caster, input, true, () -> true)
 					== AbilityActivationService.Result.ACTIVATED, "Input cast did not commit");
@@ -103,6 +101,8 @@ public final class RankTenSilhouetteGameTests {
 					== AbilityActivationService.Result.ACTIVATED, "Toggle-on did not commit");
 			long afterSuccess = accepted(helper);
 			helper.assertTrue(afterSuccess == 2, "Input and toggle-on did not emit exactly once each");
+			helper.assertTrue(RankTenSilhouetteService.diagnostics(helper.getLevel().getServer())
+					.acceptedProfiles().equals(Set.of("time_shift", "flight")), "Wrong input or toggle silhouette");
 			helper.assertTrue(AbilityActivationService.activate(caster, toggle, "powers:flight")
 					== AbilityActivationService.Result.ACTIVATED, "Toggle-off did not commit");
 			helper.assertTrue(accepted(helper) == afterSuccess, "Toggle-off emitted presentation");
@@ -118,7 +118,8 @@ public final class RankTenSilhouetteGameTests {
 					== AbilityActivationService.Result.ACTIVATED, "Artifact probe did not commit");
 			helper.assertTrue(accepted(helper) == afterSuccess, "Artifact cast emitted innate presentation");
 
-			data.setSkillLevel(caster, 9);
+			TestingOverrides.clear(caster.getUUID());
+			helper.assertTrue(SkillSystem.effectiveLevel(caster) == 9, "Rank-nine fixture drifted");
 			helper.assertTrue(AbilityActivationService.activate(caster,
 					new ProbeAbility("starfall", 0, false, true), "powers:starfall", true)
 					== AbilityActivationService.Result.ACTIVATED, "Rank-nine gameplay probe did not commit");
@@ -126,14 +127,13 @@ public final class RankTenSilhouetteGameTests {
 			helper.assertTrue(RankTenSilhouetteService.diagnostics(helper.getLevel().getServer()).belowRank() == 1,
 					"Rank-nine offer was not rejected by the service");
 
-			data.setSkillLevel(caster, 10);
+			enableRankTen(helper, caster);
 			ProbeAbility failed = new ProbeAbility("void_beam", 0, false, false);
 			helper.assertTrue(AbilityActivationService.activate(caster, failed, "powers:void_beam", true)
 					== AbilityActivationService.Result.FAILED, "Failed execution unexpectedly committed");
 			helper.assertTrue(accepted(helper) == afterSuccess, "Failed execution emitted presentation");
 
-			TestingOverrides.setEnergyDisabled(caster.getUUID(), false);
-			data.emptyEnergy();
+			PlayerPowers.get(caster).emptyEnergy();
 			helper.assertTrue(AbilityActivationService.activate(caster,
 					new ProbeAbility("energy_beam", 0, false, true), "powers:energy_beam", true)
 					== AbilityActivationService.Result.FAILED, "Empty-energy cast unexpectedly committed");
@@ -148,24 +148,26 @@ public final class RankTenSilhouetteGameTests {
 	@SuppressWarnings("removal")
 	public void cooldownFailureCannotProduceASecondSilhouette(GameTestHelper helper) {
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-		var data = PlayerPowers.get(caster);
-		data.setSkillLevel(caster, 10);
-		data.forceRestoreEnergy();
 		RankTenSilhouetteService.clear(helper.getLevel().getServer());
 		ProbeAbility ability = new ProbeAbility("thunderclap", 200, false, true);
 		try {
+			enableRankTen(helper, caster);
 			helper.assertTrue(AbilityActivationService.activate(caster,
 					new ProbeAbility("lightning_strike", 0, false, true), "powers:lightning_strike")
 					== AbilityActivationService.Result.ACTIVATED, "Lightning probe did not commit");
 			helper.assertTrue(accepted(helper) == 0, "Vanilla Lightning produced a rank-ten silhouette");
-			data.forceRestoreEnergy();
+			PlayerPowers.get(caster).forceRestoreEnergy();
 			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:thunderclap")
 					== AbilityActivationService.Result.ACTIVATED, "Initial cooldown probe did not commit");
 			long afterFirst = accepted(helper);
 			helper.assertTrue(afterFirst == 1, "Initial cooldown probe did not emit");
+			helper.assertTrue(ActivationCooldowns.remainingTicks(caster, ability) > 0,
+					"Successful cast did not start a real cooldown");
 			helper.assertTrue(AbilityActivationService.activate(caster, ability, "powers:thunderclap")
 					== AbilityActivationService.Result.FAILED, "Cooldown did not reject repeat cast");
 			helper.assertTrue(accepted(helper) == afterFirst, "Cooldown rejection emitted presentation");
+			helper.assertTrue(RankTenSilhouetteService.diagnostics(helper.getLevel().getServer())
+					.coalescedEvents() == 0, "Cooldown rejection offered a duplicate silhouette");
 		} finally {
 			cleanup(caster, helper);
 		}
@@ -240,6 +242,19 @@ public final class RankTenSilhouetteGameTests {
 		if (Set.of("size_shift", "flight", "invisibility", "time_freeze", "double_health")
 				.contains(id)) return AbilityActivationService.ActivationRoute.TOGGLE;
 		return AbilityActivationService.ActivationRoute.CAST;
+	}
+
+	/** The save has a single Origin seat. Exercise the same effective-rank check
+	 * without claiming it for a mock UUID or disabling payment and recovery. */
+	private static void enableRankTen(GameTestHelper helper, ServerPlayer caster) {
+		var data = PlayerPowers.get(caster);
+		data.setSkillLevel(caster, 9);
+		UUID id = caster.getUUID();
+		TestingOverrides.setUnrestricted(id, true);
+		TestingOverrides.setEnergyDisabled(id, false);
+		TestingOverrides.setCooldownsDisabled(id, false);
+		data.forceRestoreEnergy();
+		helper.assertTrue(SkillSystem.effectiveLevel(caster) == 10, "Rank-ten fixture drifted");
 	}
 
 	private static long accepted(GameTestHelper helper) {

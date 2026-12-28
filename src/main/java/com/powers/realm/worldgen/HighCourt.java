@@ -3,7 +3,9 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** A ribbed stone nave flanked by working galleries, with timber lights and leaded windows. */
 abstract class HighCourt extends CrownLandmarks {
@@ -257,6 +259,7 @@ abstract class HighCourt extends CrownLandmarks {
 				c.put(edge,y+5,z+3,Blocks.CUT_COPPER.waxed().weathered());
 				c.box(edge-s,y+1,z+r-1,edge-2*s,y+1,z+r-1,Blocks.BIRCH_PLANKS);
 				c.put(edge-2*s,y+2,z+r-1,Blocks.FLOWER_POT);
+				if (r==8 && y==0) chartRoom(x,z,s);
 			}
 			case 5 -> {
 				c.box(edge,y+1,z-r+1,edge,y+3,z-5,Blocks.SPRUCE_PLANKS);
@@ -287,6 +290,51 @@ abstract class HighCourt extends CrownLandmarks {
 				c.box(edge,y+6,z+3,edge,y+6,z+r-1,Blocks.CHERRY_SLAB);
 			}
 		}
+	}
+
+	// The western survey room has a raised chart table. On the eastern
+	// side the staircase begins in the same footprint. Keep that route open.
+	private void chartRoom(int x,int z,int s) {
+		int wall=x+7*s;
+		Block copper=Blocks.CUT_COPPER.waxed().exposed();
+		// A compass rose set into the boards. Leave space between the
+		// inlay and the strip marking the door into the stairwell.
+		for (int i=-3;i<=3;i++) for (int j=-3;j<=3;j++) {
+			int d=Math.abs(i)+Math.abs(j);
+			if (d>4 || i==-3) continue;
+			Block piece=d==0 ? Blocks.SEA_LANTERN : d==4 ? Blocks.DARK_PRISMARINE :
+					i==0 || j==0 ? (j<0 ? copper : Blocks.SMOOTH_QUARTZ) :
+					d==2 ? Blocks.PRISMARINE_BRICKS : Blocks.STRIPPED_BIRCH_WOOD;
+			c.put(x+(4+i)*s,0,z+2+j,piece);
+		}
+		// The corner cabinet wraps beneath the existing brass-tipped shelf.
+		// A shaded reading lamp hangs over the open side of the chart press.
+		c.box(wall,1,z-2,wall,1,z+2,Blocks.BIRCH_SLAB);
+		c.put(wall,1,z+2,Blocks.STRIPPED_SPRUCE_WOOD);
+		c.put(wall,2,z+2,Blocks.POTTED_FERN);
+		c.put(wall-2*s,2,z+7,Blocks.POTTED_AZURE_BLUET);
+		c.box(wall,2,z+5,wall,4,z+5,Blocks.BOOKSHELF);
+		c.box(wall,5,z+5,wall-s,5,z+5,Blocks.STRIPPED_DARK_OAK_WOOD);
+		c.put(wall-s,6,z+5,copper);
+		c.state(wall-s,4,z+5,Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
+		c.put(wall,2,z+3,Blocks.FLOWER_POT);
+		if (s>0) return;
+
+		// Four dark legs and an underside you can see beneath the chart.
+		var top=Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE,SlabType.TOP);
+		for (int u=-5;u<=-3;u++) for (int v=0;v<=3;v++) {
+			if (u!=-4 && (v==0 || v==3)) c.put(x+u,1,z+v,BEAM);
+			else c.state(x+u,1,z+v,top);
+		}
+		c.box(x-5,2,z,x-3,2,z+3,Blocks.CARPET.white());
+		c.box(x-5,2,z+1,x-4,2,z+2,Blocks.CARPET.lightBlue());
+		c.put(x-3,2,z+2,Blocks.CARPET.lightBlue());
+		c.put(x-4,2,z+2,Blocks.CARPET.green());
+		c.put(x-5,2,z+3,Blocks.CARPET.yellow());
+		c.state(x-5,2,z,Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES,3)
+				.setValue(BlockStateProperties.LIT,true));
+		c.stair(x-4,1,z+4,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		c.stair(x-4,1,z-1,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
 	}
 
 	/** Short sprays of coloured blossom at the ends of each lateral bough. */

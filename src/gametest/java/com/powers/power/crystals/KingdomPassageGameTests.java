@@ -60,7 +60,8 @@ public final class KingdomPassageGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 1500)
+	// This fixture physically seals the Coppercross landing. The crew fixture needs the same doorway.
+	@GameTest(environment = "powers:blocked_gate_isolated", maxTicks = 1500)
 	public void rainbowPassageRechecksBothEndsAndRequiresAFreshApproachToReturn(GameTestHelper h) {
 		var server = h.getLevel().getServer();
 		var middle = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
@@ -255,8 +256,10 @@ public final class KingdomPassageGameTests {
 
 	private static void assertStrike(GameTestHelper h, ServerPlayer player) {
 		h.assertFalse(player.isShiftKeyDown(), "Crossing depended on crouching");
-		var bolts = player.level().getEntitiesOfClass(VisualLightning.class, player.getBoundingBox().inflate(2));
-		h.assertTrue(bolts.size() == 1 && bolts.getFirst().position().distanceToSqr(player.position()) < .01,
+		// Two crews can approach on adjacent blocks. Count every bolt at this player's feet.
+		var bolts = player.level().getEntitiesOfClass(VisualLightning.class, player.getBoundingBox().inflate(2),
+				bolt -> bolt.position().distanceToSqr(player.position()) < .01);
+		h.assertTrue(bolts.size() == 1,
 				"Expected a single inert vanilla bolt at " + player.position() + ", found " + bolts
 						+ " ticking " + player.level().isPositionEntityTicking(player.blockPosition())
 						+ " hurt " + player.hurtTime + " busy " + TravelChunkLoader.busy(player.getUUID()));

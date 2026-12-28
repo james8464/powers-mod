@@ -120,7 +120,7 @@ final class ServerFxTransport {
 		int color = CastPalette.corrupted()
 				? CastPalette.DARK : BeamFxStyle.color(particle);
 		long eventId = Integer.toUnsignedLong(Objects.hash((long) level.getServer().getTickCount(), from, to, style, color));
-		dispatchBeam(level, from, to, steps, scope, style, color, eventId);
+		dispatchBeam(level, from, to, steps, scope, style, color, eventId, null);
 	}
 
 	static void heatVision(ServerLevel level, ServerPlayer owner, Vec3 to, int age, boolean mending) {
@@ -128,20 +128,28 @@ final class ServerFxTransport {
 		if (!finite(from) || !finite(to)) return;
 		int tint = HeatVision.tint(CastPalette.corrupted(), mending);
 		long id = HeatVision.eventId(owner.getId(), level.getServer().getTickCount(), age);
-		dispatchBeam(level, from, to, 6, FxLodScope.LOCAL, BeamFxStyle.HEAT_VISION, tint, id);
+		dispatchBeam(level, from, to, 6, FxLodScope.LOCAL, BeamFxStyle.HEAT_VISION, tint, id, owner);
 	}
 
 	private static void dispatchBeam(ServerLevel level, Vec3 from, Vec3 to, int steps, FxLodScope scope,
-			BeamFxStyle style, int color, long eventId) {
+			BeamFxStyle style, int color, long eventId, ServerPlayer channelOwner) {
 		int requested = AdaptiveFxBudget.scaleCount(Math.min(64, steps), adaptiveScale(level), 4);
 		if (scope != FxLodScope.LOCAL) requested = Math.max(FxShapeFamily.BEAM.minimumSamples(), requested);
 		Vec3 midpoint = from.add(to).scale(0.5);
 		ViewerParticleBudget budget = budget(level);
 		long tick = level.getServer().getTickCount();
-		if (budget.exhausted(tick)) return;
+		if (channelOwner == null && budget.exhausted(tick)) return;
 		FxPayloadBatch.Beam payloads = FxPayloadBatch.beam(eventId, style,
 				from.x, from.y, from.z, to.x, to.y, to.z, color);
+		// The owner's eye geometry and looping sound share one renewal. Its client emits
+		// no particles for this cue. Nearby observers still draw from the shared budget.
+		if (channelOwner != null) {
+			if (channelOwner.level() == level && !channelOwner.isRemoved())
+				MagicFxPackets.sendBeam(channelOwner, payloads.forCount(1, true));
+			if (budget.exhausted(tick)) return;
+		}
 		for (ServerPlayer viewer : nearby(level, midpoint, scope.maximumRange())) {
+			if (viewer == channelOwner) continue;
 			if (budget.exhausted(tick)) break;
 			int granted = claim(budget, tick, viewer, midpoint, requested,
 					scope, FxShapeFamily.BEAM);

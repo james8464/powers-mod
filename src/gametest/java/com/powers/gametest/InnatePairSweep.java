@@ -15,6 +15,7 @@ import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,13 +31,13 @@ import java.util.stream.Stream;
 final class InnatePairSweep {
 	private InnatePairSweep() {}
 
-	static void start(GameTestHelper helper) {
+	static void start(GameTestHelper helper, boolean durable) {
 		var powers=PowerRegistry.getAll();
 		Set<Power> followups=new HashSet<>();
 		int[] totals=new int[2];
 		int ticks=1;
 		for(var first:powers) for(var second:powers) {
-			helper.runAtTickTime(ticks++,()->pair(helper,first,second,followups,totals));
+			helper.runAtTickTime(ticks++,()->pair(helper,first,second,followups,totals,durable));
 		}
 		helper.runAtTickTime(ticks+4,()->{
 			var missing=new HashSet<>(powers);
@@ -52,15 +53,22 @@ final class InnatePairSweep {
 	}
 
 	@SuppressWarnings("removal")
-	private static void pair(GameTestHelper h,Power first,Power second,Set<Power> followups,int[] totals) {
+	private static void pair(GameTestHelper h,Power first,Power second,Set<Power> followups,int[] totals,boolean durable) {
 		var player=h.makeMockServerPlayerInLevel();
 		var level=h.getLevel();
-		var origin=h.absolutePos(new BlockPos(3,4,2));
+		// Keep the original low ceiling as a collision case. The lower arena gives
+		// Breezy Bash room to lift a target that Telekinesis is already moving.
+		int y=durable ? 3 : 4;
+		var origin=h.absolutePos(new BlockPos(3,y,2));
 		level.setBlockAndUpdate(origin.below(),Blocks.BEDROCK.defaultBlockState());
 		level.setBlockAndUpdate(origin.offset(2,-1,0),Blocks.BEDROCK.defaultBlockState());
 		player.snapTo(Vec3.atBottomCenterOf(origin),0,0);
 		player.setPermanentlyInvulnerable(true);
-		var victim=h.spawn(EntityTypes.HUSK,new BlockPos(3,4,6));
+		var victim=h.spawn(EntityTypes.HUSK,new BlockPos(3,y,6));
+		if (durable) {
+			victim.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+			victim.setHealth(victim.getMaxHealth());
+		}
 		victim.setNoAi(true);
 		victim.setNoGravity(true);
 		var id=player.getUUID();
@@ -76,6 +84,11 @@ final class InnatePairSweep {
 				var result=cast(player,p);
 				if(i==1 && first.id().getPath().equals("vessel_possession")) {
 					h.assertFalse(result==AbilityActivationService.Result.ACTIVATED,"Owner cast from inside a host");
+				}
+				if (durable && i==1 && first.id().getPath().equals("telekinesis")
+						&& second.id().getPath().equals("breezy_bash")) {
+					h.assertTrue(result==AbilityActivationService.Result.ACTIVATED,
+							"A clear lift failed after Telekinesis");
 				}
 				if(result==AbilityActivationService.Result.ACTIVATED) {
 					if (i==1) followups.add(p);

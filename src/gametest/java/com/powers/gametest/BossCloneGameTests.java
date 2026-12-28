@@ -23,21 +23,22 @@ import net.minecraft.world.level.block.Blocks;
 
 /** Live summon AI and lifetime checks through real selected crystal/relic routes. */
 public final class BossCloneGameTests {
-	@GameTest(maxTicks = 3800)
+	// Baseline potency and duration require room beyond neighbouring casts’ resonance radii.
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void orangeClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, false); }
-	@GameTest(maxTicks = 3800)
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void orangeClonesFightDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false); }
-	@GameTest(maxTicks = 3800)
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void orangeClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, false); }
-	@GameTest(maxTicks = 3800)
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void artifactClonesFightLightHerald(GameTestHelper helper) { clones(helper, PowersEntities.LIGHT_HERALD, true); }
-	@GameTest(maxTicks = 3800)
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void artifactClonesRespectAlliedDarkHerald(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true); }
-	@GameTest(maxTicks = 3800)
+	@GameTest(padding = 48, maxTicks = 3800)
 	public void artifactClonesFightFirstVessel(GameTestHelper helper) { clones(helper, PowersEntities.FIRST_VESSEL, true); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(padding = 48, maxTicks = 2100)
 	public void orangeClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, false, true); }
-	@GameTest(maxTicks = 2100)
+	@GameTest(padding = 48, maxTicks = 2100)
 	public void artifactClonesRetireAfterOwnerDeath(GameTestHelper helper) { clones(helper, PowersEntities.DARK_HERALD, true, true); }
 
 	private static void clones(GameTestHelper helper, EntityType<? extends Mob> type, boolean artifact) {

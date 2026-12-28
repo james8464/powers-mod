@@ -105,6 +105,7 @@ class CrownLandmarksTest {
 			}
 			switch (index) {
 				case 0 -> {
+					checkKeepRoutes(blocks);
 					checkLadder(blocks,46,40,1,11);
 					checkLadder(blocks,-62,-62,1,67);
 					checkLadder(blocks,62,-62,1,59);
@@ -129,6 +130,16 @@ class CrownLandmarksTest {
 					checkLadder(blocks,45,50,1,13);
 					checkLadder(blocks,55,57,14,23);
 					checkLadder(blocks,49,54,24,33);
+					for (int tower : new int[]{-29,29}) {
+						for (int y=0;y<(tower>0?70:80);y+=10) {
+							int side = y%20==0 ? 1 : -1;
+							int binderyDesk = at(tower+8*side,-54)+AREA*(y+1);
+							assertTrue(blocks[binderyDesk].is(tower>0 ? Blocks.LOOM : Blocks.CRAFTING_TABLE));
+							assertNull(blocks[binderyDesk+AREA],"work surface blocked");
+							assertNull(blocks[binderyDesk-2*side],"bindery approach blocked");
+							assertNull(blocks[binderyDesk-2*side+AREA],"bindery headroom blocked");
+						}
+					}
 				}
 			}
 			if (index==1) {
@@ -319,6 +330,31 @@ class CrownLandmarksTest {
 			KingdomGardens.plant(c);
 		}
 		return plan;
+	}
+
+	// Each postern turns beneath the curtain. Keep the bend and its approach wide
+	// enough for two guards to pass, with headroom for a jump on the stair.
+	private static void checkKeepRoutes(BlockState[] blocks) {
+		for (int s:new int[]{-1,1}) {
+			for (int d=-1;d<=1;d++) {
+				for (int z=-37;z<=-5;z++) clearTread(blocks,s*(Math.clamp(45-z/2,47,54)+d),0,z);
+				for (int x=54;x<=62;x++) clearTread(blocks,s*x,0,-37+d);
+				for (int z=-42;z<=-37;z++) clearTread(blocks,s*(62+d),0,z);
+				for (int i=1;i<=10;i++) clearTread(blocks,s*(48+i),i,d);
+			}
+			for (int y=16;y<=40;y+=12) {
+				for (int k=-2;k<=2;k++) {
+					var guard=blocks[at(s*38,19+k)+(y+1)*AREA];
+					assertTrue(guard!=null && guard.is(Blocks.DARK_OAK_FENCE),"lookout railing "+s+","+y+","+k);
+				}
+			}
+		}
+	}
+
+	private static void clearTread(BlockState[] blocks,int x,int y,int z) {
+		int tread=at(x,z)+y*AREA;
+		assertNotNull(blocks[tread],"missing tread "+position(tread));
+		for(int h=1;h<=3;h++) assertNull(blocks[tread+h*AREA],"obstruction over "+position(tread));
 	}
 
 	private static void checkLadder(BlockState[] blocks,int x,int z,int first,int top) {
