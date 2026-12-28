@@ -1,6 +1,11 @@
 package com.powers.realm.worldgen;
 
 import com.powers.realm.ColourKingdom;
+import com.powers.KingdomPortalBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -113,10 +118,13 @@ final class PrismCourt {
 
 	private static void crossing(KingdomCanvas c,int x,int z,int hue,int offset,int d) {
 		int u=Math.abs(offset), spring=vault(u);
-		if (d>=5 && d<=7) lens(c,x,z,hue,offset,d,spring);
+		if (d==5 || d==6) {
+			// Two radial slices overlap even on the four oblique arches.
+			portal(c,x,z,hue,Math.abs(x)>Math.abs(z)?Direction.Axis.Z:Direction.Axis.X,spring-2,u==8);
+		}
 		// The profile is carried through the whole reveal. Three shadow gaps separate
 		// the pale archivolts, the hanging keystone and the copper drip at the crown.
-		if (d<-4 || d<-3 && u>2 || d>7) return;
+		if (d<-4 || d>7) return;
 		int underside=spring+(d<0 ? -d : 0);
 		int parapet=34-Math.max(0,u-1)/2;
 		if (d>=-1) {
@@ -142,28 +150,29 @@ final class PrismCourt {
 			c.box(x,base,z,x,32-u,z,Blocks.CHISELED_STONE_BRICKS);
 			c.put(x,29,z,u==2 ? METAL : BAND[hue]);
 		}
-		if (d==-4 && u<2) {
-			c.box(x,27+u,z,x,31-u,z,METAL);
-			c.put(x,29,z,u==0 ? SEA_LANTERN : LENS[hue]);
+		// A luminous coat of arms sits over each opening, clear of the portal surface.
+		if (d==-3 && u<=5) c.box(x,25,z,x,35,z,SHADE);
+		if (d==-4 && u==5) c.box(x,26,z,x,34,z,METAL);
+		if (d==-4 && u<=4) {
+			c.put(x,25,z,u==0 ? SEA_LANTERN : METAL);
+			c.put(x,35,z,GUTTER);
+			for(int y=26;y<=34;y++) {
+				boolean motif=SIGNS[hue][34-y].charAt(4-offset)=='#';
+				c.put(x,y,z,motif?SEA_LANTERN:VELVET[hue]);
+			}
 		}
 	}
 
-	private static void lens(KingdomCanvas c,int x,int z,int hue,int offset,int d,int top) {
-		int u=Math.abs(offset);
-		for (int y=1;y<top;y++) {
-			int edge=Math.min(8-u,Math.min(y-1,top-1-y));
-			boolean motif=u<=4 && y>=7 && y<=15 && SIGNS[hue][15-y].charAt(4-offset)=='#';
-			if (d==7) {
-				boolean halo=edge==1 || motif;
-				boolean ray=y<6 && u+y==7 || y>=16 && u+y==21;
-				Block back=halo ? SEA_LANTERN : edge==0 ? SHADE : ray ? METAL :
-						y<=3 || u>=6 ? VELVET[hue] : BAND[hue];
-				c.put(x,y,z,back);
-			} else if (d==6) {
-				c.put(x,y,z,edge==0 ? LEAD : motif ? GLASS : LENS[hue]);
-			} else if (edge==0) {
-				c.put(x,y,z,y==1 && u<=6 ? EDGE : SHADE);
-			} else if (u==7 || y>=16 && edge==1) c.put(x,y,z,LENS[hue]);
+	private static final Block PORTAL=BuiltInRegistries.BLOCK
+			.getOptional(Identifier.fromNamespaceAndPath("powers","kingdom_portal")).orElse(Blocks.NETHER_PORTAL);
+
+	private static void portal(KingdomCanvas c,int x,int z,int hue,Direction.Axis axis,int top,boolean edge) {
+		var state=PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS,axis);
+		if (PORTAL instanceof KingdomPortalBlock) state=state.setValue(KingdomPortalBlock.HUE,hue);
+		c.put(x,0,z,Blocks.OBSIDIAN);
+		for (int y=1;y<=top;y++) {
+			if (edge || y==top) c.put(x,y,z,Blocks.OBSIDIAN);
+			else c.state(x,y,z,state);
 		}
 	}
 
@@ -346,17 +355,9 @@ final class PrismCourt {
 			int d=i*i+j*j;
 			if (d<=25) c.put(x+i,0,z+j,d==0 ? LODESTONE : d>=16 ? colour : d<=4 ? SEA_LANTERN : QUARTZ_BRICKS);
 		}
-		// Recess the crest above the walking plane. Even the diagonal gates have a full open doorway.
-		for (int u=-4;u<=4;u++) {
-			int i=x+u*dz, j=z-u*dx;
-			for (int y=5;y<14;y++) {
-				int d=Math.abs(u)+Math.abs(y-9);
-				if (d==3 || d==2 || d==0) {
-					Block b=d==0 ? SEA_LANTERN : d==3 ? colour : lens;
-					c.put(i,y,j,b);
-					if (dx*dz!=0) c.put(i+dx,y,j,b);
-				}
-			}
+		for (int u=-5;u<=5;u++) {
+			int a=Math.abs(u), top=13-Math.max(0,a-1)-Math.max(0,a-4);
+			portal(c,x+u*dz+2*dx,z-u*dx+2*dz,c.index,dz!=0?Direction.Axis.X:Direction.Axis.Z,top,a==5);
 		}
 		for (int side : new int[]{-1,1}) {
 			int i=x+side*7*dz-3*dx,j=z-side*7*dx-3*dz;

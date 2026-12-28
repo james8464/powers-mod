@@ -304,6 +304,9 @@ final class RoyalFoundry extends CastleStone {
 		for (int j=-8;j<=8;j++) {
 			int y=25+(8-Math.abs(j))/2;
 			c.box((51+j)*s,y,-30,(51+j)*s,y,13,j%4==0 ? COPPER : TILE);
+			// Sawn lintels tie the copper ridges to each pair of column capitals.
+			for (int z=-27;z<=9;z+=12)
+				c.box((51+j)*s,24,z,(51+j)*s,y-1,z,j==0 ? COPPER : Blocks.SMOOTH_SANDSTONE);
 		}
 	}
 

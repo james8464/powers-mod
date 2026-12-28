@@ -2,6 +2,6 @@
   "title": "Light and Dark Mindscapes",
   "keywords": ["light realm", "dark realm", "mindscape", "frozen body", "realm exit", "memory site", "herald", "archive", "labyrinth", "whiteout", "dark eclipse"],
   "answer": "The Light and Dark realms leave a body behind that can bleed and die. Guard it before you cross. Only a Darkness bearer can lead you into the Dark Realm. Stand within two blocks when they use the Dark Crystal. Leave before three Minecraft days pass if you want to stay free of Darkness. Use your crystal again to return to your body.",
-  "sources": ["BodyProxyManager", "RealmLandmarkConstruction", "RealmEventManager", "RealmHeraldManager", "SafeDestinationResolver", "DarkCrystalAbility", "DarkRealmExposure", "RealmReturn"],
+  "sources": ["BodyProxyManager", "RealmMindscapeManager", "RealmEventManager", "RealmHeraldManager", "SafeDestinationResolver", "DarkCrystalAbility", "DarkRealmExposure", "RealmReturn"],
   "reveal_rank": 0
 }

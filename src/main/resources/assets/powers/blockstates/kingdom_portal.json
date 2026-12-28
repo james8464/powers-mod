@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "axis=x,hue=0": [
+      {
+        "model": "powers:block/kingdom_portal_red_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_red_flood"
+      }
+    ],
+    "axis=z,hue=0": [
+      {
+        "model": "powers:block/kingdom_portal_red_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_red_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=1": [
+      {
+        "model": "powers:block/kingdom_portal_orange_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_orange_flood"
+      }
+    ],
+    "axis=z,hue=1": [
+      {
+        "model": "powers:block/kingdom_portal_orange_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_orange_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=2": [
+      {
+        "model": "powers:block/kingdom_portal_yellow_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_yellow_flood"
+      }
+    ],
+    "axis=z,hue=2": [
+      {
+        "model": "powers:block/kingdom_portal_yellow_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_yellow_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=3": [
+      {
+        "model": "powers:block/kingdom_portal_green_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_green_flood"
+      }
+    ],
+    "axis=z,hue=3": [
+      {
+        "model": "powers:block/kingdom_portal_green_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_green_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=4": [
+      {
+        "model": "powers:block/kingdom_portal_blue_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_blue_flood"
+      }
+    ],
+    "axis=z,hue=4": [
+      {
+        "model": "powers:block/kingdom_portal_blue_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_blue_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=5": [
+      {
+        "model": "powers:block/kingdom_portal_indigo_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_indigo_flood"
+      }
+    ],
+    "axis=z,hue=5": [
+      {
+        "model": "powers:block/kingdom_portal_indigo_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_indigo_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=6": [
+      {
+        "model": "powers:block/kingdom_portal_violet_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_violet_flood"
+      }
+    ],
+    "axis=z,hue=6": [
+      {
+        "model": "powers:block/kingdom_portal_violet_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_violet_flood",
+        "y": 90
+      }
+    ],
+    "axis=x,hue=7": [
+      {
+        "model": "powers:block/kingdom_portal_white_ebb"
+      },
+      {
+        "model": "powers:block/kingdom_portal_white_flood"
+      }
+    ],
+    "axis=z,hue=7": [
+      {
+        "model": "powers:block/kingdom_portal_white_ebb",
+        "y": 90
+      },
+      {
+        "model": "powers:block/kingdom_portal_white_flood",
+        "y": 90
+      }
+    ]
+  }
+}

@@ -53,7 +53,10 @@ abstract class HighCourt extends CrownLandmarks {
 		for (int z = -44; z <= 16; z += 12) {
 			for (int s : SIDES) {
 				post(17*s,z,0,eave-3,Blocks.TUFF_BRICKS);
-				c.line(17*s,eave-3,z,w*s,eave,z,BEAM);
+				for (int i=17;i<=w;i++) {
+					int y=eave-3+3*(i-17)/(w-17);
+					c.box(i*s,y-1,z,i*s,y,z,BEAM);
+				}
 				lantern(14*s,eave-2,z,8);
 			}
 			arch(0,eave-3,z,17,false,STONE);
@@ -155,7 +158,8 @@ abstract class HighCourt extends CrownLandmarks {
 
 	/** Alternating flights between occupied landings, with the local crown above. */
 	void tower(int x,int z,int r,int h,Block roof) {
-		int e = r+3;
+		// The stair tower finials project a further block beyond the eave.
+		int e = r+4;
 		if (!c.near(x-e,z-e,x+e,z+e)) return;
 		c.box(x-r,0,z-r,x+r,0,z+r,STONE);
 		for (int s : SIDES) {

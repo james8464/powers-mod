@@ -29,8 +29,17 @@ class KingdomPassageTest {
 		}
 		assertEquals(new WaystepRules.Stop("Heartway",8,8,0),
 				gate(ColourKingdom.HUB_X,ColourKingdom.HUB_Z+52).destination());
-		for (var arrival : List.of(hub, KingdomPassage.HOME)) {
-			assertTrue(gates.stream().noneMatch(g -> g.near(arrival.x()+.5, 65, arrival.z()+.5, 9)));
+	}
+
+	@Test
+	void everyMiddleworldWaystepLandingIncludingTheFallbackTilesIsClearOfGateHints() {
+		var realm = RealmAtlas.BETWEEN;
+		for (int i = 0; i < WaystepRules.count(realm); i++) {
+			var stop = new WaystepRules.Preview(realm, i, 0).stop();
+			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+				double x = stop.x()+.5+dx, z = stop.z()+.5+dz;
+				assertTrue(KingdomPassage.GATES.stream().noneMatch(g -> g.near(x,65,z,9)), stop.name());
+			}
 		}
 	}
 
@@ -44,19 +53,24 @@ class KingdomPassageTest {
 	void hintsDoNotExtendTheTriggerAndEveryLandingSquareFallsInsideExactlyOneGate() {
 		for (var gate : KingdomPassage.GATES) {
 			double x = gate.x()+.5, z = gate.z()+.5;
+			int trigger = KingdomPassage.TRIGGER;
+			assertTrue(trigger >= 3 && trigger < KingdomPassage.APRON);
 			for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
 				double px = x+i, pz = z+j;
-				assertTrue(gate.near(px,65,pz,1.7));
+				assertTrue(gate.near(px,65,pz,trigger));
 				assertEquals(1,KingdomPassage.GATES.stream().filter(g -> g.near(px,65,pz,9)).count());
 			}
-			assertTrue(gate.near(x-1.699,65,z,1.7));
-			assertFalse(gate.near(x+1.701,65,z,1.7));
-			assertFalse(gate.near(x+1.3,65,z+1.3,1.7));
+			assertTrue(gate.near(x-trigger,65,z,trigger));
+			assertFalse(gate.near(x+trigger+.001,65,z,trigger));
+			assertFalse(gate.near(x+3,65,z+3,trigger));
+			assertTrue(gate.near(x,65,z-KingdomPassage.APRON,KingdomPassage.APRON));
+			assertFalse(gate.near(x,65,z+KingdomPassage.APRON+.01,KingdomPassage.APRON));
 			assertTrue(gate.near(x,65,z-9,9));
 			assertFalse(gate.near(x,65,z+9.01,9));
-			assertFalse(gate.near(x,64,z,1.7));
-			assertFalse(gate.near(x,66,z,1.7));
-			assertFalse(gate.near(Double.NaN,65,z,1.7));
+			assertFalse(gate.near(x,64,z,trigger));
+			assertTrue(gate.near(x,66.25,z,trigger));
+			assertFalse(gate.near(x,68,z,trigger));
+			assertFalse(gate.near(Double.NaN,65,z,trigger));
 		}
 	}
 }

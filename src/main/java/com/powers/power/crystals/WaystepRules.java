@@ -4,6 +4,9 @@ import com.powers.mind.BodyProxyKind;
 import com.powers.mind.MindSessionManager;
 import com.powers.realm.worldgen.RealmAtlas;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** The last stop in each realm is always the home road. */
 final class WaystepRules {
 	static final int CHANNEL = 30;
@@ -11,22 +14,42 @@ final class WaystepRules {
 
 	record Stop(String name, int x, int z, float yaw) { }
 
+	// Only Middleworld still generates the old district roads.
+	private static final List<Stop> DARK = List.of(new Stop("Castle", 280, -525, 0), KingdomPassage.HOME);
+	private static final List<Stop> LIGHT = List.of(new Stop("Palace", 280, -2, 180), KingdomPassage.HOME);
+	private static final List<Stop> BETWEEN = middleworldRoads();
+
+	private static List<Stop> middleworldRoads() {
+		var roads = new ArrayList<Stop>();
+		for (var d : RealmAtlas.BETWEEN.districts()) {
+			roads.add(new Stop(d.name(), d.gateX(), d.gateZ(), yaw(d.x() - d.gateX(), d.z() - d.gateZ())));
+		}
+		roads.add(KingdomPassage.HUB);
+		roads.add(new Stop("Still Sea", 8, 928, 0));
+		roads.add(KingdomPassage.HOME);
+		return List.copyOf(roads);
+	}
+
+	private static List<Stop> roads(RealmAtlas realm) {
+		return switch (realm) {
+			case DARK -> DARK;
+			case LIGHT -> LIGHT;
+			case BETWEEN -> BETWEEN;
+		};
+	}
+
 	record Preview(RealmAtlas realm, int index, int selectedAt) {
 		boolean active(RealmAtlas current, int now) {
 			return current == realm && now - selectedAt < 200;
 		}
 
 		Stop stop() {
-			if (index == count(realm)-1) return new Stop("Heartway", 8, 8, 0);
-			if (realm == RealmAtlas.BETWEEN && index == realm.districts().size()) return KingdomPassage.HUB;
-			var district = realm.districts().get(index);
-			return new Stop(district.name(), district.gateX(), district.gateZ(),
-					yaw(district.x() - district.gateX(), district.z() - district.gateZ()));
+			return roads(realm).get(index);
 		}
 	}
 
 	static int count(RealmAtlas realm) {
-		return realm.districts().size() + (realm == RealmAtlas.BETWEEN ? 2 : 1);
+		return roads(realm).size();
 	}
 
 	static Preview select(Preview previous, RealmAtlas realm, int now) {

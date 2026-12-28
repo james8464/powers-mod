@@ -75,13 +75,13 @@ Seven shadows left the archive with the bearer. An eighth stayed at the door. By
 ## Campaign walkthrough
 
 1. **Wake a star.** Use an innate successfully. Hover over the journal message or click it. `/powers bellwake 7` through `10` collect your stars. Cast while infected to keep the second account even after cleansing. Hold any crystal in either hand and run `/powers bellwake` to read its inscription.
-2. **Find twelve memories.** Visit each coordinate below in **both** Light and Darkness. Either order works. The journal gives coordinates for missing halves. Each matched pair reveals a chapter. The sites show rank paths, whose prerequisites still apply.
+2. **Find twelve memories.** Visit each coordinate below in **both** Light and Darkness. Either order works. The journal gives coordinates for missing halves. Each matched pair reveals a chapter. The journal records your rank paths. The six memories are echoes on the plain. You do not need to find a building.
 3. **Read the two ruins.** Complete the Orrery and Registry in either order. Bring paper, a brush, a torch or lantern, a bell and one usable innate. Ask `Shadow, tell me about Bellwake`, then `go on` or `where is Iven?`. The journal works without Shadow.
 4. **Cross to Middleworld.** Read *The Eighth Shadow* at `8, 65, -108`. The ferryman’s child recorded the history of the stones on the reverse. After both ruin choices and all twelve memories, complete the Last Ferry.
 5. **Choose your answer carefully.** Once the twelve memories are complete, the first successful innate cast **anywhere in Middleworld with a bell in your off hand** permanently records your answer. The archive clue below can be that cast. You keep the bell.
 6. **Face the First Vessel.** Finish the ferry decision before Last Covenant for your two returning blessings. Remain within 128 blocks at victory after answering the bell. Return to the Last Ferry’s compass rose and read the final inscription. Ask Shadow what became of the ferry.
 
-| Journal page | Twin landmark | X, Z | Light / Darkness paths | Chapter |
+| Journal page | Paired memory | X, Z | Light / Darkness paths | Chapter |
 | --- | --- | --- | --- | --- |
 | 1 | Archive | 36, 8 | `might_1` / `fang_1` | The Unseen |
 | 2 | Labyrinth | 22, 32 | `motion_1` / `mist_1` | The wager |
@@ -92,7 +92,7 @@ Seven shadows left the archive with the bearer. An eighth stayed at the door. By
 
 ### The three ruins
 
-Use `/powers bellwake journey` for directions. In each realm, go east from the hub to X 280 and north to the compass rose at **280, 65, −264**. Step on it or use `/powers bellwake read`. Follow the clues in order, then return to the rose. Pick **1 or 2** in chat. Each choice is permanent for your player and gives an immediate two-minute blessing.
+Use `/powers bellwake journey` for directions. In each realm, find the compass rose at **280, 65, −264**. In Light and Darkness use Waystep to reach the Palace or Castle and follow its main aisle. Step on the rose or use `/powers bellwake read`. Follow the clues in order, then return to the rose. Pick **1 or 2** in chat. Each choice is permanent for your player and gives an immediate two-minute blessing.
 
 | Site | Clues | 1 | 2 |
 | --- | --- | --- | --- |
@@ -108,17 +108,21 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 | Realm | Key and hazards | District gates |
 | --- | --- | --- |
-| Light · `powers:light_realm` | Light Crystal. The Concord holds a single instant of noon. Stay within 1,120 blocks of the hub. | Hall of Judgement `8, 148` · Clockmakers’ Quarter `348, 8` · Sunspire Hills `−296, 8` |
-| Darkness · `powers:dark_realm` | Dark Crystal. A Darkness bearer must lead the crossing. The black stone here is dormant. Stay within 1,792 blocks. | Hollow Court `8, 164` · Gatehouse of the Veil `312, 8` · Conquered Keep `−358, 8` · Broken Crossing `8, −146` |
-| Middleworld · `powers:middleworld` | Indigo Crystal or Rainbow’s Middleworld mode. The Archivists enforce a truce. Your body outside can still be attacked. | The Witness `8, 155` · Spire Islands `428, 8` · Suspended Font `−326, 8` |
+| Light · `powers:light_realm` | Light Crystal. The Concord holds a single instant of noon. Stay within 1,120 blocks of the hub. | Palace approach `280, −2` |
+| Darkness · `powers:dark_realm` | Dark Crystal. A Darkness bearer must lead the crossing. The black stone here is dormant. Stay within 1,792 blocks. | Castle approach `280, −525` |
+| Middleworld · `powers:middleworld` | Indigo Crystal or Rainbow’s Middleworld mode. The Archivists enforce a truce. Your body outside can still be attacked. | The Witness `8, 155` · Spire Islands `428, 8` · Suspended Font `−326, 8` · Rainbow Hub `8, −3048` · Still Sea `8, 928` |
 
 **Crossing.** Keep anyone you want to bring within two blocks and ask others to step away. Crystal travel, Teleport, Miniportals and artifact gates can take **up to 16 living travellers including the caster**, automatically. The consent command for hostile displacement does not change this.
 
 **Returning.** Realm crystals leave each player a vulnerable body. Use the matching crystal again, sneak-use looking down past 45°, or use `/powers return`. Travellers can return separately. A crystal used without a body in its home realm returns you near Overworld spawn. Ordinary portals and death obey different rules. Leaving Darkness that way requires Darkness rank 5 and the infection. Light requires rank 5 in either path. Enter Middleworld by crystal.
 
-**Waystep.** Face the horizon and sneak-use the matching crystal to cycle gates or Heartway. Within ten seconds look up at least 60° and sneak-use again. Keep still with the same crystal for 1.5 seconds. Travel is personal, free and has a six-second cooldown. Damage, suppression, moving, mounting or blocked landings can stop it. Cast a successful spell in a district or within 32 blocks of its gate to charge the observatory for 90 seconds. Crouch on the central lodestone to rise 40 blocks. Release and crouch again to descend.
+**Waystep.** Face the horizon and sneak-use the matching crystal to cycle gates or Heartway. Within ten seconds look up at least 60° and sneak-use again. Keep still with the same crystal for 1.5 seconds. Travel is personal, free and has a six-second cooldown. Damage, suppression, moving, mounting or blocked landings can stop it. In Middleworld, cast a successful spell in one of the first three districts or within 32 blocks of its gate to charge the observatory for 90 seconds. Crouch on the central lodestone to rise 40 blocks. Release and crouch again to descend.
 
-**The Gloaming.** Walk east to X 241 or west to X −225 in Darkness, then south over the bridge. Pass the gate at Z 396. At Z 468 turn towards X 8 and follow the red paving south to the Black Basilica. Its transept at Z 756 opens into the wards of a 2,657 × 673 block city. [Map dimensions and vantage points](docs/gameplay/waystep.md)
+**The sovereign realms.** The Dark Realm is a plain of dormant Darkness. Its single fortress stands at X 280, Z −264. Enter from the north beneath the three lancet windows and walk past the sentinels to the Black Basilica. In Light, approach the same coordinates from the south through the wings of the Sunbird. The clue passages run beneath the throne.
+
+**Still Sea.** Follow Middleworld’s south road beyond Z 576 or choose Still Sea with Waystep. The blue surface is solid. The books, beds and scraps of land suspended above it are remnants of the lost crossing. [Travel and camera coordinates](docs/gameplay/waystep.md)
+
+**Existing worlds.** Buildings and terrain generate with their chunks. Minecraft still streams distant chunks as you move. Already generated chunks keep their blocks, including any unfinished landmarks. Use a fresh world for a continuous skyline. WorldEdit is an authoring tool. Players and servers can run the mod without it.
 
 **Pressure.** In Light and Darkness the pressure rises 24, 48 and 72 blocks from the hub. Intruders lose energy and risk Weakness, Slowness or Wither. The last two minutes of each twelve-minute cycle bring Whiteout or Dark Eclipse and one extra pressure tier. Matching fighters gain 20% melee damage, four armour points and 15% knockback resistance at home. Raise Music to hear each realm’s score.
 
@@ -128,7 +132,7 @@ When the ferries stopped, seven crews took one stone apiece from the Last Ferry.
 
 Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode. Sneak-use it facing the horizon until **Rainbow Hub** appears, about half a second between clicks. Look up at least 60° and sneak-use the same crystal within ten seconds. Stand still for 1.5 seconds. Operators can visit directly with `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 -142 -16`.
 
-The open passages between the coloured arches lead to the village, gardens and pasture. Follow a coloured path from the well. **Crouch on the lodestone under the arch**, release crouch and stay still while the gate charges. No item is needed. New terrain can take a few more seconds to load. To return, crouch again on the kingdom’s arrival stone after the six-second cooldown. The white arch to the south leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
+**Run toward a coloured portal.** Within four blocks of its lodestone, harmless lightning strikes at your feet. Keep moving toward the arch. Crossing starts after six ticks and waits for a safe landing. Step back beyond six blocks to cancel. No crouching or held item is required. To return, leave the arrival apron by more than six blocks before approaching it again. The white arch leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
 
 | Gate from the well | Kingdom and centre X, Z | Look for | Watch power | Market |
 | --- | --- | --- | --- | --- |

@@ -1,0 +1,48 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "field": "powers:block/kingdom_portal_white_ebb",
+    "particle": "#field"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#field",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#field",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#field",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#field",
+          "cullface": "east"
+        },
+        "up": {
+          "texture": "#field",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#field",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

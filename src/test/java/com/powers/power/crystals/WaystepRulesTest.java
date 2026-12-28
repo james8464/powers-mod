@@ -27,30 +27,44 @@ class WaystepRulesTest {
 	}
 
 	@Test
-	void everyRoadFacesItsDistrictThenTheHubClosesTheLoop() {
-		for (RealmAtlas atlas : RealmAtlas.values()) {
-			WaystepRules.Preview selected = null;
-			int now = 0;
-			for (var district : atlas.districts()) {
-				selected = WaystepRules.select(selected, atlas, now += 10);
-				var stop = selected.stop();
-				assertEquals(district.name(), stop.name());
-				assertEquals(district.gateX(), stop.x());
-				assertEquals(district.gateZ(), stop.z());
-				double angle = Math.toRadians(stop.yaw());
-				double dx = district.x() - stop.x();
-				double dz = district.z() - stop.z();
-				assertEquals(Math.hypot(dx, dz), dz * Math.cos(angle) - dx * Math.sin(angle), 1e-4);
-			}
-			if (atlas == RealmAtlas.BETWEEN) {
-				selected = WaystepRules.select(selected, atlas, now += 10);
-				assertEquals(KingdomPassage.HUB, selected.stop());
-			}
-			selected = WaystepRules.select(selected, atlas, now + 10);
-			assertEquals(8, selected.stop().x());
-			assertEquals(8, selected.stop().z());
-			assertEquals(0, WaystepRules.select(selected, atlas, now + 20).index());
+	void eachOuterRealmHasOnlyItsSeatAndTheHeartway() {
+		assertRoundTrip(RealmAtlas.DARK, new WaystepRules.Stop("Castle", 280, -525, 0));
+		assertRoundTrip(RealmAtlas.LIGHT, new WaystepRules.Stop("Palace", 280, -2, 180));
+	}
+
+	private static void assertRoundTrip(RealmAtlas realm, WaystepRules.Stop seat) {
+		assertEquals(2, WaystepRules.count(realm));
+		var first = WaystepRules.select(null, realm, 0);
+		assertEquals(seat, first.stop());
+		var home = WaystepRules.select(first, realm, 10);
+		assertEquals(KingdomPassage.HOME, home.stop());
+		assertEquals(seat, WaystepRules.select(home, realm, 20).stop());
+	}
+
+	@Test
+	void middleworldFacesEachDistrictThenVisitsTheHubAndTheStillSeaBeforeGoingHome() {
+		var atlas = RealmAtlas.BETWEEN;
+		assertEquals(atlas.districts().size() + 3, WaystepRules.count(atlas));
+		WaystepRules.Preview selected = null;
+		int now = 0;
+		for (var district : atlas.districts()) {
+			selected = WaystepRules.select(selected, atlas, now += 10);
+			var stop = selected.stop();
+			assertEquals(district.name(), stop.name());
+			assertEquals(district.gateX(), stop.x());
+			assertEquals(district.gateZ(), stop.z());
+			double angle = Math.toRadians(stop.yaw());
+			double dx = district.x() - stop.x();
+			double dz = district.z() - stop.z();
+			assertEquals(Math.hypot(dx, dz), dz * Math.cos(angle) - dx * Math.sin(angle), 1e-4);
 		}
+		selected = WaystepRules.select(selected, atlas, now += 10);
+		assertEquals(KingdomPassage.HUB, selected.stop());
+		selected = WaystepRules.select(selected, atlas, now += 10);
+		assertEquals(new WaystepRules.Stop("Still Sea", 8, 928, 0), selected.stop());
+		selected = WaystepRules.select(selected, atlas, now += 10);
+		assertEquals(KingdomPassage.HOME, selected.stop());
+		assertEquals(0, WaystepRules.select(selected, atlas, now + 10).index());
 	}
 
 	@Test

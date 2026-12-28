@@ -8,9 +8,9 @@
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/ambient_light_color": "#ffffff",
     "minecraft:visual/fog_color": "#ffffff",
-    "minecraft:visual/fog_end_distance": 132.0,
-    "minecraft:visual/sky_fog_end_distance": 132.0,
-    "minecraft:visual/fog_start_distance": 6.0,
+    "minecraft:visual/fog_end_distance": 352.0,
+    "minecraft:visual/sky_fog_end_distance": 352.0,
+    "minecraft:visual/fog_start_distance": 104.0,
     "minecraft:visual/sky_color": "#ffffff",
     "minecraft:audio/background_music": {
       "default": {
@@ -39,7 +39,6 @@
       ]
     }
   },
-  "cardinal_light": "nether",
   "coordinate_scale": 1.0,
   "default_clock": "minecraft:overworld",
   "has_ceiling": false,

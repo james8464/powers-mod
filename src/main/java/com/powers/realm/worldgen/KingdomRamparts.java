@@ -22,6 +22,53 @@ final class KingdomRamparts {
 			tower(q.at(-18,229,0),8,side);
 			tower(q.at(18,229,0),8,side);
 		}
+		if (q.near(-24,237,24,240)) {
+			for (int s : CrownLandmarks.SIDES) lookout(q.at(18*s,229,0),s,side);
+		}
+		WallGuilds.paint(q,side);
+	}
+
+	// The patrol walk passes through the tower at y=12. An inset doorway opens
+	// onto a cantilevered platform with a lower soffit and two side braces.
+	private static void lookout(KingdomLot p,int bank,int side) {
+		HouseStyle m=HouseStyle.of(p);
+		p.box(-1,13,8,1,15,9,Blocks.AIR);
+		p.box(-4,12,9,4,12,10,m.timber());
+		p.box(-3,12,11,3,12,11,m.post());
+		p.box(-3,13,11,3,13,11,m.foot());
+		for(int x=-2;x<=2;x++) p.across(x,14,11,Blocks.IRON_BARS);
+		for(int s : CrownLandmarks.SIDES) {
+			p.box(s*3,13,9,s*3,18,10,m.post());
+			p.box(s*3,14,11,s*3,17,11,m.timber());
+			p.box(s*3,10,9,s*3,11,9,m.post());
+			p.corbel(s*3,11,10,m.stair(),Direction.NORTH);
+			p.corbel(s*3,18,11,m.stair(),Direction.NORTH);
+			p.corbel(s*2,18,10,m.stair(),s<0 ? Direction.WEST:Direction.EAST);
+			p.put(s*3,11,11,m.slab());
+			p.shutter(s*3,15,11,m.screen());
+		}
+		p.box(-4,19,9,4,19,10,m.post());
+		for(int x=-4;x<=4;x++) {
+			p.stair(x,19,11,m.tile(),Direction.NORTH);
+			p.put(x,20,10,m.roof());
+			p.put(x,20,9,m.ridge());
+		}
+		boolean green=p.c.index==3 || p.c.index==6;
+		if (green) {
+			Block leaves=p.c.index==3?Blocks.AZALEA_LEAVES:Blocks.CHERRY_LEAVES;
+			p.box(-3,14,11,1,14,11,leaves);
+			p.box(-3,13,11,-2,13,11,Blocks.FLOWERING_AZALEA_LEAVES);
+			p.box(-3,10,11,-3,12,11,leaves);
+			p.box(-4,16,9,-4,18,10,leaves);
+		} else if (bank==((side&1)==0 ? -1 : 1)) {
+			for(int x=-1;x<=1;x++) {
+				p.box(x,6+Math.abs(x),11,x,11,11,p.cloth());
+				p.put(x,9+Math.abs(x),11,p.c.trim);
+			}
+		} else {
+			p.box(0,9,11,0,11,11,Blocks.IRON_CHAIN);
+			p.hanging(0,8,11);
+		}
 	}
 
 	static Block stone(KingdomLot p) {

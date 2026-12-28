@@ -40,12 +40,8 @@ public final class RealmHeraldManager {
 		MemorySite court = RealmLayout.sites(kind).stream()
 				.filter(site -> site.landmarkType() == RealmLandmarkType.HERALD_COURT)
 				.findFirst().orElseThrow();
-		RealmLandmarkSavedData landmarks = level.getServer().overworld().getDataStorage()
-				.computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		String dimension = level.dimension().identifier().toString();
-		if (!landmarks.isComplete(dimension, court.id())) {
-			return TickResult.LANDMARK_INCOMPLETE;
-		}
+		// No construction checkpoint is needed. Only a fully loaded court can host a herald.
 		BlockPos center = new BlockPos(court.x(), RealmTerrain.arrivalY(level, court.x(), court.z()), court.z());
 		if (!LoadedChunks.contains(level, center)) return TickResult.CHUNK_UNLOADED;
 		var nearby = BoundedEntityCandidates.ofClass(level, RealmHerald.class,

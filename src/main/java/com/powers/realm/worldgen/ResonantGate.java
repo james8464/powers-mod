@@ -78,7 +78,7 @@ public final class ResonantGate {
 
 	public static void cast(ServerPlayer player) {
 		var realm = RealmAtlas.of(player.level());
-		if (realm == null || !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) return;
+		if (realm != RealmAtlas.BETWEEN || !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) return;
 		var site = district(realm, player.getBlockX(), player.getBlockZ());
 		if (site == null) return;
 		long now = player.level().getGameTime();
@@ -98,6 +98,8 @@ public final class ResonantGate {
 			ServerLevel level = player.level();
 			var realm = RealmAtlas.of(level);
 			if (realm == null || player.isSpectator() || !player.isAlive()) continue;
+			// An existing save can still have a traveller on a legacy observation deck.
+			if (realm != RealmAtlas.BETWEEN && player.getY() < DECK) continue;
 			for (var site : realm.districts()) {
 				double dx = player.getX() - site.gateX() - 0.5, dz = player.getZ() - site.gateZ() - 0.5;
 				if (dx * dx + dz * dz > 64) continue;

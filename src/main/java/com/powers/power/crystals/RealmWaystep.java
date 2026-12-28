@@ -4,6 +4,7 @@ import com.powers.testing.TestingOverrides;
 import com.powers.PowersItems;
 import com.powers.PowersSounds;
 import com.powers.fx.PowerFx;
+import com.powers.fx.VisualLightning;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
@@ -42,7 +43,10 @@ public final class RealmWaystep {
 	private static final Map<UUID, Integer> LAST_STEP = new HashMap<>();
 
 	private record Channel(RealmAtlas realm, Stop stop, Vec3 from, int entityId, UUID session, UUID body,
-			Item crystal, InteractionHand hand, int started) { }
+			Item crystal, InteractionHand hand, int started) {
+		boolean gate() { return crystal == null; }
+		int delay() { return gate() ? KingdomPassage.STRIKE_TICKS : WaystepRules.CHANNEL; }
+	}
 
 	private RealmWaystep() { }
 
@@ -78,7 +82,7 @@ public final class RealmWaystep {
 		if (CHANNELS.containsKey(owner)) return true;
 		int now = player.level().getServer().getTickCount();
 		Integer last = LAST_STEP.get(owner);
-		if (last != null && now - last < WaystepRules.COOLDOWN && !TestingOverrides.cooldownsDisabled(owner)) {
+		if (item != null && last != null && now - last < WaystepRules.COOLDOWN && !TestingOverrides.cooldownsDisabled(owner)) {
 			message(player, "cooldown", (WaystepRules.COOLDOWN - (now - last) + 19) / 20);
 			return true;
 		}
@@ -93,8 +97,13 @@ public final class RealmWaystep {
 		} else {
 			PREVIEWS.remove(owner);
 			CHANNELS.put(owner, channel);
-			message(player, "channel", stop.name());
-			PowerFx.sound(player.level(), channel.from(), PowersSounds.RIFT_OPEN, 0.6F, pitch(realm));
+			if (channel.gate()) {
+				message(player, "gateway", stop.name());
+				VisualLightning.spawn(player.level(), channel.from());
+			} else {
+				message(player, "channel", stop.name());
+				PowerFx.sound(player.level(), channel.from(), PowersSounds.RIFT_OPEN, 0.6F, pitch(realm));
+			}
 		}
 		return true;
 	}
@@ -116,11 +125,12 @@ public final class RealmWaystep {
 	private static boolean valid(ServerPlayer player, Channel channel) {
 		return player != null && MagicUseGate.ongoingAllowed(player) && player.getId() == channel.entityId()
 				&& !player.isSpectator() && !player.isPassenger() && !player.isVehicle()
-				&& player.hurtTime == 0 && player.distanceToSqr(channel.from()) <= 1
+				&& player.hurtTime == 0
 				&& RealmAtlas.of(player.level()) == channel.realm()
 				&& tetherIntact(player, channel)
-				&& (channel.crystal() == null ? KingdomPassage.onThreshold(player, channel.stop())
-						: player.getItemInHand(channel.hand()).is(channel.crystal())
+				&& (channel.gate()
+						? KingdomPassage.onThreshold(player, channel.stop())
+						: player.distanceToSqr(channel.from()) <= 1 && player.getItemInHand(channel.hand()).is(channel.crystal())
 							&& matches(player, channel.realm(), channel.crystal()));
 	}
 
@@ -139,7 +149,7 @@ public final class RealmWaystep {
 	}
 
 	static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 5 == 0) KingdomPassage.tick(server, CHANNELS.keySet());
+		KingdomPassage.tick(server, CHANNELS.keySet());
 		if (CHANNELS.isEmpty()) return;
 		// Already-loaded destinations can finish inline, removing the channel.
 		for (UUID owner : new ArrayList<>(CHANNELS.keySet())) {
@@ -149,17 +159,17 @@ public final class RealmWaystep {
 			int age = server.getTickCount() - channel.started();
 			if (!valid(player, channel)) {
 				interrupt(server, owner);
-				if (age > WaystepRules.CHANNEL) TravelChunkLoader.cancel(server, owner);
+				if (age > channel.delay()) TravelChunkLoader.cancel(server, owner);
 				continue;
 			}
-			if (age < WaystepRules.CHANNEL && age % 5 == 0) weave(player.level(), channel, age);
-			if (age != WaystepRules.CHANNEL) continue;
+			if (!channel.gate() && age < channel.delay() && age % 5 == 0) weave(player.level(), channel, age);
+			if (age != channel.delay()) continue;
 			if (TravelChunkLoader.busy(owner) || !sourceAllowed(player)) {
 				interrupt(server, owner);
 				continue;
 			}
 			TravelChunkLoader.request(owner, player.level(), BlockPos.containing(road(channel.stop())),
-					channel.crystal()==null ? "kingdom_passage" : "waystep", RealmWaystep::arrive, RealmWaystep::interrupt);
+					channel.gate() ? "kingdom_passage" : "waystep", RealmWaystep::arrive, RealmWaystep::interrupt);
 		}
 	}
 
@@ -168,7 +178,7 @@ public final class RealmWaystep {
 		ServerPlayer player = server.getPlayerList().getPlayer(owner);
 		if (player == null || channel == null || RealmAtlas.of(player.level()) != channel.realm()) return;
 		PowerFx.cancelled(player.level(), player.position(), color(channel.realm()));
-		message(player, "interrupted");
+		message(player, channel.gate() ? "withdraw" : "interrupted");
 	}
 
 	private static Vec3 road(Stop stop) {
@@ -216,6 +226,7 @@ public final class RealmWaystep {
 		}
 		if (!TestingOverrides.cooldownsDisabled(owner)) LAST_STEP.put(owner, server.getTickCount());
 		player.resetFallDistance();
+		if (channel.gate()) KingdomPassage.arrived(owner, channel.stop());
 		int rgb = color(channel.realm());
 		PowerFx.spiral(level, channel.from(), 1.1, 2.7, rgb, 22, 0);
 		PowerFx.rune(level, target, 2.1, rgb, 32, Math.toRadians(channel.stop().yaw()));

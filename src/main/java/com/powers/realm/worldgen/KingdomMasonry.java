@@ -29,10 +29,12 @@ final class KingdomMasonry {
 		// without scattering individual contrasting blocks across an otherwise even surface.
 		double bank=RealmLandscape.noise(x+city*37,z,9);
 		double wash=RealmLandscape.noise(x+city*37+(y>>2),z-(y>>1),5);
-		double course=y+3*bank+wash;
+		int tone=StoneAtlas.tone(x+city*11,2*y,z);
+		double course=y+3*bank+wash+(tone-3)*.45;
 		Block out=block;
 		if (brick) {
-			if (course<2 && (city==3 || city==6)) out=Blocks.MOSSY_STONE_BRICKS;
+			if (tone==0 && city!=3 && city!=6) out=Blocks.DEEPSLATE_BRICKS;
+			else if (course<2 && (city==3 || city==6)) out=Blocks.MOSSY_STONE_BRICKS;
 			else if (course<4) out=Blocks.TUFF_BRICKS;
 			else if (course<9 && wash<.12) out=Blocks.CRACKED_STONE_BRICKS;
 			else if (course>31 && wash>.32) out=Blocks.ANDESITE;

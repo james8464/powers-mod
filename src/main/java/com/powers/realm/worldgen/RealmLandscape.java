@@ -25,8 +25,18 @@ public final class RealmLandscape {
 
 	static void generate(RealmAtlas realm, ChunkAccess chunk, Painter painter) {
 		var pos = chunk.getPos();
-		new RealmLandscape(realm, pos.getMinBlockX(), pos.getMinBlockZ(),
-				painter, PowersBlocks.PURE_LIGHT).paint();
+		var land = new RealmLandscape(realm, pos.getMinBlockX(), pos.getMinBlockZ(),
+				painter, PowersBlocks.PURE_LIGHT);
+		if (realm == RealmAtlas.BETWEEN) {
+			land.paint();
+			com.powers.realm.MiddleworldLibrary.paint(land.minX,land.minZ,land::put);
+		} else {
+			var kind = realm == RealmAtlas.DARK ? com.powers.force.LivingForceKind.DARKNESS
+					: com.powers.force.LivingForceKind.PURE_LIGHT;
+			var ground = com.powers.force.LivingForceBlock.terrain(kind);
+			// Use the inert terrain state. The default living block would spread on random ticks.
+			SovereignCourt.paint(land, ground);
+		}
 	}
 
 	RealmLandscape(RealmAtlas realm, int x, int z, Painter painter, Block libraryFloor) {
@@ -39,7 +49,7 @@ public final class RealmLandscape {
 	}
 
 	void paint() {
-		if (KingdomLandscape.paint(this)) return;
+		if (KingdomLandscape.paint(this) || StillSea.paint(this)) return;
 		boolean wild = false;
 		for (int x = minX; x < minX + 16; x++) {
 			for (int z = minZ; z < minZ + 16; z++) {
@@ -49,6 +59,8 @@ public final class RealmLandscape {
 			}
 		}
 		if (wild) RealmWilds.plant(this);
+		if (realm == RealmAtlas.BETWEEN) Coastlines.reach(this);
+		if (realm != RealmAtlas.DARK) Daybreak.paint(this);
 		if (BellwakeRoad.intersects(minX, minZ)) new RuinCanvas(this, painter).paint(realm);
 	}
 

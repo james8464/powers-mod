@@ -42,7 +42,7 @@ class KingdomTerrainTest {
 			fail("Unsafe floor at " + x + ", " + z);
 		for (int i = 1; i <= 2; i++) {
 			Block obstacle = blocks[index+256*i];
-			if (obstacle != null && !obstacle.defaultBlockState().isAir())
+			if (obstacle != null && !obstacle.defaultBlockState().isAir() && !(obstacle instanceof net.minecraft.world.level.block.NetherPortalBlock))
 				fail("No standing room at " + x + ", " + z + " because of " + obstacle);
 		}
 		return floor;

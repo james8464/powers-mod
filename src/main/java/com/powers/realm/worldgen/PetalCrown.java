@@ -45,7 +45,7 @@ final class PetalCrown extends HighCourt {
 	}
 
 	private void readingRoom(int s) {
-		if (!c.near(s<0?-76:31,-36,s<0?-31:76,12)) return;
+		if (!c.near(s<0?-76:30,-36,s<0?-30:76,12)) return;
 		c.box(36*s,0,-32,72*s,0,8,Blocks.SPRUCE_PLANKS);
 		c.box(36*s,6,-32,72*s,6,8,Blocks.DARK_OAK_PLANKS);
 		for (int x=36;x<=72;x++) {

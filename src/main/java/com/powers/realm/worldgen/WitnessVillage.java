@@ -2,10 +2,8 @@ package com.powers.realm.worldgen;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
 
 import static com.powers.realm.worldgen.CourtStone.radius;
-import static com.powers.realm.worldgen.CourtStone.repeat;
 
 /** A lamp-lit village nestles around seven coloured lancets. The missing eighth is the public entrance. */
 final class WitnessVillage {
@@ -37,7 +35,7 @@ final class WitnessVillage {
 			int d = radius(u - 17, v - 63);
 			c.foundation(u <= 4 ? v % 7 == 0 && u == 0 ? MOON : u == 4 ? GOLD : STONE
 					: u < 8 ? JADE : Blocks.MOSS_BLOCK);
-			if (d <= 9) wishingTree(c, d);
+			if (d <= 9) WitnessQuarter.orchard(c, u-17, v-63, x<8 ? 1 : 0);
 			else if (u > 9) {
 				int pond = radius(u - 36, (v - 66) / 2);
 				if (pond < 8) {
@@ -57,22 +55,15 @@ final class WitnessVillage {
 		if (u < 49 || Math.abs(v) > 137) return false;
 		int row = Math.floorDiv(v + 20, 40);
 		int dx = u - (u < 88 ? 66 : 110), dz = v - row * 40;
-		boolean lane = Math.abs(v) <= 5 || Math.abs(dx) >= 15 || dz >= 14 || dz <= -15;
-		int star = repeat(u, 12) + repeat(v, 12);
-		c.foundation(lane ? star == 0 ? MOON : star == 1 ? GOLD : star < 5 ? STONE : Blocks.PRISMARINE_BRICKS
-				: Blocks.MOSS_BLOCK);
+		int style = Math.floorMod(row + (u < 88 ? 1 : 0) + (x < 8 ? 3 : 0), WINDOWS.length);
+		WitnessQuarter.ground(c,u,v,dx,dz,style);
 		if (row != 0 && Math.abs(dx) <= 12 && Math.abs(dz) <= 13) {
-			int style = Math.floorMod(row + (u < 88 ? 1 : 0) + (x < 8 ? 3 : 0), WINDOWS.length);
 			if (style == 0 || style == 4) skyDial(c, dx, dz, WINDOWS[style]);
 			else if (style == 2) windmill(c, dx, dz);
-			else if (style == 6) market(c, dx, dz, WINDOWS[style]);
-			else house(c, dx, dz, style);
-		} else if (row == 0 && radius(dx, Math.abs(v) - 13) <= 6) {
-			wishingTree(c, radius(dx, Math.abs(v) - 13));
-		} else if (Math.abs(v) > 6 && star == 0 && Math.abs(dx) >= 14) {
-			c.shaft(1, 3, Blocks.PRISMARINE_WALL);
-			c.set(4, MOON);
-			c.set(5, Blocks.PRISMARINE_SLAB);
+			else if (style == 6) WitnessQuarter.market(c, dx, dz);
+			else WitnessQuarter.house(c, dx, dz, style);
+		} else if (row==0 && Math.abs(v)>=6 && Math.abs(dx)<=10) {
+			WitnessQuarter.orchard(c,dx,Math.abs(v)-13,style+(v<0?1:0));
 		}
 		return true;
 	}
@@ -86,8 +77,8 @@ final class WitnessVillage {
 		c.foundation(r == 0 ? Blocks.LODESTONE : rim ? GOLD : arc == 0 ? glass
 				: arc == 1 ? JADE : r % 5 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK : STONE);
 		if (arc == 0 && r != 0) c.set(-1, MOON);
-		// The lectern is installed once the chunk is live, alongside its written book.
-		if (Math.abs(x) == 3 && Math.abs(z) == 2) {
+		// Flank the archive desk without narrowing its nine-block processional walk.
+		if (Math.abs(x) == 5 && Math.abs(z) == 2) {
 			c.set(1, Blocks.POLISHED_CALCITE_SLAB);
 		}
 		int pier = radius(r - 35, (int) Math.round((.5 - Math.abs(segment - Math.rint(segment))) * 27));
@@ -134,23 +125,6 @@ final class WitnessVillage {
 			c.set(4, Blocks.PALE_OAK_SLAB);
 		}
 		if (r == 14 && arc == 0 && index > 0) c.set(1, Blocks.CHISELED_QUARTZ_BLOCK);
-	}
-
-	private static void wishingTree(CourtStone c, int d) {
-		if (d <= 2) c.shaft(1, 10, d == 0 ? Blocks.CHERRY_WOOD : WOOD);
-		if (d <= 6) {
-			int h = 16 - (d * d / 5);
-			c.shaft(h - 2, h - 1, d == 4 ? MOON : Blocks.CHERRY_WOOD);
-			for (int i = h; i <= h + 2; i++) {
-				c.land().plant(c.x(), 64 + i, c.z(),
-						Blocks.CHERRY_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-			}
-			if (d == 5 && RealmLandscape.hash(c.x(), c.z()) % 3 == 0) {
-				c.shaft(h - 5, h - 3, Blocks.IRON_CHAIN);
-				c.set(h - 6, MOON);
-			}
-		}
-		if (d == 8) c.set(1, Blocks.POLISHED_CALCITE_SLAB);
 	}
 
 	private static void windmill(CourtStone c, int x, int z) {
@@ -212,67 +186,6 @@ final class WitnessVillage {
 		if (r <= 4) {
 			int height = (int) Math.round(Math.sqrt(16 - r * r));
 			c.shaft(34 - height, 34 + height, r < 3 ? MOON : glass);
-		}
-	}
-
-	private static void market(CourtStone c, int x, int z, Block cloth) {
-		int dx = Math.abs(x), dz = Math.abs(z);
-		if (dx < 4 && dz < 5) {
-			c.set(0, GOLD);
-			c.set(1, dx == 3 || dz == 4 ? Blocks.POLISHED_CALCITE_SLAB : SKY);
-			if (dx + dz == 0) c.shaft(2, 5, MOON);
-			return;
-		}
-		if (dx < 5 || dx > 12 || dz > 8) return;
-		if (dz == 7 && (dx == 6 || dx == 11)) c.shaft(1, 6, WOOD);
-		if (dx == 6 && dz < 5) {
-			c.set(1, dz == 0 ? Blocks.CARTOGRAPHY_TABLE : WOOD);
-			if (dz == 3) c.set(2, Blocks.BOOKSHELF);
-		}
-		int height = 9 - Math.abs(8 - dx);
-		c.set(height, dz % 3 == 0 ? Blocks.WOOL.white() : cloth);
-		if (dz == 8 && dx == 8) c.set(height - 1, MOON);
-	}
-
-	private static void house(CourtStone c, int x, int z, int style) {
-		int dx = Math.abs(x), dz = Math.abs(z);
-		int eave = 8 + style % 3 * 2;
-		if (dx > 10 || dz > 11) return;
-		if (dx <= 8 && dz <= 9) {
-			c.set(0, Blocks.PALE_OAK_PLANKS);
-			if (dx == 8 || dz == 9) {
-				boolean post = dx == 8 && (dz == 9 || dz % 6 == 0) || dz == 9 && dx % 4 == 0;
-				int gable = dz == 9 ? 9 - dx : 0;
-				c.shaft(1, eave + gable, post ? WOOD : STONE);
-				c.set(1, JADE);
-				c.set(eave - 1, WOOD);
-				if (!post) {
-					c.shaft(3, 5, WINDOWS[style]);
-					if (eave >= 10) c.shaft(7, eave - 2, SKY);
-				}
-				if (dz == 9 && dx <= 1) {
-					c.shaft(1, 4, Blocks.AIR);
-					c.set(5, MOON);
-					c.set(eave + 3, WINDOWS[style]);
-				}
-			} else if (dx == 7 && dz <= 3) {
-				c.shaft(1, 3, Blocks.BOOKSHELF);
-				c.set(4, Blocks.PALE_OAK_SLAB);
-			} else if (dx == 5 && dz == 7) {
-				c.set(1, x < 0 ? Blocks.CARTOGRAPHY_TABLE : Blocks.FLETCHING_TABLE);
-			}
-		}
-		int y = eave + 10 - dx;
-		c.set(y - 1, WOOD);
-		c.set(y, dz >= 10 || dx == 0 ? GOLD : dx == 3 ? WINDOWS[style]
-				: style == 1 ? Blocks.PRISMARINE_BRICKS : style == 3 ? JADE : Blocks.WARPED_PLANKS);
-		if (dx == 6 && z == 4) {
-			c.shaft(y, y + 7, Blocks.CHISELED_STONE_BRICKS);
-			c.set(y + 8, MOON);
-		}
-		if (dx == 10 && dz % 5 == 0) {
-			c.shaft(y - 4, y - 2, Blocks.IRON_CHAIN);
-			c.set(y - 5, MOON);
 		}
 	}
 }

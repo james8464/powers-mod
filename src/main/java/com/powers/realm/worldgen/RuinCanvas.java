@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** All measurements are relative to the four-way compass rose. Never fetch a neighbour chunk. */
 final class RuinCanvas {
-	private final int west, east, north, south;
+	final int west, east, north, south;
 	private final RealmLandscape.Painter sink;
 	final RealmPalette p;
 

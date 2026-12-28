@@ -42,11 +42,11 @@ public final class RealmGenerator extends FlatLevelSource {
 			StructureManager structures, WorldGenRegion region, Set<Holder<Biome>> biomes) {
 		return super.buildTerrain(chunk, blender, random, structures, region, biomes).thenApply(result -> {
 			try (var writer = new RealmChunkWriter(result)) {
-				RealmLandscape.generate(realm, result, RealmMaterials.landscape(realm, writer));
-				MonumentArchive.place(realm, result, realm == RealmAtlas.DARK
-						? (x, y, z, state) -> writer.set(x, y, z, RealmMaterials.lamp(state, y)) : writer);
+				var dressed = StoneFinish.dress(realm, writer);
+				RealmLandscape.generate(realm, result, RealmMaterials.landscape(realm, dressed));
+				if (realm == RealmAtlas.BETWEEN) MonumentArchive.place(realm, result, dressed);
 			}
-			ResonantGate.generate(realm, result);
+			if (realm == RealmAtlas.BETWEEN) ResonantGate.generate(realm, result);
 			return result;
 		});
 	}

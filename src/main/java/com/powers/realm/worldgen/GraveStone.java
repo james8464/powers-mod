@@ -29,18 +29,23 @@ final class GraveStone {
 	private GraveStone() {}
 
 	static Block masonry(int seed, int y) {
-		return switch (Integer.rotateLeft(seed, y) & 15) {
-			case 0, 1 -> Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS;
-			case 2 -> Blocks.GILDED_BLACKSTONE;
-			case 3, 4 -> Blocks.CRACKED_DEEPSLATE_BRICKS;
-			case 5, 6, 7 -> Blocks.DEEPSLATE_BRICKS;
-			default -> BRICK;
-		};
+		return ((seed ^ y) & 15) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : BRICK;
 	}
 
+	/** Basalt damp course, black brick, charcoal and silver-grey. Boundaries
+	 * follow the bed of stone across neighbouring columns instead of speckling each block. */
 	static void wall(CourtStone c, int bottom, int top, int seed) {
+		int seam = (int)Math.round(RealmLandscape.noise(c.x(), c.z(), 9) * 5);
 		for (int y = bottom; y <= top; y++) {
-			c.set(y, masonry(seed, y));
+			int height = y + seam + ((seed >>> (y & 15)) & 1);
+			boolean cracked = ((seed ^ y * 17) & 31) == 0;
+			Block stone;
+			if (height <= 3) stone = Blocks.SMOOTH_BASALT;
+			else if (height <= 15) stone = cracked ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : BRICK;
+			else if (height <= 27) stone = cracked ? Blocks.CRACKED_DEEPSLATE_TILES : DARK;
+			else if (height <= 69) stone = cracked ? Blocks.CRACKED_DEEPSLATE_BRICKS : Blocks.DEEPSLATE_BRICKS;
+			else stone = height > 95 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS;
+			c.set(y, stone);
 		}
 	}
 

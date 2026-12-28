@@ -29,7 +29,7 @@ final class DawnPalace {
 					: r < 96 ? wheel(r, u, dz)
 					: diamond == 0 ? SUN : diamond == 1 ? GOLD : diamond == 6 ? INLAY
 					: diamond < 6 ? IVORY : Blocks.QUARTZ_BRICKS);
-			if (r <= 97) hall(c, r, u, dz);
+			if (r <= 97) hall(c, r, u, dz, v, Math.abs(x-8)==u ? x-8 : x-SovereignCourt.X);
 			else if (u > 93) {
 				if (v >= 148 && v <= 456) gallery(c, u - 114, v);
 			} else {
@@ -184,13 +184,13 @@ final class DawnPalace {
 	}
 
 	// Eight ceremonial masks face the blue aisle. Their eyes line up with the beams in the cupola.
-	private static void regalia(CourtStone c, int x, int z, int r, int rib) {
+	private static void regalia(CourtStone c, int x, int z, int r, int rib, int signedX) {
 		if (r < 23) {
 			int equator = 95;
 			int h = (int) Math.round(Math.sqrt(Math.max(0, 144 - r * r)));
 			if (r <= 12) c.shaft(equator - h, equator + h, r <= 7 ? SUN : Blocks.STAINED_GLASS.yellow());
 			if (r == 16 || r == 20) {
-				int tilt = (c.x() - 8) / (r == 16 ? 2 : -2);
+				int tilt = signedX / (r == 16 ? 2 : -2);
 				c.shaft(equator + tilt, equator + tilt + 1, GOLD);
 			}
 			if (r == 0) c.shaft(equator + 12, 161, Blocks.IRON_CHAIN);
@@ -290,11 +290,11 @@ final class DawnPalace {
 		}
 	}
 
-	private static void hall(CourtStone c, int r, int x, int z) {
+	private static void hall(CourtStone c, int r, int x, int z, int v, int signedX) {
 		double angle = Math.atan2(x, z);
 		int rib = (int) Math.round(Math.abs(Math.cos(angle * 12)) * r / 12);
-		regalia(c, x, z, r, rib);
-		if (c.z() < -311 && x <= 52) apse(c, x, z);
+		regalia(c, x, z, r, rib, signedX);
+		if (v > 319 && x <= 52) apse(c, x, z);
 		int pillar = radius(r - 84, (int) Math.round(Math.cos(angle * 12) * 7));
 		column(c, pillar, 77, 4);
 		if (r >= 79 && r <= 90) {
@@ -325,16 +325,16 @@ final class DawnPalace {
 			int y = (31 - r) / 3;
 			c.shaft(1, y, IVORY);
 			c.set(y, r % 3 == 1 ? GOLD : wheel(r, x, z));
-			if (x <= 4 && c.z() > -298 && c.z() <= -292) {
-				int stair = 14 - (c.z() + 298);
+			if (x <= 4 && v < 306 && v >= 300) {
+				int stair = 14 - (306-v);
 				c.shaft(y, stair, IVORY);
 				c.set(stair, x == 4 ? GOLD : Blocks.WOOL.red());
 			}
-			if (x <= 6 && Math.abs(c.z() + 304) <= 6) {
+			if (x <= 6 && Math.abs(v-312) <= 6) {
 				c.shaft(9, 13, Blocks.QUARTZ_BRICKS);
 				c.set(14, Blocks.WOOL.red());
-				if (x >= 5 || c.z() <= -309) {
-					int back = c.z() <= -309 ? 29 + x * 2 : 17;
+				if (x >= 5 || v >= 317) {
+					int back = v >= 317 ? 29 + x * 2 : 17;
 					c.shaft(14, back, x % 2 == 0 ? INLAY : GOLD);
 					c.set(back + 1, SUN);
 				}

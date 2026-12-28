@@ -131,7 +131,7 @@ public final class Bellwake {
 		player.sendSystemMessage(Component.translatable("bellwake.title", count(memories, LIGHT), count(memories, DARK))
 				.withStyle(ChatFormatting.GOLD));
 		if (page == 0) {
-			BellwakeCampaign.note(player, "Read the ruins  ◆  /powers bellwake journey");
+			BellwakeCampaign.note(player, "Find the three inscriptions  ◆  /powers bellwake journey");
 			player.sendSystemMessage(Component.translatable("bellwake.open"));
 			var crystal = player.getMainHandItem();
 			if (!(crystal.getItem() instanceof CrystalItem)) crystal = player.getOffhandItem();

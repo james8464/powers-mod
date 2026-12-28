@@ -127,7 +127,14 @@ final class TidePalace extends HighCourt {
 		if (!c.near(x-10,z-10,x+10,z+10)) return;
 		int s=x<0 ? -1 : 1;
 		c.box(x-1,1,z,x+1,3,z+1,Blocks.OAK_WOOD);
-		for (int i=0;i<3;i++) c.line(x+i-1,1,z,x+2*s+i-1,h-3,z-1,Blocks.OAK_WOOD);
+		// Keep a core through the bend. The old single-layer tilt left the canopy
+		// resting on a diagonal edge halfway up the trunk.
+		for (int y=1;y<=h-3;y++) {
+			int lean=(int)Math.round(2.0*y/(h-3));
+			int u=x+s*lean;
+			c.box(u-1,y,z-1,u+1,y,z,Blocks.OAK_WOOD);
+			if (y<=h/2) c.put(u+s,y,z+1,Blocks.DARK_OAK_WOOD);
+		}
 		for (int i=0;i<6;i++) {
 			int u=x+2*s+(int)Math.round(4*Math.cos(i*2.38+h));
 			int v=z+(int)Math.round(4*Math.sin(i*2.38+h));

@@ -1,8 +1,8 @@
 package com.powers.power.crystals;
 
-import com.powers.fx.PowerFx;
 import com.powers.power.MagicUseGate;
 import com.powers.power.crystals.WaystepRules.Stop;
+import com.powers.power.travel.TravelChunkLoader;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
@@ -29,26 +29,32 @@ final class KingdomPassage {
 	static final Stop HUB = new Stop("Rainbow Hub", HUB_X, HUB_Z + 16, -142);
 	static final Stop HOME = new Stop("Heartway", 8, 8, 0);
 	static final List<Gate> GATES = routes();
-	private static final Map<UUID, Attempt> ATTEMPTS = new HashMap<>();
-	private static final int FEEDBACK_TICKS = 60;
+	// The destination pad is also the return gate. Rearm by leaving its apron, never by elapsed time.
+	private static final Map<UUID, Gate> HELD = new HashMap<>();
+	static final int TRIGGER = 4;
+	static final int APRON = 6;
+	static final int STRIKE_TICKS = 6;
 
 	private KingdomPassage() {}
 
-	static void forget(UUID owner) { ATTEMPTS.remove(owner); }
-	static void clear() { ATTEMPTS.clear(); }
+	static void forget(UUID owner) { HELD.remove(owner); }
+	static void clear() { HELD.clear(); }
 
-	// A fresh crouch can retry immediately, but a hint must not replace the crossing's actionbar result.
-	private static final class Attempt {
-		boolean held = true;
-		int lastActive;
-
-		Attempt(int tick) { lastActive = tick; }
+	static void arrived(UUID owner, Stop stop) {
+		for (var gate : GATES) {
+			if (gate.x == stop.x() && gate.z == stop.z()) {
+				HELD.put(owner, gate);
+				return;
+			}
+		}
+		forget(owner);
 	}
 
 	record Gate(int x, int z, int tint, Stop destination) {
 		boolean near(double px, double py, double pz, double radius) {
 			double dx = px-x-.5, dz = pz-z-.5;
-			return Math.abs(py-65) < 1 && dx*dx+dz*dz <= radius*radius;
+			// Include sprint-jumps, exclude the rooms above and below the road.
+			return py >= 64.5 && py <= 67 && dx*dx+dz*dz <= radius*radius;
 		}
 		boolean present(ServerLevel level) {
 			return level.hasChunk(x >> 4, z >> 4) && level.getBlockState(new BlockPos(x,64,z)).is(Blocks.LODESTONE);
@@ -74,48 +80,41 @@ final class KingdomPassage {
 	}
 
 	static boolean onThreshold(ServerPlayer player, Stop destination) {
-		for (Gate gate : GATES) {
-			if (gate.destination.equals(destination) && gate.near(player.getX(),player.getY(),player.getZ(),1.7)
-					&& gate.present(player.level())) return true;
-		}
-		return false;
+		Gate gate = HELD.get(player.getUUID());
+		return gate != null && gate.destination.equals(destination)
+				&& gate.near(player.getX(),player.getY(),player.getZ(),APRON) && gate.present(player.level());
 	}
 
 	static void tick(MinecraftServer server, Set<UUID> inTransit) {
-		int now = server.getTickCount();
+		boolean hint = server.getTickCount() % 20 == 0;
 		for (var player : server.getPlayerList().getPlayers()) {
 			var id = player.getUUID();
-			var attempt = ATTEMPTS.get(id);
-			boolean crossing = inTransit.contains(id);
-			if (attempt != null) {
-				if (!player.isShiftKeyDown()) attempt.held = false;
-				if (crossing) attempt.lastActive = now;
-				if (!attempt.held && now - attempt.lastActive >= FEEDBACK_TICKS) {
-					forget(id);
-					attempt = null;
-				}
-			}
-			if (crossing || player.getZ() > -1408 || !player.isAlive() || player.isSpectator()
+			if (player.getZ() > -1408 || !player.isAlive() || player.isSpectator()
 					|| RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN
-					|| !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) continue;
+					|| !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) {
+				if (!HELD.isEmpty()) forget(id);
+				continue;
+			}
+			if (inTransit.contains(id)) continue;
+			double x = player.getX(), y = player.getY(), z = player.getZ();
+			Gate held = HELD.get(id);
+			if (held != null) {
+				// Jumping, hovering or waiting out a ticket on the landing must never bounce a visitor.
+				if (held.near(x,65,z,APRON)) continue;
+				forget(id);
+			}
+			if (player.isPassenger() || player.isVehicle() || player.hurtTime > 0) continue;
 			for (var gate : GATES) {
-				if (!gate.near(player.getX(),player.getY(),player.getZ(),9) || !gate.present(player.level())) continue;
-				boolean ready = gate.near(player.getX(),player.getY(),player.getZ(),1.7);
-				if (ready && player.isShiftKeyDown() && (attempt == null || !attempt.held)) {
-					ATTEMPTS.put(id, new Attempt(now));
-					if (MagicUseGate.passes(player,true,"waystep")) {
+				if (!gate.near(x,y,z,hint ? 9 : TRIGGER) || !gate.present(player.level())) continue;
+				if (!gate.near(x,y,z,TRIGGER)) {
+					player.sendSystemMessage(Component.literal(gate.destination.name()).withColor(gate.tint),true);
+				} else if (!TravelChunkLoader.busy(id) && player.level().isPositionEntityTicking(player.blockPosition())) {
+					// A direct arrival can load the lodestone before the chunk can show the bolt.
+					HELD.put(id, gate);
+					// Proximity is automatic. A suppressed visitor must not take amethyst backlash.
+					if (MagicUseGate.passes(player,false,"waystep")) {
 						RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
 					}
-					break;
-				}
-				if (now%20==0) {
-					if (attempt == null) {
-						String hint = ready ? "Crouch to cross" : "Stand on the lodestone";
-						player.sendSystemMessage(Component.literal(gate.destination.name()+" · "+hint).withColor(gate.tint),true);
-					}
-					var at = new net.minecraft.world.phys.Vec3(gate.x+.5,65.1,gate.z+.5);
-					player.level().sendParticles(player, PowerFx.dust(gate.tint,1.4F),false,false,
-							at.x,at.y+1,at.z,14,.7,.96,.7,.015);
 				}
 				break;
 			}

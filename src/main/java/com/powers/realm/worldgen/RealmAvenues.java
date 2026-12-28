@@ -43,9 +43,9 @@ final class RealmAvenues {
 		}
 		// A paired threshold stands before each approach, leaving the destination sky column open.
 		int offset = along - 60;
-		int near = Math.abs(Math.floorMod(offset + 48, 96) - 48);
+		int near = Math.abs(Math.floorMod(offset + 96, 192) - 96);
 		if (gate < 28) near = Math.abs(gate - 12);
-		if (near <= 2 && edge >= 19 && gate > 5) {
+		if (near <= 4 && edge >= 19 && gate > 5) {
 			arch(land, x, z, cross, near, gate < 28, top);
 		} else if (cross > 5 && !bridge) {
 			if (cross == 6 && step == 0 && near > 4) {
@@ -67,47 +67,89 @@ final class RealmAvenues {
 		}
 	}
 
-	private static void arch(RealmLandscape land, int x, int z, int cross, int along, boolean monumental, int top) {
-		RealmPalette p = land.p;
-		boolean dark = land.realm == RealmAtlas.DARK;
-		int rise = monumental ? 7 : 0;
-		int sill = 76 + rise;
-		if (cross >= 5) {
-			int radius = Math.max(Math.abs(cross - 7), along);
-			if (radius > 2) return;
-			land.fill(x, z, top, 66, p.paving());
-			land.put(x, 67, z, p.seam());
-			if (radius == 2 && along == 2 && cross != 7) return;
-			int spike = (dark ? 12 : 8) - radius * 4;
-			for (int y = 68; y <= sill + spike; y++) {
-				Block block = radius == 0 || y == 68 || y == sill ? p.trim() : p.pillar();
-				if (y == sill - 2 || y == sill + 1) block = p.carving();
-				if (cross == 7 && along == 2) block = y % 5 == 1 ? p.lamp() : p.lens();
-				if (y == sill + spike) block = p.metal();
-				land.put(x, y, z, block);
+	// Each face of the gate carries the district's seal in the deep reveal under its hood.
+	private static final String[] GLASS = {
+			".#######.", "..#...#..", "..#####..", "...###...", "....#....",
+			"...#.#...", "..#.#.#..", "..#####..", ".#######."
+	};
+	private static final String[] MASK = {
+			"..#####..", ".#.....#.", "#.......#", "#.##.##.#", ".#.....#.",
+			".#..#..#.", "..#...#..", "...#.#...", "....#...."
+	};
+	private static final String[] SAIL = {
+			"....#....", "...##....", "..###.#..", ".####.##.", "....#....",
+			"#########", ".#....##.", "..#####..", "........."
+	};
+
+	private static void arch(RealmLandscape land,int x,int z,int cross,int along,boolean monumental,int top) {
+		RealmPalette p=land.p;
+		boolean dark=land.realm==RealmAtlas.DARK;
+		int sill=monumental ? 85 : 79;
+		Block course=switch (land.realm) {
+			case DARK -> Blocks.POLISHED_DEEPSLATE;
+			case LIGHT -> Blocks.SMOOTH_SANDSTONE;
+			case BETWEEN -> Blocks.PRISMARINE_BRICKS;
+		};
+		Block roof=switch (land.realm) {
+			case DARK -> Blocks.DEEPSLATE_TILES;
+			case LIGHT -> Blocks.DARK_PRISMARINE;
+			case BETWEEN -> Blocks.CUT_COPPER.waxed().oxidized();
+		};
+		if (cross>=5) {
+			int u=Math.abs(cross-7);
+			int r=Math.max(u,along);
+			if (u>2 && along>1 || u+along>=6) return;
+			land.fill(x,z,Math.min(top,64),65,p.trim());
+			land.put(x,66,z,p.carving());
+			land.put(x,67,z,p.metal());
+			// Stepped plinth, recessed lantern window, load-bearing ribs and a copper cap.
+			int high=sill+(dark ? 18 : 14);
+			for (int y=68; y<=high; y++) {
+				if (y>sill+6) {
+					int w=Math.max(0,3-(y-sill-6)/(dark?3:2));
+					if (r>w) continue;
+					land.put(x,y,z,r==0 || u==0 || along==0 ? p.metal() : roof);
+					continue;
+				}
+				boolean belt=y==sill-5 || y==sill+4 || y==sill+6;
+				if (!belt && y>69 && (r==4 || r==3 && u!=1)) continue;
+				Block b=belt ? p.trim() : y<71 ? course : r>=2 ? p.pillar() : p.marble();
+				if (!belt && u==0 && along>=1 && y>=71 && y<sill+4) {
+					b=along==1 ? p.lamp() : y==sill-4 ? p.metal() : p.lens();
+				}
+				if (u==1 && along==3 && y%6==0) b=p.carving();
+				land.put(x,y,z,b);
 			}
-			if (radius == 0) {
-				land.put(x, sill + spike + 1, z, p.lamp());
-				land.fill(x, z, sill + spike + 2, sill + spike + 4, p.finial());
+			if (r==0) {
+				land.put(x,high+1,z,p.lamp());
+				land.fill(x,z,high+2,high+4,p.finial());
 			}
 			return;
 		}
-		if (along > 1) return;
-		int curve = dark ? cross : cross < 2 ? 0 : cross == 4 ? 4 : cross - 1;
-		int y = sill - curve;
-		land.put(x, y, z, along == 0 ? p.lamp() : p.trim());
-		land.put(x, y + 1, z, p.carving());
-		land.put(x, y + 2, z, p.metal());
-		if (cross == 0 && along == 0) {
-			land.put(x, y - 1, z, p.lamp());
-			land.put(x, y - 2, z, p.lens());
+		// The carving sits in a deep recess. The lintel and eaves project
+		// on both sides so the image remains readable when the road is in full sun.
+		int curve=dark ? cross : cross*cross/4;
+		int arch=sill-curve-(along>=3 ? 1 : 0);
+		if (along<=3) {
+			land.put(x,arch,z,along==3 ? course : p.trim());
+			land.put(x,arch+1,z,p.carving());
+			land.put(x,arch+2,z,p.metal());
 		}
-		// Cut through the crest with a diamond oculus.
-		if (along == 0 && cross <= 3) {
-			land.put(x, sill + 2 + cross, z, p.trim());
-			land.put(x, sill + 8 - cross, z, p.trim());
-			if (cross < 3) land.fill(x, z, sill + 3 + cross, sill + 7 - cross, p.lens());
-			if (cross == 0) land.put(x, sill + 5, z, p.lamp());
+		if (along==0 && cross==0) {
+			land.fill(x,z,sill-4,sill-1,Blocks.IRON_CHAIN);
+			land.put(x,sill-5,z,p.lamp());
+			land.put(x,sill-6,z,p.cap());
 		}
+		int ridge=sill+14-cross;
+		if (along==0) land.fill(x,z,arch+3,ridge,p.trim());
+		if (along==1) {
+			var seal=switch (land.realm) {case LIGHT -> GLASS; case DARK -> MASK; case BETWEEN -> SAIL;};
+			int axis=Math.abs(x-8)<Math.abs(z-8)?x-8:z-8;
+			for (int i=0;i<9;i++) {
+				land.put(x,sill+10-i,z,seal[i].charAt(axis+4)=='#' ? p.lamp() : roof);
+			}
+		}
+		land.put(x,ridge+1,z,along==4 ? p.metal() : roof);
+		if (along<4) land.put(x,ridge,z,along==3 ? p.pillar() : roof);
 	}
 }

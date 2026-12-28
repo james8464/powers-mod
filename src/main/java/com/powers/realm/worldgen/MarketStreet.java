@@ -4,15 +4,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The last block of the market faces the palace. Leave a clear view from the arrival arch. */
+/** Working lanes by the palace. The market, guild shops, gardens and loading lane face different gates. */
 final class MarketStreet {
 	private MarketStreet() {}
 
 	static void paint(KingdomLot p, int side) {
 		if (!p.near(-11,88,11,213)) return;
-		// Keep the less public lanes quieter. The canal continues to all four lock gates.
 		if (p.c.index==4) canal(p,side);
-		if (side!=0) return;
+		switch (side) {
+			case 0 -> fair(p);
+			case 1 -> guilds(p);
+			case 2 -> gardens(p);
+			case 3 -> freight(p);
+		}
+	}
+
+	private static void fair(KingdomLot p) {
 		switch (p.c.index) {
 			case 0 -> {
 				pennant(p,-5,110,1);
@@ -52,12 +59,121 @@ final class MarketStreet {
 		}
 	}
 
+	// One craft per street. Hang the work above the wagonway, where the residents
+	// can see it without losing access to the houses or the cross-town shortcuts.
+	private static void guilds(KingdomLot p) {
+		switch (p.c.index) {
+			case 0 -> {
+				smithSign(p.at(5,142,0));
+				pennant(p,-5,116,1);
+				pennant(p,5,185,-1);
+			}
+			case 1 -> {
+				dyeRack(p.at(-5,188,3));
+				dyeLine(p,113);
+				dyeLine(p,119);
+				dyeLine(p,129);
+			}
+			case 2 -> {
+				fabric(p,116,9);
+				cart(p.at(-5,110,0),Blocks.HAY_BLOCK,Blocks.MELON);
+			}
+			case 3 -> {
+				arbour(p,103);
+				bower(p.at(-5,118,3));
+			}
+			case 4 -> {
+				hoist(p.at(-5,116,0));
+				cargo(p.at(-5,185,3));
+			}
+			case 5 -> {
+				books(p.at(-5,116,3));
+				beacon(p,5,114,-1);
+				star(p,116);
+			}
+			case 6 -> {
+				books(p.at(-5,130,3));
+				fabric(p,130,10);
+				books(p.at(5,130,1));
+			}
+		}
+	}
+
+	private static void gardens(KingdomLot p) {
+		bower(p.at(-5,115,3));
+		if (p.c.index!=4) bower(p.at(5,182,1));
+		if (p.c.index==3 || p.c.index==6) {
+			drapes(p,130);
+			arbour(p,168);
+		}
+		if (p.c.index==5) star(p,182);
+	}
+
+	private static void bower(KingdomLot p) {
+		var m=HouseStyle.of(p);
+		Block leaf=switch(p.c.index) {
+			case 0 -> Blocks.OAK_LEAVES;
+			case 1, 2 -> Blocks.YELLOW_POPLAR_LEAVES;
+			case 4 -> Blocks.BIRCH_LEAVES;
+			case 5 -> Blocks.SPRUCE_LEAVES;
+			case 6 -> Blocks.CHERRY_LEAVES;
+			default -> Blocks.FLOWERING_AZALEA_LEAVES;
+		};
+		// The bench is recessed between raised beds. One branch descends to meet its trunk.
+		p.box(-4,0,-1,4,0,1,m.foot());
+		for(int x=-1;x<=1;x++) p.stair(x,1,0,m.stair(),Direction.NORTH);
+		for(int sign:CrownLandmarks.SIDES) {
+			p.box(sign*2,1,-1,sign*4,1,0,Blocks.MOSS_BLOCK);
+			p.put(sign*3,2,0,p.c.index==5?Blocks.FERN:KingdomGardens.flower(p.c.index));
+			p.put(sign*4,2,0,Blocks.AZALEA_LEAVES);
+			for(int x=2;x<=4;x++) p.shutter(x*sign,1,1,m.screen());
+			p.box(sign*3,2,-1,sign*3,5,-1,m.post());
+			p.box(sign*3,5,-1,sign*3,5,1,m.post());
+			p.corbel(sign*3,4,0,m.stair(),Direction.NORTH);
+			p.box(sign*2,6,-1,sign*4,6,1,leaf);
+		}
+		p.box(-3,5,-1,3,5,-1,m.timber());
+		p.box(-3,5,1,3,5,1,m.timber());
+		p.box(-2,6,0,3,6,1,leaf);
+		p.box(-2,7,-1,0,7,1,leaf);
+		p.box(-4,3,-1,-4,5,0,leaf);
+		p.box(1,4,2,2,5,2,leaf);
+	}
+
+	private static void freight(KingdomLot p) {
+		Block bale=switch(p.c.index) {
+			case 0 -> Blocks.COAL_BLOCK;
+			case 1 -> p.cloth();
+			case 2 -> Blocks.HAY_BLOCK;
+			case 3 -> Blocks.OAK_LOG;
+			case 4 -> Blocks.DRIED_KELP_BLOCK;
+			case 5 -> Blocks.BOOKSHELF;
+			default -> Blocks.CHERRY_LOG;
+		};
+		cart(p.at(-5,182,0),bale,Blocks.BARREL);
+		hoist(p.at(-5,114,0));
+		cargo(p.at(p.c.index==4?-5:5,128,p.c.index==4?3:1));
+		if (p.c.index==4) cargo(p.at(-5,194,3));
+	}
+
+	private static void cargo(KingdomLot p) {
+		p.box(-2,0,-1,2,0,1,Blocks.SPRUCE_PLANKS);
+		p.box(-2,1,-1,2,1,0,Blocks.DARK_OAK_SLAB);
+		p.workstation(-1,1,0,Blocks.BARREL);
+		p.workstation(0,1,0,Blocks.BARREL);
+		p.workstation(0,2,0,Blocks.BARREL);
+		p.box(1,1,-1,1,2,0,p.c.timber);
+		p.shutter(1,1,1,Blocks.SPRUCE_TRAPDOOR);
+		p.shutter(1,2,1,Blocks.SPRUCE_TRAPDOOR);
+		p.put(-1,2,0,Blocks.LANTERN);
+	}
+
 	private static void pennant(KingdomLot p, int x, int z, int s) {
 		p.put(x,0,z,Blocks.STONE_BRICKS);
 		p.put(x,1,z,Blocks.CHISELED_STONE_BRICKS);
 		p.box(x,2,z,x,10,z,Blocks.DARK_OAK_FENCE);
 		p.box(x-s,9,z,x+3*s,9,z,Blocks.STRIPPED_DARK_OAK_WOOD);
-		p.corbel(x+s,8,z,Blocks.DARK_OAK_STAIRS,Direction.WEST);
+		p.corbel(x+s,8,z,Blocks.DARK_OAK_STAIRS,s>0?Direction.WEST:Direction.EAST);
 		p.put(x,11,z,Blocks.LANTERN);
 		p.put(x+3*s,8,z,Blocks.IRON_CHAIN);
 		p.hanging(x+3*s,7,z);

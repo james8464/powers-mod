@@ -47,13 +47,17 @@ final class BasilicaCraft {
 
 	/** Broken courses and older exposed masonry collect below the ledges. */
 	static void ashlar(CourtStone c, int lo, int hi, Block material) {
-		int seed = (c.x() * 233 + c.z() * 353) ^ (c.x() * 37 - c.z() * 89);
+		// Dark mortar gives way to slate high above the same buttresses. Narrow
+		// black reveals and lead roofs keep their own materials throughout.
+		int seed = RealmLandscape.hash(c.x(), c.z());
+		if (material == STONE) {
+			GraveStone.wall(c, lo, hi, seed);
+			return;
+		}
 		Block cracked = material == BLACK ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS
-				: material == LEAD ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.CRACKED_DEEPSLATE_BRICKS;
+				: Blocks.CRACKED_DEEPSLATE_TILES;
 		for (int y = lo; y <= hi; y++) {
-			int wear = (seed * 31 ^ y * 97 ^ (seed >>> 3) + (y >> 2)) & 63;
-			c.set(y, wear < 4 ? cracked : wear == 5 || (y < 6 && wear < 15)
-					? Blocks.COBBLED_DEEPSLATE : material);
+			c.set(y, ((seed + y * 71) & 31) == 0 ? cracked : material);
 		}
 	}
 

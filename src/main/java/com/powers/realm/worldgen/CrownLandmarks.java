@@ -28,6 +28,7 @@ abstract class CrownLandmarks {
 		PalaceGrounds.lay(c);
 		seat.build();
 		CastleRoof.fit(c);
+		CrownSculpture.fit(c);
 		CrownForecourts.paint(c);
 		RoyalDais.paint(c);
 	}

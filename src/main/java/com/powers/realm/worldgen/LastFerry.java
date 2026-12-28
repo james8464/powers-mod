@@ -45,7 +45,8 @@ final class LastFerry {
 		if (c.near(51, -26, 86, -6)) lens(c);
 		if (c.near(-82, -8, -54, 27)) lantern(c);
 		if (c.near(-42, -120, 42, -39)) archive(c);
-		if (c.near(-119, 7, 119, 124)) quays(c);
+		if (c.near(-123, 7, 123, 124)) quays(c);
+		TideMarket.paint(c);
 	}
 
 	// Three waterproof belts rise from a narrow keel. A stair threads the missing starboard ribs.
@@ -289,17 +290,16 @@ final class LastFerry {
 	}
 
 	private static void quays(RuinCanvas c) {
+		// The cloth merchants have retreated from the waterline into the lee of the sheds.
+		stall(c, -18, 44, 1, false);
+		stall(c, -37, 36, 0, true);
+		stall(c, -72, 39, 2, false);
+		stall(c, -18, 106, 1, false);
+		stall(c, -39, 111, 3, false);
+		stall(c, 71, 34, 0, false);
+		stall(c, 60, 58, 1, false);
+		stall(c, 17, 111, 2, false);
 		for (int s : SIDES) {
-			// Fan-shaped tiers on either side of the south approach.
-			for (int j = 0; j < 4; j++) {
-				int x = s * (18 + j * 19);
-				for (int k = 0; k < 3; k++) {
-					int z = 39 + k * 27 + Math.floorMod(j + s, 3) * 3;
-					if (c.near(x - 9, z - 11, x + 9, z + 11)) {
-						stall(c, x, z, j + k, j == 2 && k == 1);
-					}
-				}
-			}
 			int x = 100 * s;
 			c.box(x - 13, 0, 9, x + 13, 0, 120, SPRUCE_PLANKS);
 			for (int z = 11; z < 120; z += 8) {

@@ -99,18 +99,20 @@ final class KingdomStreets {
 		int seed = 17*c.index + side*31;
 		VillageWays.road(q, start, 240, side);
 		for (int s = -1; s <= 1; s += 2) VillageFronts.bank(q, s, side, seed + 13*s + 16);
-		tradeCounter(q.at(-9, 124, 3));
-		tradeCounter(q.at(9, 201, 1));
+		tradeCounter(q.at(-9, 124, 3), side, false);
+		tradeCounter(q.at(9, 201, 1), side, true);
 		MarketStreet.paint(q,side);
 	}
 
 	// Each shop faces its merchant one block beyond the counter, on the clear side of the paving.
-	private static void tradeCounter(KingdomLot p) {
-		if (!p.near(-2, -2, 2, 2)) return;
+	private static void tradeCounter(KingdomLot p, int side, boolean outer) {
+		if (!p.near(-3,-3,3,3)) return;
 		var c = p.c;
-		p.box(-2, 0, -2, 2, 0, 2, Blocks.SPRUCE_PLANKS);
-		p.box(-2, 1, 2, 2, 1, 2, Blocks.DARK_OAK_PLANKS);
-		p.workstation(0, 1, 2, switch (c.index) {
+		var m = HouseStyle.of(p);
+		// The outer counter receives cargo, the inner one fronts a working bench.
+		p.box(-2,0,-2,2,0,2,m.timber());
+		p.box(-2,1,2,2,1,2,m.post());
+		p.workstation(0,1,2,switch(c.index) {
 			case 0 -> Blocks.GRINDSTONE;
 			case 1 -> Blocks.LOOM;
 			case 2 -> Blocks.COMPOSTER;
@@ -119,17 +121,64 @@ final class KingdomStreets {
 			case 5 -> Blocks.CARTOGRAPHY_TABLE;
 			default -> Blocks.BREWING_STAND;
 		});
-		for (int s = -1; s <= 1; s += 2) {
-			p.box(2*s, 1, -2, 2*s, 5, -2, c.timber);
-			p.box(2*s, 2, 2, 2*s, 4, 2, c.timber);
-			p.put(2*s, 3, 2, c.lamp);
-			p.put(s, 1, -2, c.accent);
+		for (int s:CrownLandmarks.SIDES) {
+			p.box(2*s,1,-2,2*s,5,-2,m.post());
+			p.box(2*s,2,2,2*s,4,2,m.post());
+			p.put(2*s,1,-2,m.foot());
+			p.put(2*s,4,2,m.timber());
+			p.shutter(s,1,3,m.screen());
 		}
-		for (int x = -2; x <= 2; x++) {
-			Block stripe = (x & 1) == 0 ? p.cloth() : Blocks.WOOL.white();
-			p.box(x, 5, -2, x, 5, 0, stripe);
-			p.box(x, 4, 1, x, 4, 2, stripe);
+		p.box(-2,5,-2,2,5,-2,m.post());
+		p.box(-2,4,2,2,4,2,m.post());
+		if (outer) {
+			for (int x=-3;x<=3;x++) {
+				Block stripe=Math.abs(x)==2 ? Blocks.WOOL.white() : p.cloth();
+				int hem=Math.abs(x)==3?4:5;
+				p.box(x,6,-3,x,6,-1,stripe);
+				p.box(x,5,0,x,5,2,stripe);
+				p.box(x,hem,3,x,5,3,stripe);
+				if (x==0) p.put(0,4,3,c.accent);
+			}
+			p.workstation(-1,1,-2,Blocks.BARREL);
+			p.workstation(-1,2,-2,Blocks.BARREL);
+			p.box(0,1,-2,1,1,-2,m.timber());
+			p.put(0,2,-2,side%2==0 ? Blocks.LANTERN : Blocks.FLOWER_POT);
+		} else {
+			for (int x=-3;x<=3;x++) {
+				int h=8-Math.abs(x);
+				p.box(x,5,-2,x,h,-2,m.upper());
+				p.box(x,h-1,2,x,h,2,m.timber());
+				p.box(x,h,-3,x,h,3,Math.abs(x)==3?m.post():m.roof());
+				p.box(x,h+1,-3,x,h+1,3,m.ridge());
+			}
+			p.box(0,6,2,0,7,2,m.post());
+			p.box(-1,5,3,1,5,3,p.cloth());
+			p.put(0,6,3,c.accent);
+			p.box(-1,1,-2,1,1,-2,m.timber());
+			p.box(-1,3,-2,1,3,-2,m.slab());
+			p.workstation(0,2,-2,switch(c.index) {
+				case 0 -> Blocks.SMITHING_TABLE;
+				case 1 -> Blocks.WOOL.orange();
+				case 2 -> Blocks.HAY_BLOCK;
+				case 3 -> Blocks.POTTED_FERN;
+				case 4 -> Blocks.DRIED_KELP_BLOCK;
+				case 5 -> Blocks.BOOKSHELF;
+				default -> Blocks.POTTED_ALLIUM;
+			});
+			p.hanging(-1,4,1);
+			p.put(-1,5,1,m.post());
 		}
+		int right = (side&1)==0?1:-1;
+		// The street side of the counter and the job block itself stay accessible.
+		p.put(right,2,2,switch (c.index) {
+			case 0 -> Blocks.ANVIL;
+			case 1 -> Blocks.FLOWER_POT;
+			case 2 -> outer ? Blocks.MELON : Blocks.CAKE;
+			case 3 -> Blocks.POTTED_OAK_SAPLING;
+			case 4 -> Blocks.POTTED_BAMBOO;
+			case 5 -> Blocks.SOUL_LANTERN;
+			default -> Blocks.POTTED_AZURE_BLUET;
+		});
 	}
 
 	private static void ring(KingdomLot q, int radius, int side) {

@@ -196,6 +196,8 @@ final class IrisfallPorch {
 			c.box(u,14,v,u,16,v,BLOSSOM);
 		}
 		c.box(x+7,15,z-1,x+11,20,z+1,Blocks.AIR);
+		c.box(x-9,30,z,x+9,30,z,BEAM);
+		c.box(x,30,z-9,x,30,z+9,BEAM);
 		hall.chandelier(x,30,z,8);
 		cap(x,z,35,12,24);
 	}
@@ -267,6 +269,7 @@ final class IrisfallPorch {
 				int y=6+(x-12)/4+Math.abs(j)/4;
 				Block fabric=Math.abs(j)==5 ? BEAM:Math.abs(j)==4 ? PINK : PLUM;
 				c.put(x,y,z,fabric);
+				if ((x-12)%4==0 || Math.abs(j)>=4) c.put(x,y-1,z,fabric);
 				if (x==12) c.put(x,y-1,z,j%3==0?PINK:fabric);
 			}
 			c.box(14,1,z,14,1,z,Blocks.SPRUCE_PLANKS);
@@ -323,7 +326,7 @@ final class IrisfallPorch {
 			}
 		}
 		int x=-29;
-		c.box(x-13,81,-74,x+13,108,-48,Blocks.AIR);
+		c.box(x-13,81,-75,x+13,108,-47,Blocks.AIR);
 		for (int i=-8;i<=8;i++) {
 			for (int s : SIDES) {
 				int a=x+8*s;
@@ -337,6 +340,8 @@ final class IrisfallPorch {
 			c.box(x-11,y+2,-72,x+11,y+2,-50,PINK);
 			c.box(x-7,y+2,-68,x+7,y+2,-54,Blocks.AIR);
 		}
+		c.box(x-8,94,-61,x+8,94,-61,BEAM);
+		c.box(x,94,-69,x,94,-53,BEAM);
 		hall.chandelier(x,94,-61,5);
 		cap(x,-61,95,14,28);
 	}

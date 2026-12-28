@@ -30,7 +30,7 @@ class CrownLandmarksTest {
 	void everyCapitalHasItsOwnSkylineAndWalkableThroneAndWorkshop() {
 		var shapes = new HashSet<Integer>();
 		BlockState[] blocks = new BlockState[137*AREA];
-		BlockState[] centered = new BlockState[blocks.length];
+		BlockState[] shifted = new BlockState[blocks.length];
 		for (int index = 0; index < 7; index++) {
 			Arrays.fill(blocks, null);
 			var materials = new HashSet<Block>();
@@ -38,12 +38,17 @@ class CrownLandmarksTest {
 				for (int z = -80; z <= 64; z += 16) paint(index, x, z, blocks, materials);
 			}
 			String name = "capital " + index;
-			// Compare the surveyed centre with a chunk boundary down the aisle.
-			Arrays.fill(centered, null);
-			for (int x = -88; x <= 72; x += 16) {
-				for (int z = -88; z <= 72; z += 16) paint(index, x, z, centered, materials);
+			// Sweep both axes across every possible chunk boundary, including the original
+			// eight-block shift. The angled step catches seams on one side of the towers.
+			for (int offset=1; offset<16; offset++) {
+				Arrays.fill(shifted, null);
+				for (int x=-96-offset; x<=85; x+=16) {
+					for (int z=-80-(offset*7)%16; z<=76; z+=16) paint(index,x,z,shifted,materials);
+				}
+				int mismatch=Arrays.mismatch(blocks,shifted);
+				if (mismatch>=0) fail(name+" offset "+offset+" seam at "
+						+(mismatch%WIDTH-85)+","+(mismatch/AREA)+","+(mismatch%AREA/WIDTH-78));
 			}
-			assertEquals(-1, Arrays.mismatch(blocks, centered), name + " shifted chunk boundary");
 			int[] skyline = new int[WIDTH];
 			int volume = 0;
 			for (int i = AREA; i < blocks.length; i++) {
@@ -71,6 +76,16 @@ class CrownLandmarksTest {
 			assertTrue(Set.of(Blocks.CARTOGRAPHY_TABLE, Blocks.CRAFTING_TABLE, Blocks.FLETCHING_TABLE)
 					.contains(blocks[desk+AREA].getBlock()), name);
 			assertTrue(reachable(blocks, desk), name);
+			if (index==1) {
+				// The Coppercross ladder reaches the greenhouse, then 21 steps lead to the north roof.
+				for (int z=42;z>=-47;z--) {
+					int step=Math.clamp(-15-z,0,21);
+					int foot=at(65,z)+(29+step)*AREA;
+					assertNotNull(blocks[foot],"missing gallery at "+z);
+					if (z<=-16 && z>=-36) assertEquals(Direction.NORTH,blocks[foot].getValue(StairBlock.FACING));
+					for (int i=1;i<=3;i++) assertNull(blocks[foot+i*AREA],"gallery headroom at "+z);
+				}
+			}
 			if (index==0) {
 				for (int x = -36; x <= -20; x += 8) {
 					assertTrue(blocks[at(x,42)+3*AREA].is(Blocks.TARGET));

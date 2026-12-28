@@ -7,15 +7,33 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/amethyst_ward.json` | blockstates | `4c823ebbcfa9` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/arcane_crucible.json` | blockstates | `29dec835b131` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/darkness.json` | blockstates | `b8c1070c5746` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/kingdom_portal.json` | blockstates | `15bfedf58445` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `90558062e389` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `f3357b861854` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible_active.json` | models | `5474925830ba` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/darkness.json` | models | `9ac7f87cddf9` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/dormant_darkness.json` | models | `774f885757aa` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal.json` | models | `8719fcd90b36` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_blue_ebb.json` | models | `43963e59148d` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_blue_flood.json` | models | `33f3e4548ce9` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_green_ebb.json` | models | `7784bf3b0d6d` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_green_flood.json` | models | `fb292444ad49` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_indigo_ebb.json` | models | `9ec314cb32aa` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_indigo_flood.json` | models | `56c5ca25b19b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_orange_ebb.json` | models | `2b1fb2f72b02` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_orange_flood.json` | models | `9fd09bfc4531` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_red_ebb.json` | models | `15b3f37d8c92` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_red_flood.json` | models | `a90f1a3280e0` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_violet_ebb.json` | models | `5c677ac2d0fd` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_violet_flood.json` | models | `578a3aff5cd9` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_white_ebb.json` | models | `f578903ca3dd` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_white_flood.json` | models | `7c4e591613db` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_yellow_ebb.json` | models | `4fe0c96c3fe0` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/kingdom_portal_yellow_flood.json` | models | `97ca33386c18` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/pure_light.json` | models | `52939669700e` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/eclipse.json` | particles | `e9b7e1861661` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/fracture.json` | particles | `913af2001863` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -117,6 +135,38 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `textures/block/device_brooding_forge_up_off.png` | textures | `8d70c7ba7502` | integrity | PNG 16×16, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/device_brooding_forge_up_on.png` | textures | `b76c898fcf41` | integrity | PNG 16×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/device_brooding_forge_up_on.png.mcmeta` | textures | `eace6bdad2fa` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_blue_ebb.png` | textures | `df8a51f8cc6d` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_blue_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_blue_flood.png` | textures | `d975f2e92c3f` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_blue_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_green_ebb.png` | textures | `37ce3ccbf057` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_green_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_green_flood.png` | textures | `cea592901985` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_green_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_indigo_ebb.png` | textures | `3d3be622ece9` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_indigo_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_indigo_flood.png` | textures | `d8de2aeb9f62` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_indigo_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_orange_ebb.png` | textures | `8517c3b1ffd8` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_orange_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_orange_flood.png` | textures | `6c789447f863` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_orange_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_red_ebb.png` | textures | `6454a57fd264` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_red_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_red_flood.png` | textures | `f1541babfaca` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_red_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_violet_ebb.png` | textures | `1dc1ff4bca10` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_violet_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_violet_flood.png` | textures | `02e3d398e77b` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_violet_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_white_ebb.png` | textures | `db638c31909a` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_white_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_white_flood.png` | textures | `4a4bb95a340d` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_white_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_yellow_ebb.png` | textures | `3fe03d2e9a8b` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_yellow_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/kingdom_portal_yellow_flood.png` | textures | `9715256583a0` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
+| `textures/block/kingdom_portal_yellow_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `textures/block/pure_light.png` | textures | `430c4a11827d` | integrity | PNG 16×16, opaque; decoded for structural/pixel evidence only. |
 | `textures/entity/dark_herald.png` | textures | `e7622c91eed5` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/darkness_player.png` | textures | `e0c5949f45e1` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |

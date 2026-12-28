@@ -29,8 +29,6 @@ public final class RealmLandmarkSavedData extends SavedData {
 			PowersMod.id("realm_landmarks"), RealmLandmarkSavedData::new, CODEC,
 			DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
-	// Resume loaded libraries in memory only. After a restart, inspect the actual blocks again.
-	private final Map<String, Integer> libraryOffsets = new HashMap<>();
 	private final RealmLandmarkProgress progress;
 	private final Map<String, Build> builds;
 
@@ -43,20 +41,23 @@ public final class RealmLandmarkSavedData extends SavedData {
 		progress = new RealmLandmarkProgress(snapshot);
 	}
 
-	int libraryOffset(String site) {
-		return libraryOffsets.getOrDefault(site, 0);
-	}
-
-	void libraryOffset(String site, int next) {
-		libraryOffsets.put(site, next);
-	}
-
 	boolean isComplete(String dimension, String site) {
 		return progress.isComplete(dimension, site);
 	}
 
 	public List<String> missing(String dimension, List<String> sites) {
 		return progress.missing(dimension, sites);
+	}
+
+	/** Counts unplaced template pieces in older saves without loading chunks or resuming edits. */
+	public int unfinishedLegacyPieces() {
+		int remaining = 0;
+		for (var entry : builds.entrySet()) {
+			String key = entry.getKey();
+			String site = key.substring(key.lastIndexOf('/') + 1);
+			remaining += Math.max(0, RealmLandmarkTemplates.pieces(site).size() - entry.getValue().next());
+		}
+		return remaining;
 	}
 
 	Build resume(String dimension, String site) {
@@ -69,7 +70,6 @@ public final class RealmLandmarkSavedData extends SavedData {
 	}
 
 	public void complete(String dimension, String site) {
-		libraryOffsets.remove(site);
 		builds.remove(dimension + "/" + site);
 		if (progress.complete(dimension, site)) setDirty();
 	}

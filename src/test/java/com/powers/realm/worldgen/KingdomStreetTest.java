@@ -53,7 +53,7 @@ class KingdomStreetTest {
 		if (floor==null || !floor.defaultBlockState().isSolidRender()) fail("Floor " + kingdom+" "+side+" "+x+","+z);
 		for (int y=1; y<=2; y++) {
 			Block above = block(kingdom,side,x,y,z);
-			if (above!=null && !above.defaultBlockState().isAir())
+			if (above!=null && !above.defaultBlockState().isAir() && !(above instanceof net.minecraft.world.level.block.NetherPortalBlock))
 				fail(kingdom+" "+side+" "+x+","+z+" blocked by "+above);
 		}
 	}

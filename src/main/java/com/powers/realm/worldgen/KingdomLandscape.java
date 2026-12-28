@@ -63,15 +63,20 @@ final class KingdomLandscape {
 				int height = hub ? 0 : terrace(c.index,x,z);
 				if (town != null) town[index(x,z)] = height;
 				column(c,x,z,height,turf);
+			} else if (!hub && c.index==4 && bay(x,z)>0) {
+				int y=-3-(int)Math.min(10,bay(x,z));
+				column(c,x,z,y,y< -9?GRAVEL:Blocks.SANDSTONE);
+				c.box(x,y+1,z,x,-2,z,WATER);
 			} else if (!hub && r <= 276) {
-				int y = r < 245 || r >= 271 ? 0 : -7 - seed%3;
+				double bank = noise(x+cx,z+cz,18)*3.4+noise(x,z,6);
+				int y = r < 245+bank || r>=271+bank ? 0 : -4-(int)Math.min(6,Math.abs(4*bank));
 				column(c,x,z,y,y < 0 ? GRAVEL : c.base);
 				if (y < 0) c.box(x,y+1,z,x,-2,z,WATER);
 			} else {
 				double hills = ridgeHeight(cx,cz,hub,x,z);
 				double blend = Math.clamp((r-408)/58.0,0,1);
 				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
-				Block cap = y > 46 ? (c.index == 4 || y>72 ? SNOW_BLOCK : STONE) : GRASS_BLOCK;
+				Block cap = !hub && c.index==4 && y<=2 && bay(x,z)>-12 ? (seed%12==0 ? GRAVEL : Blocks.SANDSTONE) : y > 46 ? (c.index == 4 || y>72 ? SNOW_BLOCK : STONE) : GRASS_BLOCK;
 				if (!hub && cross <= 5 && r <= 398) cap = cross == 5 ? c.base : GRAVEL;
 				column(c,x,z,y,cap);
 				if (cross > 12 && r < 407 && cap == GRASS_BLOCK && seed%13==1)
@@ -97,6 +102,9 @@ final class KingdomLandscape {
 			if (road.near(-11,241,11,276)) bridge(road);
 		}
 		woodland(c,hub,cx,cz);
+		Coastlines.town(c,hub);
+		if (hub) SkyFerry.paint(c);
+		else if (c.index==4) Tidefleet.paint(c);
 	}
 
 	// Only untouched turf takes ground cover. Doorsteps, canal banks and all paved cells stay bare.
@@ -136,6 +144,13 @@ final class KingdomLandscape {
 		return (colour==4 || seed%7==0 ? -1 : 1) * Math.min(edge,elevation);
 	}
 
+	private static double bay(int x,int z) {
+		if (x<0 || x>264 || z<195 || z>461) return -64;
+		if (x>=48 && x<=156 && z>=288 && z<=320) return 10;
+		double lip=16*noise(x,z,29)+5*noise(x,z,9);
+		return Math.min(Math.min(z-244,405-z),Math.min(x-31,192-x)-lip*.79);
+	}
+
 	private static double ridgeHeight(int cx,int cz,boolean hub,int x,int z) {
 		int r = Math.max(Math.abs(x),Math.abs(z)), cross = Math.min(Math.abs(x),Math.abs(z));
 		double n = noise(cx+x,cz+z,38);
@@ -143,7 +158,16 @@ final class KingdomLandscape {
 		if (!hub) rise *= Math.clamp((cross-8)/27.0,0,1);
 		double ridge = hub ? Math.max(0,1 - Math.abs(Math.hypot(x,z)-125-n*17)/61)
 				: Math.max(0,1-Math.abs(r-351-n*20)/72);
-		return (15 + n*16 + noise(cx+x,cz+z,10)*5 + ridge*(hub?39:43))*rise;
+		double flank = noise(cx+x,cz+z,109);
+		double shelf = noise(cx+x,cz+z,19);
+		double crag = Math.max(0, .48+flank+.30*shelf);
+		double rock = (12 + n*14 + shelf*6 + noise(cx+x,cz+z,6)*2 + ridge*(19+crag*55))*rise;
+		// Ease the hills down to the waterline. Use the same grade for trees and ground.
+		if (!hub && cx==ColourKingdom.BLUE.x() && cz==ColourKingdom.BLUE.z()) {
+			double coast=Math.clamp(-bay(x,z)/47.0,0,1);
+			rock*=coast*coast*(3-2*coast);
+		}
+		return Math.max(0,rock + Math.sin(rock*.76)*Math.min(1.65,crag*1.9));
 	}
 
 	private static Block streetGround(KingdomCanvas c,int x,int z,int seed) {
@@ -216,6 +240,7 @@ final class KingdomLandscape {
 				int r = Math.max(Math.abs(x),Math.abs(z));
 				if (!c.near(x-4,z-4,x+4,z+4) || Math.min(Math.abs(x),Math.abs(z)) < 17
 						|| r < (hub ? 86 : 281) || r > (hub ? 168 : 395) || seed%7==0) continue;
+				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
 				int ground = (int)Math.round(ridgeHeight(cx,cz,hub,x,z));
 				if (ground >= 46) continue;
 				boolean blossom = !hub && c.index == 6 || seed%9==0;

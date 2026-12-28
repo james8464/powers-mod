@@ -1,0 +1,6 @@
+{
+  "parent": "powers:block/kingdom_portal",
+  "textures": {
+    "field": "powers:block/kingdom_portal_red_flood"
+  }
+}

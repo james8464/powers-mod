@@ -26,4 +26,16 @@ class RealmLandmarkResumeTest {
 		assertNull(restored.resume("light", "shrine"));
 		assertEquals(1, restored.completedCount());
 	}
+
+	@Test
+	void diagnosticsReportOnlyOutstandingLegacyPiecesWithoutChangingTheSave() {
+		var data = new RealmLandmarkSavedData();
+		data.checkpoint("powers:light_realm", "light_memory_1", 64, 3);
+		data.checkpoint("powers:middleworld", "between_archive", 64, 2);
+		int pending = RealmLandmarkTemplates.pieces("light_memory_1").size() - 3;
+		assertEquals(pending, data.unfinishedLegacyPieces());
+		assertEquals(3, data.resume("powers:light_realm","light_memory_1").next());
+		data.complete("powers:light_realm", "light_memory_1");
+		assertEquals(0, data.unfinishedLegacyPieces());
+	}
 }

@@ -23,21 +23,21 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Builds and animates the explorable memories inside both mental realms. */
+/** Tracks the explorable memories inside both mental realms. */
 public final class RealmMindscapeManager {
 	private RealmMindscapeManager() {
 	}
 
 	public static void tick(MinecraftServer server) {
 		boolean pulse = server.getTickCount() % 5 == 0;
-		if (!pulse && RealmLandmarkConstruction.activeTaskCount() == 0) return;
+		if (!pulse) return;
 		Map<ServerLevel, RealmKind> activeRealms = new LinkedHashMap<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			RealmKind kind = RealmAffinity.kind(player.level());
 			if (kind == null) continue;
 			ServerLevel level = (ServerLevel) player.level();
 			activeRealms.put(level, kind);
-			if (!pulse || !GlobalTimeStopManager.mayAct(player)) continue;
+			if (!GlobalTimeStopManager.mayAct(player)) continue;
 			RealmAffinity.reconcile(player, kind);
 			RealmEventManager.tickPlayer(player, level, kind);
 			enforceTether(player, level, kind);
@@ -45,11 +45,7 @@ public final class RealmMindscapeManager {
 			ambient(player, level, kind, server.getTickCount());
 		}
 		for (Map.Entry<ServerLevel, RealmKind> entry : activeRealms.entrySet()) {
-			RealmLandmarkSavedData data = server.overworld().getDataStorage()
-					.computeIfAbsent(RealmLandmarkSavedData.TYPE);
-			if (server.getTickCount() % 20 == 0) RealmResidents.tick(entry.getKey(), data);
-			RealmLandmarkConstruction.tick(entry.getKey(), entry.getValue(), data);
-			if (pulse) RealmHeraldManager.tick(entry.getKey(), entry.getValue());
+			RealmHeraldManager.tick(entry.getKey(), entry.getValue());
 		}
 	}
 
@@ -105,7 +101,6 @@ public final class RealmMindscapeManager {
 	}
 
 	public static void clearAll() {
-		RealmLandmarkConstruction.clear();
 		RealmEventManager.clear();
 	}
 }

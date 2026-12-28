@@ -26,7 +26,10 @@ class RealmResourcesTest {
 			var visual = data.getAsJsonObject("attributes");
 			double start = visual.get("minecraft:visual/fog_start_distance").getAsDouble();
 			double end = visual.get("minecraft:visual/fog_end_distance").getAsDouble();
-			assertTrue(start >= 4 && start <= 16 && end >= 90 && end <= 165);
+			// Keep the summit of the 252-block basilica and its counterpart visible from street level.
+			assertEquals(realm.equals("light") ? 104 : 24, start);
+			assertEquals(realm.equals("light") ? 352 : 284, end);
+			assertEquals(end, visual.get("minecraft:visual/sky_fog_end_distance").getAsDouble());
 		}
 	}
 

@@ -1,7 +1,7 @@
 {
   "title": "Living Darkness",
   "keywords": ["darkness block", "darkness spread", "darkness infection", "darkness energy", "wither aura", "dark eclipse", "hollow court", "eclipse scar", "get darkness", "become infected", "infect a player", "remove darkness", "cure darkness"],
-  "answer": "Spend three Minecraft days in the Dark Realm or let a Darkness bearer of rank 8 or higher land 30 bolts of Darkness Infusion on you with the Shadow Sword. Stand still for the rite. Darkness on the ground withers outsiders and feeds its own. Pure Light makes it erupt. Use a powered ring of cardinal amethysts to contain the spread. To rid a player of Darkness, choose Purification on the Heavenly Partisan at Light rank 8.",
+  "answer": "Spend three Minecraft days in the Dark Realm or let a Darkness bearer of rank 8 or higher land 30 bolts of Darkness Infusion on you with the Shadow Sword. Stand still for the rite. Dormant Darkness on the realm floor does not spread. Living Darkness withers outsiders and feeds its own. Pure Light makes it erupt. Use a powered ring of cardinal amethysts to contain the spread. To rid a player of Darkness, choose Purification on the Heavenly Partisan at Light rank 8.",
   "sources": ["LivingForceManager", "FactionInvasionManager", "RealmEventManager", "interaction catalogue", "DarkRealmExposure", "DarknessConversion", "ConversionRiteAbility"],
   "reveal_rank": 0
 }

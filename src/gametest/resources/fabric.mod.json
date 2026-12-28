@@ -18,6 +18,7 @@
 			"com.powers.spell.GiftWardGameTests",
 			"com.powers.spell.FallingOrbitGameTests",
 			"com.powers.gametest.RealmTemplateGameTests",
+			"com.powers.gametest.KingdomPortalTerrainGameTests",
 			"com.powers.power.crystals.KingdomPassageGameTests",
 			"com.powers.entity.KingdomDefenderGameTests",
 			"com.powers.gametest.ItemInteractionGameTests",

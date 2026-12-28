@@ -68,9 +68,15 @@ final class NoonCourt extends CastleStone {
 		for (int z=-57;z<=15;z+=12) {
 			c.box(-30,31,z-1,30,32,z+1,OAK);
 			for (int s : SIDES) {
-				c.line(23*s,31,z,0,68,z,BEAM);
-				c.line(24*s,31,z,0,70,z,OAK);
+				// Tied rafters meet both the ceiling and the ridge through a central king post.
+				for (int i=1;i<=24;i++) {
+					int h=70-39*i/24;
+					c.box(i*s,h-2,z,i*s,h,z,BEAM);
+					c.box(i*s,h,z,i*s,h+1,z,OAK);
+				}
+				c.box(13*s,33,z,13*s,49,z,BEAM);
 			}
+			c.box(0,68,z,0,81,z,BEAM);
 			chandelier(0,31,z,11);
 		}
 		// Leaded lancets pass through both faces of the gable.

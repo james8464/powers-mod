@@ -135,7 +135,7 @@ public final class BellwakeCampaign {
 
 	public static int journal(ServerPlayer player) {
 		var log = PlayerPowers.get(player).realmMemories();
-		note(player, "Bellwake  ◆  Follow the east avenue to X 280, then north to Z -264. Read the compass rose.");
+		note(player, "Bellwake  ◆  Read the compass rose at X 280, Z -264. In Light or Darkness, take the main aisle inside the Palace or Castle.");
 		note(player, "Brush the copper set into the pavement at each clue. Three rubbings make a book.");
 		for (var story : values()) {
 			int decision = story.decision(log);

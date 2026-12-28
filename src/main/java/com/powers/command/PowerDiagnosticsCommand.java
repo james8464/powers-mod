@@ -24,7 +24,6 @@ import com.powers.power.damage.LayeredDamageLedger;
 import com.powers.power.artifact.ArtifactFieldManager;
 import com.powers.power.artifact.ArtifactGuardianSummons;
 import com.powers.power.travel.TravelChunkLoader;
-import com.powers.realm.RealmLandmarkConstruction;
 import com.powers.spell.CelestialRuinManager;
 import com.powers.spell.SpellFieldManager;
 import com.powers.testing.TestingOverrides;
@@ -71,7 +70,9 @@ final class PowerDiagnosticsCommand {
 		var containment = ForceContainmentManager.diagnostics();
 		var invasions = FactionInvasionManager.diagnostics();
 		var concord = ConcordCastManager.diagnostics();
-		send(context, "realmBuilds=" + RealmLandmarkConstruction.activeTaskCount()
+		var landmarks = context.getSource().getServer().overworld().getDataStorage()
+				.computeIfAbsent(com.powers.realm.RealmLandmarkSavedData.TYPE);
+		send(context, "realmBuilds=chunk generation; unplacedLegacyPieces=" + landmarks.unfinishedLegacyPieces()
 				+ "; containment=" + containment.activeCeremonies()
 				+ " (cap/tick " + containment.inspectionBudget() + ")"
 				+ "; invasions=" + invasions.activeInvaders() + "/" + invasions.globalCap()

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * The blocks of the light and dark realms. darkness is pitch black and
@@ -67,6 +68,15 @@ public final class PowersBlocks {
 					.strength(6.0F, 1200.0F)
 					.sound(BlockSoundSets.DEEPSLATE)
 					.lightLevel(state -> state.getValue(ArcaneCrucibleBlock.LIT) ? 9 : 0));
+
+	// Only generated in gate frames, with no corresponding block item.
+	public static final ResourceKey<Block> KINGDOM_PORTAL_KEY = key("kingdom_portal");
+	public static final Block KINGDOM_PORTAL = Registry.register(BuiltInRegistries.BLOCK, KINGDOM_PORTAL_KEY,
+			new KingdomPortalBlock(BlockBehaviour.Properties.of().setId(KINGDOM_PORTAL_KEY)
+					.mapColor(MapColor.COLOR_BLUE)
+					.noCollision().noOcclusion().noTerrainParticles()
+					.strength(-1.0F, 3600000.0F).pushReaction(PushReaction.IMMOVEABLE)
+					.noLootTable().lightLevel(state -> 13)));
 
 	private PowersBlocks() {
 	}
