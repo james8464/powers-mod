@@ -9,33 +9,20 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 final class HearthVillage {
 	private HearthVillage() {}
 
-	private record House(int x, int z, int turns, int w, int d, int floors, Block wall, Block roof, Block trade) {}
-
-	private static final House[] HOMES = {
-			new House(14,-71,0,5,6,2, Blocks.CALCITE, Blocks.BRICK_STAIRS, Blocks.SMOKER),
-			new House(71,-15,1,4,7,1, Blocks.MUD_BRICKS, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
-			new House(71,13,1,4,5,2, Blocks.SMOOTH_SANDSTONE, Blocks.SPRUCE_STAIRS, Blocks.BARREL),
-			new House(14,71,2,5,6,2, Blocks.CALCITE, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.CARTOGRAPHY_TABLE),
-			new House(-13,71,2,4,5,1, Blocks.BRICKS, Blocks.SPRUCE_STAIRS, Blocks.SMOKER),
-			new House(-71,14,3,5,6,1, Blocks.STRIPPED_OAK_WOOD, Blocks.DARK_OAK_STAIRS, Blocks.LOOM),
-			new House(-71,-14,3,5,6,2, Blocks.SMOOTH_SANDSTONE, Blocks.BRICK_STAIRS, Blocks.FLETCHING_TABLE),
-			new House(-14,-71,0,5,5,1, Blocks.CALCITE, Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.CRAFTING_TABLE)
-	};
-
 	static void paint(KingdomCanvas c, Block[] colours) {
 		paths(c,colours);
-		for (var house : HOMES) lodge(c,house);
-		pen(new KingdomCanvas(c.index,c.minX+9,c.minZ,(x,y,z,state) -> c.state(x-9,y,z,state)));
+		pen(new KingdomCanvas(c.index,c.minX+9,c.minZ-9,(x,y,z,state) -> c.state(x-9,y,z+9,state)));
 		folds(c);
 		for (int n=0;n<4;n++) {
 			var q = new KingdomLot(c,0,0,n);
 			// Market stalls face the ring path. Keep both the wheel tracks and the diagonal lane open.
 			int axis = (4 + n*2) % 8;
-			stall(q.at(6,63,2),colours[hue(axis+7)]);
-			stall(q.at(-6,63,2),colours[hue(axis+1)]);
+			stall(q.at(6,63,2),hue(axis-1),colours[hue(axis-1)]);
+			stall(q.at(-6,63,2),hue(axis),colours[hue(axis)]);
 			if (n!=1) orchard(q.at(-19,56,2),n);
 		}
 		timberline(c);
+		FerryLodges.paint(c);
 		FerryYards.paint(c,colours);
 	}
 
@@ -160,7 +147,7 @@ final class HearthVillage {
 		}
 	}
 
-	private static void stall(KingdomLot p, Block shade) {
+	private static void stall(KingdomLot p, int colour, Block shade) {
 		if (!p.near(-2,-2,2,2)) return;
 		p.box(-2,0,-2,2,0,2,Blocks.SPRUCE_PLANKS);
 		p.box(-2,1,-2,2,3,2,Blocks.AIR);
@@ -176,102 +163,7 @@ final class HearthVillage {
 			p.box(i,4,1,i,4,2,stripe);
 			if (i%2==0) p.put(i,3,2,stripe);
 		}
-		p.box(-1,1,-2,1,1,-2,Blocks.BOOKSHELF);
-		p.box(-1,1,2,1,1,2,Blocks.DARK_OAK_PLANKS);
-		p.put(0,2,-2,Blocks.LANTERN);
-		p.put(-1,2,2,Blocks.PUMPKIN);
-		p.put(1,2,2,Blocks.POTTED_POPPY);
-	}
-
-	// The gables project a block beyond the limewashed walls. The taller buildings have a usable gallery.
-	private static void lodge(KingdomCanvas c, House h) {
-		var p=new KingdomLot(c,h.x,h.z,h.turns);
-		int w=h.w, d=h.d, top=h.floors*5;
-		if (!p.near(-w-2,-d-2,w+2,d+9)) return;
-		p.box(-w-1,1,-d-1,w+1,1,d+1,Blocks.AIR);
-		p.box(-w,0,-d,w,0,d,Blocks.COBBLESTONE);
-		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
-		p.box(-1,0,d,1,0,d+8,Blocks.PACKED_MUD);
-		p.box(-1,1,d,1,2,d+8,Blocks.AIR);
-		for (int f=0;f<h.floors;f++) {
-			int y=5*f;
-			if (f>0) p.box(-w+1,y,-d+1,w-1,y,d-1,Blocks.OAK_PLANKS);
-			for (int turn=0; turn<4; turn++) {
-				int span=turn%2==0?w:d;
-				var front=p.at(0,0,turn).at(0,turn%2==0?d:w,0);
-				front.box(-span,y+1,0,span,y+4,0,h.wall);
-				if (f==0) front.box(-span,1,0,span,1,0,Blocks.MOSSY_COBBLESTONE);
-				front.box(-span,y+5,0,span,y+5,0,Blocks.DARK_OAK_WOOD);
-				for (int s=-1;s<=1;s+=2) {
-					front.box(s*span,y+1,0,s*span,y+4,0,Blocks.SPRUCE_LOG);
-					front.box(s*2,y+1,0,s*2,y+4,0,Blocks.STRIPPED_DARK_OAK_LOG);
-					front.box(s*3,y+2,0,(span-1)*s,y+3,0,Blocks.STAINED_GLASS.yellow());
-					front.box(s*3,y+1,1,(span-1)*s,y+1,1,Blocks.SPRUCE_SLAB);
-					front.stair(s*2,y+4,1,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-					if (f==0) front.put(s*span,1,1,Blocks.TUFF_BRICKS);
-				}
-				if (turn!=0 || f!=0) {
-					front.box(-1,y+2,0,1,y+3,0,Blocks.GLASS);
-					front.box(0,y+1,0,0,y+4,0,Blocks.STRIPPED_DARK_OAK_LOG);
-				}
-			}
-		}
-		p.box(-1,1,d,1,3,d,Blocks.AIR);
-		p.box(-2,4,d+1,2,4,d+2,Blocks.SPRUCE_SLAB);
-		for (int s=-1;s<=1;s+=2) {
-			p.box(2*s,1,d+2,2*s,3,d+2,Blocks.OAK_LOG);
-			p.put(3*s,1,d+2,Blocks.COBBLESTONE);
-			p.put(3*s,2,d+2,Blocks.LANTERN);
-			p.box(w*s,1,d+2,w*s,1,d+3,Blocks.AZALEA_LEAVES);
-			p.put(w*s,2,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
-			for (int z=-d;z<=d;z+=3) p.stair((w+1)*s,top,z,Blocks.SPRUCE_STAIRS,
-					s>0?Direction.WEST:Direction.EAST);
-		}
-		for (int i=-w-1;i<=w+1;i++) {
-			int y=top+w+2-Math.abs(i);
-			if (Math.abs(i)<w) for (int z : new int[]{-d,d}) {
-				p.box(i,top+1,z,i,y-1,z,i==0 ? Blocks.SPRUCE_LOG : h.wall);
-				if (Math.abs(i)==1) p.put(i,top+2,z,Blocks.SHROOMLIGHT);
-				p.put(i,y-1,z,Blocks.DARK_OAK_WOOD);
-			}
-			if (i==0) p.box(0,y,-d-2,0,y,d+2,Blocks.DARK_OAK_WOOD);
-			else for (int z=-d-1;z<=d+1;z++) p.stair(i,y,z,Math.abs(z)>d ? Blocks.DARK_OAK_STAIRS : h.roof,
-					i>0?Direction.WEST:Direction.EAST);
-		}
-		interior(p,h);
-	}
-
-	private static void interior(KingdomLot p, House h) {
-		int w=h.w, d=h.d, y=h.floors*5+w+2;
-		p.box(-w+1,1,-d+1,-w+1,y,-d+2,Blocks.BRICKS);
-		p.box(-w+1,y+1,-d+1,-w+1,y+1,-d+2,Blocks.STONE_BRICK_SLAB);
-		p.put(-w+1,1,-d+2,Blocks.FURNACE);
-		p.put(-w+1,2,-d+2,Blocks.SHROOMLIGHT);
-		p.workstation(0,1,-d+1,h.trade);
-		p.box(1,1,-d+1,w-1,1,-d+1,Blocks.BARREL);
-		p.put(2,2,-d+1,Blocks.BARREL);
-		p.put(1,2,-d+1,Blocks.LANTERN);
-		p.box(-1,1,0,1,1,0,Blocks.DARK_OAK_PLANKS);
-		p.put(0,2,0,Blocks.LANTERN);
-		p.put(1,2,0,Blocks.POTTED_FERN);
-		for (int s=-1;s<=1;s+=2) {
-			p.stair(s,1,1,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
-			p.stair(s,1,-1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-			p.box(3*s,3,-d+1,3*s,3,-d+1,Blocks.SHROOMLIGHT);
-		}
-		if (h.floors==1) return;
-		for (int i=0;i<5;i++) {
-			p.box(w-1,5,3-i,w-1,5,3-i,Blocks.AIR);
-			p.stair(w-1,i+1,3-i,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-			if (i!=0) p.box(w-1,1,3-i,w-1,i,3-i,Blocks.BOOKSHELF);
-		}
-		p.box(-w+1,6,0,-w+1,7,d-2,Blocks.BOOKSHELF);
-		p.box(-2,6,d-1,1,6,d-1,Blocks.SPRUCE_PLANKS);
-		p.put(-2,7,d-1,Blocks.LANTERN);
-		for (int x=-1;x<=1;x+=2) {
-			p.put(x,6,-d+1,Blocks.WOOL.white());
-			p.box(x,6,-d+2,x,6,-d+3,Blocks.WOOL.red());
-		}
+		FerryLodges.counter(p,colour);
 	}
 
 	private static void pen(KingdomCanvas c) {
@@ -341,12 +233,13 @@ final class HearthVillage {
 		if (!p.near(-9,-8,9,8)) return;
 		p.box(-8,0,-7,8,0,7,Blocks.GRASS_BLOCK);
 		for (int x=-8;x<=8;x++) {
-			if (Math.abs(x)>1) p.put(x,1,7,Blocks.AZALEA_LEAVES);
+			p.put(x,1,7,Blocks.AZALEA_LEAVES);
 			p.put(x,1,-7,Blocks.OAK_LEAVES);
 		}
-		p.box(-1,0,-6,1,0,7,Blocks.COARSE_DIRT);
-		p.box(-1,1,-6,1,1,7,Blocks.AIR);
-		for (int x : new int[]{-5,5}) for (int z : new int[]{-4,3}) {
+		// Keep the long view of the lodge entrance open between the two hedges.
+		p.box(-6,0,-7,-4,0,7,Blocks.COARSE_DIRT);
+		p.box(-6,1,-7,-4,1,7,Blocks.AIR);
+		for (int x : new int[]{-1,5}) for (int z : new int[]{-2,3}) {
 			tree(p.at(x,z,0),17+x+z+n,3,false);
 			p.put(x+2,1,z,n==0 ? Blocks.MELON : Blocks.BEEHIVE);
 		}

@@ -113,7 +113,7 @@ final class KingdomLandscape {
 			KingdomStreets.paint(streets.finished());
 			verges(c,town,used,cx,cz);
 			CrownLandmarks.paint(c.finished());
-			PrismCourt.gate(c,0,ColourKingdom.RETURN_Z,0,1,c.accent,c.glass);
+			PrismCourt.gate(c,0,ColourKingdom.RETURN_Z);
 			KingdomGardens.plant(c);
 		}
 		if (!hub) for (int side=0;side<4;side++) {

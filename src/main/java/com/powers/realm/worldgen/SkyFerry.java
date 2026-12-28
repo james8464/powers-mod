@@ -3,14 +3,11 @@ package com.powers.realm.worldgen;
 import net.minecraft.world.level.block.Block;
 import static net.minecraft.world.level.block.Blocks.AIR;
 import static net.minecraft.world.level.block.Blocks.BONE_BLOCK;
-import static net.minecraft.world.level.block.Blocks.BOOKSHELF;
 import static net.minecraft.world.level.block.Blocks.BRICKS;
 import static net.minecraft.world.level.block.Blocks.CALCITE;
-import static net.minecraft.world.level.block.Blocks.CARTOGRAPHY_TABLE;
 import static net.minecraft.world.level.block.Blocks.CONCRETE;
 import static net.minecraft.world.level.block.Blocks.CUT_COPPER;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_FENCE;
-import static net.minecraft.world.level.block.Blocks.DARK_OAK_LOG;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_WOOD;
 import static net.minecraft.world.level.block.Blocks.DARK_PRISMARINE;
@@ -23,12 +20,10 @@ import static net.minecraft.world.level.block.Blocks.LANTERN;
 import static net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT;
 import static net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE;
 import static net.minecraft.world.level.block.Blocks.POLISHED_DIORITE;
-import static net.minecraft.world.level.block.Blocks.POLISHED_TUFF_SLAB;
 import static net.minecraft.world.level.block.Blocks.PRISMARINE;
 import static net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
 import static net.minecraft.world.level.block.Blocks.SHROOMLIGHT;
-import static net.minecraft.world.level.block.Blocks.SPRUCE_LOG;
 import static net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
 import static net.minecraft.world.level.block.Blocks.STAINED_GLASS;
 import static net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_WOOD;
@@ -175,7 +170,7 @@ final class SkyFerry {
 			c.box(x,y,z,x,99,z,STRIPPED_DARK_OAK_WOOD);
 			c.put(x,100,z, d==width || end==38 ? BRASS : SPRUCE_PLANKS);
 			if (d==width || end==38) {
-				c.put(x,101,z,DARK_OAK_FENCE);
+				SkyHarbour.rail(c,x,101,z,d==width, end>=26, (x<7)==(z<-15));
 				if (x%8==0) {
 					c.put(x,101,z,STRIPPED_DARK_OAK_WOOD);
 					c.put(x,102,z,LANTERN);
@@ -202,44 +197,13 @@ final class SkyFerry {
 				else b=(h/7)%2==0?BRICKS:CALCITE;
 				if (b!=AIR) c.put(x,100+h,z,b);
 			}
-			if(r==9)c.put(x,138,z,DARK_OAK_FENCE);
+			if (r==9) c.put(x,138,z,DEEPSLATE_BRICKS);
 		}
 		c.box(18,154,-18,18,160,-18,DARK_OAK_FENCE);
 		for(int x=19;x<33;x++) {
 			int h=x<25 ? 160 : x<29 ? 159 : 160;
 			c.box(x,h-2,-18,x,h,-18,x<27?WOOL.red():WOOL.white());
 		}
-		cabin(c,-10,-14,10,7);
-		cabin(c,33,-9,5,4);
-		for (int n=-26;n<=34;n++) {
-			int z=-3-(int)Math.round(.002*(n-6)*(n-6));
-			int h=110+(n-4)*(n-4)/97;
-			c.put(n,h,z,DARK_OAK_FENCE);
-			if (n%5==0) c.put(n,h-1,z,LANTERN);
-		}
-		for (int x : new int[]{-26,34}) c.box(x,101,-3-(int)Math.round(.002*(x-6)*(x-6)),x,120,
-				-3-(int)Math.round(.002*(x-6)*(x-6)),SPRUCE_LOG);
-	}
-
-	private static void cabin(KingdomCanvas c,int cx,int cz,int width,int depth) {
-		for(int x=-width-1;x<=width+1;x++) for(int z=-depth-2;z<=depth+2;z++) {
-			int a=Math.abs(x), b=Math.abs(z), X=cx+x,Z=cz+z;
-			int eave=width+103, top=eave+depth+1-b;
-			if (a<=width && b<=depth && (a==width || b==depth)) {
-				c.box(X,101,Z,X,top-1,Z,a==width && b==depth || x%5==0 ? DARK_OAK_LOG : CALCITE);
-				c.put(X,102,Z,SPRUCE_PLANKS);
-				if (b==depth && a%5>=2 && a%5<=3) {
-					c.box(X,103,Z,X,eave-2,Z,STAINED_GLASS.orange());
-					c.box(X,103,Z-Integer.signum(z),X,eave-2,Z-Integer.signum(z),SHROOMLIGHT);
-				}
-				if (z==depth && a<=1) c.box(X,101,Z,X,104,Z,AIR);
-				if (a==width) c.put(X,eave-1,Z,STRIPPED_DARK_OAK_WOOD);
-			}
-			c.box(X,top-1,Z,X,top,Z,a>width || b>depth ? DEEPSLATE_TILES : b==0 ? BRASS : DARK_PRISMARINE);
-		}
-		c.box(cx-3,101,cz-2,cx-2,108+width+depth,cz-1,BRICKS);
-		c.box(cx-3,108+width+depth,cz-2,cx-2,108+width+depth,cz-1,POLISHED_TUFF_SLAB);
-		c.box(cx-1,101,cz-depth+1,cx+2,103,cz-depth+1,BOOKSHELF);
-		c.put(cx+width-2,101,cz,CARTOGRAPHY_TABLE);
+		SkyHarbour.paint(c);
 	}
 }

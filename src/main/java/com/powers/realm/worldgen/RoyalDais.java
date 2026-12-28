@@ -33,6 +33,27 @@ final class RoyalDais {
 					Blocks.CHERRY_STAIRS, Blocks.CHERRY_SLAB,
 					new String[]{"..XXX..", "X..X..X", "XXXXXXX", ".X.X.X.", "..XXX..", "...X...", "..X.X.."})
 	};
+	// Front elevations, read from the top down. Keep the pierced areas open to the
+	// larger work behind them. The seat itself stays at player height in every hall.
+	private static final String[][] BACKS = {
+			{"...o...", ".o.+.o.", ".x+*+x.", ".x/v/x.", ".+v/v+.", ".xvvvx.", ".xxxxx."}, // falcon
+			{"..xxx..", ".x+*+x.", "x+v/v+x", "xv/v/vx", ".ov/vo.", ".xvvvx.", ".+xxx+."}, // loom
+			{"..o.o..", ".o+x+o.", ".+*+*+.", ".xv/vx.", ".+/o/+.", ".xvvvx.", ".+xxx+."}, // lyre
+			{".ox....", "..xx..o", "x..*xxx", "xxxx.x.", ".xv/v+.", ".+//vx.", ".xxxxxx"}, // budding fork
+			{"o.....o", "xx.o.xx", ".x+*+x.", ".+/v/+.", ".xv/vx.", ".x/v/x.", ".xx+xx."}, // wave
+			{"..xxxo.", ".xx....", "ox..*..", ".x..xx.", ".x/vvo.", ".ovv/x.", ".xxxxx."}, // crescent
+			{"...*...", "x.xxx.x", "xx+++xx", ".o...o.", ".xv/vx.", ".+/v/+.", ".xxxxx."}  // bridge
+	};
+	private static final Block[] THREAD={
+			Blocks.DYED_TERRACOTTA.red(), Blocks.WOOL.yellow(), Blocks.WOOL.yellow(),
+			Blocks.WOOL.lime(), Blocks.WOOL.lightBlue(), Blocks.WOOL.lightBlue(), Blocks.WOOL.magenta()
+	};
+	private static final Block[] CARVINGS={
+			Blocks.GILDED_BLACKSTONE, Blocks.CHISELED_COPPER.waxed().exposed(),
+			Blocks.GOLD_BLOCK, Blocks.FLOWERING_AZALEA_LEAVES,
+			Blocks.CHISELED_QUARTZ_BLOCK, Blocks.LAPIS_BLOCK, Blocks.STRIPPED_MANGROVE_WOOD
+	};
+
 	// Recession of the front edge, measured from the centre line to each side.
 	// The three steps on the processional way always lead to the same floor.
 	private static final int[][] TREADS={
@@ -129,18 +150,37 @@ final class RoyalDais {
 				else if (y<3) c.put(x,y+1,lip,k.slab);
 			}
 			if (wing<=4) c.box(x,3,-40,x,3,Math.min(-30,edge-3),wing==4 ? k.edge : k.cloth);
-			if (wing<=1) {
-				c.stair(x,4,-36,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-				c.box(x,4,-37,x,6-wing,-37,k.cloth);
-				c.box(x,4,-38,x,7-wing,-38,k.frame);
-				c.put(x,7-wing,-37,wing==0 ? c.lamp : k.edge);
-			}
 		}
+		var back=BACKS[c.index];
+		for (int row=0;row<back.length;row++) for (int x=-3;x<=3;x++) {
+			char part=back[row].charAt(x+3);
+			if (part=='.') continue;
+			Block face=switch (part) {
+				case 'v' -> k.cloth;
+				case '/' -> THREAD[c.index];
+				case '+' -> k.edge;
+				case 'o' -> CARVINGS[c.index];
+				case '*' -> c.lamp;
+				default -> c.index==3 ? Blocks.STRIPPED_SPRUCE_WOOD : c.index==5 ? Blocks.POLISHED_BASALT : k.frame;
+			};
+			// Double the stiles on the back. Keep the upholstery in shadow
+			// between the projecting posts and turn the carving onto the ends.
+			int y=10-row;
+			c.put(x,y,-38,k.frame);
+			c.put(x,y,-37,face);
+			if (Math.abs(x)==2 && part=='o') c.put(x,y,-36,face);
+		}
+		c.stair(0,4,-36,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
 		for (int s:SIDES) {
-			c.box(2*s,4,-37,2*s,5,-35,k.frame);
-			c.put(2*s,6,-35,k.slab);
-			c.box(2*s,6,-37,2*s,7,-37,k.edge);
-			c.put(2*s,8,-37,k.slab);
+			int x=2*s;
+			c.stair(s,4,-36,k.stair,s>0 ? Direction.EAST : Direction.WEST);
+			c.box(x,4,-36,x,5,-36,k.frame);
+			c.put(x,4,-35,CARVINGS[c.index]);
+			c.put(x,5,-35,k.slab);
+			c.put(x,6,-36,k.slab);
+			c.put(x,3,-30,c.lamp);
+			c.put(x,3,-31,k.edge);
+			c.put(x,3,-32,k.cloth);
 		}
 	}
 }

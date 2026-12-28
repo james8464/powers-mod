@@ -11,13 +11,13 @@ enum HousePlan {
 	// Each avenue has eleven surveyed addresses, west bank first. S and L refer to the
 	// shorter side wing and the recessed porch. The southern flagship has its own design.
 	private static final String[][] STREETS={
-			{"HLSHTSTLSHL","TTLHSSHTLSH","SHTLLHLSHST","LSHSTTHSHLS"},
-			{"LTLSHHLSHST","HLSTHTSHLLT","TSHLHLLTSHS","SHTTLLTHLSL"},
-			{"LSHSLTHSTLH","SLTLTHSHHSL","HHSLTHLTSST","THSHLLSTTHH"},
+			{"HLSHTSTTSHL","TTLHSSHHLSH","SHTLLHLSHHT","LSHSTTHSHTS"},
+			{"LTLSHHLSHST","HLSTHTSHLLT","TSHLHLLTSHS","SHTTLLTHLHL"},
+			{"LSHSLTHLTLH","SLTLTHSHHSL","HHSLTHLTSST","THSHLLSTTHH"},
 			{"HLLSHSLTLSH","TLLHTHLSSLT","LLHSHLLTHTS","SSHLTHSHLLT"},
-			{"THLTTSTSHSL","HSTLSTTTLSH","LTTSHTTHSLS","TTLLHTSHLST"},
-			{"SLHTTSTHLLS","SSHHTTLSLTH","THSLTSHLSTT","LSTTHTSHHSL"},
-			{"LLSTLHTLSHL","HTLTLSSTHLL","STLLHHLSLTH","TLHTHTSHSLL"}
+			{"THLTTSTSHSL","HSTLSTTTLSH","LTTSHTTHLLS","TTLLHTSHLST"},
+			{"SLHTTSTHLLS","SSHHTTLSLTL","THSLTSHLSTT","LSTTHTHHHSL"},
+			{"LLSTLHTTSHL","HTLTLSSTHLL","STLLHHLSLTH","TLHTHTSHSTL"}
 	};
 
 	static HousePlan street(int city,int side,int address) {
@@ -53,7 +53,7 @@ enum HousePlan {
 		boolean twin=(this==TWIN || this==SALTBOX && levels==1) && !terrace;
 		int offset=sideRoof ? Math.min(3,(w-3)/2) : 0;
 		p.box(-w,0,-d,w,0,d,m.foot());
-		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
+		p.box(-w+1,0,-d+1,w-1,0,d-1,HouseRooms.floor(p,seed));
 		for (int level=0;level<levels;level++) {
 			int y=level*6;
 			boolean top=level+1==levels;

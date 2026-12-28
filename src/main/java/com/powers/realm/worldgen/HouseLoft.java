@@ -20,6 +20,7 @@ final class HouseLoft {
 	}
 
 	static void raise(KingdomLot p,int w,int d,int y,int seed,HouseStyle m) {
+		var field=HouseTiles.field(m);
 		for (int x=-w-1;x<=w+1;x++) {
 			if (!p.near(x,-d-1,x,d+1)) continue;
 			int t=w+1-Math.abs(x);
@@ -34,10 +35,11 @@ final class HouseLoft {
 			}
 			for (int z=-d-1;z<=d+1;z++) {
 				boolean edge=Math.abs(z)>d;
-				p.box(x,low,z,x,h,z,edge || t==0 ? m.post() : m.roof());
+				var tile=field.course(p.c.index,t,z,seed+Integer.signum(x));
+				p.box(x,low,z,x,h,z,edge || t==0 ? m.post() : tile.block());
 				if (x==0 || t>=3 && t%2==1)
-					p.put(x,h+1,z,edge ? m.slab() : m.ridge());
-				else p.stair(x,h+1,z,edge ? m.stair() : m.tile(),x<0 ? Direction.EAST : Direction.WEST);
+					p.put(x,h+1,z,edge ? m.slab() : tile.slab());
+				else p.stair(x,h+1,z,edge ? m.stair() : tile.stair(),x<0 ? Direction.EAST : Direction.WEST);
 			}
 		}
 		for (int end:CrownLandmarks.SIDES) {

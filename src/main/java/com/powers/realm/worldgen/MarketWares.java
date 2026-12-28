@@ -11,9 +11,35 @@ final class MarketWares {
 	static void display(KingdomLot p,int seed) {
 		var m=HouseStyle.of(p);
 		boolean supplier=(seed&1)==0;
-		p.box(-3,4,-3,2,4,-3,m.timber());
+		p.box(-4,4,-3,4,4,-3,m.timber());
 		p.box(-3,5,-3,-3,5,-3,m.post());
 		p.box(2,5,-3,2,5,-3,m.post());
+		// Corner brackets carry the lights and keep the centre of the awning open.
+		for (int side:CrownLandmarks.SIDES) {
+			p.put(side*4,1,3,m.foot());
+			p.put(side*4,3,3,m.slab());
+			p.corbel(side*3,4,2,m.stair(),side<0 ? Direction.WEST : Direction.EAST);
+			p.box(side*4,5,-3,side*4,5,2,m.post());
+			p.box(side*4,1,-2,side*4,1,-1,m.timber());
+			p.shutter(side*4,1,0,m.screen());
+			if (seed%3==0) {
+				p.put(side*4,6,3,m.post());
+				p.stair(side*4,7,3,m.tile(),side<0 ? Direction.EAST : Direction.WEST);
+			}
+		}
+		if (seed%3==0) {
+			p.box(0,5,3,0,8,3,m.post());
+			for(int side:CrownLandmarks.SIDES) p.across(side,6,2,m.transom());
+			p.put(0,7,4,p.c.lamp);
+			p.shutter(0,6,4,m.screen());
+		}
+		if (supplier) {
+			p.workstation(-4,2,-1,Blocks.BARREL);
+			p.put(4,2,-2,HouseFront.pot(p.c.index));
+		} else {
+			p.put(-4,2,-1,Blocks.LANTERN);
+			p.workstation(4,2,-2,Blocks.CRAFTING_TABLE);
+		}
 		p.workstation(-3,1,-3,Blocks.BARREL);
 		p.workstation(2,1,-3,Blocks.BARREL);
 		for (int i=-3;i<=3;i++) if (i!=0) p.shutter(i,1,3,m.screen());
@@ -103,6 +129,11 @@ final class MarketWares {
 		// Only one of the storage bays faces the street. Leave the other open
 		// to take a handcart, with its load roped to the back rail.
 		p.box(-3,4,-3,3,4,-3,m.timber());
+		p.box(-3,5,0,3,5,0,m.post());
+		for (int d:CrownLandmarks.SIDES) {
+			p.box(d*3,1,-3,d*3,2,-2,m.foot());
+			p.shutter(d*2,1,0,m.screen());
+		}
 		if ((seed&1)==0) {
 			p.box(-2,1,0,2,1,0,m.timber());
 			p.put(-2,2,0,HouseFront.pot(p.c.index));

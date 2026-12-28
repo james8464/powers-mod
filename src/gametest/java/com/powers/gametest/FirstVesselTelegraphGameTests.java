@@ -1,6 +1,10 @@
 package com.powers.gametest;
 
 import com.powers.PowersEntities;
+import com.powers.PowersItems;
+import com.powers.realm.ColourKingdom;
+import com.powers.realm.KingdomAnswers;
+import net.minecraft.world.InteractionHand;
 import com.powers.player.PlayerPowers;
 import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.AbilityActivationService;
@@ -21,6 +25,59 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 /** Live target, counterplay and damage checks for bosses and Shadow. */
 public final class FirstVesselTelegraphGameTests {
+	@GameTest(padding=32)
+	public void sevenThronesCanRecallOnlyTheirOwnGift(GameTestHelper h) {
+		var level=h.getLevel();
+		var spot=new BlockPos(3,50,7);
+		var boss=h.spawn(PowersEntities.FIRST_VESSEL,spot);
+		boss.setNoAi(true);
+		boss.setNoGravity(true);
+		h.runBeforeTestEnd(boss::discard);
+		var player=RiteTestPilot.survival(h);
+		player.setNoGravity(true);
+		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.north(6))),0,0);
+		var data=PlayerPowers.get(player);
+		var stones=java.util.List.of(PowersItems.RED_CRYSTAL,PowersItems.ORANGE_CRYSTAL,PowersItems.YELLOW_CRYSTAL,
+				PowersItems.GREEN_CRYSTAL,PowersItems.BLUE_CRYSTAL,PowersItems.INDIGO_CRYSTAL,PowersItems.VIOLET_CRYSTAL);
+		var keys=new java.util.HashSet<String>();
+		for (var k:ColourKingdom.ALL) {
+			var main=k.ordinal()%2==0?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND;
+			String power=KingdomAnswers.gift(k);
+			h.assertTrue(keys.add(power) && KingdomAnswers.kingdom(power)==k,"Ambiguous power "+power);
+			h.assertTrue(FirstVesselPowerCatalogue.actions().stream().anyMatch(a -> a.powerId().equals(power)),power);
+			player.setItemInHand(main,stones.get(k.ordinal()).getDefaultInstance());
+			player.setShiftKeyDown(true);
+			h.assertTrue(!KingdomAnswers.answer(level,boss,player,power),"Unlearned fare "+power);
+			data.discoverRealmMemory("bellwake_fare_"+k.id());
+			for (var other:ColourKingdom.ALL) if (other!=k)
+				h.assertTrue(!KingdomAnswers.answer(level,boss,player,KingdomAnswers.gift(other)),"Wrong colour "+power);
+			player.setShiftKeyDown(false);
+			h.assertTrue(!KingdomAnswers.answer(level,boss,player,power),"Standing "+power);
+			player.setShiftKeyDown(true);
+			h.assertTrue(KingdomAnswers.answer(level,boss,player,power),"Correct answer failed "+power);
+			h.assertTrue(!KingdomAnswers.answer(level,boss,player,power),"Repeated "+power);
+			h.assertTrue(player.getItemInHand(main).is(stones.get(k.ordinal())),"Consumed crystal");
+			player.setItemInHand(main,net.minecraft.world.item.ItemStack.EMPTY);
+		}
+		player.setItemInHand(InteractionHand.MAIN_HAND,PowersItems.RED_CRYSTAL.getDefaultInstance());
+		com.powers.testing.TestingOverrides.setCooldownsDisabled(player.getUUID(),true);
+		h.runBeforeTestEnd(() -> com.powers.testing.TestingOverrides.clear(player.getUUID()));
+		h.assertTrue(!KingdomAnswers.answer(level,boss,player,"world_suture"),"Bypassed storm seals");
+		h.assertTrue(!KingdomAnswers.answer(level,boss,player,"last_firmament"),"Bypassed firmament");
+		h.assertTrue(KingdomAnswers.answer(level,boss,player,"fireball"),"Testing cooldown override");
+		h.setBlock(spot.north(3).above(),Blocks.STONE);
+		h.setBlock(spot.north(3).above(2),Blocks.STONE);
+		h.assertTrue(!KingdomAnswers.answer(level,boss,player,"fireball"),"Parried through wall");
+		h.setBlock(spot.north(3).above(),Blocks.AIR);
+		h.setBlock(spot.north(3).above(2),Blocks.AIR);
+		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.north(33))),0,0);
+		h.assertTrue(!KingdomAnswers.answer(level,boss,player,"fireball"),"Unlimited range");
+		player.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.north(6))),0,0);
+		player.setItemInHand(InteractionHand.OFF_HAND,net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+		h.assertTrue(!KingdomAnswers.answer(level,boss,player,"fireball"),"Bypassed amethyst");
+		h.succeed();
+	}
+
 	@GameTest(maxTicks = 80, padding = 32)
 	public void twoAimedBoltsBreakWorldSutureBeforeRelease(GameTestHelper h) throws Exception {
 		var level = h.getLevel();

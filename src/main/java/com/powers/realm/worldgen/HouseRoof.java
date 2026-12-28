@@ -30,10 +30,12 @@ final class HouseRoof {
 				gable(p.at(0,0,1),d,w,y,seed,m);
 				windows(p.at(0,d,0),w,y,seed,m);
 				if (w>=7) dormer(p.at(0,-d,2),y,seed+1,m);
+				else if (seed%2==0) HouseTiles.eyebrow(p.at(0,-d,2),y,m,city,false);
 			} else {
 				gable(p,w,d,y,seed,m);
 				if (d>=6) windows(p.at(-w,0,1),d,y,seed,m);
 				if (d>=7) dormer(p.at(w,0,3),y,seed+1,m);
+				else if (w>=5 || seed%2==0) HouseTiles.eyebrow(p.at(w,1,3),y,m,city,false);
 			}
 			// Small hidden wells of light keep the space above the plaster ceiling safe.
 			for (int x=-w+2; x<=w-2; x+=5)
@@ -46,8 +48,8 @@ final class HouseRoof {
 	private static void pair(KingdomLot p,int w,int d,int y,int seed,HouseStyle m) {
 		int join=w>5 ? 1 : 0;
 		int overlap=seed%2==0 ? 1 : 2;
-		loft(p,-w-1,join,d,overlap,y,2,m);
-		loft(p,join,w+1,d,3-overlap,y,0,m);
+		loft(p,-w-1,join,d,overlap,y,2,m,seed);
+		loft(p,join,w+1,d,3-overlap,y,0,m,seed+3);
 		for (int z=1-d;z<=d;z++) p.put(join,y+1,z,m.ridge());
 		p.put(join,y,d+1,m.post());
 		// On a one-storey shop the canopy already carries a lantern at y=3.
@@ -58,9 +60,10 @@ final class HouseRoof {
 		}
 	}
 
-	private static void loft(KingdomLot p,int left,int right,int d,int projection,int y,int lift,HouseStyle m) {
+	private static void loft(KingdomLot p,int left,int right,int d,int projection,int y,int lift,HouseStyle m,int seed) {
 		if (!p.near(left,-d-1,right,d+projection)) return;
 		int front=d+projection-1;
+		var tile=HouseTiles.field(m);
 		int centre=(left+right)/2;
 		boolean steep=p.c.index==0 || p.c.index==5;
 		boolean stepped=p.c.index==4 || p.c.index==5;
@@ -90,7 +93,8 @@ final class HouseRoof {
 			int base=y+(steep ? prev+prev/2 : prev)+(prev>0 ? lift : 0);
 			for (int z=-d-1;z<=front+1;z++) {
 				boolean edge=z==front+1 || z==-d-1;
-				p.box(x,Math.min(base+1,h),z,x,h,z,edge || i==0 ? m.post() : m.roof());
+				var course=tile.course(p.c.index,i,z,seed);
+				p.box(x,Math.min(base+1,h),z,x,h,z,edge || i==0 ? m.post() : course.block());
 				if (edge && stepped && i>0) {
 					p.put(x,h+1,z,m.upper());
 					p.put(x,h+2,z,m.slab());
@@ -102,7 +106,7 @@ final class HouseRoof {
 					p.put(x,h+2,z,m.ridge());
 				} else if (i==0 && (x==left && left>=0 || x==right && right<=1)) {
 					p.put(x,h+1,z,m.ridge());
-				} else p.stair(x,h+1,z,edge ? m.stair() : m.tile(),x<centre ? Direction.EAST : Direction.WEST);
+				} else p.stair(x,h+1,z,edge ? m.stair() : course.stair(),x<centre ? Direction.EAST : Direction.WEST);
 			}
 		}
 		if(p.c.index==6) {
@@ -118,6 +122,19 @@ final class HouseRoof {
 		}
 		int apex=(right-left)/2;
 		int top=y+lift+apex+(steep ? apex/2 : 0);
+		// Turn the blank back of the loft into a glazed, timbered hay door.
+		if (top>=y+4) {
+			p.box(left+1,y,-d-1,right-1,y,-d-1,m.post());
+			p.box(centre,y+1,-d,centre,top-2,-d,p.c.lamp);
+			p.box(centre,y+1,-d-1,centre,top-2,-d-1,p.c.glass);
+			for(int side:CrownLandmarks.SIDES) {
+				p.box(centre+side,y+1,-d,centre+side,top-3,-d,m.post());
+				p.at(centre+side,-d-1,2).shutter(0,y+1,0,m.screen());
+			}
+			p.put(centre,top-1,-d-1,m.post());
+		}
+		if (lift>0 && apex>=3 && seed%2==0)
+			HouseTiles.eyebrow(p.at(left+1,1,1),y,m,p.c.index,true);
 		if (apex>=3) {
 			if (p.c.index!=6) p.put(centre,y+1,front+1,HouseFront.pot(p.c.index));
 			p.box(centre,top-1,front+1,centre,top,front+1,m.post());
@@ -165,17 +182,18 @@ final class HouseRoof {
 	private static void hip(KingdomLot p, int w, int d, int y, int seed, HouseStyle m) {
 		boolean curved=p.c.index==3 || p.c.index==6;
 		int depth=Math.min(w,d)+1;
+		var field=HouseTiles.field(m);
 		for (int i=0; i<depth; i++) {
 			int a=w+1-i, b=d+1-i;
 			int h=y+(curved ? Math.max(0,i-2) : i/2);
 			for (int s=-1; s<=1; s+=2) {
 				for (int x=-a; x<=a; x++) {
 					boolean tip=curved && i==0 && Math.abs(x)>=a-1;
-					hipTile(p,x,h,s*b,s<0 ? Direction.SOUTH : Direction.NORTH,i,curved,tip,m);
+					hipTile(p,x,h,s*b,s<0 ? Direction.SOUTH : Direction.NORTH,i,curved,tip,m,field.course(p.c.index,i,x,seed+s));
 				}
 				for (int z=1-b; z<b; z++) {
 					boolean tip=curved && i==0 && Math.abs(z)==b-1;
-					hipTile(p,s*a,h,z,s<0 ? Direction.EAST : Direction.WEST,i,curved,tip,m);
+					hipTile(p,s*a,h,z,s<0 ? Direction.EAST : Direction.WEST,i,curved,tip,m,field.course(p.c.index,i,z,seed-s));
 				}
 				if (curved) {
 					p.put(a*s,h+1,b,m.post());
@@ -193,15 +211,16 @@ final class HouseRoof {
 			}
 		}
 		if (seed%3!=1) dormer(p.at(0,d,0),y,seed,m);
+		if (w>=5 && seed%2!=0) HouseTiles.eyebrow(p.at(-w,1,1),y,m,p.c.index,false);
 	}
 
 	private static void hipTile(KingdomLot p, int x, int y, int z, Direction face, int i,
-	                            boolean curved, boolean tip, HouseStyle m) {
+	                            boolean curved, boolean tip, HouseStyle m, HouseTiles tile) {
 		if (i==0) p.corbel(x,y-1,z,m.stair(),face);
-		p.put(x,y,z,i==0 ? m.post() : m.roof());
+		p.put(x,y,z,i==0 ? m.post() : tile.block());
 		if (tip) p.put(x,y+1,z,m.post());
-		else if (curved && i>=2) p.stair(x,y+1,z,m.tile(),face);
-		else if (curved ? i==1 : i%2==1) p.put(x,y+1,z,m.ridge());
+		else if (curved && i>=2) p.stair(x,y+1,z,tile.stair(),face);
+		else if (curved ? i==1 : i%2==1) p.put(x,y+1,z,tile.slab());
 	}
 
 	private static void gable(KingdomLot p, int w, int d, int y, int seed, HouseStyle m) {
@@ -209,6 +228,7 @@ final class HouseRoof {
 		boolean steep=colour==0 || colour==5;
 		boolean stepped=colour==5 || colour==4 && seed%2==0;
 		int previous=y-1;
+		var field=HouseTiles.field(m);
 		for (int i=0; i<=w+1; i++) {
 			int rise=i+(steep ? Math.max(0,i-2)/2 : 0);
 			if (colour==4) rise+=Math.min(i,2);
@@ -242,7 +262,9 @@ final class HouseRoof {
 					} else if (colour==5 && !edge && drift(seed,i,v,s,w)) {
 						p.put(x,h+1,v,Blocks.SNOW);
 					} else {
-						p.stair(x,h+1,v,edge ? m.stair() : m.tile(),s<0 ? Direction.EAST : Direction.WEST);
+						var course=field.course(colour,i,v,seed+s);
+						if (!edge && course!=field) p.box(x,previous+1,v,x,h,v,course.block());
+						p.stair(x,h+1,v,edge ? m.stair() : course.stair(),s<0 ? Direction.EAST : Direction.WEST);
 					}
 				}
 			}
@@ -259,6 +281,7 @@ final class HouseRoof {
 				face.corbel(sign,y+4,1,m.stair(),sign<0 ? Direction.WEST : Direction.EAST);
 			}
 			face.put(0,y+4,1,m.timber());
+			HouseTiles.truss(face,y,w,previous-y,m);
 			if (colour==4 && s>0) {
 				face.box(0,y+6,0,0,y+6,1,m.post());
 				face.box(0,y+3,1,0,y+5,1,Blocks.IRON_CHAIN);

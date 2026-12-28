@@ -28,6 +28,38 @@ import java.util.Set;
 
 /** Real gate polling, channel revalidation, destination checks and the arrival latch on a server pilot. */
 public final class KingdomPassageGameTests {
+	@GameTest(maxTicks = 240)
+	public void compassTeachesAllSevenCountersWithoutGrantingFares(GameTestHelper h) {
+		var reader = RiteTestPilot.survival(h);
+		var messages = BossControlResponseGameTests.capture(reader);
+		var middle = h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		h.assertTrue(middle != null, "Missing Middleworld");
+		var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+		reader.setItemInHand(hand, net.minecraft.world.item.Items.BRUSH.getDefaultInstance());
+		for (var city : ColourKingdom.ALL) {
+			h.runAfterDelay(1 + city.ordinal() * 30, () -> {
+				var pos = new BlockPos(ColourKingdom.HUB_X + city.markerX(), 64, ColourKingdom.HUB_Z + city.markerZ());
+				reader.stopUsingItem();
+				reader.teleportTo(middle, pos.getX()+.5, 65, pos.getZ()+.5, Set.of(), 0, 90, false);
+				h.assertTrue(middle.getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed()), city.title());
+				reader.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+				reader.startUsingItem(hand);
+			});
+			// A connectionless pilot needs a real use-item tick each server tick.
+			for (int j = 2; j <= 27; j++) h.runAfterDelay(j + city.ordinal() * 30, reader::doTick);
+			h.runAfterDelay(28 + city.ordinal() * 30, () -> {
+				long lessons = messages.stream().filter(packet -> packet.content().getContents() instanceof TranslatableContents text
+						&& text.getKey().equals("boss.powers.first_vessel.lesson")).count();
+				h.assertTrue(lessons == city.ordinal() + 1, city.title() + " expected one lesson per plate, got " + lessons);
+			});
+		}
+		h.runAfterDelay(214, () -> {
+			h.assertTrue(PlayerPowers.get(reader).realmMemories().stream().noneMatch(id -> id.startsWith("bellwake_fare_")),
+					"The Hub cannot grant a throne receipt");
+			h.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 340)
 	public void sevenThronesYieldOnePersonalFareBook(GameTestHelper h) {
 		var reader = RiteTestPilot.survival(h);

@@ -32,6 +32,7 @@ class CrownLandmarksTest {
 	@Test
 	void everyCapitalHasItsOwnSkylineAndWalkableThroneAndWorkshop() {
 		var shapes = new HashSet<Integer>();
+		var seats = new HashSet<Long>();
 		int[][] hallStations={{6,5},{-9,-22},{9,-18},{9,-23},{8,-12},{9,-7},{9,-20}};
 		Block[] tools={Blocks.SMOKER,Blocks.CRAFTING_TABLE,Blocks.NOTE_BLOCK,Blocks.COMPOSTER,
 				Blocks.CARTOGRAPHY_TABLE,Blocks.CARTOGRAPHY_TABLE,Blocks.LOOM};
@@ -70,6 +71,7 @@ class CrownLandmarksTest {
 			checkSupports(blocks,volume,name);
 			checkGalleries(blocks,name);
 			checkRoyalCraft(index,blocks);
+			checkGate(index,blocks);
 			assertTrue(materials.size() >= 13, name);
 			assertTrue(Arrays.stream(skyline).max().orElseThrow() >= 105, name);
 			assertTrue(Arrays.stream(skyline).filter(h -> h >= 4).count() >= 125, name);
@@ -85,6 +87,7 @@ class CrownLandmarksTest {
 				}
 			}
 			assertTrue(blocks[at(0, -36)+4*AREA].is(Blocks.DARK_OAK_STAIRS), name);
+			assertTrue(seats.add(checkChair(blocks)), name + " copied another chair profile");
 			int desk = at(STATIONS[index][0], STATIONS[index][1]);
 			assertTrue(Set.of(Blocks.CARTOGRAPHY_TABLE, Blocks.CRAFTING_TABLE, Blocks.FLETCHING_TABLE)
 					.contains(blocks[desk+AREA].getBlock()), name);
@@ -206,8 +209,43 @@ class CrownLandmarksTest {
 		}
 	}
 
-	// The surrounding ground is supplied separately. Above it every beam, branch and
-	// fixture should have a six-face connection back to one of the ground-floor blocks.
+	private static void checkGate(int city, BlockState[] blocks) {
+		for (int s : new int[]{-1,1}) {
+			switch (city) {
+				case 0 -> assertTrue(blocks[at(9*s,36)+25*AREA].is(Blocks.CHISELED_COPPER.waxed().exposed()));
+				case 1 -> assertTrue(blocks[at(9*s,40)+(s<0 ? 10 : 12)*AREA].is(s<0 ? Blocks.RAW_COPPER_BLOCK : Blocks.GOLD_BLOCK));
+				case 2 -> {
+					assertTrue(blocks[at(8*s,49)+2*AREA].is(Blocks.BELL));
+					assertNull(blocks[at(8*s,50)+2*AREA], "bell must be usable from street");
+				}
+				case 3 -> {
+					int p=at(9*s,50)+AREA;
+					assertTrue(blocks[p].is(Blocks.WATER));
+					for (int d : new int[]{-WIDTH,WIDTH,-2,2}) assertTrue(blocks[p+d].isSolidRender());
+				}
+				case 4 -> assertTrue(blocks[at(2*s,58)+30*AREA].is(Blocks.POLISHED_BLACKSTONE));
+				case 5 -> assertTrue(blocks[at(14*s,s<0 ? 63 : 65)+2*AREA].is(Blocks.LODESTONE));
+				case 6 -> assertTrue(blocks[at(14*s,51)+(s<0 ? 28 : 24)*AREA].is(Blocks.POLISHED_BLACKSTONE));
+			}
+		}
+	}
+
+	private static long checkChair(BlockState[] blocks) {
+		// The brush target must remain visible from the steps. The empty space
+		// over the seat is also where a visitor stands to look back at the city.
+		assertTrue(blocks[at(0,-35)+3*AREA].is(Blocks.CUT_COPPER.waxed().exposed()));
+		for (int y=5;y<=7;y++) {
+			assertNull(blocks[at(0,-35)+y*AREA]);
+			assertNull(blocks[at(0,-36)+y*AREA]);
+		}
+		assertNull(blocks[at(0,-35)+4*AREA]);
+		long profile = 0;
+		for (int y=4;y<=10;y++) for (int x=-3;x<=3;x++) {
+			profile = (profile<<1) | (blocks[at(x,-37)+y*AREA]==null ? 0 : 1);
+		}
+		return profile;
+	}
+
 	private static void checkRoyalCraft(int city,BlockState[] blocks) {
 		switch (city) {
 			case 0 -> assertTrue(blocks[at(5,-32)+7*AREA].is(Blocks.SHROOMLIGHT));
@@ -282,6 +320,8 @@ class CrownLandmarksTest {
 		return state!=null && !isRung(state) && !state.is(Blocks.SPRUCE_DOOR);
 	}
 
+	// The surrounding ground is supplied separately. Above it every beam, branch and
+	// fixture should have a six-face connection back to one of the ground-floor blocks.
 	private static void checkSupports(BlockState[] blocks,int volume,String name) {
 		BitSet visited=new BitSet(blocks.length);
 		int[] queue=new int[volume],steps={1,-1,WIDTH,-WIDTH,AREA,-AREA};

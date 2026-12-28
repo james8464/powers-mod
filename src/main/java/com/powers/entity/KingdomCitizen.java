@@ -46,6 +46,10 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 		builder.define(KINGDOM, 0);
 	}
 
+	@Override protected net.minecraft.network.chat.Component getTypeName() {
+		return net.minecraft.network.chat.Component.translatable("entity.powers.kingdom_citizen."+kingdom().id());
+	}
+
 	@Override public ColourKingdom kingdom() { return ColourKingdom.ALL.get(getEntityData().get(KINGDOM)); }
 
 	public void settle(ColourKingdom kingdom, BlockPos home, boolean eastWest) {
@@ -74,6 +78,10 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 
 	@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (!player.getItemInHand(hand).isEmpty()) return super.mobInteract(player, hand);
+		// A deliberate question must still work if another visitor just received a wave.
+		if (player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {
+			visitor.sendSystemMessage(com.powers.realm.SevenFares.localAdvice(visitor, kingdom()));
+		}
 		if (level() instanceof ServerLevel && tickCount >= nextGreeting) {
 			getNavigation().stop();
 			acknowledge(player);

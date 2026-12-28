@@ -68,23 +68,8 @@ final class KingdomBuildings {
 	}
 
 	static void windmill(KingdomLot p, int style) {
-		var c = p.c;
-		HousePlan.HALL.raise(p.at(0,-7,0), 6, 6, 3, style);
-		if (p.near(-15,0,15,5)) {
-			p.box(-1,17,0,1,19,4,c.timber);
-			for (int turn = 0; turn < 4; turn++) {
-				int u = turn % 2 == 0 ? 1 : 0, v = 1-u;
-				int sign = turn < 2 ? 1 : -1;
-				for (int i = 2; i <= 15; i++) {
-					for (int j = 0; j <= (i < 5 ? 0 : 4); j++) {
-						int bend = i / 3 - j;
-						int x = sign * (u * i - v * bend), y = 18 + sign * (v * i + u * bend);
-						p.put(x,y,3,j == 0 ? c.timber : j == 4 ? p.cloth() : Blocks.WOOL.white());
-					}
-				}
-			}
-			p.put(0,18,5,c.lamp);
-		}
+		var yard=MillYards.lot(p.c.index,style);
+		yard.mill(p,style);
 		var m=HouseStyle.of(p);
 		p.box(-2,0,0,2,0,23,Blocks.PACKED_MUD);
 		for (int s:CrownLandmarks.SIDES) {
@@ -119,25 +104,7 @@ final class KingdomBuildings {
 				}
 			}
 		}
-		// The granary leans back against the grain yard. The air gap under the roof keeps the hay dry.
-		var shed=p.at(15,-11,1);
-		for (int s:CrownLandmarks.SIDES) {
-			shed.box(s*7,1,-4,s*7,7,-4,m.post());
-			shed.box(s*7,1,3,s*7,7,3,m.post());
-			shed.box(s*7,7,-4,s*7,7,3,m.post());
-		}
-		shed.box(-7,7,3,7,7,3,m.post());
-		shed.box(-7,7,-4,7,7,-4,m.post());
-		for (int z=-5;z<=4;z++) {
-			int h=10-Math.abs(z)/2;
-			shed.box(-8,h,z,8,h,z,m.roof());
-			shed.box(-8,h+1,z,8,h+1,z,m.ridge());
-		}
-		shed.box(-6,1,-3,5,2,0,Blocks.HAY_BLOCK);
-		shed.box(-5,3,-3,0,4,-1,Blocks.HAY_BLOCK);
-		shed.box(3,3,-3,4,3,-2,Blocks.HAY_BLOCK);
-		shed.workstation(5,1,2,Blocks.COMPOSTER);
-		shed.put(-3,1,2,Blocks.WATER_CAULDRON);
+		yard.workshop(p.at(15,-11,1),m);
 		KingdomCourts.tree(p,-16,-9,style+1,5);
 		KingdomCourts.stall(p.at(-14,0,3),style+3);
 
@@ -148,7 +115,8 @@ final class KingdomBuildings {
 		for (int turn = 0; turn < 4; turn++) {
 			KingdomLot wing = p.at(0,0,turn);
 			if (!wing.near(-21,12,21,21)) continue;
-			wing.box(-20,0,13,20,0,20,Blocks.POLISHED_ANDESITE);
+			wing.box(-20,0,13,20,0,20,HouseStyle.of(p).foot());
+			wing.box(-16,0,16,16,0,18,c.timber);
 			wing.box(-20,1,20,20,7,20,c.wall);
 			for (int x = -18; x <= 18; x += 6) {
 				wing.box(x-1,1,13,x+1,1,15,c.base);
@@ -207,8 +175,7 @@ final class KingdomBuildings {
 			gallery.workstation(5*side,2,15,Blocks.LECTERN);
 			gallery.put(7*side,2,15,Blocks.LANTERN);
 			gallery.stair(5*side,1,16,m.stair(),Direction.SOUTH);
-			gallery.box(5*side,10,16,5*side,12,16,Blocks.IRON_CHAIN);
-			gallery.hanging(5*side,9,16);
+
 		}
 		for (int z=10;z<=22;z++) {
 			int h=15+Math.max(0,4-Math.abs(z-16));
@@ -218,7 +185,6 @@ final class KingdomBuildings {
 				else gallery.stair(x,h,z,m.tile(),z<16 ? Direction.SOUTH : Direction.NORTH);
 			}
 		}
-		KingdomCourts.fountain(p,5);
-		for (int i = 0; i < 4; i++) KingdomCourts.tree(p.at(0,0,i), 8, 8, style+i, 3);
+		CloisterHouses.school(c.index,style).furnish(gallery,style);
 	}
 }

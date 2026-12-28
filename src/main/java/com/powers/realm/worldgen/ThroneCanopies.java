@@ -102,6 +102,15 @@ final class ThroneCanopies extends CrownWing {
 				boolean ray=d==0||d==Math.abs(k)||d==Math.abs(k)*2||Math.abs(k)==2*d;
 				c.put(x,h,-41,r<21||ray?c.lamp:r>=64?HONEY:Blocks.STAINED_GLASS.orange());
 				if(ray && r>=49)c.put(x,h,-40,GOLD);
+				// A leaded sun over the lyre. Glaze the bright core in front
+				// so the rays and the carved spokes read against the light.
+				if(r<24) {
+					int ring=d+Math.abs(k);
+					Block glaze=ring==0 ? GOLD : ring==2 ? BRASS :
+							ray ? Blocks.STAINED_GLASS.yellow() : Blocks.STAINED_GLASS.orange();
+					c.put(x,h,-40,glaze);
+					if (ring==4 && (d==0 || k==0)) c.put(x,h,-39,Blocks.CHISELED_SANDSTONE);
+				}
 			}
 		}
 		for(int s:SIDES)for(int i=0;i<4;i++) {

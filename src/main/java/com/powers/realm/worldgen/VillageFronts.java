@@ -22,25 +22,26 @@ final class VillageFronts {
 		if (s<0) {
 			String west=WEST[cross];
 			if (side==0) FirstStreet.shop(q.at(-16,101,3));
-			else cottage(q,s,101+seed%3,5,seed,height(west,0,side),HousePlan.street(cross,side,0));
+			else cottage(q,s,side,101+seed%3,5,seed,height(west,0,side),HousePlan.street(cross,side,0));
 			KingdomCourts.tree(q,-9,114,seed,4);
 			HouseYards.paint(q.at(-18,117,turn),side,false);
-			cottage(q,s,134,4,seed+3,height(west,1,side),HousePlan.street(cross,side,1));
+			cottage(q,s,side,134,4,seed+3,height(west,1,side),HousePlan.street(cross,side,1));
 			KingdomCourts.tree(q,-8,142,seed+21,4);
-			cottage(q,s,176,5,seed+8,height(west,2,side),HousePlan.street(cross,side,2));
-			cottage(q,s,192,5,seed+5,height(west,3,side),HousePlan.street(cross,side,3));
+			cottage(q,s,side,176,5,seed+8,height(west,2,side),HousePlan.street(cross,side,2));
+			cottage(q,s,side,192,5,seed+5,height(west,3,side),HousePlan.street(cross,side,3));
 			KingdomCourts.tree(q,-8,202,seed+7,4);
-			cottage(q,s,210,4,seed+7,height(west,4,side),HousePlan.street(cross,side,4));
+			cottage(q,s,side,210,4,seed+7,height(west,4,side),HousePlan.street(cross,side,4));
 		} else {
 			String east=EAST[cross];
 			KingdomCourts.tree(q,9,97,seed,4);
 			if (side==0) HouseTrades.paint(q.at(16,108,1));
-			else cottage(q,s,108+seed%2,5,seed,height(east,0,side),HousePlan.street(cross,side,5));
-			cottage(q,s,122,5,seed+2,height(east,1,side),HousePlan.street(cross,side,6));
+			else cottage(q,s,side,108+seed%2,5,seed,height(east,0,side),HousePlan.street(cross,side,5));
+			if (side==0) HouseKeepers.paint(q.at(16,122,1));
+			else cottage(q,s,side,122,5,seed+2,height(east,1,side),HousePlan.street(cross,side,6));
 			HouseYards.paint(q.at(17,136,turn),side,true);
 			KingdomCourts.tree(q,9,145,seed+6,5);
-			cottage(q,s,175,4,seed+1,height(east,2,side),HousePlan.street(cross,side,7));
-			cottage(q,s,189,5,seed+9,height(east,3,side),HousePlan.street(cross,side,8));
+			cottage(q,s,side,175,4,seed+1,height(east,2,side),HousePlan.street(cross,side,7));
+			cottage(q,s,side,189,5,seed+9,height(east,3,side),HousePlan.street(cross,side,8));
 			KingdomCourts.tree(q,15,209,seed+4,5);
 			bench(q.at(8,210,turn));
 		}
@@ -48,7 +49,7 @@ final class VillageFronts {
 			KingdomCourts.tree(q,s*19,155+s*3,seed+2,5);
 			bench(q.at(s*15,155+s*4,turn));
 		} else {
-			cottage(q,s,154+s*2,5,seed+6,1+seed%2,HousePlan.street(cross,side,s<0 ? 9 : 10));
+			cottage(q,s,side,154+s*2,5,seed+6,1+seed%2,HousePlan.street(cross,side,s<0 ? 9 : 10));
 		}
 		KingdomCourts.tree(q,s*7,165+s*2,seed+5,4);
 	}
@@ -57,11 +58,11 @@ final class VillageFronts {
 		return row.charAt((index+side)%row.length())-'0';
 	}
 
-	private static void cottage(KingdomLot q, int s, int z, int w, int seed, int height, HousePlan plan) {
+	private static void cottage(KingdomLot q, int s, int side, int z, int w, int seed, int height, HousePlan plan) {
 		if (!q.near(3*s,z-w-2,24*s,z+w+2)) return;
 		int turn=s>0 ? 1 : 3;
 		if (height==0) {
-			plot(q.at(s*14,z,turn),seed);
+			HouseGreens.plot(q.at(s*14,z,turn),side,s>0,z);
 			return;
 		}
 		// The shop setback leaves room for a lower shed facing the street.
@@ -228,57 +229,5 @@ final class VillageFronts {
 		for (int i = -2; i <= 2; i += 4) p.put(i,1,0,Blocks.DARK_OAK_SLAB);
 		p.put(-3,1,0,p.c.timber);
 		p.put(-3,2,0,Blocks.LANTERN);
-	}
-
-	// Small trades spill outdoors. Residents have room to work behind the counter.
-	private static void plot(KingdomLot p, int seed) {
-		if (!p.near(-6,-6,6,6)) return;
-		var c = p.c;
-		switch (c.index) {
-			case 0 -> {
-				KingdomCourts.stall(p, seed);
-				p.put(0,1,2,Blocks.SMITHING_TABLE);
-				p.box(3,1,-2,4,6,-1,Blocks.BRICKS);
-				p.box(3,7,-2,4,7,-1,Blocks.STONE_BRICKS);
-				p.put(3,2,0,c.lamp);
-			}
-			case 1 -> {
-				KingdomCourts.stall(p, seed);
-				p.box(-4,1,5,4,1,5,c.timber);
-				p.put(0,1,5,Blocks.LOOM);
-				p.box(-3,2,5,-2,3,5,Blocks.WOOL.yellow());
-				p.box(1,2,5,3,2,5,p.cloth());
-			}
-			case 2 -> {
-				KingdomCourts.tree(p,-2,-2,seed,4);
-				for (int x = 1; x <= 5; x++) {
-					p.box(x,1,-3,x,1+seed%2,1,Blocks.HAY_BLOCK);
-					p.put(x,1,3,x%2==0 ? Blocks.MELON : Blocks.PUMPKIN);
-				}
-				bench(p.at(-2,4,0));
-			}
-			case 3, 6 -> {
-				KingdomCourts.tree(p,0,-1,seed,5);
-				bench(p.at(0,4,0));
-				for (int i = -4; i<=4; i+=2) {
-					p.put(i,0,2,Blocks.MOSS_BLOCK);
-					p.put(i,1,2,flower(c.index));
-				}
-			}
-			case 4 -> {
-				p.box(-5,-1,-5,5,0,4,Blocks.PRISMARINE);
-				p.box(-4,0,-4,4,0,3,Blocks.WATER);
-				p.box(-1,0,0,1,0,6,Blocks.SPRUCE_PLANKS);
-				for (int x = -4; x <= 4; x += 8) {
-					p.box(x,0,3,x,3,3,Blocks.DARK_OAK_LOG);
-					p.put(x,4,3,Blocks.LANTERN);
-				}
-			}
-			case 5 -> {
-				KingdomCourts.stall(p,seed);
-				p.box(-3,1,-2,-1,3,-2,Blocks.BOOKSHELF);
-				p.put(0,1,2,Blocks.CARTOGRAPHY_TABLE);
-			}
-		}
 	}
 }

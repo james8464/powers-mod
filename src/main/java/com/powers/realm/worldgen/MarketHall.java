@@ -14,7 +14,10 @@ final class MarketHall {
 		int city=p.c.index;
 		boolean cloth=city==1 || city==2;
 		boolean garden=city==3 || city==6;
-		int end=style%3==0 ? 18 : 6;
+		// The first market opens immediately behind the keeper's house. Leave
+		// a forecourt so its sign is visible from the lane between the two.
+		boolean firstStreet=style==31*city;
+		int end=!firstStreet && style%3==0 ? 18 : 6;
 		Block paving=city==4 ? Blocks.SPRUCE_PLANKS : cloth ? Blocks.CUT_SANDSTONE : m.foot();
 		for (int z=-23;z<=23;z++) {
 			if (!p.near(-7,z,7,z)) continue;
@@ -30,7 +33,8 @@ final class MarketHall {
 			// One side contains the tally office and the other a raised bank of stock.
 			boolean office=(style%2==0)==(s>0);
 			for (int z=-12;z<end;z+=12) {
-				int key=style+z+31+s;
+				// The old twelve-block stride selected the same stock and roof in every bay.
+				int key=style+(z+12)/12+(s<0 ? 1 : 4);
 				if (z==-12 && office) {
 					(cloth ? HousePlan.LOGGIA : garden ? HousePlan.SALTBOX : HousePlan.TWIN).raise(p.at(14*s,-13,turn),6,6,city==0 || city==5 ? 3 : 2,key);
 				} else {
@@ -60,11 +64,10 @@ final class MarketHall {
 				}
 			}
 		}
-		if (!p.near(-8,-20,8,end+2)) return;
+		if (!p.near(-8,-20,8,end+5)) return;
 		if (cloth) {
 			awnings(p,end,m);
-			if (city==1) shadeGate(p.at(0,end,0),m);
-			else shadeGate(p.at(0,-18,2),m);
+			shadeGate(p.at(0,-18,2),m);
 		}
 		else {
 			for (int z=-18;z<=end;z+=12) truss(p.at(0,z,0),m,garden);
@@ -85,6 +88,7 @@ final class MarketHall {
 			lintel(p.at(0,-19,2),m);
 			skylight(p.at(0,end==6 ? -6 : style%2==0 ? 6 : -6,0),m,garden);
 		}
+		MarketEntrance.build(p.at(0,end+1,0),m,style);
 	}
 
 	// Above the cross aisle the rafters turn through a quarter turn. The glass

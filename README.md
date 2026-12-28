@@ -146,6 +146,10 @@ Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode.
 | West · Indigo | Nightglass · −1144, −3064 | Snow ridge, stair terraces and chart galleries | Weakness and brief magic suppression | Cartographer |
 | Northwest · Violet | Irisfall · −1144, −4216 | Glazed conservatory, book market and scriptorium | Lifts attackers off the ground | Cleric |
 
+**Read the roads.** Follow a stripe from the well to its copper tile, 14 blocks out on a straight road or ten along each axis on a diagonal. Look down and hold use with a brush. The tile gives the throne coordinates and explains a crystal counter against the First Vessel. Only a rubbing at the throne itself earns the fare.
+
+Beyond the arches, eight lodges face the ring road. Look for the bakery chimney north of the well, the dyer’s sail loft and the honey house to the east, and the bell ropes to the south. Above the well, the ferryman’s chart table still has a place for each colour. Take the stair to the gallery for a view back down over the gates.
+
 **Inside the gates**
 
 Enter the first shop on the west side of the south road, about 102 blocks south of the throne. Its stairs lead to the artisan’s loft. Continue north to see where the same craft is used at court.
@@ -178,6 +182,18 @@ Inside a kingdom, take the north road from the arrival gate to the throne. The w
 | Nightglass | Gilt astrolabe | Lens workshop |
 | Irisfall | Cherry branches and tea screen | Tea pavilion |
 
+**The south road** · The return arch, the keeper’s house and the guild on the wall tell one story. Measure from each kingdom’s centre. The arch stands 156 blocks south. The keeper lives 16 east and 122 south. The guild ladder is on the west side of the raised gallery at 48 west and 229 south.
+
+| Kingdom | Keeper’s house | Guild above the south wall | Royal gate |
+| --- | --- | --- | --- |
+| Red | Signal keeper’s hearth | Twin furnaces and drop hammer | Portcullis and counterweights |
+| Orange | Sail dyer’s racks | Bell pulls and playable chimes | Merchant’s scales |
+| Yellow | Wax worker’s lantern loft | Flour mill and bake oven | Great bell |
+| Green | Gardener’s root cellar | Apothecary in the oak | Stag and hanging fruit |
+| Blue | Boatwright’s slip | Lighthouse and keeper’s desk | Swan over the spillway |
+| Indigo | Clockmaker’s library | Lens and pendulum room | Clock gears |
+| Violet | Letter carrier’s reading room | Silk school and pattern archive | Carp beneath the cherry tree |
+
 The east workshops are 16 blocks east and 108 south of each kingdom’s centre. Look for the workbench downstairs and the living quarters above. Chambers, market courts and streets generate with their chunks. Existing chunks keep their original blocks. For the new buildings, inscriptions and working bell, barrel and furnace data, explore fresh chunks or use a new save.
 
 Two springs feed the old woodland inside each capital. In Emberwatch, head east to X 136, Z −4172 and take the gravel path below the rocky ridge. The hills, stream banks and palace gardens use a height map sculpted in WorldEdit and bundled with the mod. WorldEdit is optional. Use a fresh world to see the complete landscape without seams between old and new chunks.
@@ -190,7 +206,7 @@ In the workshop district, follow the ore rail at the forge, the drying racks at 
 
 **People and trading**
 
-Each kingdom has eight guards, eight merchants and up to 208 local residents. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Use an empty hand to greet one. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
+Each kingdom has eight guards, eight merchants and up to 208 local residents. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Right-click a resident with an empty main hand for directions to the local workshop. Crouch and ask for the throne coordinates. Once you have that kingdom’s fare, the resident teaches its crystal counter instead. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
 
 Guards, merchants and residents wear their kingdom’s colours. Look for the crown, bell, sun, tree, anchor, compass or flower on its back. The seven original skins use the standard 64×64 wide-arm layout. Resource packs can replace them in `assets/powers/textures/entity/watch/` using `red.png`, `orange.png`, `yellow.png`, `green.png`, `blue.png`, `indigo.png` or `violet.png`. Existing guards pick up the new appearance. Previously settled villagers keep their trades and appearance. Use a fresh world for the complete terrain and building changes. Saved chunks retain their original heights and can meet new streets at a different level.
 
@@ -220,8 +236,8 @@ Visit the completed **Herald Court at 22, −16** in each force realm. Each cour
 
 | Boss | Fight | Guaranteed spoils |
 | --- | --- | --- |
-| Light · The Aureate Witness | Cleanse Glowing before the push. A Dark artifact or Umbral Concord can stagger it. | Solstice, Sacred Arcane Energy Dust |
-| Dark · The Veiled Regent | Clear the Darkness effect before the pull. A Light artifact or Radiant Concord can stagger it. | Nocturne, a large inscribed runestone |
+| Light · The Aureate Witness, Keeper of Light | Cleanse Glowing before the push. A Dark artifact or Umbral Concord can stagger it. | Solstice, Sacred Arcane Energy Dust |
+| Dark · The Veiled Regent, King of Darkness | Clear the Darkness effect before the pull. A Light artifact or Radiant Concord can stagger it. | Nocturne, a large inscribed runestone |
 
 Each has **1,024 health**. Verdict, Ascendant and Last Covenant occupy successive thirds of the bar. The beam locks on the ground. Move more than two blocks within one second, break sight, interrupt the wind-up or use amethyst or Sanctuary. Pressure scales to eight participants and six temporary guardians. The court stays open for retreat.
 
@@ -243,11 +259,23 @@ The Vessel starts with **5,000 vitality**, gaining 55% per extra nearby particip
 
 | Phase | Response |
 | --- | --- |
-| Awakening | Read the cast above the boss bar. Break sight before release. |
-| Unbound · 70% | World Suture pulls and consumes exposed projectiles except tridents. Take cover or move beyond 24 blocks during its two-second warning. |
+| Awakening · The Ferryman Wakes | Read the cast above the boss bar. Break sight before release. |
+| Unbound · The Broken Rainbow · 70% | World Suture pulls and consumes exposed projectiles except tridents. Take cover or move beyond 24 blocks during its two-second warning. |
 | Reconstitution · below 50% | Once per fight it can recover a quarter of maximum vitality. Deal 8% of its maximum in five seconds, place amethyst at its feet or use a Light dominion to interrupt. |
 | Last Covenant · 35% | The Orrery choice returns for 15 seconds and the Registry choice for 20 if you completed the ferry. Listen for the name of the power you used to answer Iven. |
 | Last Firmament · below 15% | Get behind a wall or more than 32 blocks away before the wave throws you. |
+
+**Call back a stolen gift.** The seven crews knew a way to make the ferryman let go. Take a rubbing from a throne to learn that kingdom’s counter. Watch the boss bar for the kingdom and the incoming power. If you are the target, crouch at release with its crystal in either hand. Keep the Vessel in sight within 32 blocks. The cast fails and the crystal takes ten seconds to recover. You keep the stone. Amethyst and other magic restrictions still apply. Allies need their own rubbings.
+
+| Crystal | Stolen power |
+| --- | --- |
+| Red | Fireball |
+| Orange | Breezy Bash |
+| Yellow | Lightning Strike |
+| Green | Plant and Healing Acceleration |
+| Blue | Ice Manipulation |
+| Indigo | Energy Drain |
+| Violet | Telekinesis |
 
 **Breaking the seals** · The boss bar counts down the lightning hits left during each two-second warning. Aim Lightning Strike directly at the Vessel. World Suture needs two damaging primary strikes, Last Firmament needs three. Allies share the count. Leave time for the eight-tick charge and the boss’s damage immunity between hits. Conducted arcs, splash damage, blocked bolts and mastery repeats do not count. A rising impact note marks each remaining seal. A final clash and a message confirm the interruption.
 
@@ -834,6 +862,6 @@ Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source co
 
 ### Combat compatibility and stress tests
 
-See [Afterlight testing and episode references](docs/quality/afterlight.md) for current checks, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
+See [the Crown building tour](docs/quality/crown.md) for the Hub and kingdom checks, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

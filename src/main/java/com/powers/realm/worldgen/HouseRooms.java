@@ -36,8 +36,78 @@ final class HouseRooms {
 			if (w>=7 && d>=6) parlour(p,w,d,y,m,seed);
 		} else {
 			hearth(p,w,d,m,seed);
-			if (last && w>=5) berth(p.at(w-2,d-3,2),0,m,false);
+			underStair(p,w,m,seed);
+			if (last) berth(p.at(w-2,d-3,2),0,m,false);
 			else HouseFittings.at(p,seed).furnish(p,w,d,m,seed);
+		}
+	}
+
+	static Block floor(KingdomLot p,int seed) {
+		// A shop's public aisle takes a harder finish than the rooms upstairs.
+		return switch (HouseFittings.at(p,seed)) {
+			case WORKBENCH -> p.c.index==3 ? Blocks.STRIPPED_SPRUCE_WOOD : p.c.base;
+			case STOCKROOM -> p.c.timber;
+			case COUNTER -> p.c.index==6 ? Blocks.BAMBOO_MOSAIC : Blocks.OAK_PLANKS;
+			case STUDIO -> p.c.index==1 || p.c.index==2 ? Blocks.BIRCH_PLANKS : Blocks.SPRUCE_PLANKS;
+			case KITCHEN -> p.c.index==4 ? Blocks.STRIPPED_OAK_WOOD : p.c.timber;
+		};
+	}
+
+	// The first four steps have two, three, four and five blocks of cupboard
+	// space beneath them. All fronts open into the passage on the right.
+	private static void underStair(KingdomLot p,int w,HouseStyle m,int seed) {
+		if (!p.near(1-w,-2,2-w,1)) return;
+		var bay=p.at(2-w,0,3);
+		bay.box(-1,1,-1,2,2,-1,m.post());
+		bay.box(0,3,-1,2,3,-1,m.timber());
+		bay.box(1,4,-1,2,4,-1,m.post());
+		bay.box(-1,1,0,2,1,0,m.timber());
+		bay.box(2,1,0,2,4,0,m.post());
+		bay.box(0,3,0,1,3,0,m.slab());
+		switch(p.c.index) {
+			case 0 -> {
+				bay.put(-1,2,0,Blocks.COAL_BLOCK);
+				bay.workstation(0,1,0,Blocks.SMITHING_TABLE);
+				bay.workstation(1,2,0,seed%2==0 ? Blocks.GRINDSTONE : Blocks.BELL);
+				bay.put(2,2,0,Blocks.CHISELED_TUFF_BRICKS);
+			}
+			case 1 -> {
+				bay.workstation(-1,1,0,Blocks.LOOM);
+				bay.put(0,2,0,Blocks.WOOL.white());
+				bay.put(1,2,0,seed%2==0 ? p.cloth() : Blocks.WOOL.yellow());
+				bay.put(2,3,0,Blocks.CHISELED_SANDSTONE);
+			}
+			case 2 -> {
+				bay.put(-1,1,0,Blocks.HAY_BLOCK);
+				bay.put(0,2,0,seed%2==0 ? Blocks.CAKE : Blocks.PUMPKIN);
+				bay.put(1,2,0,Blocks.FLOWER_POT);
+				bay.workstation(2,1,0,Blocks.BARREL);
+			}
+			case 3 -> {
+				bay.put(-1,1,0,Blocks.COMPOSTER);
+				bay.put(0,2,0,seed%2==0 ? Blocks.POTTED_OAK_SAPLING : Blocks.POTTED_FERN);
+				bay.put(1,2,0,Blocks.POTTED_BROWN_MUSHROOM);
+				bay.put(1,4,0,Blocks.AZALEA_LEAVES);
+				bay.put(2,4,0,Blocks.FLOWERING_AZALEA_LEAVES);
+			}
+			case 4 -> {
+				bay.workstation(-1,1,0,Blocks.BARREL);
+				bay.put(0,2,0,Blocks.DRIED_KELP_BLOCK);
+				bay.workstation(1,1,0,Blocks.CARTOGRAPHY_TABLE);
+				bay.put(1,2,0,seed%2==0 ? Blocks.DEAD_HORN_CORAL_BLOCK : Blocks.DEAD_BRAIN_CORAL_BLOCK);
+			}
+			case 5 -> {
+				bay.workstation(-1,1,0,Blocks.GRINDSTONE);
+				bay.put(0,2,0,Blocks.CHISELED_COPPER.waxed().exposed());
+				bay.put(1,2,0,Blocks.SOUL_LANTERN);
+				bay.put(2,3,0,Blocks.CHISELED_DEEPSLATE);
+			}
+			case 6 -> {
+				bay.put(-1,1,0,Blocks.BOOKSHELF);
+				bay.put(0,2,0,Blocks.FLOWER_POT);
+				bay.workstation(1,2,0,Blocks.LECTERN);
+				bay.box(2,1,0,2,3,0,Blocks.BOOKSHELF);
+			}
 		}
 	}
 
@@ -67,6 +137,17 @@ final class HouseRooms {
 			p.put(2,1,1-d,Blocks.WATER_CAULDRON);
 			p.box(2,3,1-d,w-3,3,1-d,m.slab());
 			p.put(3,2,1-d,Blocks.FLOWER_POT);
+			p.box(-1,5,3-d,w-3,5,3-d,m.post());
+			p.box(-1,1,3-d,-1,4,3-d,m.post());
+			p.corbel(0,4,3-d,m.stair(),Direction.WEST);
+			p.corbel(w-3,4,3-d,m.stair(),Direction.EAST);
+			if (w>=8) {
+				p.box(4,4,3-d,4,5,3-d,Blocks.IRON_CHAIN);
+				p.hanging(4,3,3-d);
+				p.box(4,1,1-d,w-3,1,1-d,m.timber());
+				p.workstation(w-3,1,1-d,Blocks.BARREL);
+				p.put(4,2,1-d,seed%2==0 ? Blocks.CAKE : HouseFront.pot(p.c.index));
+			}
 		}
 	}
 

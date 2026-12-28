@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/kingdoms.yml'
       - 'src/**/Kingdom*.java'
+      - 'src/**/FirstVessel*.java'
+      - 'src/main/resources/masonry/*.schem'
       - 'src/**/Crown*.java'
       - 'src/**/realm/worldgen/*.java'
       - 'src/**/ShadowHunt.java'
@@ -30,8 +32,8 @@ jobs:
         env:
           POWERS_RUNTIME_WORKER: 'true'
         run: |
-          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender)_game_tests_|shadow_watch_game_tests_hunt_)')
-          test "${#names[@]}" -eq 5
+          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender|portal_terrain)_game_tests_|first_vessel_telegraph_game_tests_seven_thrones_|shadow_watch_game_tests_hunt_)')
+          test "${#names[@]}" -eq 10
           args=()
           for name in "${names[@]}"; do args+=(--test-id "$name"); done
           python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"

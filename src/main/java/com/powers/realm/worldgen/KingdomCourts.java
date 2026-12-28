@@ -182,7 +182,10 @@ final class KingdomCourts {
 		KingdomBuildings.house(p.at(11,-11,0), 7, 7, 2, style);
 		KingdomBuildings.house(p.at(-12,12,2), 6, 6, 1, style+1);
 		KingdomLot kiln = p.at(-11,-10,0);
-		if (kiln.near(-9,-10,9,10)) TradeYards.kiln(kiln,style);
+		if (kiln.near(-9,-10,9,10)) {
+			TradeYards.kiln(kiln,style);
+			CourtInstruments.chargingFloor(kiln,style);
+		}
 		// Tap the casting floor under a separate raised roof so the chimney
 		// clears the trusses. The crane can lower finished ingots at the front.
 		GuildCourt.artisans(p.at(12,12,2),HouseStyle.of(p));
@@ -190,7 +193,6 @@ final class KingdomCourts {
 			p.box(x,0,-18,x,0,17,Blocks.POLISHED_TUFF);
 			if (x==-2 || x==1) p.box(x,0,-18,x,0,17,Blocks.DEEPSLATE_BRICKS);
 		}
-
 	}
 
 	static void tiltyard(KingdomLot p, int style) {
@@ -208,9 +210,25 @@ final class KingdomCourts {
 				p.box(18*s,9,z,12*s,9,z,c.trim);
 				p.put(12*s,8,z,c.lamp);
 			}
-			for (int x = 12; x <= 19; x++) {
-				int h = 10+(x-12)/3;
-				p.box(x*s,h,-16,x*s,h,16,p.cloth());
+			// The awning falls away from the judges' open window.
+			for (int z=-16;z<=16;z++) {
+				if (s<0 && Math.abs(z)<=6) continue;
+				int bay=4-Math.abs(Math.floorMod(z,8)-4);
+				int lift=s<0 ? 0 : switch (style%5) {
+					case 0 -> Math.max(0,6-Math.abs(z));
+					case 1 -> bay;
+					case 2 -> Math.abs(z)/4;
+					case 3 -> Math.clamp(7-Math.abs(z+4),0,3);
+					default -> (16-z)/6;
+				};
+				for(int x=12;x<=19;x++) {
+					int y=10+(x-12)/3+lift;
+					Block cloth=bay==0 ? c.timber : bay==1 ? Blocks.WOOL.white() : p.cloth();
+					p.box(s*x,y-1,z,s*x,y,z,cloth);
+					if (x==12) p.put(s*x,y-1,z,bay==0 ? c.trim : cloth);
+					if (x==18 && (bay==0 || lift>0 && bay==4))
+						p.box(s*x,7,z,s*x,y,z,c.timber);
+				}
 			}
 			for (int i = 0; i < 3; i++) {
 				int x = (5 + 5*i)*s;
@@ -220,12 +238,25 @@ final class KingdomCourts {
 			p.box(7*s,1,-11,7*s,1,11,Blocks.HAY_BLOCK);
 		}
 		TradeYards.course(p,style);
+		// The course runs along Z. Chunk placement does not connect rail states.
+		var rail=p.at(0,0,1);
+		for (int i=-17;i<=17;i++) if (i%6!=0) rail.across(i,1,0,Blocks.SPRUCE_FENCE);
+		var stand=p.at(11,style%2==0 ? -8 : 8,1);
+		stand.box(-2,1,0,2,1,0,c.timber);
+		stand.workstation(0,1,0,switch(style%3) {
+			case 0 -> Blocks.FLETCHING_TABLE;
+			case 1 -> Blocks.BARREL;
+			default -> Blocks.SMITHING_TABLE;
+		});
+		stand.put(-2,2,0,Blocks.LANTERN);
+		stand.put(2,2,0,Blocks.BELL);
+		stand.shutter(1,1,1,Blocks.SPRUCE_TRAPDOOR);
 		// The judges sit above the west stand under a gabled canopy. A
 		// service stair runs down behind the seating instead of onto the course.
 		var box=p.at(-16,0,3);
 		var m=HouseStyle.of(p);
 		box.box(-6,7,-4,6,7,4,m.post());
-		box.box(-5,8,-3,5,12,3,Blocks.AIR);
+		box.box(-5,8,-3,5,13,3,Blocks.AIR);
 		for (int s:CrownLandmarks.SIDES) {
 			for (int z=-3;z<=3;z+=6) box.box(6*s,8,z,6*s,14,z,m.post());
 			box.box(6*s,14,-3,6*s,14,3,m.post());
@@ -235,6 +266,12 @@ final class KingdomCourts {
 			box.put(s,9,-1,Blocks.LANTERN);
 		}
 		box.box(-5,8,3,5,8,3,m.timber());
+		box.box(-5,9,3,5,13,4,Blocks.AIR);
+		for(int s:CrownLandmarks.SIDES) {
+			box.box(6*s,13,3,6*s,14,4,m.post());
+			box.put(5*s,13,4,m.post());
+			box.hanging(5*s,12,4);
+		}
 		box.box(-1,8,-3,1,11,-2,m.post());
 		box.box(0,9,-2,0,11,-2,p.cloth());
 		box.stair(0,8,-1,m.stair(),Direction.NORTH);
@@ -270,29 +307,35 @@ final class KingdomCourts {
 				MarketWares.stock(p.at(-18,-12,3),0,style);
 				continue;
 			}
-			KingdomLot crane = p.at(13,11,1);
-			crane.box(-1,1,-1,1,12,1,c.timber);
-			crane.box(0,12,-4,0,12,11,c.timber);
-			crane.line(0,4,0,0,12,8,c.timber);
-			crane.box(0,7,11,0,11,11,Blocks.IRON_CHAIN);
-			crane.box(-1,5,10,1,6,12,Blocks.STRIPPED_OAK_WOOD);
-			crane.box(-1,10,-4,1,11,-3,c.base);
-			crane.put(0,13,0,c.lamp);
-			crane.box(-5,1,-5,-3,2,-1,Blocks.HAY_BLOCK);
+			CourtInstruments.quayCrane(p.at(13,11,1),style%5);
 		}
 		// One cargo barge tied up to the north quay.
 		p.box(-4,1,-16,0,1,-7,Blocks.DARK_OAK_PLANKS);
 		p.box(-3,1,-17,-1,1,-6,c.timber);
 		p.box(-4,2,-16,-4,2,-7,c.timber);
 		p.box(0,2,-16,0,2,-7,c.timber);
-		p.box(-2,2,-15,-2,9,-15,c.timber);
-		p.box(-2,9,-16,-2,9,-8,c.timber);
-		for (int z=-14;z<=-8;z++) {
-			int x=z<=-13 || z>=-9 ? -2 : -1;
-			p.box(x,5+Math.abs(z+11)/2,z,x,8,z,p.cloth());
-			p.put(x,8,z,Blocks.WOOL.white());
-			if (x==-1) p.put(x,9,z,c.timber);
+		int sail=style%5;
+		int mast=sail==0 ? 7 : sail==1 ? 12 : sail==2 ? 9 : sail==3 ? 14 : 10;
+		p.box(-2,2,-15,-2,mast,-15,c.timber);
+		for (int z=-15;z<=-7;z++) {
+			int i=z+15;
+			int h=mast-(sail==1 ? i/2 : sail==2 ? Math.abs(i-4)/2 : sail==3 ? i : 0);
+			int x=i<2 || i>=7 ? -2 : -1;
+			p.box(-2,h,z,x,h+1,z,c.timber);
+			if (i==0 || i==8) continue;
+			int hem=sail==0 ? h-2 : sail==4 ? 4+i/2 : 4;
+			for(int y=hem;y<h;y++) {
+				boolean stripe=sail==1 ? i==3 || i==6 : sail==2 ? y==6 : y==h-1 || i==4;
+				p.put(x,y,z,stripe ? Blocks.WOOL.white() : p.cloth());
+			}
 		}
+		p.box(-2,mast+1,-15,-2,mast+3,-15,c.timber);
+		p.box(-2,mast+2,-14,-2,mast+3,-12,p.cloth());
+		p.put(-2,mast+4,-15,c.lamp);
+		p.stair(-2,2,-17,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		p.stair(-2,2,-6,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+		p.workstation(-3,2,-13,sail==3 ? Blocks.LOOM : Blocks.BARREL);
+		p.put(-3,3,-13,Blocks.LANTERN);
 		p.box(-3,2,-10,-2,2,-8,Blocks.STRIPPED_OAK_WOOD);
 		p.put(-3,3,-9,Blocks.LANTERN);
 		for (int x=-6;x<=6;x++) {
@@ -304,29 +347,30 @@ final class KingdomCourts {
 				} else p.across(x,1,2*s,Blocks.SPRUCE_FENCE);
 			}
 		}
-		p.put(-2,10,-15,c.lamp);
+		// A gangway from the quay to the open side of the barge.
+		p.box(-5,1,-12,-4,1,-11,c.timber);
+		p.box(-4,2,-12,-4,2,-11,Blocks.AIR);
+		p.stair(-6,1,-11,Blocks.SPRUCE_STAIRS,Direction.EAST);
 		TradeYards.mooring(p,style);
 	}
 
 	static void orrery(KingdomLot p, int style) {
-		var c = p.c;
-		for (int turn = 0; turn < 4; turn++) {
-			KingdomLot t = p.at(0,0,turn);
+		var m=HouseStyle.of(p);
+		for (int turn=0;turn<4;turn++) {
+			KingdomLot t=p.at(0,0,turn);
 			KingdomBuildings.house(t.at(15,15,2),5,5,1+(style+turn)%2,style+turn);
-			t.box(-1,1,11,1,2,13,c.base);
-			t.box(0,3,12,0,8,12,c.trim);
-			t.put(0,9,12,c.lamp);
+			t.box(-2,0,10,2,0,14,m.foot());
+			t.box(-2,1,12,2,1,12,m.timber());
+			t.workstation(0,1,12,switch (turn) {
+				case 0 -> Blocks.CARTOGRAPHY_TABLE;
+				case 1 -> Blocks.BOOKSHELF;
+				case 2 -> Blocks.LODESTONE;
+				default -> Blocks.CRAFTING_TABLE;
+			});
+			t.stair(0,1,10,m.stair(),Direction.NORTH);
+			t.put(-2,2,12,Blocks.LANTERN);
+			t.put(2,2,12,HouseFront.pot(p.c.index));
 		}
-		if (!p.near(-11,-11,11,11)) return;
-		p.box(-3,1,-3,3,2,3,c.base);
-		p.box(-1,3,-1,1,13,1,c.trim);
-		p.box(-2,12,-2,2,15,2,Blocks.GLOWSTONE);
-		for (int i = 0; i < 96; i++) {
-			double a = i*Math.PI/48;
-			int x = (int)Math.round(Math.sin(a)*10), v = (int)Math.round(Math.cos(a)*10);
-			p.put(x,14+v,0,i % 8 == 0 ? c.lamp : c.accent);
-			p.put(0,14+x,v,Blocks.CHISELED_COPPER.waxed().exposed());
-			p.put(x,14+x/3,v,i % 12 == 0 ? c.lamp : c.trim);
-		}
+		CourtInstruments.observatory(p,m,style);
 	}
 }

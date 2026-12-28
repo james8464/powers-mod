@@ -13,7 +13,6 @@ import static net.minecraft.world.level.block.Blocks.CRAFTING_TABLE;
 import static net.minecraft.world.level.block.Blocks.CUT_COPPER;
 import static net.minecraft.world.level.block.Blocks.CUT_RED_SANDSTONE;
 import static net.minecraft.world.level.block.Blocks.CUT_SANDSTONE;
-import static net.minecraft.world.level.block.Blocks.DARK_OAK_FENCE;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_LOG;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS;
 import static net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB;
@@ -30,13 +29,11 @@ import static net.minecraft.world.level.block.Blocks.LADDER;
 import static net.minecraft.world.level.block.Blocks.LANTERN;
 import static net.minecraft.world.level.block.Blocks.NETHER_BRICKS;
 import static net.minecraft.world.level.block.Blocks.OAK_LEAVES;
-import static net.minecraft.world.level.block.Blocks.OAK_WOOD;
 import static net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT;
 import static net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE;
 import static net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE;
 import static net.minecraft.world.level.block.Blocks.POTTED_FERN;
-import static net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_BRICKS;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_SLAB;
 import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
@@ -73,10 +70,11 @@ final class WallGuilds {
 						case 1 -> bell(p);
 						case 2 -> mill(p);
 						case 3 -> WallOak.paint(p);
-						case 4 -> beacon(p);
+						case 4 -> WallBeacon.paint(p);
 						case 5 -> meridian(p);
 						case 6 -> pavilion(p);
 					}
+					GuildLofts.furnish(p);
 				}
 				porch(wall,51,2);
 				porch(wall,-185,3);
@@ -228,6 +226,17 @@ final class WallGuilds {
 				p.box(x-r,h,-r,x+r,h,r,b);
 			}
 			p.box(x-1,top-4,-1,x+1,top,1,AIR);
+			// A flared soot course above the retaining hoops.
+			for(int turn=0;turn<4;turn++) {
+				var stack=p.at(x,0,turn);
+				stack.box(-2,top-1,3,2,top-1,3,POLISHED_BLACKSTONE_BRICKS);
+				stack.box(-2,top,3,2,top,3,DEEPSLATE_TILE_SLAB);
+				for(int y=38;y<top-4;y+=7) {
+					stack.box(-2,y,3,2,y,3,DEEPSLATE_TILE_SLAB);
+					stack.put(0,y,3,BRASS);
+					stack.put(0,y+1,3,IRON_CHAIN);
+				}
+			}
 			for(int s:SIDES) {
 				p.box(x+s*3,26,2,x+s*3,34,3,TUFF_BRICKS);
 				p.box(x+s,24,6,x+s,28,6,POLISHED_BLACKSTONE_BRICKS);
@@ -238,6 +247,11 @@ final class WallGuilds {
 			p.box(x-2,29,7,x+2,29,7,DEEPSLATE_TILE_SLAB);
 		}
 		p.box(11,21,5,11,40,5,DARK_OAK_LOG);
+		p.box(10,38,4,12,38,6,BRASS);
+		p.box(11,40,5,11,43,5,DARK_OAK_LOG);
+		p.line(11,43,5,17,40,5,DARK_OAK_WOOD);
+		p.line(11,43,5,6,40,5,DARK_OAK_WOOD);
+		p.put(11,44,5,LANTERN);
 		p.box(6,39,5,18,40,5,STRIPPED_SPRUCE_WOOD);
 		p.line(11,34,5,16,39,5,DARK_OAK_WOOD);
 		p.box(17,26,5,17,38,5,IRON_CHAIN);
@@ -266,7 +280,9 @@ final class WallGuilds {
 			p.box(-w-1,h+1,z,w+1,h+1,z,m.ridge());
 			for(int s:SIDES) p.put(s*(w+1),h-1,z,m.post());
 		}
+		// The city-facing doors meet a gallery cantilevered beyond the outer beam.
 		p.box(-1,floor+1,-d,1,floor+4,-d,AIR);
+		GuildLofts.balcony(p,d);
 	}
 
 	// Coppercross marks opening time with a single high brass bell.
@@ -283,10 +299,30 @@ final class WallGuilds {
 		p.box(0,51,0,0,53,0,IRON_CHAIN);
 		for(int y=46;y<=50;y++) disk(p,y,y==46?3:y==50?1:2,y==46?BRASS:GOLD_BLOCK);
 		p.put(0,45,0,DARK_OAK_WOOD);
+		for(int turn=0;turn<4;turn++) {
+			var roof=p.at(0,0,turn);
+			roof.box(-4,55,5,4,56,5,QUARTZ_BRICKS);
+			roof.box(-5,56,6,5,56,6,BRASS);
+			for(int sign:SIDES) {
+				roof.box(sign*5,44,5,sign*5,47,6,CUT_RED_SANDSTONE);
+				roof.box(sign*4,53,5,sign*5,54,6,CUT_SANDSTONE);
+				roof.box(sign*3,54,5,sign*4,55,6,SMOOTH_SANDSTONE);
+				roof.put(sign*5,47,6,OCHRE_FROGLIGHT);
+			}
+		}
 		for (int h=0;h<=10;h++) disk(p,57+h,switch(h) {
 			case 0 -> 9; case 1,2 -> 7; case 3,4 -> 6; case 5 -> 5; case 6 -> 4; default -> 2;
 		},h==0 || h==7 ? CUT_SANDSTONE : h>7 ? PATINA : BRASS);
+		for(int h=58;h<=64;h++) {
+			int r=switch(h){case 58,59 -> 7; case 60,61 -> 6; case 62 -> 5; case 63 -> 4; default -> 2;};
+			for(int s:SIDES) {
+				p.put(s*r,h,0,PATINA);
+				p.put(0,h,s*r,PATINA);
+			}
+		}
 		p.box(0,68,0,0,71,0,CUT_COPPER.waxed().unaffected());
+		p.put(0,72,0,OCHRE_FROGLIGHT);
+		p.put(0,73,0,QUARTZ_SLAB);
 	}
 
 	private static void lanternTower(KingdomLot p,int radius,int top,Block light,Block dark) {
@@ -311,7 +347,7 @@ final class WallGuilds {
 		}
 	}
 
-	private static void disk(KingdomLot p,int y,int r,Block b) {
+	static void disk(KingdomLot p,int y,int r,Block b) {
 		for (int x=-r;x<=r;x++) {
 			int w=CrownLandmarks.chord(r,x);
 			p.box(x,y,-w,x,y,w,b);
@@ -334,40 +370,12 @@ final class WallGuilds {
 				}
 				p.put(x,39+y,9,j==0 ? DARK_OAK_WOOD : i==18 || i==9 ? STRIPPED_OAK_WOOD : WOOL.white());
 				if(j==0) p.put(x,39+y,8,STRIPPED_SPRUCE_WOOD);
+				if(j>0 && (i==6 || i==12 || i==16)) p.put(x,39+y,10,STRIPPED_OAK_WOOD);
+				if(j==4) p.put(x,39+y,9,i>=16 ? WOOL.yellow() : CUT_SANDSTONE);
 			}
 		}
 		p.box(-1,38,5,1,40,10,DARK_OAK_WOOD);
 		p.put(0,39,11,BRASS);
-	}
-
-	private static void beacon(KingdomLot p) {
-		for(int h=0;h<34;h++) {
-			int radius=8-h/9;
-			Block b=h<4 ? DARK_PRISMARINE : h/6%2==1 ? QUARTZ_BRICKS : PATINA;
-			disk(p,21+h,radius,b);
-			if(h%8==3) for(int turn=0;turn<4;turn++) {
-				var w=p.at(0,0,turn);
-				w.box(-1,22+h,radius,1,25+h,radius,DARK_PRISMARINE);
-				w.box(0,22+h,radius,0,24+h,radius,SEA_LANTERN);
-				w.box(-1,21+h,radius+1,1,21+h,radius+1,QUARTZ_SLAB);
-			}
-		}
-		disk(p,55,7,BRASS);
-		disk(p,56,8,PRISMARINE_BRICKS);
-		for(int s:SIDES) {
-			p.box(4*s,57,-4,4*s,66,-4,DARK_PRISMARINE);
-			p.box(4*s,57,4,4*s,66,4,DARK_PRISMARINE);
-			p.box(-7,57,s*5,7,57,s*5,BRASS);
-			for(int x=-4;x<=4;x++) for(int h=58;h<=65;h++) {
-				if(Math.abs(x)==4) continue;
-				p.put(x,h,4*s,x==0?BRASS:STAINED_GLASS.lightBlue());
-				p.put(4*s,h,x,x==0?BRASS:STAINED_GLASS.lightBlue());
-			}
-		}
-		for(int h=57;h<=65;h++) disk(p,h,h==57 || h==65 ? 3:2,h==57 || h==65 ? BRASS:OCHRE_FROGLIGHT);
-		for(int h=0;h<9;h++) disk(p,66+h,h==0?7:Math.max(1,CrownLandmarks.chord(6,Math.min(h-1,6))),
-				h==0 || h==7 ? BRASS:CUT_COPPER.waxed().oxidized());
-		p.box(0,75,0,0,78,0,DARK_OAK_FENCE);
 	}
 
 	private static void meridian(KingdomLot p) {
@@ -408,6 +416,8 @@ final class WallGuilds {
 				int a=Math.abs(x),b=Math.abs(z),edge=Math.min(w+3-a,d+3-b);
 				int lift=Math.max(0,a-w)+Math.max(0,b-d);
 				int h=y+6+lift/2+Math.max(0,edge-2);
+				// The upturned skirt wraps around the next storey. Leave its rooms hollow.
+				if(tier<2 && a<w-3 && b<d-1 && h>=y+10) continue;
 				p.box(x,h-1,z,x,h,z,edge==0?DARK_OAK_PLANKS:LEAD);
 				p.put(x,h+1,z,edge==0 ? CHERRY_SLAB:DEEPSLATE_TILE_SLAB);
 			}

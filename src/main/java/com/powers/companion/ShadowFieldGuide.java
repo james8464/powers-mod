@@ -103,15 +103,18 @@ final class ShadowFieldGuide {
 		if (cast.power().equals("reconstitution")) return "Reconstitution. He wants a quarter of his life back. "
 				+ "Cost him 8% of his maximum health during the ritual or catch him in a Light field.";
 		String name = cast.power().replace('_', ' ');
+		var k=com.powers.realm.KingdomAnswers.kingdom(cast.power());
+		String counter=k==null ? "" : " Got the "+k.capital()+" rubbing? Crouch with the "+k.colourName()
+				+" Crystal in sight of him, within thirty-two blocks.";
 		return "He’s casting " + name + ". " + (cast.requiresSight()
-				? "Break his line of sight before he finishes." : "No storm seals. Save your lightning.");
+				? "Break his line of sight before he finishes." : "No storm seals. Save your lightning.") + counter;
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
 		String words = " " + question.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", " ") + " ";
 		ColourKingdom goal = null;
 		for (var city : ColourKingdom.ALL) {
-			String name = city.title().substring(city.title().lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
+			String name = city.capital().toLowerCase(Locale.ROOT);
 			if (words.contains(" " + city.id() + " ") || words.contains(" " + name + " ")) {
 				goal = city;
 				break;

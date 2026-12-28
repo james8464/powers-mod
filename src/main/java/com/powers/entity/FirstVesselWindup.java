@@ -6,14 +6,13 @@ import com.powers.animation.CastingHand;
 import com.powers.animation.CastingPose;
 import com.powers.animation.CastingPoseService;
 import com.powers.animation.CastingStyle;
-import com.powers.boss.FirstVesselPhase;
 import com.powers.boss.FirstVesselPowerAction;
 import com.powers.boss.FirstVesselTelegraphRules;
+import com.powers.realm.KingdomAnswers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 
-import java.util.Locale;
 import java.util.UUID;
 
 /** One announced attack. The target and release tick are locked when the warning starts. */
@@ -33,11 +32,13 @@ final class FirstVesselWindup {
 	}
 
 	static FirstVesselWindup aim(FirstVessel boss, ServerLevel level, ServerBossEvent bar,
-			FirstVesselPhase phase, FirstVesselPowerAction action) {
+			FirstVesselPowerAction action) {
 		int ticks = FirstVesselTelegraphRules.warningTicks(action);
 		var target = boss.getTarget();
-		bar.setName(Component.literal(phase.name().replace('_', ' ') + " · "
-				+ action.powerId().replace('_', ' ').toUpperCase(Locale.ROOT)));
+		var colour=KingdomAnswers.kingdom(action.powerId());
+		var gift=Component.translatable("power.powers."+action.powerId());
+		bar.setName(colour == null ? Component.translatable("boss.powers.first_vessel.casting",gift)
+				: Component.translatable("boss.powers.first_vessel.echo",colour.colourName(),gift).withColor(colour.colour()));
 		if (action.requiresSight()) FirstVesselDialogue.announce(boss, level, "boss.powers.first_vessel.windup");
 		CastingPoseService.start(boss, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, ticks);
 		return new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0);

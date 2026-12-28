@@ -10,11 +10,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import static net.minecraft.world.level.block.Blocks.CONCRETE;
-import static net.minecraft.world.level.block.Blocks.END_ROD;
 import static net.minecraft.world.level.block.Blocks.GLASS;
-import static net.minecraft.world.level.block.Blocks.GOLD_BLOCK;
 import static net.minecraft.world.level.block.Blocks.LODESTONE;
-import static net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_BRICKS;
 import static net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
@@ -34,6 +31,7 @@ final class PrismCourt {
 		HearthVillage.paint(c, BAND);
 		gallery(c);
 		if (c.near(-10,-10,10,10)) well(c);
+		if (c.near(-29,-29,29,29)) RainbowWell.compass(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
 		c.put(0,0,16,LODESTONE);
@@ -131,76 +129,20 @@ final class PrismCourt {
 			p.corbel(2,8,3,Blocks.SPRUCE_STAIRS,Direction.EAST);
 			p.corbel(-2,8,3,Blocks.SPRUCE_STAIRS,Direction.WEST);
 			p.hanging(0,8,3);
-			for (int i=-5;i<=5;i++) {
-				p.put(i,9,5,Blocks.STONE_BRICK_SLAB);
-				p.stair(i,10,5,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-				p.put(i,9,4,Blocks.STRIPPED_SPRUCE_WOOD);
-				if(Math.abs(i)<=3) {
-					p.put(i,10,4,SEA_LANTERN);
-					p.put(i,10,5,LENS[i+3]);
-				}
-			}
-			for (int r=4;r>=1;r--) for(int j=-r;j<=r;j++) {
-				p.put(j,14-r,r,Blocks.SPRUCE_PLANKS);
-				if(Math.abs(j)==r) p.put(j,15-r,r,Blocks.DARK_OAK_WOOD);
-				else p.stair(j,15-r,r,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-			}
+			RainbowWell.truss(p,n);
 		}
 		c.box(-3,8,0,3,8,0,Blocks.DARK_OAK_WOOD);
 		c.box(0,5,0,0,7,0,Blocks.IRON_CHAIN);
 		c.put(0,4,0,Blocks.CAULDRON);
-		c.box(-1,15,-1,1,15,1,Blocks.DARK_OAK_WOOD);
-		c.put(0,16,0,METAL);
-		c.put(0,17,0,END_ROD);
+		RainbowWell.cupola(c);
 	}
 
-	static void gate(KingdomCanvas c,int x,int z,int dx,int dz,Block colour,Block lens) {
-		if (!c.near(x-13,z-13,x+13,z+13)) return;
-		// Seven clear blocks across the threshold. Keep this plane open for passage and sight.
-		for (int u=-9;u<=9;u++) {
-			int a=Math.abs(u), px=x+u*dz, pz=z-u*dx;
-			int top=16-Math.max(0,a-1) - Math.max(0,a-4);
-			for (int v=-2;v<=2;v++) {
-				int i=px+v*dx, j=pz+v*dz;
-				int base=a<5 ? top-3 : 1;
-				for (int y=base;y<=top;y++) {
-					Block block = Math.abs(v)==2 ? (a==6 || y==top ? colour : QUARTZ_BRICKS)
-							: a==5 || y==base ? GOLD_BLOCK : POLISHED_BLACKSTONE;
-					if (a>=7 && a<9 && y>3 && y<top-1) block = v==0 ? SEA_LANTERN : lens;
-					if (a>7 && y>2 && Math.abs(v)>1) continue;
-					c.put(i,y,j,block);
-					if (dx*dz!=0) c.put(i+dx,y,j,block);
-				}
-			}
-			if (a==6) {
-				c.box(px-1,top,pz-1,px+1,top+4,pz+1,colour);
-				c.put(px,top+5,pz,SEA_LANTERN);
-				c.put(px,top+6,pz,END_ROD);
-			}
-		}
-		for (int i=-5;i<=5;i++) for (int j=-5;j<=5;j++) {
-			int d=i*i+j*j;
-			if (d<=25) c.put(x+i,0,z+j,d==0 ? LODESTONE : d>=16 ? colour : d<=4 ? SEA_LANTERN : QUARTZ_BRICKS);
-		}
+	static void gate(KingdomCanvas c,int x,int z) {
+		if (!c.near(x-10,z-5,x+10,z+5)) return;
+		HomewardGate.build(c.finished(),x,z);
 		for (int u=-5;u<=5;u++) {
 			int a=Math.abs(u), top=13-Math.max(0,a-1)-Math.max(0,a-4);
-			portal(c,x+u*dz+2*dx,z-u*dx+2*dz,c.index,dz!=0?Direction.Axis.X:Direction.Axis.Z,top,a==5);
+			portal(c,x+u,z+2,c.index,Direction.Axis.X,top,a==5);
 		}
-		for (int side : new int[]{-1,1}) {
-			int i=x+side*7*dz-3*dx,j=z-side*7*dx-3*dz;
-			c.box(i-1,1,j-1,i+1,2,j+1,POLISHED_BLACKSTONE);
-			c.box(i,3,j,i,7,j,Blocks.QUARTZ_PILLAR);
-			c.put(i,4,j,GOLD_BLOCK);
-			c.put(i,8,j,SEA_LANTERN);
-			c.put(i,9,j,colour);
-			c.put(i,10,j,END_ROD);
-			for (int u=2;u<5;u++) {
-				int ax=x+side*u*dz-dx,az=z-side*u*dx-dz;
-				c.box(ax,12-u,az,ax,14-u,az,lens);
-			}
-		}
-		c.box(x-1,16,z-1,x+1,18,z+1,lens);
-		c.put(x,17,z,SEA_LANTERN);
-		c.put(x,19,z,GOLD_BLOCK);
 	}
 }

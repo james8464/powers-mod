@@ -1,6 +1,7 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,41 @@ class DistrictCraftTest {
 			for (int v=-23;v<=23;v++) open(cells,Math.clamp((v-1)/3,0,3),0,v);
 			paint(cells,city,0,city+3,'M',0);
 			for (int x=-2;x<=2;x++) for (int v=-23;v<=23;v++) open(cells,x,0,v);
+		}
+	}
+
+	@Test
+	void serviceLanesWalkwaysAndViewingSlitsRemainClear() {
+		var cells=new BlockState[64*AREA];
+		for(int style=0;style<5;style++) {
+			paint(cells,0,0,style,'F',0);
+			for(int z=-18;z<=17;z++) open(cells,0,0,z);
+			paint(cells,4,0,style,'D',0);
+			for(int x=-8;x<=8;x++) open(cells,x,0,0);
+			open(cells,-4,1,-11);
+			paint(cells,0,0,style,'R',0);
+			open(cells,-20,7,-6);
+			for(int x=-14;x<=-12;x++) for(int y=9;y<=11;y++) {
+				var b=cells[at(x,y,0)];
+				assertTrue(b==null || b.isAir(),"blocked judging window");
+			}
+		}
+	}
+
+	@Test
+	void astronomicalCourtsHaveDistinctProfilesAndPublicMapTables() {
+		var outlines=new java.util.HashSet<String>();
+		var cells=new BlockState[64*AREA];
+		for(int style:new int[]{156,177,195,203,226}) {
+			paint(cells,style>=200 ? 6 : 5,0,style,'O',0);
+			assertTrue(cells[at(0,1,12)].is(Blocks.CARTOGRAPHY_TABLE));
+			open(cells,0,0,11);
+			int[] heights=new int[19];
+			for(int x=-9;x<=9;x++) for(int y=1;y<=26;y++) for(int z=-9;z<=9;z++) {
+				var b=cells[at(x,y,z)];
+				if (b!=null && !b.isAir()) heights[x+9]=y;
+			}
+			assertTrue(outlines.add(Arrays.toString(heights)),"duplicate court at style "+style);
 		}
 	}
 

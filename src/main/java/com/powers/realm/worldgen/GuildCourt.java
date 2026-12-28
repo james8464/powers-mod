@@ -173,13 +173,7 @@ final class GuildCourt {
 			p.put(s*4,2,4,p.c.index==0 ? Blocks.IRON_BLOCK : p.cloth());
 			p.put(s*4,1,4,m.timber());
 		}
-		for (int x=-8;x<=8;x++) {
-			int a=Math.abs(x), h=9+(8-a)*2/3;
-			Block tile=a==0 || a==8 ? m.post() : a==2 && p.c.index!=0 ? p.c.glass : m.roof();
-			p.box(x,h,-8,x,h,6,tile);
-			p.box(x,h+1,-8,x,h+1,6,a==2 && tile==p.c.glass ? Blocks.GLASS : m.ridge());
-			p.put(x,h-1,6,m.post());
-		}
+		workingRoof(p,m);
 		p.workstation(-6,1,-6,Blocks.CRAFTING_TABLE);
 		p.workstation(6,1,-6,Blocks.BARREL);
 		p.box(-5,1,-3,-2,1,1,m.timber());
@@ -226,6 +220,58 @@ final class GuildCourt {
 				p.box(4,3,-1,4,4,-1,Blocks.IRON_CHAIN);
 				p.put(4,2,-1,p.c.index==5 ? Blocks.CHISELED_COPPER.waxed().exposed() : Blocks.POLISHED_BLACKSTONE);
 			}
+		}
+	}
+
+	// Light and ventilation suit the work beneath. The smith needs an open
+	// ridge, the sail loft a high slot, the herb benches a broad band of glass.
+	private static void workingRoof(KingdomLot p,HouseStyle m) {
+		int city=p.c.index;
+		for (int x=-8;x<=8;x++) {
+			int a=Math.abs(x);
+			int h=switch(city) {
+				case 0 -> 9+Math.min(6,8-a);
+				case 1 -> 10+(8-a)/2+(a==8 ? 1 : 0);
+				case 2 -> 9+(8-a)*2/3;
+				case 3 -> 9+(8-a);
+				case 4 -> 10+Math.max(0,(9-Math.abs(x-1))*2/3);
+				case 5 -> 9+(8-a)+(a<=1 ? 1 : 0);
+				default -> 9+(8-a)*2/3+(a==8 ? 2 : a==7 ? 1 : 0);
+			};
+			boolean glass=switch(city) {
+				case 0,1 -> false;
+				case 3 -> a>0 && a<=5;
+				case 4 -> x==-2 || x==-1;
+				case 5 -> a==2 || a==3;
+				default -> a==2;
+			};
+			for(int z=-8;z<=6;z++) {
+				boolean truss=z==-7 || z==-1 || z==5;
+				Block cover=truss || a==0 || a==8 ? m.post() : glass ? Blocks.GLASS : m.roof();
+				if(city==1 && !truss && a!=0) cover=a==3 || a==7 ? Blocks.WOOL.white() : p.cloth();
+				p.put(x,h,z,cover);
+				if (truss) p.box(x,9+(7-Math.min(a,7))*4/7,z,x,h,z,m.post());
+				if(glass && !truss) continue;
+				if((city==3 || city==5 || city==0) && a>0 && a<8)
+					p.stair(x,h+1,z,m.tile(),x<0 ? Direction.EAST : Direction.WEST);
+				else p.put(x,h+1,z,m.ridge());
+			}
+			p.put(x,h-1,6,m.post());
+			if (a==8 || a==0 || a==5) p.box(x,8,5,x,h-1,5,m.post());
+		}
+		if (city==0 || city==2 || city==4 || city==5) {
+			int deck=switch(city) { case 0 -> 15; case 2 -> 14; case 4 -> 16; default -> 18; };
+			int d=city==0 ? 4 : 2;
+			for(int s:CrownLandmarks.SIDES) {
+				p.box(s,deck,-d,s,deck+2,d,m.post());
+				for (int z=1-d;z<d;z++) p.put(s,deck+1,z,city==0 ? Blocks.IRON_BARS : p.c.glass);
+				p.box(s*2,deck+3,-d-1,s*2,deck+3,d+1,m.roof());
+				p.box(s,deck+4,-d-1,s,deck+4,d+1,m.roof());
+			}
+			p.box(0,deck+4,-d-1,0,deck+4,d+1,m.post());
+			p.box(0,deck+5,-d-1,0,deck+5,d+1,m.ridge());
+			p.box(0,deck+1,-d,0,deck+3,-d,m.post());
+			p.box(0,deck+1,d,0,deck+3,d,m.post());
 		}
 	}
 }

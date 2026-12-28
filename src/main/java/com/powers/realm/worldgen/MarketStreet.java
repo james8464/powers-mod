@@ -69,7 +69,7 @@ final class MarketStreet {
 				pennant(p,5,185,-1);
 			}
 			case 1 -> {
-				dyeRack(p.at(-5,188,3));
+				dyeRack(p.at(-5,186,3));
 				dyeLine(p,113);
 				dyeLine(p,119);
 				dyeLine(p,129);
@@ -153,7 +153,7 @@ final class MarketStreet {
 		cart(p.at(-5,182,0),bale,Blocks.BARREL);
 		hoist(p.at(-5,114,0));
 		cargo(p.at(p.c.index==4?-5:5,128,p.c.index==4?3:1));
-		if (p.c.index==4) cargo(p.at(-5,194,3));
+		if (p.c.index==4) cargo(p.at(-5,196,3));
 	}
 
 	private static void cargo(KingdomLot p) {
@@ -268,17 +268,24 @@ final class MarketStreet {
 
 	private static void cart(KingdomLot p, Block goods, Block crate) {
 		p.box(-1,2,-2,1,2,2,Blocks.SPRUCE_PLANKS);
-		p.box(-1,1,-2,1,1,1,Blocks.DARK_OAK_LOG);
+		p.box(-1,1,0,1,1,0,Blocks.STRIPPED_DARK_OAK_WOOD);
+		p.box(-1,1,2,1,1,2,Blocks.DARK_OAK_SLAB);
 		for (int s : CrownLandmarks.SIDES) {
 			p.box(2*s,1,-1,2*s,1,1,Blocks.DARK_OAK_SLAB);
 			p.box(2*s,2,-1,2*s,2,1,Blocks.DARK_OAK_PLANKS);
 			p.put(2*s,2,0,Blocks.STRIPPED_SPRUCE_WOOD);
 			p.put(2*s,3,0,Blocks.DARK_OAK_SLAB);
 			p.box(s,2,2,s,2,4,Blocks.SPRUCE_SLAB);
-			p.box(s,3,-2,s,3,1,Blocks.SPRUCE_TRAPDOOR);
+			var side=p.at(s,0,s<0 ? 1 : 3);
+			for (int z=-2;z<=1;z++) side.shutter(-s*z,3,0,Blocks.SPRUCE_TRAPDOOR);
+			p.put(s,2,4,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.put(s,1,4,Blocks.DARK_OAK_FENCE);
+			p.shutter(s,3,2,Blocks.DARK_OAK_TRAPDOOR);
 		}
 		p.box(0,3,-2,0,4,0,goods);
-		p.put(0,3,1,crate);
+		p.workstation(0,3,1,crate);
+		p.box(-1,3,-2,1,3,-2,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.put(1,4,-2,Blocks.LANTERN);
 	}
 
 	private static void hoist(KingdomLot p) {
@@ -288,6 +295,11 @@ final class MarketStreet {
 		for (int i=1; i<=2; i++) p.stair(i,6+i,0,Blocks.SPRUCE_STAIRS,Direction.WEST);
 		p.box(3,5,0,3,8,0,Blocks.IRON_CHAIN);
 		p.workstation(3,4,0,Blocks.BARREL);
+		p.box(0,2,-1,0,4,-1,Blocks.DARK_OAK_WOOD);
+		p.put(0,3,1,Blocks.CHISELED_COPPER.waxed().exposed());
+		p.put(3,9,0,Blocks.CUT_COPPER.waxed().weathered());
+		p.box(-1,7,0,-1,8,0,Blocks.IRON_CHAIN);
+		p.put(-1,6,0,Blocks.POLISHED_TUFF);
 		p.put(0,11,0,Blocks.LANTERN);
 	}
 

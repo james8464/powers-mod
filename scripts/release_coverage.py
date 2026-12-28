@@ -49,7 +49,6 @@ def inventory():
         ("entity", "PowersEntities", r'= register\(\s*"([\w]+)"'),
         ("item", "PowersItems", r'(?:ModItemIds.create|colorCrystal|spawnEgg)\(\s*"([\w]+)"'),
         ("item", "PowersWeapons", r'new WeaponDef\("([\w]+)"'),
-        ("item", "PowersBlocks", r'key\("([\w]+)"'),
     ]:
         path = JAVA / (source + ".java")
         ids = re.findall(pattern, read(path))
@@ -57,6 +56,24 @@ def inventory():
             raise ValueError(f"No registrations in {path}")
         for key in ids:
             add(kind, key, path)
+
+    # Only the local register helper creates a BlockItem. Portal surfaces and
+    # mirror tiles register as blocks without corresponding inventory items.
+    blocks = JAVA / "PowersBlocks.java"
+    source = read(blocks)
+    keys = dict(re.findall(r'ResourceKey<Block>\s+(\w+)\s*=\s*key\("([\w]+)"\)', source))
+    paired = re.findall(r'=\s*register\(\s*(\w+_KEY)\s*,', source)
+    standalone = re.findall(r'Registry\.register\(BuiltInRegistries\.BLOCK,\s*(\w+_KEY)\s*,', source)
+    require_same("Block registrations", paired + standalone, keys)
+    require_same("Blockstate definitions", keys.values(),
+                 [path.stem for path in (ROOT / "src/main/resources/assets/powers/blockstates").glob("*.json")])
+    for field in paired + standalone:
+        add("block", keys[field], blocks)
+    for field in paired:
+        add("item", keys[field], blocks)
+
+    for path in (ROOT / "src/main/resources/masonry").glob("*.schem"):
+        add("schematic", path.stem, path.relative_to(ROOT))
 
     imported = JAVA / "ImportedPackItems.java"
     textures = read(imported).split('"""')[1]
@@ -140,6 +157,8 @@ def report(features, ids):
         if key == "RankMazeScreen":
             prior = prior + historical[kind, "rank maze darkness"]
         remaining = {
+            "block": "Check placement, interaction and save persistence in its realm.",
+            "schematic": "Inspect materials, openings and chunk boundaries in a fresh world.",
             "item": "Obtain and use in survival. Check inventory and resulting state.",
             "screen": "Exercise every control, narration and scaled layouts.",
             "entity": "Exercise AI, phases, drops, death and reload.",
