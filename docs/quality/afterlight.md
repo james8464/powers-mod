@@ -82,3 +82,15 @@ Two local runs used 300 embedded player connections, alternating bursts of Light
 | Five minutes with other test clients and builds stopped | 30,000 | 27,472 | 2,528 | 10.53 ms | 20.17 ms | 31.65 ms | 18 / 6,000 |
 
 Every rejection in both load runs was the concurrent beam limit. These are separate development builds on a shared machine. The timing difference cannot be attributed to a single optimization. The five-minute run preceded the final Energy Drain fix and last shop edits.
+
+## Further ideas from the later episodes
+
+These are proposals for a future playtest. The research combined searches of captions from 239 distinct episodes with selected playback. Some caption lines are unreliable. The timestamps below point to visual references.
+
+| Scene | Prototype and playtest question |
+|---|---|
+| [Green landing, 3m 02s](https://www.youtube.com/watch?v=59XhPx_jnh4&t=182s) and [the violet reading table, 3m 01s](https://www.youtube.com/watch?v=ngW18lTJa2o&t=181s) | Add a dry berth beneath Elderbough and a return ledger among Irisfall's reading lamps. Put the same chipped oar on both pages. Can two visitors piece together where the ferryman went before they read the ending? |
+| [The dark path, 1m 21s](https://www.youtube.com/watch?v=cjiR6x0Xtxk&t=81s) and [the blue line through a dark hall, 1m 40s](https://www.youtube.com/watch?v=t5YAlq8qxVo&t=100s) | Let a Darkness bearer inspect the last direction a hostile spell crossed their ward. Show the owner three fading footprints and play a footfall from the direction of the hit. Keep this to a witnessed attack, with no persistent tracking or hidden player names. Can a defender pick the correct doorway with the HUD off? |
+| [Orange towers, 3m 25s](https://www.youtube.com/watch?v=Z1anaMLkTm8&t=205s) and [the building beside the water, 1m 01s](https://www.youtube.com/watch?v=UlvpgX9q7_M&t=61s) | Try an Orange Crystal sluice house with a working gate and a maintenance stair. Keep source water enclosed in the plan, preview both banks and reject an occupied or protected bank before placement. Can a party cross and use the mechanism from either end? |
+| [Clock room, 1m 48s](https://www.youtube.com/watch?v=BFX-AwG3zCQ&t=108s) and [the broken street, 4m 45s](https://www.youtube.com/watch?v=SoX82wNRJG8&t=285s) | Give the First Vessel one optional siege phase. Strike a bell four times before a marked street collapses. Players could either break the cast with Lightning or shelter the evacuation with overlapping wards. Can someone who missed the boss bar still hear the danger, and can someone playing muted count the lit windows? |
+| [Indigo passage, 3m 58s](https://www.youtube.com/watch?v=E11lTAFyK1I&t=238s) and [the flooded ruins, 7m 56s](https://www.youtube.com/watch?v=E11lTAFyK1I&t=476s) | Test a small Middleworld ruin where the reflection completes the missing half of a stair pattern. The same answer should be readable in the masonry on reduced graphics. Can the player solve the crossing without flight or a shader? |
