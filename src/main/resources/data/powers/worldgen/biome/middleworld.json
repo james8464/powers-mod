@@ -1,7 +1,7 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#afd7df",
-    "minecraft:visual/sky_color": "#498899"
+    "minecraft:visual/fog_color": "#ccdafa",
+    "minecraft:visual/sky_color": "#84abf2"
   },
   "carvers": [],
   "downfall": 0.0,

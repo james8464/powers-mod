@@ -110,6 +110,7 @@ final class WallGuilds {
 			p.box(-half-1,top,z,half+1,top,z,rise==7 ? m.ridge() : rise%2==0 ? m.roof() : m.ridge());
 			for (int s:SIDES) p.put(s*(half+1),top-1,z,m.post());
 		}
+		if (bays>2 || x<0) GuardQuarters.hoarding(p,bays);
 		if (p.c.index==3 || p.c.index==6) {
 			for (int pos=-half+1;pos<half;pos+=10) {
 				p.box(pos,19,7,pos+5,20,7,AZALEA_LEAVES);

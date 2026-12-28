@@ -120,7 +120,9 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **The sovereign realms.** The Dark Realm is a plain of dormant Darkness. Its single fortress stands at X 280, Z −264. Enter from the north beneath the three lancet windows and walk past the sentinels to the Black Basilica. In Light, approach the same coordinates from the south through the wings of the Sunbird. The clue passages run beneath the throne.
 
-**Still Sea.** Follow Middleworld’s south road beyond Z 576 or choose Still Sea with Waystep. The blue surface is solid. The books, beds and scraps of land suspended above it are remnants of the lost crossing. [Travel and camera coordinates](docs/gameplay/waystep.md)
+**Still Sea.** Follow Middleworld’s south road beyond Z 576 or choose Still Sea with Waystep. The Archivists lost more than a ferry. Pieces of the homes on both banks still hang over the water, right down to the red beds and half-packed chests. Walk on the Still Mirror at Y 65. The beds, chests and furnaces are memories, so you cannot sleep, store items or smelt here. Look down to see the other half of the crossing. [Travel and camera coordinates](docs/gameplay/waystep.md)
+
+**What the glass reflects.** The terrain includes an inverted image of the suspended blocks. No shader pack is required. The client can also show up to six nearby players and supported mobs within 16 blocks. The reflection shows their bodies without equipment or name tags. It skips invisible entities, spectators and unsupported poses or renderers. Player builds and later terrain changes have no reflected copy.
 
 **Existing worlds.** Buildings and terrain generate with their chunks. Minecraft still streams distant chunks as you move. Already generated chunks keep their blocks, including any unfinished landmarks. Use a fresh world for a continuous skyline. WorldEdit is an authoring tool. Players and servers can run the mod without it.
 
@@ -143,6 +145,20 @@ Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode.
 | Southwest · Blue | Tidehaven · −1144, −1912 | Belfries, spillway and domed water garden | Extinguishes fire and chills vulnerable foes | Fisherman |
 | West · Indigo | Nightglass · −1144, −3064 | Snow ridge, stair terraces and chart galleries | Weakness and brief magic suppression | Cartographer |
 | Northwest · Violet | Irisfall · −1144, −4216 | Glazed conservatory, book market and scriptorium | Lifts attackers off the ground | Cleric |
+
+**Inside the gates**
+
+Enter the first shop on the west side of the south road, about 102 blocks south of the throne. Its stairs lead to the artisan’s loft. Continue north to see where the same craft is used at court.
+
+| Kingdom | Street | Palace and skyline |
+| --- | --- | --- |
+| Emberwatch | Armourer’s hearth and quenching trough | Banquet tables, western lookout and timber hoardings |
+| Coppercross | Looms and cloth samples | Assayers’ scales and a glazed orangery |
+| Sunspire | Wax press and bakery | Organ and bell tower |
+| Elderbough | Potting bench and greenhouse | Planted nursery beneath tiered balconies |
+| Tidehaven | Chandler’s workshop | Ship model, harbour lookout and a treadwheel crane on the south wharf |
+| Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
+| Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
 Each walled town spans 481 blocks. Follow the north road from the arrival gate to the throne. The surrounding quarters have eight guard posts and eight merchants. Residents settle once when their chunks load with mob spawning enabled. The watch fights hostile mobs and respects the Middleworld truce. Amethyst suppresses its powers.
 

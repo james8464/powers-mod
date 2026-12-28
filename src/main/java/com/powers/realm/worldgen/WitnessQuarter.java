@@ -252,8 +252,28 @@ final class WitnessQuarter {
 					c.set(4,SPRUCE_SLAB);
 				}
 				if (a==5 && b==7) c.set(1,x<0 ? CARTOGRAPHY_TABLE : FLETCHING_TABLE);
-				if (a==2 && b==3) c.set(1,STRIPPED_SPRUCE_WOOD);
-				if (a<=2 && b==3) c.set(2,DARK_OAK_SLAB);
+				// Tables sit along the side walls, leaving a full-width route between the doors.
+				if (a>=3 && a<=5 && b==3) {
+					c.set(1,a==4 && x<0 ? CARTOGRAPHY_TABLE:STRIPPED_SPRUCE_WOOD);
+					if(a==5) c.set(2,z>0?LANTERN:WOOL.white());
+				}
+				if (a==4 && (b==2 || b==4)) c.set(1,DARK_OAK_SLAB);
+				if (a==6 && b>=5 && b<=7) {
+					c.set(1,RIB);
+					c.set(2,b==7 ? WOOL.white() : style==3 ? WOOL.yellow() : WOOL.cyan());
+				}
+				if(a==7 && b>=5 && b<=7) {
+					c.shaft(1,3,BOOKSHELF);
+					c.set(4,SPRUCE_SLAB);
+				}
+				if(a==6 && b==4) {
+					c.shaft(1,eave-2,RIB);
+					c.set(5,BRASS);
+				}
+				if(a==3 && b==7) {
+					c.set(1,STRIPPED_SPRUCE_WOOD);
+					c.set(2,LANTERN);
+				}
 				if (b==4) c.set(eave-1,RIB);
 				if (b==4 && a==0) {
 					c.shaft(5,eave-2,IRON_CHAIN);

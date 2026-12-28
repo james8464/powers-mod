@@ -8,9 +8,11 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/arcane_crucible.json` | blockstates | `29dec835b131` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/darkness.json` | blockstates | `b8c1070c5746` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/kingdom_portal.json` | blockstates | `15bfedf58445` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/memory_fragment.json` | blockstates | `afc6f3d78bbf` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/still_mirror.json` | blockstates | `45dad1d90dd3` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `f3357b861854` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `74a7acb42946` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -34,7 +36,28 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `models/block/kingdom_portal_white_flood.json` | models | `7c4e591613db` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/kingdom_portal_yellow_ebb.json` | models | `4fe0c96c3fe0` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/kingdom_portal_yellow_flood.json` | models | `97ca33386c18` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_books_echo.json` | models | `06e3382415f5` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_chest.json` | models | `171925018024` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_chest_echo.json` | models | `be12690f3e51` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_cobble_echo.json` | models | `397f97a6336f` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_crafting_echo.json` | models | `b3f39d9a0abf` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_dirt_echo.json` | models | `007df79127bd` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_foot.json` | models | `3db9506c22ae` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_foot_echo.json` | models | `ba7e44f6d7ba` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_furnace_echo.json` | models | `efee00530474` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_grass.json` | models | `5a3eb7a28795` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_grass_echo.json` | models | `00a934f330a3` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_gravel_echo.json` | models | `14eddb112464` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_head.json` | models | `5d9c610ddff3` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_head_echo.json` | models | `277795200a26` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_inverted.json` | models | `6f7841b0fcdc` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_log_echo.json` | models | `aacec160b0fb` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_oak_echo.json` | models | `c407ee5c8fb9` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_sand_echo.json` | models | `42768a905d4d` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_spruce_echo.json` | models | `c804c5f348be` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_stone_echo.json` | models | `77c409256b10` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/pure_light.json` | models | `52939669700e` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/still_mirror.json` | models | `251c5451462b` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/eclipse.json` | particles | `e9b7e1861661` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/fracture.json` | particles | `913af2001863` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `particles/glyph.json` | particles | `465b271539a2` | integrity | JSON decoded; references are covered by strict resource validation. |
@@ -167,7 +190,9 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `textures/block/kingdom_portal_yellow_ebb.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `textures/block/kingdom_portal_yellow_flood.png` | textures | `9715256583a0` | integrity | PNG 16×1024, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/kingdom_portal_yellow_flood.png.mcmeta` | textures | `d947e6371a5b` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `textures/block/memory_fragment.png` | textures | `04c3fd854ea6` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/block/pure_light.png` | textures | `430c4a11827d` | integrity | PNG 16×16, opaque; decoded for structural/pixel evidence only. |
+| `textures/block/still_mirror.png` | textures | `671eef4f60f7` | integrity | PNG 32×32, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/dark_herald.png` | textures | `e7622c91eed5` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/darkness_player.png` | textures | `e0c5949f45e1` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |
 | `textures/entity/first_vessel.png` | textures | `83245b548a10` | integrity | PNG 64×64, alpha; decoded for structural/pixel evidence only. |

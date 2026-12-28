@@ -311,6 +311,21 @@ final class DawnPalace {
 			int next = 81 + (int) Math.round(Math.sqrt(Math.max(0, 8100 - (r + 1) * (r + 1))) * .92);
 			c.shaft(next, dome, ring || rib == 0 ? GOLD : rib == 1 ? IVORY : GLASS);
 			if (ring || rib == 0) c.set(next - 1, SUN);
+			// Overlapping fans of blue glass. A thin raised rim catches the
+			// light from the Sunbird while the oculus stays clear.
+			if (r > 45 && r < 88) {
+				double bay = Math.abs(Math.sin(12*angle));
+				int scallop = (int)Math.round(r - 78 + 13*bay*bay);
+				if (scallop >= 0 || scallop == -3) {
+					Block enamel = scallop==0 ? SHADE : scallop==1 || scallop==-3 ? GOLD
+							: rib==0 ? IVORY : scallop<7 ? Blocks.STAINED_GLASS.cyan() : GLASS;
+					c.shaft(next,dome,enamel);
+					if (scallop<=1) {
+						c.set(next-1,scallop==0 ? SUN : INLAY);
+						c.set(dome+1,scallop==0 ? GOLD : Blocks.QUARTZ_SLAB);
+					}
+				}
+			}
 			if (r == 18) {
 				c.shaft(166, 184, INLAY);
 				c.set(185, GOLD);

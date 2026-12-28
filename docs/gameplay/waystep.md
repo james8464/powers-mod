@@ -49,3 +49,18 @@ Use Spectator for elevated viewpoints and Creative or Survival to exercise cross
 | Sunbird | `/execute in powers:light_realm run tp @s 280.5 65 -1.5 180 -30` |
 | Rainbow Hub | `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 -142 -16` |
 | Still Sea | `/execute in powers:middleworld run tp @s 8.5 65 928.5 0 -8` |
+
+
+## Checking the Still Mirror
+
+Use a new world or an unvisited stretch of the Still Sea. In Creative, run the Still Sea teleport above and look straight down. Move a few blocks sideways. Each bed should line up with a matching inverted bed below the floor. Look for the white pillow and red foot at opposite ends. Return to the landing, then try the following commands with cheats enabled.
+
+```mcfunction
+/summon minecraft:cow 7.5 65 932.5 {NoAI:1b,Silent:1b,Tags:["powers_mirror_test"]}
+/summon minecraft:pig 10 65 932.5 {NoAI:1b,Silent:1b,Tags:["powers_mirror_test"]}
+/tp @s 8.5 65 928.5 0 16
+```
+
+Reflected feet should meet real feet. Walk backwards and watch the bodies fade between 12 and 16 blocks. A second player can test crouching, invisibility and Spectator. The local camera must be above mirror glass too. Other supported adult models include skeletons, zombies, creepers, spiders and villagers. Armour, held items, drops, player construction and the sky are outside the reflection pass.
+
+Clean up the two test mobs with `/kill @e[tag=powers_mirror_test,distance=..40]` near the landing. No extra entities exist below the surface.

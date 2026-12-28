@@ -61,6 +61,12 @@ final class TideRibs extends CrownSculpture {
 				}
 			}
 		}
+		// A twist of nacre runs from the last rib to the pearl. A second line of inlaid
+		// copper follows it, allowing daylight through the rest of the shell.
+		taper(INK,-6,89,-26,2,-3,95,-26,2);
+		taper(GREEN,-3,95,-26,2,-8,99,-26,2);
+		taper(LIGHT,-5,90,-23,1,-3,96,-23,1);
+		taper(LIGHT,-3,96,-23,1,-8,99,-23,1);
 		oval(LIGHT,-10,99,-26,5,5,6);
 		oval(SEA_LANTERN,-10,99,-20,4,4,3);
 	}

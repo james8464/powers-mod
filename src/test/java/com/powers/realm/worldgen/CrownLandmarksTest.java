@@ -29,6 +29,9 @@ class CrownLandmarksTest {
 	@Test
 	void everyCapitalHasItsOwnSkylineAndWalkableThroneAndWorkshop() {
 		var shapes = new HashSet<Integer>();
+		int[][] hallStations={{6,5},{-9,-22},{9,-18},{9,-23},{8,-12},{9,-7},{9,-20}};
+		Block[] tools={Blocks.SMOKER,Blocks.CRAFTING_TABLE,Blocks.NOTE_BLOCK,Blocks.COMPOSTER,
+				Blocks.CARTOGRAPHY_TABLE,Blocks.CARTOGRAPHY_TABLE,Blocks.LOOM};
 		BlockState[] blocks = new BlockState[137*AREA];
 		BlockState[] shifted = new BlockState[blocks.length];
 		for (int index = 0; index < 7; index++) {
@@ -76,6 +79,10 @@ class CrownLandmarksTest {
 			assertTrue(Set.of(Blocks.CARTOGRAPHY_TABLE, Blocks.CRAFTING_TABLE, Blocks.FLETCHING_TABLE)
 					.contains(blocks[desk+AREA].getBlock()), name);
 			assertTrue(reachable(blocks, desk), name);
+			int bench=at(hallStations[index][0],hallStations[index][1]);
+			assertNotNull(blocks[bench+AREA], name);
+			assertTrue(blocks[bench+AREA].is(tools[index]), name+" inner workbench");
+			assertTrue(reachable(blocks, bench), name+" walk to inner workbench");
 			if (index==1) {
 				// The Coppercross ladder reaches the greenhouse, then 21 steps lead to the north roof.
 				for (int z=42;z>=-47;z--) {
@@ -87,6 +94,11 @@ class CrownLandmarksTest {
 				}
 			}
 			if (index==0) {
+				for (int y=1;y<=36;y++) {
+					var rung=blocks[at(-62,43)+y*AREA];
+					assertTrue(rung!=null && rung.is(Blocks.LADDER),"western hoarding ladder at "+y);
+				}
+				for (int y=37;y<=39;y++) assertNull(blocks[at(-62,43)+y*AREA],"western ladder exit");
 				for (int x = -36; x <= -20; x += 8) {
 					assertTrue(blocks[at(x,42)+3*AREA].is(Blocks.TARGET));
 					for (int z = 43; z < 59; z++) assertNull(blocks[at(x,z)+3*AREA], "archery lane");

@@ -90,6 +90,37 @@ final class LibraryCourt {
 		}
 	}
 
+	// Detached thresholds sit over the four ends of the aisles, clear of the
+	// archivist's well and the uninterrupted central road at ground level.
+	private void entrances(Block frame, Block trim, Block shade) {
+		for (int s:SIGNS) for (int n=0;n<2;n++) {
+			for (int u=-3;u<=3;u++) {
+				int a=Math.abs(u), x=n==0?u:s*9,z=n==0?s*9:u;
+				int h=8-a/2;
+				if (a==2) {
+					post(x,1,6,z,frame);
+					put(x,1,z,TUFF_BRICKS);
+					put(x,5,z,trim);
+				}
+				if (a<=2) {
+					put(x,6,z,frame);
+					put(x,7,z,a==0?LIGHT:trim);
+				}
+				int noseX=n==0?x:s*10,noseZ=n==0?s*10:z;
+				put(noseX,h,noseZ,shade);
+				put(noseX,h-1,noseZ,frame);
+				if(a==2) {
+					put(noseX,1,noseZ,trim);
+					put(noseX,2,noseZ,LANTERN);
+				} else if(a==0) put(noseX,h-2,noseZ,SEA_LANTERN);
+				else if(a==3) {
+					put(noseX,1,noseZ,MOSS_BLOCK);
+					put(noseX,2,noseZ,FLOWERING_AZALEA);
+				}
+			}
+		}
+	}
+
 	// Two deep book galleries face a vaulted reading aisle. The roof sign is an
 	// illuminated folio with a gilt binding, uneven paper edges and a red ribbon.
 	static List<MiddleworldLibrary.Tile> archive() {
@@ -149,6 +180,7 @@ final class LibraryCourt {
 				if (z==5) c.post(4,h-2,h+2,s*z,s>0 ? RED_NETHER_BRICKS : GOLD_BLOCK);
 			}
 		}
+		c.entrances(BEAM, SPRUCE_PLANKS, DARK_OAK_SLAB);
 		return c.finish();
 	}
 
@@ -209,6 +241,7 @@ final class LibraryCourt {
 			}
 			if (h>=3 && h<=10) c.put(x,14+h,4,SMOOTH_QUARTZ);
 		}
+		c.entrances(STRIPPED_CHERRY_WOOD, DARK_PRISMARINE, PRISMARINE_BRICK_SLAB);
 		return c.finish();
 	}
 
@@ -260,6 +293,7 @@ final class LibraryCourt {
 			c.put(2,19,2+j,Math.abs(j)==3 ? GOLD_BLOCK : LIGHT);
 			c.put(2+j,19,2,Math.abs(j)==3 ? GOLD_BLOCK : LIGHT);
 		}
+		c.entrances(QUARTZ_PILLAR, LAPIS_BLOCK, DEEPSLATE_TILE_SLAB);
 		return c.finish();
 	}
 }

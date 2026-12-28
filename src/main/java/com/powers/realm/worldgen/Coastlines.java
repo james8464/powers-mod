@@ -24,7 +24,6 @@ import static net.minecraft.world.level.block.Blocks.RED_SANDSTONE;
 import static net.minecraft.world.level.block.Blocks.SANDSTONE;
 import static net.minecraft.world.level.block.Blocks.SMOOTH_BASALT;
 import static net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE;
-import static net.minecraft.world.level.block.Blocks.SNOW;
 import static net.minecraft.world.level.block.Blocks.SNOW_BLOCK;
 import static net.minecraft.world.level.block.Blocks.STONE;
 import static net.minecraft.world.level.block.Blocks.TERRACOTTA;
@@ -100,6 +99,60 @@ final class Coastlines {
 		{new Outcrop(-83,-128,68,34,139,-18,-10,0,Stone.SHALE),new Outcrop(-119,-39,43,20,90,69,4,-1,Stone.SHALE),
 		 new Outcrop(114,21,47,29,87,83,-12,1,Stone.CHALK)}
 	};
+	// Each lower shelf meets a different shoulder of the old spires. Some show
+	// the weathered back, others the splayed front and the hollow under the lip.
+	private record Shelf(int x,int z,int angle,int width,int depth,int height,int cant,Stone stone) {
+		void build(KingdomCanvas c) {
+			int reach=width+depth;
+			if (!c.near(x-reach,z-reach,x+reach,z+reach)) return;
+			double co=Math.cos(Math.toRadians(angle)), si=Math.sin(Math.toRadians(angle));
+			for(int i=c.minX;i<c.minX+16;i++) for(int k=c.minZ;k<c.minZ+16;k++) {
+				double side=((i-x)*co+(k-z)*si)/width;
+				double face=((k-z)*co-(i-x)*si)/depth;
+				if(Math.abs(side)>1.1 || Math.abs(face)>1.2) continue;
+				double fault=noise(i,k,13)*3.1 + noise(i,k,4);
+				int u=(int)Math.round(55+side*55+fault*.75);
+				int v=(int)Math.round(19+face*19+fault*.63);
+				if(u<0 || u>110 || v<0 || v>38) continue;
+				int base=(int)Math.round(side*cant+fault*1.4)-7;
+				boolean top=true;
+				for(int y=height;y>=0;y--) {
+					int h=y*52/height;
+					if(!StoneAtlas.shelf(u,h,v)) {
+						top=true;
+						continue;
+					}
+					int band=StoneAtlas.tone(i,h*3/2+base+9,k);
+					boolean ledge=top && h>6 && (stone==Stone.SNOW || fault>-.35);
+					c.put(i,y+base,k,stone.beds[ledge ? 7 : Math.min(6,band)]);
+					if(ledge && stone!=Stone.SNOW && fault>1.4 && face>0) {
+						c.put(i,y+base+1,k,h%7==1 ? FLOWERING_AZALEA_LEAVES : AZALEA_LEAVES);
+					}
+					top=false;
+				}
+			}
+		}
+	}
+
+	private static final Shelf[][] SHELVES={
+		{new Shelf(112,298,167,95,29,58,5,Stone.IRON), new Shelf(-262,-134,-72,104,22,48,-6,Stone.SHALE)},
+		{new Shelf(96,301,194,87,36,79,9,Stone.OCHRE), new Shelf(-231,296,147,103,38,65,7,Stone.OCHRE)},
+		{new Shelf(-137,281,187,119,29,62,-8,Stone.CHALK), new Shelf(281,-113,83,72,33,47,2,Stone.OCHRE)},
+		{new Shelf(-124,287,-172,117,34,86,5,Stone.SHALE), new Shelf(191,298,175,82,26,51,2,Stone.SHALE)},
+		{new Shelf(206,322,96,83,31,67,6,Stone.CHALK), new Shelf(52,381,189,91,26,47,-3,Stone.SHALE),
+		 new Shelf(-37,304,145,56,29,53,7,Stone.CHALK)},
+		{new Shelf(-95,286,165,78,31,87,-9,Stone.SNOW), new Shelf(197,305,212,96,52,122,5,Stone.SNOW)},
+		{new Shelf(106,286,185,107,39,88,8,Stone.CHALK), new Shelf(-212,266,201,77,24,41,1,Stone.SHALE)},
+		{new Shelf(47,-125,-6,71,30,63,-5,Stone.CHALK), new Shelf(-77,121,201,83,35,77,6,Stone.SHALE)}
+	};
+
+	private static final Stone[] ROCKS={Stone.IRON,Stone.OCHRE,Stone.CHALK,Stone.SHALE,
+			Stone.CHALK,Stone.SNOW,Stone.SHALE,Stone.CHALK};
+
+	static Block bed(int i,int x,int z,int y,int fault) {
+		return ROCKS[i].beds[Math.min(i==5 ? 7 : 6,StoneAtlas.tone(x,y+fault,z))];
+	}
+
 	private static final Outcrop[] REACHES = {
 		new Outcrop(-227,-148,72,36,114,12,5,0,Stone.SHALE),new Outcrop(-249,-216,49,27,162,26,-4,1,Stone.SHALE),
 		new Outcrop(346,179,80,36,139,30,-6,0,Stone.CHALK)
@@ -115,6 +168,7 @@ final class Coastlines {
 			if(!hub && Math.max(Math.abs(x),Math.abs(z))<273 && y<0) return;
 			c.state(x,y,z,s);
 		});
+		for(Shelf shelf:SHELVES[hub?7:c.index]) shelf.build(edge);
 		for(Outcrop outcrop:CITIES[hub?7:c.index]) outcrop.paint(edge);
 	}
 

@@ -20,6 +20,7 @@ public enum RealmAtmosphere {
 	}
 
 	public static void initialize() {
+		StillSeaReflections.initialize();
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			var mc = Minecraft.getInstance();
 			if (mc.level == null) return;

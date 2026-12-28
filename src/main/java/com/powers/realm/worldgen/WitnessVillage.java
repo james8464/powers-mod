@@ -125,6 +125,39 @@ final class WitnessVillage {
 			c.set(4, Blocks.PALE_OAK_SLAB);
 		}
 		if (r == 14 && arc == 0 && index > 0) c.set(1, Blocks.CHISELED_QUARTZ_BLOCK);
+		if (r>=11 && r<=31 && Math.abs(x)>4) readingRoom(c, r, arc, index, glass);
+	}
+
+	// The radial desks face the seven suspended memories. The central dais and
+	// the whole north-south journal approach are reserved for visitors.
+	private static void readingRoom(CourtStone c,int r,int arc,int index,Block glass) {
+		if (r==17 && arc<=3) {
+			c.set(1,arc==3?JADE:arc==0?Blocks.CARTOGRAPHY_TABLE:WOOD);
+			if(arc==3) c.set(2,Blocks.LANTERN);
+			else if(arc==1) c.set(2,Blocks.CARPET.white());
+		}
+		if (r==15 && arc<=2) c.set(1,Blocks.PALE_OAK_SLAB);
+		if (r==28 && arc>=5 && arc<=8) {
+			c.shaft(1,3,Blocks.BOOKSHELF);
+			c.set(4,Blocks.PALE_OAK_SLAB);
+			if(arc==8) {
+				c.shaft(1,4,WOOD);
+				c.set(5,MOON);
+				c.set(6,JADE);
+			}
+		}
+		if(r==31 && arc>=2 && arc<=4) c.set(1,Blocks.PALE_OAK_SLAB);
+		if (r>=21 && r<=24 && arc>=6 && arc<=7) {
+			c.set(0,Blocks.MOSS_BLOCK);
+			c.set(1,r==21 || r==24 ? Blocks.AZALEA : Blocks.FLOWERING_AZALEA);
+		}
+		if (index!=0 && arc==0 && r==19) {
+			c.shaft(25,67,Blocks.IRON_CHAIN);
+			c.set(24,JADE);
+			c.set(23,MOON);
+			c.set(22,glass);
+			c.set(21,Blocks.END_ROD);
+		}
 	}
 
 	private static void windmill(CourtStone c, int x, int z) {

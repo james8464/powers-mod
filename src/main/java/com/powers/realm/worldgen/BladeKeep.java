@@ -289,8 +289,7 @@ final class BladeKeep extends CastleStone {
 		c.box(x-3, 1, z+9, x+3, 7, z+16, Blocks.AIR);
 		arch(x, 6, z+14, 4, false, RED);
 		chandelier(x, h, z, h-10);
-		if (z==50 && x<0) pennon(x,h+1,z,Blocks.WOOL.red());
-		else if (z!=50) {
+		if (z!=50) {
 			int rise = z<0 ? 34 : 28;
 			spire(x,h+1,z,13,rise,ROOF);
 			if (z<0) pennon(x,h+rise+1,z,Blocks.WOOL.red());

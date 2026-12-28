@@ -97,7 +97,7 @@ class VfxAssetAuditTest {
 		VfxAssetAudit.AuditManifest manifest = VfxAssetAudit.scan(Path.of("."));
 		List<VfxAssetAudit.AssetEntry> pngs = manifest.assets().stream()
 				.filter(asset -> asset.path().endsWith(".png")).toList();
-		assertEquals(387, pngs.size(), "the exact production PNG inventory must be reconciled");
+		assertEquals(389, pngs.size(), "the exact production PNG inventory must be reconciled");
 		assertEquals(16, pngs.stream().filter(png -> png.path().startsWith("textures/block/kingdom_portal_")).count());
 		assertTrue(pngs.stream().anyMatch(png -> png.path().endsWith("textures/entity/shadow_infection.png")));
 		assertTrue(pngs.stream().anyMatch(png -> png.path().endsWith("textures/entity/realm_metals.png")));

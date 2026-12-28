@@ -84,22 +84,26 @@ final class IrisfallCherry extends CrownSculpture {
 				double profile=1-u*u-v*v+.35*wash+.17*noise(x,z+b,3);
 				if (profile<.03) continue;
 				int y=b+(int)Math.round(wash*2-u*1.6);
-				int top=y+Math.max(1,(int)(Math.sqrt(profile)*h));
+				double buds=noise(x-d,z+b,4);
+				int top=Math.min(136,y+Math.max(1,(int)(Math.sqrt(profile)*h+buds*2.8)));
 				int low=y-(int)(profile*h*.44);
 				if (profile>.43) {
 					c.box(x,low,z,x,y,z,DYED_TERRACOTTA.magenta());
 					c.box(x,y+1,z,x,top-1,z,WOOL.pink());
 				}
-				c.box(x,top-1,z,x,top,z,CHERRY_LEAVES);
+				c.box(x,top-1,z,x,top,z,buds>.47 && profile>.48 ? WOOL.pink() : CHERRY_LEAVES);
 				if (profile>.43) {
 					c.put(x,low,z,CHERRY_LEAVES);
 					continue;
 				}
 				int seed=hash(x+b,z+d);
 				double strand=noise(x+4,z+1,3);
-				int drop=strand>.12 ? 4+seed%6+(int)(strand*14) : 1+seed%4;
+				// Broken sprays and small islands of young foliage reveal the twisting limbs underneath.
+				int drop=strand>.24 ? 4+seed%4+(int)(strand*11) : 1+seed%3;
 				c.box(x,low-drop,z,x,top,z,CHERRY_LEAVES);
-				if (drop>10 && seed%3==0) c.put(x,low-drop-1,z,STAINED_GLASS.pink());
+				if (buds<-.36 && profile>.18) c.box(x,low-1,z,x,y,z,net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA_LEAVES);
+				if (drop>9 && seed%3==0) c.put(x,low-drop-1,z,STAINED_GLASS.pink());
+				if (drop>8 && seed%11==0) c.put(x,low-drop,z,OCHRE_FROGLIGHT);
 			}
 		}
 	}

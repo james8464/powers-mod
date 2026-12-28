@@ -58,6 +58,17 @@ final class CanopyWalk extends CrownSculpture {
 		oval(SPRUCE_LEAVES,x,y,z,r,h,r-2);
 		oval(OAK_LEAVES,x+2,y+2,z+1,r-2,h,r-3);
 		oval(AZALEA_LEAVES,x+3,y+h,z+1,r-4,2,r-4);
+		// Let the crown feather into uneven hanging sprays instead of ending at a smooth ellipse.
+		for (int d=0;d<9;d++) {
+			double angle=d*2.4+x;
+			int u=x+(int)Math.round((r-2)*Math.cos(angle));
+			int v=z+(int)Math.round((r-3)*Math.sin(angle));
+			int drop=3+Math.floorMod(u+3*v,9);
+			oval(d%3==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES,u,y+1,v,3,3,3);
+			c.box(u,y-drop,v,u,y,v,OAK_LEAVES);
+			c.box(u+1,y-drop+2,v,u+1,y,v,AZALEA_LEAVES);
+			if(d%3==0) c.put(u,y-drop,v,SHROOMLIGHT);
+		}
 		for (int s:SIDES) {
 			int i=x+s*(r-3);
 			c.box(i,y-9,z,i,y,z,OAK_LEAVES);
@@ -108,6 +119,15 @@ final class CanopyWalk extends CrownSculpture {
 			}
 		}
 		c.box(x,y+13,z,x,y+29,z,BARK);
+		// The basket's ribs are also the roots which gather beneath it.
+		for(int i=0;i<8;i++) {
+			double theta=i*Math.PI/4;
+			int u=(int)Math.round(r*Math.cos(theta)),v=(int)Math.round(r*Math.sin(theta));
+			taper(BARK,x,y-r-2,z,1,x+u,y,z+v,1);
+			int h=y-r-2-(i%3)*2;
+			c.box(x+u/5,h,z+v/5,x+u/5,y-r+2,z+v/5,AZALEA_LEAVES);
+			if (i==1 || i==5) c.put(x+u/5,h-1,z+v/5,SHROOMLIGHT);
+		}
 		c.box(x,y+8,z,x,y+12,z,IRON_CHAIN);
 		course(x,y+7,z,0,2,SHROOMLIGHT);
 		c.box(x-3,y+1,z+4,x+3,y+1,z+4,BARK);

@@ -58,6 +58,7 @@ final class Tidefleet {
 			rig(ship);
 		}
 		if (ship.near(-35,-63,9,-9)) quay(ship);
+		TideWharf.paint(c);
 	}
 
 	// Full-bodied amidships, raked bow and a high, tucked-in stern beneath the gallery.

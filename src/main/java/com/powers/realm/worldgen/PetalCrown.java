@@ -20,8 +20,11 @@ final class PetalCrown extends HighCourt {
 			bench(21*s,7,Blocks.CARTOGRAPHY_TABLE);
 			grove(37*s,38,17);
 			grove(49*s,57,13);
-			grove(62*s,40,18);
-			grove(76*s,24,13);
+			// The west grove opens onto the tea garden.
+			if (s>0) {
+				grove(62,40,18);
+				grove(76,24,13);
+			}
 			grove(50*s,-56,19);
 			grove(68*s,-50,16);
 		}

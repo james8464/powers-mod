@@ -17,28 +17,29 @@ final class KingdomCourts {
 			p.box(4*s,1,2,4*s,5,2,c.timber);
 			p.put(4*s,2,3,c.lamp);
 		}
+		var m=HouseStyle.of(p);
 		for (int i = -5; i <= 5; i++) {
-			Block stripe = Math.floorMod(i+seed,4) < 2 ? p.cloth() : Blocks.WOOL.white();
-			p.box(i,6,-4,i,6,-1,stripe);
-			p.box(i,5,0,i,5,3,stripe);
-			if ((i & 1) == 0) p.put(i,4,3,stripe);
+			if (seed%3==0) {
+				int h=8-Math.abs(i)/2;
+				p.box(i,h,-4,i,h,3,m.roof());
+				p.box(i,h+1,-4,i,h+1,3,m.ridge());
+				p.put(i,h,3,m.post());
+				p.box(i,5,2,i,h-1,2,m.upper());
+				p.put(i,5,3,m.post());
+			} else {
+				Block stripe=Math.floorMod(i+seed,4)<2?p.cloth():Blocks.WOOL.white();
+				p.box(i,6,-4,i,6,-1,stripe);
+				p.box(i,5,0,i,5,3,stripe);
+				if ((i & 1) == 0) p.put(i,4,3,stripe);
+			}
+		}
+		if (seed%3==0) {
+			p.box(-4,6,-3,4,6,-3,m.timber());
+			p.box(0,7,-3,0,8,-3,m.post());
 		}
 		p.box(-4,1,2,4,1,2,Blocks.DARK_OAK_PLANKS);
 		p.box(-4,1,-3,2,1,-3,Blocks.SPRUCE_PLANKS);
-		for (int x = -3; x <= 1; x++) {
-			Block wares = switch (Math.floorMod(seed+x,7)) {
-				case 0 -> Blocks.MELON;
-				case 1 -> Blocks.PUMPKIN;
-				case 2 -> Blocks.HAY_BLOCK;
-				case 3 -> Blocks.BOOKSHELF;
-				case 4 -> Blocks.HONEYCOMB_BLOCK;
-				case 5 -> p.cloth();
-				default -> c.accent;
-			};
-			p.put(x,2,-3,wares);
-			if (x % 2 != 0) p.put(x,2,2,wares);
-		}
-		p.put(3,1,0,seed % 2 == 0 ? Blocks.LOOM : Blocks.CRAFTING_TABLE);
+		MarketWares.display(p,seed);
 	}
 
 	static void bazaar(KingdomLot p, int style) {
@@ -60,8 +61,7 @@ final class KingdomCourts {
 			KingdomLot rear = p.at(19*s, 0, s > 0 ? 1 : 3);
 			rear.box(-15,0,-1,15,0,1,Blocks.COARSE_DIRT);
 			for (int i = -1; i <= 1; i++) {
-				rear.box(11*i-2,1,-2,11*i+2,1,-1,c.timber);
-				rear.box(11*i-1,2,-2,11*i+1,2,-1,Blocks.HAY_BLOCK);
+				MarketWares.stock(rear.at(11*i,0,0),i,style+s);
 			}
 			int z = 7*s;
 			if (!p.near(-10,z,10,z)) continue;

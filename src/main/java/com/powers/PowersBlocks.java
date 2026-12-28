@@ -78,6 +78,22 @@ public final class PowersBlocks {
 					.strength(-1.0F, 3600000.0F).pushReaction(PushReaction.IMMOVEABLE)
 					.noLootTable().lightLevel(state -> 13)));
 
+	// Terrain-only. These contain neither items nor inventories and never need a ticker.
+	public static final ResourceKey<Block> STILL_MIRROR_KEY = key("still_mirror");
+	public static final Block STILL_MIRROR = Registry.register(BuiltInRegistries.BLOCK, STILL_MIRROR_KEY,
+			new StillMirrorBlock(memoryProperties(STILL_MIRROR_KEY)));
+	public static final ResourceKey<Block> MEMORY_FRAGMENT_KEY = key("memory_fragment");
+	public static final Block MEMORY_FRAGMENT = Registry.register(BuiltInRegistries.BLOCK, MEMORY_FRAGMENT_KEY,
+			new MemoryFragmentBlock(memoryProperties(MEMORY_FRAGMENT_KEY)));
+
+	private static BlockBehaviour.Properties memoryProperties(ResourceKey<Block> key) {
+		return BlockBehaviour.Properties.of().setId(key).mapColor(MapColor.COLOR_LIGHT_BLUE)
+				.noOcclusion().noTerrainParticles().noLootTable().sound(BlockSoundSets.GLASS)
+				.strength(-1.0F, 3600000.0F).pushReaction(PushReaction.IMMOVEABLE)
+				.isValidSpawn((state, level, pos, type) -> false).isSuffocating((state, level, pos) -> false)
+				.isViewBlocking((state, level, pos, box) -> false).isRedstoneConductor((state, level, pos) -> false);
+	}
+
 	private PowersBlocks() {
 	}
 

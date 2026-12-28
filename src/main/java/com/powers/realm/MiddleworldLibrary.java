@@ -24,7 +24,13 @@ public final class MiddleworldLibrary {
 			"between_scriptorium", LibraryCourt.scriptorium(),
 			"between_observatory", LibraryCourt.observatory());
 
+	private static final List<Tile> GARDENS = ReadingGardens.layout();
+
 	private MiddleworldLibrary() {}
+
+	static List<Tile> gardens() {
+		return GARDENS;
+	}
 
 	static List<Tile> plan(String id) {
 		return PLANS.getOrDefault(id, List.of());
@@ -34,9 +40,15 @@ public final class MiddleworldLibrary {
 	 * their original blocks and a visit never repairs damage or replaces a player build. */
 	public static void paint(int minX, int minZ, Painter painter) {
 		int reach = LibraryCourt.REACH;
-		if (minX > 40 + reach || minX + 15 < -24 - reach || minZ > 8 + reach || minZ + 15 < -24 - reach) return;
+		if (minX > 40 + reach || minX + 15 < -24 - reach || minZ > 48 || minZ + 15 < -24 - reach) return;
 		int entryX = (int) RealmLayout.ENTRY_X;
 		int entryZ = (int) RealmLayout.ENTRY_Z;
+		for (var tile : GARDENS) {
+			int x=entryX+tile.offset().getX(), z=entryZ+tile.offset().getZ();
+			if (x>=minX && x<minX+16 && z>=minZ && z<minZ+16) {
+				painter.set(x,FLOOR+tile.offset().getY(),z,tile.material());
+			}
+		}
 		for (var outpost : MiddleworldOutpostRules.outposts()) {
 			int ox = outpost.x(), oz = outpost.z();
 			int length = Math.abs(ox-entryX)+Math.abs(oz-entryZ);

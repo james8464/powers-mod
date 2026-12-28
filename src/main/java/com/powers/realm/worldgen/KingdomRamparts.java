@@ -260,6 +260,7 @@ final class KingdomRamparts {
 			p.put(0,base+11,4,c.lamp);
 		}
 		WallWatch.finish(p,r,top,style);
+		GuardQuarters.fit(p,r,style);
 	}
 
 	private static void towerFace(KingdomLot p, int r, int turn) {

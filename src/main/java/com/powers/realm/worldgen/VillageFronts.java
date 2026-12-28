@@ -21,7 +21,8 @@ final class VillageFronts {
 		verge(q,s,side,seed);
 		if (s<0) {
 			String west=WEST[cross];
-			cottage(q,s,101+seed%3,5,seed,height(west,0,side));
+			if (side==0) FirstStreet.shop(q.at(-16,101,3));
+			else cottage(q,s,101+seed%3,5,seed,height(west,0,side));
 			KingdomCourts.tree(q,-9,114,seed,4);
 			plot(q.at(-18,117,turn),seed);
 			cottage(q,s,134,4,seed+3,height(west,1,side));

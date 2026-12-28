@@ -68,7 +68,11 @@ final class PrismCourt {
 		if (!c.near(x-5,z-5,x+5,z+5)) return;
 		for (int i=-5;i<=5;i++) for (int j=-5;j<=5;j++) {
 			int r=i*i+j*j;
-			if (r<=25) c.put(x+i,0,z+j,r==0 ? LODESTONE : r<=2 ? SEA_LANTERN : r>=17 ? colour : Blocks.SMOOTH_STONE);
+			if (r>25) continue;
+			int a=Math.max(Math.abs(i),Math.abs(j)), b=Math.min(Math.abs(i),Math.abs(j));
+			Block inlay=r==0 ? LODESTONE : r<=2 ? SEA_LANTERN : a==b ? Blocks.CHISELED_STONE_BRICKS
+					: b==0 ? METAL : r>=20 ? SHADE : r>=13 ? colour : Blocks.SMOOTH_STONE;
+			c.put(x+i,0,z+j,inlay);
 		}
 	}
 
@@ -99,7 +103,7 @@ final class PrismCourt {
 	private static void gallery(KingdomCanvas c) {
 		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
 			double r=Math.hypot(x,z);
-			if (r<39 || r>=58) continue;
+			if (r<38 || r>=58) continue;
 			double spoke=Math.atan2(x,-z)*4/Math.PI;
 			int gate=(int)Math.round(spoke);
 			int hue=HearthVillage.hue(gate);
@@ -109,6 +113,7 @@ final class PrismCourt {
 				if (d>=-5) crossing(c,x,z,hue,offset,d);
 			} else if (u<=16) pier(c,x,z,hue,Math.abs(u-12),d);
 			else if (d>=-2) wicket(c,x,z,u,d);
+			PrismRelief.carve(c,x,z,u,d,vault(u),VELVET[hue],LENS[hue]);
 		}
 	}
 

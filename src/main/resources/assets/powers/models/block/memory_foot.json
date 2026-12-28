@@ -1,0 +1,50 @@
+{
+  "ambientocclusion": false,
+  "textures": { "surface": "powers:block/memory_fragment", "particle": "#surface" },
+  "elements": [
+    {
+      "from": [0, 0, 13], "to": [3, 3, 16],
+      "faces": {
+        "north": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "south": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "east": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "west": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "up": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "down": {"texture": "#surface", "uv": [12, 0, 16, 4]}
+      }
+    },
+    {
+      "from": [13, 0, 13], "to": [16, 3, 16],
+      "faces": {
+        "north": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "south": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "east": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "west": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "up": {"texture": "#surface", "uv": [12, 0, 16, 4]},
+        "down": {"texture": "#surface", "uv": [12, 0, 16, 4]}
+      }
+    },
+    {
+      "from": [0, 3, 0], "to": [16, 5, 16],
+      "faces": {
+        "north": {"texture": "#surface", "uv": [0, 12, 4, 16]},
+        "south": {"texture": "#surface", "uv": [0, 12, 4, 16]},
+        "east": {"texture": "#surface", "uv": [0, 12, 4, 16]},
+        "west": {"texture": "#surface", "uv": [0, 12, 4, 16]},
+        "up": {"texture": "#surface", "uv": [0, 12, 4, 16]},
+        "down": {"texture": "#surface", "uv": [12, 12, 16, 16]}
+      }
+    },
+    {
+      "from": [0, 5, 0], "to": [16, 9, 16],
+      "faces": {
+        "north": {"texture": "#surface", "uv": [12, 8, 16, 12]},
+        "south": {"texture": "#surface", "uv": [12, 8, 16, 12]},
+        "east": {"texture": "#surface", "uv": [12, 8, 16, 12]},
+        "west": {"texture": "#surface", "uv": [12, 8, 16, 12]},
+        "up": {"texture": "#surface", "uv": [4, 8, 8, 12]},
+        "down": {"texture": "#surface", "uv": [12, 8, 16, 12]}
+      }
+    }
+  ]
+}

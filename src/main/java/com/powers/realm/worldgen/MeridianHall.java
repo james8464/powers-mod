@@ -56,8 +56,10 @@ final class MeridianHall extends HighCourt {
 		c.box(x-2,15,27,x+2,19,27,Blocks.AIR);
 		c.box(x-2,11,23,x+2,18,26,Blocks.AIR);
 		c.box(x-2,14,27,x+2,14,27,STONE);
-		for (int i=1;i<=4;i++)
+		for (int i=1;i<=4;i++) {
+			c.box(x-2,10,22+i,x+2,9+i,22+i,Blocks.TUFF_BRICKS);
 			for (int j=-2;j<=2;j++) c.stair(x+j,10+i,22+i,Blocks.STONE_BRICK_STAIRS,Direction.SOUTH);
+		}
 		c.box(x-5,15,32,x+5,15,32,BEAM);
 		c.put(x,15,32,Blocks.FLETCHING_TABLE);
 		c.put(x+5,16,32,Blocks.LANTERN);

@@ -1,0 +1,7 @@
+{
+  "parent": "powers:block/memory_inverted",
+  "textures": {
+    "top": "minecraft:block/oak_planks",
+    "side": "minecraft:block/bookshelf"
+  }
+}

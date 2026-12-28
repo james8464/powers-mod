@@ -44,10 +44,40 @@ class RealmChunkWriterTest {
 		return chunk;
 	}
 
+	@Test void clearingAnOldPeakAndTransientAirAboveWaterMatchVanilla() {
+		var factory = factory();
+		var pos = new ChunkPos(-2, 60);
+		var normal = chunk(factory, pos);
+		var batch = chunk(factory, pos);
+		var base = new BlockPos(pos.getMinBlockX(), 64, pos.getMinBlockZ());
+		for (var c : new ProtoChunk[]{normal, batch}) {
+			c.setBlockState(base, Blocks.STONE.defaultBlockState(), 0);
+			c.setBlockState(base.above(8), Blocks.STONE.defaultBlockState(), 0);
+		}
+		try (var writer = new RealmChunkWriter(batch)) {
+			RealmLandscape.Painter paint = (x,y,z,state) -> {
+				normal.setBlockState(new BlockPos(x,y,z), state, 0);
+				writer.set(x,y,z,state);
+			};
+			int a = base.getX(), b = base.getZ();
+			paint.set(a, 72, b, Blocks.AIR.defaultBlockState());
+			paint.set(a, 67, b, Blocks.WATER.defaultBlockState());
+			paint.set(a, 230, b, Blocks.STONE.defaultBlockState());
+			paint.set(a, 230, b, Blocks.AIR.defaultBlockState());
+			paint.set(a+2, -16, b, Blocks.ICE.defaultBlockState());
+			paint.set(a+3, 64, b, Blocks.STONE.defaultBlockState());
+			paint.set(a+3, 85, b, Blocks.SHORT_GRASS.defaultBlockState());
+			paint.set(a+4, 78, b, Blocks.GLASS.defaultBlockState());
+			paint.set(a+4, 78, b, Blocks.AIR.defaultBlockState());
+		}
+		for (var type : ChunkStatus.BIOMES.heightmapsAfter())
+			assertArrayEquals(normal.getHeightmap(type).getRawData(), batch.getHeightmap(type).getRawData());
+	}
+
 	@Test void matchesVanillaBeforeLightingAndReleasesLocks() {
 		var factory = factory();
 		for (var realm : RealmAtlas.values()) {
-			for (ChunkPos pos : new ChunkPos[]{new ChunkPos(-8, -5), new ChunkPos(0, 16)}) {
+			for (ChunkPos pos : new ChunkPos[]{new ChunkPos(-8, -5), new ChunkPos(0, 16), new ChunkPos(1, 59), new ChunkPos(0, -263)}) {
 				var normal = chunk(factory, pos);
 				var batch = chunk(factory, pos);
 				var cursor = new BlockPos.MutableBlockPos();

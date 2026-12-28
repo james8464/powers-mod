@@ -13,6 +13,7 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 	private final ChunkAccess chunk;
 	private final LevelChunkSection[] locked;
 	private final Heightmap[] maps;
+	private final int[] highest;
 	private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
 	RealmChunkWriter(ChunkAccess chunk) {
@@ -23,10 +24,13 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 		if (chunk.getClass() == ProtoChunk.class && status == ChunkStatus.BIOMES
 				&& status.heightmapsAfter().stream().allMatch(chunk::hasPrimedHeightmap)) {
 			locked = new LevelChunkSection[chunk.getSections().length];
+			highest = new int[256];
+			java.util.Arrays.fill(highest, chunk.getMinY() - 1);
 			maps = status.heightmapsAfter().stream().map(chunk::getHeightmap).toArray(Heightmap[]::new);
 		} else {
 			locked = null;
 			maps = null;
+			highest = null;
 		}
 	}
 
@@ -45,13 +49,30 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 			locked[index] = section;
 		}
 		// The normal section setter maintains fluid, block and random tick counts.
-		section.setBlockState(x & 15, y & 15, z & 15, state, false);
-		for (var map : maps) map.update(x & 15, y, z & 15, state);
+		var old = section.setBlockState(x & 15, y & 15, z & 15, state, false);
+		if (old == state) return;
+		int column = (z & 15) * 16 + (x & 15);
+		highest[column] = Math.max(highest[column], y);
 	}
 
 	@Override
 	public void close() {
 		if (locked == null) return;
 		for (var section : locked) if (section != null) section.release();
+		// No terrain painter reads the maps. Start each at the highest edit and let
+		// vanilla decide what qualifies. If the old top was removed, update() at that
+		// height also rescans below it. Columns edited only below their top are done.
+		int min = chunk.getMinY();
+		for (int col = 0; col < highest.length; col++) {
+			int x = col & 15, z = col >> 4;
+			if (highest[col] < min) continue;
+			for (var map : maps) {
+				int low = Math.max(min, map.getHighestTaken(x, z));
+				for (int y = highest[col]; y >= low; y--) {
+					var block = chunk.getSection(chunk.getSectionIndex(y)).getBlockState(x, y & 15, z);
+					if (map.update(x, y, z, block)) break;
+				}
+			}
+		}
 	}
 }

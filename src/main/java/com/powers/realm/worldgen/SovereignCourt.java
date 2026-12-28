@@ -52,6 +52,9 @@ final class SovereignCourt {
 			if(dark) fortress(new CourtStone(l,x,z),dx,dz,u,v);
 			else if(dz>=-165 && dz<=240 && u<=135)
 				DawnPalace.place(l,x,z,u,312-dz);
+			if (u<=135 && v<=150) {
+				CourtFittings.paint(new CourtStone(l,x,z),dx,dz,dark);
+			}
 			CourtInscriptions.paint(l,dx,dz);
 			// Keep the three clue routes at street level, including a vaulted passage below the dais.
 			if (u<=2 && dz>=-68 && dz<=136 || v<=2 && u<=68) {
@@ -144,6 +147,13 @@ final class SovereignCourt {
 				c.set(45,POLISHED_BLACKSTONE);
 				if(bay%4<2)c.shaft(46,47,DEEPSLATE_TILES);
 			}
+			return;
+		}
+		int lancet=along-(along<87 ? 57 : 117);
+		if (Math.abs(lancet)<=9) {
+			// Reserve the whole bay. At depths 8 and 9 an older buttress
+			// otherwise stands clear of the wall and covers one light.
+			if (edge<=7) CourtFittings.window(c,lancet,edge,true);
 			return;
 		}
 		if(edge>4 && bay>2) return;

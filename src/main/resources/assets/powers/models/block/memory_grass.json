@@ -1,0 +1,17 @@
+{
+  "ambientocclusion": false,
+  "textures": { "surface": "powers:block/memory_fragment", "particle": "#surface" },
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 16, 16],
+      "faces": {
+        "north": {"texture": "#surface", "uv": [4, 0, 8, 4]},
+        "south": {"texture": "#surface", "uv": [4, 0, 8, 4]},
+        "east": {"texture": "#surface", "uv": [4, 0, 8, 4]},
+        "west": {"texture": "#surface", "uv": [4, 0, 8, 4]},
+        "up": {"texture": "#surface", "uv": [0, 0, 4, 4]},
+        "down": {"texture": "#surface", "uv": [8, 0, 12, 4]}
+      }
+    }
+  ]
+}

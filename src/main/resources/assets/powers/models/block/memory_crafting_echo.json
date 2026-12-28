@@ -1,0 +1,10 @@
+{
+  "parent": "powers:block/memory_inverted",
+  "textures": {
+    "side": "minecraft:block/crafting_table_side",
+    "top": "minecraft:block/crafting_table_top",
+    "bottom": "minecraft:block/oak_planks",
+    "north": "minecraft:block/crafting_table_front",
+    "west": "minecraft:block/crafting_table_front"
+  }
+}

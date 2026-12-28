@@ -216,6 +216,8 @@
 	"item.powers.violet_crystal": "Violet Crystal",
 	"itemTooltip.powers.violet_crystal": "Right-click: Soul Link. Bind the souls of your foes - wound one, wound them all.",
 	"item.powers.light_crystal": "Light Crystal",
+	"block.powers.still_mirror": "Still Mirror",
+	"block.powers.memory_fragment": "Memory Fragment",
 	"block.powers.kingdom_portal": "Kingdom Portal",
 	"waystep.powers.gateway": "Crossing to %s…",
 	"waystep.powers.withdraw": "Crossing interrupted. Step away and approach again.",

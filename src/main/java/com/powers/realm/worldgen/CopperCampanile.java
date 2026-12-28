@@ -129,6 +129,7 @@ final class CopperCampanile extends CastleStone {
 			for (int y=38;y<top;y+=2) {
 				face.stair(x,y,11,Blocks.DARK_PRISMARINE_STAIRS,Direction.NORTH);
 				face.put(x,y,10,BRONZE);
+				if (i==1 || i==5) face.put(x,y-1,10,SHADOW);
 			}
 			face.box(x,36,11,x,36,13,SHADOW);
 		}

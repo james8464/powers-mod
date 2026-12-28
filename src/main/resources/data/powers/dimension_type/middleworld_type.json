@@ -7,10 +7,10 @@
     },
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/ambient_light_color": "#fffae7",
-    "minecraft:visual/fog_color": "#b6dcef",
+    "minecraft:visual/fog_color": "#ccdafa",
     "minecraft:visual/fog_end_distance": 288.0,
-    "minecraft:visual/fog_start_distance": 64.0,
-    "minecraft:visual/sky_color": "#498899"
+    "minecraft:visual/fog_start_distance": 91.0,
+    "minecraft:visual/sky_color": "#84abf2"
   },
   "cardinal_light": "nether",
   "coordinate_scale": 1.0,
@@ -24,6 +24,6 @@
   "min_y": -64,
   "monster_spawn_block_light_limit": 15,
   "monster_spawn_light_level": 15,
-  "skybox": "none",
+  "skybox": "overworld",
   "timelines": "#minecraft:in_overworld"
 }

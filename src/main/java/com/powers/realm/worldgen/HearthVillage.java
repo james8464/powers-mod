@@ -33,11 +33,10 @@ final class HearthVillage {
 			int axis = (4 + n*2) % 8;
 			stall(q.at(6,63,2),colours[hue(axis+7)]);
 			stall(q.at(-6,63,2),colours[hue(axis+1)]);
-			signal(q.at(-6,35,0),colours[hue(axis)]);
-			signal(q.at(6,35,0),colours[hue(axis)]);
 			if (n!=1) orchard(q.at(-19,56,2),n);
 		}
 		timberline(c);
+		FerryYards.paint(c,colours);
 	}
 
 	static int hue(int sector) {
@@ -60,7 +59,12 @@ final class HearthVillage {
 						: seed%7==0 ? Blocks.COBBLESTONE : bend>.31 ? Blocks.STONE_BRICKS : Blocks.STONE;
 				if (side<2.6) paving = seed%8==0 ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE;
 				if (run<.62 || Math.abs(r-12)<.47) paving=Blocks.POLISHED_ANDESITE;
-				if (r>17 && r<43 && side<.45 && (int)r%8==0) paving=colours[dye];
+				if (r>16 && side<3.8) {
+					int step=Math.abs(Math.floorMod((int)Math.round(r)+4,8)-4);
+					if (side>=3) paving=step==0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_TUFF;
+					else if (side>=2.2) paving=step==0 && r>25 ? Blocks.OCHRE_FROGLIGHT : Blocks.POLISHED_ANDESITE;
+					else if (side<.46 && step==0 || r>38 && step+side<1.7) paving=colours[dye];
+				}
 				c.put(x,0,z,paving);
 				if (run<5 && side>7.5 && seed%5==0) {
 					c.put(x,0,z,Blocks.GRASS_BLOCK);
@@ -95,16 +99,6 @@ final class HearthVillage {
 				}
 			}
 		}
-	}
-
-	private static void signal(KingdomLot p, Block colour) {
-		if (!p.near(-1,-1,1,1)) return;
-		p.put(0,1,0,Blocks.STONE_BRICKS);
-		p.box(0,2,0,0,5,0,Blocks.STRIPPED_SPRUCE_LOG);
-		p.put(0,4,0,colour);
-		p.put(0,6,0,Blocks.LANTERN);
-		p.put(0,2,1,Blocks.SPRUCE_PLANKS);
-		p.put(0,3,1,Blocks.POTTED_FERN);
 	}
 
 	private static void stall(KingdomLot p, Block shade) {

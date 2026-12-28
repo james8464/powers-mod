@@ -41,7 +41,7 @@ class StillSeaTest {
 		for (int z = 576; z <= 1024; z += 16) {
 			var tile = chunk(0, z);
 			for (int x = 4; x <= 12; x++) for (int v = z; v < z + 16; v++) {
-				assertEquals(Blocks.BEDROCK, tile.get(new BlockPos(x, 54, v)).getBlock());
+				assertEquals(Blocks.BEDROCK, tile.get(new BlockPos(x, -32, v)).getBlock());
 				var floor = tile.get(new BlockPos(x, 64, v));
 				assertNotNull(floor);
 				if (v >= 598) assertTrue(floor.is(Blocks.STAINED_GLASS.lightBlue()));
@@ -67,14 +67,22 @@ class StillSeaTest {
 		}
 		var totals = new HashMap<Block, Integer>();
 		area.forEach((pos, state) -> {
+			if (pos.getY() <= 64) return;
 			totals.merge(state.getBlock(), 1, Integer::sum);
-			if (state.is(Blocks.CARPET.white()) || state.is(Blocks.CARPET.red()))
-				assertTrue(area.get(pos.below()).is(Blocks.OAK_SLAB));
+			assertTrue(pos.getY() <= 147);
+			assertEquals(com.powers.StillMirrorBlock.reflection(state), area.get(
+					new BlockPos(pos.getX(), 129 - pos.getY(), pos.getZ())));
+			if (state.is(Blocks.WOOL.red())) {
+				assertTrue(java.util.stream.Stream.of(pos.north(), pos.south(), pos.east(), pos.west())
+						.anyMatch(p -> Blocks.WOOL.white().defaultBlockState().equals(area.get(p))));
+			}
 		});
-		assertEquals(4096, totals.get(Blocks.BEDROCK));
-		assertEquals(totals.get(Blocks.CARPET.red()), totals.get(Blocks.CARPET.white()));
-		for (var material : new Block[]{Blocks.CARPET.red(), Blocks.OAK_PLANKS, Blocks.GRASS_BLOCK,
-				Blocks.PACKED_ICE, Blocks.BLUE_ICE}) assertTrue(totals.containsKey(material));
+		int count = totals.values().stream().mapToInt(Integer::intValue).sum();
+		assertTrue(count >= 485 && count < 700, "Density out of range " + count);
+		assertEquals(totals.get(Blocks.WOOL.red()), totals.get(Blocks.WOOL.white()));
+		for (var material : new Block[]{Blocks.WOOL.red(), Blocks.OAK_PLANKS, Blocks.GRASS_BLOCK,
+				Blocks.CRAFTING_TABLE, Blocks.STRIPPED_OAK_WOOD, Blocks.SMOOTH_STONE})
+			assertTrue(totals.containsKey(material));
 	}
 
 	private Map<BlockPos, BlockState> chunk(int x, int z) {

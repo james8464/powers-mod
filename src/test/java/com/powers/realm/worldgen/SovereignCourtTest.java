@@ -26,6 +26,25 @@ class SovereignCourtTest {
 		}
 	}
 
+	@Test
+	void bothLightsRemainVisibleBeyondTheEarlierButtresses() {
+		for (int centre : new int[]{57,117,-57,-117}) {
+			int face=SovereignCourt.Z-229;
+			int x=SovereignCourt.X+centre;
+			var seen=new java.util.HashMap<net.minecraft.core.BlockPos, net.minecraft.world.level.block.Block>();
+			SovereignCourt.paint(new RealmLandscape(RealmAtlas.DARK,x-8,face-10,
+					(a,h,b,state) -> {
+						if (h==79 && !state.isAir()) seen.put(new net.minecraft.core.BlockPos(a,h,b),state.getBlock());
+					},Blocks.SEA_LANTERN),Blocks.COAL_BLOCK.defaultBlockState());
+			for(int offset : new int[]{-4,4}) {
+				for (int depth=6;depth<=9;depth++) {
+					assertTrue(!seen.containsKey(new net.minecraft.core.BlockPos(x+offset,79,face-depth)));
+				}
+				assertSame(Blocks.STAINED_GLASS.orange(),seen.get(new net.minecraft.core.BlockPos(x+offset,79,face-3)));
+			}
+		}
+	}
+
 	private void plain(RealmAtlas realm,int x,int z) {
 		var floor = Blocks.COAL_BLOCK.defaultBlockState();
 		var count = new int[256];

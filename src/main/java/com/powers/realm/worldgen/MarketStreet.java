@@ -30,7 +30,7 @@ final class MarketStreet {
 				fabric(p,115,11);
 				dyeLine(p,127);
 				fabric(p,140,12);
-				dyeRack(p.at(-5,100,3));
+				dyeRack(p.at(5,102,1));
 			}
 			case 2 -> {
 				hoist(p.at(-5,116,0));

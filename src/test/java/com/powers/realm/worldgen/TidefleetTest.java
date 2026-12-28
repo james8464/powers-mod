@@ -40,6 +40,22 @@ class TidefleetTest {
 		}
 		assertTrue(base[index(92,68,303)].is(Blocks.DARK_OAK_WOOD));
 		assertTrue(base[index(94,-9,303)].is(Blocks.DARK_OAK_WOOD));
+		// Carts can cross between the hoists. The loading sling hangs past the edge of the quay.
+		for (int x=98;x<=134;x++) for (int z=271;z<=273;z++) {
+			assertNotNull(base[index(x,0,z)]);
+			for (int y=1;y<=3;y++) assertNull(base[index(x,y,z)],"cart lane "+x+","+z);
+		}
+		assertNull(base[index(123,0,280)]);
+		assertTrue(base[index(123,4,280)].is(Blocks.DARK_OAK_PLANKS));
+		assertTrue(base[index(123,15,280)].is(Blocks.IRON_CHAIN));
+		assertTrue(base[index(123,32,264)].is(Blocks.LANTERN));
+		for (int x=85;x<=139;x++) for (int z=243;z<=282;z++) {
+			if (x<=102 && z>=270) continue; // west pier stores
+			for (int y=-12;y<=32;y++) {
+				var state=base[index(x,y,z)];
+				if (state!=null) assertFalse(state.hasBlockEntity());
+			}
+		}
 	}
 
 	private static int index(int x,int y,int z) {

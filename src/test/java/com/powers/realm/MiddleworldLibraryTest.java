@@ -52,6 +52,13 @@ class MiddleworldLibraryTest {
 		var baseline = atlas(0);
 		for (int shift=1;shift<16;shift++) assertEquals(baseline,atlas(shift));
 		int total=0;
+		for (var tile : MiddleworldLibrary.gardens()) {
+			var pos=tile.offset();
+			assertTrue(Math.min(Math.abs(pos.getX()),Math.abs(pos.getZ()))>5,"Obstructed avenue at "+pos);
+			assertTrue(Math.hypot(pos.getX(),pos.getZ())>15,"Blocked arrival");
+			assertEquals(tile.material(),baseline.get(pos.offset(8,64,8)));
+			total++;
+		}
 		for (var post : MiddleworldOutpostRules.outposts()) {
 			for (var tile : MiddleworldLibrary.plan(post.id())) {
 				assertEquals(tile.material(),baseline.get(tile.offset().offset(post.x(),64,post.z())));
@@ -68,7 +75,7 @@ class MiddleworldLibraryTest {
 
 	private HashMap<BlockPos,Block> atlas(int shift) {
 		var result=new HashMap<BlockPos,Block>();
-		for (int x=-48-shift;x<=53;x+=16) for (int z=-48-(shift*7%16);z<=21;z+=16) {
+		for (int x=-48-shift;x<=53;x+=16) for (int z=-48-(shift*7%16);z<=48;z+=16) {
 			int west=x,north=z;
 			MiddleworldLibrary.paint(x,z,(u,h,v,block) -> {
 				assertTrue(u>=west && u<west+16 && v>=north && v<north+16);

@@ -76,11 +76,10 @@ final class KingdomLandscape {
 				double hills = ridgeHeight(cx,cz,hub,x,z);
 				double blend = Math.clamp((r-408)/58.0,0,1);
 				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
-				Block cap = !hub && c.index==4 && y<=2 && bay(x,z)>-12 ? (seed%12==0 ? GRAVEL : Blocks.SANDSTONE) : y > 46 ? (c.index == 4 || y>72 ? SNOW_BLOCK : STONE) : GRASS_BLOCK;
-				if (!hub && cross <= 5 && r <= 398) cap = cross == 5 ? c.base : GRAVEL;
-				column(c,x,z,y,cap);
-				if (cross > 12 && r < 407 && cap == GRASS_BLOCK && seed%13==1)
-					c.put(x,y+1,z,seed%29<3 ? POPPY : SHORT_GRASS);
+				if (!hub && cross<=5 && r<=398) column(c,x,z,y,cross==5 ? c.base : GRAVEL);
+				else if (!hub && c.index==4 && y<=2 && bay(x,z)>-12)
+					column(c,x,z,y,seed%12==0 ? GRAVEL : Blocks.SANDSTONE);
+				else hillside(c,hub?7:c.index,x,z,y,seed,cross>12 && r<407);
 			}
 		}
 		if (hub) PrismCourt.paint(c.finished());
@@ -156,18 +155,39 @@ final class KingdomLandscape {
 		double n = noise(cx+x,cz+z,38);
 		double rise = Math.clamp((r-(hub?81:276))/(hub?24.0:43.0),0,1);
 		if (!hub) rise *= Math.clamp((cross-8)/27.0,0,1);
-		double ridge = hub ? Math.max(0,1 - Math.abs(Math.hypot(x,z)-125-n*17)/61)
-				: Math.max(0,1-Math.abs(r-351-n*20)/72);
+		double ridge = hub ? Math.hypot(x,z)-127 : r-348;
 		double flank = noise(cx+x,cz+z,109);
 		double shelf = noise(cx+x,cz+z,19);
-		double crag = Math.max(0, .48+flank+.30*shelf);
-		double rock = (12 + n*14 + shelf*6 + noise(cx+x,cz+z,6)*2 + ridge*(19+crag*55))*rise;
+		double crag = Math.clamp(.54+flank+.23*shelf,.08,1.25);
+		double drift = (ridge-n*34-flank*18)/(hub ? 52 : 65);
+		double ridgeWeight = Math.max(0,1-drift*drift);
+		double rock = (13 + n*16 + shelf*8 + noise(cx+x,cz+z,6)*3
+				+ ridgeWeight*(13+crag*33))*rise;
 		// Ease the hills down to the waterline. Use the same grade for trees and ground.
 		if (!hub && cx==ColourKingdom.BLUE.x() && cz==ColourKingdom.BLUE.z()) {
 			double coast=Math.clamp(-bay(x,z)/47.0,0,1);
 			rock*=coast*coast*(3-2*coast);
 		}
 		return Math.max(0,rock + Math.sin(rock*.76)*Math.min(1.65,crag*1.9));
+	}
+
+	// Continue the same bedding through exposed cuts. Soil gathers on the
+	// shallower terraces and only the northern icefields develop a snow line.
+	private static void hillside(KingdomCanvas c,int i,int x,int z,int y,int seed,boolean wild) {
+		int fault=(int)(noise(x,z,26)*10+noise(x,z,7)*4);
+		int line=(i==1 ? 14 : i==3 ? 46 : 31)+fault;
+		c.put(x,-29,z,BEDROCK);
+		c.box(x,-28,z,x,y-10,z,STONE);
+		for(int h=y-9;h<y;h++) c.put(x,h,z,Coastlines.bed(i,x,z,h,fault));
+		if (y>line) {
+			c.put(x,y,z,i==5 && y>48+fault ? SNOW_BLOCK : Coastlines.bed(i,x,z,y,fault));
+			return;
+		}
+		Block grass=i==1 && y>7 ? Blocks.COARSE_DIRT : i==3 && fault>0 ? MOSS_BLOCK : GRASS_BLOCK;
+		c.put(x,y-1,z,DIRT);
+		c.put(x,y,z,grass);
+		if (wild && seed%11==1 && grass!=Blocks.COARSE_DIRT)
+			c.put(x,y+1,z,seed%29<3 ? POPPY : SHORT_GRASS);
 	}
 
 	private static Block streetGround(KingdomCanvas c,int x,int z,int seed) {
@@ -231,29 +251,50 @@ final class KingdomLandscape {
 		}
 	}
 
-	// Tree centres are on a world-stable grid. Every owning chunk paints its own part of the crown.
 	private static void woodland(KingdomCanvas c,boolean hub,int cx,int cz) {
-		for (int i=Math.floorDiv(c.minX-12,12);i*12<c.minX+21;i++) {
-			for (int j=Math.floorDiv(c.minZ-12,12);j*12<c.minZ+21;j++) {
-				int seed = hash(i,j);
-				int x = i*12+seed%7, z = j*12+(seed/11)%7;
-				int r = Math.max(Math.abs(x),Math.abs(z));
-				if (!c.near(x-4,z-4,x+4,z+4) || Math.min(Math.abs(x),Math.abs(z)) < 17
-						|| r < (hub ? 86 : 281) || r > (hub ? 168 : 395) || seed%7==0) continue;
+		for (int i=Math.floorDiv(c.minX-16,12);i*12<c.minX+24;i++) {
+			for (int j=Math.floorDiv(c.minZ-16,12);j*12<c.minZ+24;j++) {
+				int seed=hash(i+cx,j+cz);
+				int x=i*12+seed%9, z=j*12+(seed/11)%9;
+				int r=Math.max(Math.abs(x),Math.abs(z));
+				if (!c.near(x-7,z-7,x+7,z+7) || Math.min(Math.abs(x),Math.abs(z))<17
+						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 401)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
-				int ground = (int)Math.round(ridgeHeight(cx,cz,hub,x,z));
-				if (ground >= 46) continue;
-				boolean blossom = !hub && c.index == 6 || seed%9==0;
-				Block leaf = blossom ? CHERRY_LEAVES : seed%2==0 ? BIRCH_LEAVES : OAK_LEAVES;
-				// Root reaches through the raised banks outside the moat.
-				int h = ground + 6 + seed%7;
-				for (int n=-3;n<=2;n++) {
-					int width = n==2 ? 1 : n>0 || n==-3 ? 2 : 3;
-					c.box(x-width,h+n,z-width+1,x+width,h+n,z+width-1,leaf);
-					c.box(x-width+1,h+n,z-width,x+width-1,h+n,z+width,leaf);
+				boolean dry=!hub && c.index==1;
+				if (noise(cx+x,cz+z,29)<(dry ? .27:-.55) || seed%8==0) continue;
+				int y=(int)Math.round(ridgeHeight(cx,cz,hub,x,z));
+				if (y>(dry ? 16:38)) continue;
+				boolean pine=!hub && c.index==5;
+				boolean blossom=!hub && c.index==6 && seed%4!=0;
+				Block wood=pine ? Blocks.SPRUCE_LOG : dry ? Blocks.ACACIA_LOG : blossom ? CHERRY_LOG : OAK_LOG;
+				Block leaf=pine ? Blocks.SPRUCE_LEAVES : dry ? Blocks.ACACIA_LEAVES : blossom ? CHERRY_LEAVES
+						: seed%5==0 ? BIRCH_LEAVES : OAK_LEAVES;
+				int h=y+6+(seed>>6)%(pine ? 10 : dry ? 3 : 7);
+				if (pine) {
+					for (int a=0;a<5;a++) crown(c,x,h+1-a*2,z,1+a/2,1,leaf);
+				} else {
+					for (int a=0;a<3;a++) {
+						double angle=seed*.01+a*2.1;
+						int bx=x+(int)Math.round(Math.cos(angle)*(2+a));
+						int bz=z+(int)Math.round(Math.sin(angle)*(2+a));
+						int by=h-(dry ? a/2 : a);
+						crown(c,bx,by,bz,3,dry ? 1:2,leaf);
+						c.line(x,by-3,z,bx,by,bz,wood);
+					}
+					crown(c,x,h+1,z,2,dry ? 1:2,leaf);
 				}
-				c.box(x,ground+1,z,x,h,z,blossom ? CHERRY_LOG : OAK_LOG);
+				c.box(x,y+1,z,x,h,z,wood);
 			}
+		}
+	}
+
+	private static void crown(KingdomCanvas c,int x,int y,int z,int w,int h,Block leaves) {
+		if (!c.near(x-w,z-w,x+w,z+w)) return;
+		for(int a=-w;a<=w;a++) for(int b=-w;b<=w;b++) {
+			int r=a*a+b*b;
+			if (r>w*w+1-(hash(x+a,z+b)%3)) continue;
+			int thickness=r<=w*w/2 ? h : h-1;
+			c.box(x+a,y-thickness,z+b,x+a,y+thickness,z+b,leaves);
 		}
 	}
 }

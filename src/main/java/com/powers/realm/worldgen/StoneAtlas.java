@@ -17,6 +17,19 @@ final class StoneAtlas {
 			"andesite","polished_andesite","calcite","smooth_quartz");
 	private static final byte[] NEEDLES = read("needles",81,81,49,"air","stone");
 
+	private static final byte[] OUTCROP = read("escarpment",111,53,39,"air","stone");
+	private static final byte[] LANCET = read("lancets",19,33,7,"air","polished_blackstone_bricks",
+			"gilded_blackstone","sea_lantern","cyan_stained_glass","deepslate_tiles",
+			"blue_stained_glass","chiseled_deepslate","pearlescent_froglight[axis=y]");
+
+	static boolean shelf(int u,int y,int v) {
+		return OUTCROP[(y*39+v)*111+u]!=0;
+	}
+
+	static int lancet(int u,int y,int depth) {
+		return LANCET[(y*7+depth)*19+u];
+	}
+
 	private static final byte[] OCELLUS = read("ocellus",41,41,5,
 			"air","polished_blackstone_bricks","gilded_blackstone","chiseled_deepslate",
 			"polished_blackstone","pearlescent_froglight[axis=y]","red_stained_glass",

@@ -42,11 +42,11 @@ final class RoyalDais {
 	}
 
 	static void paint(KingdomCanvas c) {
-		if (!c.near(-10,-43,10,76)) return;
+		if (!c.near(-12,-43,12,76)) return;
 		var room = new RoyalDais(c);
 		room.procession();
 		if (c.near(-10,-43,10,-26)) room.chair();
-		if (c.near(-10,-25,10,8)) room.audience();
+		if (c.near(-12,-25,12,11)) new PalaceRooms(c).furnish();
 	}
 
 	static boolean seal(int city,int x,int row) {
@@ -187,26 +187,5 @@ final class RoyalDais {
 		c.stair(x,4,-32,k.stair,inward);
 		c.put(x,4,-31,k.frame);
 		c.put(x,5,-31,Blocks.LANTERN);
-	}
-
-	private void audience() {
-		for (int s : SIDES) {
-			// Leave cross aisles between the groups of guests. The scribe sits on the east.
-			int length=c.index==0 ? 4 : c.index==6 ? 7 : 5;
-			for (int z=-23; z<=2; z+=c.index==2 ? 9 : 12) {
-				int x=7*s;
-				for (int d=0; d<length; d++) {
-					c.put(x,1,z+d,k.frame);
-					c.put(x,2,z+d,k.slab);
-					if (d>0 && d<length-1) c.stair(9*s,1,z+d,Blocks.DARK_OAK_STAIRS,
-							s<0 ? Direction.WEST : Direction.EAST);
-				}
-				c.put(x,2,z,k.edge);
-				c.put(x,3,z,Blocks.LANTERN);
-				c.put(x,2,z+length-1,k.frame);
-				c.put(x,3,z+length-1,s>0 ? Blocks.POTTED_FERN : Blocks.POTTED_POPPY);
-				if (s>0 && z==-23) c.put(x,2,z+2,Blocks.LECTERN);
-			}
-		}
 	}
 }

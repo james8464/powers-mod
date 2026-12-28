@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "": [
+      { "model": "powers:block/still_mirror", "weight": 3 },
+      { "model": "powers:block/still_mirror", "y": 180 }
+    ]
+  }
+}
