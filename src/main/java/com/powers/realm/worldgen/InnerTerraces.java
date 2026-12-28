@@ -39,66 +39,140 @@ public final class InnerTerraces {
 		return Math.clamp(Math.clamp(grade,first-climb,first+climb),-edge,edge);
 	}
 
-	private static int road(int a) {
-		return Math.min(Math.abs(a-91),Math.abs(a-155));
-	}
-
-	// Fit stairs on the shoulders of the ring roads. The central row remains
-	// full paving for the residents. Each riser belongs to the higher cell.
-	static void walks(KingdomCanvas c) {
-		Block stair=switch (c.index) {
+	// The stone path turns with the relief. Keep the through route at least
+	// three blocks wide, opening into landings at junctions and occupied houses.
+	static void lane(KingdomLot q,int radius,int side,int sign) {
+		if (!q.near(sign*14,radius-5,sign*214,radius+5)) return;
+		int city=q.c.index;
+		int dx=side==0 ? 1 : side==2 ? -1 : 0;
+		int dz=side==1 ? 1 : side==3 ? -1 : 0;
+		Block stair=switch (city) {
 			case 1,2 -> Blocks.SMOOTH_SANDSTONE_STAIRS;
 			case 3,4 -> Blocks.SPRUCE_STAIRS;
 			case 5 -> Blocks.TUFF_BRICK_STAIRS;
 			default -> Blocks.STONE_BRICK_STAIRS;
 		};
-		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
-			int a=Math.abs(x),b=Math.abs(z),r=Math.max(a,b);
-			if (Math.min(a,b)<=86 || r>=213) continue;
-			int lane=Math.min(road(a),road(b));
-			if (lane<1 || lane>2) continue;
-			int here=height(c.index,x,z);
-			if (height(c.index,x-1,z)<here) c.stair(x,0,z,stair,Direction.EAST);
-			else if (height(c.index,x+1,z)<here) c.stair(x,0,z,stair,Direction.WEST);
-			else if (height(c.index,x,z-1)<here) c.stair(x,0,z,stair,Direction.SOUTH);
-			else if (height(c.index,x,z+1)<here) c.stair(x,0,z,stair,Direction.NORTH);
+		for (int d=14;d<=214;d++) {
+			int u=sign*d;
+			if (!q.near(u,radius-5,u,radius+5)) continue;
+			int x=u*dx-radius*dz,z=u*dz+radius*dx;
+			int junction=Math.min(Math.abs(d-91),Math.abs(d-155));
+			int door=Math.min(Math.abs(d-28),Math.abs(d-43));
+			door=Math.min(door,Math.min(Math.abs(d-67),Math.abs(d-112)));
+			door=Math.min(door,Math.min(Math.abs(d-133),Math.min(Math.abs(d-173),Math.abs(d-199))));
+			double ridge=Quarry.relief(city,x,z);
+			double drift=3.6*ridge+1.35*noise(x+city*37,z+93,9);
+			double ease=Math.min(1,Math.min(door/6.0,Math.max(0,junction-3)/6.0));
+			double bend=Math.clamp(drift,-2.65,2.65)*ease;
+			double width=1.68+.86*(1-ease)+.29*noise(x-3,z+51,5);
+			if (d<25) {
+				bend*=Math.max(0,d-19)/6.0;
+				width=1.55;
+			}
+			for (int i=-5;i<=5;i++) {
+				int v=radius+i;
+				if (v<=86 || !q.near(u,v,u,v)) continue;
+				int wx=x-i*dz,wz=z+i*dx;
+				double course=noise(wx+79,wz-57,4);
+				double edge=Math.abs(i-bend)-Math.max(1.52,width+.25*course);
+				if (edge>0) continue;
+				int h=height(city,wx,wz);
+				boolean landing=door<=1 && Math.abs(i)<=1;
+				if (!landing && h>height(city,wx-dx,wz-dz)) q.stair(u,0,v,stair,Direction.EAST);
+				else if (!landing && h>height(city,wx+dx,wz+dz)) q.stair(u,0,v,stair,Direction.WEST);
+				else q.put(u,0,v,paving(city,course,edge,ridge));
+			}
 		}
 	}
 
-	// Sculpt only unclaimed cells, outside the two through streets. A low strip
-	// beside the paving lets the planted earth meet the steps cleanly.
-	static void verge(KingdomCanvas c,int x,int z,int h,int seed,Block turf) {
+	private static Block paving(int city,double course,double edge,double ridge) {
+		boolean worn=edge>-.48 && course<.2;
+		if (worn) return city==4 ? Blocks.DARK_OAK_PLANKS : city==1 || city==2
+				? Blocks.PACKED_MUD : city==3 ? Blocks.ROOTED_DIRT : Blocks.GRAVEL;
+		return switch (city) {
+			case 0 -> course<-.3 ? Blocks.STONE_BRICKS : Blocks.ANDESITE;
+			case 1 -> course<-.25 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE;
+			case 2 -> course>.3 ? Blocks.SANDSTONE : Blocks.CUT_SANDSTONE;
+			case 3 -> ridge<-.25 ? Blocks.SPRUCE_PLANKS : course<-.22 ? Blocks.COARSE_DIRT : Blocks.PACKED_MUD;
+			case 4 -> course<-.47 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS;
+			case 5 -> course>.38 ? Blocks.TUFF_BRICKS : Blocks.POLISHED_TUFF;
+			default -> course<-.24 ? Blocks.ANDESITE : Blocks.STONE;
+		};
+	}
+
+	// Clearance is measured across chunk edges. Leave the first cell as a level
+	// apron, then feather the imported ridges into the floors of the lanes.
+	static void verge(KingdomCanvas c,int x,int z,int h,int seed,Block turf,int clearance) {
 		int a=Math.abs(x),b=Math.abs(z),city=c.index;
-		int margin=Math.min(road(a),road(b));
-		if (margin<=3 || Math.min(a,b)<=25) return;
-		double bank=noise(x+city*53,z,12)+.47*noise(x,z-city*19,5);
-		double detail=noise(x+41,z-23,4);
-		int crest=Math.min(5,Math.min(margin-3,Math.max(0,(int)Math.round(4.2*bank+detail))));
-		boolean rock=crest>=3 && detail<.18 || bank>.5 && detail<-.35;
-		if (crest>0) {
-			Block outcrop=switch (city) {
-				case 1,2 -> Blocks.SANDSTONE;
-				case 3,6 -> Blocks.MOSSY_COBBLESTONE;
-				case 4 -> Blocks.PRISMARINE;
-				case 5 -> Blocks.TUFF;
-				default -> Blocks.ANDESITE;
-			};
-			if (crest>1) c.box(x,h+1,z,x,h+crest-1,z,rock ? outcrop : Blocks.DIRT);
-			turf=rock ? outcrop : city==3 || h<0 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
-			h+=crest;
-			c.put(x,h,z,turf);
-		}
-		if (rock) {
-			if (seed%5<=1) c.put(x,h+1,z,Blocks.MOSS_CARPET);
+		int d=Math.min(a,b),r=Math.max(a,b);
+		int reach=Math.min(clearance-1,Math.min(d-24,Math.min(r-86,217-r)));
+		if (reach<=0) return;
+
+		// Sample a small cross over the WorldEdit survey. This keeps narrow gullies,
+		// but softens one-block jumps from rotating the survey across the town.
+		double centre=Quarry.relief(city,x,z);
+		double west=Quarry.relief(city,x-1,z),east=Quarry.relief(city,x+1,z);
+		double north=Quarry.relief(city,x,z-1),south=Quarry.relief(city,x,z+1);
+		double ridge=(4*centre+west+east+north+south)/8;
+		double fold=noise(x+city*47,z-39,11);
+		double seam=noise(x+29,z+city*31,5);
+		double form=ridge+.23*fold+.08*seam+.09;
+		double lift=form<0 ? .88 : 1.62;
+		int delta=(int)Math.round(reach*Math.clamp(form*lift,-.83,1.32));
+		int y=h+delta;
+
+		// A hollow must remove the old grass layer as well as the soil. The rock
+		// underneath follows the neighbouring cliff faces.
+		if (delta<0) c.box(x,y+1,z,x,h,z,Blocks.AIR);
+		double grain=fold*.58+seam*.42;
+		double shear=Math.abs(east-west)+Math.abs(south-north);
+		boolean ledge=reach>=2 && (delta>=3 && grain<.14 || shear>.34 && grain<-.16 ||
+				Math.abs(delta)>=2 && grain<-.46);
+		Block crust=rock(city,false),stone=rock(city,true);
+		int foot=Math.min(h+1,y-2);
+		if (foot<y-2) c.box(x,foot,z,x,y-3,z,stone);
+		if (ledge) {
+			c.put(x,y-2,z,stone);
+			c.put(x,y-1,z,grain<-.21 ? stone : crust);
+			c.put(x,y,z,crust);
+			if (seam>.14 && city!=1 && city!=2) c.put(x,y+1,z,Blocks.MOSS_CARPET);
 			return;
 		}
-		if (turf!=Blocks.GRASS_BLOCK && turf!=Blocks.MOSS_BLOCK && turf!=Blocks.DIRT && turf!=Blocks.ROOTED_DIRT) return;
-		if (bank+detail*.4>.52 && seed%5!=2) {
+
+		boolean dry=city==1 || city==2;
+		boolean hollow=delta<0 || ridge<-.25;
+		boolean moss=!dry && (city==3 || city==6 || hollow && city!=4 || grain>.38);
+		Block top=moss ? Blocks.MOSS_BLOCK : dry && grain<-.18 ? Blocks.COARSE_DIRT :
+				city==4 && hollow ? Blocks.CLAY : delta==0 ? turf : Blocks.GRASS_BLOCK;
+		c.put(x,y-2,z,delta>2 ? crust : Blocks.DIRT);
+		c.put(x,y-1,z,top==Blocks.SAND || top==Blocks.CLAY ? Blocks.SANDSTONE : Blocks.DIRT);
+		c.put(x,y,z,top);
+		if (top!=Blocks.MOSS_BLOCK && top!=Blocks.GRASS_BLOCK && top!=Blocks.DIRT
+				&& top!=Blocks.ROOTED_DIRT && top!=Blocks.COARSE_DIRT) return;
+
+		// Leaves form long low thickets rather than isolated cubes on every slope.
+		double thicket=noise(x+city*17,z-71,6)+.42*seam-.28*ridge;
+		if (reach>1 && thicket>(dry ? .72 : .46)) {
 			Block leaves=city==5 ? Blocks.SPRUCE_LEAVES : city==6 ? Blocks.CHERRY_LEAVES :
-					seed%7==0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
-			c.box(x,h+1,z,x,h+(bank>.8 && seed%3!=1 ? 2 : 1),z,leaves);
-		} else if (bank>-.45 && seed%9<3+detail*2) {
-			c.put(x,h+1,z,seed%8==0 ? KingdomGardens.flower(city) : detail<.15 ? Blocks.FERN : Blocks.SHORT_GRASS);
-		}
+					(city==3 || city==6) && seam>.35 ? Blocks.FLOWERING_AZALEA_LEAVES :
+					dry ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES;
+			int height=thicket>.96 && reach>=4 ? 3 : thicket>.72 ? 2 : 1;
+			c.box(x,y+1,z,x,y+height,z,leaves);
+		} else if (thicket>.06 && thicket<.46 && seed%7<4) {
+			Block bloom=grain>.24 && thicket>.26 ? KingdomGardens.flower(city) :
+					hollow || city==5 ? Blocks.FERN : Blocks.SHORT_GRASS;
+			c.put(x,y+1,z,bloom);
+		} else if (moss && seam<-.36) c.put(x,y+1,z,Blocks.MOSS_CARPET);
+	}
+
+	private static Block rock(int city,boolean deep) {
+		return switch (city) {
+			case 0 -> deep ? Blocks.TUFF : Blocks.ANDESITE;
+			case 1 -> deep ? Blocks.TERRACOTTA : Blocks.RED_SANDSTONE;
+			case 2 -> deep ? Blocks.SANDSTONE : Blocks.SMOOTH_SANDSTONE;
+			case 3,6 -> deep ? Blocks.TUFF : Blocks.MOSSY_COBBLESTONE;
+			case 4 -> deep ? Blocks.STONE : Blocks.ANDESITE;
+			default -> deep ? Blocks.DEEPSLATE : Blocks.TUFF;
+		};
 	}
 }

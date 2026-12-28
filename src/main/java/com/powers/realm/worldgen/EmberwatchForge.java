@@ -50,6 +50,10 @@ final class EmberwatchForge {
 			if ((z>0 && x==4) || (z==5 && x>=4)) b=Blocks.COPPER_GRATE.waxed().exposed();
 			p.put(x,0,z,b);
 		}
+		// The landing joins the yard at z=22 to the first road course at z=24.
+		p.box(-3,0,23,3,0,23,Blocks.STONE_BRICKS);
+		p.put(-3,0,23,p.c.base);
+		p.put(3,0,23,p.c.base);
 		// Recessed drain, lined below the grating.
 		p.box(4,-1,1,4,-1,22,ASH);
 		p.box(4,-1,5,22,-1,5,ASH);

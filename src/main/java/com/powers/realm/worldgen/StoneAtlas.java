@@ -47,7 +47,7 @@ final class StoneAtlas {
 		return OCELLUS[(y*5+depth)*41+x];
 	}
 
-	private static byte[] read(String name,int width,int height,int length,String... blocks) {
+	static byte[] read(String name,int width,int height,int length,String... blocks) {
 		try (var input=StoneAtlas.class.getResourceAsStream("/masonry/"+name+".schem")) {
 			if(input==null) throw new IOException("Missing selection "+name);
 			var tag=NbtIo.readCompressed(input,NbtAccounter.create(2_000_000)).getCompoundOrEmpty("Schematic");

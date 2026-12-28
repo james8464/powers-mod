@@ -36,12 +36,14 @@ final class PalaceGrounds {
 			 new Bank(75,39,10,34,9), new Bank(54,-53,19,24,8)}
 	};
 
+	// The WorldEdit relief is continuous across city blocks. A second cut across the
+	// grain turns the contours into irregular foothills around the load-bearing spurs.
 	static void lay(KingdomCanvas c) {
 		if (!c.near(-85,-78,85,76)) return;
 		Bank[] spurs=SPURS[c.index];
 		boolean nearby=false;
 		for(Bank b:spurs) {
-			if (c.near(b.x-b.rx-5,b.z-b.rz-5,b.x+b.rx+5,b.z+b.rz+5)) {
+			if (c.near(b.x-b.rx-9,b.z-b.rz-9,b.x+b.rx+9,b.z+b.rz+9)) {
 				nearby=true;
 				break;
 			}
@@ -49,30 +51,49 @@ final class PalaceGrounds {
 		if (!nearby) return;
 		int right=Math.min(c.minX+15,85), south=Math.min(c.minZ+15,76);
 		for (int u=Math.max(c.minX,-85);u<=right;u++) for (int v=Math.max(c.minZ,-78);v<=south;v++) {
-			if (interior(c.index,Math.abs(u),v) || opening(c.index,u,v)) continue;
+			if (reserved(c.index,u,v)) continue;
+			double cut=Quarry.relief(c.index,u,v);
+			double cross=Quarry.relief(c.index,v,-u);
 			double warp=RealmLandscape.noise(u+c.index*23,v,13);
-			double cut=RealmLandscape.noise(u,v+c.index*29,9);
-			double x=u+4.1*warp,z=v+3.6*cut;
+			double x=u+5.8*cross+2.3*warp;
+			double z=v+5.3*cut+2.1*RealmLandscape.noise(u,v+c.index*29,9);
 			double height=0;
 			for (Bank b:spurs) {
 				double a=(x-b.x)/b.rx,d=(z-b.z)/b.rz;
 				double envelope=1-a*a-d*d;
 				if (envelope<=0) continue;
-				double q=b.rise*envelope*(.5+.5*envelope);
-				// A shoulder forms where two separately modelled slopes meet.
+				double q=b.rise*envelope*(.64+.36*envelope);
 				double mix=Math.max(0,1-Math.abs(height-q)/3);
 				height=Math.max(height,q)+Math.min(height,q)*.13*mix*mix;
 			}
-			if (height<.25) continue;
+			if (height<.18) continue;
 			double ridge=RealmLandscape.noise(u+13*c.index,v,6);
 			double wear=RealmLandscape.noise(u,v,3);
-			// Fold a shelf into the upper flank, then taper into the city paths at the perimeter.
-			double ledge=Math.max(0,Math.min(1,(height+3*warp-4)*.48));
-			height=height*(1.04+.23*ridge+.11*wear)+ledge*(1.6+cut);
+			// Keep the crown and deep cuts. Stone shelves follow the quarry seams
+			// instead of appearing on every column at the same elevation.
+			double shelf=height+3.8*cut-2*cross-4.6;
+			double ledge=Math.clamp(shelf*.68,0,1);
+			height=height*(1.16+.65*cut+.13*ridge+.075*wear)+ledge*(2.6+warp);
+			height+=Math.min(1,height/3.0)*(.9+.95*cross);
 			int lip=Math.min(Math.min(85-Math.abs(u),78+v),76-v);
-			int h=Math.min((int)Math.round(height),lip*2);
-			if (h>0) strata(c,u,h,v,ridge,wear,warp);
+			// A rounded apron keeps the narrow back stairs and gates out of vertical cuts.
+			for (int d=1;d<=6 && d<lip;d++) {
+				if (reserved(c.index,u+d,v) || reserved(c.index,u-d,v)
+						|| reserved(c.index,u,v+d) || reserved(c.index,u,v-d)) {
+					lip=d;
+					break;
+				}
+			}
+			int h=(int)Math.round(Math.min(height,lip*(.74+lip*.18)));
+			if (h<=0) continue;
+			double slope=Math.abs(Quarry.relief(c.index,u+2,v)-Quarry.relief(c.index,u-2,v))
+					+Math.abs(Quarry.relief(c.index,u,v+2)-Quarry.relief(c.index,u,v-2));
+			strata(c,u,h,v,ridge,wear,cut,cross,slope);
 		}
+	}
+
+	private static boolean reserved(int city,int x,int z) {
+		return interior(city,Math.abs(x),z) || opening(city,x,z);
 	}
 
 	private static boolean opening(int city,int x,int z) {
@@ -88,31 +109,45 @@ final class PalaceGrounds {
 		};
 	}
 
-	private static void strata(KingdomCanvas c,int x,int h,int z,double ridge,double wear,double warp) {
+	private static void strata(KingdomCanvas c,int x,int h,int z,double ridge,double wear,double cut,double cross,double slope) {
 		boolean cold=c.index==5;
 		boolean limestone=c.index==1 || c.index==2;
 		int seed=RealmLandscape.hash(x,z);
-		boolean scarp=h>4 && warp-.6*ridge>.14 || ridge<-.32 || cold;
-		int bed=Math.max(0,Math.min(h-1,(int)(h*.48+2*warp)));
-		Block lower=limestone ? Blocks.TUFF_BRICKS : cold?Blocks.DEEPSLATE:Blocks.TUFF;
+		double wind=cut-.36*cross+.23*ridge;
+		boolean scarp=h>3 && (slope>.20 || wind>.44) || ridge<-.49 || cold && h>6;
+		int bed=Math.clamp((int)Math.floor(1.6+1.3*ridge+2.7*cross),0,h-1);
+		Block lower=cold?Blocks.DEEPSLATE:Blocks.TUFF;
 		Block middle=limestone ? Blocks.SANDSTONE : cold?Blocks.ANDESITE:Blocks.STONE;
 		c.box(x,0,z,x,bed,z,lower);
 		if (bed<h-1)c.box(x,bed+1,z,x,h-1,z,middle);
-		if (h>=6) {
-			int vein=Math.max(1,Math.min(h-2,4+(int)Math.round(2*ridge+warp)));
-			c.put(x,vein,z,limestone?Blocks.SMOOTH_SANDSTONE:cold?Blocks.TUFF:Blocks.ANDESITE);
+		// A pair of dipping beds. The pale upper seam only outcrops on the tallest slopes.
+		if (h>=4) {
+			int vein=4+(int)Math.round(2.8*cut+cross+.6*ridge);
+			if (vein>=1 && vein<h) c.put(x,vein,z,limestone?Blocks.SMOOTH_SANDSTONE:cold?Blocks.TUFF:Blocks.ANDESITE);
+			int top=vein+5+(int)Math.round(1.3*cross);
+			if(top<h) c.box(x,top,z,x,Math.min(top+1,h-1),z,
+					limestone?Blocks.TERRACOTTA:cold?Blocks.PACKED_ICE:c.index==0?Blocks.TUFF:Blocks.CALCITE);
 		}
 		if (scarp) {
-			c.put(x,h,z,limestone?(wear<-.2?Blocks.SANDSTONE:Blocks.SMOOTH_SANDSTONE):rock(cold,h,ridge,wear));
-			if (wear>.21 && seed%2==0) c.put(x,h+1,z,cold?Blocks.SNOW:limestone?Blocks.SANDSTONE_SLAB:Blocks.COBBLESTONE_SLAB);
+			Block stone=limestone?(wear<-.2?Blocks.SANDSTONE:Blocks.SMOOTH_SANDSTONE):rock(cold,h,ridge,wear);
+			if(c.index==4 && h<=5 && cross<.08) stone=Blocks.PRISMARINE;
+			c.put(x,h,z,stone);
+			if (cold && wind>.07) c.put(x,h+1,z,Blocks.SNOW);
+			else if(wear>.17 && seed%3!=0)c.put(x,h+1,z,limestone?Blocks.SANDSTONE_SLAB:
+					wind<0?Blocks.COBBLESTONE_SLAB:Blocks.ANDESITE_SLAB);
 		} else {
 			c.put(x,h-1,z,Blocks.DIRT);
-			c.put(x,h,z,wear>.15 || c.index==3?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
+			if (cold && wind>.12) {
+				c.put(x,h,z,Blocks.SNOW_BLOCK);
+				if(wear>.04)c.put(x,h+1,z,Blocks.SNOW);
+				return;
+			}
+			c.put(x,h,z,wear>.15 || c.index==3 || cut<-.4?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
 			if (ridge>.25 && wear>.31 && seed%7!=0) {
-				c.box(x,h+1,z,x,h+(seed%4==0?2:1),z,seed%13==3 ? Blocks.FLOWERING_AZALEA_LEAVES :
-						c.index==6?Blocks.CHERRY_LEAVES:Blocks.OAK_LEAVES);
+				c.box(x,h+1,z,x,h+(seed%4==0?2:1),z,seed%13==3?Blocks.FLOWERING_AZALEA_LEAVES:
+						c.index==6?Blocks.CHERRY_LEAVES:cold?Blocks.SPRUCE_LEAVES:Blocks.OAK_LEAVES);
 			} else if (seed%3==0) {
-				c.put(x,h+1,z,seed%13==1?flower(c.index):seed%5==1?Blocks.FERN:Blocks.SHORT_GRASS);
+				c.put(x,h+1,z,cut<-.25 && seed%4!=1?flower(c.index):cross>.19?Blocks.FERN:Blocks.SHORT_GRASS);
 			}
 		}
 	}

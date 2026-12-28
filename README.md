@@ -166,6 +166,8 @@ One merchant from each kingdom meets at the Hub. Follow the flowers and the colo
 
 Inside a kingdom, take the north road from the arrival gate to the throne. The walls enclose a 481-block town. The cross streets climb to workshops and descend into garden courts. Stone and timber stairs flank the steeper stretches. The tallest and lowest plots inside the walls differ by 17–22 blocks, depending on the kingdom.
 
+Two springs feed the old woodland inside each capital. In Emberwatch, head east to X 136, Z −4172 and take the gravel path below the rocky ridge. The hills, stream banks and palace gardens use a height map sculpted in WorldEdit and bundled with the mod. WorldEdit is optional. Use a fresh world to see the complete landscape without seams between old and new chunks.
+
 Cross any moat bridge and follow the steps through the pass. The four outer wards extend the inhabited area to roughly 1,000 blocks across. Look for the stream and footbridges between the two rows of workshops. One road in each kingdom passes through a clock tower. Take the south road in Emberwatch, west in Coppercross and Tidehaven, east in Sunspire and Nightglass, north in Elderbough and Irisfall.
 
 **People and trading**

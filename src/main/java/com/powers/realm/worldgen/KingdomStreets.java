@@ -9,13 +9,13 @@ final class KingdomStreets {
 	private KingdomStreets() {}
 
 	private static final String[][] QUARTERS = {
-			{"MFHRXFHA", "RHFAHBFR", "FHRBFRHA", "HRMFRABH"}, // ironworks and tournament grounds
-			{"MMHARBDH", "HMDHXHFR", "DMHMMRHD", "MHAMDHFM"}, // dyers' steps and cloth fairs
-			{"MBAHGWHG", "WHMGBAHG", "GAHWXGMB", "HBMAGWHG"}, // grain exchange
-			{"MGHGAGBG", "GBHAHGCG", "HGBGGHAW", "AGHMXGHC"}, // garden courts
-			{"MDHDXBHC", "DHMDBHCM", "BDHMAGHD", "HBCMDHMD"}, // lock basins
-			{"MOHCBHAC", "CHBGCBHA", "OHCAXBCM", "AGHCAMHO"}, // chart houses
-			{"MCGHBGAC", "HGBGXHOM", "CABHCGHC", "GCAMHBGO"}  // cloisters
+			{"MFNRXFHA", "RHFAHBFR", "FNRBFRHA", "HRMFRABH"}, // ironworks and tournament grounds
+			{"MMHARBDH", "HMDHXNFR", "DMHMMRHD", "MNAMDHFM"}, // dyers' steps and cloth fairs
+			{"MBANGWHG", "WHMGBAHG", "GANWXGMB", "HBMAGWHG"}, // grain exchange
+			{"MGHGAGBG", "GBNAHGCG", "HGBGGHAW", "AGHMXGNC"}, // garden courts
+			{"MDNDXBHC", "DHMDBHCM", "BNHMAGHD", "HBCMDHMD"}, // lock basins
+			{"MOHCBHAC", "CNBGCBHA", "OHCAXBCM", "AGHCAMNO"}, // chart houses
+			{"MCGNBGAC", "HGBGXHOM", "CABNCGHC", "GCAMHBGO"}  // cloisters
 	};
 	private static final int[] X = {48, 48, 123, 187, 123, 187, 123, 187};
 	private static final int[] Z = {123, 187, 48, 48, 123, 123, 187, 187};
@@ -51,7 +51,6 @@ final class KingdomStreets {
 			}
 			if (q.near(-225, 211, 240, 240)) KingdomRamparts.build(q, side);
 		}
-		InnerTerraces.walks(c);
 	}
 
 	// The lane beyond each workshop steps down to the old wall road at local z=155.
@@ -79,6 +78,7 @@ final class KingdomStreets {
 
 	static void district(KingdomLot p, char plan, int style) {
 		switch (plan) {
+			case 'N' -> Headwaters.grow(p,style);
 			case 'B' -> BakersClose.paint(p, style);
 			case 'M' -> MarketHall.build(p, style);
 			case 'H' -> KingdomBuildings.row(p, style);
@@ -186,7 +186,7 @@ final class KingdomStreets {
 		for (int s = -1; s <= 1; s += 2) {
 			if (!q.near(6*s, radius-19, 214*s, radius+6)) continue;
 			int seed = q.c.index * 47 + side*23 + 11*s + radius;
-			VillageWays.lane(q, radius, s, seed);
+			InnerTerraces.lane(q, radius, side, s);
 			if (radius != 91 || !q.near(97*s,72,214*s,87)) continue;
 			// The old wall walk grew into a ribbon of houses and gardens. Paths break
 			// through to the plots on the other side of the former wall.

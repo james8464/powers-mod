@@ -78,6 +78,19 @@ final class KingdomLandscape {
 				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
+				if (!hub && r>500 && cross<16) {
+					// Join the last paving directly to the natural ground at the boundary.
+					// Only the verges take the full variation of the surrounding hillside.
+					// Local coordinates range from -RADIUS through RADIUS-1.
+					int edge=x==-r || z==-r ? RADIUS+1 : RADIUS;
+					int endX=Math.abs(x)==r ? Integer.signum(x)*edge : x;
+					int endZ=Math.abs(z)==r ? Integer.signum(z)*edge : z;
+					int end=land.height(cx+endX,cz+endZ)-FLOOR;
+					int start=OuterWards.surface(c.index,x,z);
+					double path=start+(end-start)*(r-500.0)/(edge-500);
+					double t=Math.max(0,(cross-3)/13.0);
+					y=(int)Math.round(path+(y-path)*t*t*(3-2*t));
+				}
 				if (!hub && cross<=5 && r<=500) {
 					column(c,x,z,y,OuterWards.road(c,x,z,cross,r,seed));
 					if(cross<2) OuterWards.steps(c,x,z,y,r);
@@ -86,14 +99,15 @@ final class KingdomLandscape {
 					column(c,x,z,y,seed%12==0 ? GRAVEL : Blocks.SANDSTONE);
 				else if(grade==0) column(c,x,z,y,streetGround(c,x,z,seed));
 				else hillside(c,hub?7:c.index,x,z,y,seed,cross>12 && (r<407 || grade<1));
+				if(!hub) CombeBanks.trail(c,x,y,z,r,seed);
 			}
 		}
 		if (hub) PrismCourt.paint(c.finished());
 		else if (town != null) {
-			boolean[] used=new boolean[256];
+			short[] used=new short[16];
 			var streets = new KingdomCanvas(c.index,c.minX,c.minZ,(x,y,z,state) -> {
 				int cell=index(x,z);
-				if (y>=0 && y<=3) used[cell]=true;
+				if(y>=-1 && y<=4) used[x-c.minX]|=(short)(1<<(z-c.minZ));
 				land.state(cx+x, FLOOR+y+town[cell], cz+z, state);
 			});
 			KingdomStreets.paint(streets.finished());
@@ -116,13 +130,16 @@ final class KingdomLandscape {
 	}
 
 	// Only untouched turf takes ground cover. Doorsteps, canal banks and all paved cells stay bare.
-	private static void verges(KingdomCanvas c,int[] town,boolean[] used,int cx,int cz) {
+	private static void verges(KingdomCanvas c,int[] town,short[] used,int cx,int cz) {
+		int[] plots=null;
 		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
 			int d=Math.min(Math.abs(x),Math.abs(z)), r=Math.max(Math.abs(x),Math.abs(z));
 			int cell=index(x,z);
-			if (used[cell] || d<24 || r<87 || r>=217) continue;
+			if (d<24 || r<87 || r>=217 || (used[x-c.minX]&(1<<(z-c.minZ)))!=0) continue;
+			if(plots==null) plots=PlotClearance.survey(c,false,used);
+			int clearance=PlotClearance.distance(plots,x-c.minX,z-c.minZ);
 			int seed=hash(x+cx,z+cz);
-			InnerTerraces.verge(c,x,z,town[cell],seed,streetGround(c,x,z,seed));
+			InnerTerraces.verge(c,x,z,town[cell],seed,streetGround(c,x,z,seed),clearance);
 		}
 	}
 

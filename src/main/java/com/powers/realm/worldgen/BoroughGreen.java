@@ -82,19 +82,22 @@ final class BoroughGreen {
 			int x=sign*a;
 			if(!p.near(x,430,x,449) || Math.abs(a-89)<=4) continue;
 			boolean walk=Math.abs(a-60)<4 || Math.abs(a-118)<4;
-			double bend=noise(a,seed,6);
-			int brook=434+(int)Math.round(bend);
+			double slope=Quarry.relief(p.c.index,x,seed*2);
+			double bend=.48*noise(a,seed,6)+.86*slope;
+			int brook=434+Math.clamp((int)Math.round(1.9*bend),-1,1);
 			for(int z=431;z<=449;z++) {
 				if(z>=438 && z<=442) continue;
 				if(walk) {
 					p.put(x,0,z,Math.abs(z-brook)<=2 ? SPRUCE_PLANKS : GRAVEL);
-				} else if(Math.abs(z-brook)<=1) {
+				} else if(z==brook || (Math.abs(z-brook)==1 && bend>-.47) ||
+						(bend>.53 && z==brook-2)) {
 					p.put(x,-1,z,z==brook ? GRAVEL : CLAY);
 					p.put(x,0,z,a>31 && a<145 ? WATER : MOSSY_COBBLESTONE);
 					if(a>31 && a<145 && z==brook && (a+seed)%13==0) p.put(x,1,z,LILY_PAD);
-				} else if (Math.abs(z-brook)==2) {
+				} else if (Math.abs(z-brook)<=2) {
 					p.put(x,0,z,bend>.45 ? MOSSY_COBBLESTONE : MOSS_BLOCK);
-					if (a%5==0) p.put(x,1,z,a%3==0 ? FERN : SHORT_GRASS);
+					if(bend<-.28 || a%5==0) p.put(x,1,z,a%3==0 ? FERN : SHORT_GRASS);
+					if(bend>.25 && z<brook && a%3!=0) p.put(x,1,z,AZALEA_LEAVES);
 				} else if(z>=445 && z<=448) {
 					int t=hash(a,z+seed);
 					p.put(x,0,z,bend<-.24 ? GRASS_BLOCK : MOSS_BLOCK);

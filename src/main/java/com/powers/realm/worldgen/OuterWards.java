@@ -74,6 +74,7 @@ public final class OuterWards {
 		int main=streetHeight(city,side,r);
 		if(u<=27) return main;
 		int water=MARKET[city][side];
+		if(u>=30 && u<=146 && r>=431 && r<=437 && Math.abs(u-60)>2 && Math.abs(u-118)>2 && Math.abs(u-89)>3) return water;
 		int rise=(side+city+sign*2)%3==0 ? -1 : 1;
 		int bank=water+sign*rise*(2+(city+side)%3);
 		int far=water-sign*rise*(3+(city+side+1)%4);
@@ -82,12 +83,6 @@ public final class OuterWards {
 		// Four steps down to the burn, then eight out. Keep the running water and its bridges level.
 		high=Math.clamp(high,water-4,water+4);
 		int shelf=r<=434 ? ramp(high,water,r-430,4) : ramp(water,low,r-442,8);
-		if(r>=431 && r<=437 && u>=37) {
-			// A level bed beneath a meandering burn. Retain the stair height on the two paths.
-			if(Math.abs(u-60)>3 && Math.abs(u-118)>3 && u<145 && (u<85 || u>93)) {
-				shelf=r>=432 ? water : ramp(high,water,1,2);
-			}
-		}
 		// Round the berm between the last shop and the side street. The middle
 		// three cells stay as the direct stair, with rougher grass on the shoulders.
 		if(u>26 && u<37 && Math.abs(r-440)>5) {
@@ -111,7 +106,7 @@ public final class OuterWards {
 		if(grade<=0) return h;
 		double cover=4*grade*(1-grade);
 		double gully=noise(x+city*39,z,24), ledge=noise(x,z-city*11,11);
-		double fold=5.7*gully+2.4*ledge+noise(x,z,4);
+		double fold=13*Quarry.relief(city,x,z)+4*gully+1.9*ledge+noise(x,z,4);
 		double t=grade+cover*.14*gully;
 		return (int)Math.round(h+t*(wild-h)+cover*(fold+2));
 	}
@@ -166,8 +161,17 @@ public final class OuterWards {
 		for(int x=c.minX;x<c.minX+16;x++) for(int z=c.minZ;z<c.minZ+16;z++) {
 			heights[(x&15)*16+(z&15)]=surface(c.index,x,z);
 		}
-		var finished=new KingdomCanvas(c.index,c.minX,c.minZ,
-				(x,y,z,state)->c.state(x,y+heights[(x&15)*16+(z&15)],z,state)).finished();
+		short[] used=new short[16];
+		var buildings=new KingdomCanvas(c.index,c.minX,c.minZ,(x,y,z,state)->{
+			if(y>=-1 && y<=4) used[x-c.minX]|=(short)(1<<(z-c.minZ));
+			c.state(x,y+heights[(x&15)*16+(z&15)],z,state);
+		});
+		layout(buildings.finished());
+		CombeBanks.sculpt(c,heights,used);
+	}
+
+	static void layout(KingdomCanvas finished) {
+		var c=finished;
 		for(int side=0;side<4;side++) {
 			var p=new KingdomLot(finished,0,0,side);
 			if(!p.near(-147,375,147,501)) continue;

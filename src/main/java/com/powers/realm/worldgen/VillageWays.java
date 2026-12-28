@@ -73,42 +73,4 @@ final class VillageWays {
 			default -> track ? Blocks.POLISHED_ANDESITE : grain%8==0 ? Blocks.COBBLESTONE : Blocks.STONE;
 		};
 	}
-
-	static void lane(KingdomLot q, int radius, int s, int seed) {
-		if (!q.near(s*14,radius-6,s*214,radius+6)) return;
-		for (int x = 14; x <= 214; x++) {
-			if (!q.near(x*s,radius-6,x*s,radius+6)) continue;
-			double bend = offset(seed,x);
-			int rough = RealmLandscape.hash(seed,x);
-			for (int u = -4; u <= 4; u++) {
-				int grain = RealmLandscape.hash(x*s,seed+u);
-				double distance = Math.abs(u-bend);
-				if (distance < 1.56 + (rough%5 + grain%8)*.1) {
-					q.put(x*s,0,radius+u,trail(q.c.index,grain,distance));
-				} else if (distance < 3.6) {
-					q.put(x*s,0,radius+u,grass(q.c.index,grain));
-				}
-			}
-		}
-		// Let the cross streets, doors and portal keep their full clearance.
-		for (int d = 35+seed%17; d < 211; d += 19 + RealmLandscape.hash(seed,d)%13) {
-			if (Math.abs(d-91)<10 || Math.abs(d-155)<10) continue;
-			int edge = radius==91 ? 1 : (d%2==0 ? 1 : -1);
-			int z = radius + 5*edge;
-			if (!q.near(d*s-3,z-1,d*s+3,z+1)) continue;
-			if (d%3 == 0) {
-				q.put(d*s,1,z,q.c.base);
-				q.box(d*s,2,z,d*s,3,z,Blocks.DARK_OAK_FENCE);
-				q.put(d*s,4,z,Blocks.LANTERN);
-			} else {
-				for (int j = -2; j <= 2; j++) {
-					int u = d*s+j;
-					q.put(u,0,z,Blocks.MOSS_BLOCK);
-					Block shrub = j==1 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES;
-					q.put(u,1,z,j==-2 ? Blocks.ALLIUM : shrub);
-					if (j==0 && d%2==0) q.put(u,2,z,shrub);
-				}
-			}
-		}
-	}
 }

@@ -63,12 +63,14 @@ final class HearthVillage {
 				if(side<4.6) paving=joints<-.32 ? Blocks.ANDESITE : Blocks.SMOOTH_STONE;
 				if (r>29 && side>=4.6 && side<5.7) paving=Blocks.STONE_BRICKS;
 				if (Math.abs(lip)<.6 && side>=5.7) paving=colours[dye];
-				if (lip>=.6 && side>=5.7 && side<r*.305) {
-					paving=bend>.21 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
-					if (seed%3!=1) c.put(x,1,z,seed%16==0 ? Blocks.OXEYE_DAISY :
-							seed%13==0 ? Blocks.AZURE_BLUET : Blocks.SHORT_GRASS);
-				}
-				c.put(x,0,z,paving);
+				if (r>=32 && lip>=.6 && side>=5.7 && side<r*.305) {
+					roseBed(c,x,z,r,side,dye,seed);
+				} else c.put(x,0,z,paving);
+				continue;
+			}
+			int ground=forestHeight(x,z);
+			if (ground>0) {
+				woodland(c,x,z,seed,ground);
 				continue;
 			}
 			boolean spoke = side < 3.3 + bend && r<72;
@@ -97,6 +99,64 @@ final class HearthVillage {
 					c.put(x,1,z,grass);
 				}
 			}
+		}
+	}
+
+	// Keep the open stone square, loading stalls, paths and both kinds of door at grade.
+	// The low beds occupy the gaps between the stalls and the old rose wall.
+	private static void roseBed(KingdomCanvas c,int x,int z,double r,double side,int hue,int seed) {
+		double relief=Quarry.relief(7,x,z);
+		double drift=RealmLandscape.noise(x,z,4);
+		boolean back=r>38 && side>7.4 && side<r*.285;
+		int rise=back && r<41 && r>39.4-.9*relief && drift>-.35?1:0;
+		Block soil=relief<-.18 || drift>.23 ? Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK;
+		c.put(x,0,z,rise>0?Blocks.MOSSY_COBBLESTONE:soil);
+		if (rise>0)c.put(x,rise,z,soil);
+		if(back && r<41 && drift+.35*relief>.24) {
+			c.put(x,rise+1,z,seed%5==0?Blocks.FLOWERING_AZALEA_LEAVES:Blocks.AZALEA_LEAVES);
+			if(rise==1 && drift>.54)c.put(x,3,z,Blocks.OAK_LEAVES);
+		} else if (seed%4!=0) {
+			Block flower=switch(hue) {
+				case 0 -> Blocks.POPPY;
+				case 1 -> Blocks.ORANGE_TULIP;
+				case 2 -> Blocks.DANDELION;
+				case 3 -> Blocks.LILY_OF_THE_VALLEY;
+				case 4 -> Blocks.BLUE_ORCHID;
+				case 5 -> Blocks.CORNFLOWER;
+				case 6 -> Blocks.ALLIUM;
+				default -> Blocks.OXEYE_DAISY;
+			};
+			c.put(x,rise+1,z,drift<-.14 && seed%5!=1?flower:
+					relief>.16 && seed%6==0?Blocks.AZURE_BLUET:Blocks.SHORT_GRASS);
+		}
+	}
+
+	// The village forest rises in four tapered shoulders behind the outer ring.
+	// The orchard, shelter, fishing jetty, cottage doorsteps and diagonal tracks stay flat.
+	private static int forestHeight(int x,int z) {
+		int a=Math.abs(x), b=Math.abs(z), d=Math.min(a,b), r=Math.max(a,b);
+		if (r<=55 || d<=30 || r>=80) return 0;
+		int road=Math.min(80-r,Math.min(d-30,r-55));
+		road=Math.min(road,Math.abs(a-b)-4);
+		if (road<=0)return 0;
+		double fold=Quarry.relief(7,x,z);
+		double crest=1-Math.abs(r-68-5*fold)/15;
+		double shoulder=crest*(8+5.8*fold)+RealmLandscape.noise(x+13,z,8)*2;
+		return Math.clamp((int)Math.round(shoulder),0,road);
+	}
+
+	private static void woodland(KingdomCanvas c,int x,int z,int seed,int h) {
+		double fold=Quarry.relief(7,x,z);
+		boolean rock=h>=4 && fold>.2;
+		c.box(x,0,z,x,h-1,z,rock?Blocks.TUFF:h>3?Blocks.STONE:Blocks.DIRT);
+		if(rock) {
+			c.put(x,h,z,fold>.45?Blocks.ANDESITE:Blocks.MOSSY_COBBLESTONE);
+			if (seed%3==1)c.put(x,h+1,z,Blocks.ANDESITE_SLAB);
+		} else {
+			c.put(x,h-1,z,Blocks.DIRT);
+			c.put(x,h,z,fold<-.16?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
+			if (seed%4==0)c.put(x,h+1,z,fold<-.16?Blocks.FERN:Blocks.SHORT_GRASS);
+			else if (fold<-.3 && seed%3==1)c.put(x,h+1,z,Blocks.AZALEA_LEAVES);
 		}
 	}
 
@@ -301,19 +361,25 @@ final class HearthVillage {
 			if (r<58 || seed%6==0 || !c.near(x-5,z-5,x+5,z+5)) continue;
 			if (r<67 && (Math.abs(x)<5 || Math.abs(z)<5 || Math.abs(Math.abs(x)-Math.abs(z))<4)) continue;
 			if (Math.min(Math.abs(x),Math.abs(z))<=28) continue;
-			tree(new KingdomLot(c,x,z,0),seed,3+seed%3,seed%4!=0);
+			tree(new KingdomLot(c,x,z,0),seed,3+seed%3,seed%4!=0,forestHeight(x,z));
 		}
 		for (int n=0;n<4;n++) {
+			int a=n==0?1:n==2?-1:0,b=n==1?1:n==3?-1:0;
+			tree(new KingdomLot(c,-34*a-56*b,-34*b+56*a,n),n+7,4,true,
+					forestHeight(-34*a-56*b,-34*b+56*a));
 			var p = new KingdomLot(c,0,0,n);
-			tree(p.at(-34,56,0),n+7,4,true);
 			tree(p.at(44,55,0),n+11,4,false);
 			tree(p.at(55,42,0),n+15,4,true);
 		}
 	}
 
 	private static void tree(KingdomLot p, int seed, int r, boolean pine) {
+		tree(p,seed,r,pine,0);
+	}
+
+	private static void tree(KingdomLot p,int seed,int r,boolean pine,int ground) {
 		if (!p.near(-r,-r,r,r)) return;
-		int h=(pine?9:5)+seed%5;
+		int h=(pine?9:5)+seed%5+ground;
 		Block leaf=pine ? Blocks.SPRUCE_LEAVES : switch (seed%5) {
 			case 0 -> Blocks.FLOWERING_AZALEA_LEAVES;
 			case 1 -> Blocks.BIRCH_LEAVES;
@@ -324,8 +390,8 @@ final class HearthVillage {
 			if (d>r*r+1) continue;
 			int wobble=RealmLandscape.hash(x+seed,z)%3;
 			if (pine) {
-				for (int y=4;y<=h+3;y++) {
-					int w=Math.max(0,r-(y-4)*r/(h-1)-y%3/2);
+				for (int y=ground+4;y<=h+3;y++) {
+					int w=Math.max(0,r-(y-ground-4)*r/(h-ground-1)-y%3/2);
 					if (d<=w*w+wobble/2) p.put(x,y,z,leaf);
 				}
 			} else {
@@ -334,9 +400,9 @@ final class HearthVillage {
 			}
 		}
 		Block trunk=pine?Blocks.SPRUCE_LOG:seed%5==1?Blocks.BIRCH_LOG:Blocks.OAK_LOG;
-		p.box(0,1,0,0,h,0,trunk);
+		p.box(0,ground+1,0,0,h,0,trunk);
 		if (!pine) for (int side=0;side<4;side++)
 			p.at(0,0,side).line(0,h-3,0,2,h+side%2-1,0,trunk);
-		p.put(1,1,0,seed%2==0 ? Blocks.FERN : Blocks.AZALEA);
+		if(ground==0) p.put(1,1,0,seed%2==0 ? Blocks.FERN : Blocks.AZALEA);
 	}
 }
