@@ -22,24 +22,24 @@ final class VillageFronts {
 		if (s<0) {
 			String west=WEST[cross];
 			if (side==0) FirstStreet.shop(q.at(-16,101,3));
-			else cottage(q,s,101+seed%3,5,seed,height(west,0,side));
+			else cottage(q,s,101+seed%3,5,seed,height(west,0,side),HousePlan.street(cross,side,0));
 			KingdomCourts.tree(q,-9,114,seed,4);
 			plot(q.at(-18,117,turn),seed);
-			cottage(q,s,134,4,seed+3,height(west,1,side));
+			cottage(q,s,134,4,seed+3,height(west,1,side),HousePlan.street(cross,side,1));
 			KingdomCourts.tree(q,-8,142,seed+21,4);
-			cottage(q,s,176,5,seed+8,height(west,2,side));
-			cottage(q,s,192,5,seed+5,height(west,3,side));
+			cottage(q,s,176,5,seed+8,height(west,2,side),HousePlan.street(cross,side,2));
+			cottage(q,s,192,5,seed+5,height(west,3,side),HousePlan.street(cross,side,3));
 			KingdomCourts.tree(q,-8,202,seed+7,4);
-			cottage(q,s,210,4,seed+7,height(west,4,side));
+			cottage(q,s,210,4,seed+7,height(west,4,side),HousePlan.street(cross,side,4));
 		} else {
 			String east=EAST[cross];
 			KingdomCourts.tree(q,9,97,seed,4);
-			cottage(q,s,108+seed%2,5,seed,height(east,0,side));
-			cottage(q,s,122,5,seed+2,height(east,1,side));
+			cottage(q,s,108+seed%2,5,seed,height(east,0,side),HousePlan.street(cross,side,5));
+			cottage(q,s,122,5,seed+2,height(east,1,side),HousePlan.street(cross,side,6));
 			plot(q.at(17,136,turn),seed+3);
 			KingdomCourts.tree(q,9,145,seed+6,5);
-			cottage(q,s,175,4,seed+1,height(east,2,side));
-			cottage(q,s,189,5,seed+9,height(east,3,side));
+			cottage(q,s,175,4,seed+1,height(east,2,side),HousePlan.street(cross,side,7));
+			cottage(q,s,189,5,seed+9,height(east,3,side),HousePlan.street(cross,side,8));
 			KingdomCourts.tree(q,15,209,seed+4,5);
 			bench(q.at(8,210,turn));
 		}
@@ -47,7 +47,7 @@ final class VillageFronts {
 			KingdomCourts.tree(q,s*19,155+s*3,seed+2,5);
 			bench(q.at(s*15,155+s*4,turn));
 		} else {
-			cottage(q,s,154+s*2,5,seed+6,1+seed%2);
+			cottage(q,s,154+s*2,5,seed+6,1+seed%2,HousePlan.street(cross,side,s<0 ? 9 : 10));
 		}
 		KingdomCourts.tree(q,s*7,165+s*2,seed+5,4);
 	}
@@ -56,7 +56,7 @@ final class VillageFronts {
 		return row.charAt((index+side)%row.length())-'0';
 	}
 
-	private static void cottage(KingdomLot q, int s, int z, int w, int seed, int height) {
+	private static void cottage(KingdomLot q, int s, int z, int w, int seed, int height, HousePlan plan) {
 		if (!q.near(3*s,z-w-2,24*s,z+w+2)) return;
 		int turn=s>0 ? 1 : 3;
 		if (height==0) {
@@ -68,7 +68,7 @@ final class VillageFronts {
 		int x=shop ? 15+seed%3 : 14+seed/4%2;
 		int d=x==17 ? 6 : 5;
 		KingdomLot p=q.at(s*x,z,turn);
-		KingdomBuildings.house(p,w,d,height,seed);
+		plan.raise(p,w,d,height,seed);
 		Block path=switch (q.c.index) {
 			case 0 -> Blocks.STONE_BRICKS;
 			case 1,2 -> Blocks.CUT_SANDSTONE;

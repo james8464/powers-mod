@@ -24,10 +24,21 @@ public final class ActiveMagicIndex {
 	private record Coverage(String dimension, int minX, int maxX, int minZ, int maxZ) {
 	}
 
+	// Cells share one stable handle per cast. Moving it within its cells updates
+	// every reader without another hash lookup per candidate or a change of order.
+	private static final class Entry {
+		private MagicPresence presence;
+		private Coverage coverage;
+
+		Entry(MagicPresence presence, Coverage coverage) {
+			this.presence = presence;
+			this.coverage = coverage;
+		}
+	}
+
 	private final int cellSize;
-	private final Map<CellKey, Set<MagicPresenceId>> cells = new HashMap<>();
-	private final Map<MagicPresenceId, MagicPresence> presences = new HashMap<>();
-	private final Map<MagicPresenceId, Coverage> memberships = new HashMap<>();
+	private final Map<CellKey, Set<Entry>> cells = new HashMap<>();
+	private final Map<MagicPresenceId, Entry> presences = new HashMap<>();
 	private final Map<UUID, Set<MagicPresenceId>> byOwner = new HashMap<>();
 	private final TreeMap<Long, Set<MagicPresenceId>> byExpiry = new TreeMap<>();
 
@@ -45,10 +56,11 @@ public final class ActiveMagicIndex {
 	/** Registers a new presence and rejects accidental owner-token reuse. */
 	public void register(MagicPresence presence) {
 		Objects.requireNonNull(presence, "presence");
-		if (presences.putIfAbsent(presence.id(), presence) != null) {
+		var entry = new Entry(presence, coverage(presence.dimension(), presence.anchor(), presence.radius()));
+		if (presences.putIfAbsent(presence.id(), entry) != null) {
 			throw new IllegalArgumentException("Duplicate magic presence: " + presence.id());
 		}
-		addCellMembership(presence.id(), coverage(presence.dimension(), presence.anchor(), presence.radius()));
+		addCellMembership(entry);
 		byOwner.computeIfAbsent(presence.owner(), ignored -> new LinkedHashSet<>()).add(presence.id());
 		scheduleExpiry(presence.id(), presence.expiresAt());
 	}
@@ -59,33 +71,33 @@ public final class ActiveMagicIndex {
 	 */
 	public boolean move(MagicPresenceId id, String dimension, PresenceAnchor anchor) {
 		Objects.requireNonNull(id, "id");
-		MagicPresence current = presences.get(id);
+		Entry current = presences.get(id);
 		if (current == null) return false;
-		return replace(current.moved(dimension, anchor));
+		return replace(current, current.presence.moved(dimension, anchor));
 	}
 
 	/** Reanchors a residue to a physical object and adopts its authoritative expiry. */
 	public boolean rebind(MagicPresenceId id, String dimension, PresenceAnchor anchor, long expiresAt) {
 		Objects.requireNonNull(id, "id");
-		MagicPresence current = presences.get(id);
+		Entry current = presences.get(id);
 		if (current == null) return false;
-		return replace(current.rebound(dimension, anchor, expiresAt));
+		return replace(current, current.presence.rebound(dimension, anchor, expiresAt));
 	}
 
-	private boolean replace(MagicPresence moved) {
+	private boolean replace(Entry entry, MagicPresence moved) {
 		MagicPresenceId id = moved.id();
-		MagicPresence previous = presences.get(id);
-		if (previous == null) return false;
+		MagicPresence previous = entry.presence;
 		Coverage next = coverage(moved.dimension(), moved.anchor(), moved.radius());
-		if (!next.equals(memberships.get(id))) {
-			removeCellMembership(id);
-			addCellMembership(id, next);
+		if (!next.equals(entry.coverage)) {
+			removeCellMembership(entry);
+			entry.coverage = next;
+			addCellMembership(entry);
 		}
 		if (previous.expiresAt() != moved.expiresAt()) {
 			unscheduleExpiry(id, previous.expiresAt());
 			scheduleExpiry(id, moved.expiresAt());
 		}
-		presences.put(id, moved);
+		entry.presence = moved;
 		return true;
 	}
 
@@ -108,12 +120,12 @@ public final class ActiveMagicIndex {
 			for (int cz = area.minZ(); cz <= area.maxZ(); cz++) {
 				var entries = cells.get(new CellKey(dimension, cx, cz));
 				if (entries == null) continue;
-				for (var id : entries) {
+				for (var entry : entries) {
 					// A pair of rectangles has one first shared cell. Test the sphere only there.
-					Coverage occupied = memberships.get(id);
+					Coverage occupied = entry.coverage;
 					if (cx != Math.max(area.minX(), occupied.minX())
 							|| cz != Math.max(area.minZ(), occupied.minZ())) continue;
-					MagicPresence presence = presences.get(id);
+					MagicPresence presence = entry.presence;
 					double combined = radius + presence.radius();
 					double dx = x - presence.anchor().x();
 					double dy = y - presence.anchor().y();
@@ -127,9 +139,10 @@ public final class ActiveMagicIndex {
 
 	/** Removes a specific presence and every reverse-index entry it owns. */
 	public boolean remove(MagicPresenceId id) {
-		MagicPresence removed = presences.remove(Objects.requireNonNull(id, "id"));
-		if (removed == null) return false;
-		removeCellMembership(id);
+		Entry entry = presences.remove(Objects.requireNonNull(id, "id"));
+		if (entry == null) return false;
+		MagicPresence removed = entry.presence;
+		removeCellMembership(entry);
 		unscheduleExpiry(id, removed.expiresAt());
 		Set<MagicPresenceId> ownerEntries = byOwner.get(removed.owner());
 		if (ownerEntries != null) {
@@ -165,7 +178,6 @@ public final class ActiveMagicIndex {
 	public void clear() {
 		cells.clear();
 		presences.clear();
-		memberships.clear();
 		byOwner.clear();
 		byExpiry.clear();
 	}
@@ -182,7 +194,8 @@ public final class ActiveMagicIndex {
 
 	/** Exact lookup used by the physical-handle bridge on the server thread. */
 	MagicPresence get(MagicPresenceId id) {
-		return presences.get(id);
+		Entry entry = presences.get(id);
+		return entry == null ? null : entry.presence;
 	}
 
 	private Coverage coverage(String dimension, PresenceAnchor anchor, double radius) {
@@ -194,25 +207,24 @@ public final class ActiveMagicIndex {
 		return (int) Math.floor(coordinate / cellSize);
 	}
 
-	private void addCellMembership(MagicPresenceId id, Coverage area) {
-		memberships.put(id, area);
+	private void addCellMembership(Entry entry) {
+		var area = entry.coverage;
 		for (int x = area.minX(); x <= area.maxX(); x++) {
 			for (int z = area.minZ(); z <= area.maxZ(); z++) {
 				var cell = new CellKey(area.dimension(), x, z);
-				cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(id);
+				cells.computeIfAbsent(cell, ignored -> new LinkedHashSet<>()).add(entry);
 			}
 		}
 	}
 
-	private void removeCellMembership(MagicPresenceId id) {
-		var area = memberships.remove(id);
-		if (area == null) return;
+	private void removeCellMembership(Entry entry) {
+		var area = entry.coverage;
 		for (int x = area.minX(); x <= area.maxX(); x++) {
 			for (int z = area.minZ(); z <= area.maxZ(); z++) {
 				var cell = new CellKey(area.dimension(), x, z);
-				Set<MagicPresenceId> entries = cells.get(cell);
+				Set<Entry> entries = cells.get(cell);
 				if (entries == null) continue;
-				entries.remove(id);
+				entries.remove(entry);
 				if (entries.isEmpty()) cells.remove(cell);
 			}
 		}

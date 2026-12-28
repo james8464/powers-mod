@@ -66,6 +66,7 @@ final class KeepGallery extends CastleStone {
 			c.box(x+3*s,37,z+8*t,x+3*s,49,z+8*t,BEAM);
 			brace(x+6*s,40,z+6*t,x+10*s,45,z+6*t,OAK);
 			brace(x+6*s,40,z+6*t,x+6*s,45,z+10*t,OAK);
+			c.put(x+6*s,38,z+5*t,OAK);
 			c.put(x+6*s,39,z+5*t,Blocks.LANTERN);
 		}
 		course(x,45,z,0,11,BEAM);

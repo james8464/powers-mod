@@ -1,0 +1,104 @@
+/tp @s 0 134 68 180 -5
+//pos1 -24,100,-9
+//pos2 24,162,9
+//size
+//distr
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;r=max(abs(a-15),b); r<6.3&&h<35-8*(2*(u>0)-1)||a<15&&b<4.2&&h<33
+//generate tuff_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-15)<7.3&&b<7.2&&h<6||a<16&&b<5.4&&h>28&&h<32
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;d=abs(a-15);r=max(d,b);r<7&&abs(h+8*(2*(u>0)-1)-34)<1.6||a<10&&b<5.1&&h<19.5-.097*a*a
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<8.7&&h<16.7-.108*a*a||abs(a-15)<2.7&&h<7-.3*abs(a-15)
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;d=abs(a-15); b>5&&b<7.2&&abs(d-4)<.3&&h>=7&&h+8*(2*(u>0)-1)<34
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;s=(2*(u>0)-1);m=abs(a-15);r=max(m,b); h>=35-8*s&&h<55-9*s-2.65*r||a<11&&h>=32&&h<42-1.55*b
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<10&&b<6.3&&abs(h-33)<.4
+//distr
+//copy
+//schem save portcullis
+/tp @s 74 134 68 180 -5
+//pos1 50,100,-9
+//pos2 98,162,9
+//size
+//distr
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<23&&b<4.1&&h<23||a<9&&b<5.1&&h<34||abs(a-17)<4.6&&b<5.1&&h<38+(2*(u>0)-1)*4
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<22&&b<5.1&&h<21-.07*a*a||abs(a-17)<5.4&&b<6.1&&abs(h-29-(2*(u>0)-1)*4)<1.2
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;b<6.1&&a<24&&abs(h-21)<.7||a<11&&b<6.1&&abs(h-34)<.5
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<9.1&&h<19-.52*a-.075*a*a||abs(a-17)<3.6&&h<13-.25*(a-17)^2
+//generate sea_lantern u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-17)<1.1&&b<5.2&&h>23&&h<28+4*(2*(u>0)-1)
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;n=h-38-4*(2*(u>0)-1);r=sqrt((a-17)^2+(9*z)^2);n>=-5&&r<6.3-.055*n*n&&n<6||n>4&&n<15-2*r
+//generate gilded_blackstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-17)<4&&b<4&&abs(h-33-4*(2*(u>0)-1))<.7
+//distr
+//copy
+//schem save silkroad
+/tp @s 148 134 68 180 -5
+//pos1 124,100,-9
+//pos2 172,162,9
+//size
+//distr
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<24&&b<4.1&&h<19||a<11&&b<5.1&&h<36
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<10&&b<6.1&&h<20||a<8&&b<5.8&&h>36&&h<46
+//generate tuff_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<24&&b<5.3&&h<4||a<12&&b<6.2&&abs(h-34)<.25
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;b<6.1&&abs(h-19)<.3&&a<24||a<10&&abs(h-45)<1.1&&b<6.8
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<8&&a*a+max(0,h-10)^2<63||abs(a-17)<4&&max(0,h-8)^2+(a-17)^2<16||a<5.5&&h>36&&h<43-.085*a*a
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a>9&&h>19&&h<24-.84*b&&b<6.2||a<11&&h>46&&h<54-.8*max(b,a)
+//generate gilded_blackstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<8.5&&h>=33&&abs(h-37+.43*a)<.8&&b<6.1
+//distr
+//copy
+//schem save meridian
+/tp @s 222 134 68 180 -5
+//pos1 198,100,-9
+//pos2 246,162,9
+//size
+//distr
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-12)<2.1&&b<4.1&&h<37||abs(a-21)<1.5&&b<3.6&&h<23||a<23&&abs(h-17)<1.1&&b<4.8
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<13&&b<4.3&&abs(h-19+.83*a)<1.5||b<5&&a>11&&a<21&&abs(h-5-.75*a)<1.3
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<12&&b<4.1&&h>18&&h<34||a<9&&b<3.1&&h>=34&&h<45
+//generate tuff_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-12)<3.1&&b<5.4&&h<5||abs(a-21)<2.1&&b<4.4&&h<3
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a>8&&a<24&&h>22-.72*b+.037*(a-14)^2&&h<25-.72*b+.037*(a-14)^2||a<15&&h>=39-.68*b+.021*a*a&&h<42-.68*b+.021*a*a
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<15&&abs(h-38+.66*b-.021*a*a)<.65||a>10&&a<24&&abs(h-22+.72*b-.037*(a-14)^2)<.58
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<6&&h>35&&h<41&&b<4.1
+//distr
+//copy
+//schem save greenway
+/tp @s 296 134 68 180 -5
+//pos1 272,100,-9
+//pos2 320,162,9
+//size
+//distr
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;r=sqrt((u+15)^2+81*z*z);r<8.7-.08*h&&h<49||a<18&&h<23&&b<4.1||a<9&&b<5.1&&h<33
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;r=sqrt((u+15)^2+81*z*z); r<8.9-.075*h&&h<49&&h%12<5||a<12&&b<5.1&&h<19
+//generate tuff_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;u>10&&u<23&&b<6.1&&h<26-.025*(u-12)^2||a<9.1&&b<5.5&&abs(h-32)<1.3
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<8.2&&a*a+max(0,h-8)^2<70||abs(u-16)<3&&h<9||abs(u+15)<2.6&&h<6
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<11&&h>33&&h<40-.64*max(a,b)||u>9&&u<24&&h>23&&h<31-.75*b
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;r=sqrt((u+15)^2+81*z*z);r<6.5&&abs(h-48)<1.1||h>55&&h<63-1.2*r
+//generate sea_lantern u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;(u+15)^2+81*z*z<18&&h>49&&h<56
+//distr
+//copy
+//schem save breakwater
+/tp @s 370 134 68 180 -5
+//pos1 346,100,-9
+//pos2 394,162,9
+//size
+//distr
+//generate tuff_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-16)<5.2&&b<5.6&&h<35+8*(2*(u>0)-1)||a<13&&b<4.1&&h<29
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<13&&b<5.1&&h<21-.065*a*a||abs(a-16)<6&&b<6&&abs(h-35-8*(2*(u>0)-1))<.6
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<10&&h<19-.55*a-.065*a*a||abs(a-16)<2.3&&h<9
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;r=max(abs(a-16),b);k=h-8*(2*(u>0)-1);r<6.3&&k>35&&k<55-3*r||a<12&&h>28&&h<34-b
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<13&&b<1.4&&h>27&&abs(h-44+.92*a)<1.6
+//generate gilded_blackstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;v=h-42;r=a*a+v*v;b<1.1&&r<156&&(r>129||r<73&&(u-3)^2+(v-2)^2>52)
+//distr
+//copy
+//schem save sidereal
+/tp @s 444 134 68 180 -5
+//pos1 420,100,-9
+//pos2 468,162,9
+//size
+//distr
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;abs(a-11)<2.2&&b<4.1&&h<33||abs(a-20)<1.5&&b<3.4&&h<23||a<21&&b<5.1&&abs(h-15)<1.4
+//generate stone_bricks u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<13&&b<4.1&&h<32||a<22&&a>11&&b<3.9&&h<21
+//generate smooth_sandstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<13&&a*a+max(h-6,0)^2<121&&b<5.1||abs(a-11)<3&&abs(h-32)<1.1&&b<5.2
+//generate air u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a*a+max(h-6,0)^2<81||abs(a-17)<3.2&&h<11
+//generate deepslate_tiles u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a>=9&&a<24&&abs(h-23+.8*b-.038*(a-12)^2)<1.6||a<17&&abs(h-39+.91*b-.021*a*a)<1.8
+//generate gilded_blackstone u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<17&&abs(h-40+.91*b-.021*a*a)<.52||a>=9&&a<24&&abs(h-24+.8*b-.038*(a-12)^2)<.6
+//generate dark_oak_wood u=24*x;a=abs(u);b=abs(9*z);h=31*y+31;a<9&&b<4.1&&h>=31&&h<39-b
+//distr
+//copy
+//schem save swallow

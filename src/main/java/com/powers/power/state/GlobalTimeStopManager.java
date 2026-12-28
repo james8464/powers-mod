@@ -13,7 +13,6 @@ import com.powers.time.ControlTick;
 import com.powers.time.TemporalClocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.IdentityHashMap;
@@ -77,7 +76,7 @@ public final class GlobalTimeStopManager {
 		for (ServerPlayer observer : server.getPlayerList().getPlayers()) {
 			PowerMessages.overlay(observer, Component.translatable(
 					"ability.powers.time_freeze.global_begin", owner.getDisplayName()));
-			TimeStopFx.globalBegin((ServerLevel) observer.level(), observer.position(),
+			TimeStopFx.globalBegin(observer,
 					lease.source() == TimeStopLeaseSource.CRYSTAL);
 		}
 		return true;
@@ -175,7 +174,7 @@ public final class GlobalTimeStopManager {
 		}
 		if (now.value() % 20L == 0L) {
 			for (ServerPlayer observer : server.getPlayerList().getPlayers()) {
-				TimeStopFx.globalSustain((ServerLevel) observer.level(), observer.position(),
+				TimeStopFx.globalSustain(observer,
 						now.value(), lease.source() == TimeStopLeaseSource.CRYSTAL);
 				if (lease.source() == TimeStopLeaseSource.CRYSTAL) {
 					long seconds = (now.remainingUntil(lease.deadline()) + 19L) / 20L;
@@ -299,7 +298,7 @@ public final class GlobalTimeStopManager {
 		for (ServerPlayer observer : server.getPlayerList().getPlayers()) {
 			PowerMessages.overlay(observer, Component.translatable(
 					"ability.powers.time_freeze.global_release"));
-			TimeStopFx.globalRelease((ServerLevel) observer.level(), observer.position(),
+			TimeStopFx.globalRelease(observer,
 					lease.source() == TimeStopLeaseSource.CRYSTAL);
 		}
 	}

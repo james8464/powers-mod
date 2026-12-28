@@ -8,11 +8,11 @@ import net.minecraft.world.level.block.Blocks;
 final class HouseWings {
 	private HouseWings() {}
 
-	static void build(KingdomLot p,int w,int d,int levels,int seed) {
+	static void build(KingdomLot p,int w,int d,int levels,int seed,boolean project) {
 		var m=HouseStyle.of(p);
 		int city=p.c.index;
 		int y=6*levels;
-		if (levels>=2 && w>=5 && p.near(-w-1,d-2,w+1,d+2)) {
+		if (project && levels>=2 && w>=5 && p.near(-w-1,d-2,w+1,d+2)) {
 			// Extend one room into the street. A half-width gallery remains open on the other side.
 			int sign=seed%3==0 ? (seed%2==0 ? -1 : 1) : (seed%2==0 ? 1 : -1);
 			int inner=w>=7 ? 3 : 2;

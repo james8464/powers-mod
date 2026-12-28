@@ -32,6 +32,8 @@ final class CoppercrossDyers {
 		if (p.near(-22,2,-9,20)) saltShed(p);
 		if (p.near(16,-22,22,22)) millrace(p);
 		if (p.near(-10,-1,19,22)) dyeYard(p);
+		if (p.near(-22,2,17,21)) tenterFrames(p);
+		if (p.near(-23,19,-5,23)) saffron(p);
 	}
 
 	private static void pavement(KingdomLot p) {
@@ -373,5 +375,64 @@ final class CoppercrossDyers {
 		p.put(0,1,r+1,WOOD);
 		p.stair(0,2,r+1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
 		p.stair(0,3,r,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+	}
+
+	// Wet wool stretches over the south end of the salt store. The strips get
+	// lighter as the dyer uses up the bath, with knots over the two drying bars.
+	private static void tenterFrames(KingdomLot p) {
+		for(int z:new int[]{6,12,18}) {
+			for(int x:new int[]{-21,-12}) {
+				p.box(x,1,z,x,14,z,BEAM);
+				p.put(x,11,z,PATINA);
+				p.put(x,15,z,Blocks.ACACIA_SLAB);
+				p.line(x,10,z,x+(x==-21 ? 3 : -3),13,z,WOOD);
+			}
+			p.box(-21,13,z,-12,13,z,WOOD);
+			p.box(-20,14,z,-13,14,z,Blocks.BAMBOO_SLAB);
+		}
+		for(int x:new int[]{-18,-14}) {
+			p.box(x,13,5,x,13,20,BEAM);
+			p.put(x,12,20,Blocks.IRON_CHAIN);
+			p.hanging(x,11,20);
+			for(int z=7;z<=17;z++) {
+				if(z==10 || z==12 || z==15) continue;
+				Block hue=z<10 ? Blocks.WOOL.red() : z<15 ? SILK : GOLD;
+				p.box(x,10+z%2,z,x,12,z,hue);
+				p.box(x,13,z,x+1,13,z,CREAM);
+				p.put(x+1,12,z,hue);
+			}
+		}
+		// The paddles and cloth roller face the open end of the last dye bath.
+		for(int x:new int[]{12,16}) {
+			p.box(x,1,18,x,6,18,WOOD);
+			p.put(x,3,18,PATINA);
+			p.stair(x,7,18,Blocks.ACACIA_STAIRS,Direction.NORTH);
+		}
+		p.box(11,5,18,17,5,18,BEAM);
+		p.box(13,5,17,15,6,18,GOLD);
+		p.box(13,2,19,15,5,19,CREAM);
+		p.box(13,4,19,15,4,19,GOLD);
+		p.put(11,5,18,COPPER);
+		p.box(11,1,18,11,3,18,BEAM);
+		p.workstation(11,4,18,Blocks.GRINDSTONE);
+		p.box(13,1,19,15,1,20,Blocks.BAMBOO_PLANKS);
+		p.put(16,1,20,Blocks.WATER_CAULDRON);
+	}
+
+	private static void saffron(KingdomLot p) {
+		for(int x=-23;x<=-6;x++) {
+			int step=x< -18 ? 2 : x< -12 ? 1 : 0;
+			for(int z=20;z<=23;z++) {
+				int h=step+(z<22 ? 1 : 0);
+				p.box(x,0,z,x,h,z,x%5==0 ? Blocks.CUT_RED_SANDSTONE : Blocks.CUT_SANDSTONE);
+				if(z==20 && x%5!=0) {
+					p.put(x,h,z,Blocks.DIRT);
+					p.put(x,h+1,z,x%3==0 ? Blocks.AZALEA_LEAVES : Blocks.ORANGE_TULIP);
+				} else if(z==21 && x%5==0) {
+					p.put(x,h+1,z,BEAM);
+					p.put(x,h+2,z,Blocks.LANTERN);
+				} else if(z==21) p.put(x,h+1,z,Blocks.SANDSTONE_SLAB);
+			}
+		}
 	}
 }

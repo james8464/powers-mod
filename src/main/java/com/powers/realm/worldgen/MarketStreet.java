@@ -206,12 +206,19 @@ final class MarketStreet {
 			p.box(s*5,2,z,s*5,12,z,Blocks.SPRUCE_FENCE);
 			p.put(s*5,13,z,Blocks.LANTERN);
 		}
+		// The old stepped slabs left daylight through the clothesline at each change in height.
+		p.box(-5,11,z,5,11,z,Blocks.STRIPPED_SPRUCE_WOOD);
 		for (int x=-4;x<=4;x++) {
-			int y=10+Math.abs(x)/2;
-			p.put(x,y,z,Blocks.SPRUCE_SLAB);
-			if (x==-2 || x==2) continue;
-			Block dye=x<-2 ? Blocks.DYED_TERRACOTTA.red() : x<2 ? p.cloth() : Blocks.WOOL.white();
-			p.box(x,y-3+(x&1),z,x,y-1,z,dye);
+			if (Math.abs(x)==2) {
+				p.put(x,10,z,Blocks.IRON_CHAIN);
+				p.hanging(x,9,z);
+				continue;
+			}
+			Block dye=x< -2 ? Blocks.WOOL.red() : x<2 ? p.cloth() : Blocks.WOOL.yellow();
+			int hem=7+(x&1);
+			p.box(x,hem,z,x,10,z,dye);
+			p.put(x,hem,z,Blocks.WOOL.white());
+			p.shutter(x,11,z+1,Blocks.ACACIA_TRAPDOOR);
 		}
 	}
 
@@ -237,7 +244,7 @@ final class MarketStreet {
 			for (int j=-2; j<=2; j+=4) {
 				p.put(s*5,1,z+j,p.c.base);
 				p.box(s*5,2,z+j,s*5,height,z+j,Blocks.SPRUCE_FENCE);
-				p.box(s*5,height-1,z+j,s,height-1,z+j,Blocks.SPRUCE_SLAB);
+				p.box(s*5,height-1,z+j,s,height-1,z+j,Blocks.STRIPPED_SPRUCE_WOOD);
 				p.put(s*5,height+1,z+j,Blocks.LANTERN);
 			}
 			for (int i=1; i<=5; i++) {

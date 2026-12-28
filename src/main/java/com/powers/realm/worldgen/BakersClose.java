@@ -19,9 +19,9 @@ final class BakersClose {
 						wear<6 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT);
 			}
 		}
-		KingdomBuildings.house(p.at(-13,-10,0),7,8,seed%3==0 ? 2 : 3,seed);
-		KingdomBuildings.house(p.at(11,-12,1),8,7,2,seed+2);
-		KingdomBuildings.house(p.at(15,6,1),6,5,1,seed+7);
+		HousePlan.LOGGIA.raise(p.at(-13,-10,0),7,8,seed%3==0 ? 2 : 3,seed);
+		HousePlan.SALTBOX.raise(p.at(11,-12,1),8,7,2,seed+2);
+		HousePlan.TWIN.raise(p.at(15,6,1),6,5,1,seed+7);
 		KingdomCourts.tree(p,-16,14,seed+2,5);
 		KingdomCourts.tree(p,16,18,seed+7,4);
 		oven(p.at(-16,4,1));
@@ -38,6 +38,58 @@ final class BakersClose {
 			p.put(-5,1,z,z%4==1 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
 		}
 		rack(p.at(6,14,1));
+		if (p.near(-12,4,-4,10)) bakehouse(p);
+		if (p.near(6,13,15,22)) yard(p);
+	}
+
+	// The stone cooling bench opens towards the tables. The back half shields
+	// the last batch from the oven sparks while the front roof admits daylight.
+	private static void bakehouse(KingdomLot p) {
+		var m=HouseStyle.of(p);
+		for(int x:new int[]{-11,-4}) {
+			for(int z:new int[]{5,9}) {
+				p.box(x,1,z,x,5,z,m.post());
+				p.put(x,1,z,m.foot());
+				p.put(x,4,z,m.timber());
+			}
+			p.box(x,6,4,x,6,10,m.post());
+		}
+		for(int z=4;z<=10;z++) {
+			int y=10-Math.abs(z-7);
+			for(int x=-12;x<=-4;x++) {
+				p.put(x,y-1,z,m.post());
+				if (z==7) p.put(x,y,z,m.roof());
+				else if (z==8 && x>=-9 && x<=-6) p.put(x,y,z,Blocks.GLASS);
+				else p.stair(x,y,z,m.tile(),z>7 ? Direction.NORTH : Direction.SOUTH);
+			}
+		}
+		p.box(-11,6,5,-4,6,5,m.post());
+		p.box(-11,6,9,-4,6,9,m.post());
+		p.box(-10,3,5,-5,3,5,m.timber());
+		p.box(-10,5,5,-5,5,5,m.slab());
+		for(int x=-9;x<=-6;x++) p.put(x,4,5,x==-7 ? Blocks.FLOWER_POT : Blocks.CAKE);
+		p.put(-7,5,9,Blocks.IRON_CHAIN);
+		p.hanging(-7,4,9);
+	}
+
+	private static void yard(KingdomLot p) {
+		var m=HouseStyle.of(p);
+		// The inn has a well for the kneading trough, sunk below a covered capstan.
+		var well=p.at(11,18,0);
+		well.box(-2,-1,-2,2,1,2,m.foot());
+		well.box(-1,0,-1,1,0,1,Blocks.WATER);
+		well.box(-1,1,-1,1,1,1,Blocks.AIR);
+		for(int s:CrownLandmarks.SIDES) {
+			well.box(s*2,2,0,s*2,6,0,m.post());
+			well.put(s*2,4,0,m.timber());
+			well.box(s*2,6,-2,s*2,6,2,m.post());
+		}
+		well.box(-2,4,0,2,4,0,m.timber());
+		well.box(0,2,0,0,3,0,Blocks.IRON_CHAIN);
+		well.put(0,1,0,Blocks.CAULDRON);
+		well.box(-3,7,-2,3,7,2,m.roof());
+		well.box(-2,8,-1,2,8,1,m.ridge());
+		well.hanging(0,6,2);
 	}
 
 	private static void oven(KingdomLot p) {

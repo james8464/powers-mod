@@ -69,6 +69,7 @@ final class IrisfallCherry extends CrownSculpture {
 			}
 		}
 		for (int[] p : FLOWERS) spray(p[0],p[1],p[2],p[3],p[4],p[5]);
+		oval(CHERRY_LEAVES,-20,115,7,3,2,4);
 		light(42,59,51,30);
 		light(66,64,54,18);
 		light(26,93,50,47);

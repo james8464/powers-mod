@@ -3,6 +3,7 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** Roofs laid out from the truss heights. Each valley ends where the two roof planes meet. */
 final class CastleRoof extends CastleStone {
@@ -87,7 +88,8 @@ final class CastleRoof extends CastleStone {
 			c.box(s*meet,top+1,v,s*(meet+1),top+2,v,frame);
 			c.box(end,top-1,v,end+s,top+1,v,frame);
 			c.box(end+2*s,top,v,end+2*s,top+1,v,trim);
-			if (a%4==0) c.put(end+s,top-2,v,Blocks.LANTERN);
+			if (a%4==0) c.state(end+s,top-2,v,Blocks.LANTERN.defaultBlockState()
+					.setValue(BlockStateProperties.HANGING,true));
 			if (a>=w-1) {
 				for (int u=meet;u<=Math.abs(end);u++) c.box(s*u,height(u),v,s*u,top,v,frame);
 			} else {

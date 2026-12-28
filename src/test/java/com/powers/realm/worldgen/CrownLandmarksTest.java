@@ -6,10 +6,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -54,7 +56,7 @@ class CrownLandmarksTest {
 				}
 				int mismatch=Arrays.mismatch(blocks,shifted);
 				if (mismatch>=0) fail(name+" offset "+offset+" seam at "
-						+(mismatch%WIDTH-85)+","+(mismatch/AREA)+","+(mismatch%AREA/WIDTH-78));
+						+position(mismatch));
 			}
 			int[] skyline = new int[WIDTH];
 			int volume = 0;
@@ -64,6 +66,7 @@ class CrownLandmarksTest {
 				volume++;
 			}
 			assertTrue(volume > 40_000, name);
+			checkSupports(blocks,volume,name);
 			assertTrue(materials.size() >= 13, name);
 			assertTrue(Arrays.stream(skyline).max().orElseThrow() >= 105, name);
 			assertTrue(Arrays.stream(skyline).filter(h -> h >= 4).count() >= 125, name);
@@ -98,13 +101,20 @@ class CrownLandmarksTest {
 				for (int h=1;h<=3;h++) assertNull(blocks[tile+AREA*h],name+" door "+x+","+h+","+z);
 			}
 			switch (index) {
-				case 0 -> checkLadder(blocks,46,40,1,11);
+				case 0 -> {
+					checkLadder(blocks,46,40,1,11);
+					for(int u:new int[]{-10,10}) checkLadder(blocks,u,26,1,30);
+				}
+				case 2 -> {
+					for(int u:new int[]{-69,-53}) checkLadder(blocks,u,59,1,10);
+				}
 				case 3 -> {
 					checkLadder(blocks,-60,48,1,12);
 					checkLadder(blocks,-51,57,13,57);
 				}
 				case 5 -> checkLadder(blocks,46,45,1,15);
 				case 6 -> {
+					for(int u:new int[]{-13,13}) checkLadder(blocks,u,43,1,10);
 					checkLadder(blocks,45,50,1,13);
 					checkLadder(blocks,55,57,14,23);
 					checkLadder(blocks,49,54,24,33);
@@ -172,6 +182,42 @@ class CrownLandmarksTest {
 				}
 			}
 		}
+	}
+
+	// The surrounding ground is supplied separately. Above it every beam, branch and
+	// fixture should have a six-face connection back to one of the ground-floor blocks.
+	private static void checkSupports(BlockState[] blocks,int volume,String name) {
+		BitSet visited=new BitSet(blocks.length);
+		int[] queue=new int[volume],steps={1,-1,WIDTH,-WIDTH,AREA,-AREA};
+		int end=0;
+		for(int i=AREA;i<2*AREA;i++) if(blocks[i]!=null) {
+			visited.set(i);
+			queue[end++]=i;
+		}
+		for(int n=0;n<end;n++) {
+			int i=queue[n];
+			if(blocks[i].is(Blocks.LANTERN)) {
+				int support=i+(blocks[i].getValue(BlockStateProperties.HANGING)?AREA:-AREA);
+				if(support>=blocks.length || blocks[support]==null)
+					fail(name+" unsupported lantern at "+position(i));
+			}
+			for(int d:steps) {
+				int next=i+d;
+				if(next<AREA || next>=blocks.length || blocks[next]==null || visited.get(next))continue;
+				if(Math.abs(i/AREA-next/AREA)==1 && Math.abs(d)!=AREA)continue;
+				if(Math.abs(next%WIDTH-i%WIDTH)>1)continue;
+				visited.set(next);
+				queue[end++]=next;
+			}
+		}
+		if(end==volume)return;
+		for(int i=AREA;i<blocks.length;i++) if(blocks[i]!=null && !visited.get(i)) {
+			fail(name+" suspended "+blocks[i].getBlock()+" at "+position(i));
+		}
+	}
+
+	private static String position(int i) {
+		return (i%WIDTH-85)+","+(i/AREA)+","+(i%AREA/WIDTH-78);
 	}
 
 	private static int gardenTile(int x,int y,int z) {

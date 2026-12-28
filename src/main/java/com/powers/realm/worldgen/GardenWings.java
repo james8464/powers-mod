@@ -361,7 +361,7 @@ final class GardenWings extends CrownWing {
 				c.box(u-1,1,v,u+1,1,v,Blocks.CHERRY_PLANKS);
 				c.put(u,1,v,s==1?Blocks.LOOM:Blocks.CRAFTING_TABLE);
 				c.put(u+s,2,v,i==1?Blocks.POTTED_PINK_TULIP:Blocks.FLOWER_POT);
-				c.stair(u,1,v+1,Blocks.CHERRY_STAIRS,Direction.SOUTH);
+				c.stair(u+s,1,v+1,Blocks.CHERRY_STAIRS,Direction.SOUTH);
 			}
 		}
 		c.box(x-8,13,z-7,x+8,13,z+7,Blocks.MANGROVE_PLANKS);

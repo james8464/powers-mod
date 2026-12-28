@@ -26,6 +26,7 @@ final class KingdomRamparts {
 			for (int s : CrownLandmarks.SIDES) lookout(q.at(18*s,229,0),s,side);
 		}
 		WallGuilds.paint(q,side);
+		WallWorks.fit(q,side);
 	}
 
 	// The patrol walk passes through the tower at y=12. An inset doorway opens

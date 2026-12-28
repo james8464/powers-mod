@@ -13,33 +13,33 @@ final class KingdomBuildings {
 		int pattern=(style+p.c.index*3)%4;
 		switch (pattern) {
 			case 0 -> {
-				house(p.at(-13,-9,3),10,7,3,style);
-				house(p.at(9,-14,0),10,6,2,style+7);
-				house(p.at(14,6,1),8,5,1,style+6);
+				HousePlan.SALTBOX.raise(p.at(-13,-9,3),10,7,3,style);
+				HousePlan.TWIN.raise(p.at(9,-14,0),10,6,2,style+7);
+				HousePlan.LOGGIA.raise(p.at(14,6,1),8,5,1,style+6);
 				KingdomCourts.tree(p,-12,12,style,6);
 				VillageFronts.bench(p.at(-6,15,3));
 				KingdomCourts.stall(p.at(1,16,2),style);
 			}
 			case 1 -> {
-				house(p.at(-11,-11,0),9,8,2,style+3);
-				house(p.at(11,-8,1),11,7,3,style+6);
+				HousePlan.HALL.raise(p.at(-11,-11,0),9,8,2,style+3);
+				HousePlan.SALTBOX.raise(p.at(11,-8,1),11,7,3,style+6);
 				GuildCourt.artisans(p.at(-12,12,3),HouseStyle.of(p));
 				KingdomCourts.tree(p,11,14,style,6);
 				VillageFronts.bench(p.at(11,8,2));
 			}
 			case 2 -> {
-				house(p.at(1,-13,0),11,7,3,style+4);
-				house(p.at(-14,7,3),10,6,2,style+1);
-				house(p.at(15,11,1),8,5,1,style+5);
+				HousePlan.LOGGIA.raise(p.at(1,-13,0),11,7,3,style+4);
+				HousePlan.TWIN.raise(p.at(-14,7,3),10,6,2,style+1);
+				HousePlan.HALL.raise(p.at(15,11,1),8,5,1,style+5);
 				KingdomCourts.fountain(p.at(1,8,0),4);
 				KingdomCourts.tree(p,-17,-13,style,3);
 				KingdomCourts.tree(p,17,-7,style+1,4);
 			}
 			default -> {
-				house(p.at(-13,-12,3),8,6,2,style+1);
-				house(p.at(-14,9,3),10,6,1,style+3);
-				house(p.at(13,13,1),7,7,3,style+4);
-				house(p.at(12,-6,1),8,6,2,style+5);
+				HousePlan.TWIN.raise(p.at(-13,-12,3),8,6,2,style+1);
+				HousePlan.LOGGIA.raise(p.at(-14,9,3),10,6,1,style+3);
+				HousePlan.SALTBOX.raise(p.at(13,13,1),7,7,3,style+4);
+				HousePlan.HALL.raise(p.at(12,-6,1),8,6,2,style+5);
 				KingdomCourts.tree(p,10,-19,style+2,3);
 			}
 		}
@@ -56,27 +56,7 @@ final class KingdomBuildings {
 	}
 
 	static void house(KingdomLot p, int w, int d, int levels, int seed) {
-		if (!p.near(-w-1,-d-1,w+1,d+2)) return;
-		var m=HouseStyle.of(p);
-		p.box(-w,0,-d,w,0,d,m.foot());
-		p.box(-w+1,0,-d+1,w-1,0,d-1,Blocks.SPRUCE_PLANKS);
-		for (int level=0; level<levels; level++) {
-			int y = level*6;
-			for (int turn=0; turn<4; turn++) {
-				int span = turn%2==0 ? w : d;
-				int reach = turn%2==0 ? d : w;
-				KingdomLot face = p.at(0,0,turn).at(0,reach,0);
-				if (face.near(-span,0,span,turn==0 ? 2 : 1))
-					HouseFront.wall(face,span,y,turn,seed,level+1<levels);
-			}
-			HouseRooms.build(p,w,d,y,seed+level,level+1==levels);
-			if (level + 1 < levels) {
-				p.box(-w+1,y+6,-d+1,w-1,y+6,d-1,Blocks.SPRUCE_PLANKS);
-				flight(p,w,y);
-			}
-		}
-		HouseRoof.build(p,w,d,levels*6,seed);
-		HouseWings.build(p,w,d,levels,seed);
+		HousePlan.court(p.c.index,seed).raise(p,w,d,levels,seed);
 	}
 
 	static void flight(KingdomLot p, int w, int y) {
@@ -89,7 +69,7 @@ final class KingdomBuildings {
 
 	static void windmill(KingdomLot p, int style) {
 		var c = p.c;
-		house(p.at(0,-7,0), 6, 6, 3, style);
+		HousePlan.HALL.raise(p.at(0,-7,0), 6, 6, 3, style);
 		if (p.near(-15,0,15,5)) {
 			p.box(-1,17,0,1,19,4,c.timber);
 			for (int turn = 0; turn < 4; turn++) {
@@ -182,8 +162,23 @@ final class KingdomBuildings {
 			wing.box(-2,1,19,2,5,20,Blocks.AIR);
 			wing.box(-1,1,13,1,5,15,Blocks.AIR);
 			wing.put(0,6,14,c.lamp);
-			for (int i = 0; i < 5; i++) {
-				wing.box(-21+i,8+i,12+i,21-i,8+i,21-i,i == 4 ? c.trim : c.roof);
+			var tile=HouseStyle.of(p);
+			for (int i=0;i<5;i++) {
+				int edge=21-i;
+				for(int z:new int[]{12+i,edge}) {
+					wing.box(-edge,7+i,z,edge,7+i,z,i==0 ? tile.post() : tile.roof());
+					for(int x=-edge;x<=edge;x++) {
+						if(i==4 || Math.abs(x)==edge) wing.put(x,8+i,z,tile.ridge());
+						else wing.stair(x,8+i,z,tile.tile(),z==edge ? Direction.NORTH : Direction.SOUTH);
+					}
+				}
+			}
+			for(int x:new int[]{-12,-6,6,12}) {
+				wing.box(x,6,12,x,7,14,tile.post());
+				wing.put(x,5,12,Blocks.IRON_CHAIN);
+				wing.hanging(x,4,12);
+				wing.box(x,7,14,x,7,20,tile.post());
+				wing.line(x,5,14,x,7,16,tile.timber());
 			}
 		}
 		var gallery=p.at(0,0,1+style%3);

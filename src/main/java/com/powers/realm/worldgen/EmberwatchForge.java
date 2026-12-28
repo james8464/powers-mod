@@ -32,6 +32,7 @@ final class EmberwatchForge {
 		if (p.near(8,-21,22,2)) oreShed(p);
 		if (p.near(5,2,22,19)) hoist(p);
 		if (p.near(-22,12,-5,21)) wagon(p);
+		if (p.near(8,-21,22,9)) gantry(p);
 	}
 
 	private static void paving(KingdomLot p) {
@@ -57,6 +58,27 @@ final class EmberwatchForge {
 		// Recessed drain, lined below the grating.
 		p.box(4,-1,1,4,-1,22,ASH);
 		p.box(4,-1,5,22,-1,5,ASH);
+		// Wheel ruts turn towards the unloading bay. The low bollards protect
+		// stacked billets from the iron wheels as the carts swing in.
+		for(int z=14;z<=22;z++) {
+			int bend=(22-z)*(22-z)/9;
+			for(int x:new int[]{-4,0}) p.put(x-bend,0,z,z%4==1 ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
+		}
+		for(int s:CrownLandmarks.SIDES) {
+			for(int x:new int[]{6,11,18}) {
+				p.box(x*s,0,21,x*s,1,21,ASH);
+				p.put(x*s,2,21,BRASS);
+				p.put(x*s,3,21,x==6 ? Blocks.LANTERN : Blocks.POLISHED_BLACKSTONE_SLAB);
+			}
+			for(int x=7;x<18;x++) {
+				if (x==11 || x==13 || x==14) continue;
+				p.put(x*s,0,21,STONE);
+				p.across(x*s,1,21,Blocks.IRON_BARS);
+			}
+		}
+		p.box(-19,1,16,-17,1,19,Blocks.SPRUCE_PLANKS);
+		p.box(-18,2,16,-17,2,19,Blocks.COAL_BLOCK);
+		p.workstation(-19,2,17,Blocks.BARREL);
 	}
 
 	// A high strip of hot glass above the back lane, split around the two blast flues.
@@ -377,5 +399,48 @@ final class EmberwatchForge {
 		p.box(-9,2,18,-5,2,18,OAK);
 		p.put(-6,1,15,Blocks.DARK_OAK_FENCE);
 		p.put(-6,1,18,Blocks.DARK_OAK_FENCE);
+	}
+
+	// Rail from the ore bunkers to the crane. Two sash windows above the scales
+	// let the keeper see the line and give the furnacemen a way to vent the shed.
+	private static void gantry(KingdomLot p) {
+		for (int z=-21;z<=3;z++) {
+			int pitch=StoneAtlas.tone(15,35,z);
+			p.stair(22,7,z,pitch<3 ? Blocks.GRANITE_STAIRS : Blocks.BRICK_STAIRS,Direction.WEST);
+			p.box(10,11,z,12,11,z,OAK);
+			p.box(11,12,z,11,14,z,Math.floorMod(z+20,7)==0 ? OAK : Blocks.STAINED_GLASS.orange());
+			p.stair(10,15,z,Blocks.DEEPSLATE_TILE_STAIRS,Direction.EAST);
+			for (int x=11;x<=15;x++) {
+				int h=16-(x-10)/2;
+				p.put(x,h-1,z,RED);
+				p.put(x,h,z,x%2==0 ? Blocks.RED_NETHER_BRICK_SLAB : RED);
+			}
+			if ((z+20)%7==0) {
+				p.box(15,9,z,15,13,z,OAK);
+				p.box(11,11,z,15,11,z,OAK);
+				p.line(11,14,z,15,10,z,IRON);
+				p.box(12,7,z,12,9,z,Blocks.IRON_CHAIN);
+				p.hanging(12,6,z);
+			}
+		}
+		for(int z=-19;z<=8;z++) {
+			p.box(11,0,z,13,0,z,z%2==0 ? Blocks.STRIPPED_SPRUCE_WOOD : ASH);
+			p.put(12,1,z,Blocks.RAIL);
+		}
+		p.box(11,1,9,13,1,9,OAK);
+		p.box(11,2,9,13,2,9,Blocks.POLISHED_BLACKSTONE_SLAB);
+		p.box(11,2,-6,13,2,-3,IRON);
+		for(int x:new int[]{11,13}) {
+			p.box(x,3,-6,x,3,-3,Blocks.IRON_BARS);
+			p.put(x,1,-3,Blocks.POLISHED_BLACKSTONE);
+			p.put(x,1,-6,Blocks.POLISHED_BLACKSTONE);
+		}
+		p.box(12,3,-6,12,3,-3,Blocks.RAW_IRON_BLOCK);
+		p.put(12,4,-4,Blocks.IRON_ORE);
+		p.box(17,1,3,20,1,4,Blocks.SPRUCE_PLANKS);
+		p.workstation(17,2,3,Blocks.GRINDSTONE);
+		p.put(19,2,3,Blocks.ANVIL);
+		p.put(20,2,3,Blocks.LANTERN);
+		p.box(20,1,5,21,1,6,Blocks.WATER_CAULDRON);
 	}
 }

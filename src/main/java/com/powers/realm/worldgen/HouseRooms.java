@@ -87,7 +87,7 @@ final class HouseRooms {
 	}
 
 	// A truckle bed under the eaves. Cloth over boards never creates a respawn point.
-	private static void berth(KingdomLot p,int y,HouseStyle m,boolean canopy) {
+	static void berth(KingdomLot p,int y,HouseStyle m,boolean canopy) {
 		p.box(0,y+1,0,1,y+1,2,m.timber());
 		p.box(0,y+2,0,1,y+2,0,Blocks.CARPET.white());
 		p.box(0,y+2,1,1,y+2,2,switch(p.c.index) {

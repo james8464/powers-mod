@@ -34,6 +34,7 @@ final class SunspireExchange {
 		if (p.near(-22,-18,-8,-4)) campanile(p.at(-15,-11,0));
 		if (p.near(3,10,22,22)) produce(p);
 		if (p.near(-20,14,-4,22)) flourCart(p);
+		if (p.near(2,5,14,12)) weighingBeam(p);
 	}
 
 	private static void piazza(KingdomLot p) {
@@ -409,5 +410,34 @@ final class SunspireExchange {
 		p.box(-7,2,21,-4,2,21,OAK);
 		p.put(-5,1,19,Blocks.SPRUCE_FENCE);
 		p.put(-5,1,21,Blocks.SPRUCE_FENCE);
+	}
+
+	// The brass beam tips towards the full grain pan on the left. The right pan
+	// carries the stamped bronze weights kept with the tally desk.
+	private static void weighingBeam(KingdomLot p) {
+		for (int x=4;x<=12;x++) {
+			p.put(x,0,9,x==8 ? MOTIF : STONE);
+			p.put(x,0,10,x==8 ? BRONZE : IVORY);
+		}
+		p.box(7,1,8,9,1,10,STONE);
+		p.box(8,2,8,8,8,10,OAK);
+		p.put(8,5,10,MOTIF);
+		p.box(8,9,8,8,9,10,BRONZE);
+		p.line(3,8,9,13,10,9,TIMBER);
+		for(int s:CrownLandmarks.SIDES) {
+			int x=8+4*s, y=4+s;
+			for(int z:new int[]{8,10}) {
+				p.put(x,y+5,z,BRONZE);
+				p.box(x,y+1,z,x,y+4,z,Blocks.IRON_CHAIN);
+			}
+			p.box(x-1,y,8,x+1,y,10,Blocks.SMOOTH_SANDSTONE_SLAB);
+			p.put(x,y,9,BRONZE);
+			p.put(x,y+1,9,s<0 ? Blocks.HAY_BLOCK : Blocks.CHISELED_COPPER.waxed().exposed());
+			if (s<0) p.put(x+1,y,9,Blocks.WOOL.white());
+		}
+		p.box(7,1,11,9,1,11,Blocks.OAK_PLANKS);
+		p.workstation(8,2,11,Blocks.LECTERN);
+		p.put(7,2,11,Blocks.LANTERN);
+		p.put(9,2,11,Blocks.FLOWER_POT);
 	}
 }

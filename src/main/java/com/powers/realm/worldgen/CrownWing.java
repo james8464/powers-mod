@@ -18,8 +18,13 @@ abstract class CrownWing extends CrownSculpture {
 
 	static void fit(KingdomCanvas c) {
 		if (!c.near(-83,13,82,76)) return;
-		if (c.index<3) new GuildWings(c).build();
-		else new GardenWings(c).build();
+		if (c.index<3) {
+			new GuildWings(c).build();
+			new GuildGables(c).build();
+		} else {
+			new GardenWings(c).build();
+			new GardenGables(c).build();
+		}
 	}
 
 	void bracket(int x,int y,int z,Block material,Direction direction) {

@@ -1,8 +1,9 @@
 package com.powers.power.abilities;
 
+import com.powers.PowersMod;
+import com.powers.entity.DarknessFireballProjectile;
 import com.powers.fx.CastPalette;
 import com.powers.fx.PowerFx;
-import com.powers.entity.DarknessFireballProjectile;
 import com.powers.magic.participant.MagicParticipant.Alignment;
 import com.powers.power.damage.LayeredDamageLedger;
 import com.powers.power.state.EntityFreezeController;
@@ -13,9 +14,12 @@ import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -26,15 +30,39 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Sweeps one movement segment against incoming ward faces before vanilla can hit the body. */
+/** Intercepts projectiles before their hit callbacks can affect a protected body. */
 public final class WardProjectileCollision {
 	public enum Result { PASS, STOP, RETURN }
 	private record Contact(LivingEntity target, LivingEntity shieldOwner, Vec3 point, Vec3 normal, double distance) {}
 
+	private static final TagKey<EntityType<?>> WARD_SHARDS =
+			TagKey.create(Registries.ENTITY_TYPE, PowersMod.id("ward_shards"));
+	private static final float SHARD_DAMAGE = 5F;
+
 	private WardProjectileCollision() {}
+
+	/**
+	 * Tagged shards apply status changes even when damage is cancelled. Absorb their
+	 * five damage at contact, before the projectile can run its own hit callback.
+	 * Untagged and utility projectiles keep their native behaviour.
+	 */
+	public static boolean shard(Projectile shot, EntityHitResult contact) {
+		if (!(shot.level() instanceof ServerLevel level) || MagicShieldManager.global().isEmpty()
+				|| !shot.typeHolder().is(WARD_SHARDS) || shot.isRemoved()
+				|| !(contact.getEntity() instanceof LivingEntity target) || target == shot.getOwner()) return false;
+		var owner = ForcefieldAbility.wardOwner(target, level.getServer().getTickCount());
+		if (owner == null || owner == shot.getOwner()) return false;
+		var source = shot.damageSources().thrown(shot, shot.getOwner());
+		if (!ForcefieldAbility.absorbDamage(owner, target, source, SHARD_DAMAGE)) return false;
+		LayeredDamageLedger.global().recordIncoming(SHARD_DAMAGE);
+		// The reflection path takes ownership and has already reversed its velocity.
+		if (shot.getOwner() != owner) shot.discard();
+		return true;
+	}
 
 	public static Result arrow(AbstractArrow arrow, double baseDamage) {
 		if (!(arrow instanceof Arrow || arrow instanceof SpectralArrow)

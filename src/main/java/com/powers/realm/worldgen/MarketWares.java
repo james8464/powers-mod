@@ -100,5 +100,16 @@ final class MarketWares {
 			p.stair(x,6,-1,m.tile(),Direction.NORTH);
 			p.put(x,5,0,m.slab());
 		}
+		// Only one of the storage bays faces the street. Leave the other open
+		// to take a handcart, with its load roped to the back rail.
+		p.box(-3,4,-3,3,4,-3,m.timber());
+		if ((seed&1)==0) {
+			p.box(-2,1,0,2,1,0,m.timber());
+			p.put(-2,2,0,HouseFront.pot(p.c.index));
+			p.workstation(1,2,0,Blocks.LECTERN);
+		} else {
+			for(int x:new int[]{-2,0}) p.box(x,2,-3,x,3,-3,Blocks.IRON_CHAIN);
+			p.workstation(2,1,0,Blocks.BARREL);
+		}
 	}
 }

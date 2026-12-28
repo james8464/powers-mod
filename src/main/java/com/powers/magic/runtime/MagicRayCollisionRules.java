@@ -28,6 +28,19 @@ public final class MagicRayCollisionRules {
 				&& now - second.gameTime() < RETENTION_TICKS;
 	}
 
+	/** Reject separated axes before paying for owner budgets and collision history.
+	 * A gap exactly equal to the thickness is still a possible grazing hit. */
+	static boolean boundsOverlap(MagicRaySegment a, MagicRaySegment b) {
+		return overlaps(a.start().x, a.end().x, b.start().x, b.end().x)
+				&& overlaps(a.start().z, a.end().z, b.start().z, b.end().z)
+				&& overlaps(a.start().y, a.end().y, b.start().y, b.end().y);
+	}
+
+	private static boolean overlaps(double a, double b, double c, double d) {
+		return Math.max(a,b) + COLLISION_THICKNESS >= Math.min(c,d)
+				&& Math.max(c,d) + COLLISION_THICKNESS >= Math.min(a,b);
+	}
+
 	/** Returns the midpoint of the closest points when two finite ray capsules overlap. */
 	public static Optional<Vec3> intersection(MagicRaySegment first, MagicRaySegment second) {
 		if (first == null || second == null) return Optional.empty();

@@ -34,6 +34,8 @@ final class TidehavenShipyard {
 		yard.crane();
 		yard.loft();
 		yard.gangway();
+		if (p.near(-19,-23,1,-12)) yard.sailmakers();
+		if (p.near(-22,13,21,23)) yard.ropewalk();
 	}
 
 	private void basin() {
@@ -345,5 +347,78 @@ final class TidehavenShipyard {
 				}
 			}
 		}
+	}
+
+	// The sailmaker works a diagonal seam under a row of north lights. A smaller
+	// topsail hangs between the attic frames while its bolt rope dries.
+	private void sailmakers() {
+		for(int x=-18;x<=0;x++) {
+			boolean rib=x%6==0;
+			p.box(x,5,-22,x,6,-22,rib ? OAK : Blocks.GLASS);
+			p.box(x,7,-22,x,7,-22,BEAM);
+			p.box(x,10,-20,x,12,-20,rib ? OAK : Blocks.GLASS);
+			p.put(x,13,-20,rib ? BEAM : COPPER);
+			p.box(x,13,-19,x,13,-17,COPPER);
+			p.box(x,14,-19,x,14,-18,Blocks.CUT_COPPER_SLAB.waxed().weathered());
+			if (rib) {
+				p.box(x,8,-22,x,9,-21,BEAM);
+				p.line(x,8,-21,x,12,-17,OAK);
+				p.box(x,6,-15,x,7,-15,Blocks.IRON_CHAIN);
+				p.hanging(x,5,-15);
+			} else {
+				p.put(x,11,-20,Blocks.GLASS);
+				p.box(x,10,-19,x,11,-19,Blocks.AIR);
+			}
+		}
+		p.box(-17,2,-18,-10,2,-16,BOARD);
+		for(int x=-17;x<=-10;x++) {
+			int k=(x+17)/3;
+			p.box(x,3,-18,x,3,-18+k,Blocks.CARPET.white());
+			if ((x&1)==0) p.put(x,3,-18+k,Blocks.CARPET.lightBlue());
+		}
+		p.workstation(-10,2,-16,Blocks.LOOM);
+		p.box(-8,3,-18,-8,7,-18,OAK);
+		p.workstation(-8,2,-18,Blocks.BARREL);
+		p.box(-8,7,-18,-1,7,-18,BEAM);
+		p.box(-1,2,-18,-1,6,-18,OAK);
+		for(int x=-7;x<=-2;x++) {
+			p.box(x,3+(x+7)/2,-18,x,6,-18,x==-7 ? p.cloth() : Blocks.WOOL.white());
+			p.put(x,6,-17,Blocks.SPRUCE_TRAPDOOR);
+		}
+	}
+
+	// A narrow lane for twisting rope faces the saw pit. The central gap joins
+	// the road to the gangway without crossing a working line.
+	private void ropewalk() {
+		for(int x=-21;x<=21;x++) {
+			p.box(x,0,21,x,0,22,x%5==0 ? BEAM : BOARD);
+			p.put(x,0,23,x%5==0 ? COPPER : STONE);
+			if(Math.abs(x)<=6) continue;
+			if(x%5==0) {
+				p.box(x,1,22,x,2,22,OAK);
+				p.put(x,3,22,x%2==0 ? Blocks.LANTERN : Blocks.DARK_OAK_SLAB);
+			} else if (Math.abs(x)>9 && Math.abs(x)<20) {
+				p.across(x,1,22,Blocks.SPRUCE_FENCE);
+			}
+		}
+		for(int x:new int[]{4,13}) {
+			p.box(x,1,19,x,4,19,OAK);
+			p.box(x,3,18,x,3,20,BEAM);
+			p.put(x,5,19,Blocks.LANTERN);
+			p.put(x,3,20,COPPER);
+		}
+		for(int x=5;x<=12;x++) {
+			p.across(x,3,19,Blocks.DARK_OAK_FENCE);
+			p.across(x,2,19,Blocks.OAK_FENCE);
+		}
+		p.box(4,1,17,6,1,18,BOARD);
+		p.workstation(4,2,18,Blocks.GRINDSTONE);
+		p.workstation(6,2,17,Blocks.BARREL);
+		p.box(-20,1,14,-20,6,14,OAK);
+		p.box(-20,1,19,-20,6,19,OAK);
+		p.box(-20,6,14,-20,6,19,BEAM);
+		p.box(-20,5,16,-20,5,17,Blocks.IRON_CHAIN);
+		p.hanging(-20,4,16);
+		p.hanging(-20,4,17);
 	}
 }

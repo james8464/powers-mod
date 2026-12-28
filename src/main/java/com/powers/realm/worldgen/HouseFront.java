@@ -41,9 +41,8 @@ final class HouseFront {
 			for (int i=0; i<count; i++) {
 				int start=-w+2*w*i/count, end=-w+2*w*(i+1)/count;
 				pier(p,start,y,m);
-				if (side==2 && i==0) {
-					p.box(start+1,y+1,0,end-1,y+5,0,m.lower());
-					p.box(start+1,y+1,1,end-1,y+1,1,m.foot());
+				if (side==2 && i==0 || side==3 && i==count-1 && y==0 || side==1 && i>0 && (seed+i)%4==0) {
+					infill(p,start+1,end-1,y,seed+side,m);
 				} else recess(p,start+1,end-1,y,seed+side+i,m);
 			}
 			pier(p,w,y,m);
@@ -67,6 +66,37 @@ final class HouseFront {
 		}
 	}
 
+	// The kitchen flue and cupboard wall have no glazing. Weathering rises from
+	// the plinth, pulling the stone courses from the WorldEdit wash towards the corner.
+	private static void infill(KingdomLot p,int a,int b,int y,int seed,HouseStyle m) {
+		if (!p.near(a,0,b,1)) return;
+		Block face=switch(p.c.index) {
+			case 0 -> Blocks.GRANITE;
+			case 1 -> Blocks.CUT_SANDSTONE;
+			case 2 -> Blocks.SANDSTONE;
+			case 3 -> Blocks.STRIPPED_SPRUCE_WOOD;
+			case 4 -> Blocks.CALCITE;
+			case 5 -> Blocks.POLISHED_TUFF;
+			default -> Blocks.DARK_OAK_PLANKS;
+		};
+		for(int x=a;x<=b;x++) {
+			int edge=StoneAtlas.tone(seed+x,15+y*3,seed);
+			p.put(x,y+1,1,y==0 ? m.foot() : m.post());
+			if (y==0) {
+				p.box(x,2,0,x,Math.clamp(5-edge,2,4),0,face);
+				p.stair(x,2,1,m.stair(),Direction.NORTH);
+			} else {
+				int brace=y+2+3*(x-a)/Math.max(1,b-a);
+				p.put(x,brace,0,m.post());
+				if(x<b) p.put(x,brace+1,0,m.post());
+			}
+		}
+		if(y==0 && b>a) {
+			p.box(a,4,1,b,4,1,m.slab());
+			p.shutter(b,3,1,m.screen());
+		}
+	}
+
 	private static void pier(KingdomLot p, int x, int y, HouseStyle m) {
 		// Flush posts keep infill visible at a glancing angle. Only caps and plinths project.
 		p.box(x,y+1,0,x,y+5,0,m.post());
@@ -86,6 +116,27 @@ final class HouseFront {
 			p.across(x,y+3,0,Blocks.GLASS_PANE);
 			p.across(x,y+4,0,m.transom());
 			p.corbel(x,y+1,1,m.stair(),Direction.NORTH);
+		}
+		if (right-left>=1) {
+			switch(p.c.index) {
+				case 0,5 -> {
+					p.corbel(left,y+4,1,m.stair(),Direction.WEST);
+					p.corbel(right,y+4,1,m.stair(),Direction.EAST);
+					if (p.c.index==5 && right-left==2) p.across(left+1,y+4,1,Blocks.IRON_BARS);
+				}
+				case 1,2 -> {
+					p.box(left,y+4,1,right,y+4,1,m.slab());
+					if (seed%2==0) p.put(right,y+1,1,Blocks.CHISELED_SANDSTONE);
+				}
+				case 4 -> {
+					for(int x=left;x<=right;x++) p.stair(x,y+4,1,m.tile(),Direction.NORTH);
+					if ((seed&1)==0) p.put(left,y+1,1,Blocks.CUT_COPPER.waxed().weathered());
+				}
+				case 6 -> {
+					for(int x=left;x<=right;x++) p.across(x,y+2,0,Blocks.STAINED_GLASS_PANE.white());
+					p.box(left,y+4,1,right,y+4,1,Blocks.CHERRY_SLAB);
+				}
+			}
 		}
 		if (seed%3==0) p.put(left,y+2,1,pot(p.c.index));
 		if (seed%4==1 && (p.c.index==3 || p.c.index==6)) {

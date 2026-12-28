@@ -27,15 +27,17 @@ class HouseLayoutTest {
 			Volume lot=new Volume(-w-1,w+1,-d-1,d+2);
 			for (int colour=0; colour<7; colour++) {
 				for (int levels=1; levels<=3; levels++) {
-					for (int seed=0; seed<8; seed++) checkHouse(lot,w,d,colour,levels,seed);
+					for (int seed=0; seed<8; seed++) {
+						for (var plan : HousePlan.values()) checkHouse(lot,w,d,colour,levels,seed,plan);
+					}
 				}
 			}
 		}
 	}
 
-	private static void checkHouse(Volume lot, int w, int d, int colour, int levels, int seed) {
-		String name="house "+colour+" "+w+"x"+d+" levels "+levels+" style "+seed;
-		lot.compare(name,colour,p -> KingdomBuildings.house(p,w,d,levels,seed));
+	private static void checkHouse(Volume lot, int w, int d, int colour, int levels, int seed, HousePlan plan) {
+		String name="house "+colour+" "+w+"x"+d+" levels "+levels+" style "+seed+" "+plan;
+		lot.compare(name,colour,p -> plan.raise(p,w,d,levels,seed));
 		boolean terrace=colour==1 && seed%4!=0;
 		for (int level=0; level<levels; level++) {
 			int y=level*6;

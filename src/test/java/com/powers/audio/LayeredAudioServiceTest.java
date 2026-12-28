@@ -58,6 +58,22 @@ final class LayeredAudioServiceTest {
 	}
 
 	@Test
+	void aStoppedClockCanOutliveTheSequenceAndResumeWithoutDuplicateCues() {
+		var runtime = new FakeRuntime(44L,
+				List.of(new LayeredAudioService.Observer(NEAR, OVERWORLD, 0, 64, 0)));
+		int events = (1 << LayeredAudioService.EVENT_SEQUENCE_BITS) + 32;
+		long previous = -1;
+		for (int i = 0; i <= events; i++) {
+			if (i == events) runtime.gameTime++;
+			LayeredAudioService.deliver(runtime, Vec3.ZERO, LayeredAudioCue.RUNE_HUM, 1, 1);
+			var cue = runtime.sent.removeLast().payload();
+			assertEquals(runtime.gameTime, cue.emittedGameTime());
+			if (i > 0) assertEquals(previous + 1, cue.eventId());
+			previous = cue.eventId();
+		}
+	}
+
+	@Test
 	void catastrophicAuthoredGainIsBoundedBeforePayloadConstruction() {
 		FakeRuntime runtime = new FakeRuntime(9L,
 				List.of(new LayeredAudioService.Observer(NEAR, OVERWORLD, 0, 64, 0)));

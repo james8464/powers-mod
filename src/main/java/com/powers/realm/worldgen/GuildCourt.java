@@ -14,8 +14,8 @@ final class GuildCourt {
 		int shift=p.c.index==1 || p.c.index==4 || p.c.index==6 ? 2 : -1;
 		int high=p.c.index==3 || p.c.index==5 || p.c.index==0 ? 4 : 3;
 		int z=-10+shift;
-		KingdomBuildings.house(p.at(-13,z,3),9,7,high,style+2);
-		KingdomBuildings.house(p.at(13,z,1),7,7,2,style+5);
+		HousePlan.SALTBOX.raise(p.at(-13,z,3),9,7,high,style+2);
+		HousePlan.LOGGIA.raise(p.at(13,z,1),7,7,2,style+5);
 		bridge(p.at(0,z,0),m,style);
 		// The passage bends towards the loading yard. Keep a two-block strip around both leaves.
 		for (int v=-23;v<=23;v++) {
@@ -30,7 +30,7 @@ final class GuildCourt {
 		p.box(-6,0,z-1,6,0,z+1,m.foot());
 		artisans(p.at(-12,12,3),m);
 		if ((style&1)==0) {
-			KingdomBuildings.house(p.at(15,13,1),7,5,1,style+4);
+			HousePlan.TWIN.raise(p.at(15,13,1),7,5,1,style+4);
 			KingdomCourts.tree(p,17,2,style,3);
 		} else {
 			KingdomCourts.tree(p,15,15,style,6);
@@ -91,6 +91,46 @@ final class GuildCourt {
 			p.stair(x,7,2,m.stair(),Direction.SOUTH);
 		}
 		p.put(0,8,-2,HouseFront.pot(p.c.index));
+		if (p.c.index==1 || p.c.index==2) {
+			// Pleated blinds let the cloth guild shade the gallery in the afternoon.
+			for(int x=-4;x<=4;x++) {
+				int hem=Math.abs(x)==4 ? 7 : 9;
+				p.box(x,hem,4,x,10,4,(x&1)==0 ? p.cloth() : Blocks.WOOL.white());
+				p.put(x,11,4,m.timber());
+			}
+		} else {
+			// A central bay over the lane doubles as the guild's shop window.
+			p.box(-2,6,3,2,6,4,m.post());
+			for(int s:CrownLandmarks.SIDES) {
+				p.box(2*s,7,3,2*s,11,4,m.post());
+				p.corbel(s*2,5,4,m.stair(),Direction.NORTH);
+				p.box(s*2,12,1,s*2,12,4,m.timber());
+			}
+			p.box(-1,7,3,1,10,3,Blocks.AIR);
+			for(int x=-1;x<=1;x++) {
+				p.shutter(x,7,4,m.screen());
+				p.across(x,8,4,Blocks.GLASS_PANE);
+				p.across(x,9,4,Blocks.GLASS_PANE);
+				p.across(x,10,4,m.transom());
+				p.put(x,11,4,m.post());
+				p.put(x,7,3,m.timber());
+			}
+			p.workstation(0,8,3,switch(p.c.index) {
+				case 0 -> Blocks.ANVIL;
+				case 3 -> Blocks.POTTED_OAK_SAPLING;
+				case 4 -> Blocks.DEAD_BRAIN_CORAL_BLOCK;
+				case 5 -> Blocks.CHISELED_COPPER.waxed().exposed();
+				default -> Blocks.LECTERN;
+			});
+			for(int x=-3;x<=3;x++) {
+				int h=15-Math.abs(x);
+				p.box(x,h-1,1,x,h-1,4,m.post());
+				for(int z=1;z<=4;z++) {
+					if(x==0) p.put(x,h,z,m.ridge());
+					else p.stair(x,h,z,m.tile(),x<0 ? Direction.EAST : Direction.WEST);
+				}
+			}
+		}
 	}
 
 	/** An open-sided workshop. The long shaft spans the quenching floor, cloth frame,

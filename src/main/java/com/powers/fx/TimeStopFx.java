@@ -2,7 +2,10 @@ package com.powers.fx;
 
 import com.powers.PowersParticles;
 import com.powers.PowersSounds;
+import com.powers.audio.LayeredAudioCue;
+import com.powers.audio.LayeredAudioService;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
@@ -73,7 +76,9 @@ public final class TimeStopFx {
 	 * high fractured halo make the global scope readable without filling the
 	 * camera with dense particles.
 	 */
-	public static void globalBegin(ServerLevel level, Vec3 observer, boolean crystal) {
+	public static void globalBegin(ServerPlayer player, boolean crystal) {
+		ServerLevel level = player.level();
+		Vec3 observer = player.position();
 		int color = crystal ? CRYSTAL_BLUE : TOGGLE_CYAN;
 		PowerFx.ring(level, observer.add(0.0, 0.08, 0.0), 5.0,
 				color, crystal ? 44 : 32, 0.0);
@@ -85,13 +90,14 @@ public final class TimeStopFx {
 			PowerFx.clarityBurst(level, observer.add(0.0, 5.0, 0.0),
 					PowersParticles.FRACTURE, 18, 2.4, 0.025);
 		}
-		PowerFx.sound(level, observer, PowersSounds.TIME_SUSPEND, 1.0F, 0.72F);
-		PowerFx.sound(level, observer, SoundEvents.BEACON_ACTIVATE, 0.6F, 1.65F);
+		LayeredAudioService.privateCue(player, observer, LayeredAudioCue.TIME_SUSPEND, 1.0F, 0.72F);
 	}
 
 	/** Sparse once-per-second clock pulses visible to observers in every dimension. */
-	public static void globalSustain(ServerLevel level, Vec3 observer, long tick,
+	public static void globalSustain(ServerPlayer player, long tick,
 			boolean crystal) {
+		ServerLevel level = player.level();
+		Vec3 observer = player.position();
 		int color = crystal ? CRYSTAL_BLUE : TOGGLE_CYAN;
 		double phase = tick * 0.035;
 		PowerFx.ring(level, observer.add(0.0, 9.0, 0.0), 8.0,
@@ -100,11 +106,13 @@ public final class TimeStopFx {
 				color, crystal ? 34 : 24, -phase * 1.7);
 		PowerFx.clarityBurst(level, observer.add(0.0, 6.0, 0.0),
 				PowersParticles.FRACTURE, 5, 1.6, 0.01);
-		PowerFx.sound(level, observer, PowersSounds.RUNE_HUM, 0.26F, 0.58F);
+		LayeredAudioService.privateCue(player, observer, LayeredAudioCue.RUNE_HUM, 0.26F, 0.58F);
 	}
 
 	/** Reverses the global clock around each observer when ordinary time resumes. */
-	public static void globalRelease(ServerLevel level, Vec3 observer, boolean crystal) {
+	public static void globalRelease(ServerPlayer player, boolean crystal) {
+		ServerLevel level = player.level();
+		Vec3 observer = player.position();
 		int color = crystal ? CRYSTAL_BLUE : TOGGLE_CYAN;
 		PowerFx.ring(level, observer.add(0.0, 0.08, 0.0), 6.0,
 				FROZEN_WHITE, 36, Math.PI);
@@ -112,7 +120,7 @@ public final class TimeStopFx {
 				color, crystal ? 42 : 32, -Math.PI / 9.0);
 		PowerFx.clarityBurst(level, observer.add(0.0, 1.0, 0.0),
 				PowersParticles.FRACTURE, 12, 1.2, 0.08);
-		PowerFx.sound(level, observer, PowersSounds.TIME_RELEASE, 0.86F, 1.22F);
+		LayeredAudioService.privateCue(player, observer, LayeredAudioCue.TIME_RELEASE, 0.86F, 1.22F);
 	}
 
 	static int boundaryPoints(double radius) {

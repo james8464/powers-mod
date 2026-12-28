@@ -15,9 +15,8 @@ import java.util.UUID;
 /** Bounded server fan-out for one committed semantic magic sound. */
 public final class LayeredAudioService {
 	public static final int EVENT_SEQUENCE_BITS = 16;
-	private static final int MAX_EVENT_SEQUENCE = (1 << EVENT_SEQUENCE_BITS) - 1;
+	private static long lastEventId = -1;
 	private static long sequenceTick = Long.MIN_VALUE;
-	private static int sequence;
 
 	private LayeredAudioService() {
 	}
@@ -26,11 +25,27 @@ public final class LayeredAudioService {
 	public static int emit(ServerLevel level, Vec3 origin, LayeredAudioCue cue,
 			float gain, float pitch) {
 		Objects.requireNonNull(level, "level");
-		return deliver(new MinecraftRuntime(level), origin, cue, gain, pitch);
+		Objects.requireNonNull(origin, "origin");
+		Objects.requireNonNull(cue, "cue");
+		var payload = payload(level.getGameTime(), level.dimension().identifier(), origin, cue, gain, pitch);
+		double radius = cue.profile().maximumRadius();
+		double radiusSquared = radius * radius;
+		var online = level.getServer().getPlayerList();
+		int sent = 0;
+		// The server thread owns this list. Read eye coordinates directly and resolve only nearby sessions.
+		for (ServerPlayer player : level.players()) {
+			if (player.level() != level
+					|| origin.distanceToSqr(player.getX(), player.getEyeY(), player.getZ()) > radiusSquared
+					|| online.getPlayer(player.getUUID()) != player
+					|| !ServerPlayNetworking.canSend(player, LayeredAudioPackets.Payload.TYPE)) continue;
+			PowersPlayNetworking.send(player, payload);
+			sent++;
+		}
+		return sent;
 	}
 
 	/** A listener's private incident must not multiply as a party grows. */
-	static void privateCue(ServerPlayer player, Vec3 origin, LayeredAudioCue cue, float gain, float pitch) {
+	public static void privateCue(ServerPlayer player, Vec3 origin, LayeredAudioCue cue, float gain, float pitch) {
 		if (!ServerPlayNetworking.canSend(player, LayeredAudioPackets.Payload.TYPE)
 				|| Math.abs(origin.x) > LayeredAudioPackets.MAX_WORLD_COORDINATE
 				|| Math.abs(origin.z) > LayeredAudioPackets.MAX_WORLD_COORDINATE) return;
@@ -45,17 +60,12 @@ public final class LayeredAudioService {
 		Objects.requireNonNull(runtime, "runtime");
 		Objects.requireNonNull(origin, "origin");
 		Objects.requireNonNull(cue, "cue");
-		long gameTime = runtime.gameTime();
-		long eventId = nextEventId(gameTime);
-		Identifier dimension = Objects.requireNonNull(runtime.dimension(), "dimension");
-		float payloadGain = Float.isFinite(gain) ? Math.min(gain, 4.0F) : gain;
-		LayeredAudioPackets.Payload payload = new LayeredAudioPackets.Payload(eventId, cue,
-				dimension, origin.x, origin.y, origin.z, payloadGain, pitch, gameTime);
+		var payload = payload(runtime.gameTime(), runtime.dimension(), origin, cue, gain, pitch);
 		double radius = cue.profile().maximumRadius();
 		double radiusSquared = radius * radius;
 		int sent = 0;
 		for (Observer observer : runtime.observers()) {
-			if (!dimension.equals(observer.dimension())
+			if (!payload.dimension().equals(observer.dimension())
 					|| observer.distanceSquared(origin) > radiusSquared
 					|| !runtime.canSend(observer.player())) continue;
 			runtime.send(observer.player(), payload);
@@ -64,19 +74,26 @@ public final class LayeredAudioService {
 		return sent;
 	}
 
+	private static LayeredAudioPackets.Payload payload(long gameTime, Identifier dimension, Vec3 origin,
+			LayeredAudioCue cue, float gain, float pitch) {
+		long eventId = nextEventId(gameTime);
+		Objects.requireNonNull(dimension, "dimension");
+		float payloadGain = Float.isFinite(gain) ? Math.min(gain, 4.0F) : gain;
+		return new LayeredAudioPackets.Payload(eventId, cue, dimension,
+				origin.x, origin.y, origin.z, payloadGain, pitch, gameTime);
+	}
+
 	private static synchronized long nextEventId(long gameTime) {
 		if (gameTime < 0 || gameTime > (Long.MAX_VALUE >>> EVENT_SEQUENCE_BITS)) {
 			throw new IllegalArgumentException("Invalid layered audio game time");
 		}
-		if (gameTime != sequenceTick) {
-			sequenceTick = gameTime;
-			sequence = 0;
-		} else if (sequence == MAX_EVENT_SEQUENCE) {
-			throw new IllegalStateException("Layered audio event sequence exhausted for tick " + gameTime);
-		} else {
-			sequence++;
-		}
-		return (gameTime << EVENT_SEQUENCE_BITS) | sequence;
+		// A stopped world clock can carry more than 65,536 cues. Borrow subsequent IDs
+		// and keep the actual world time in emittedGameTime for the client's age check.
+		long base = gameTime << EVENT_SEQUENCE_BITS;
+		if (gameTime < sequenceTick || lastEventId == Long.MAX_VALUE) lastEventId = -1;
+		sequenceTick = gameTime;
+		lastEventId = Math.max(base, lastEventId + 1);
+		return lastEventId;
 	}
 
 	public record Observer(UUID player, Identifier dimension, double eyeX, double eyeY, double eyeZ) {
@@ -89,10 +106,7 @@ public final class LayeredAudioService {
 		}
 
 		private double distanceSquared(Vec3 origin) {
-			double dx = eyeX - origin.x;
-			double dy = eyeY - origin.y;
-			double dz = eyeZ - origin.z;
-			return dx * dx + dy * dy + dz * dz;
+			return origin.distanceToSqr(eyeX, eyeY, eyeZ);
 		}
 	}
 
@@ -102,38 +116,5 @@ public final class LayeredAudioService {
 		List<Observer> observers();
 		boolean canSend(UUID observer);
 		void send(UUID observer, LayeredAudioPackets.Payload payload);
-	}
-
-	private static final class MinecraftRuntime implements RuntimeAccess {
-		private final ServerLevel level;
-
-		private MinecraftRuntime(ServerLevel level) {
-			this.level = level;
-		}
-
-		@Override public long gameTime() { return level.getGameTime(); }
-		@Override public Identifier dimension() { return level.dimension().identifier(); }
-
-		@Override
-		public List<Observer> observers() {
-			return level.players().stream().map(player -> {
-				Vec3 eye = player.getEyePosition();
-				return new Observer(player.getUUID(), player.level().dimension().identifier(),
-						eye.x, eye.y, eye.z);
-			}).toList();
-		}
-
-		@Override
-		public boolean canSend(UUID observer) {
-			ServerPlayer player = level.getServer().getPlayerList().getPlayer(observer);
-			return player != null && player.level() == level
-					&& ServerPlayNetworking.canSend(player, LayeredAudioPackets.Payload.TYPE);
-		}
-
-		@Override
-		public void send(UUID observer, LayeredAudioPackets.Payload payload) {
-			ServerPlayer player = level.getServer().getPlayerList().getPlayer(observer);
-			if (player != null && player.level() == level) PowersPlayNetworking.send(player, payload);
-		}
 	}
 }

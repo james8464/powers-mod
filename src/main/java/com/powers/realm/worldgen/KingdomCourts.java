@@ -147,6 +147,7 @@ final class KingdomCourts {
 		house.put(1,1,-6,Blocks.WATER_CAULDRON);
 		house.box(0,7,0,0,9,0,Blocks.IRON_CHAIN);
 		house.hanging(0,6,0);
+		TradeYards.nursery(house,style);
 		tree(garden,11,-13,style,7);
 		tree(garden,-16,5,style+1,5);
 		tree(garden,-11,16,style+2,5);
@@ -178,27 +179,10 @@ final class KingdomCourts {
 	}
 
 	static void foundry(KingdomLot p, int style) {
-		var c = p.c;
 		KingdomBuildings.house(p.at(11,-11,0), 7, 7, 2, style);
 		KingdomBuildings.house(p.at(-12,12,2), 6, 6, 1, style+1);
 		KingdomLot kiln = p.at(-11,-10,0);
-		if (kiln.near(-9,-10,9,10)) {
-			for (int y = 1; y <= 25; y++) {
-				int r = y <= 8 ? 6 : Math.max(2, 6 - (y-7)/2);
-				Block b = y % 6 == 0 ? c.trim : y % 4 == 0 ? Blocks.DEEPSLATE_BRICKS : Blocks.BRICKS;
-				kiln.box(-r,y,-r,r,y,r,b);
-			}
-			kiln.box(-3,26,-3,3,27,3,c.base);
-			kiln.box(-1,27,-1,1,27,1,Blocks.BLACKSTONE);
-			kiln.box(-3,1,6,3,4,6,Blocks.BLACKSTONE);
-			kiln.box(-2,1,6,2,3,6,Blocks.SHROOMLIGHT);
-			kiln.box(-2,1,7,2,3,7,Blocks.COPPER_GRATE.waxed().weathered());
-			for (int s = -1; s <= 1; s += 2) {
-				kiln.box(5*s,1,7,5*s,7,7,c.base);
-				kiln.box(7*s,1,-4,8*s,2,0,Blocks.COAL_BLOCK);
-			}
-			kiln.box(-6,7,7,6,7,9,c.trim);
-		}
+		if (kiln.near(-9,-10,9,10)) TradeYards.kiln(kiln,style);
 		// Tap the casting floor under a separate raised roof so the chimney
 		// clears the trusses. The crane can lower finished ingots at the front.
 		GuildCourt.artisans(p.at(12,12,2),HouseStyle.of(p));
@@ -235,6 +219,7 @@ final class KingdomCourts {
 			}
 			p.box(7*s,1,-11,7*s,1,11,Blocks.HAY_BLOCK);
 		}
+		TradeYards.course(p,style);
 		// The judges sit above the west stand under a gabled canopy. A
 		// service stair runs down behind the seating instead of onto the course.
 		var box=p.at(-16,0,3);
@@ -320,6 +305,7 @@ final class KingdomCourts {
 			}
 		}
 		p.put(-2,10,-15,c.lamp);
+		TradeYards.mooring(p,style);
 	}
 
 	static void orrery(KingdomLot p, int style) {

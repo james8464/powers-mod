@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 final class HouseRoof {
 	private HouseRoof() {}
 
-	static void build(KingdomLot p, int w, int d, int y, int seed) {
+	static void build(KingdomLot p, int w, int d, int y, int seed, boolean twin) {
 		HouseStyle m=HouseStyle.of(p);
 		int city=p.c.index;
 		p.box(-w+1,y,-d+1,w-1,y,d-1,Blocks.SPRUCE_PLANKS);
@@ -22,19 +22,100 @@ final class HouseRoof {
 				case 3 -> seed%3!=0;
 				default -> seed%7==3;
 			};
-			if (hip) hip(p,w,d,y,seed,m);
+			if (twin) pair(p,w,d,y,seed,m);
+			else if (hip) hip(p,w,d,y,seed,m);
 			else if (seed%3==1) {
 				gable(p.at(0,0,1),d,w,y,seed,m);
-				dormer(p.at(0,d,0),y,seed,m);
+				windows(p.at(0,d,0),w,y,seed,m);
+				if (w>=7) dormer(p.at(0,-d,2),y,seed+1,m);
 			} else {
 				gable(p,w,d,y,seed,m);
-				if (d>=6) dormer(p.at(-w,0,1),y,seed,m);
+				if (d>=6) windows(p.at(-w,0,1),d,y,seed,m);
+				if (d>=7) dormer(p.at(w,0,3),y,seed+1,m);
 			}
 			// Small hidden wells of light keep the space above the plaster ceiling safe.
 			for (int x=-w+2; x<=w-2; x+=5)
 				for (int z=-d+2; z<=d-2; z+=5) p.put(x,y,z,p.c.lamp);
 		}
-		chimney(p,w,d,y,seed);
+	}
+
+	// Two working bays under independent roofs. The tally loft over the stair is
+	// taller than the store. Their gutters meet one block east of the entrance.
+	private static void pair(KingdomLot p,int w,int d,int y,int seed,HouseStyle m) {
+		int join=w>5 ? 1 : 0;
+		int overlap=seed%2==0 ? 1 : 2;
+		loft(p,-w-1,join,d,overlap,y,2,m);
+		loft(p,join,w+1,d,3-overlap,y,0,m);
+		for (int z=1-d;z<=d;z++) p.put(join,y+1,z,m.ridge());
+		p.put(join,y,d+1,m.post());
+		p.put(join,y-1,d+1,Blocks.IRON_CHAIN);
+		p.hanging(join,y-2,d+1);
+	}
+
+	private static void loft(KingdomLot p,int left,int right,int d,int projection,int y,int lift,HouseStyle m) {
+		if (!p.near(left,-d-1,right,d+projection)) return;
+		int front=d+projection-1;
+		int centre=(left+right)/2;
+		boolean steep=p.c.index==0 || p.c.index==5;
+		boolean stepped=p.c.index==4 || p.c.index==5;
+		boolean curl=p.c.index==3 || p.c.index==6;
+		for (int x=left;x<=right;x++) {
+			if(!p.near(x,-d-1,x,front+1)) continue;
+			int i=Math.min(x-left,right-x);
+			int rise=(steep ? i+i/2 : i)+(i>0 ? lift : 0);
+			int h=y+rise;
+			if (i>0) {
+				p.box(x,y,-d,x,h,-d,m.upper());
+				p.box(x,y,d,x,h,front,m.upper());
+				if (i==1 || x==centre) p.box(x,y,front,x,h,front,m.post());
+				if (i>=2) {
+					p.across(x,y+1,front,Blocks.GLASS_PANE);
+					p.across(x,y+2,front,m.transom());
+					p.put(x,y,front+1,m.timber());
+					if (lift>0) p.across(x,y+3,front,m.transom());
+				}
+				if (i==1) {
+					p.box(x,y-1,d+1,x,y,front+1,m.post());
+					p.corbel(x,y-2,front+1,m.stair(),Direction.NORTH);
+				}
+			}
+			int prev=Math.max(0,i-1);
+			int base=y+(steep ? prev+prev/2 : prev)+(prev>0 ? lift : 0);
+			for (int z=-d-1;z<=front+1;z++) {
+				boolean edge=z==front+1 || z==-d-1;
+				p.box(x,Math.min(base+1,h),z,x,h,z,edge || i==0 ? m.post() : m.roof());
+				if (edge && stepped && i>0) {
+					p.put(x,h+1,z,m.upper());
+					p.put(x,h+2,z,m.slab());
+				} else if (i==(right-left)/2) {
+					p.put(x,h+1,z,m.post());
+					p.put(x,h+2,z,m.ridge());
+				} else if (curl && i==0 && edge) {
+					p.put(x,h+1,z,m.post());
+					p.put(x,h+2,z,m.ridge());
+				} else if (i==0 && (x==left && left>=0 || x==right && right<=1)) {
+					p.put(x,h+1,z,m.ridge());
+				} else p.stair(x,h+1,z,edge ? m.stair() : m.tile(),x<centre ? Direction.EAST : Direction.WEST);
+			}
+		}
+		if(p.c.index==6) {
+			for(int x=left;x<=right;x++) {
+				int rise=x==left || x==right ? 1 : 0;
+				p.put(x,y+rise,front+1,Blocks.STRIPPED_MANGROVE_WOOD);
+				p.put(x,y+rise+1,front+1,Blocks.CHERRY_SLAB);
+			}
+			for(int x:new int[]{left+1,right-1}) {
+				p.put(x,y-1,front+1,Blocks.OCHRE_FROGLIGHT);
+				p.put(x,y-2,front+1,Blocks.CHERRY_SLAB);
+			}
+		}
+		int apex=(right-left)/2;
+		int top=y+lift+apex+(steep ? apex/2 : 0);
+		if (apex>=3) {
+			if (p.c.index!=6) p.put(centre,y+1,front+1,HouseFront.pot(p.c.index));
+			p.box(centre,top-1,front+1,centre,top,front+1,m.post());
+			if (top>y+4) p.hanging(centre,top-2,front+1);
+		}
 	}
 
 	private static void terrace(KingdomLot p, int w, int d, int y, int seed, HouseStyle m) {
@@ -151,6 +232,8 @@ final class HouseRoof {
 					} else if (a==0) {
 						p.put(x,h+1,v,m.post());
 						p.put(x,h+2,v,colour==5 ? Blocks.SNOW : m.ridge());
+					} else if (colour==5 && !edge && drift(seed,i,v,s,w)) {
+						p.put(x,h+1,v,Blocks.SNOW);
 					} else {
 						p.stair(x,h+1,v,edge ? m.stair() : m.tile(),s<0 ? Direction.EAST : Direction.WEST);
 					}
@@ -177,6 +260,30 @@ final class HouseRoof {
 		}
 	}
 
+	// A lee pocket under a high ridge, with snow caught by the lower eaves.
+	// Both positions have solid tiles under the snow, never a stair.
+	private static boolean drift(int seed,int course,int v,int side,int span) {
+		int offset=side*(seed%5-2);
+		if (course==0) return v>offset-4 && v<offset+3;
+		if (course<span-2) return false;
+		int reach=span-course+1;
+		return Math.abs(v+offset)<reach+1 && StoneAtlas.tone(seed,32+course,v)<=5;
+	}
+
+	private static void windows(KingdomLot p,int half,int y,int seed,HouseStyle m) {
+		if (half<7) {
+			dormer(p,y,seed,m);
+			return;
+		}
+		int offset=(half+1)/2;
+		dormer(p.at(-offset,0,0),y,1,m);
+		dormer(p.at(offset,0,0),y,0,m);
+		if (p.c.index==5) {
+			p.box(-offset+2,y+1,1,offset-2,y+1,1,m.post());
+			p.box(-offset+2,y+2,1,offset-2,y+2,1,Blocks.SNOW);
+		}
+	}
+
 	/** One set-back dormer cuts across the roof. The outer two cheeks slope back into the tiles. */
 	private static void dormer(KingdomLot p, int y, int seed, HouseStyle m) {
 		int shift=seed%2==0 ? -1 : 1;
@@ -195,7 +302,7 @@ final class HouseRoof {
 		}
 	}
 
-	private static void chimney(KingdomLot p, int w, int d, int y, int seed) {
+	static void chimney(KingdomLot p, int w, int d, int y, int seed) {
 		int x=w-2, z=1-d;
 		boolean stone=p.c.index==5 || p.c.index==3;
 		int top=y+(p.c.index==4 ? 9 : 5)+seed%3;

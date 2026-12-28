@@ -36,6 +36,7 @@ final class NightglassObservatory {
 		}
 		telescope(tower);
 		workshop(p.at(16,12,0));
+		if (p.near(10,6,22,19)) optics(p.at(16,12,0));
 		armillary(p.at(-16,15,0));
 	}
 
@@ -392,5 +393,38 @@ final class NightglassObservatory {
 		}
 		p.box(0,9,4,0,12,4,Blocks.IRON_CHAIN);
 		p.put(0,8,4,LIGHT);
+	}
+
+	// A bench-mounted test lens faces the brass pinhole across the room. The gable
+	// repeats the same stepped aperture so the optician can align it from outside.
+	private static void optics(KingdomLot p) {
+		for(int x=-4;x<=4;x++) {
+			int h=12-Math.abs(x);
+			p.box(x,7,5,x,h,5,BLUE);
+			p.put(x,7,6,OAK);
+			for(int y=7;y<=11;y++) {
+				int d=x*x+(y-9)*(y-9);
+				if(d<=8) p.put(x,y,5,d>=5 ? BRONZE : d==0 ? LIGHT : LENS);
+			}
+			if(x%3==0) p.corbel(x,6,6,Blocks.DEEPSLATE_BRICK_STAIRS,Direction.NORTH);
+			p.stair(x,h+2,6,Blocks.DEEPSLATE_TILE_STAIRS,x<0 ? Direction.EAST : Direction.WEST);
+		}
+		p.box(-4,1,-1,4,1,-1,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.box(-4,2,-1,-4,4,-1,BRONZE);
+		p.put(-4,3,-1,LIGHT);
+		p.put(-3,3,-1,Blocks.IRON_BARS);
+		for(int z=-2;z<=0;z++) for(int y=2;y<=4;y++)
+			p.put(1,y,z,y==3 && z==-1 ? LENS : BRONZE);
+		p.put(1,1,-2,OAK);
+		p.put(1,1,0,OAK);
+		p.box(4,2,-2,4,4,0,IVORY);
+		p.put(4,3,-1,BRASS);
+		p.workstation(-1,1,1,Blocks.LECTERN);
+		for(int s:SIDES) {
+			p.box(5*s,1,1,5*s,2,4,ASH);
+			p.box(5*s,3,1,5*s,5,4,LENS);
+			p.box(5*s,6,1,5*s,6,4,OAK);
+			p.at(s*5,2,s<0 ? 1 : 3).shutter(0,4,1,Blocks.DARK_OAK_TRAPDOOR);
+		}
 	}
 }

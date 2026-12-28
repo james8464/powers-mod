@@ -72,6 +72,10 @@ final class ParliamentTree extends CrownLandmarks {
 			foliage(u-10*split, y+3, v+4, width/2+3, 8);
 			if (h < 75 && v < 0) lantern(u, h, v);
 		}
+		// Small lateral shoots carry the three fringe clusters above the paths.
+		spray(66,18,30,2,2,3);
+		spray(-35,31,51,2,2,4);
+		spray(-71,75,26,3,3,3);
 		for (int s : SIDES) {
 			gallery(s);
 			for (int z = -28; z <= -4; z += 12) bench(18*s, z, Blocks.CARTOGRAPHY_TABLE);
@@ -270,8 +274,11 @@ final class ParliamentTree extends CrownLandmarks {
 				if (low>high) continue;
 				Block leaf=tone%5==0 && rise>=h-2 ? Blocks.FLOWERING_AZALEA_LEAVES
 						: tone%3==0 ? Blocks.OAK_LEAVES : Blocks.AZALEA_LEAVES;
-				c.box(u,low,v,u,Math.min(high,low+2),v,shade);
-				c.box(u,Math.max(low,high-2),v,u,high,v,leaf);
+				// At the rim, the next column can be several blocks shorter. Thicken
+				// the shell only there to bind the outer sprays into the canopy.
+				int overlap=rise>=h*3/4 ? 2 : 4;
+				c.box(u,low,v,u,Math.min(high,low+overlap),v,shade);
+				c.box(u,Math.max(low,high-overlap),v,u,high,v,leaf);
 				if (rise<h/2 && seed%5==0 && low>9) {
 					int tail=Math.max(2,low-2-seed%9);
 					c.box(u,tail,v,u,low,v,shade);

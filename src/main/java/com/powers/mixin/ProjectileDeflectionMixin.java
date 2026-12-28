@@ -1,20 +1,23 @@
 package com.powers.mixin;
 
-import com.powers.power.abilities.FireballAbility;
-import com.powers.power.state.PowerEntityState;
 import com.powers.magic.runtime.PhysicalMagicPresences;
+import com.powers.power.abilities.FireballAbility;
+import com.powers.power.abilities.WardProjectileCollision;
+import com.powers.power.state.PowerEntityState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Enforces the finite launch and reflection budget of owned Cinderhearts. */
+/** Limits repeated Cinderheart reflections and intercepts tagged shards on contact. */
 @Mixin(Projectile.class)
 public abstract class ProjectileDeflectionMixin implements com.powers.power.state.WardReflection {
 	@org.spongepowered.asm.mixin.Unique private long powers$returnCollision;
@@ -29,6 +32,13 @@ public abstract class ProjectileDeflectionMixin implements com.powers.power.stat
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void powers$movePhysicalMagicPresence(CallbackInfo callback) {
 		PhysicalMagicPresences.move((Projectile) (Object) this);
+	}
+
+	@Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
+	private void powers$interceptShard(HitResult hit, CallbackInfoReturnable<ProjectileDeflection> cir) {
+		if (hit instanceof EntityHitResult contact && WardProjectileCollision.shard((Projectile) (Object) this, contact)) {
+			cir.setReturnValue(ProjectileDeflection.NONE);
+		}
 	}
 
 	@Inject(method = "deflect", at = @At("HEAD"), cancellable = true)

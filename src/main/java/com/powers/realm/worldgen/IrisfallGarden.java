@@ -38,6 +38,7 @@ final class IrisfallGarden {
 		stoneLamp(p.at(8,11,0),1);
 		stoneLamp(p.at(18,6,0),1);
 		stoneLamp(p.at(-17,-1,0),2);
+		if (p.near(7,2,16,11)) paperHouse(p);
 	}
 
 	/** Signed distance to the nearest sloping bank. Changes of width form the two pools. */
@@ -198,7 +199,12 @@ final class IrisfallGarden {
 			p.box(x,h-1,19,x,h-1,23,TILE);
 			p.box(x,h,20,x,h,22,TILE);
 			p.put(x,h+1,21,RIDGE);
+			p.stair(x,h,23,Blocks.DEEPSLATE_TILE_STAIRS,Direction.NORTH);
+			if (d<5) p.put(x,9,23,d==0 || d==4 ? CEDAR : PINK);
 			if (d==5 || d==7) {
+				p.box(x,6,23,x,7,23,Blocks.IRON_CHAIN);
+				p.put(x,5,23,GLOW);
+				p.put(x,4,23,Blocks.CHERRY_SLAB);
 				p.box(x,8,19,x,9,23,OAK);
 				p.box(x,1,20,x,8,20,d==7 ? OAK:CEDAR);
 				p.put(x,7,19,GLOW);
@@ -402,5 +408,42 @@ final class IrisfallGarden {
 		p.workstation(6,5,-4,Blocks.LECTERN);
 		p.put(7,6,-4,Blocks.LANTERN);
 		p.stair(6,5,-2,Blocks.CHERRY_STAIRS,Direction.SOUTH);
+	}
+
+	// The paper stock comes from the same stream as the lantern garden. The wet
+	// sheets hang on split bamboo rails above the deck. The west end faces the bridge.
+	private static void paperHouse(KingdomLot p) {
+		p.box(8,1,3,15,1,9,PLANK);
+		p.box(8,2,4,15,5,9,Blocks.AIR);
+		for(int x:new int[]{8,15}) {
+			for(int z:new int[]{4,9}) {
+				p.box(x,-3,z,x,6,z,OAK);
+				p.put(x,2,z,CEDAR);
+				p.line(x,4,z,x+(x==8 ? 2 : -2),6,z,CEDAR);
+			}
+			p.box(x,6,3,x,6,10,CEDAR);
+			p.box(x,4,10,x,5,10,Blocks.IRON_CHAIN);
+			p.put(x,3,10,GLOW);
+			p.put(x,2,10,Blocks.CHERRY_SLAB);
+		}
+		for(int z=2;z<=10;z++) {
+			int h=7+Math.max(0,3-Math.abs(z-6));
+			p.box(7,h-1,z,16,h-1,z,OAK);
+			for(int x=7;x<=16;x++) {
+				if(z==6) p.put(x,h,z,RIDGE);
+				else p.stair(x,h,z,Blocks.DEEPSLATE_TILE_STAIRS,z<6 ? Direction.SOUTH : Direction.NORTH);
+			}
+		}
+		p.box(8,6,4,15,6,4,Blocks.BAMBOO_BLOCK);
+		for(int x=9;x<15;x++) {
+			if(x==11 || x==14) continue;
+			p.box(x,4,4,x,5,4,x==13 ? Blocks.WOOL.pink() : Blocks.WOOL.white());
+			p.shutter(x,5,5,Blocks.BAMBOO_TRAPDOOR);
+		}
+		p.box(9,2,5,10,2,5,Blocks.WATER_CAULDRON);
+		p.box(12,2,5,14,2,6,PINK);
+		p.box(12,3,5,13,3,6,Blocks.CARPET.white());
+		p.workstation(14,2,7,Blocks.BARREL);
+		for(int x=9;x<=12;x++) p.stair(x,1,10,Blocks.SPRUCE_STAIRS,Direction.NORTH);
 	}
 }

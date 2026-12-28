@@ -13,7 +13,13 @@ final class FirstStreet {
 		if (!p.near(-7,-8,7,12)) return;
 		var m=HouseStyle.of(p);
 		int city=p.c.index;
-		KingdomBuildings.house(p,5,6,city==0 || city==5 ? 3 : 2, switch(city) {
+		HousePlan plan=switch(city) {
+			case 0,4 -> HousePlan.TWIN;
+			case 1,5 -> HousePlan.HALL;
+			case 2,3 -> HousePlan.SALTBOX;
+			default -> HousePlan.LOGGIA;
+		};
+		plan.raise(p,5,6,city==0 || city==5 ? 3 : 2, switch(city) {
 			case 0 -> 6; case 1 -> 15; case 2 -> 9; case 3 -> 18;
 			case 4 -> 12; case 5 -> 21; default -> 3;
 		});

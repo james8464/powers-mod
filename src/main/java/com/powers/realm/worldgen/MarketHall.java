@@ -32,7 +32,7 @@ final class MarketHall {
 			for (int z=-12;z<end;z+=12) {
 				int key=style+z+31+s;
 				if (z==-12 && office) {
-					KingdomBuildings.house(p.at(14*s,-13,turn),6,6,city==0 || city==5 ? 3 : 2,key);
+					(cloth ? HousePlan.LOGGIA : garden ? HousePlan.SALTBOX : HousePlan.TWIN).raise(p.at(14*s,-13,turn),6,6,city==0 || city==5 ? 3 : 2,key);
 				} else {
 					KingdomCourts.stall(p.at(10*s,z,turn),key);
 					MarketWares.stock(p.at(18*s,z,turn),s,key+1);
@@ -61,7 +61,11 @@ final class MarketHall {
 			}
 		}
 		if (!p.near(-8,-20,8,end+2)) return;
-		if (cloth) awnings(p,end,m);
+		if (cloth) {
+			awnings(p,end,m);
+			if (city==1) shadeGate(p.at(0,end,0),m);
+			else shadeGate(p.at(0,-18,2),m);
+		}
 		else {
 			for (int z=-18;z<=end;z+=12) truss(p.at(0,z,0),m,garden);
 			for (int x=-8;x<=8;x++) {
@@ -79,6 +83,64 @@ final class MarketHall {
 			}
 			lintel(p.at(0,end+1,0),m);
 			lintel(p.at(0,-19,2),m);
+			skylight(p.at(0,end==6 ? -6 : style%2==0 ? 6 : -6,0),m,garden);
+		}
+	}
+
+	// Above the cross aisle the rafters turn through a quarter turn. The glass
+	// returns over each shop counter with a short hood shielding its front edge.
+	private static void skylight(KingdomLot p,HouseStyle m,boolean garden) {
+		if(!p.near(-8,-5,8,5)) return;
+		for(int z=-5;z<=5;z++) {
+			int a=Math.abs(z);
+			int h=21-a;
+			boolean beam=a==5 || a==0;
+			for(int s:CrownLandmarks.SIDES) {
+				p.box(7*s,13,z,7*s,h-1,z,beam ? m.post() : p.c.glass);
+				if (a<5 && a!=0) p.put(s*7,14,z,m.transom());
+				if (a==5) {
+					p.box(s*5,12,z,s*5,15,z,m.post());
+					p.line(7*s,15,z,3*s,19,z,m.post());
+				}
+				for (int x=1;x<=8;x++) {
+					Block cover=beam || x==4 || x==8 ? m.post() : garden ? Blocks.GLASS : m.roof();
+					p.put(s*x,h-1,z,cover);
+					if(a==0) p.put(s*x,h,z,m.ridge());
+					else if(!garden || x==8 || x==4)
+						p.stair(s*x,h,z,m.tile(),z<0 ? Direction.SOUTH : Direction.NORTH);
+				}
+				if (a==0 && p.c.index==4) {
+					p.box(s*8,14,0,s*8,18,0,Blocks.IRON_CHAIN);
+					p.put(s*8,13,0,Blocks.SEA_LANTERN);
+				}
+			}
+			p.box(0,Math.min(18,h-1),z,0,h-1,z,m.post());
+			if(a==0) p.put(0,h,z,m.ridge());
+		}
+		for(int s:CrownLandmarks.SIDES) {
+			p.box(7*s,12,-5,7*s,12,5,m.post());
+			p.box(5*s,12,-5,7*s,12,-5,m.timber());
+			p.box(5*s,12,5,7*s,12,5,m.timber());
+			if(garden) {
+				p.box(8*s,13,-3,8*s,13,2,Blocks.AZALEA_LEAVES);
+				p.box(8*s,11,-3,8*s,12,-3,Blocks.FLOWERING_AZALEA_LEAVES);
+			}
+		}
+	}
+
+	private static void shadeGate(KingdomLot p,HouseStyle m) {
+		for(int s:CrownLandmarks.SIDES) {
+			p.box(6*s,11,0,6*s,16,0,m.post());
+			p.box(6*s,14,0,6*s,14,2,m.timber());
+			p.line(6*s,10,0,3*s,13,0,m.post());
+			p.box(s*5,11,2,s*5,13,2,Blocks.IRON_CHAIN);
+			p.hanging(5*s,10,2);
+			p.put(6*s,17,0,Blocks.CUT_COPPER.waxed().exposed());
+			p.put(6*s,18,0,m.ridge());
+		}
+		p.box(-6,14,2,6,14,2,m.timber());
+		for(int x=-4;x<=4;x++) {
+			p.box(x,10+(4-Math.abs(x))/2,2,x,13,2,x==0 || Math.abs(x)==3 ? Blocks.WOOL.white() : p.cloth());
 		}
 	}
 

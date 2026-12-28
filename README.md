@@ -170,6 +170,10 @@ Two springs feed the old woodland inside each capital. In Emberwatch, head east 
 
 Cross any moat bridge and follow the steps through the pass. The four outer wards extend the inhabited area to roughly 1,000 blocks across. Look for the stream and footbridges between the two rows of workshops. One road in each kingdom passes through a clock tower. Take the south road in Emberwatch, west in Coppercross and Tidehaven, east in Sunspire and Nightglass, north in Elderbough and Irisfall.
 
+The clock guilds share the same dial mechanism. Each built its own crossing. Look for twin watchtowers in Emberwatch, silk awnings in Coppercross, a sun arch in Sunspire, timber fans in Elderbough, a lighthouse in Tidehaven, a suspended crescent in Nightglass and upturned eaves in Irisfall. Walk through the side bays to find the toll rooms and stalls. All seven crossings use separate WorldEdit schematics. The mod places and furnishes them during chunk generation.
+
+In the workshop district, follow the ore rail at the forge, the drying racks at the dye house or the weighing beam at the exchange. The other guilds maintain a watermill, a sail loft and ropewalk, an optics workshop and a paper house. Along the moat, look up for the builders’ stages and timber watch galleries.
+
 **People and trading**
 
 Each kingdom has eight guards, eight merchants and up to 208 local residents. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Use an empty hand to greet one. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
@@ -795,3 +799,7 @@ The pair table counts each combination once, including self-pairs. Testing both 
 [Rainbow Quest](https://www.youtube.com/watch?v=i_P8IV3_SVY) and [Steve Legends](https://www.youtube.com/watch?v=nKu7ZjKz10Q) inspired the conflict over the crystals. [Hand of God by ONIKOOX](https://www.curseforge.com/minecraft/mc-mods/hand-of-god) inspired several rites. [Sound of Fear](https://www.curseforge.com/minecraft/mc-mods/sound-of-fear-horror-sounds) and [Haunted Sounds](https://www.curseforge.com/minecraft/mc-mods/haunted-sounds) inspired the realm ambience.
 
 Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source code is available under the [MIT Licence](LICENSE). The [adapted community maps and author credits](src/main/resources/monuments/CREDITS.md) are distributed separately within the JAR under [CC BY-SA 4.0](src/main/resources/monuments/LICENSE.md).
+
+### Combat compatibility and stress tests
+
+The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

@@ -40,6 +40,7 @@ final class ElderboughMill {
 		mill.wheel();
 		mill.grindstones();
 		mill.loft();
+		if (p.near(-16,13,5,23)) mill.packBridge();
 	}
 
 	private void millrace() {
@@ -409,5 +410,38 @@ final class ElderboughMill {
 		p.box(6,12,0,7,12,4,TREAD);
 		p.workstation(6,12,1,Blocks.LOOM);
 		p.put(7,13,4,Blocks.LANTERN);
+	}
+
+	// The shelter occupies the west landing only, leaving a view of the wheel.
+	// The road turns east over the tailrace to reach the flour store.
+	private void packBridge() {
+		for(int x:new int[]{-15,-11}) {
+			for(int z:new int[]{14,17}) {
+				p.box(x,-2,z,x,6,z,FRAME);
+				p.put(x,2,z,COPPER);
+				int dx=x==-11 ? -1 : 1;
+				p.line(x,4,z,x+dx*2,6,z,BRACE);
+			}
+			p.box(x,6,14,x,6,17,BRACE);
+			p.put(x,5,15,Blocks.IRON_CHAIN);
+			p.hanging(x,4,15);
+		}
+		for(int z=13;z<=18;z++) {
+			int h=7+Math.min(z-13,18-z);
+			p.box(-16,h-1,z,-10,h-1,z,FRAME);
+			for(int x=-16;x<=-10;x++) {
+				if(z==15 || z==16) p.put(x,h,z,COPPER);
+				else p.stair(x,h,z,Blocks.DARK_PRISMARINE_STAIRS,z<15 ? Direction.SOUTH : Direction.NORTH);
+				if(z==18 && x< -12) p.put(x,h+1,z,x==-14 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.MOSS_BLOCK);
+			}
+		}
+		p.box(-3,0,20,5,0,23,TREAD);
+		p.box(2,0,18,5,0,19,TREAD);
+		p.box(-3,0,20,1,0,20,BRACE);
+		for(int x=-2;x<=0;x++) p.across(x,1,20,Blocks.SPRUCE_FENCE);
+		for(int x:new int[]{-3,1}) {
+			p.box(x,-3,20,x,2,20,FRAME);
+			p.put(x,3,20,Blocks.LANTERN);
+		}
 	}
 }

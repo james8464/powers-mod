@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "minecraftVersion": "26.4",
+  "loader": "fabric",
+  "profiles": {
+    "combat": [
+      "mr_svm_powers",
+      "everlastingabilities",
+      "cyclopscore",
+      "elementalswords",
+      "mutantmonsters",
+      "forgeconfigapiport",
+      "puzzleslib",
+      "iceage",
+      "iceologermod"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "mr_svm_powers",
+      "projectId": "34GeP0Mj",
+      "versionId": "tShHPbSo",
+      "version": "1.86.1+mod",
+      "releaseChannel": "release",
+      "sides": [
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/34GeP0Mj/version/tShHPbSo",
+      "downloadUrl": "https://cdn.modrinth.com/data/34GeP0Mj/versions/tShHPbSo/svm-powers-1.86.1.jar",
+      "filename": "svm-powers-1.86.1.jar",
+      "size": 9478437,
+      "sha256": "93656f4198032ea00e1dbc561c5d0cc109835791ab394a448c71871aafa33998",
+      "license": "MIT",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "everlastingabilities",
+      "projectId": "xDwJf4pi",
+      "versionId": "Sx9AMvtO",
+      "version": "26.4.1-2.5.10-436",
+      "releaseChannel": "beta",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/xDwJf4pi/version/Sx9AMvtO",
+      "downloadUrl": "https://cdn.modrinth.com/data/xDwJf4pi/versions/Sx9AMvtO/everlastingabilities-26.4.1-fabric-2.5.10-436.jar",
+      "filename": "everlastingabilities-26.4.1-fabric-2.5.10-436.jar",
+      "size": 221244,
+      "sha256": "9969b402819e442e0ec6e98cf5ad2ad917fda932d8f9956ef52527280164f7d5",
+      "license": "MIT",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "cyclopscore",
+      "projectId": "Z9DM0LJ4",
+      "versionId": "wHx5Q8C7",
+      "version": "26.4.1-1.30.0-1413",
+      "releaseChannel": "beta",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/Z9DM0LJ4/version/wHx5Q8C7",
+      "downloadUrl": "https://cdn.modrinth.com/data/Z9DM0LJ4/versions/wHx5Q8C7/cyclopscore-26.4.1-fabric-1.30.0-1413.jar",
+      "filename": "cyclopscore-26.4.1-fabric-1.30.0-1413.jar",
+      "size": 601222,
+      "sha256": "59411639d86567521cf624f732d180bf94a3b49c73f05b600065905dddc783be",
+      "license": "MIT",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "elementalswords",
+      "projectId": "a1s4Bpm1",
+      "versionId": "pLIpELDx",
+      "version": "2.10.4",
+      "releaseChannel": "release",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/a1s4Bpm1/version/pLIpELDx",
+      "downloadUrl": "https://cdn.modrinth.com/data/a1s4Bpm1/versions/pLIpELDx/ElementalSwords-fabric-26.4.1-2.10.4.jar",
+      "filename": "ElementalSwords-fabric-26.4.1-2.10.4.jar",
+      "size": 69655,
+      "sha256": "8dc172c5c65e5d3739593ca0ec128fd0ddd93c904d7ee3ee6ba86a5f3d9b1afb",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "mutantmonsters",
+      "projectId": "derP0ten",
+      "versionId": "Q8YEp3WI",
+      "version": "26.4.2",
+      "releaseChannel": "release",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/derP0ten/version/Q8YEp3WI",
+      "downloadUrl": "https://cdn.modrinth.com/data/derP0ten/versions/Q8YEp3WI/mutantmonsters-v26.4.2-mc26.4.x%2Bfabric.jar",
+      "filename": "mutantmonsters-v26.4.2-mc26.4.x+fabric.jar",
+      "size": 1389311,
+      "sha256": "4ffbfdc8b91efe9f1f5287449c4af7d4fe557ef2ae0372f5b8a2c9e68b7def87",
+      "license": "AGPL-3.0-only",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "forgeconfigapiport",
+      "projectId": "ohNO6lps",
+      "versionId": "m3XFVcWH",
+      "version": "26.4.4",
+      "releaseChannel": "release",
+      "sides": [
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/ohNO6lps/version/m3XFVcWH",
+      "downloadUrl": "https://cdn.modrinth.com/data/ohNO6lps/versions/m3XFVcWH/forgeconfigapiport-v26.4.4-mc26.4.x%2Bfabric.jar",
+      "filename": "forgeconfigapiport-v26.4.4-mc26.4.x+fabric.jar",
+      "size": 608186,
+      "sha256": "0d950f9ca207ce2f7c06100aa728b3229d481950aa6ef94c6fbd9fbfebaefa8f",
+      "license": "MPL-2.0",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "puzzleslib",
+      "projectId": "QAGBst4M",
+      "versionId": "l7g01Nk8",
+      "version": "26.4.6",
+      "releaseChannel": "release",
+      "sides": [
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/QAGBst4M/version/l7g01Nk8",
+      "downloadUrl": "https://cdn.modrinth.com/data/QAGBst4M/versions/l7g01Nk8/puzzleslib-v26.4.6-mc26.4.x%2Bfabric.jar",
+      "filename": "puzzleslib-v26.4.6-mc26.4.x+fabric.jar",
+      "size": 1080764,
+      "sha256": "f413c7c000876c49641062a609848887d1bd18b665386bc611a2fb59584dde9a",
+      "license": "MPL-2.0",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "iceage",
+      "projectId": "Frv0dYDP",
+      "versionId": "nnNf5MLK",
+      "version": "1.0.1",
+      "releaseChannel": "release",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/Frv0dYDP/version/nnNf5MLK",
+      "downloadUrl": "https://cdn.modrinth.com/data/Frv0dYDP/versions/nnNf5MLK/icebound-1.0.1.jar",
+      "filename": "icebound-1.0.1.jar",
+      "size": 248798,
+      "sha256": "e36100cf07dea3fe5eb8e3b9c769d5bf87537c759313f53ece201f19fe512641",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": "iceologermod",
+      "projectId": "rQmZ5TVh",
+      "versionId": "sJ2uDgui",
+      "version": "1.0.1+26.4",
+      "releaseChannel": "release",
+      "sides": [
+        "client",
+        "server"
+      ],
+      "sourceUrl": "https://modrinth.com/mod/rQmZ5TVh/version/sJ2uDgui",
+      "downloadUrl": "https://cdn.modrinth.com/data/rQmZ5TVh/versions/sJ2uDgui/iceologermod-1.0.1%2B26.4.jar",
+      "filename": "iceologermod-1.0.1+26.4.jar",
+      "size": 153098,
+      "sha256": "4eed61cb1c175a203cd4446ed0eb7b96b9112c31276d3469bb89226689891366",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "redistribution": "Local testing only. Do not bundle with POWERS.",
+      "retrieved": "2026-12-28"
+    }
+  ]
+}

@@ -71,6 +71,7 @@ final class IrisfallPorch {
 				hall.brace(x,8,31,x-3*s,11,31,BEAM);
 				hall.brace(x,8,31,x+3*s,11,31,BEAM);
 				c.box(x,10,29,x,11,35,BEAM);
+				c.box(x,1,33,x,2,33,BRICK);
 				c.put(x,3,33,Blocks.LANTERN);
 			}
 			c.box(8*s,1,33,9*s,14,35,BEAM);

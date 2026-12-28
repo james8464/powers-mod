@@ -95,9 +95,13 @@ fabricApi {
 	}
 }
 
+def compatibilityProfile = providers.gradleProperty("powersCompatibilityProfile").orElse("available")
+def combatFixture = compatibilityGameTestsEnabled && compatibilityProfile.get() == "combat"
+def compatibilityGameTestRun = layout.buildDirectory.dir(combatFixture
+		? "compatibility-runs/combat-gametest" : "compatibility-runs/complete-gametest")
 if (compatibilityGameTestsEnabled) {
 	loom.runs.named("gameTest") {
-		runDirectory.set(layout.buildDirectory.dir("compatibility-runs/complete-gametest"))
+		runDirectory.set(compatibilityGameTestRun)
 	}
 }
 
@@ -240,10 +244,10 @@ tasks.register("runDeterministicGameTests", Exec) {
 	}
 }
 
-def compatibilityManifest = layout.projectDirectory.file("config/compatibility/26.4.json")
+def compatibilityManifest = layout.projectDirectory.file(
+		compatibilityProfile.get() == "combat" ? "config/compatibility/combat.json" : "config/compatibility/26.4.json")
 def compatibilityCache = providers.gradleProperty("powersCompatibilityCache")
 		.orElse(layout.projectDirectory.dir(".compatibility-cache/26.4").asFile.absolutePath)
-def compatibilityProfile = providers.gradleProperty("powersCompatibilityProfile").orElse("available")
 def inventoryFixture = compatibilityGameTestsEnabled && compatibilityProfile.get() == "complete"
 def compatibilitySide = providers.gradleProperty("powersCompatibilitySide").orElse("server")
 def compatibilityRunDir = providers.gradleProperty("powersCompatibilityRunDir")
@@ -280,7 +284,6 @@ tasks.register("prepareCompatibilityRun", Exec) {
 }
 
 def compatibilityGameTestRoot = layout.buildDirectory.dir("compatibility-runs")
-def compatibilityGameTestRun = layout.buildDirectory.dir("compatibility-runs/complete-gametest")
 tasks.register("prepareCompatibilityGameTest", Exec) {
 	group = "verification"
 	description = "Hash-verifies and stages the pinned server profile for isolated GameTests."
@@ -351,6 +354,7 @@ tasks.named("processGametestResources") {
 	inputs.property("perf016BenchmarkEnabled", perf016BenchmarkEnabled)
 	inputs.property("compatibilityGameTestsEnabled", compatibilityGameTestsEnabled)
 	inputs.property("inventoryFixture", inventoryFixture)
+	inputs.property("combatFixture", combatFixture)
 	inputs.property("vfx011ClientOnly", vfx011ClientOnly)
 	inputs.property("vfx009ClientOnly", vfx009ClientOnly)
 	inputs.property("vfx004ClientOnly", vfx004ClientOnly)
@@ -428,7 +432,9 @@ tasks.named("processGametestResources") {
 				perf016BenchmarkEntrypoint: perf016BenchmarkEnabled
 						? ',\n\t\t\t"com.powers.force.CatastrophicBlockWorkGameTests"'
 						: '',
-				compatibilityEntrypoint: inventoryFixture
+				compatibilityEntrypoint: combatFixture
+						? ',\n\t\t\t"com.powers.gametest.ExternalCombatGameTests"'
+						: inventoryFixture
 						? ',\n\t\t\t"com.powers.gametest.CompatibilityInventoryGameTests"'
 						: ''
 	}
@@ -456,6 +462,8 @@ tasks.named("runGameTest") {
 	}
 	if (providers.gradleProperty("gameTestFilter").isPresent()) {
 		systemProperty "fabric-api.gametest.filter", providers.gradleProperty("gameTestFilter").get()
+	} else if (combatFixture) {
+		systemProperty "fabric-api.gametest.filter", "powers-gametest:external_combat_game_tests_*"
 	} else if (perf016BenchmarkEnabled) {
 		systemProperty "fabric-api.gametest.filter",
 				"powers-gametest:catastrophic_block_work_game_tests_catastrophic_containment_cannot_starve_another_dimension"

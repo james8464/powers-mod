@@ -30,6 +30,17 @@ public final class ConnectedBotProfileGameTests {
 	public ConnectedBotProfileGameTests() {
 	}
 
+	/** All ordered input pairs, including the second click on the same ability. */
+	@GameTest(maxTicks = 1500, padding = 64)
+	public void orderedInnatePairsSurviveDisconnect(GameTestHelper helper) {
+		InnatePairSweep.start(helper);
+	}
+
+	@GameTest(maxTicks = 300, padding = 64)
+	public void allInnatesShareOneServerTick(GameTestHelper helper) {
+		InnatePairSweep.simultaneous(helper);
+	}
+
 	@GameTest(manualOnly = false, maxTicks = PROFILE_TICKS * 3 + PHASE_GAP * 3, padding = 64)
 	@SuppressWarnings("removal")
 	public void connectedTenFiftyAndHundredPlayerProfiles(GameTestHelper helper) {

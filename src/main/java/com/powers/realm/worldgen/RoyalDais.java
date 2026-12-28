@@ -46,6 +46,7 @@ final class RoyalDais {
 		var room = new RoyalDais(c);
 		room.procession();
 		if (c.near(-10,-43,10,-26)) room.chair();
+		new ThroneCanopies(c).build();
 		if (c.near(-12,-25,12,11)) new PalaceRooms(c).furnish();
 	}
 

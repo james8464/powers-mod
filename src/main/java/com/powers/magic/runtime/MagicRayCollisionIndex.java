@@ -49,6 +49,7 @@ public final class MagicRayCollisionIndex {
 			for (Iterator<MagicRaySegment> iterator = segments.descendingIterator(); iterator.hasNext();) {
 				MagicRaySegment existing = iterator.next();
 				if (!MagicRayCollisionRules.mayCompare(submitted, existing, now)) continue;
+				if (!MagicRayCollisionRules.boundsOverlap(submitted, existing)) continue;
 				if (!hasOwnerBudget(existing.owner())) continue;
 				PairKey key = PairKey.of(submitted, existing);
 				if (now - lastCollision.getOrDefault(key, Long.MIN_VALUE / 2) < PAIR_COOLDOWN_TICKS) continue;
