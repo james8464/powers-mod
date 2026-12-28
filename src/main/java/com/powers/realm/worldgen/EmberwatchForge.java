@@ -26,6 +26,7 @@ final class EmberwatchForge {
 			blast(hall.at(-5,-16,0),33);
 			blast(hall.at(5,-16,0),41);
 			workfloor(hall);
+			rear(hall);
 		}
 		if (p.near(-23,-14,-13,12)) gallery(p.at(-18,0,0));
 		if (p.near(8,-21,22,2)) oreShed(p);
@@ -52,6 +53,30 @@ final class EmberwatchForge {
 		// Recessed drain, lined below the grating.
 		p.box(4,-1,1,4,-1,22,ASH);
 		p.box(4,-1,5,22,-1,5,ASH);
+	}
+
+	// A high strip of hot glass above the back lane, split around the two blast flues.
+	private static void rear(KingdomLot p) {
+		for(int u=-10;u<=10;u++) {
+			int a=Math.abs(u);
+			p.box(u,1,-21,u,2,-21,ASH);
+			p.stair(u,3,-21,Blocks.POLISHED_DEEPSLATE_STAIRS,Direction.SOUTH);
+			p.box(u,10,-21,u,11,-21,OAK);
+			if(a==0 || a==5 || a==10) {
+				p.box(u,3,-21,u,12,-21,Blocks.POLISHED_BASALT);
+				p.put(u,9,-21,BRASS);
+				p.box(u,1,-22,u,4,-22,Blocks.DEEPSLATE_BRICKS);
+				p.stair(u,5,-22,Blocks.DEEPSLATE_BRICK_STAIRS,Direction.SOUTH);
+				p.corbel(u,10,-22,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+				p.hanging(u,9,-22);
+			} else {
+				p.box(u,5,-20,u,8,-20,Blocks.STAINED_GLASS.orange());
+				p.put(u,7,-20,Blocks.STAINED_GLASS.red());
+				p.put(u,4,-21,Blocks.POLISHED_ANDESITE);
+				p.put(u,9,-21,Blocks.DARK_OAK_SLAB);
+				if(a%5==1 || a%5==4) p.box(u,5,-21,u,8,-21,Blocks.IRON_BARS);
+			}
+		}
 	}
 
 	private static void shell(KingdomLot p) {
@@ -216,6 +241,15 @@ final class EmberwatchForge {
 	private static void gallery(KingdomLot p) {
 		// The clerks' stair rises behind the harness display, with a landing onto the covered loft.
 		p.box(-4,1,-13,4,8,-13,STONE);
+		for(int u:new int[]{-4,0,4}) {
+			p.box(u,1,-14,u,11,-14,OAK);
+			p.put(u,6,-14,BRASS);
+		}
+		for(int u:new int[]{-2,2}) {
+			p.box(u-1,3,-13,u+1,5,-13,Blocks.STAINED_GLASS.red());
+			p.box(u-1,2,-14,u+1,2,-14,ASH);
+			p.put(u,3,-14,Blocks.LANTERN);
+		}
 		p.box(-4,1,-13,-4,7,9,STONE);
 		p.box(-3,6,-12,3,6,9,Blocks.SPRUCE_PLANKS);
 		for (int z=-11; z<=9; z+=5) {

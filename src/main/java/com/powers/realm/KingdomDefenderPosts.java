@@ -3,6 +3,7 @@ package com.powers.realm;
 import com.powers.PowersEntities;
 import com.powers.PowersMod;
 import com.powers.entity.KingdomDefender;
+import com.powers.entity.KingdomMerchant;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -11,9 +12,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -26,15 +29,21 @@ public final class KingdomDefenderPosts {
 			PowersMod.id("middleworld"));
 	private static final List<Post> POSTS = posts();
 
-	private record Hearth(BlockPos feet, boolean sheep, String id) {
-		Hearth(int x,int z,boolean sheep) {
-			this(new BlockPos(ColourKingdom.HUB_X+x,65,ColourKingdom.HUB_Z+z),sheep,"hearth_"+x+"_"+z);
-		}
+	// Keep the original foundation ids. Loading an old square must never duplicate a trader.
+	static final List<Post> ENVOYS = List.of(
+			envoy(ColourKingdom.RED, -5, -23), envoy(ColourKingdom.ORANGE, 14, -24),
+			envoy(ColourKingdom.YELLOW, 24, -15), envoy(ColourKingdom.GREEN, 14, 23),
+			envoy(ColourKingdom.BLUE, -13, 23), envoy(ColourKingdom.INDIGO, -24, 14),
+			envoy(ColourKingdom.VIOLET, -14, -23));
+
+	private static Post envoy(ColourKingdom kingdom, int x, int z) {
+		return new Post(kingdom, new BlockPos(ColourKingdom.HUB_X+x,65,ColourKingdom.HUB_Z+z),
+				false, "hearth_"+x+"_"+z);
 	}
-	private static final List<Hearth> HEARTHS = List.of(
-			new Hearth(14,23,false), new Hearth(-13,23,false), new Hearth(24,-15,false),
-			new Hearth(14,-24,false), new Hearth(-24,14,false), new Hearth(-14,-23,false),
-			new Hearth(-61,21,true), new Hearth(-63,19,true));
+
+	private static final List<BlockPos> FOLD = List.of(
+			new BlockPos(ColourKingdom.HUB_X-61,65,ColourKingdom.HUB_Z+21),
+			new BlockPos(ColourKingdom.HUB_X-63,65,ColourKingdom.HUB_Z+19));
 
 	private KingdomDefenderPosts() {}
 
@@ -69,33 +78,38 @@ public final class KingdomDefenderPosts {
 		var level = server.getLevel(MIDDLEWORLD);
 		if (level == null || level.players().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
+		KingdomPopulation.tick(level, progress);
 		int budget = 4;
-		for (var home : HEARTHS) {
-			var pos = home.feet();
-			if (!LoadedChunks.contains(level,pos) || !vacant(level,progress,home.id(),pos)) continue;
-			Mob mob = home.sheep() ? EntityTypes.SHEEP.create(level,EntitySpawnReason.STRUCTURE)
-					: EntityTypes.VILLAGER.create(level,EntitySpawnReason.STRUCTURE);
-			if (place(level,pos,mob) && level.addFreshEntity(mob)) {
-				progress.complete(level.dimension().identifier().toString(),home.id());
+		for (var envoy : ENVOYS) {
+			if (settle(level,envoy,progress) && --budget==0) return;
+		}
+		for (var pos : FOLD) {
+			if (!LoadedChunks.contains(level,pos)) continue;
+			String id="hearth_"+(pos.getX()-ColourKingdom.HUB_X)+"_"+(pos.getZ()-ColourKingdom.HUB_Z);
+			if (!vacant(level,progress,id,pos)) continue;
+			var sheep=EntityTypes.SHEEP.create(level,EntitySpawnReason.STRUCTURE);
+			if (place(level,pos,sheep) && level.addFreshEntity(sheep)) {
+				progress.complete(level.dimension().identifier().toString(),id);
 				if (--budget==0) return;
 			}
 		}
 		for (var post : POSTS) {
-			if (LoadedChunks.contains(level, post.feet()) && settle(level, post, progress) && --budget == 0) return;
+			if (settle(level, post, progress) && --budget == 0) return;
 		}
 	}
 
 	static boolean settle(ServerLevel level, Post post, RealmLandmarkSavedData progress) {
 		String dimension = level.dimension().identifier().toString();
 		BlockPos pos = post.feet();
-		if (!vacant(level,progress,post.id(),pos)) return false;
+		if (!LoadedChunks.contains(level, pos) || !vacant(level,progress,post.id(),pos)) return false;
 		Mob resident = post.guard() ? PowersEntities.KINGDOM_DEFENDER.create(level, EntitySpawnReason.STRUCTURE)
-				: EntityTypes.VILLAGER.create(level, EntitySpawnReason.STRUCTURE);
+				: PowersEntities.KINGDOM_MERCHANT.create(level, EntitySpawnReason.STRUCTURE);
 		if (!place(level,pos,resident)) return false;
 		if (resident instanceof KingdomDefender guard) {
 			guard.setKingdom(post.kingdom());
 			guard.setHomeTo(pos, 22);
-		} else if (resident instanceof Villager trader) {
+		} else if (resident instanceof KingdomMerchant trader) {
+			trader.setKingdom(post.kingdom());
 			var craft = switch (post.kingdom()) {
 				case RED -> VillagerProfession.WEAPONSMITH;
 				case ORANGE -> VillagerProfession.SHEPHERD;
@@ -108,6 +122,9 @@ public final class KingdomDefenderPosts {
 			trader.setVillagerData(trader.getVillagerData().withProfession(level.registryAccess(), craft));
 			// An established vendor keeps its trade while it looks for an available workstation.
 			trader.setVillagerXp(1);
+			// A visible trade cue without covering any of the local skin.
+			trader.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.EMERALD));
+			trader.setDropChance(EquipmentSlot.OFFHAND, 0);
 		}
 		if (!level.addFreshEntity(resident)) return false;
 		progress.complete(dimension, post.id());
@@ -120,7 +137,7 @@ public final class KingdomDefenderPosts {
 				&& level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above());
 	}
 
-	private static boolean place(ServerLevel level, BlockPos pos, Mob resident) {
+	static boolean place(ServerLevel level, BlockPos pos, Mob resident) {
 		if (resident == null) return false;
 		resident.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
 		if (!level.noCollision(resident)) return false;

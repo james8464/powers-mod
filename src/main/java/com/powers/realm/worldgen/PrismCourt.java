@@ -33,32 +33,7 @@ final class PrismCourt {
 		if (!c.near(-80,-80,80,80)) return;
 		HearthVillage.paint(c, BAND);
 		gallery(c);
-		for (int n=0; n<4; n++) {
-			var p=new KingdomLot(c,0,0,n);
-			if (!p.near(-11,9,11,12)) continue;
-			for (int s : new int[]{-1,1}) {
-				for (int a=5;a<=9;a++) {
-					int x=s*a;
-					p.put(x,0,11,Blocks.MOSS_BLOCK);
-					p.put(x,1,11,a==6 ? Blocks.DANDELION : a==8 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
-					p.put(x,2,10,Blocks.OAK_LEAVES);
-				}
-				p.put(10*s,2,10,Blocks.STONE_BRICKS);
-				p.put(10*s,3,10,Blocks.LANTERN);
-			}
-		}
-		if (c.near(-11,-11,11,11)) {
-			for (int x=-10;x<=10;x++) for (int z=-10;z<=10;z++) {
-				int r=Math.max(Math.abs(x),Math.abs(z));
-				int h=Math.min(3,11-r);
-				c.box(x,1,z,x,h,z,r<=7 ? Blocks.STONE_BRICKS : Blocks.COBBLESTONE);
-				if (r<=8 || Math.min(Math.abs(x),Math.abs(z))>3) continue;
-				var face = Math.abs(x)>Math.abs(z) ? x>0 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST
-						: z>0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.SOUTH;
-				c.stair(x,h,z,Blocks.STONE_BRICK_STAIRS,face);
-			}
-			well(new KingdomCanvas(2,c.minX,c.minZ,(x,y,z,state) -> c.state(x,y+3,z,state)));
-		}
+		if (c.near(-10,-10,10,10)) well(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
 		c.put(0,0,16,LODESTONE);
@@ -77,26 +52,7 @@ final class PrismCourt {
 	}
 
 	private static final Block SHADE=Blocks.DEEPSLATE_BRICKS;
-	private static final Block LEAD=Blocks.DEEPSLATE_TILES;
-	private static final Block EDGE=Blocks.POLISHED_ANDESITE;
-	private static final Block LIGHT=Blocks.SMOOTH_QUARTZ;
 	private static final Block METAL=Blocks.CUT_COPPER.waxed().exposed();
-	private static final Block GUTTER=Blocks.CUT_COPPER.waxed().weathered();
-	private static final Block PIER=Blocks.STONE_BRICKS;
-	private static final Block[] VELVET={Blocks.DYED_TERRACOTTA.red(),Blocks.DYED_TERRACOTTA.orange(),
-			Blocks.DYED_TERRACOTTA.yellow(),Blocks.DYED_TERRACOTTA.green(),Blocks.DYED_TERRACOTTA.cyan(),
-			Blocks.DYED_TERRACOTTA.blue(),Blocks.DYED_TERRACOTTA.purple(),Blocks.POLISHED_ANDESITE};
-	// The keep, bell, sun, leaf, anchor, compass, book and hearth read from across the court.
-	private static final String[][] SIGNS={
-			{"#...#...#","#.#.#.#.#","#########",".#######.",".#..#..#.",".#######.",".##...##.",".##...##.","###...###"},
-			{"....#....","...###...","..#...#..","..#...#..","..#...#..",".#.....#.","#########",".........","...###..."},
-			{"....#....",".#.....#.","...###...","..#...#..","#.#.#.#.#","..#...#..","...###...",".#.....#.","....#...."},
-			{".....####","...##...#","..#...#.#",".#...#..#",".#..#..#.",".#.#...#.",".##..##..",".####....","#........"},
-			{"...###...","...#.#...","...###...",".#######.","....#....","#...#...#","##..#..##",".#..#..#.","..#####.."},
-			{"....#....","...##....","...###...","..##.####","###...###","####.##..","...###...","....##...","....#...."},
-			{".........","###...###","#..#.#..#","#...#...#","#...#...#","#...#...#","#...#...#","####.####","....#...."},
-			{"....#....","...###...", "..#...#..",".#.....#.","#########",".#.....#.",".#.###.#.",".#.#.#.#.",".###.###."}
-	};
 
 	// Each section is sampled in polar coordinates. The thin inner band, deep reveal and
 	// backlit lens follow the same curve even where an oblique doorway crosses four chunks.
@@ -109,63 +65,17 @@ final class PrismCourt {
 			int hue=HearthVillage.hue(gate);
 			int offset=(int)Math.round((spoke-gate)*41.6);
 			int u=Math.abs(offset), d=(int)Math.floor(r)-49;
-			if (u<9) {
-				if (d>=-5) crossing(c,x,z,hue,offset,d);
-			} else if (u<=16) pier(c,x,z,hue,Math.abs(u-12),d);
-			else if (d>=-2) wicket(c,x,z,u,d);
-			PrismRelief.carve(c,x,z,u,d,vault(u),VELVET[hue],LENS[hue]);
+			int spring=vault(u);
+			if (u<=8 && (d==5 || d==6)) {
+				// Leave two slices for the portal plane where the oblique arches cross chunks.
+				portal(c,x,z,hue,Math.abs(x)>Math.abs(z)?Direction.Axis.Z:Direction.Axis.X,spring-2,u==8);
+			}
+			PrismRelief.carve(c,x,z,offset,d,spring,hue,BAND[hue],LENS[hue]);
 		}
 	}
 
 	private static int vault(int u) {
 		return 24-Math.max(0,u-1)/2-Math.max(0,u-3)-Math.max(0,u-6);
-	}
-
-	private static void crossing(KingdomCanvas c,int x,int z,int hue,int offset,int d) {
-		int u=Math.abs(offset), spring=vault(u);
-		if (d==5 || d==6) {
-			// Two radial slices overlap even on the four oblique arches.
-			portal(c,x,z,hue,Math.abs(x)>Math.abs(z)?Direction.Axis.Z:Direction.Axis.X,spring-2,u==8);
-		}
-		// The profile is carried through the whole reveal. Three shadow gaps separate
-		// the pale archivolts, the hanging keystone and the copper drip at the crown.
-		if (d<-4 || d>7) return;
-		int underside=spring+(d<0 ? -d : 0);
-		int parapet=34-Math.max(0,u-1)/2;
-		if (d>=-1) {
-			c.box(x,underside,z,x,parapet,z,ashlar(x,underside,z));
-			c.put(x,underside,z,d==2 || d==5 ? EDGE : SHADE);
-			if (d==2 || d==5) c.put(x,underside-1,z,u==0 ? SEA_LANTERN : EDGE);
-		}
-		if (d>=-3 && d<=0) {
-			c.box(x,underside,z,x,underside+2,z,d==-2 ? SHADE : LIGHT);
-			c.box(x,underside+3,z,x,underside+4,z,EDGE);
-			c.put(x,underside+5,z,SHADE);
-			if (d>=-1) c.box(x,underside+6,z,x,parapet-1,z,PIER);
-		}
-		if (d>=-2 && d<=7) {
-			c.box(x,parapet-1,z,x,parapet,z,SHADE);
-			c.put(x,parapet+1,z,GUTTER);
-			int ridge=4-Math.abs(d-2);
-			if (ridge>0) c.box(x,parapet+2,z,x,parapet+1+ridge,z,LEAD);
-			if (d==2) c.put(x,parapet+6,z,METAL);
-		}
-		if (d>=-3 && d<=-2 && u<=2) {
-			int base=25+u;
-			c.box(x,base,z,x,32-u,z,Blocks.CHISELED_STONE_BRICKS);
-			c.put(x,29,z,u==2 ? METAL : BAND[hue]);
-		}
-		// A luminous coat of arms sits over each opening, clear of the portal surface.
-		if (d==-3 && u<=5) c.box(x,25,z,x,35,z,SHADE);
-		if (d==-4 && u==5) c.box(x,26,z,x,34,z,METAL);
-		if (d==-4 && u<=4) {
-			c.put(x,25,z,u==0 ? SEA_LANTERN : METAL);
-			c.put(x,35,z,GUTTER);
-			for(int y=26;y<=34;y++) {
-				boolean motif=SIGNS[hue][34-y].charAt(4-offset)=='#';
-				c.put(x,y,z,motif?SEA_LANTERN:VELVET[hue]);
-			}
-		}
 	}
 
 	private static final Block PORTAL=BuiltInRegistries.BLOCK
@@ -181,155 +91,67 @@ final class PrismCourt {
 		}
 	}
 
-	private static void pier(KingdomCanvas c,int x,int z,int hue,int side,int d) {
-		int face=-7+Math.max(0,side-1)*2;
-		if (d<face) {
-			if (d>=face-2 && side<=2) {
-				c.put(x,0,z,Blocks.MOSS_BLOCK);
-				c.box(x,1,z,x,side==2 ? 2 : 1,z,Blocks.AZALEA_LEAVES);
-			}
-			return;
-		}
-		if (d<=7) {
-			c.box(x,1,z,x,33,z,PIER);
-			c.box(x,1,z,x,4,z,Blocks.TUFF_BRICKS);
-			c.box(x,5,z,x,6,z,EDGE);
-			if (d==face || d==7) {
-				for (int y=7;y<=32;y++) {
-					Block block=side==0 ? SHADE : side==1 ? EDGE : ashlar(x,y,z);
-					if (y==7 || y==24 || y==31) block=LIGHT;
-					if (side==0 && y>=10 && y<=22) block=y==10 || y==22 ? METAL : BAND[hue];
-					c.put(x,y,z,block);
-				}
-			}
-			c.put(x,25,z,EDGE);
-			c.put(x,32,z,EDGE);
-		}
-		// Chamfered lanterns stand above the buttresses. The rear third of the
-		// pier carries a lower roof over the village side of the gallery.
-		int a=Math.abs(d+2);
-		int ring=Math.max(side,a);
-		if (ring<=4) {
-			c.box(x,33,z,x,34,z,SHADE);
-			c.put(x,35,z,GUTTER);
-			c.put(x,36,z,EDGE);
-			if (ring<=3) {
-				boolean post=side>=2 && a>=2;
-				if (post) c.box(x,37,z,x,43,z,LIGHT);
-				else if (ring<=1) c.box(x,37,z,x,43,z,SEA_LANTERN);
-				else if (ring==2) c.box(x,37,z,x,43,z,LENS[hue]);
-			}
-			if (ring<=3) c.put(x,43,z,EDGE);
-			c.box(x,44,z,x,45,z,SHADE);
-			c.put(x,46,z,GUTTER);
-			int height=53-ring*2;
-			if (height>=47) c.box(x,47,z,x,height,z,a==side ? SHADE : LEAD);
-			if (ring==0) {
-				c.put(x,54,z,METAL);
-				c.put(x,55,z,END_ROD);
-			}
-		} else if (d>2 && d<=7) {
-			int roof=40-(d-2);
-			c.box(x,34,z,x,roof,z,EDGE);
-			c.put(x,roof+1,z,LEAD);
-		}
-	}
-
-	private static void wicket(KingdomCanvas c,int x,int z,int u,int d) {
-		int rise=21-u, bottom=15-rise*rise/3;
-		c.box(x,bottom,z,x,29,z,ashlar(x,20,z));
-		c.box(x,bottom,z,x,bottom+1,z,d<=0 ? LIGHT : SHADE);
-		c.put(x,bottom+2,z,EDGE);
-		if (d==-2) {
-			c.box(x,bottom+3,z,x,26,z,SHADE);
-			c.box(x,18,z,x,24-rise,z,rise<3 ? Blocks.IRON_BARS : EDGE);
-		}
-		c.box(x,27,z,x,28,z,EDGE);
-		c.put(x,29,z,SHADE);
-		int y=35-Math.abs(3-d);
-		c.box(x,30,z,x,y,z,LEAD);
-		if (d==3) c.put(x,y+1,z,GUTTER);
-	}
-
-	private static Block ashlar(int x,int y,int z) {
-		int seam=RealmLandscape.hash(x>>2,(z>>2)+y/4);
-		return seam%7==0 ? Blocks.ANDESITE : seam%5==0 ? Blocks.STONE : PIER;
-	}
-
-	/** The communal well is open on four sides. The seven panes of the lantern are backlit at night. */
+	// A low water house. A working draw chain hangs from the spindle inside the timber truss.
 	private static void well(KingdomCanvas c) {
-		for (int x=-6;x<=6;x++) for (int z=-6;z<=6;z++) {
-			int r=x*x+z*z;
-			if (r>35) continue;
-			c.put(x,0,z,r<8?PRISMARINE_BRICKS:Blocks.MOSSY_STONE_BRICKS);
-			if (r<=9) {
-				c.put(x,-1,z,r==0?SEA_LANTERN:PRISMARINE_BRICKS);
-				c.put(x,0,z,Blocks.WATER);
-			} else if (r<18) {
-				c.put(x,1,z,Math.min(Math.abs(x),Math.abs(z))<=1 ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICKS);
+		for(int x=-9;x<=9;x++) for(int z=-9;z<=9;z++) {
+			int a=Math.max(Math.abs(x),Math.abs(z)), b=Math.min(Math.abs(x),Math.abs(z));
+			if (a+b>13) continue;
+			if(a<=6 && a+b<=10) {
+				c.box(x,1,z,x,2,z,Blocks.STONE_BRICKS);
+				c.put(x,2,z,b==0 || b==a ? Blocks.COBBLESTONE : Blocks.ANDESITE);
+				if(a<=2) {
+					c.put(x,0,z,a==0 ? SEA_LANTERN : PRISMARINE_BRICKS);
+					c.box(x,1,z,x,2,z,Blocks.WATER);
+				} else if(a==3) {
+					c.put(x,3,z,b==3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS);
+					if(b<3) c.put(x,4,z,Blocks.STONE_BRICK_SLAB);
+				}
+			} else if(b>2) {
+				int seed=RealmLandscape.hash(x,z);
+				c.put(x,0,z,Blocks.MOSS_BLOCK);
+				c.put(x,1,z,a<8 ? Blocks.AZALEA_LEAVES : seed%3==0 ? Blocks.DANDELION : Blocks.SHORT_GRASS);
+				if(a<8 && b>3) c.put(x,2,z,seed%4==0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES);
 			}
 		}
 		for (int n=0;n<4;n++) {
 			var p=new KingdomLot(c,0,0,n);
-			p.box(4,1,4,4,7,4,Blocks.DARK_OAK_LOG);
-			p.box(4,1,4,4,2,4,Blocks.CHISELED_STONE_BRICKS);
-			p.box(-5,7,4,5,7,4,Blocks.STRIPPED_SPRUCE_WOOD);
-			p.box(4,6,5,4,7,5,Blocks.DARK_OAK_WOOD);
-			p.box(4,5,4,4,5,4,Blocks.SHROOMLIGHT);
-			p.stair(-3,6,4,Blocks.SPRUCE_STAIRS,net.minecraft.core.Direction.WEST);
-			p.stair(3,6,4,Blocks.SPRUCE_STAIRS,net.minecraft.core.Direction.EAST);
-			for (int u=-3;u<=3;u++) {
-				p.put(u,7,4,SEA_LANTERN);
-				p.put(u,7,5,LENS[u+3]);
-				p.put(u,6,5,Blocks.POLISHED_ANDESITE);
+			for (int i=-2;i<=2;i++) {
+				p.stair(i,1,7,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+				p.stair(i,2,6,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
 			}
-			p.box(4,1,5,4,1,5,Blocks.BARREL);
-			p.put(4,2,5,Blocks.LANTERN);
-			p.put(-4,1,5,Blocks.WATER_CAULDRON);
-			p.box(4,0,9,6,0,9,EDGE);
-			p.box(4,1,9,5,1,9,Blocks.DARK_OAK_SLAB);
-			p.put(6,1,9,Blocks.COBBLESTONE);
-			p.put(6,2,9,Blocks.LANTERN);
-			p.box(4,3,4,4,6,4,Blocks.STRIPPED_DARK_OAK_WOOD);
-			p.box(3,5,4,4,5,4,Blocks.DARK_OAK_WOOD);
-			p.box(4,5,3,4,5,4,Blocks.DARK_OAK_WOOD);
-			p.box(3,6,4,4,6,5,Blocks.STRIPPED_SPRUCE_WOOD);
-			p.box(4,6,3,5,6,4,Blocks.STRIPPED_SPRUCE_WOOD);
-			p.put(4,6,5,METAL);
-			p.put(4,7,5,SHADE);
-			p.box(4,8,4,4,8,6,Blocks.DARK_OAK_WOOD);
-			p.box(4,8,4,6,8,4,Blocks.DARK_OAK_WOOD);
-			for (int u=-6;u<=6;u++) {
-				p.put(u,8,6,LEAD);
-				p.put(u,8,7,Blocks.DEEPSLATE_TILE_SLAB);
-				p.put(u,9,6,GUTTER);
-				if (Math.abs(u)==5) {
-					p.put(u,7,6,Blocks.DARK_OAK_WOOD);
-					p.put(u,8,5,Blocks.DARK_OAK_WOOD);
+			p.box(3,1,6,3,2,7,Blocks.MOSSY_STONE_BRICKS);
+			p.put(3,3,6,Blocks.LANTERN);
+			p.stair(-3,2,7,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+			p.box(3,4,3,3,8,3,Blocks.STRIPPED_SPRUCE_LOG);
+			p.box(3,3,4,3,4,4,Blocks.ANDESITE);
+			p.box(4,3,3,4,4,3,Blocks.ANDESITE);
+			p.stair(3,5,4,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+			p.stair(4,5,3,Blocks.STONE_BRICK_STAIRS,Direction.WEST);
+			p.box(-4,9,3,4,9,3,Blocks.DARK_OAK_WOOD);
+			p.corbel(2,8,3,Blocks.SPRUCE_STAIRS,Direction.EAST);
+			p.corbel(-2,8,3,Blocks.SPRUCE_STAIRS,Direction.WEST);
+			p.hanging(0,8,3);
+			for (int i=-5;i<=5;i++) {
+				p.put(i,9,5,Blocks.STONE_BRICK_SLAB);
+				p.stair(i,10,5,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+				p.put(i,9,4,Blocks.STRIPPED_SPRUCE_WOOD);
+				if(Math.abs(i)<=3) {
+					p.put(i,10,4,SEA_LANTERN);
+					p.put(i,10,5,LENS[i+3]);
 				}
 			}
-			for (int r=5;r>=2;r--) {
-				int y=14-r;
-				for (int i=-r;i<=r;i++) {
-					p.put(i,y,r,LEAD);
-					if (Math.abs(i)==r) p.put(i,y+1,r,GUTTER);
-					else p.stair(i,y+1,r,Blocks.DEEPSLATE_TILE_STAIRS,net.minecraft.core.Direction.NORTH);
-				}
+			for (int r=4;r>=1;r--) for(int j=-r;j<=r;j++) {
+				p.put(j,14-r,r,Blocks.SPRUCE_PLANKS);
+				if(Math.abs(j)==r) p.put(j,15-r,r,Blocks.DARK_OAK_WOOD);
+				else p.stair(j,15-r,r,Blocks.SPRUCE_STAIRS,Direction.NORTH);
 			}
-			p.box(-2,13,2,2,13,2,METAL);
-			p.box(2,14,2,2,16,2,Blocks.DARK_OAK_WOOD);
-			p.box(-1,14,2,1,16,2,LENS[(n*2+1)%7]);
-			p.box(-2,17,2,2,17,2,SHADE);
 		}
-		c.box(-4,6,0,4,6,0,Blocks.DARK_OAK_WOOD);
-		c.box(0,4,0,0,5,0,Blocks.IRON_CHAIN);
-		c.put(0,3,0,Blocks.CAULDRON);
-		c.box(-1,13,-1,1,16,1,SEA_LANTERN);
-		c.box(-3,17,-3,3,17,3,GUTTER);
-		c.box(-2,18,-2,2,18,2,LEAD);
-		c.box(-1,19,-1,1,20,1,SHADE);
-		c.box(0,21,0,0,22,0,METAL);
-		c.put(0,23,0,END_ROD);
+		c.box(-3,8,0,3,8,0,Blocks.DARK_OAK_WOOD);
+		c.box(0,5,0,0,7,0,Blocks.IRON_CHAIN);
+		c.put(0,4,0,Blocks.CAULDRON);
+		c.box(-1,15,-1,1,15,1,Blocks.DARK_OAK_WOOD);
+		c.put(0,16,0,METAL);
+		c.put(0,17,0,END_ROD);
 	}
 
 	static void gate(KingdomCanvas c,int x,int z,int dx,int dz,Block colour,Block lens) {

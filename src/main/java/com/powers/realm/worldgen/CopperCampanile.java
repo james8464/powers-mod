@@ -37,6 +37,8 @@ final class CopperCampanile extends CastleStone {
 			if (turn==0 || turn==3) dial(face);
 			else louvres(face);
 		}
+		// The return ledge over the adjoining arcade rests on a stepped sandstone knee.
+		c.box(X+6,16,Z-14,X+6,19,Z-12,Blocks.CUT_SANDSTONE);
 		course(X,56,Z,0,12,IVORY);
 		course(X,57,Z,0,13,JADE);
 		course(X,58,Z,0,14,INLAY);
@@ -45,6 +47,7 @@ final class CopperCampanile extends CastleStone {
 		course(X,61,Z,15,15,FRESH);
 		for (int i=0;i<32;i++) {
 			int x=X+point(15,i), z=Z+point(15,i+8);
+			c.put(x,61,z,FRESH);
 			c.put(x,62,z,i%4==0 ? c.lamp : IVORY);
 			if (i%4==0) c.put(x,63,z,Blocks.QUARTZ_SLAB);
 		}
@@ -129,7 +132,7 @@ final class CopperCampanile extends CastleStone {
 			for (int y=38;y<top;y+=2) {
 				face.stair(x,y,11,Blocks.DARK_PRISMARINE_STAIRS,Direction.NORTH);
 				face.put(x,y,10,BRONZE);
-				if (i==1 || i==5) face.put(x,y-1,10,SHADOW);
+				if (i==1 || i==5 || i==3) face.put(x,y-1,10,SHADOW);
 			}
 			face.box(x,36,11,x,36,13,SHADOW);
 		}

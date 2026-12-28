@@ -30,6 +30,14 @@ final class StoneAtlas {
 		return LANCET[(y*7+depth)*19+u];
 	}
 
+	private static final byte[] HOURS = read("hours",35,39,9,"air","tuff_bricks","smooth_sandstone",
+			"polished_blackstone_bricks","polished_andesite","dark_oak_wood[axis=y]","chiseled_stone_bricks",
+			"stone_bricks","sea_lantern","deepslate_tiles","gilded_blackstone","gold_block");
+
+	static int clock(int x,int y,int depth) {
+		return HOURS[(y*9+depth)*35+x];
+	}
+
 	private static final byte[] OCELLUS = read("ocellus",41,41,5,
 			"air","polished_blackstone_bricks","gilded_blackstone","chiseled_deepslate",
 			"polished_blackstone","pearlescent_froglight[axis=y]","red_stained_glass",

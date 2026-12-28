@@ -30,7 +30,7 @@ final class RoyalFoundry extends CastleStone {
 				if (x<30) arch((x+6)*s,12,17,6,false,IVORY);
 			}
 			colonnade(s);
-			garden(31*s,48,8,11,Blocks.YELLOW_POPLAR_LEAVES);
+			if (s>0) garden(31,48,8,11,Blocks.YELLOW_POPLAR_LEAVES);
 			garden(47*s,57,6,10,Blocks.OAK_LEAVES);
 			garden(54*s,-32,6,11,Blocks.YELLOW_POPLAR_LEAVES);
 			garden(79*s,14,5,9,Blocks.FLOWERING_AZALEA_LEAVES);
@@ -321,6 +321,8 @@ final class RoyalFoundry extends CastleStone {
 			for (int z=-42;z<=-2;z+=10) lancet(23*s,27,z,true,3,16,c.glass,Blocks.CUT_SANDSTONE);
 			c.box(-22,45,Z+32*s,22,47,Z+35*s,COPPER);
 			c.box(-3,23,Z+26*s,3,31,Z+28*s,Blocks.AIR);
+			// The jambs support the ends of the lintel across the centre bay.
+			for (int t:SIDES) c.box(t*4,25,Z+25*s,t*4,27,Z+29*s,Blocks.CUT_SANDSTONE);
 			for (int x : SIDES) {
 				int u=26*s, v=Z+30*x;
 				c.box(u-3,22,v-3,u+3,57,v+3,STONE);

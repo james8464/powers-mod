@@ -26,11 +26,11 @@ import static net.minecraft.world.level.block.Blocks.WATER;
 
 /** The outer Middleworld is continuous with the old atlas. No player-triggered construction jobs. */
 final class KingdomLandscape {
-	private static final int RADIUS = 472;
+	private static final int RADIUS = 536;
 	private KingdomLandscape() {}
 
 	static boolean paint(RealmLandscape land) {
-		if (land.realm != RealmAtlas.BETWEEN || land.minZ > -1408) return false;
+		if (land.realm != RealmAtlas.BETWEEN || land.minZ >= ColourKingdom.GREEN.z()+RADIUS) return false;
 		if (contains(land, ColourKingdom.HUB_X, ColourKingdom.HUB_Z)) {
 			draw(land, ColourKingdom.HUB_X, ColourKingdom.HUB_Z, null);
 			return true;
@@ -76,10 +76,16 @@ final class KingdomLandscape {
 				double hills = ridgeHeight(cx,cz,hub,x,z);
 				double blend = Math.clamp((r-408)/58.0,0,1);
 				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
-				if (!hub && cross<=5 && r<=398) column(c,x,z,y,cross==5 ? c.base : GRAVEL);
+				double grade=hub ? 1 : OuterWards.grade(x,z);
+				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
+				if (!hub && cross<=5 && r<=500) {
+					column(c,x,z,y,OuterWards.road(c,x,z,cross,r,seed));
+					if(cross<2) OuterWards.steps(c,x,z,y,r);
+				}
 				else if (!hub && c.index==4 && y<=2 && bay(x,z)>-12)
 					column(c,x,z,y,seed%12==0 ? GRAVEL : Blocks.SANDSTONE);
-				else hillside(c,hub?7:c.index,x,z,y,seed,cross>12 && r<407);
+				else if(grade==0) column(c,x,z,y,streetGround(c,x,z,seed));
+				else hillside(c,hub?7:c.index,x,z,y,seed,cross>12 && (r<407 || grade<1));
 			}
 		}
 		if (hub) PrismCourt.paint(c.finished());
@@ -100,10 +106,13 @@ final class KingdomLandscape {
 			var road=new KingdomLot(c,0,0,side);
 			if (road.near(-11,241,11,276)) bridge(road);
 		}
-		woodland(c,hub,cx,cz);
+		woodland(c,hub,cx,cz,land);
 		Coastlines.town(c,hub);
 		if (hub) SkyFerry.paint(c);
-		else if (c.index==4) Tidefleet.paint(c);
+		else {
+			if (c.index==4) Tidefleet.paint(c);
+			OuterWards.paint(c);
+		}
 	}
 
 	// Only untouched turf takes ground cover. Doorsteps, canal banks and all paved cells stay bare.
@@ -113,17 +122,7 @@ final class KingdomLandscape {
 			int cell=index(x,z);
 			if (used[cell] || d<24 || r<87 || r>=217) continue;
 			int seed=hash(x+cx,z+cz);
-			double density=noise(x+cx,z+cz,6)+noise(x,z,14)*.6;
-			if (density<-.15 || seed%8>2+density*3) continue;
-			Block turf=streetGround(c,x,z,seed);
-			if (turf!=GRASS_BLOCK && turf!=MOSS_BLOCK && turf!=DIRT) continue;
-			int y=town[cell]+1;
-			if (density>.64 && seed%3!=1) {
-				Block leaves=c.index==5 ? Blocks.SPRUCE_LEAVES :
-						c.index==6 && seed%4==0 ? CHERRY_LEAVES : Blocks.AZALEA_LEAVES;
-				c.box(x,y,z,x,y+(density>.9 && seed%2==0 ? 1 : 0),z,leaves);
-			} else c.put(x,y,z,seed%7==1 ? KingdomGardens.flower(c.index) :
-					seed%5==1 ? Blocks.FERN : SHORT_GRASS);
+			InnerTerraces.verge(c,x,z,town[cell],seed,streetGround(c,x,z,seed));
 		}
 	}
 
@@ -133,14 +132,7 @@ final class KingdomLandscape {
 
 	// Each pair of houses sits on a level shelf. Change grade only in the gaps between lots.
 	static int terrace(int colour, int x, int z) {
-		int a=Math.abs(x), b=Math.abs(z), d=Math.min(a,b), r=Math.max(a,b);
-		if (d<=24 || r<=86 || r>=217) return 0;
-		int seed = hash(x < 0 ? -17 : 13, (z < 0 ? -19 : 29) + colour);
-		int first = seed%3;
-		int ridge = 3 + (seed/8)%5;
-		int elevation = Math.min(first + Math.max(0,d-87), ridge);
-		int edge = Math.min(Math.min(d-24,(r-86)/2),217-r);
-		return (colour==4 || seed%7==0 ? -1 : 1) * Math.min(edge,elevation);
+		return InnerTerraces.height(colour,x,z);
 	}
 
 	private static double bay(int x,int z) {
@@ -192,6 +184,13 @@ final class KingdomLandscape {
 
 	private static Block streetGround(KingdomCanvas c,int x,int z,int seed) {
 		double weather = noise(x,z,11) + noise(x,z,4)*.32;
+		if (Math.max(Math.abs(x),Math.abs(z))>86 && Math.min(Math.abs(x),Math.abs(z))>24
+				&& Math.max(Math.abs(x),Math.abs(z))<217) {
+			int h=terrace(c.index,x,z);
+			if (h<=-4 && weather<.22) return c.index==4 ? Blocks.CLAY : MOSS_BLOCK;
+			if (h>=6 && weather>.51) return c.index==1 || c.index==2 ? Blocks.SANDSTONE :
+					c.index==3 || c.index==6 ? Blocks.ROOTED_DIRT : Blocks.ANDESITE;
+		}
 		if (weather > -.32) return c.index == 3 && weather>.48 ? MOSS_BLOCK : GRASS_BLOCK;
 		return switch (c.index) {
 			case 1 -> seed%7 == 0 ? DIRT : Blocks.COARSE_DIRT;
@@ -251,18 +250,23 @@ final class KingdomLandscape {
 		}
 	}
 
-	private static void woodland(KingdomCanvas c,boolean hub,int cx,int cz) {
+	private static void woodland(KingdomCanvas c,boolean hub,int cx,int cz,RealmLandscape land) {
 		for (int i=Math.floorDiv(c.minX-16,12);i*12<c.minX+24;i++) {
 			for (int j=Math.floorDiv(c.minZ-16,12);j*12<c.minZ+24;j++) {
 				int seed=hash(i+cx,j+cz);
 				int x=i*12+seed%9, z=j*12+(seed/11)%9;
 				int r=Math.max(Math.abs(x),Math.abs(z));
 				if (!c.near(x-7,z-7,x+7,z+7) || Math.min(Math.abs(x),Math.abs(z))<17
-						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 401)) continue;
+						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
+				double grade=hub ? 1 : OuterWards.grade(x,z);
+				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
 				boolean dry=!hub && c.index==1;
 				if (noise(cx+x,cz+z,29)<(dry ? .27:-.55) || seed%8==0) continue;
-				int y=(int)Math.round(ridgeHeight(cx,cz,hub,x,z));
+				double blend=Math.clamp((r-408)/58.,0,1);
+				double high=blend==1 ? 0 : ridgeHeight(cx,cz,hub,x,z);
+				int y=(int)Math.round(high*(1-blend)+(blend==0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
+				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (y>(dry ? 16:38)) continue;
 				boolean pine=!hub && c.index==5;
 				boolean blossom=!hub && c.index==6 && seed%4!=0;

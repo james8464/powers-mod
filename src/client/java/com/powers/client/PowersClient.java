@@ -294,7 +294,9 @@ public class PowersClient implements ClientModInitializer {
 		registerRenderer(PowersEntities.FIRST_VESSEL,
 				context -> new PlayerLikeMobRenderer(context, "first_vessel", 0.65F));
 		registerRenderer(PowersEntities.ECHO_CLONE, EchoCloneRenderer::new);
-		registerRenderer(PowersEntities.KINGDOM_DEFENDER, KingdomDefenderRenderer::new);
+		registerRenderer(PowersEntities.KINGDOM_DEFENDER, context -> new KingdomDefenderRenderer<>(context));
+		registerRenderer(PowersEntities.KINGDOM_CITIZEN, context -> new KingdomDefenderRenderer<>(context));
+		registerRenderer(PowersEntities.KINGDOM_MERCHANT, context -> new KingdomDefenderRenderer<>(context));
 		registerRenderer(PowersEntities.SHADOW_COMPANION, ShadowCompanionRenderer::new);
 
 		// Join vanilla's survival-bar layer so extra heart/armour rows are known

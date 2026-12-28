@@ -1,0 +1,143 @@
+package com.powers.realm;
+
+import com.powers.PowersEntities;
+import com.powers.realm.worldgen.InnerTerraces;
+import com.powers.realm.worldgen.OuterWards;
+import com.powers.util.LoadedChunks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Permanent street addresses. The same household is never founded twice, even after moving. */
+final class KingdomPopulation {
+	private static final int RADIUS = 80;
+	private static final int BUDGET = 8;
+	private static final int MAX_TRIES = 24;
+
+	record Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo) {
+		boolean near(BlockPos player) {
+			return feet.distSqr(player) <= RADIUS * RADIUS;
+		}
+	}
+
+	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
+
+	private KingdomPopulation() {}
+
+	static List<Home> streets(ColourKingdom k) { return STREETS.get(k.ordinal()); }
+
+	private static List<Home> plan(ColourKingdom k) {
+		var homes = new ArrayList<Home>();
+		// Both walks are clear at two blocks from centre. Step out towards open shopfronts.
+		int[][] avenue = {{2, 89}, {-2, 96}, {3, 107}, {-2, 109}, {2, 117}, {-3, 122}, {2, 129},
+				{-3, 135}, {2, 143}, {-3, 171}, {3, 176}, {2, 184}, {-3, 191}, {3, 199}, {-3, 209}, {3, 217}};
+		int[] ward = {393, 400, 408, 419, 430, 439, 451, 462};
+		int[] lane = {28, 43, 67, 112, 133, 173, 199};
+		for (int side = 0; side < 4; side++) {
+			for (var pair : avenue) add(homes, k, side, pair[0], pair[1], false);
+			for (int z : ward) add(homes, k, side, homes.size() % 2 == 0 ? -3 : 3, z, false);
+			for (int x : lane) {
+				add(homes, k, side, x, 91, true);
+				add(homes, k, side, -x, 91, true);
+				add(homes, k, side, x, 155, true);
+				add(homes, k, side, -x, 155, true);
+			}
+		}
+		return List.copyOf(homes);
+	}
+
+	private static void add(List<Home> homes, ColourKingdom k, int side, int x, int z, boolean lane) {
+		for (int i = 0; i < side; i++) {
+			int oldX = x;
+			x = -z;
+			z = oldX;
+		}
+		int distance = Math.max(Math.abs(x), Math.abs(z));
+		int grade = distance > 380 ? OuterWards.streetHeight(k.ordinal(), side, distance)
+				: InnerTerraces.height(k.ordinal(), x, z);
+		BlockPos pos = new BlockPos(k.x() + x, 65 + grade, k.z() + z);
+		int cargo = Math.floorMod(x * 31 + z * 17 + k.ordinal(), 13);
+		homes.add(new Home(k, pos, lane != (side % 2 == 1), lane, "neighbour_" + k.id() + "_" + x + "_" + z, cargo));
+	}
+
+	// Called once per second. Rotate both queues so busy or obstructed streets cannot starve other wards.
+	static void tick(ServerLevel level, RealmLandmarkSavedData progress) {
+		var players = level.players();
+		if (players.isEmpty()) return;
+		int second = (int) (level.getGameTime() / 20);
+		int remaining = BUDGET;
+		int tries = MAX_TRIES;
+		String dimension = level.dimension().identifier().toString();
+		for (int n = 0; n < players.size(); n++) {
+			var player = players.get(Math.floorMod(second + n, players.size())).blockPosition();
+			for (var k : ColourKingdom.ALL) {
+				if (Math.abs(player.getX() - k.x()) > 462 + RADIUS || Math.abs(player.getZ() - k.z()) > 462 + RADIUS) continue;
+				var homes = streets(k);
+				for (int i = 0; i < homes.size(); i++) {
+					var home = homes.get(Math.floorMod(second * 17 + i, homes.size()));
+					if (!home.near(player) || progress.isComplete(dimension, home.id())
+							|| !level.isPositionEntityTicking(home.feet())) continue;
+					if (settle(level, home, progress) && --remaining == 0) return;
+					if (--tries == 0) return;
+				}
+			}
+		}
+	}
+
+	static boolean settle(ServerLevel level, Home home, RealmLandmarkSavedData progress) {
+		String dimension = level.dimension().identifier().toString();
+		if (progress.isComplete(dimension, home.id()) || !LoadedChunks.contains(level, home.feet())) return false;
+		BlockPos pos = streetLevel(level, home);
+		if (pos == null || level.getNearestPlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 3, false) != null)
+			return false;
+		var citizen = PowersEntities.KINGDOM_CITIZEN.create(level, EntitySpawnReason.STRUCTURE);
+		if (!KingdomDefenderPosts.place(level, pos, citizen)) return false;
+		citizen.settle(home.kingdom(), pos, home.eastWest());
+		citizen.setYRot((home.eastWest() ? 90 : 0) + (home.cargo() % 2 == 0 ? 180 : 0));
+		var item = cargo(home);
+		if (item != Items.AIR) {
+			citizen.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
+			citizen.setDropChance(EquipmentSlot.MAINHAND, 0);
+		}
+		if (!level.addFreshEntity(citizen)) return false;
+		progress.complete(dimension, home.id());
+		return true;
+	}
+
+	// Old saves can retain the previous cross-street shelf below the surveyed grade.
+	private static BlockPos streetLevel(ServerLevel level, Home home) {
+		for (int i = 0; i <= (home.terrace() ? 14 : 0); i++) {
+			var pos = home.feet().above(i % 2 == 0 ? i / 2 : -(i + 1) / 2);
+			if (level.getBlockState(pos.below()).isSolidRender()
+					&& level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())) return pos;
+		}
+		return null;
+	}
+
+	static Item cargo(Home home) {
+		return switch (home.cargo()) {
+			case 0, 1, 2 -> Items.AIR;
+			case 3 -> Items.BREAD;
+			case 4 -> Items.PAPER;
+			case 5 -> Items.APPLE;
+			case 6 -> Items.BOOK;
+			case 7 -> Items.LANTERN;
+			default -> switch (home.kingdom()) {
+				case RED -> home.cargo() % 2 == 0 ? Items.IRON_PICKAXE : Items.IRON_INGOT;
+				case ORANGE -> home.cargo() % 2 == 0 ? Items.SHEARS : Items.WOOL.orange();
+				case YELLOW -> home.cargo() % 2 == 0 ? Items.WHEAT : Items.CARROT;
+				case GREEN -> home.cargo() % 2 == 0 ? Items.OAK_SAPLING : Items.FEATHER;
+				case BLUE -> home.cargo() % 2 == 0 ? Items.COD : Items.FISHING_ROD;
+				case INDIGO -> home.cargo() % 2 == 0 ? Items.SPYGLASS : Items.COMPASS;
+				case VIOLET -> home.cargo() % 2 == 0 ? Items.ALLIUM : Items.GLASS_BOTTLE;
+			};
+		};
+	}
+}

@@ -32,15 +32,23 @@ final class WallWatch {
 				wall.put(0,h+2,r+1,c.lamp);
 			}
 		}
-		int peak=switch (c.index) {
+		// Lookouts, roofed bastions and harbour signals have different silhouettes.
+		boolean beacon=r==7 && (style+c.index)%3==0;
+		int peak=beacon ? beacon(p,r,top) : switch (c.index) {
 			case 0 -> style%2==0 || r==8 ? parapet(p,r,top) : spire(p,r,top,1);
-			case 1 -> parapet(p,r,top);
-			case 2 -> spire(p,r,top,2);
-			case 3 -> pavilion(p,r,top);
-			case 4 -> cupola(p,r,top);
+			case 1 -> r==9 ? cupola(p,r,top) : parapet(p,r,top);
+			case 2 -> r==7 ? gable(p,r,top) : spire(p,r,top,2);
+			case 3 -> style%3==2 ? gable(p,r,top) : pavilion(p,r,top);
+			case 4 -> r==9 ? spire(p,r,top,1) : cupola(p,r,top);
 			case 5 -> style%2==1 ? parapet(p,r,top) : spire(p,r,top,2);
-			default -> gable(p,r,top);
+			default -> r==8 || style%2!=0 ? pavilion(p,r,top) : gable(p,r,top);
 		};
+		if (beacon || (r==7 && style%2==0)) {
+			p.box(0,peak,0,0,peak+2,0,c.trim);
+			p.put(0,peak+3,0,c.lamp);
+			p.put(0,peak+4,0,HouseStyle.of(p).ridge());
+			return;
+		}
 		int height=peak+5+(r==9 ? 4 : 0);
 		p.box(0,peak,0,0,height,0,Blocks.DARK_OAK_FENCE);
 		int wind=style%2==0 ? 1 : -1;
@@ -50,6 +58,29 @@ final class WallWatch {
 			if (i==3) p.box(i*wind,height-2,0,i*wind,height-1,0,p.cloth());
 		}
 		p.put(0,height+1,0,Blocks.LANTERN);
+	}
+
+	private static int beacon(KingdomLot p,int r,int y) {
+		var m=HouseStyle.of(p);
+		layer(p,r+1,y,p.c.timber,m.post());
+		for (int face=0;face<4;face++) {
+			var wall=p.at(0,0,face);
+			wall.box(-4,y+1,r+1,4,y+1,r+1,m.foot());
+			for (int i=-3;i<=3;i++) wall.across(i,y+2,r+1,Blocks.IRON_BARS);
+			for (int s:CrownLandmarks.SIDES) {
+				wall.box(3*s,y+1,3,3*s,y+9,3,m.post());
+				wall.corbel(2*s,y+8,3,m.stair(),s<0 ? Direction.WEST : Direction.EAST);
+				wall.line(5*s,y+1,3,3*s,y+5,3,m.timber());
+			}
+			wall.box(-3,y+9,3,3,y+9,3,m.timber());
+			wall.box(-1,y+4,2,1,y+7,2,p.c.glass);
+		}
+		layer(p,3,y+2,m.foot(),m.timber());
+		layer(p,2,y+3,m.post(),m.foot());
+		p.box(-1,y+4,-1,1,y+7,1,p.c.lamp);
+		p.box(-2,y+8,-2,2,y+8,2,m.foot());
+		for (int i=0;i<=5;i++) layer(p,5-i,y+10+i,m.roof(),i==0 ? m.post() : m.ridge());
+		return y+16;
 	}
 
 	private static void layer(KingdomLot p,int reach,int y,Block inside,Block edge) {

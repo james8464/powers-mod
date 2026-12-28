@@ -160,9 +160,19 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
-Each walled town spans 481 blocks. Follow the north road from the arrival gate to the throne. The surrounding quarters have eight guard posts and eight merchants. Residents settle once when their chunks load with mob spawning enabled. The watch fights hostile mobs and respects the Middleworld truce. Amethyst suppresses its powers.
+**From the well to the outer wards**
 
-Each watch wears its own colours. Look for the crown, bell, sun, tree, anchor, compass or flower on its back. The seven original skins use the standard 64×64 wide-arm layout. Resource packs can replace them in `assets/powers/textures/entity/watch/` using `red.png`, `orange.png`, `yellow.png`, `green.png`, `blue.png`, `indigo.png` or `violet.png`. Existing guards pick up the new appearance. Buildings in chunks already saved keep their old layouts.
+One merchant from each kingdom meets at the Hub. Follow the flowers and the colour in the paving to find the matching gate. The white arch leads back to Heartway.
+
+Inside a kingdom, take the north road from the arrival gate to the throne. The walls enclose a 481-block town. The cross streets climb to workshops and descend into garden courts. Stone and timber stairs flank the steeper stretches. The tallest and lowest plots inside the walls differ by 17–22 blocks, depending on the kingdom.
+
+Cross any moat bridge and follow the steps through the pass. The four outer wards extend the inhabited area to roughly 1,000 blocks across. Look for the stream and footbridges between the two rows of workshops. One road in each kingdom passes through a clock tower. Take the south road in Emberwatch, west in Coppercross and Tidehaven, east in Sunspire and Nightglass, north in Elderbough and Irisfall.
+
+**People and trading**
+
+Each kingdom has eight guards, eight merchants and up to 208 local residents. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Use an empty hand to greet one. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
+
+Guards, merchants and residents wear their kingdom’s colours. Look for the crown, bell, sun, tree, anchor, compass or flower on its back. The seven original skins use the standard 64×64 wide-arm layout. Resource packs can replace them in `assets/powers/textures/entity/watch/` using `red.png`, `orange.png`, `yellow.png`, `green.png`, `blue.png`, `indigo.png` or `violet.png`. Existing guards pick up the new appearance. Previously settled villagers keep their trades and appearance. Use a fresh world for the complete terrain and building changes. Saved chunks retain their original heights and can meet new streets at a different level.
 
 **Personal watch skins**
 

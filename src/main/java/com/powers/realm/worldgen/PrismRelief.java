@@ -1,116 +1,135 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 
-/** Carving on the courtyard side of the ferry arches. Positive depth runs out of the court. */
+import static net.minecraft.world.level.block.Blocks.ANDESITE;
+import static net.minecraft.world.level.block.Blocks.AZALEA_LEAVES;
+import static net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.COBBLESTONE;
+import static net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA_LEAVES;
+import static net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE;
+import static net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.MOSS_BLOCK;
+import static net.minecraft.world.level.block.Blocks.OAK_LEAVES;
+import static net.minecraft.world.level.block.Blocks.OXEYE_DAISY;
+import static net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE;
+import static net.minecraft.world.level.block.Blocks.POLISHED_TUFF;
+import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
+import static net.minecraft.world.level.block.Blocks.SHORT_GRASS;
+import static net.minecraft.world.level.block.Blocks.SMOOTH_STONE;
+import static net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+import static net.minecraft.world.level.block.Blocks.STONE_BRICK_SLAB;
+import static net.minecraft.world.level.block.Blocks.TUFF_BRICKS;
+import static net.minecraft.world.level.block.Blocks.WOOL;
+
+/** The eight ferry doors set into one pale curtain wall. The raised gardens and carved
+ * stems leave an open arcade between neighbouring colours, all the way to the village. */
 final class PrismRelief {
-	private static final Block INK=Blocks.DEEPSLATE_TILES;
-	private static final Block SLATE=Blocks.POLISHED_DEEPSLATE;
-	private static final Block STONE=Blocks.POLISHED_ANDESITE;
-	private static final Block SALT=Blocks.POLISHED_CALCITE_BRICKS;
-	private static final Block BONE=Blocks.SMOOTH_QUARTZ;
-	private static final Block BRONZE=Blocks.CUT_COPPER.waxed().exposed();
-	private static final Block TEAL=Blocks.CUT_COPPER.waxed().weathered();
-	private static final Block GLOW=Blocks.OCHRE_FROGLIGHT;
-	private static final Block FRET=Blocks.CHISELED_TUFF_BRICKS;
-
 	private PrismRelief() {}
 
-	static void carve(KingdomCanvas c,int x,int z,int u,int depth,int spring,Block cloth,Block glass) {
-		if (depth>4 || u>16) return; // The two portal slices start at depth five.
-		if (u<=8) {
-			int seams=Math.abs(depth-1);
-			if (u==8 && depth>=-3) {
-				c.box(x,1,z,x,spring,z,seams==1 ? SALT : SLATE);
-				c.put(x,1,z,FRET);
-				c.put(x,3,z,BRONZE);
-				if (seams==0 || seams==3) c.box(x,4,z,x,spring-2,z,cloth);
-				c.put(x,spring-1,z,BRONZE);
+	private static final Block[] PETALS={WOOL.red(),WOOL.orange(),WOOL.yellow(),WOOL.lime(),
+			WOOL.lightBlue(),WOOL.blue(),WOOL.magenta(),WOOL.white()};
+
+	static void carve(KingdomCanvas c,int x,int z,int offset,int d,int spring,int hue,Block stone,Block glass) {
+		int u=Math.abs(offset);
+		if (u<9) {
+			// Three offset orders. A continuous coloured lining hides the sides of the obsidian frame.
+			if(d< -3 || d>7) return;
+			int under=spring+Math.max(0,1-d);
+			if(d>=0) {
+				c.box(x,under,z,x,31,z,STONE_BRICKS);
+				c.put(x,under,z,d==0 || d==3 ? POLISHED_ANDESITE : ANDESITE);
+				if (d>=4 && d<=6) c.put(x,spring-1,z,stone);
+			} else {
+				c.box(x,under,z,x,under+2,z,d==-2 ? ANDESITE : SMOOTH_STONE);
+				c.put(x,under+3,z,STONE_BRICK_SLAB);
 			}
-			if (depth>=-3) {
-				// Three bands running over the soffit, starting at the jamb returns.
-				int low=spring-1;
-				Block trim=depth==4 || depth==0 ? BRONZE : depth==3 || depth==-1 ? INK : STONE;
-				c.box(x,low,z,x,spring+Math.max(0,-depth),z,trim);
-				if (depth==2 || depth==-2) c.put(x,low-1,z,u==0 || u==6 ? GLOW : SALT);
-				if (depth==1) c.put(x,low,z,u%3==0 ? GLOW : cloth);
+			if (d==4 || d==3) c.put(x,spring-2,z,d==4 ? stone : glass);
+			if (u==8 && d>=-2) {
+				c.box(x,1,z,x,under,z,d==3 ? glass : d==4 ? stone : d==-1 ? SMOOTH_STONE : STONE_BRICKS);
+				c.box(x,1,z,x,3,z,TUFF_BRICKS);
 			}
-			if (depth>=-6 && depth<=-4) {
-				int y=spring+(depth==-4 ? 0 : 1);
-				c.box(x,y,z,x,y+1,z,depth==-5 ? INK : depth==-4 ? SALT : BRONZE);
-				c.put(x,y+2,z,depth==-6 ? Blocks.POLISHED_DEEPSLATE_SLAB : SLATE);
-				if (depth==-5 && u<=5) {
-					if (u>=4) c.box(x,y+2,z,x,24,z,INK);
-					if (u==5) c.box(x,25,z,x,34,z,BRONZE);
-					c.put(x,35,z,TEAL);
-					c.put(x,36,z,Blocks.DEEPSLATE_TILE_SLAB);
+			if (d==-3 && u<=1) {
+				c.box(x,26,z,x,29,z,CHISELED_STONE_BRICKS);
+				c.put(x,27,z,u==0 ? SEA_LANTERN : stone);
+			}
+		} else if (u>=17) {
+			if(d<0 || d>7) return;
+			int arch=16-Math.max(0,20-u)*2;
+			c.box(x,arch,z,x,31,z,STONE_BRICKS);
+			c.put(x,arch,z,d%3==0 ? POLISHED_ANDESITE : MOSSY_STONE_BRICKS);
+			if (d==0 || d==7) for(int y=arch+2;y<=30;y++) {
+				c.put(x,y,z,stonework(x,y,z));
+			}
+		} else {
+			int face=u==9 || u==16 ? -3 : u==10 || u==15 ? -2 : 0;
+			if (d>=face && d<=7) {
+				c.box(x,1,z,x,31,z,STONE_BRICKS);
+				c.box(x,1,z,x,3,z,TUFF_BRICKS);
+				if (d==face || d==7) for(int y=3;y<=30;y++) {
+					c.put(x,y,z,face==-3 ? SMOOTH_STONE : stonework(x,y,z));
 				}
-				if (depth==-6 && u<=5) {
-					int bottom=22+u/2;
-					c.put(x,bottom,z,u==0 ? GLOW : BRONZE);
-					c.box(x,bottom+1,z,x,25,z,u==0 || u==5 ? BRONZE : cloth);
+				if (d==face && u==9) {
+					c.box(x,6,z,x,24,z,stone);
+					c.put(x,25,z,SEA_LANTERN);
+				}
+				if (d==face && u==16) c.box(x,11,z,x,27,z,POLISHED_ANDESITE);
+			}
+			if(d<face && d>=face-2 && u<=10) {
+				c.box(x,1,z,x,3+face-d,z,POLISHED_TUFF);
+				c.put(x,4+face-d,z,STONE_BRICK_SLAB);
+			}
+		}
+		if(d>=-1 && d<=8) {
+			c.put(x,30,z,ANDESITE);
+			c.put(x,31,z,STONE_BRICKS);
+			c.put(x,32,z,d<=0 || d>=7 ? POLISHED_ANDESITE : SMOOTH_STONE);
+			if (d==0 || d==7) {
+				c.put(x,33,z,STONE_BRICK_SLAB);
+				if (u%4<2) {
+					c.box(x,33,z,x,34,z,STONE_BRICKS);
+					c.put(x,35,z,STONE_BRICK_SLAB);
 				}
 			}
 		}
-
-		// Deep spreading plinth, paired pilasters and a lit window with a copper hood.
-		if (u>=6 && u<=10 && depth>=-9 && depth<=-3) {
-			int edge=Math.abs(u-8), fore=Math.max(0,-depth-6);
-			int bevel=edge+fore;
-			if (bevel<=4) {
-				c.box(x,1,z,x,5-bevel,z,bevel>=3 ? Blocks.TUFF_BRICKS : SLATE);
-				c.put(x,6-bevel,z,bevel==4 ? Blocks.POLISHED_TUFF_SLAB : STONE);
-			}
-			if (edge<=1 && depth>=-7) {
-				c.box(x,5,z,x,13,z,edge==0 ? INK : SALT);
-				c.put(x,5,z,BRONZE);
-				c.put(x,12,z,BRONZE);
-				if (edge==0) c.box(x,6,z,x,11,z,depth==-7 ? glass : GLOW);
-			}
-			if (depth>=-7 && bevel<=2) {
-				c.put(x,14,z,SLATE);
-				c.put(x,15,z,BRONZE);
-				c.box(x,16,z,x,19-edge*2,z,edge==0 ? cloth : INK);
-			}
-			if (depth==-8 && edge==0) {
-				c.box(x,4,z,x,5,z,FRET);
-				c.put(x,6,z,Blocks.LANTERN);
-				c.box(x,13,z,x,14,z,INK);
-				c.put(x,15,z,TEAL);
-				c.put(x,16,z,Blocks.DEEPSLATE_TILE_SLAB);
-			}
+		if(u>=9 && u<=16 && d>=-8 && d<=0) {
+			garden(c,x,z,offset,d,hue,stone,glass);
 		}
+	}
 
-		// A second, taller buttress carries a projecting lantern. Its cut corners leave
-		// the narrow side arches readable instead of walling off the ring walk.
-		if (u>=10 && u<=15 && depth<=-6) {
-			int flank=Math.abs(u-12), out=-depth-7;
-			int step=flank+Math.max(0,out);
-			if (step>4) return;
-			c.box(x,1,z,x,5-step,z,Blocks.TUFF_BRICKS);
-			c.put(x,6-step,z,step==4 ? Blocks.POLISHED_TUFF_SLAB : FRET);
-			if (step<=2) {
-				int cap=23-flank*2;
-				c.box(x,5,z,x,cap,z,flank==0 ? SLATE : STONE);
-				c.put(x,6,z,BRONZE);
-				c.put(x,cap,z,TEAL);
-				if (flank==1) c.box(x,8,z,x,18,z,SALT);
-				if (flank==0) {
-					c.box(x,9,z,x,20,z,out==2 ? glass : out==1 ? GLOW : cloth);
-					c.put(x,14,z,BRONZE);
-				}
-				c.put(x,cap+1,z,Blocks.DEEPSLATE_TILE_SLAB);
+	private static Block stonework(int x,int y,int z) {
+		double moss=RealmLandscape.noise(x+y/3,z-y,5)+.2*RealmLandscape.noise(x,z+y,2);
+		return moss>.37 ? y<8 ? MOSSY_COBBLESTONE : MOSSY_STONE_BRICKS :
+				moss<-.4 ? ANDESITE : moss<.13 ? COBBLESTONE : STONE_BRICKS;
+	}
+
+	// A climbing rose trained up each jamb. The two stems part at different heights,
+	// with a mix of open flowers and buds. Petals stand clear of the green espalier.
+	private static void garden(KingdomCanvas c,int x,int z,int offset,int d,int hue,Block stone,Block glass) {
+		int u=Math.abs(offset),seed=RealmLandscape.hash(x,z);
+		if(d< -5) {
+			c.put(x,0,z,MOSS_BLOCK);
+			c.put(x,1,z,d==-6 ? AZALEA_LEAVES : seed%4==0 ? OXEYE_DAISY : SHORT_GRASS);
+			if(d==-6 && u!=16) c.put(x,2,z,seed%6==0 ? FLOWERING_AZALEA_LEAVES : OAK_LEAVES);
+			return;
+		}
+		int high=offset<0 ? 20+hue%4 : 24-(hue+1)%5;
+		int fork=offset<0 ? 10-hue%3 : 12+hue%3;
+		for (int y=1;y<=high+3;y++) {
+			int stalk=13+(int)Math.round(1.48*Math.sin((y+2*hue+offset/9)*.36));
+			if(d>=-4 && d<=-2 && y<=high && Math.abs(stalk-u)<= (d==-4 ? 0 : 1)) {
+				c.put(x,y,z,d==-2 ? MOSS_BLOCK : OAK_LEAVES);
 			}
-			if (flank==0 && out==3) {
-				c.box(x,3,z,x,4,z,INK);
-				c.put(x,5,z,Blocks.LANTERN);
-				c.put(x,21,z,FRET);
-				c.box(x,17,z,x,20,z,Blocks.IRON_CHAIN);
-				c.put(x,16,z,BRONZE);
-				c.put(x,15,z,GLOW);
-				c.put(x,14,z,Blocks.DEEPSLATE_TILE_SLAB);
-			}
+			if(d>=-4 && (y==fork-3 || y==high-4) && u>=11 && u<=15)
+				c.put(x,y,z,d==-4 ? AZALEA_LEAVES : MOSS_BLOCK);
+			int a=Math.abs(u-(offset<0 ? 12 : 14)), b=Math.abs(y-high);
+			int e=Math.abs(u-(offset<0 ? 14 : 11)), f=Math.abs(y-fork);
+			if(b>f) { a=e; b=f; }
+			if(a*a+b*b>6 || d==0) continue;
+			if(d==-5 && a+b>1) continue;
+			Block petal=d==-5 ? glass : d==-4 && a+b<2 ? SEA_LANTERN :
+					d==-4 && a*b>0 ? PETALS[hue] : stone;
+			c.put(x,y,z,petal);
 		}
 	}
 }

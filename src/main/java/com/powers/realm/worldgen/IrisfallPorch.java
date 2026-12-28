@@ -68,8 +68,8 @@ final class IrisfallPorch {
 				c.box(x,4,31,x,12,31,BEAM);
 				c.box(x,5,32,x,10,32,CEDAR);
 				c.box(x-1,10,31,x+1,11,32,PINK);
-				c.line(x,8,31,x-3*s,11,31,BEAM);
-				c.line(x,8,31,x+3*s,11,31,BEAM);
+				hall.brace(x,8,31,x-3*s,11,31,BEAM);
+				hall.brace(x,8,31,x+3*s,11,31,BEAM);
 				c.box(x,10,29,x,11,35,BEAM);
 				c.put(x,3,33,Blocks.LANTERN);
 			}
@@ -145,7 +145,7 @@ final class IrisfallPorch {
 			if (d>8) c.box(x,12,31,x,14,32,CEDAR);
 			if (d%4==0) {
 				c.box(x,15,28,x,y-1,28,CEDAR);
-				c.line(x,y-6,29,x,y-1,33,BEAM);
+				hall.brace(x,y-6,29,x,y-1,33,BEAM);
 				c.box(x,y-2,27,x,y-1,34,BEAM);
 				pendant(x,y-2,34,5);
 			}
@@ -159,8 +159,8 @@ final class IrisfallPorch {
 			c.box(x-3,17,29,x+3,17,29,LEAF);
 			c.put(x,18,29,Blocks.LANTERN);
 		}
-		c.line(16,22,29,22,28,29,BEAM);
-		c.line(32,22,29,26,28,29,BEAM);
+		hall.brace(16,22,29,22,28,29,BEAM);
+		hall.brace(32,22,29,26,28,29,BEAM);
 		c.box(28,32,19,30,45,21,BRICK);
 		c.box(27,44,18,31,44,22,BEAM);
 		c.put(29,46,20,SLAB);
@@ -192,7 +192,14 @@ final class IrisfallPorch {
 			int u=x+(int)Math.round(Math.sin(angle)*10),v=z+(int)Math.round(Math.cos(angle)*10);
 			c.box(u,14,v,u,34,v,BEAM);
 			c.box(u,28,v,u,32,v,CEDAR);
-			c.line(u,32,v,x,30,z,BEAM);
+			// Stepped tie beams meet the centre post edge to edge even on the diagonals.
+			int lastX=u,lastZ=v;
+			for (int j=1;j<=10;j++) {
+				int tx=u+(x-u)*j/10,tz=v+(z-v)*j/10;
+				c.box(lastX,32-j/5,lastZ,tx,32-(j-1)/5,tz,BEAM);
+				lastX=tx;
+				lastZ=tz;
+			}
 			c.box(u,14,v,u,16,v,BLOSSOM);
 		}
 		c.box(x+7,15,z-1,x+11,20,z+1,Blocks.AIR);

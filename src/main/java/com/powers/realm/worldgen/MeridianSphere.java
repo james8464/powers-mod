@@ -49,7 +49,7 @@ final class MeridianSphere extends CrownSculpture {
 			c.box(x,Y+y,Z-2,x,Y+y,Z+2,GILT);
 			if (i%5==0) {
 				int r=i%20==0?4:2;
-				c.line(x,Y+y,Z+2,round((27-r)*a),Y+round((27-r)*b),Z+2,i%20==0?GOLD_BLOCK:BRASS);
+				brace(x,Y+y,Z+2,round((27-r)*a),Y+round((27-r)*b),Z+2,i%20==0?GOLD_BLOCK:BRASS);
 			}
 			x=round(22*a);
 			int z=round(24*b);

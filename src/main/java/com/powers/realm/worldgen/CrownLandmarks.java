@@ -31,6 +31,7 @@ abstract class CrownLandmarks {
 		CrownSculpture.fit(c);
 		new PalaceRoofs(c).build();
 		CrownForecourts.paint(c);
+		CrownWing.fit(c);
 		RoyalDais.paint(c);
 	}
 
@@ -68,6 +69,18 @@ abstract class CrownLandmarks {
 
 	static int chord(int radius, int offset) {
 		return (int)Math.sqrt(radius * (radius + 1) - offset * offset);
+	}
+
+	/** Tie adjacent slices of a sloping beam together across the face, including steep pitches. */
+	void brace(int x,int y,int z,int u,int v,int w,Block timber) {
+		int steps=Math.max(1,Math.max(Math.abs(x-u),Math.abs(z-w)));
+		int previous=y;
+		for (int i=0;i<=steps;i++) {
+			double t=(double)i/steps;
+			int a=x+(int)Math.round((u-x)*t), b=y+(int)Math.round((v-y)*t), d=z+(int)Math.round((w-z)*t);
+			c.box(a,previous,d,a,b,d,timber);
+			previous=b;
+		}
 	}
 
 	void post(int x, int z, int floor, int h, Block stone) {
@@ -144,8 +157,10 @@ abstract class CrownLandmarks {
 				for (int i=-3;i<=3;i++) {
 					int span=Math.abs(i)==3 ? 1 : Math.abs(i)==2 ? 2 : 3;
 					for (int s : SIDES) {
-						c.put(x+i,y+span*s,z,Blocks.CUT_COPPER.waxed().exposed());
-						c.put(x+i,y+i/2,z+span*s,Blocks.POLISHED_DEEPSLATE_SLAB);
+						int shoulder=Math.min(3,span+1);
+						c.box(x+i,y+span*s,z,x+i,y+shoulder*s,z,Blocks.CUT_COPPER.waxed().exposed());
+						c.box(x+i,y+i/2,z+span*s,x+i,y,z+shoulder*s,Blocks.POLISHED_DEEPSLATE_SLAB);
+						if(Math.abs(i)==3) c.box(x+i,y-1,z,x+i,y+1,z,Blocks.CUT_COPPER.waxed().exposed());
 					}
 				}
 				c.box(x,y-2,z,x,y+2,z,Blocks.IRON_CHAIN);
@@ -172,14 +187,19 @@ abstract class CrownLandmarks {
 						c.index==1 ? Blocks.RED_SANDSTONE_SLAB : Blocks.SANDSTONE_SLAB;
 				c.box(x-3,y,z,x+3,y,z,metal);
 				c.box(x,y,z-3,x,y,z+3,metal);
-				course(x,y,z,3,3,metal);
+				course(x,y,z,2,3,metal);
+				int pin=y+Math.min(4,drop);
+				c.box(x-2,pin,z,x+2,pin,z,metal);
+				c.box(x,pin,z-2,x,pin,z+2,metal);
 				for (int s:SIDES) {
 					c.put(x+s*3,y,z,c.base);
 					c.put(x,y,z+s*3,c.base);
 					c.put(x+s*3,y+1,z,Blocks.LANTERN);
 					c.put(x,y+1,z+s*3,Blocks.LANTERN);
-					c.line(x+3*s,y+1,z+1,x,y+Math.min(4,drop),z,Blocks.IRON_CHAIN);
-					c.line(x+1,y+1,z+3*s,x,y+Math.min(4,drop),z,Blocks.IRON_CHAIN);
+					if(pin>y+1) {
+						c.box(x+2*s,y+1,z,x+2*s,pin-1,z,Blocks.IRON_CHAIN);
+						c.box(x,y+1,z+2*s,x,pin-1,z+2*s,Blocks.IRON_CHAIN);
+					}
 				}
 			}
 		}

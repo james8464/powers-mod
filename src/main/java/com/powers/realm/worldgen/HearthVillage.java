@@ -54,22 +54,21 @@ final class HearthVillage {
 			int dye=hue(sector);
 			int seed=RealmLandscape.hash(x,z);
 			if (r<54) {
-				double run = Math.abs(r-36)+bend;
-				Block paving = bend<-.56 ? Blocks.MOSSY_COBBLESTONE : seed%11==0 ? Blocks.ANDESITE
-						: seed%7==0 ? Blocks.COBBLESTONE : bend>.31 ? Blocks.STONE_BRICKS : Blocks.STONE;
-				if (side<2.6) paving = seed%8==0 ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE;
-				if (run<.62 || Math.abs(r-12)<.47) paving=Blocks.POLISHED_ANDESITE;
-				if (r>16 && side<3.8) {
-					int step=Math.abs(Math.floorMod((int)Math.round(r)+4,8)-4);
-					if (side>=3) paving=step==0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_TUFF;
-					else if (side>=2.2) paving=step==0 && r>25 ? Blocks.OCHRE_FROGLIGHT : Blocks.POLISHED_ANDESITE;
-					else if (side<.46 && step==0 || r>38 && step+side<1.7) paving=colours[dye];
+				// Keep the well square open and let a fine strip of colour trace the garden edge.
+				double lip=r-32-bend*1.6;
+				double joints=RealmLandscape.noise(x,z,2);
+				Block paving=bend>.44 ? Blocks.ANDESITE : bend<-.5 ? Blocks.STONE :
+						joints>.27 ? Blocks.COBBLESTONE : Blocks.SMOOTH_STONE;
+				if(bend<-.36 && joints<-.05) paving=Blocks.MOSSY_COBBLESTONE;
+				if(side<4.6) paving=joints<-.32 ? Blocks.ANDESITE : Blocks.SMOOTH_STONE;
+				if (r>29 && side>=4.6 && side<5.7) paving=Blocks.STONE_BRICKS;
+				if (Math.abs(lip)<.6 && side>=5.7) paving=colours[dye];
+				if (lip>=.6 && side>=5.7 && side<r*.305) {
+					paving=bend>.21 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
+					if (seed%3!=1) c.put(x,1,z,seed%16==0 ? Blocks.OXEYE_DAISY :
+							seed%13==0 ? Blocks.AZURE_BLUET : Blocks.SHORT_GRASS);
 				}
 				c.put(x,0,z,paving);
-				if (run<5 && side>7.5 && seed%5==0) {
-					c.put(x,0,z,Blocks.GRASS_BLOCK);
-					c.put(x,1,z,seed%3==0 ? Blocks.AZALEA_LEAVES : Blocks.SHORT_GRASS);
-				}
 				continue;
 			}
 			boolean spoke = side < 3.3 + bend && r<72;

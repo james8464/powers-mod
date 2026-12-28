@@ -42,7 +42,10 @@ final class EmberFalcon extends CrownSculpture {
 		for (int s:SIDES) {
 			taper(RED,s*8,87,-4,4,s*5,76,-6,3);
 			taper(HONEY,s*5,76,-6,2,s*6,73,-1,1);
-			for (int k=-1;k<=1;k++) taper(HONEY,s*6,73,-2,1,s*(6+k*2),71,2,0);
+			for (int k=-1;k<=1;k++) {
+				taper(HONEY,s*6,73,-2,1,s*(6+k*2),71,2,0);
+				c.put(s*(6+k*2),71,1,HONEY);
+			}
 			for (int i=0;i<3;i++) taper(CREAM,0,82+4*i,11,1,s*7,86+i*4,7,1);
 		}
 		// The head turns west. A pale feather collar separates it from the breast.
@@ -75,7 +78,7 @@ final class EmberFalcon extends CrownSculpture {
 		taper(RED,s*31,111+lift,-11,5,s*47,111+lift,-18,3);
 		taper(EDGE,s*8,95,0,3,s*30,113+lift,-7,2);
 		taper(CREAM,s*8,96,2,1,s*30,114+lift,-5,1);
-		taper(CREAM,s*30,114+lift,-5,1,s*49,113+lift,-15,0);
+		taper(CREAM,s*30,114+lift,-5,1,s*49,113+lift,-15,1);
 	}
 
 	private void gallery(int s) {

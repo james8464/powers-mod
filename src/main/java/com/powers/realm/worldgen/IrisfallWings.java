@@ -75,10 +75,10 @@ final class IrisfallWings {
 				c.box(a-2,2,z+3*s,a+2,2,z+3*s,Blocks.DARK_OAK_SLAB);
 				c.put(a,4,z+2*s,Blocks.CHERRY_LEAVES);
 			}
-			c.line(x+15*side,7,z+2*s,x+9*side,13,z+2*s,CEDAR);
-			c.line(x+9*side,15,z+2*s,x+4*side,21,z+2*s,BEAM);
-			c.line(x+3*side,22,z+2*s,x,25,z+2*s,PINK);
-			c.line(x+8*side,21,z+3*s,x+4*side,25,z+3*s,BEAM);
+			court.brace(x+15*side,7,z+2*s,x+9*side,13,z+2*s,CEDAR);
+			court.brace(x+9*side,15,z+2*s,x+4*side,21,z+2*s,BEAM);
+			court.brace(x+3*side,22,z+2*s,x,25,z+2*s,PINK);
+			court.brace(x+8*side,21,z+3*s,x+4*side,25,z+3*s,BEAM);
 		}
 		court.finial(x,31,z+2*s,6);
 		if (s==1) porch(x,z);
@@ -102,7 +102,7 @@ final class IrisfallWings {
 			int a=x+5*s;
 			c.box(a,1,z+5,a,7,z+5,BEAM);
 			c.box(a-1,1,z+4,a+1,2,z+6,BRICK);
-			c.line(a,4,z+5,x+s,8,z+5,CEDAR);
+			court.brace(a,4,z+5,x+s,8,z+5,CEDAR);
 			c.box(a,6,z+2,a,6,z+7,BEAM);
 			court.lantern(a,6,z+7,3);
 		}
@@ -125,13 +125,13 @@ final class IrisfallWings {
 				int a=u*s;
 				c.box(a,7,z,a,20,z,BEAM);
 				c.box(a,9,z,a,9,z,PINK);
-				c.line(a,13,z,(u-5)*s,18,z,CEDAR);
-				c.line(a,13,z,(u+5)*s,18,z,CEDAR);
+				court.brace(a,13,z,(u-5)*s,18,z,CEDAR);
+				court.brace(a,13,z,(u+5)*s,18,z,CEDAR);
 				c.box(a-1,7,z-1,a+1,7,z+1,BRICK);
 			}
 			c.box(43*s,18,z,65*s,18,z,BEAM);
-			c.line(44*s,18,z,54*s,28,z,BEAM);
-			c.line(64*s,18,z,54*s,28,z,BEAM);
+			court.brace(44*s,18,z,54*s,28,z,BEAM);
+			court.brace(64*s,18,z,54*s,28,z,BEAM);
 			c.box(54*s,19,z,54*s,29,z,CEDAR);
 			court.lantern(54*s,18,z,6);
 			if (z==-12 || z==-30 || z==6) continue;
@@ -231,7 +231,7 @@ final class IrisfallWings {
 			int x=78+5*s;
 			c.box(x,3,6,x,15,6,BEAM);
 			c.box(x,8,7,x,13,7,RIB);
-			c.line(x,8,7,x-4*s,12,7,BEAM);
+			court.brace(x,8,7,x-4*s,12,7,BEAM);
 			court.lantern(x,13,8,6);
 		}
 		for (int z : new int[]{-25,-19,-6,0}) inkBed(z);
@@ -282,7 +282,7 @@ final class IrisfallWings {
 				int offset=z+dir*(e-1);
 				c.box(front-1,1,offset,front-1,top-2*e,offset,BEAM);
 				c.box(front-2,1,offset-1,front,3,offset+1,BRICK);
-				c.line(front-1,top-2*e-4,offset,front-1,top-e-1,z+dir*2,CEDAR);
+				court.brace(front-1,top-2*e-4,offset,front-1,top-e-1,z+dir*2,CEDAR);
 				c.box(front-2,8,offset,front-2,14,offset,Blocks.CHERRY_PLANKS);
 				court.lantern(front-2,8,offset,4);
 			}

@@ -42,39 +42,6 @@ final class KingdomCourts {
 		MarketWares.display(p,seed);
 	}
 
-	static void bazaar(KingdomLot p, int style) {
-		var c = p.c;
-		for (int z = -22; z<=22; z++) {
-			if (!p.near(-6,z,6,z)) continue;
-			int bend = (int)Math.round(Math.sin((style+z)*.21)*1.6);
-			for (int x = -3; x<=3; x++) {
-				int grain = RealmLandscape.hash(x+style,z);
-				p.put(bend+x,0,z,grain%3==0 ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
-			}
-		}
-		for (int s = -1; s <= 1; s += 2) {
-			for (int i = -1; i <= 1; i++) {
-				int z = 14*i + s * (style % 3 - 1);
-				if (i==s && (style+s)%3==0) tree(p,11*s,z,style+5,5);
-				else stall(p.at((10 + (i&1))*s, z, s > 0 ? 1 : 3), style + 7 + i + s*2);
-			}
-			KingdomLot rear = p.at(19*s, 0, s > 0 ? 1 : 3);
-			rear.box(-15,0,-1,15,0,1,Blocks.COARSE_DIRT);
-			for (int i = -1; i <= 1; i++) {
-				MarketWares.stock(rear.at(11*i,0,0),i,style+s);
-			}
-			int z = 7*s;
-			if (!p.near(-10,z,10,z)) continue;
-			for (int x = -10; x <= 10; x++) {
-				int h = 8 + x*x/30;
-				p.put(x,h,z,Blocks.IRON_CHAIN);
-				if (Math.abs(x) == 10) p.box(x,1,z,x,h,z,c.timber);
-				else if (x % 4 == 0) p.put(x,h-1,z,c.lamp);
-				else if (x % 2 == 0) p.put(x,h-1,z,p.cloth());
-			}
-		}
-	}
-
 	static void tree(KingdomLot p, int x, int z, int seed, int r) {
 		if (!p.near(x-r,z-r,x+r,z+r)) return;
 		int h = r*2 + 2 + seed%4;
@@ -141,24 +108,72 @@ final class KingdomCourts {
 	}
 
 	static void orchard(KingdomLot p, int style) {
-		var c = p.c;
-		fountain(p,4);
-		for (int i = 0; i < 4; i++) {
-			KingdomLot b = p.at(0,0,i);
-			if (!b.near(4,4,22,22)) continue;
-			b.box(5,0,5,21,0,21,Blocks.MOSS_BLOCK);
-			tree(b, 10, 10, style+i, 4);
-			tree(b, 17, 17, style+i+1, 4);
-			for (int j = 6; j <= 20; j++) {
-				b.put(j,1,5,(i+j) % 3 == 0 ? Blocks.ALLIUM : Blocks.AZURE_BLUET);
-				b.put(21,1,j,Blocks.FLOWERING_AZALEA_LEAVES);
-				if (j % 4 == 0) b.put(j,1,21,Blocks.AZALEA_LEAVES);
+		var m=HouseStyle.of(p);
+		var garden=p.at(0,0,style%4);
+		// The nursery faces the afternoon sun. A raised frame lets growers work
+		// down the centre without trampling either of the two potting beds.
+		var house=garden.at(-10,-12,0);
+		house.box(-9,0,-7,9,0,7,m.foot());
+		for (int s:CrownLandmarks.SIDES) {
+			house.box(s*9,1,-7,s*9,5,7,Blocks.GLASS);
+			house.box(-9,1,s*7,9,5,s*7,Blocks.GLASS);
+			house.box(-9,1,s*7,9,1,s*7,m.foot());
+			house.box(s*9,1,-7,s*9,1,7,m.foot());
+			house.box(s*2,1,-5,s*6,1,5,Blocks.MOSS_BLOCK);
+			for (int x=2;x<=6;x++) {
+				for (int v=-5;v<=5;v++) {
+					if (v==0 || v==3) house.put(x*s,2,v,Blocks.MOSS_CARPET);
+					else house.put(x*s,2,v,x%2==0 ? (v<0 ? Blocks.FERN : Blocks.AZALEA) :
+							p.c.index==6 ? Blocks.ALLIUM : Blocks.AZURE_BLUET);
+				}
 			}
-			b.box(6,0,16,11,0,19,Blocks.WATER);
-			b.box(6,-1,16,11,-1,19,c.trim);
-			for (int x = 8; x <= 12; x++) b.stair(x,1,4,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
-			b.put(7,1,4,c.trim);
-			b.put(7,2,4,Blocks.LANTERN);
+			for (int z=-7;z<=7;z++) {
+				boolean rib=Math.abs(z)==7 || z%4==0;
+				if (rib) house.box(9*s,1,z,9*s,5,z,m.post());
+				for (int x=0;x<=9;x++) {
+					int h=10-x/2;
+					house.put(s*x,h,z,rib || x==0 ? m.post() : x==9 ? m.roof() : Blocks.GLASS);
+					if (Math.abs(z)==7 && h>6) house.box(s*x,6,z,s*x,h-1,z,x==0 ? m.post() : p.c.glass);
+				}
+			}
+			house.box(s*2,1,7,s*2,5,7,m.post());
+			house.box(s*9,6,-7,s*9,6,7,m.post());
+		}
+		house.box(-1,1,7,1,4,7,Blocks.AIR);
+		house.box(-2,5,7,2,5,7,m.post());
+		house.box(-1,1,-6,1,1,-6,m.timber());
+		house.workstation(-1,1,-6,Blocks.COMPOSTER);
+		house.put(0,2,-6,HouseFront.pot(p.c.index));
+		house.put(1,1,-6,Blocks.WATER_CAULDRON);
+		house.box(0,7,0,0,9,0,Blocks.IRON_CHAIN);
+		house.hanging(0,6,0);
+		tree(garden,11,-13,style,7);
+		tree(garden,-16,5,style+1,5);
+		tree(garden,-11,16,style+2,5);
+		tree(garden,17,16,style+3,5);
+		VillageFronts.bench(garden.at(-5,7,3));
+		for (int x=1;x<=20;x++) for (int z=-3;z<=19;z++) {
+			if (!garden.near(x,z,x,z)) continue;
+			double d=Math.hypot((x-10)*.87,z-7)+1.4*Math.sin(.64*x+.23*z)+.6*Math.cos(z*.72);
+			if (d>8.6) continue;
+			int key=RealmLandscape.hash(x+style,z);
+			if (d<6) {
+				garden.put(x,-1,z,key%8==0 ? p.c.lamp : Blocks.CLAY);
+				garden.put(x,0,z,Blocks.WATER);
+				if (d>4 && key%6==0) garden.put(x,1,z,Blocks.LILY_PAD);
+			} else {
+				garden.put(x,0,z,Blocks.MOSS_BLOCK);
+				if (d>7.6 && key%3==0) garden.put(x,1,z,Blocks.FLOWERING_AZALEA_LEAVES);
+				else if (key%4==0) garden.put(x,1,z,Blocks.FERN);
+			}
+		}
+		garden.box(-18,0,-1,9,0,1,Blocks.PACKED_MUD);
+		garden.box(-11,0,-5,-9,0,1,Blocks.PACKED_MUD);
+		garden.box(7,0,-1,11,0,9,Blocks.SPRUCE_PLANKS);
+		garden.box(7,1,-1,11,2,9,Blocks.AIR);
+		for (int x=7;x<=11;x+=4) {
+			garden.box(x,0,9,x,1,9,m.post());
+			garden.put(x,2,9,Blocks.LANTERN);
 		}
 	}
 
@@ -184,18 +199,14 @@ final class KingdomCourts {
 			}
 			kiln.box(-6,7,7,6,7,9,c.trim);
 		}
-		for (int i = 0; i < 2; i++) {
-			KingdomLot bench = p.at(8+10*i,11,0);
-			bench.box(-3,0,-7,3,0,7,c.base);
-			bench.box(-2,1,-5,2,1,-5,Blocks.SMITHING_TABLE);
-			bench.put(0,1,0,Blocks.ANVIL);
-			bench.box(-2,1,4,2,1,6,c.trim);
-			bench.box(-1,1,5,1,1,5,Blocks.WATER);
-			bench.box(-3,1,-6,-3,8,-6,c.timber);
-			bench.box(-3,8,-6,-3,8,3,c.timber);
-			bench.box(-3,5,3,-3,7,3,Blocks.IRON_CHAIN);
-			bench.put(-3,4,3,c.lamp);
+		// Tap the casting floor under a separate raised roof so the chimney
+		// clears the trusses. The crane can lower finished ingots at the front.
+		GuildCourt.artisans(p.at(12,12,2),HouseStyle.of(p));
+		for (int x=-3;x<=2;x++) {
+			p.box(x,0,-18,x,0,17,Blocks.POLISHED_TUFF);
+			if (x==-2 || x==1) p.box(x,0,-18,x,0,17,Blocks.DEEPSLATE_BRICKS);
 		}
+
 	}
 
 	static void tiltyard(KingdomLot p, int style) {
@@ -224,6 +235,35 @@ final class KingdomCourts {
 			}
 			p.box(7*s,1,-11,7*s,1,11,Blocks.HAY_BLOCK);
 		}
+		// The judges sit above the west stand under a gabled canopy. A
+		// service stair runs down behind the seating instead of onto the course.
+		var box=p.at(-16,0,3);
+		var m=HouseStyle.of(p);
+		box.box(-6,7,-4,6,7,4,m.post());
+		box.box(-5,8,-3,5,12,3,Blocks.AIR);
+		for (int s:CrownLandmarks.SIDES) {
+			for (int z=-3;z<=3;z+=6) box.box(6*s,8,z,6*s,14,z,m.post());
+			box.box(6*s,14,-3,6*s,14,3,m.post());
+			box.box(-6,14,3*s,6,14,3*s,m.post());
+			box.stair(3*s,8,-1,m.stair(),Direction.NORTH);
+			box.put(s,8,-1,p.cloth());
+			box.put(s,9,-1,Blocks.LANTERN);
+		}
+		box.box(-5,8,3,5,8,3,m.timber());
+		box.box(-1,8,-3,1,11,-2,m.post());
+		box.box(0,9,-2,0,11,-2,p.cloth());
+		box.stair(0,8,-1,m.stair(),Direction.NORTH);
+		for (int x=-7;x<=7;x++) {
+			int y=15+(7-Math.abs(x))/2;
+			box.box(x,y,-4,x,y,4,m.roof());
+			box.box(x,y+1,-4,x,y+1,4,m.ridge());
+			box.put(x,y,4,m.post());
+		}
+		for (int j=0;j<7;j++) {
+			if (j<6) box.box(j+7,1,-4,j+7,6-j,-3,m.foot());
+			for (int v=-4;v<=-3;v++) box.stair(j+7,7-j,v,m.stair(),Direction.WEST);
+			box.box(j+7,8-j,-4,j+7,10-j,-3,Blocks.AIR);
+		}
 	}
 
 	static void wharf(KingdomLot p, int style) {
@@ -239,7 +279,13 @@ final class KingdomCourts {
 				p.box(6*s,1,z,6*s,2,z,c.timber);
 				p.put(6*s,3,z,c.lamp);
 			}
-			KingdomLot crane = p.at(13*s,11*s,s > 0 ? 1 : 3);
+			if (s<0) {
+				// A low timber sail loft fronts the work barge, opposite the yard crane.
+				KingdomCourts.stall(p.at(-13,-12,3),style+4);
+				MarketWares.stock(p.at(-18,-12,3),0,style);
+				continue;
+			}
+			KingdomLot crane = p.at(13,11,1);
 			crane.box(-1,1,-1,1,12,1,c.timber);
 			crane.box(0,12,-4,0,12,11,c.timber);
 			crane.line(0,4,0,0,12,8,c.timber);
@@ -255,7 +301,24 @@ final class KingdomCourts {
 		p.box(-4,2,-16,-4,2,-7,c.timber);
 		p.box(0,2,-16,0,2,-7,c.timber);
 		p.box(-2,2,-15,-2,9,-15,c.timber);
-		p.box(-2,6,-14,-2,8,-10,p.cloth());
+		p.box(-2,9,-16,-2,9,-8,c.timber);
+		for (int z=-14;z<=-8;z++) {
+			int x=z<=-13 || z>=-9 ? -2 : -1;
+			p.box(x,5+Math.abs(z+11)/2,z,x,8,z,p.cloth());
+			p.put(x,8,z,Blocks.WOOL.white());
+			if (x==-1) p.put(x,9,z,c.timber);
+		}
+		p.box(-3,2,-10,-2,2,-8,Blocks.STRIPPED_OAK_WOOD);
+		p.put(-3,3,-9,Blocks.LANTERN);
+		for (int x=-6;x<=6;x++) {
+			int a=Math.abs(x);
+			for (int s:CrownLandmarks.SIDES) {
+				if (a>=4) {
+					p.box(x,1,2*s,x,2,2*s,c.timber);
+					if (a==4) p.put(x,3,2*s,Blocks.LANTERN);
+				} else p.across(x,1,2*s,Blocks.SPRUCE_FENCE);
+			}
+		}
 		p.put(-2,10,-15,c.lamp);
 	}
 

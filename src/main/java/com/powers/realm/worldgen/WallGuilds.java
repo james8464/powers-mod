@@ -72,7 +72,7 @@ final class WallGuilds {
 						case 0 -> furnace(p);
 						case 1 -> bell(p);
 						case 2 -> mill(p);
-						case 3 -> oak(p);
+						case 3 -> WallOak.paint(p);
 						case 4 -> beacon(p);
 						case 5 -> meridian(p);
 						case 6 -> pavilion(p);
@@ -104,11 +104,34 @@ final class WallGuilds {
 		KingdomLot p=wall.at(x,229,0);
 		gallery(p,bays,true);
 		var m=HouseStyle.of(p);
-		// Eaves kick out beyond the outer wall. The raised ridge is vented above the sentry walk.
+		// Long galleries are pitched across the wall, with open wind scoops at either
+		// end. Short stations turn their ridge towards the town and overlook the moat.
+		int city=p.c.index;
+		boolean high=city==0 || city==5 || city==4 && x<0;
 		for (int z=-7;z<=7;z++) {
-			int rise=7-Math.abs(z), top=20+rise/2;
-			p.box(-half-1,top,z,half+1,top,z,rise==7 ? m.ridge() : rise%2==0 ? m.roof() : m.ridge());
-			for (int s:SIDES) p.put(s*(half+1),top-1,z,m.post());
+			int rise=7-Math.abs(z), top=20+(high ? rise : rise/2);
+			p.box(-half-1,top,z,half+1,top,z,rise==7 ? m.post() : m.roof());
+			if (high && z!=0) {
+				for (int u=-half-1;u<=half+1;u++)
+					p.stair(u,top+1,z,m.tile(),z<0 ? Direction.SOUTH : Direction.NORTH);
+			} else if (rise%2==1) p.box(-half-1,top+1,z,half+1,top+1,z,m.ridge());
+			for (int s:SIDES) {
+				p.box(s*half,19,z,s*half,top-1,z,Math.abs(z)<=2 ? m.post() : m.upper());
+				p.put(s*(half+1),top,z,m.post());
+				if (Math.abs(z)==1) p.box(s*half,20,z,s*half,top-1,z,p.c.glass);
+			}
+		}
+		int centre=x<0 ? half-5 : 5-half;
+		if (bays==2 || city==4 || city==5) signalBay(p.at(centre,0,0),m,high ? 29 : 25);
+		else if (bays>2) {
+			for (int u=-half+5;u<half;u+=10) {
+				for (int d=-2;d<=2;d++) {
+					int y=23-Math.abs(d);
+					p.box(u+d,19,6,u+d,y,6,Math.abs(d)==1 ? p.c.glass : m.post());
+					p.box(u+d,y,4,u+d,y,7,m.post());
+					for (int z=4;z<=7;z++) p.stair(u+d,y+1,z,m.tile(),d<0 ? Direction.EAST : Direction.WEST);
+				}
+			}
 		}
 		if (bays>2 || x<0) GuardQuarters.hoarding(p,bays);
 		if (p.c.index==3 || p.c.index==6) {
@@ -118,6 +141,29 @@ final class WallGuilds {
 				p.box(pos+1,14,8,pos+1,17,8,OAK_LEAVES);
 				p.box(pos+4,16,7,pos+5,18,7,AZALEA_LEAVES);
 			}
+		}
+	}
+
+	private static void signalBay(KingdomLot p,HouseStyle m,int h) {
+		for (int turn=0;turn<4;turn++) {
+			var wall=p.at(0,0,turn);
+			wall.box(-3,20,3,3,h,3,m.lower());
+			wall.box(-3,h,3,3,h+1,3,m.post());
+			wall.box(-3,20,3,-3,h+5,3,m.post());
+			wall.box(3,20,3,3,h+5,3,m.post());
+			wall.box(-1,21,3,1,h-1,3,p.c.glass);
+			wall.box(-3,h+5,3,3,h+5,3,m.timber());
+			wall.box(-4,h+6,4,4,h+6,4,m.post());
+			for (int i=-2;i<=2;i++) wall.across(i,h+2,3,IRON_BARS);
+			for (int i=-4;i<=4;i++) wall.stair(i,h+7,4,m.tile(),Direction.NORTH);
+		}
+		p.box(-2,h+1,-2,2,h+1,2,m.timber());
+		p.box(-1,h+2,-1,1,h+2,1,m.post());
+		p.box(-1,h+3,-1,1,h+4,1,p.c.lamp);
+		p.box(0,h+5,0,0,h+6,0,IRON_CHAIN);
+		for (int i=3;i>=0;i--) {
+			p.box(-i,h+10-i,-i,i,h+10-i,i,m.roof());
+			p.box(-i,h+11-i,-i,i,h+11-i,i,m.ridge());
 		}
 	}
 
@@ -292,55 +338,6 @@ final class WallGuilds {
 		}
 		p.box(-1,38,5,1,40,10,DARK_OAK_WOOD);
 		p.put(0,39,11,BRASS);
-	}
-
-	private static void oak(KingdomLot p) {
-		// The watch shelter nestles under a sprawling oak. The outer limbs follow the wall.
-		for (int i=0;i<16;i++) {
-			int x=-3+i/5;
-			p.box(x-3,20+i,-2,x+3,20+i,2,DARK_OAK_WOOD);
-			p.box(x-2,20+i,-3,x+2,20+i,3,OAK_WOOD);
-		}
-		for(int s:SIDES) {
-			p.line(-2,25,0,10*s,20,3,DARK_OAK_WOOD);
-			p.line(-2,26,1,10*s,20,4,OAK_WOOD);
-			p.box(9*s,21,2,9*s,24,4,AZALEA_LEAVES);
-		}
-		limb(p,0,32,0,-7,44,-2,3);
-		limb(p,-7,43,-2,-15,46,0,2);
-		limb(p,-7,42,-2,-5,52,-4,2);
-		limb(p,0,33,0,7,39,1,3);
-		limb(p,5,38,1,12,49,2,2);
-		limb(p,8,42,2,16,43,0,1);
-		limb(p,0,33,1,-6,39,6,2);
-		bough(p,-14,47,0,7,7);
-		bough(p,-5,53,-4,9,6);
-		bough(p,5,48,-3,8,7);
-		bough(p,13,50,2,8,7);
-		bough(p,-5,40,6,7,4);
-		bough(p,15,44,1,6,5);
-		for(int d:new int[]{-15,-9,8,14}) {
-			int y=d==-9 ? 38:44;
-			p.box(d,y-9,3,d,y+3,3,IRON_CHAIN);
-			p.hanging(d,y-10,3);
-		}
-	}
-
-	private static void limb(KingdomLot p,int x,int y,int z,int u,int h,int v,int r) {
-		for(int i=1-r;i<r;i++) for(int j=1-r;j<r;j++)
-			p.line(x+i,y,z+j,u+i,h,v+j,i>0 ? OAK_WOOD:DARK_OAK_WOOD);
-	}
-
-	private static void bough(KingdomLot p,int x,int y,int z,int a,int b) {
-		for (int u=-a;u<=a;u++) for(int v=-b;v<=b;v++) {
-			if (!p.near(x+u,z+v,x+u,z+v)) continue;
-			double edge=1-u*u/(double)(a*a)-v*v/(double)(b*b);
-			if(edge<0) continue;
-			int h=(int)(4*Math.sqrt(edge)), rise=(u+v)/4;
-			p.box(x+u,y-2-h/2+rise,z+v,x+u,y+h+rise,z+v,edge<.15?OAK_LEAVES:AZALEA_LEAVES);
-			if (edge<.27 && v>0 && u%3!=0)
-				p.box(x+u,y-5-Math.abs(u%4)+rise,z+v,x+u,y-2+rise,z+v,u<0?FLOWERING_AZALEA_LEAVES:OAK_LEAVES);
-		}
 	}
 
 	private static void beacon(KingdomLot p) {

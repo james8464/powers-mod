@@ -1,7 +1,9 @@
 package com.powers;
 
 import com.powers.entity.AbstractPlayerLikeMob;
+import com.powers.entity.KingdomCitizen;
 import com.powers.entity.KingdomDefender;
+import com.powers.entity.KingdomMerchant;
 import com.powers.entity.DarknessCreature;
 import com.powers.entity.PowerTestActor;
 import com.powers.entity.FirstVessel;
@@ -41,6 +43,10 @@ public final class PowersEntities {
 			"echo_clone", EchoClone::new, MobCategory.CREATURE);
 	public static final EntityType<ShadowCompanionEntity> SHADOW_COMPANION = register(
 			"shadow_companion", ShadowCompanionEntity::new, MobCategory.CREATURE);
+	public static final EntityType<KingdomCitizen> KINGDOM_CITIZEN = register(
+			"kingdom_citizen", KingdomCitizen::new, MobCategory.CREATURE);
+	public static final EntityType<KingdomMerchant> KINGDOM_MERCHANT = register(
+			"kingdom_merchant", KingdomMerchant::new, MobCategory.CREATURE);
 	public static final EntityType<KingdomDefender> KINGDOM_DEFENDER = register(
 			"kingdom_defender", KingdomDefender::new, MobCategory.CREATURE);
 
@@ -48,6 +54,8 @@ public final class PowersEntities {
 	}
 
 	public static void initialize() {
+		FabricDefaultAttributeRegistry.register(KINGDOM_CITIZEN, KingdomCitizen.createAttributes());
+		FabricDefaultAttributeRegistry.register(KINGDOM_MERCHANT, KingdomMerchant.createAttributes());
 		FabricDefaultAttributeRegistry.register(KINGDOM_DEFENDER, KingdomDefender.createAttributes());
 		FabricDefaultAttributeRegistry.register(DARKNESS_CREATURE,
 				AbstractPlayerLikeMob.createAttributes());

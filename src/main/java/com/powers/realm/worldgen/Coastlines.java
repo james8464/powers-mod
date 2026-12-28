@@ -163,8 +163,9 @@ final class Coastlines {
 		int radius=hub?82:239;
 		KingdomCanvas edge=new KingdomCanvas(c.index,c.minX,c.minZ,(x,y,z,s)->{
 			if(Math.max(Math.abs(x),Math.abs(z))<radius) return;
+			if(!hub && Math.max(Math.abs(x),Math.abs(z))>=380 && OuterWards.grade(x,z)==0) return;
 			// Leave the bridge deck, the four carriageways and the central valley clear.
-			if(!hub && Math.min(Math.abs(x),Math.abs(z))<12 && y<21) return;
+			if(!hub && Math.min(Math.abs(x),Math.abs(z))<12 && y<31) return;
 			if(!hub && Math.max(Math.abs(x),Math.abs(z))<273 && y<0) return;
 			c.state(x,y,z,s);
 		});

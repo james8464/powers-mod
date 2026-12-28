@@ -18,14 +18,14 @@ final class FerryYards {
 
 	static void paint(KingdomCanvas c,Block[] colours) {
 		// The diagonal approaches stagger their plots on opposite sides of the wheel track.
-		station(new KingdomLot(c,-7,-32,0),new KingdomLot(c,7,-32,0),0,colours[0]);
-		station(new KingdomLot(c,17,-27,0),new KingdomLot(c,27,-17,1),1,colours[1]);
-		station(new KingdomLot(c,32,-7,1),new KingdomLot(c,32,7,1),2,colours[2]);
-		station(new KingdomLot(c,27,17,1),new KingdomLot(c,17,27,2),3,colours[3]);
-		station(new KingdomLot(c,-17,27,2),new KingdomLot(c,-27,17,3),4,colours[4]);
-		station(new KingdomLot(c,-32,7,3),new KingdomLot(c,-32,-7,3),5,colours[5]);
-		station(new KingdomLot(c,-27,-17,3),new KingdomLot(c,-17,-27,0),6,colours[6]);
-		station(new KingdomLot(c,7,32,2),new KingdomLot(c,-7,32,2),7,colours[7]);
+		station(new KingdomLot(c,-11,-34,0),new KingdomLot(c,11,-34,0),0,colours[0]);
+		station(new KingdomLot(c,16,-32,0),new KingdomLot(c,32,-16,1),1,colours[1]);
+		station(new KingdomLot(c,34,-11,1),new KingdomLot(c,34,11,1),2,colours[2]);
+		station(new KingdomLot(c,32,16,1),new KingdomLot(c,16,32,2),3,colours[3]);
+		station(new KingdomLot(c,-16,32,2),new KingdomLot(c,-32,16,3),4,colours[4]);
+		station(new KingdomLot(c,-34,11,3),new KingdomLot(c,-34,-11,3),5,colours[5]);
+		station(new KingdomLot(c,-32,-16,3),new KingdomLot(c,-16,-32,0),6,colours[6]);
+		station(new KingdomLot(c,11,34,2),new KingdomLot(c,-11,34,2),7,colours[7]);
 	}
 
 	private static void station(KingdomLot p,KingdomLot opposite,int gate,Block colour) {

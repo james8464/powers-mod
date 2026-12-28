@@ -44,7 +44,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** A citizen with the guardians' flanking and cover tactics. Never classified as a monster by iron golems. */
-public final class KingdomDefender extends PathfinderMob {
+public final class KingdomDefender extends PathfinderMob implements KingdomNative {
 	private static final EntityDataAccessor<Integer> KINGDOM =
 			SynchedEntityData.defineId(KingdomDefender.class, EntityDataSerializers.INT);
 	private int meleeUntil;
@@ -80,8 +80,7 @@ public final class KingdomDefender extends PathfinderMob {
 
 	@Override protected void readAdditionalSaveData(ValueInput in) {
 		super.readAdditionalSaveData(in);
-		int id = in.getIntOr("Kingdom", 0);
-		setKingdom(id >= 0 && id < ColourKingdom.ALL.size() ? ColourKingdom.ALL.get(id) : ColourKingdom.RED);
+		setKingdom(KingdomNative.readKingdom(in));
 	}
 
 	@Override protected void registerGoals() {
@@ -104,7 +103,7 @@ public final class KingdomDefender extends PathfinderMob {
 		if (mob instanceof AbstractPlayerLikeMob other && (other.guardianOwner() != null
 				|| !(other instanceof DarknessCreature || other instanceof RealmHerald || other instanceof FirstVessel)))
 			return false;
-		return !(mob instanceof NeutralMob) || mob.getTarget() instanceof KingdomDefender
+		return !(mob instanceof NeutralMob) || mob.getTarget() instanceof KingdomNative
 				|| mob.getTarget() instanceof Villager || mob.getTarget() instanceof Player;
 	}
 

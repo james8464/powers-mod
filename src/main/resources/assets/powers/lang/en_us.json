@@ -750,6 +750,8 @@
 	"item.powers.amethyst_ward": "Amethyst Power Ward",
 	"itemGroup.powers": "POWERS",
 	"entity.powers.darkness_creature": "Darkness Creature",
+	"entity.powers.kingdom_citizen": "Kingdom Citizen",
+	"entity.powers.kingdom_merchant": "Kingdom Merchant",
 	"entity.powers.kingdom_defender": "Kingdom Defender",
 	"entity.powers.kingdom_defender.red": "Red Emberguard",
 	"entity.powers.kingdom_defender.orange": "Orange Bell Striker",

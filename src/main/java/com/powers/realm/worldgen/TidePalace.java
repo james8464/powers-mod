@@ -93,6 +93,7 @@ final class TidePalace extends HighCourt {
 			c.box(35*s,1,z-1,35*s,2,z+1,Blocks.BOOKSHELF);
 		}
 		c.box(40*s,1,1,44*s,5,1,Blocks.AIR);
+		c.put(40*s,1,0,Blocks.DARK_PRISMARINE);
 		c.box(41*s,1,-35,45*s,5,-35,Blocks.AIR);
 		c.box(33*s,1,-17,36*s,5,-13,Blocks.AIR);
 		for (int z : new int[]{-12,-25}) {

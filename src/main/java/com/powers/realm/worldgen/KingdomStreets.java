@@ -38,8 +38,8 @@ final class KingdomStreets {
 					}
 					int style = 31 * c.index + 11 * side + n;
 					int salt = RealmLandscape.hash(style, side);
-					int x = X[n] + (X[n] == 48 ? salt%3-1 : salt%5-2);
-					int z = Z[n] + (Z[n] == 48 ? salt/11%3-1 : salt/11%5-2);
+					int x = X[n] + (X[n] == 48 ? 0 : salt%5-2);
+					int z = Z[n] + (Z[n] == 48 ? 0 : salt/11%5-2);
 					if (!q.near(x-23, z-23, x+23, z+23)) continue;
 					int turn = switch (n) {
 						case 0, 1 -> 1;
@@ -51,6 +51,7 @@ final class KingdomStreets {
 			}
 			if (q.near(-225, 211, 240, 240)) KingdomRamparts.build(q, side);
 		}
+		InnerTerraces.walks(c);
 	}
 
 	// The lane beyond each workshop steps down to the old wall road at local z=155.
@@ -76,12 +77,12 @@ final class KingdomStreets {
 		}
 	}
 
-	private static void district(KingdomLot p, char plan, int style) {
+	static void district(KingdomLot p, char plan, int style) {
 		switch (plan) {
 			case 'B' -> BakersClose.paint(p, style);
-			case 'M' -> KingdomCourts.bazaar(p, style);
+			case 'M' -> MarketHall.build(p, style);
 			case 'H' -> KingdomBuildings.row(p, style);
-			case 'A' -> KingdomBuildings.guild(p, style);
+			case 'A' -> GuildCourt.build(p, style);
 			case 'F' -> KingdomCourts.foundry(p, style);
 			case 'R' -> KingdomCourts.tiltyard(p, style);
 			case 'W' -> KingdomBuildings.windmill(p, style);

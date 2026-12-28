@@ -32,6 +32,10 @@ class CrownLandmarksTest {
 		int[][] hallStations={{6,5},{-9,-22},{9,-18},{9,-23},{8,-12},{9,-7},{9,-20}};
 		Block[] tools={Blocks.SMOKER,Blocks.CRAFTING_TABLE,Blocks.NOTE_BLOCK,Blocks.COMPOSTER,
 				Blocks.CARTOGRAPHY_TABLE,Blocks.CARTOGRAPHY_TABLE,Blocks.LOOM};
+		int[][] wingStations={{39,48},{-42,33},{-61,32},{-63,55},{-47,44},{45,52},{55,55}};
+		int[][] doors={{42,46,52},{-35,44,63},{-61,35,70},{-57,55,75},{-39,59,70},{53,55,76},{51,54,76}};
+		Block[] trades={Blocks.SMITHING_TABLE,Blocks.SMITHING_TABLE,Blocks.NOTE_BLOCK,Blocks.COMPOSTER,
+				Blocks.CARTOGRAPHY_TABLE,Blocks.CARTOGRAPHY_TABLE,Blocks.LOOM};
 		BlockState[] blocks = new BlockState[137*AREA];
 		BlockState[] shifted = new BlockState[blocks.length];
 		for (int index = 0; index < 7; index++) {
@@ -83,6 +87,29 @@ class CrownLandmarksTest {
 			assertNotNull(blocks[bench+AREA], name);
 			assertTrue(blocks[bench+AREA].is(tools[index]), name+" inner workbench");
 			assertTrue(reachable(blocks, bench), name+" walk to inner workbench");
+			int wing=at(wingStations[index][0],wingStations[index][1]);
+			assertNotNull(blocks[wing+AREA], name+" wing");
+			assertTrue(blocks[wing+AREA].is(trades[index]), name+" trade in wing");
+			assertTrue(reachable(blocks, wing), name+" walk to wing");
+			int[] door=doors[index];
+			for (int x=door[0]-1;x<=door[0]+1;x++) for (int z=door[1];z<=door[2];z++) {
+				int tile=at(x,z);
+				assertNotNull(blocks[tile],name+" footway "+x+","+z);
+				for (int h=1;h<=3;h++) assertNull(blocks[tile+AREA*h],name+" door "+x+","+h+","+z);
+			}
+			switch (index) {
+				case 0 -> checkLadder(blocks,46,40,1,11);
+				case 3 -> {
+					checkLadder(blocks,-60,48,1,12);
+					checkLadder(blocks,-51,57,13,57);
+				}
+				case 5 -> checkLadder(blocks,46,45,1,15);
+				case 6 -> {
+					checkLadder(blocks,45,50,1,13);
+					checkLadder(blocks,55,57,14,23);
+					checkLadder(blocks,49,54,24,33);
+				}
+			}
 			if (index==1) {
 				// The Coppercross ladder reaches the greenhouse, then 21 steps lead to the north roof.
 				for (int z=42;z>=-47;z--) {
@@ -107,6 +134,69 @@ class CrownLandmarksTest {
 				assertTrue(reachable(blocks, at(-17,60)), "archery station");
 			}
 		}
+	}
+
+	@Test
+	void palacePathsRemainOpenAfterPlantingAcrossEveryGardenSeam() {
+		int[] doors={42,-35,-61,-57,-39,53,51};
+		for (int k=0;k<7;k++) {
+			BlockState[] plan=garden(k,0);
+			for (int shift=1;shift<16;shift++) {
+				int diff=Arrays.mismatch(plan,garden(k,shift));
+				assertEquals(-1,diff,"garden seam at "+k+" shift "+shift);
+			}
+			for (int s:new int[]{-1,1}) {
+				int previous=0,crest=0;
+				for(int i=11;i<=44;i++) {
+					int z=79+Math.min(3,Math.min(i-11,44-i)/4);
+					int p=gardenTile(i*s,0,z);
+					// Spans cross open air and water. Locate the actual tread, not the bank.
+					int y=6;
+					while(y>0 && (plan[p+y]==null || plan[p+y].getBlock() instanceof net.minecraft.world.level.block.LeavesBlock)) y--;
+					assertNotNull(plan[p+y],"floor in kingdom "+k);
+					assertTrue(Math.abs(y-previous)<=1,"step height in kingdom "+k);
+					if(y>previous) assertTrue(plan[p+y].getBlock() instanceof StairBlock);
+					for (int w=-1;w<=1;w++) {
+						for (int h=1;h<=3;h++) assertNull(plan[gardenTile(i*s,y+h,z+w)],"garden headroom");
+					}
+					previous=y;
+					crest=Math.max(crest,y);
+				}
+				assertTrue(crest>=3);
+				assertEquals(0,previous);
+			}
+			if (k==2 || k==3 || k==5 || k==6) {
+				for(int z=67;z<=85;z++) for(int x=doors[k]-1;x<=doors[k]+1;x++) {
+					assertNotNull(plan[gardenTile(x,0,z)]);
+					for (int h=1;h<=3;h++) assertNull(plan[gardenTile(x,h,z)],"planted doorway "+k);
+				}
+			}
+		}
+	}
+
+	private static int gardenTile(int x,int y,int z) {
+		return ((x+85)*24+z-62)*14+y;
+	}
+
+	private static BlockState[] garden(int k,int shift) {
+		var plan=new BlockState[171*24*14];
+		for (int x=-85-shift;x<=85;x+=16) for (int z=62-shift*7%16;z<=85;z+=16) {
+			var c=new KingdomCanvas(k,x,z,(u,h,v,b)->{
+				if (u>=-85 && u<=85 && v>=62 && v<=85 && h>=0 && h<14) plan[gardenTile(u,h,v)]=b.isAir()?null:b;
+			});
+			CrownLandmarks.paint(c);
+			KingdomGardens.plant(c);
+		}
+		return plan;
+	}
+
+	private static void checkLadder(BlockState[] blocks,int x,int z,int first,int top) {
+		for (int y=first;y<=top;y++) {
+			var rung=blocks[at(x,z)+y*AREA];
+			assertTrue(rung!=null && rung.is(Blocks.LADDER),"ladder "+x+","+y+","+z);
+			assertNotNull(blocks[at(x,z-1)+y*AREA],"missing ladder support");
+		}
+		for (int y=top+1;y<=top+3;y++) assertNull(blocks[at(x,z)+y*AREA],"blocked landing at "+x+","+y+","+z);
 	}
 
 	private static int at(int x, int z) {

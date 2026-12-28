@@ -150,6 +150,11 @@ final class NoonCourt extends CastleStone {
 			chandelier(57*s,18,z+5,9);
 		}
 		c.box(48*s,19,-50,81*s,20,22,STONE);
+		// Bed the two north ribs in the library roof.
+		for (int x : new int[]{56,68}) {
+			c.box(x*s,21,-49,x*s,22,-48,Blocks.CUT_SANDSTONE);
+			c.box(x*s,21,-50,x*s,21,-47,ASH);
+		}
 		c.box(48*s,21,21,81*s,22,22,ASH);
 		c.box(81*s,21,-50,81*s,22,21,ASH);
 		for (int z=-48;z<=20;z+=4) c.box(81*s,23,z,81*s,24,z+1,STONE);
