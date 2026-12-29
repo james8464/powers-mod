@@ -2,13 +2,18 @@ package com.powers.realm;
 
 import com.powers.PowersEntities;
 import com.powers.entity.KingdomCitizen;
+import com.powers.entity.KingdomDefender;
 import com.powers.entity.KingdomMerchant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +31,7 @@ public final class KingdomPostChecks {
 			com.powers.realm.worldgen.KingdomRoadChecks.check(h, post.feet(), post.kingdom(), post.guard());
 			h.assertTrue(ids.add(post.id()) && occupied.add(post.feet()), "Duplicate post " + post.id());
 		}
-		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size(), "Missing gate or market posts");
+		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size() + 6, "Missing gate or market posts");
 		var level = h.getLevel();
 		var progress = new RealmLandmarkSavedData();
 		for (boolean guard : new boolean[]{true, false}) {
@@ -63,5 +68,50 @@ public final class KingdomPostChecks {
 		citizen.discard();
 		h.assertFalse(KingdomPopulation.settle(level, home, progress), "Founded the same household twice");
 		h.assertTrue(progress.completedCount() == 3, "Missing population markers");
+		larkspur(h, progress, corner);
+	}
+
+	private static void larkspur(GameTestHelper h, RealmLandmarkSavedData progress, BlockPos corner) {
+		var level = h.getLevel();
+		var post = new KingdomDefenderPosts.Post(ColourKingdom.YELLOW, corner, true, "larkspur_test", true);
+		level.setBlockAndUpdate(corner.below(2), Blocks.STONE.defaultBlockState());
+		h.assertFalse(KingdomDefenderPosts.settle(level, post, progress), "Founded a keep watch in an old chunk");
+		level.setBlockAndUpdate(corner.below(2), Blocks.CUT_COPPER.waxed().exposed().defaultBlockState());
+		h.assertTrue(KingdomDefenderPosts.settle(level, post, progress), "No watch at the restored footing");
+		var guard = level.getEntitiesOfClass(KingdomDefender.class, new AABB(corner)).getFirst();
+		h.assertTrue(guard.kingdom() == ColourKingdom.YELLOW && guard.getHomePosition().equals(corner)
+				&& guard.getHomeRadius() == 6 && guard.isPersistenceRequired()
+				&& guard.getMainHandItem().is(Items.GOLDEN_SWORD)
+				&& guard.getDropChances().byEquipment(EquipmentSlot.MAINHAND) == 0, "Incorrect gate watch");
+		guard.discard();
+		h.assertFalse(KingdomDefenderPosts.settle(level, post, progress), "Gate watch duplicated");
+
+		var door = corner.north(2);
+		var scout = new KingdomPopulation.Home(ColourKingdom.YELLOW, corner, false, false,
+				"neighbour_yellow_scout", 1, new KingdomPopulation.Workshop(door, Items.SPYGLASS, true));
+		level.setBlockAndUpdate(corner.below(), Blocks.ANDESITE.defaultBlockState());
+		level.setBlockAndUpdate(door.below(), Blocks.STONE_BRICKS.defaultBlockState());
+		var lower = Blocks.SPRUCE_DOOR.defaultBlockState();
+		level.setBlock(door, lower, 2);
+		level.setBlock(door.above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+		h.assertFalse(KingdomPopulation.settle(level, scout, progress), "Scout founded without a market");
+		level.setBlockAndUpdate(door.above(2), Blocks.STAINED_GLASS.yellow().defaultBlockState());
+		h.assertTrue(KingdomPopulation.settle(level, scout, progress), "No scout at the market");
+		var citizen = level.getEntitiesOfClass(KingdomCitizen.class, new AABB(corner)).getFirst();
+		var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		citizen.saveWithoutId(out);
+		var copy = PowersEntities.KINGDOM_CITIZEN.create(level, EntitySpawnReason.LOAD);
+		copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+		h.assertTrue(copy.kingdom() == ColourKingdom.YELLOW && copy.getHomePosition().equals(corner)
+				&& copy.isPersistenceRequired() && copy.getMainHandItem().is(Items.SPYGLASS)
+				&& copy.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE)
+				&& copy.getDropChances().byEquipment(EquipmentSlot.CHEST) == 0, "Scout lost its kit on reload");
+		citizen.discard();
+		h.assertFalse(KingdomPopulation.settle(level, scout, progress), "Scout duplicated");
+		h.assertTrue(progress.completedCount() == 5, "Missing Larkspur markers");
+		level.setBlock(door.above(2), Blocks.AIR.defaultBlockState(), 2);
+		level.setBlock(door.above(), Blocks.AIR.defaultBlockState(), 2);
+		level.setBlock(door, Blocks.AIR.defaultBlockState(), 2);
+		level.setBlock(door.below(), Blocks.AIR.defaultBlockState(), 2);
 	}
 }

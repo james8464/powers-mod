@@ -18,6 +18,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.ArrayList;
@@ -47,7 +48,11 @@ public final class KingdomDefenderPosts {
 
 	private KingdomDefenderPosts() {}
 
-	record Post(ColourKingdom kingdom, BlockPos feet, boolean guard, String id) {}
+	record Post(ColourKingdom kingdom, BlockPos feet, boolean guard, String id, boolean sentry) {
+		Post(ColourKingdom kingdom, BlockPos feet, boolean guard, String id) {
+			this(kingdom, feet, guard, id, false);
+		}
+	}
 
 	static List<Post> posts() {
 		var posts = new ArrayList<Post>();
@@ -59,6 +64,15 @@ public final class KingdomDefenderPosts {
 				add(posts, kingdom, side, 5, 218, true);
 				add(posts, kingdom, side, 6, 201, false);
 			}
+		}
+		for (int sign : new int[]{-1, 1}) {
+			String side = sign < 0 ? "_west" : "_east";
+			posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(946 + 3 * sign, 99, -3474),
+					true, "larkspur_gate" + side, true));
+			posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(946 + 14 * sign, 116, -3488),
+					true, "larkspur_wall" + side, true));
+			posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(946 + 4 * sign, 99, -3533),
+					true, "larkspur_dais" + side, true));
 		}
 		return List.copyOf(posts);
 	}
@@ -104,12 +118,21 @@ public final class KingdomDefenderPosts {
 		String dimension = level.dimension().identifier().toString();
 		BlockPos pos = post.feet();
 		if (!LoadedChunks.contains(level, pos) || !vacant(level,progress,post.id(),pos)) return false;
+		// A copper socket under each sentry's footing identifies the keep in mixed-age worlds.
+		if (post.sentry() && !level.getBlockState(pos.below(2)).is(Blocks.CUT_COPPER.waxed().exposed())) return false;
 		Mob resident = post.guard() ? PowersEntities.KINGDOM_DEFENDER.create(level, EntitySpawnReason.STRUCTURE)
 				: PowersEntities.KINGDOM_MERCHANT.create(level, EntitySpawnReason.STRUCTURE);
 		if (!place(level,pos,resident)) return false;
 		if (resident instanceof KingdomDefender guard) {
 			guard.setKingdom(post.kingdom());
-			guard.setHomeTo(pos, 22);
+			guard.setHomeTo(pos, post.sentry() ? 6 : 22);
+			if (post.sentry()) {
+				guard.setYRot(0);
+				guard.setYBodyRot(0);
+				guard.setYHeadRot(0);
+				guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+				guard.setDropChance(EquipmentSlot.MAINHAND, 0);
+			}
 		} else if (resident instanceof KingdomMerchant trader) {
 			trader.setKingdom(post.kingdom());
 			var craft = switch (post.kingdom()) {

@@ -43,6 +43,7 @@ public enum RealmAtmosphere {
 					: mc.level.getGameTime() + (double) mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			var eye = context.levelState().cameraRenderState.pos;
 			if (realm == BETWEEN) {
+				LarkspurDome.submit(mc.level,context.submitNodeCollector(),eye,time,scale);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, WICK, 0xffff8220);

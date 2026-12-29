@@ -352,4 +352,23 @@ class ShadowFieldGuideTest {
 		var linked = ColourKingdom.ALL.stream().map(k -> "bellwake_watch_" + k.id()).toList();
 		assertTrue(route(WATCH, "next watch post", linked, false, 0, 0).contains("All seven"));
 	}
+
+	@Test
+	void yellowDefenceUsesTheRightControlsAndLeavesOrdersAlone() {
+		for (var entry: Map.of("How do we lower the drawbridge?", "949, 100, -3478",
+				"How do I repair my forcefield with gold?", "922, 100, -3547",
+				"How do I fire the Yellow cannons?", "twelve seconds",
+				"Where are the shield batteries?", "three banks",
+				"Where is Larkspur?", "Z -3355").entrySet()) {
+			String q=entry.getKey();
+			assertEquals(KEEP,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertTrue(route(KEEP,q,List.of(),false,0,0).contains(entry.getValue()),q);
+		}
+		assertFalse(route(KEEP,"Where is the drawbridge?",List.of(),true,945,-3511).contains("3355"));
+		assertTrue(route(KEEP,"Can I win the Yellow siege again?",
+				List.of(com.powers.realm.LarkspurSiege.COMPLETE),true,973,-3495).contains("only once"));
+		for (var command: List.of("Attack the guard on the drawbridge", "Take me to Larkspur", "Open the shield"))
+			assertNotEquals(KEEP,topic(command));
+	}
 }

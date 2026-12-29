@@ -17,15 +17,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public final class KingdomPopulationTerrain {
 	private KingdomPopulationTerrain() {}
 
-	/** Capture the actual sill and both halves after the houses and yards have been placed. */
+	/** Capture the actual sill, door and lintel after the houses and yards have been placed. */
 	public static BlockState[] doorway(BlockPos door) {
-		var states = new BlockState[3];
+		var states = new BlockState[4];
 		Arrays.fill(states, Blocks.AIR.defaultBlockState());
-		new RealmLandscape(RealmAtlas.BETWEEN, door.getX() & ~15, door.getZ() & ~15, (x, y, z, state) -> {
-			if (x != door.getX() || z != door.getZ()) return;
-			int i = y - door.getY() + 1;
-			if (i >= 0 && i < states.length) states[i] = state;
-		}, Blocks.SEA_LANTERN).paint();
+		new RealmLandscape(RealmAtlas.BETWEEN, door.getX() & ~15, door.getZ() & ~15,
+				StoneFinish.dress(RealmAtlas.BETWEEN, (x, y, z, state) -> {
+					if (x != door.getX() || z != door.getZ()) return;
+					int i = y - door.getY() + 1;
+					if (i >= 0 && i < states.length) states[i] = state;
+				}), Blocks.SEA_LANTERN).paint();
 		return states;
 	}
 

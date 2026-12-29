@@ -112,7 +112,8 @@ public final class HarbourOrders {
 		UseBlockCallback.EVENT.register((player,level,hand,hit) -> {
 			if (hand!=InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 			var pos=hit.getBlockPos();
-			if (OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)) return InteractionResult.SUCCESS;
+			if (OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
+					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos) || com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;
 			boolean handled=player instanceof ServerPlayer server ? use(server,pos) : matches(player,pos);
 			return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});

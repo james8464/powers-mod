@@ -10,6 +10,7 @@ import com.powers.realm.HarbourOrders;
 import com.powers.realm.OrangeInquiry;
 import com.powers.realm.SevenFares;
 import com.powers.realm.SunspireDecoy;
+import com.powers.realm.LarkspurSiege;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.RealmAtlas;
@@ -24,7 +25,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -133,6 +134,10 @@ final class ShadowFieldGuide {
 		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
 				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
 						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
+		if (ASK_DECOY.matcher(q).find() && q.matches(".*\\b(?:larkspur|draw ?bridge|yellow (?:castle|keep|siege|cannons?)"
+				+ "|(?:shield|force ?field) (?:batteries|banks|cells|repair)|siege (?:guns?|cannons?|bell)"
+				+ "|(?:charge|repair|mend) (?:a |my |the )?(?:shield|force ?field) (?:at|in|with) (?:the )?(?:gold|yellow|keep))\\b.*"))
+			return Topic.KEEP;
 		if (glassLesson(q)) return Topic.GLASS;
 		if (decoy(q)) return Topic.DECOY;
 		if (q.matches("^(?:someone|somebody|the warden|i heard|did|has|was)\\b.*") && inquiry(q)
@@ -171,7 +176,7 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
+		if (topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
 				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
@@ -256,7 +261,24 @@ final class ShadowFieldGuide {
 		return beam + ". Stand on foot in the centre of the lodestone until the lightning takes you to the Rainbow Hub.";
 	}
 
+	private static String keep(String question, List<String> log, boolean inside) {
+		String q=normalize(question);
+		if (q.matches(".*\\b(?:shield|force ?field|batteries|levers?|repair|gold|mend)\\b.*"))
+			return "Pass the left guard at the throne. Behind him, turn west. Light all three banks with the levers. "
+					+ "Touch the lodestone at 922, 100, -3547 with a gold ingot. It mends twelve points. It buys you no time.";
+		if (q.matches(".*\\b(?:siege|cannons?|guns?|vessel|ridge|defend)\\b.*")) {
+			if (log.contains(LarkspurSiege.COMPLETE) && q.matches(".*\\b(?:won|win|happened|again|reward)\\b.*"))
+				return "You broke both seals. They heard the warning below. Fight the memory again if you like. They pay only once.";
+			return "Take the ladder inside the east gate tower. Ring the bell at 973, 117, -3493. Each gunner must join. "
+					+ "When its hand catches fire, press both stone buttons within twelve seconds. Keep the three shield banks lit for six more.";
+		}
+		String road=inside ? "" : "From Yellow’s north bridge, turn west at Z -3355. Follow the lamps uphill. ";
+		return road+"Empty your main hand. Ring the bell at 949, 100, -3478. Keep the gap clear. "
+				+ "If the winch stops, either bell will start it again. The inner bell is at 943, 100, -3491.";
+	}
+
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.KEEP) return keep(question,log,middle && Math.abs(x-946)<42 && Math.abs(z+3513)<43);
 		if (topic == Topic.DECOY) return SunspireDecoy.guide(log);
 		if (topic == Topic.GLASS) {
 			if (RESCUE.matcher(normalize(question)).matches() && !GlassLesson.started(log)) return "";

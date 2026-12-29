@@ -41,7 +41,7 @@ class KingdomPopulationTest {
 			assertTrue(crossStreets.getMin() < crossStreets.getMax(), city.id() + " inner streets are flat");
 			assertTrue(outerWards.getMin() < outerWards.getMax(), city.id() + " outer wards are flat");
 		}
-		assertEquals(7 * 208 + 6, addresses.size());
+		assertEquals(7 * 208 + 6 + 5, addresses.size());
 		for (var post : KingdomDefenderPosts.posts()) {
 			assertNull(addresses.put(post.feet(), post.id()), post.id());
 		}
@@ -60,8 +60,8 @@ class KingdomPopulationTest {
 		var ids = new HashSet<String>();
 		var occupied = new HashSet<BlockPos>();
 		for (var post : KingdomDefenderPosts.posts()) {
-			ids.add(post.id());
-			occupied.add(post.feet());
+			assertTrue(ids.add(post.id()), post.id());
+			assertTrue(occupied.add(post.feet()), post.id());
 		}
 		for (var k : ColourKingdom.ALL) {
 			var cargo = new HashSet<Item>();
@@ -76,8 +76,9 @@ class KingdomPopulationTest {
 				assertTrue(Math.abs(x) > 8 || Math.abs(z - ColourKingdom.RETURN_Z) > 12, home.id());
 				cargo.add(KingdomPopulation.cargo(home));
 				if (home.workshop() != null) {
-					assertSame(ColourKingdom.ORANGE, k);
-					assertTrue(home.eastWest() && !home.terrace(), home.id());
+					assertSame(home.workshop().market() ? ColourKingdom.YELLOW : ColourKingdom.ORANGE, k);
+					assertFalse(home.terrace(), home.id());
+					assertEquals(!home.id().equals("neighbour_yellow_scout"), home.eastWest(), home.id());
 					workshops++;
 				} else if (home.terrace()) {
 					int cross = Math.abs(home.eastWest() ? z : x);
@@ -94,7 +95,7 @@ class KingdomPopulationTest {
 			}
 			assertTrue(cargo.size() >= 8, k.id());
 			assertEquals(112, lanes, k.id());
-			assertEquals(k == ColourKingdom.ORANGE ? 6 : 0, workshops, k.id());
+			assertEquals(k == ColourKingdom.ORANGE ? 6 : k == ColourKingdom.YELLOW ? 5 : 0, workshops, k.id());
 			for (int i = 0; i < 4; i++) {
 				assertEquals(16, roads[i]);
 				assertEquals(8, wards[i]);
@@ -128,22 +129,78 @@ class KingdomPopulationTest {
 			assertEquals(5, Math.abs(home.feet().getZ() - door.getZ()));
 			assertEquals(1, Math.abs(home.feet().getX() - door.getX()));
 			var s = KingdomPopulationTerrain.doorway(door);
-			assertTrue(shop.present(s[0], s[1], s[2]), home.id());
-			assertTrue(shop.present(s[0], s[1].cycle(DoorBlock.OPEN), s[2].cycle(DoorBlock.OPEN)), home.id());
-			assertFalse(shop.present(air, air, air), home.id());
-			assertFalse(shop.present(air, s[1], s[2]), home.id());
-			assertFalse(shop.present(s[0], air, s[2]), home.id());
-			assertFalse(shop.present(s[0], s[1], air), home.id());
-			assertFalse(shop.present(s[0], s[1], s[2].cycle(DoorBlock.OPEN)), home.id());
+			assertTrue(shop.present(s[0], s[1], s[2], s[3]), home.id());
+			assertTrue(shop.present(s[0], s[1].cycle(DoorBlock.OPEN), s[2].cycle(DoorBlock.OPEN), s[3]), home.id());
+			assertFalse(shop.present(air, air, air, s[3]), home.id());
+			assertFalse(shop.present(air, s[1], s[2], s[3]), home.id());
+			assertFalse(shop.present(s[0], air, s[2], s[3]), home.id());
+			assertFalse(shop.present(s[0], s[1], air, s[3]), home.id());
+			assertFalse(shop.present(s[0], s[1], s[2].cycle(DoorBlock.OPEN), s[3]), home.id());
 		}
 		assertTrue(expected.isEmpty(), expected::toString);
+	}
+
+	@Test
+	void sixKeepSentriesRequireTheNewCopperFootings() {
+		var sockets = new HashSet<BlockPos>();
+		for (int side : new int[]{-1, 1}) {
+			sockets.add(new BlockPos(946 + 3 * side, 99, -3474));
+			sockets.add(new BlockPos(946 + 14 * side, 116, -3488));
+			sockets.add(new BlockPos(946 + 4 * side, 99, -3533));
+		}
+		var posts = KingdomDefenderPosts.posts();
+		assertEquals(16 * ColourKingdom.ALL.size() + 6, posts.size());
+		for (var post : posts) {
+			if (!post.sentry()) continue;
+			assertSame(ColourKingdom.YELLOW, post.kingdom());
+			assertTrue(post.guard() && sockets.remove(post.feet()), post.id());
+			var column = KingdomPopulationTerrain.doorway(post.feet().below());
+			assertTrue(column[0].is(Blocks.CUT_COPPER.waxed().exposed()), post.id());
+			assertTrue(column[1].isSolidRender() && column[2].isAir() && column[3].isAir(), post.id());
+		}
+		assertTrue(sockets.isEmpty(), sockets::toString);
+	}
+
+	@Test
+	void fourMarketPorchesAndTheScoutRequireACompleteYellowDoorway() {
+		var jobs = new HashMap<>(Map.of(
+				"neighbour_yellow_chandler", Items.HONEYCOMB,
+				"neighbour_yellow_innkeeper", Items.BREAD,
+				"neighbour_yellow_florist", Items.CORNFLOWER,
+				"neighbour_yellow_miller", Items.WHEAT,
+				"neighbour_yellow_scout", Items.SPYGLASS));
+		var doors = new HashSet<BlockPos>();
+		var air = Blocks.AIR.defaultBlockState();
+		for (var home : KingdomPopulation.streets(ColourKingdom.YELLOW)) {
+			var shop = home.workshop();
+			if (shop == null) continue;
+			assertSame(jobs.remove(home.id()), KingdomPopulation.cargo(home), home.id());
+			assertNull(KingdomPopulation.avenueDoor(home.feet()), home.id());
+			doors.add(shop.door());
+			var s = KingdomPopulationTerrain.doorway(shop.door());
+			assertTrue(shop.present(s[0], s[1], s[2], s[3]), home.id());
+			assertTrue(shop.present(s[0], s[1].cycle(DoorBlock.OPEN), s[2].cycle(DoorBlock.OPEN), s[3]), home.id());
+			assertFalse(shop.present(s[0], s[1], s[2], air), home.id());
+			assertFalse(shop.present(s[0], s[1], air, s[3]), home.id());
+			assertFalse(shop.present(s[0], air, s[2], s[3]), home.id());
+			var floor = KingdomPopulationTerrain.doorway(home.feet())[0];
+			if (home.eastWest()) {
+				assertTrue(floor.is(Blocks.ANDESITE), home.id());
+				assertEquals(11, home.feet().distSqr(shop.door()), home.id());
+			} else {
+				assertTrue(floor.is(Blocks.ANDESITE) || floor.is(Blocks.COBBLESTONE) || floor.is(Blocks.MOSSY_COBBLESTONE));
+				assertEquals(new BlockPos(948, 94, -3454), home.feet());
+			}
+		}
+		assertTrue(jobs.isEmpty(), jobs::toString);
+		assertEquals(4, doors.size());
 	}
 
 	@Test
 	void visitorRangeIsBoundedInThreeDimensionsAndEveryCityHasItsOwnStreetPlan() {
 		for (var city : ColourKingdom.ALL) {
 			var homes = KingdomPopulation.streets(city);
-			assertEquals(city == ColourKingdom.ORANGE ? 214 : 208, homes.size());
+			assertEquals(208 + (city == ColourKingdom.ORANGE ? 6 : city == ColourKingdom.YELLOW ? 5 : 0), homes.size());
 			var first = homes.getFirst();
 			assertTrue(first.near(first.feet().east(80)));
 			assertFalse(first.near(first.feet().west(81)));

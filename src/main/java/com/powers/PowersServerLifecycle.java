@@ -185,6 +185,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.KingdomDistress.clear(server);
 		com.powers.realm.TempleFlight.clear(server);
 		com.powers.realm.SunspireDecoy.clear(server);
+		com.powers.realm.LarkspurSiege.clear(server);
 		com.powers.testing.network.PacketFaultController.clear(server);
 		com.powers.magic.ActionRegistryReloadListener.serverStopped();
 		com.powers.performance.ServerTickProfiler.cancel(server);
@@ -259,6 +260,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.BellwakeCampaign.tick(server);
 		com.powers.realm.TempleFlight.tick(server);
 		com.powers.realm.SunspireDecoy.tick(server);
+		com.powers.realm.LarkspurSiege.tick(server);
 		com.powers.realm.worldgen.ResonantGate.tick(server);
 		com.powers.realm.MiddleworldOutpostManager.tick(server);
 		com.powers.realm.KingdomDefenderPosts.tick(server);

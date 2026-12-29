@@ -25,9 +25,10 @@ final class KingdomPopulation {
 	private static final int BUDGET = 8;
 	private static final int MAX_TRIES = 24;
 
-	record Workshop(BlockPos door, Item goods) {
-		boolean present(BlockState sill, BlockState lower, BlockState upper) {
-			return sill.is(Blocks.SMOOTH_STONE) && DoorBlock.isWoodenDoor(lower)
+	record Workshop(BlockPos door, Item goods, boolean market) {
+		boolean present(BlockState sill, BlockState lower, BlockState upper, BlockState lintel) {
+			return (market ? sill.isSolidRender() && lintel.is(Blocks.STAINED_GLASS.yellow()) : sill.is(Blocks.SMOOTH_STONE))
+					&& DoorBlock.isWoodenDoor(lower)
 					&& lower.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
 					&& lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).equals(upper);
 		}
@@ -51,6 +52,14 @@ final class KingdomPopulation {
 			workshop("apothecary", 860, 79, -4506, Items.GLASS_BOTTLE),
 			workshop("painter", 828, 79, -4526, Items.BRUSH),
 			workshop("baker", 828, 79, -4506, Items.BREAD));
+	private static final BlockPos MILL = new BlockPos(962, 95, -3454);
+	private static final Home SCOUT = new Home(ColourKingdom.YELLOW, new BlockPos(948, 94, -3454),
+			false, false, "neighbour_yellow_scout", 1, new Workshop(MILL, Items.SPYGLASS, true));
+	private static final List<Home> MARKET = List.of(
+			shop("chandler", new BlockPos(931, 83, -3397), Items.HONEYCOMB),
+			shop("innkeeper", new BlockPos(961, 86, -3413), Items.BREAD),
+			shop("florist", new BlockPos(930, 90, -3437), Items.CORNFLOWER),
+			shop("miller", MILL, Items.WHEAT), SCOUT);
 	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
 
 	private KingdomPopulation() {}
@@ -62,7 +71,14 @@ final class KingdomPopulation {
 		// Stand at the edge of the crossing, five blocks from the knock and in its chunk.
 		var feet = door.offset(-1, 0, z == -4526 ? 5 : -5);
 		return new Home(ColourKingdom.ORANGE, feet, true, false, "neighbour_orange_" + trade, 0,
-				new Workshop(door, goods));
+				new Workshop(door, goods, false));
+	}
+
+	// The porches stand a step above the market lane. Keep the centre of each stair open.
+	private static Home shop(String trade, BlockPos door, Item goods) {
+		boolean west = door.getX() < 946;
+		return new Home(ColourKingdom.YELLOW, door.offset(west ? 3 : -3, -1, 1), true, false,
+				"neighbour_yellow_" + trade, west ? 0 : 1, new Workshop(door, goods, true));
 	}
 
 	static BlockPos avenueDoor(BlockPos home) {
@@ -88,6 +104,7 @@ final class KingdomPopulation {
 			}
 		}
 		if (k == ColourKingdom.ORANGE) homes.addAll(AVENUE);
+		if (k == ColourKingdom.YELLOW) homes.addAll(MARKET);
 		return List.copyOf(homes);
 	}
 
@@ -132,11 +149,16 @@ final class KingdomPopulation {
 	static boolean settle(ServerLevel level, Home home, RealmLandmarkSavedData progress) {
 		String dimension = level.dimension().identifier().toString();
 		if (progress.isComplete(dimension, home.id()) || !LoadedChunks.contains(level, home.feet())) return false;
-		// Old chunks may predate the avenue. Leave the address unclaimed until a complete doorway exists.
+		// A house may be newer than the neighbouring street. Read only loaded, intact doorways.
 		if (home.workshop() != null) {
 			var door = home.workshop().door();
 			if (!LoadedChunks.contains(level, door) || !home.workshop().present(level.getBlockState(door.below()),
-					level.getBlockState(door), level.getBlockState(door.above()))) return false;
+					level.getBlockState(door), level.getBlockState(door.above()), level.getBlockState(door.above(2)))) return false;
+			if (home.workshop().market()) {
+				var ground = level.getBlockState(home.feet().below());
+				if (!ground.is(Blocks.ANDESITE) && !(home.id().equals(SCOUT.id())
+						&& (ground.is(Blocks.COBBLESTONE) || ground.is(Blocks.MOSSY_COBBLESTONE)))) return false;
+			}
 		}
 		BlockPos pos = streetLevel(level, home);
 		if (pos == null || level.getNearestPlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 3, false) != null)
@@ -149,6 +171,10 @@ final class KingdomPopulation {
 		if (item != Items.AIR) {
 			citizen.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item));
 			citizen.setDropChance(EquipmentSlot.MAINHAND, 0);
+		}
+		if (home.id().equals(SCOUT.id())) {
+			citizen.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+			citizen.setDropChance(EquipmentSlot.CHEST, 0);
 		}
 		if (!level.addFreshEntity(citizen)) return false;
 		progress.complete(dimension, home.id());

@@ -49,12 +49,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_587_server_tests(self):
+    def test_repository_inventory_matches_the_registered_590_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(587, len(registered))
+        self.assertEqual(590, len(registered))
         self.assertIn("powers-gametest:orange_inquiry_game_tests_the_hall_shelters_its_guests", registered)
         self.assertIn("powers-gametest:glass_lesson_game_tests_two_readers_trace_the_rescue", registered)
+        self.assertIn("powers-gametest:larkspur_bridge_game_tests_two_bells_one_deck", registered)
+        self.assertIn("powers-gametest:larkspur_siege_game_tests_two_guns_one_bluff", registered)
+        self.assertIn("powers-gametest:larkspur_guardhouse_game_tests_three_cells_mend_only_the_paid_damaged_ward", registered)
         self.assertIn("powers-gametest:sunspire_decoy_game_tests_personal_batteries_and_one_outer_latch", registered)
         self.assertIn("powers-gametest:orange_inquiry_game_tests_two_witnesses_one_seal", registered)
         self.assertIn("powers-gametest:dry_storm_game_tests_two_readers_hear_their_own_storm", registered)
