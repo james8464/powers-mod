@@ -49,6 +49,7 @@ public enum RealmAtmosphere {
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, WICK, 0xffff8220);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, StillSea.RETURN_STONE, 0xffbfefff);
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, StillSea.LESSON_STONE, 0xffffce72);
 			}
 			if (scale <= 0) return;
 			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
@@ -71,7 +72,7 @@ public enum RealmAtmosphere {
 		var pos = stone.mutable();
 		var chunk = level.getChunkAt(stone);
 		int height = 0;
-		int limit = stone == LANDING ? 56 : 128;
+		int limit = stone == StillSea.LESSON_STONE ? 4 : stone == LANDING ? 56 : 128;
 		while (height < limit && chunk.getBlockState(pos.move(0,1,0)).isAir()) height++;
 		if (height == 0) return;
 		// Keep the traveller's view clear while standing in the light.

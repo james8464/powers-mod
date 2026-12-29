@@ -26,9 +26,12 @@ import java.util.UUID;
 final class IndigoPassage {
 	static final Stop SEA = new Stop("Still Sea", 8, 928, 180);
 	static final Stop FOOT = new Stop("Indigo Tower", -1247, -3373, 90, 80);
+	static final Stop GALLERY = new Stop("Indigo Tower Gallery", -1262, -3366, 180, 240);
 	static final Gate POOL = new Gate(-1262, -3373, ColourKingdom.INDIGO.colour(), SEA, 80);
 	static final Gate BEAM = new Gate(StillSea.RETURN_STONE.getX(), StillSea.RETURN_STONE.getZ(),
 			ColourKingdom.INDIGO.colour(), FOOT, StillSea.RETURN_STONE.getY());
+	static final Gate GOLD = new Gate(StillSea.LESSON_STONE.getX(), StillSea.LESSON_STONE.getZ(),
+			0xFFD06B, GALLERY, StillSea.LESSON_STONE.getY());
 	private static final Set<UUID> DESCENDING = new HashSet<>();
 	private static final int CLOUD = 221;
 

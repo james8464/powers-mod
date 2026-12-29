@@ -28,6 +28,8 @@
 			"com.powers.realm.SunspireDecoyGameTests",
 			"com.powers.realm.LarkspurGuardhouseGameTests",
 			"com.powers.realm.StillSeaTrialGameTests",
+			"com.powers.realm.RainbowRescueGameTests",
+			"com.powers.realm.KeepersEscapeGameTests",
 			"com.powers.realm.LarkspurSiegeGameTests",
 			"com.powers.realm.worldgen.LarkspurBridgeGameTests",
 			"com.powers.realm.DryStormGameTests",

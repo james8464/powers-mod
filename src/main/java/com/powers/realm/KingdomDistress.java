@@ -45,6 +45,11 @@ public final class KingdomDistress {
 		boolean flashed;
 	}
 
+	static boolean covers(ColourKingdom kingdom,BlockPos home) {
+		return Math.abs(home.getX()-kingdom.x())<=480 && Math.abs(home.getZ()-kingdom.z())<=480
+				|| kingdom==ColourKingdom.YELLOW && RefugeResidents.LOOKOUT.equals(home);
+	}
+
 	public static void attacked(Entity victim, Entity attacker) {
 		if (!(victim instanceof KingdomNative local) || !(victim instanceof Mob resident)
 				|| !(attacker instanceof Mob enemy) || enemy.level() != victim.level()
@@ -52,7 +57,7 @@ public final class KingdomDistress {
 				|| !resident.hasHome() || !resident.isWithinHome()) return;
 		var kingdom = local.kingdom();
 		var home = resident.getHomePosition();
-		if (Math.abs(home.getX() - kingdom.x()) > 480 || Math.abs(home.getZ() - kingdom.z()) > 480) return;
+		if (!covers(kingdom,home)) return;
 
 		var server = level.getServer();
 		var active = CALLS.computeIfAbsent(server, ignored -> new EnumMap<>(ColourKingdom.class));

@@ -9,6 +9,7 @@ import static net.minecraft.world.level.block.Blocks.DARK_OAK_STAIRS;
 import static net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES;
 import static net.minecraft.world.level.block.Blocks.IRON_CHAIN;
 import static net.minecraft.world.level.block.Blocks.LIGHTNING_ROD;
+import static net.minecraft.world.level.block.Blocks.LODESTONE;
 import static net.minecraft.world.level.block.Blocks.OAK_LEAVES;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_BLOCK;
 import static net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
@@ -40,6 +41,7 @@ final class IndigoCrown {
 		c.box(4,161,6,6,164,11,AIR);
 		c.box(0,181,0,0,189,0,DARK_OAK_LOG);
 		c.box(-1,184,-1,1,184,1,DEEPSLATE_TILES);
+		c.put(0,160,7,LODESTONE);
 		c.put(0,190,0,LIGHTNING_ROD.waxed().oxidized());
 	}
 

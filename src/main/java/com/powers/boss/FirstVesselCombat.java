@@ -301,14 +301,27 @@ public final class FirstVesselCombat {
 
 	private static boolean harm(ServerLevel level, FirstVessel boss, LivingEntity target, float damage,
 			net.minecraft.world.damagesource.DamageSource source) {
-		if (PowerProtection.isSafeZone(level, target.position())
-				|| SpellFieldManager.isSanctuaryProtected(level, target)) {
+		if (!mayHarm(level, target)) {
 			PowerFx.cancelled(level, target.getEyePosition(), 0xE7D7FF);
 			return false;
 		}
 		float adjusted = AmethystDampening.isDampened(target) ? damage * 0.35F : damage;
 		float capped = Math.min(adjusted, Math.max(24.0F, target.getMaxHealth() * 0.32F));
 		return target.hurtServer(level, source, capped);
+	}
+
+	/** Avoid spending a defender's crystal on an attack that the field already rejects. */
+	public static boolean canReachWithGift(ServerLevel level, LivingEntity target, String power) {
+		return switch (power) {
+			case "plant_healing_acceleration" -> true;
+			case "telekinesis", "breezy_bash" -> mayControl(level,target);
+			default -> mayHarm(level,target);
+		};
+	}
+
+	private static boolean mayHarm(ServerLevel level, LivingEntity target) {
+		return !PowerProtection.isSafeZone(level,target.position())
+				&& !SpellFieldManager.isSanctuaryProtected(level,target);
 	}
 
 	private static boolean mayControl(ServerLevel level, LivingEntity target) {

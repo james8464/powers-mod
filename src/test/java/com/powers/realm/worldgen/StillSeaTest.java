@@ -102,6 +102,28 @@ class StillSeaTest {
 		}
 	}
 
+	@Test
+	void bothFacesOfTheSevenPrismsHaveAnUnbrokenReflectionAndAClearApproach() {
+		var tiles=new HashMap<BlockPos,BlockState>();
+		for (int x=16;x<=64;x+=16) for (int z=896;z<=944;z+=16) tiles.putAll(chunk(x,z));
+		assertEquals(new BlockPos(63,64,928),StillSea.LESSON_STONE);
+		assertTrue(tiles.get(StillSea.LESSON_STONE).is(Blocks.LODESTONE));
+		for (var p:tiles.keySet()) {
+			int x=p.getX(), y=p.getY(), z=p.getZ();
+			if (y<=64 || x<20 || x>76 || Math.abs(z-928)>22) continue;
+			assertTrue(x>=70 && x<=74 && y>=67 && y<=111);
+			assertEquals(tiles.get(p),tiles.get(new BlockPos(x,129-y,z)));
+			assertEquals(tiles.get(p),tiles.get(new BlockPos(144-x,y,z)));
+		}
+		var stones=new java.util.HashSet<Block>();
+		for (int i=0;i<7;i++) {
+			int y=107-i*6;
+			stones.add(tiles.get(new BlockPos(70,y,939)).getBlock());
+			assertTrue(tiles.get(new BlockPos(70,y+1,935)).is(Blocks.SEA_LANTERN));
+		}
+		assertEquals(7,stones.size());
+	}
+
 	private Map<BlockPos, BlockState> chunk(int x, int z) {
 		var output = new HashMap<BlockPos, BlockState>();
 		assertTrue(StillSea.paint(new RealmLandscape(RealmAtlas.BETWEEN, x, z, (a,h,b,state) -> {

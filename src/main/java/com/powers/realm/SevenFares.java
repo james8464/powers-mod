@@ -44,7 +44,8 @@ public final class SevenFares {
 		for (var k : ColourKingdom.ALL) {
 			pages.add(Filterable.passThrough(Component.literal(k.title() + "\n\n" + account(k))));
 		}
-		pages.add(Filterable.passThrough(Component.literal("The keeper’s tally\n\nI took seven home. The eighth held the line for me when my hands gave out. It knew which door was mine.\n\nIven")));
+		pages.add(Filterable.passThrough(Component.literal("The keeper’s tally\n\nI took seven home. The eighth held my line.\n\n"
+				+ "Tune the Rainbow Crystal to the stolen colour. Crouch within eight blocks to guard a friend.\nIven")));
 		return new WrittenBookContent(Filterable.passThrough("The Eighth Fare"), "Bellwake", 0, pages, true);
 	}
 
@@ -59,7 +60,7 @@ public final class SevenFares {
 	static String journal(List<String> log) {
 		return next(log).map(k -> "The Eighth Fare · Brush the copper in front of the throne in "
 				+ k.title() + " at " + copper(k) + ".")
-				.orElse("The Eighth Fare · Seven receipts, eight passengers. Iven's tally is complete.");
+				.orElse("The Eighth Fare · Iven's tally is complete. Match the Vessel's colour with the Rainbow Crystal and crouch to guard yourself or a teammate within eight blocks. Without a team, both crouch.");
 	}
 
 	/** An empty hand asks for directions. Crouching asks about a missing piece of the story. */

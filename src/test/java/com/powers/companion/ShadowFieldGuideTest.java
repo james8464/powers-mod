@@ -2,6 +2,8 @@ package com.powers.companion;
 
 import com.powers.entity.FirstVessel;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.KeepersEscape;
+import com.powers.realm.LarkspurSiege;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.WatchPost;
 import org.junit.jupiter.api.Test;
@@ -373,6 +375,28 @@ class ShadowFieldGuideTest {
 	}
 
 	@Test
+	void theKeepersEscapeFollowsOnlyTheAskersProgress() {
+		var journey=List.of(LarkspurSiege.COMPLETE,"bellwake_keeper_plea","bellwake_keeper_poppy",
+				"bellwake_keeper_sally",KeepersEscape.COMPLETE);
+		var questions=List.of("Where is the bridge keeper?", "What happens after the siege?",
+				"Where do I take this poppy?", "How do I steady the charge?", "Where is the refuge bell?",
+				"Is the keeper safe?");
+		for (int i=0;i<questions.size();i++) {
+			String q=questions.get(i);
+			var log=journey.subList(0,i);
+			assertEquals(KEEP,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertTrue(route(KEEP,q,log,true,936,-3549).endsWith(KeepersEscape.guide(log)),q);
+		}
+		var won=journey.subList(0,1);
+		String bell=route(KEEP,"Where are the shield batteries?",won,true,946,-3547);
+		assertTrue(bell.contains("turn west") && bell.contains("936, 100, -3549"));
+		assertTrue(route(KEEP,"How do I repair my shield at Larkspur?",won,true,936,-3549).contains("922, 100, -3547"));
+		assertNotEquals(KEEP,topic("Attack the bridge keeper"));
+		assertNotEquals(KEEP,topic("Bring me a poppy"));
+	}
+
+	@Test
 	void theSeaRemembersRestraintWithoutSwallowingOrders() {
 		assertEquals(INDIGO,topic("Where is the Rain Stair?"));
 		assertEquals(INDIGO,topic("How can I leave the Still Sea?"));
@@ -382,7 +406,14 @@ class ShadowFieldGuideTest {
 		assertTrue(route(INDIGO,"Where is the Still Sea?",List.of(),false,8,928).contains("Nightglass"));
 		assertTrue(route(INDIGO,"Where is the Still Sea?",List.of(),true,-1260,-3370).contains("rim"));
 		assertTrue(route(INDIGO,"What is this Still Sea?",List.of(),true,8,928).contains("three seconds"));
-		assertTrue(route(INDIGO,"How do I leave the Still Sea?",List.of(),true,8,928).contains("920"));
+		for (var q: List.of("How do I leave the Still Sea?", "Where does the gold beam go?", "Where is the upper tower?")) {
+			assertEquals(INDIGO,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			String answer=route(INDIGO,q,List.of(),true,8,928);
+			assertTrue(answer.contains("63, 64, 928") && answer.contains("upper gallery"),q);
+			assertTrue(answer.contains("8, 64, 920") && answer.contains("foot"),q);
+		}
+		assertNotEquals(INDIGO,topic("Take me to the upper gallery"));
 		assertTrue(route(INDIGO,"What is the Still Sea trial?",List.of(com.powers.realm.StillSeaTrial.COMPLETE),
 				true,8,928).contains("twice"));
 	}

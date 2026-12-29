@@ -63,8 +63,7 @@ public final class LarkspurGuardhouse {
 				return tell(visitor,"A cell is disconnected. Check the gold cores, levers and lamps.");
 			if (stone && (!PowerProtection.mayRitual(visitor,server,lever)
 					|| PowerProtection.isSafeZone(server,Vec3.atCenterOf(lever)))) return true;
-			if (server.getBlockState(lever).getValue(BlockStateProperties.POWERED)
-					&& server.getBlockState(lever.south().above()).getValue(BlockStateProperties.LIT)) lit++;
+			if (lit(server,lever)) lit++;
 		}
 		if (lit<3) return tell(visitor,lit+"/3 cells lit. Switch on all three banks along the south wall.");
 		if (!stone || held.isEmpty()) return tell(visitor,"The dome is up. It buys the east guns six seconds. "+PRICE);
@@ -82,14 +81,24 @@ public final class LarkspurGuardhouse {
 		return tell(visitor,"Forcefield mended to "+Math.round(100*(ward.integrity()+restored)/ward.maximum())+"%. Its lifetime is unchanged.");
 	}
 
-	/** Only inspect loaded cells. A lamp glows briefly even after its lever has been shut off. */
 	public static boolean powered(Level level) {
+		return liveCells(level)==SWITCHES.length;
+	}
+
+	/** Hide even the broken arc until the whole circuit is present and loaded. */
+	public static int liveCells(Level level) {
+		int count=0;
 		for (var lever:SWITCHES) {
-			if (!level.hasChunk(lever.getX()>>4,lever.getZ()>>4) || !switchAt(level,lever)
-					|| !level.getBlockState(lever).getValue(BlockStateProperties.POWERED)
-					|| !level.getBlockState(lever.south().above()).getValue(BlockStateProperties.LIT)) return false;
+			if (!level.hasChunk(lever.getX()>>4,lever.getZ()>>4) || !switchAt(level,lever)) return 0;
+			if (lit(level,lever)) count++;
 		}
-		return true;
+		return count;
+	}
+
+	// A redstone lamp glows briefly after its lever has been shut off.
+	private static boolean lit(Level level,BlockPos lever) {
+		return level.getBlockState(lever).getValue(BlockStateProperties.POWERED)
+				&& level.getBlockState(lever.south().above()).getValue(BlockStateProperties.LIT);
 	}
 
 	private static boolean switchAt(Level level,BlockPos pos) {

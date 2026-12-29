@@ -40,7 +40,7 @@ final class LarkspurCells {
 			c.box(-9,1,z,-9,5,z,Blocks.STONE_BRICKS);
 			c.put(-9,2,z,Blocks.CHISELED_STONE_BRICKS);
 			c.put(-10,1,z,Blocks.GOLD_BLOCK);
-			c.put(-10,2,z,Blocks.LANTERN);
+			c.put(-10,2,z,z==-36?Blocks.BELL:Blocks.LANTERN);
 		}
 		c.box(-9,5,-35,-9,5,-33,Blocks.IRON_BLOCK);
 		c.put(-9,5,-34,Blocks.CHISELED_POLISHED_BLACKSTONE);
@@ -57,6 +57,8 @@ final class LarkspurCells {
 		c.box(x-1,1,-31,x+1,4,-30,Blocks.GOLD_BLOCK);
 		c.box(x-1,5,-31,x+1,5,-30,Blocks.SMOOTH_STONE);
 		c.box(x-1,0,-32,x+1,0,-32,Blocks.POLISHED_BLACKSTONE);
+		c.put(x,-1,-34,Blocks.POLISHED_BLACKSTONE);
+		c.put(x,0,-34,Blocks.TINTED_GLASS);
 		for (int i=-1;i<=1;i++) {
 			c.stair(x+i,1,-32,Blocks.COBBLESTONE_STAIRS,Direction.SOUTH);
 			if (i==0) continue;

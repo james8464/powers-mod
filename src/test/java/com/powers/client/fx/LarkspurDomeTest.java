@@ -1,9 +1,13 @@
 package com.powers.client.fx;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LarkspurDomeTest {
@@ -49,6 +53,46 @@ class LarkspurDomeTest {
 
 	private static double square(double v) {
 		return v*v;
+	}
+
+	@Test
+	void theBrokenArcGrowsOverTheMoatAndRejoinsTheSamePanes() {
+		record Pane(float x,float y,float z,float x1,float y1,float z1) {}
+		assertEquals(0,LarkspurDome.Mesh.forCells(0).length);
+		assertSame(LarkspurDome.Mesh.SECTIONS,LarkspurDome.Mesh.forCells(3));
+		var previous=new HashSet<Pane>();
+		for (int cells=1;cells<=3;cells++) {
+			var stage=LarkspurDome.Mesh.forCells(cells);
+			assertSame(stage,LarkspurDome.Mesh.forCells(cells));
+			var panes=new HashSet<Pane>();
+			boolean left=false,right=false,crest=false;
+			for (var section:stage) for (var f:section.faces()) {
+				panes.add(new Pane(f.x(),f.y(),f.z(),f.endX(),f.endY(),f.endZ()));
+				if (cells==3) continue;
+				assertTrue(f.z()>=30 && f.y()>=4 && f.low()>0 && f.high()+42<180);
+				left|=f.x()<-16;
+				right|=f.endX()>12;
+				crest|=f.x()<2 && f.endX()>-2 && f.y()>=22;
+			}
+			if (cells<3) {
+				assertTrue(left && right && crest);
+				assertTrue(stage.length<LarkspurDome.Mesh.SECTIONS.length/2);
+			}
+			assertTrue(panes.size()>previous.size() && panes.containsAll(previous));
+			previous=panes;
+		}
+	}
+
+	@Test
+	void theRefugeBellStaysVisibleAtTheShellWithoutDimmingTheDistantKeep() {
+		var centre=new Vec3(946.5,96,-3512.5);
+		assertTrue(LarkspurDome.nearFade(new Vec3(934.5,93,-3567.5))<.2);
+		assertTrue(LarkspurDome.nearFade(centre.add(0,56,0))<.2);
+		assertEquals(.5,LarkspurDome.nearFade(centre.add(51.5,-10,0)),.001);
+		assertEquals(.5,LarkspurDome.nearFade(centre.add(60.5,0,0)),.001);
+		assertEquals(1,LarkspurDome.nearFade(centre));
+		assertEquals(1,LarkspurDome.nearFade(centre.add(0,0,66)));
+		assertEquals(1,LarkspurDome.nearFade(centre.add(0,-20,56)));
 	}
 
 	@Test

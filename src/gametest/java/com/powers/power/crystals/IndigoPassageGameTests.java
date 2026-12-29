@@ -38,19 +38,24 @@ public final class IndigoPassageGameTests {
 	private static final BlockPos SEA = new BlockPos(8,65,928);
 	private static final BlockPos BEAM = SEA.north(8);
 	private static final BlockPos FOOT = POOL.east(15);
+	private static final BlockPos GOLD = new BlockPos(63,65,928);
+	private static final BlockPos GALLERY = new BlockPos(-1262,241,-3366);
 
 	@GameTest(maxTicks = 2200)
 	public void onlyTheHighDiveOpensTheSeaAndTheBeamBringsYouBack(GameTestHelper h) {
 		var server = h.getLevel().getServer();
 		var level = server.getLevel(ResourceKey.create(Registries.DIMENSION,PowersMod.id("middleworld")));
 		h.assertTrue(level != null,"Missing Middleworld");
-		for (var pos : new BlockPos[]{POOL, FOOT, SEA, BEAM}) {
+		for (var pos : new BlockPos[]{POOL, FOOT, SEA, BEAM, GOLD}) {
 			int x = pos.getX() >> 4, z = pos.getZ() >> 4;
 			if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));
 			for (int i=-2; i<=2; i++) for (int j=-2; j<=2; j++) level.getChunkAt(pos.offset(i*16,0,j*16));
 		}
 		h.assertTrue(IndigoPassage.POOL.present(level) && IndigoPassage.seaReady(level)
 				&& KingdomPassage.intact(level,IndigoPassage.FOOT),"Missing tower, mirror or beam");
+		h.assertTrue(IndigoPassage.GOLD.present(level) && KingdomPassage.intact(level,IndigoPassage.GALLERY)
+				&& level.getBlockState(GALLERY).isAir() && level.getBlockState(GALLERY.above()).isAir(),
+				"Missing teaching mosaic or gallery landing");
 		for (var cell : BlockPos.betweenClosed(POOL.offset(-4,0,-4),POOL.offset(4,0,4))) {
 			h.assertTrue(level.getBlockState(cell).is(Blocks.WATER),"Dry splashdown at " + cell);
 			var air = new BlockPos.MutableBlockPos();
@@ -73,10 +78,17 @@ public final class IndigoPassageGameTests {
 		}
 		var mirror = level.getBlockState(SEA.below());
 		h.runBeforeTestEnd(() -> level.setBlock(SEA.below(),mirror,3));
+		var mosaic = level.getBlockState(GOLD.below());
+		var head = level.getBlockState(GALLERY.above());
+		h.runBeforeTestEnd(() -> {
+			level.setBlock(GOLD.below(),mosaic,3);
+			level.setBlock(GALLERY.above(),head,3);
+		});
 		String claim = "indigo_dive_test";
 		h.startSequence()
 				.thenWaitUntil(() -> h.assertTrue(level.isPositionEntityTicking(POOL)
-						&& level.isPositionEntityTicking(BEAM),"Waiting for the shaft and return beam"))
+						&& level.isPositionEntityTicking(BEAM) && level.isPositionEntityTicking(GOLD),
+						"Waiting for the shaft and both return beams"))
 				.thenExecute(() -> {
 					a.move(HIGH);
 					b.move(POOL);
@@ -142,6 +154,30 @@ public final class IndigoPassageGameTests {
 				.thenWaitUntil(() -> h.assertTrue(a.at(FOOT),"Beam did not bring the diver to Indigo Tower"))
 				.thenIdle(70).thenExecute(() -> h.assertTrue(a.at(FOOT) && b.onSea() && !a.busy() && !b.busy(),
 						"Return bounced, dragged a companion or retained tickets"))
+				.thenExecute(() -> {
+					// Previously explored sea chunks have mirror here, not a mosaic marker.
+					level.setBlock(GOLD.below(),mirror,3);
+					b.move(GOLD);
+				})
+				.thenIdle(10).thenExecute(() -> {
+					h.assertTrue(b.at(GOLD) && !b.busy(),"Old mirror floor acted as a return gate");
+					level.setBlock(GOLD.below(),mosaic,3);
+				})
+				.thenIdle(3).thenExecute(() -> {
+					h.assertTrue(RealmWaystep.channeling(b.player.getUUID()),"Gold beam did not start");
+					level.setBlock(GALLERY.above(),Blocks.STONE.defaultBlockState(),3);
+				})
+				.thenWaitUntil(() -> h.assertTrue(b.messages("far landing is unsafe")==1,"Blocked gallery accepted a traveller"))
+				.thenExecute(() -> level.setBlock(GALLERY.above(),head,3))
+				.thenIdle(70).thenExecute(() -> {
+					h.assertTrue(b.at(GOLD) && !b.busy(),"Blocked gallery redirected or retried the trip");
+					b.move(GOLD.west());
+				})
+				.thenIdle(3).thenExecute(() -> b.move(GOLD))
+				.thenWaitUntil(() -> h.assertTrue(b.at(GALLERY),"Gold beam did not return to the upper gallery"))
+				.thenIdle(70).thenExecute(() -> h.assertTrue(a.at(FOOT) && b.at(GALLERY)
+						&& Math.abs(b.player.getYRot())==180 && !a.busy() && !b.busy(),
+						"Upper gallery reversed, bounced or interfered with another traveller"))
 				.thenSucceed();
 	}
 

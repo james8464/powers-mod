@@ -18,6 +18,7 @@ import static net.minecraft.world.level.block.Blocks.OAK_PLANKS;
 public final class StillSea {
 	public static final int PLANE = FLOOR + 1;
 	public static final BlockPos RETURN_STONE = new BlockPos(8, FLOOR, 920);
+	public static final BlockPos LESSON_STONE = new BlockPos(63, FLOOR, 928);
 	private static final Direction[] FACING = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 	private static final int DEEP = -32;
 	private static final int SOUTH = 576;
@@ -74,11 +75,13 @@ public final class StillSea {
 		// An uninterrupted reflecting plane at Y=65. A distant, pale backing
 		// avoids a second visible grid at the waterline.
 		land.put(x, DEEP + 1, z, CONCRETE.lightBlue());
-		if (x == RETURN_STONE.getX() && z == RETURN_STONE.getZ()) {
+		if (x == RETURN_STONE.getX() && z == RETURN_STONE.getZ()
+				|| x == LESSON_STONE.getX() && z == LESSON_STONE.getZ()) {
 			land.put(x, FLOOR, z, LODESTONE);
 			return;
 		}
 		land.state(x, FLOOR, z, StillMirrorBlock.surface());
+		if (x >= 70 && x <= 74) SevenPrisms.column(land, x, z);
 		if (shore >= SHORE) fragment(land, x, z);
 	}
 
@@ -87,6 +90,7 @@ public final class StillSea {
 		// The other columns sample independently, so regular rows never form.
 		int a = x & ~1, b = z & ~1;
 		int dx = Math.abs(a - 8), dz = Math.abs(b - 928);
+		if (a >= 20 && a <= 76 && dz <= 22) return;
 		if (dx <= 10 && dz <= 10) return;
 		int h = hash(a + 105, b - 17);
 		boolean east = (h & 1) == 0;

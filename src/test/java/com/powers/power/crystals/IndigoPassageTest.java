@@ -22,6 +22,22 @@ class IndigoPassageTest {
 	}
 
 	@Test
+	void goldBeamAtTheMosaicFacesTheShaftFromASafeGallery() {
+		var gold = IndigoPassage.GOLD;
+		assertTrue(gold.footOnly());
+		assertTrue(gold.triggered(63,65,928));
+		assertTrue(gold.triggered(63.99,65,928.99));
+		assertFalse(gold.triggered(64,65,928.5));
+		assertFalse(gold.triggered(63.5,65,927.99));
+		assertFalse(gold.triggered(63.5,65.1,928.5));
+		assertFalse(IndigoPassage.BEAM.near(63.5,65,928.5,9));
+		assertEquals(new WaystepRules.Stop("Indigo Tower Gallery",-1262,-3366,180,240),gold.destination());
+		for (int dx=-1; dx<=1; dx++) for (int dz=-1; dz<=1; dz++) {
+			assertFalse(IndigoPassage.shaft(-1261.5+dx,240,-3365.5+dz));
+		}
+	}
+
+	@Test
 	void arrivalLooksNorthAtTheReturnBeamButNeverRearmsIt() {
 		var beam = IndigoPassage.BEAM;
 		var sea = IndigoPassage.POOL.destination();
@@ -39,7 +55,10 @@ class IndigoPassageTest {
 			assertFalse(IndigoPassage.shaft(-1246.5+dx,81,-3372.5+dz));
 		}
 		var realm = RealmAtlas.BETWEEN;
-		for (int n = 0; n < WaystepRules.count(realm); n++)
-			assertNotEquals(beam.destination(),new WaystepRules.Preview(realm,n,0).stop());
+		for (int n = 0; n < WaystepRules.count(realm); n++) {
+			var stop = new WaystepRules.Preview(realm,n,0).stop();
+			assertNotEquals(beam.destination(),stop);
+			assertNotEquals(IndigoPassage.GOLD.destination(),stop);
+		}
 	}
 }

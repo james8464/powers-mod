@@ -49,12 +49,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_592_server_tests(self):
+    def test_repository_inventory_matches_the_registered_595_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(592, len(registered))
+        self.assertEqual(595, len(registered))
         self.assertIn("powers-gametest:orange_inquiry_game_tests_the_hall_shelters_its_guests", registered)
         self.assertIn("powers-gametest:glass_lesson_game_tests_two_readers_trace_the_rescue", registered)
+        self.assertIn("powers-gametest:keepers_escape_game_tests_the_keeper_follows_only_his_escort", registered)
+        self.assertIn("powers-gametest:rainbow_rescue_game_tests_fused_crystal_requires_all_fares_and_the_right_mode", registered)
+        self.assertIn("powers-gametest:rainbow_rescue_game_tests_nearest_consenting_rescuer_intercepts_the_actual_stolen_gift", registered)
         self.assertIn("powers-gametest:indigo_passage_game_tests_only_the_high_dive_opens_the_sea_and_the_beam_brings_you_back", registered)
         self.assertIn("powers-gametest:still_sea_trial_game_tests_the_still_sea_tests_only_the_jumper", registered)
         self.assertIn("powers-gametest:larkspur_bridge_game_tests_two_bells_one_deck", registered)

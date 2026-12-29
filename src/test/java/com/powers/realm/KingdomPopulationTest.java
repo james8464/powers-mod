@@ -26,6 +26,38 @@ class KingdomPopulationTest {
 	}
 
 	@Test
+	void theReliefWatchAndHorseOccupyIntactSitesInTheirOwnChunks() {
+		assertTrue(KingdomDistress.covers(ColourKingdom.YELLOW,RefugeResidents.LOOKOUT));
+		assertFalse(KingdomDistress.covers(ColourKingdom.YELLOW,RefugeResidents.LOOKOUT.north()));
+		assertFalse(KingdomDistress.covers(ColourKingdom.RED,RefugeResidents.LOOKOUT));
+		var bell = KeepersEscape.REFUGE;
+		var lookout = RefugeResidents.LOOKOUT;
+		var horse = RefugeResidents.HORSE;
+		var hitch = RefugeResidents.HITCH;
+		assertEquals(new BlockPos(935, 93, -3570), lookout);
+		assertEquals(new BlockPos(923, 93, -3571), horse);
+		var signal = KingdomPopulationTerrain.doorway(bell);
+		assertTrue(signal[0].is(Blocks.GOLD_BLOCK) && signal[1].is(Blocks.BELL));
+		var cover = lookout.east();
+		assertTrue(KingdomPopulationTerrain.doorway(cover)[1].is(Blocks.COBBLESTONE_SLAB));
+		assertTrue(KingdomPopulationTerrain.doorway(hitch)[1].is(Blocks.DARK_OAK_FENCE));
+		assertTrue(KingdomPopulationTerrain.doorway(horse)[0].is(Blocks.ROOTED_DIRT));
+		// The two marker reads and every block touched by the horse stay in the checked chunks.
+		assertEquals(lookout.getX() >> 4, cover.getX() >> 4);
+		assertEquals(horse.getX() >> 4, hitch.getX() >> 4);
+		assertEquals(horse.getZ() >> 4, hitch.getZ() >> 4);
+		var addresses = new HashMap<BlockPos, String>();
+		addresses.put(lookout, "relief");
+		for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+			var stall = horse.offset(x, 0, z);
+			assertEquals(horse.getX() >> 4, stall.getX() >> 4);
+			assertEquals(horse.getZ() >> 4, stall.getZ() >> 4);
+			assertNull(addresses.put(stall, "stall"));
+		}
+		KingdomPopulationTerrain.check(addresses);
+	}
+
+	@Test
 	void allCitizensGuardsMerchantsAndHubEnvoysHaveStandingRoomOnTheFinishedStreets() {
 		var addresses = new HashMap<BlockPos, String>();
 		for (var city : ColourKingdom.ALL) {

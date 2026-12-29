@@ -7,6 +7,7 @@ import com.powers.realm.ColourKingdom;
 import com.powers.realm.DryStorm;
 import com.powers.realm.GlassLesson;
 import com.powers.realm.HarbourOrders;
+import com.powers.realm.KeepersEscape;
 import com.powers.realm.OrangeInquiry;
 import com.powers.realm.SevenFares;
 import com.powers.realm.StillSeaTrial;
@@ -15,6 +16,7 @@ import com.powers.realm.LarkspurSiege;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.realm.worldgen.StillSea;
 import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -87,6 +89,9 @@ final class ShadowFieldGuide {
 	private static final Pattern LURE = Pattern.compile("\\b(?:decoy|ambush(?:ed)?|trap(?:ped)?|bait|lure|end rod|button"
 			+ "|(?:follow(?:ed)?|chased?) (?:my|the|our|your) (?:energy|power))\\b");
 	private static final Pattern LURE_SITE = Pattern.compile("\\b(?:sunspire|yellow(?! (?:crystal|power|sword))|battery|bunker|pond|on the ice)\\b");
+	private static final Pattern KEEPER = Pattern.compile("\\b(?:bridge[ -]?keeper|the keeper(?!'s tally)|keeper'?s (?:bell|escape|refuge|poppy|charge|brother)"
+			+ "|(?:battery|refuge) bell|sally (?:port|gate)|rear gate|gold (?:inlay|floor tile)|steady (?:the |his |this )?(?:shield )?charge"
+			+ "|(?:take|bring|deliver|offer|give|use) (?:a |the |this |my |one )?poppy|after (?:winning )?(?:the )?(?:yellow |larkspur )?siege)\\b");
 	private static final Pattern ASK_DECOY = Pattern.compile("^(?:how|where|what|when|which|who|why|is|are|was|were|do|does|did|"
 			+ "(?:can|could|would) (?:i|we|the|you (?:tell me|explain|show me))|tell me|show me|explain|directions)\\b");
 
@@ -133,14 +138,15 @@ final class ShadowFieldGuide {
 		String q = normalize(line);
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
 		if (ASK_DECOY.matcher(q).find() && q.matches(".*\\b(?:still sea|rain stair(?:case)?|(?:nightglass|indigo) (?:spire|tower|shaft|dive|trial)"
+				+ "|upper (?:indigo )?(?:tower|gallery)|tower gallery|(?:gold(?:en)?|second|pale) (?:return )?beam(?! (?:spell|power|attack|damage))"
 				+ "|mirror (?:sea|floor|trial)|(?:trial|reflection|apparition) (?:of|in|on) (?:the )?middle world)\\b.*"))
 			return Topic.INDIGO;
 		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
 				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
 						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
-		if (ASK_DECOY.matcher(q).find() && q.matches(".*\\b(?:larkspur|draw ?bridge|yellow (?:castle|keep|siege|cannons?)"
-				+ "|(?:shield|force ?field) (?:batteries|banks|cells|repair)|siege (?:guns?|cannons?|bell)"
-				+ "|(?:charge|repair|mend) (?:a |my |the )?(?:shield|force ?field) (?:at|in|with) (?:the )?(?:gold|yellow|keep))\\b.*"))
+		if (ASK_DECOY.matcher(q).find() && (KEEPER.matcher(q).find() || q.matches(".*\\b(?:larkspur|draw ?bridge|yellow (?:castle|keep|siege|cannons?)"
+				+ "|(?:shield|force ?field) (?:batteries|battery|banks|cells|repair)|siege (?:guns?|cannons?|bell)"
+				+ "|(?:charge|repair|mend) (?:a |my |the )?(?:shield|force ?field) (?:at|in|with) (?:the )?(?:gold|yellow|keep))\\b.*")))
 			return Topic.KEEP;
 		if (glassLesson(q)) return Topic.GLASS;
 		if (decoy(q)) return Topic.DECOY;
@@ -267,11 +273,18 @@ final class ShadowFieldGuide {
 
 	private static String keep(String question, List<String> log, boolean inside) {
 		String q=normalize(question);
-		if (q.matches(".*\\b(?:shield|force ?field|batteries|levers?|repair|gold|mend)\\b.*"))
+		boolean won=log.contains(LarkspurSiege.COMPLETE);
+		if (KEEPER.matcher(q).find() || won && q.matches(".*\\b(?:battery|batteries|banks|cells|next|what now)\\b.*")
+				&& !q.matches(".*\\b(?:repair|mend|gold ingot|charge|restore)\\b.*")) {
+			String first=won && !KeepersEscape.started(log)
+					? "Behind the throne’s left guard, turn west. The bell is on your right inside the battery. " : "";
+			return first+KeepersEscape.guide(log);
+		}
+		if (q.matches(".*\\b(?:shield|force ?field|battery|batteries|levers?|repair|gold|mend)\\b.*"))
 			return "Pass the left guard at the throne. Behind him, turn west. Light all three banks with the levers. "
 					+ "Touch the lodestone at 922, 100, -3547 with a gold ingot. It mends twelve points. It buys you no time.";
 		if (q.matches(".*\\b(?:siege|cannons?|guns?|vessel|ridge|defend)\\b.*")) {
-			if (log.contains(LarkspurSiege.COMPLETE) && q.matches(".*\\b(?:won|win|happened|again|reward)\\b.*"))
+			if (won && q.matches(".*\\b(?:won|win|happened|again|reward)\\b.*"))
 				return "You broke both seals. They heard the warning below. Fight the memory again if you like. They pay only once.";
 			return "Take the ladder inside the east gate tower. Ring the bell at 973, 117, -3493. Each gunner must join. "
 					+ "When its hand catches fire, press both stone buttons within twelve seconds. Keep the three shield banks lit for six more.";
@@ -284,8 +297,10 @@ final class ShadowFieldGuide {
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);
-			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home)\\b.*"))
-				return "Stand in the beam at 8, 65, 920. It leads to the foot of the Rain Stair. If you're still in the pool, swim south.";
+			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home|upper|gallery|beam)\\b.*"))
+				return "From the Still Sea landing, walk east into the gold beam at "+StillSea.LESSON_STONE.toShortString()
+						+" for the upper gallery. The pale beam north at "+StillSea.RETURN_STONE.toShortString()
+						+" leads to the foot of the Rain Stair. If you're still in the pool, swim south.";
 			if (q.matches(".*\\b(?:failed|failure|stuck|pool|didn't|did not|won't|wrong)\\b.*"))
 				return "Walk out south. Lose the amethyst, fold your wings and drop through the purple motes from the white rim. Stay in the water.";
 			if (q.matches(".*\\b(?:reflection|trial|shade|shadow|apparition|beat|fight|test|won|reward)\\b.*")

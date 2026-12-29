@@ -15,6 +15,7 @@ final class LarkspurBarracks {
 		for (int z=-39;z<=-28;z++) for (int x=14;x<=16;x++) {
 			c.put(x,0,z,Math.floorMod(x+z*2,5)==0?Blocks.COBBLESTONE:Blocks.COARSE_DIRT);
 		}
+		c.put(15,0,-37,Blocks.GOLD_BLOCK);
 		var p=new KingdomLot(c,15,-37,0);
 		p.box(-1,1,-3,1,5,0,Blocks.AIR);
 		for (int s:new int[]{-1,1}) {

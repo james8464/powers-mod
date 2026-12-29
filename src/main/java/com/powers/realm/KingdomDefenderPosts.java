@@ -92,10 +92,11 @@ public final class KingdomDefenderPosts {
 		var level = server.getLevel(MIDDLEWORLD);
 		if (level == null) return;
 		KingdomDistress.tick(level);
+		KeepersEscape.trace(level);
 		if (level.players().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		KingdomPopulation.tick(level, progress);
-		int budget = 4;
+		int budget = 4 - RefugeResidents.found(level, progress);
 		for (var envoy : ENVOYS) {
 			if (settle(level,envoy,progress) && --budget==0) return;
 		}

@@ -106,6 +106,7 @@ final class Larkspur {
 		if (w<=0) return false;
 		int y=keep(u,d)<=0 ? 34 : (int)Math.round(wild+w*(ground(u,d,verge)-wild));
 		if (!bare && LarkspurBluff.terrain(c,x,z,y,seed)) return true;
+		if (!bare && LarkspurRefuge.terrain(c,x,z,y,seed)) return true;
 		KingdomLandscape.hillside(c,2,x,z,y,seed,false);
 		if (!bare && y>=29 && w<.93) return true;
 		c.put(x,y-1,z,Blocks.DIRT);
@@ -129,6 +130,7 @@ final class Larkspur {
 
 	static void paint(KingdomCanvas c) {
 		LarkspurBluff.paint(c);
+		LarkspurRefuge.paint(c);
 		if (!c.near(-272,-408,-16,-282)) return;
 		for (int[] oak:ORCHARD) {
 			int u=oak[0],d=oak[1];

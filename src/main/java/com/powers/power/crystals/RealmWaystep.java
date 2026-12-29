@@ -54,7 +54,10 @@ public final class RealmWaystep {
 	private record Channel(RealmAtlas realm, Stop stop, Vec3 from, int entityId, UUID session, UUID body,
 			Item crystal, InteractionHand hand, int started) {
 		boolean gate() { return crystal == null; }
-		boolean indigo() { return gate() && (stop.equals(IndigoPassage.SEA) || stop.equals(IndigoPassage.FOOT)); }
+		boolean indigo() {
+			return gate() && (stop.equals(IndigoPassage.SEA) || stop.equals(IndigoPassage.FOOT)
+					|| stop.equals(IndigoPassage.GALLERY));
+		}
 		int delay() { return gate() ? KingdomPassage.STRIKE_TICKS : WaystepRules.CHANNEL; }
 	}
 
@@ -320,7 +323,7 @@ public final class RealmWaystep {
 			IndigoPassage.sparks(player,true);
 			if (channel.stop().equals(IndigoPassage.SEA)) {
 				com.powers.realm.StillSeaTrial.begin(player);
-				player.sendSystemMessage(Component.literal("Still Sea · Stand in the beam ahead to return to Indigo Tower.")
+				player.sendSystemMessage(Component.literal("Still Sea · Pale beam ahead to the foot of Indigo Tower. Gold by the seven stones to the loft.")
 						.withColor(0xC3B6F3),true);
 			} else message(player,"arrival",channel.stop().name());
 			return;

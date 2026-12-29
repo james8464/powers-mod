@@ -4,13 +4,23 @@ import com.powers.PowersItems;
 import com.powers.entity.FirstVessel;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
+import com.powers.power.ActivationCooldowns;
 import com.powers.power.MagicUseGate;
+import com.powers.power.crystals.CrystalAbilityCatalog;
+import com.powers.power.crystals.CrystalPowerRegistry;
+import com.powers.power.crystals.ModeCrystalAbility;
+import com.powers.protection.PowerProtection;
 import com.powers.testing.TestingOverrides;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 
 /** Each throne teaches its bearer how to call one stolen gift back to its stone. */
 public final class KingdomAnswers {
@@ -50,27 +60,82 @@ public final class KingdomAnswers {
 				Component.translatable("power.powers."+gift(k)),Component.translatable("item.powers."+k.id()+"_crystal")).withColor(k.colour());
 	}
 
-	/** Called once at release, after checking the locked target. A successful parry
-	 * commits the boss's cast interval, with no projectile, splash or healing. */
-	public static boolean answer(ServerLevel level,FirstVessel boss,ServerPlayer player,String power) {
-		if (!player.isShiftKeyDown() || !player.isAlive() || player.isSpectator() || player.isCreative()
-				|| boss.level()!=level || player.level()!=level || !boss.isAlive() || boss.distanceToSqr(player)>32*32)
-			return false;
-		var k=kingdom(power);
-		if (k==null) return false;
-		Item item=stone(k);
-		var stone=player.getMainHandItem().is(item)?player.getMainHandItem():player.getOffhandItem();
-		if (!stone.is(item) || !TestingOverrides.unrestricted(player.getUUID())
-				&& !PlayerPowers.get(player).realmMemories().contains(SevenFares.key(k))) return false;
-		boolean cooldown=!TestingOverrides.cooldownsDisabled(player.getUUID());
-		if (cooldown && player.getCooldowns().isOnCooldown(stone) || !player.hasLineOfSight(boss)
-				|| !MagicUseGate.passes(player,false,"kingdom_answer")) return false;
+	private static final Map<String,List<String>> MODES = CrystalAbilityCatalog.defaults();
 
-		if (cooldown) player.getCooldowns().addCooldown(stone,200);
-		PowerFx.beam(level,boss.getEyePosition(),player.getEyePosition().add(0,-.4,0),PowerFx.dust(k.colour(),.72F),12);
+	// Indigo and Violet have different positions on the wheel and in the kingdom list.
+	static String mode(ColourKingdom k) {
+		return MODES.get(k.id()+"_crystal").getFirst();
+	}
+
+	/** At release the locked target has first refusal. Only a fused stone can intervene
+	 * for another player. The first successful answer spends the whole cast. */
+	public static boolean answer(ServerLevel level, FirstVessel boss, ServerPlayer target, String power) {
+		var k = kingdom(power);
+		if (k == null || boss.level()!=level || !boss.isAlive() || target.level()!=level
+				|| !participant(target,boss)
+				|| !com.powers.boss.FirstVesselCombat.canReachWithGift(level,target,power)) return false;
+		if (target.isShiftKeyDown() && recall(boss,target,target,k)) return true;
+
+		return level.players().stream()
+				.filter(p -> p!=target && p.isShiftKeyDown() && p.distanceToSqr(target)<=64
+						&& p.isHolding(PowersItems.RAINBOW_CRYSTAL) && ally(p,target))
+				.sorted(Comparator.comparingDouble((ServerPlayer p) -> p.distanceToSqr(target))
+						.thenComparing(ServerPlayer::getUUID))
+				.anyMatch(p -> participant(p,boss) && p.hasLineOfSight(target) && recall(boss,p,target,k));
+	}
+
+	private static boolean participant(ServerPlayer player, FirstVessel boss) {
+		return player.isAlive() && !player.isSpectator() && !player.isCreative()
+				&& player.distanceToSqr(boss)<=32*32 && player.hasLineOfSight(boss);
+	}
+
+	private static boolean ally(ServerPlayer player, ServerPlayer target) {
+		return (player.isAlliedTo(target) || player.getTeam()==null && target.getTeam()==null && target.isShiftKeyDown())
+				&& !hurtBy(player,target) && !hurtBy(target,player);
+	}
+
+	private static boolean hurtBy(ServerPlayer victim, ServerPlayer attacker) {
+		return victim.getLastHurtByPlayer()==attacker || victim.getLastHurtByMob()==attacker
+				&& victim.tickCount-victim.getLastHurtByMobTimestamp()<100;
+	}
+
+	private static ItemStack ready(ServerPlayer player, Item item) {
+		var hand = player.getMainHandItem().is(item) ? player.getMainHandItem() : player.getOffhandItem();
+		return hand.is(item) && (TestingOverrides.cooldownsDisabled(player.getUUID())
+				|| !player.getCooldowns().isOnCooldown(hand)) ? hand : ItemStack.EMPTY;
+	}
+
+	private static boolean recall(FirstVessel boss, ServerPlayer player, ServerPlayer target, ColourKingdom k) {
+		boolean testing = TestingOverrides.unrestricted(player.getUUID());
+		var log = PlayerPowers.get(player).realmMemories();
+		var held = player==target ? ready(player,stone(k)) : ItemStack.EMPTY;
+		if (!held.isEmpty()) {
+			if (!testing && !log.contains(SevenFares.key(k))) return false;
+		} else {
+			held = ready(player,PowersItems.RAINBOW_CRYSTAL);
+			if (held.isEmpty() || !testing && SevenFares.next(log).isPresent()
+					|| !(CrystalPowerRegistry.get(PowersItems.RAINBOW_CRYSTAL) instanceof ModeCrystalAbility wheel)
+					|| !mode(k).equals(wheel.selectedActionId(player))
+					|| !ActivationCooldowns.isReady(player,wheel)
+					|| !ActivationCooldowns.isReady(player,wheel.selectedAbility(player))) return false;
+		}
+		var level = player.level();
+		if (player!=target && (!PowerProtection.mayRitual(player,level,player.blockPosition())
+				|| !PowerProtection.mayRitual(player,level,target.blockPosition()))) return false;
+		if (!MagicUseGate.passes(player,false,"kingdom_answer")) return false;
+		if (!TestingOverrides.cooldownsDisabled(player.getUUID())) player.getCooldowns().addCooldown(held,200);
+
+		var light = PowerFx.dust(k.colour(),.72F);
+		var hand = player.getEyePosition().add(0,-.4,0);
+		PowerFx.beam(level,boss.getEyePosition(),hand,light,12);
 		PowerFx.sound(level,player.position(),SoundEvents.AMETHYST_BLOCK_CHIME,.84F,.73F+.11F*k.ordinal());
+		if (player!=target) {
+			PowerFx.beam(level,hand,target.getEyePosition().add(0,-.4,0),light,8);
+			target.sendSystemMessage(Component.empty().append(player.getName()).append(" caught ")
+					.append(Component.translatable("power.powers."+gift(k))).append(" for you.").withColor(k.colour()),true);
+		}
 		player.sendSystemMessage(Component.translatable("boss.powers.first_vessel.answered",k.title(),
-				Component.translatable("power.powers."+power)).withColor(k.colour()),true);
+				Component.translatable("power.powers."+gift(k))).withColor(k.colour()),true);
 		return true;
 	}
 }

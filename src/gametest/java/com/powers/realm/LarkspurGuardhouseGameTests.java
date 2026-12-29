@@ -60,7 +60,10 @@ public final class LarkspurGuardhouseGameTests {
 		for (int x=1;x<=15;x++) for (int z=-1;z<=1;z++) {
 			var floor=STONE.offset(x,-2,z);
 			var feet=Vec3.atBottomCenterOf(floor.above());
-			h.assertTrue(level.getBlockState(floor).is(Blocks.IRON_BLOCK)
+			boolean panel=z==0 && (x==3 || x==7 || x==11);
+			h.assertTrue(level.getBlockState(floor).is(panel?Blocks.TINTED_GLASS:Blocks.IRON_BLOCK)
+					&& (!panel || level.getBlockState(floor.below()).is(Blocks.POLISHED_BLACKSTONE))
+					&& level.getBlockState(floor).isFaceSturdy(level,floor,net.minecraft.core.Direction.UP)
 					&& level.noCollision(a,a.getBoundingBox().move(feet.subtract(a.position()))),"Blocked aisle at "+floor);
 		}
 
@@ -78,8 +81,13 @@ public final class LarkspurGuardhouseGameTests {
 		} finally {
 			PowerProtectionAdapters.unregister(claim);
 		}
+		h.assertTrue(LarkspurGuardhouse.liveCells(level)==0,"Idle battery showed glass");
 		power(h,a,EAST);
+		h.assertTrue(LarkspurGuardhouse.liveCells(level)==1 && !LarkspurGuardhouse.powered(level),
+				"First cell should only show a narrow arc");
 		power(h,b,WEST);
+		h.assertTrue(LarkspurGuardhouse.liveCells(level)==2 && !LarkspurGuardhouse.powered(level),
+				"Two cells should only show a wider arc");
 		long now=server.getTickCount();
 		h.assertTrue(shields.raise(a.getUUID(),b.getUUID(),20,now+600,true,true),"Failed to lend ward");
 		shields.absorb(a.getUUID(),16,now);
@@ -105,6 +113,7 @@ public final class LarkspurGuardhouseGameTests {
 			PowerProtectionAdapters.unregister(claim);
 		}
 		level.setBlock(CENTRE.south(),Blocks.STONE.defaultBlockState(),2);
+		h.assertTrue(LarkspurGuardhouse.liveCells(level)==0,"Broken circuit still projected an arc");
 		tap(a,STONE,MAIN_HAND);
 		level.setBlock(CENTRE.south(),before.get(CENTRE.south()),2);
 		h.assertTrue(a.getMainHandItem().getCount()==3 && original.equals(shields.snapshot(a.getUUID(),now)),
@@ -126,6 +135,7 @@ public final class LarkspurGuardhouseGameTests {
 		stand(b,level,WEST);
 		tap(b,WEST,MAIN_HAND);
 		h.assertFalse(LarkspurGuardhouse.powered(level),"Lingering lamp held the dome up");
+		h.assertTrue(LarkspurGuardhouse.liveCells(level)==2,"Cooling lamp obscured the surviving arc");
 		shields.absorb(a.getUUID(),5,now);
 		tap(a,STONE,MAIN_HAND);
 		h.assertTrue(a.getMainHandItem().getCount()==1 && shields.snapshot(a.getUUID(),now).orElseThrow().integrity()==15,

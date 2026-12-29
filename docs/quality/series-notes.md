@@ -135,8 +135,8 @@ These fill the gaps between the linked scenes above. The numbers still follow pl
 | [#10 5:52](https://www.youtube.com/watch?v=-KPPv7zu0FU&t=352s) | Yellow uses a battery to sustain the shield without a defender constantly supplying power. |
 | [#11 6:12](https://www.youtube.com/watch?v=C95Lt3r7itw&t=372s) | Sabre welcomes an introduction to the Yellow leader so future visits will raise fewer suspicions. |
 | [#13 3:48](https://www.youtube.com/watch?v=FtZg7dqDGD0&t=228s) | A staircase one block wide runs outside the tower, forcing Orange to confront his fear of heights. |
-| [#15 5:35](https://www.youtube.com/watch?v=PscGuqF_XUo&t=335s) | Sabre asks the rescued captive to stay close and avoid a fight on the way out. |
-| [#16 5:24](https://www.youtube.com/watch?v=AYGDWlABNps&t=324s) | Sabre asks Orange to reactivate the Red portal so they can retrace their steps in search of the crystal. |
+| [#15 5:35](https://www.youtube.com/watch?v=PscGuqF_XUo&t=335s) | Orange shelters below the porch on the perimeter. They have yet to find the missing operator. |
+| [#16 5:31](https://www.youtube.com/watch?v=AYGDWlABNps&t=331s) | Sabre asks Orange to reactivate the Red portal so they can retrace their steps in search of the crystal. |
 | [#21 3:52](https://www.youtube.com/watch?v=GJ7uUrRI3XQ&t=232s) | Sabre finds a Yellow captive behind another door and reassures him that Nightmare also imprisoned them. |
 | [#22 3:51](https://www.youtube.com/watch?v=pv1slKoQAhY&t=231s) | Nobody knows whether a Yellow Steve could safely wield the Orange Crystal, leaving the searchers guessing. |
 | [#23 7:29](https://www.youtube.com/watch?v=c5fqjVeKU0c&t=449s) | Sabre learns the communities dismantled their own hero because they feared losing their individual crystals. |

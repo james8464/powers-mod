@@ -212,9 +212,11 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **Containing Darkness** · Stack up to three full glass blocks directly on a solid gold block. New Darkness cannot spread into those three through any face. Use clear, stained or tinted glass. The sill must remain intact. Seal the sides and corners too. The aura passes through, and the barrier cannot cure an infection.
 
-**[The Rain Stair](docs/quality/rain-stair.md)** · Turn west off Nightglass’s north road at Z −3363. Climb the 160 wooden steps outside the tower at −1262, −3373. Drop through the white rim on foot. Stay in the pool until the chime. In the Still Sea, face the apparition with an empty main hand and hold still for three seconds. The memory and up to 20 energy are personal. The beam at **8, 65, 920** takes you back even if you fail. Use fresh chunks at both ends.
+**[The Rain Stair](docs/quality/rain-stair.md)** · Turn west off Nightglass’s north road at Z −3363. Climb the 160 wooden steps outside the tower at −1262, −3373. Drop through the white rim on foot. Stay in the pool until the chime. In the Still Sea, face the apparition with an empty main hand and hold still for three seconds. The memory and up to 20 energy are personal. The pale beam at **8, 65, 920** leads to the foot. Walk east to the [seven prisms](docs/quality/bridge-keeper.md). The short gold beam at **63, 65, 928** takes you back to the gallery. Both work even if you fail. Use fresh chunks at both ends.
 
 **[The siege of Larkspur](docs/quality/larkspur.md)** · From Sunspire’s north bridge, turn west at Z −3355. Follow the lamps uphill. Ring the bell at **949, 100, −3478** empty-handed to lower the drawbridge. Behind the throne, light the three banks to raise the dome. One gold ingot at **922, 100, −3547** repairs up to 12 shield points. Climb the east gate tower to **Y 116**. Each gunner rings the middle bell at **973, 117, −3493**. When the figure on the ridge gathers fire, press both cannon buttons in either order within 12 seconds. A live dome at the deadline buys six more seconds. Solo or shared, the first victory returns up to 40 energy per participant.
+
+**[The bridge keeper](docs/quality/bridge-keeper.md)** · After winning the siege, return to the powered battery. Use the north bell at **936, 100, −3549** empty-handed and offer one poppy. Follow the sparks east to the barracks. Crouch and use the gold tile at **961, 98, −3550** with an empty main hand. Open the gate, follow the forest path downhill and use the refuge bell at **934, 93, −3568**. The last spark repairs up to 20 shield integrity or restores up to 20 energy once per player. Ask Shadow about the keeper if you lose the way. One or two live cells show fragments over the moat. Only three power the defence.
 
 **[The Last Refuge](docs/quality/last-refuge.md)** · Keep east at **1221, 86, −3355** above Sunspire. Follow the frozen pond to the second giant red mushroom. The shelter at **1384, 91, −3408** has an iron room. With your main hand empty, use the lower end rod to leave 10 energy as bait. Get into the west hall. At the bell, four seconds later, press the button beside the stairs within five seconds. Each visitor can earn a 20-point shield for 30 seconds once. An existing shield stays intact and you recover up to 40 energy instead.
 
@@ -248,7 +250,7 @@ In the workshop district, follow the ore rail at the forge, the drying racks at 
 
 **People and trading**
 
-Each kingdom has eight guards, eight merchants and up to 208 local residents. Coppercross has room for six more along the avenue, for a total of 214. Sunspire has five more residents on the western road, for a total of 213, and six extra guards at Larkspur. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Right-click a resident with an empty main hand for directions to the local workshop. Crouch and ask for the throne coordinates. Once you have that kingdom’s fare, the resident teaches its crystal counter instead. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
+Each kingdom has eight guards, eight merchants and up to 208 local residents. Coppercross has room for six more along the avenue, for a total of 214. Sunspire has five more residents on the western road and a lookout at the refuge, for a total of 214, and six extra guards at Larkspur. With mob spawning enabled, residents settle once as a player explores the streets. The server adds at most eight ordinary residents a second across all seven kingdoms. They walk near home, greet neighbours and carry local goods. Right-click a resident with an empty main hand for directions to the local workshop. Crouch and ask for the throne coordinates. Once you have that kingdom’s fare, the resident teaches its crystal counter instead. Look for the merchant carrying an emerald and interact to open the vanilla trade screen. Guards fight hostile mobs and respect the Middleworld truce. Amethyst suppresses their powers.
 
 Guards, merchants and residents wear their kingdom’s colours. Look for the crown, bell, sun, tree, anchor, compass or flower on its back. The seven original skins use the standard 64×64 wide-arm layout. Resource packs can replace them in `assets/powers/textures/entity/watch/` using `red.png`, `orange.png`, `yellow.png`, `green.png`, `blue.png`, `indigo.png` or `violet.png`. Existing guards pick up the new appearance. Previously settled villagers keep their trades and appearance. Use a fresh world for the complete terrain and building changes. Saved chunks retain their original heights and can meet new streets at a different level.
 
@@ -311,17 +313,19 @@ The Vessel starts with **5,000 vitality**, gaining 55% per extra nearby particip
 
 **Draw the Vessel away.** Aim Lightning Strike at empty ground or a clear roof 8–32 blocks from the boss. It looks towards the flash and can move towards it for three seconds. A hit or a close target breaks the distraction. Wind-ups and Reconstitution take priority. Everyone shares the same ten-second window between distractions. A strike aimed at the Vessel itself still counts towards a lightning counter when appropriate.
 
-**Call back a stolen gift.** The seven crews knew a way to make the ferryman let go. Take a rubbing from a throne to learn that kingdom’s counter. Watch the boss bar for the kingdom and the incoming power. If you are the target, crouch at release with its crystal in either hand. Keep the Vessel in sight within 32 blocks. The cast fails and the crystal takes ten seconds to recover. You keep the stone. Amethyst and other magic restrictions still apply. Allies need their own rubbings.
+**Call back a stolen gift.** The seven crews knew a way to make the ferryman let go. Take a rubbing from a throne to learn that kingdom’s counter. Watch the boss bar for the kingdom and the incoming power. If you are the target, crouch at release with its crystal in either hand. Keep the Vessel in sight within 32 blocks. The cast fails and the crystal takes ten seconds to recover. You keep the stone. Amethyst and other magic restrictions still apply. A single colour protects its holder.
 
-| Crystal | Stolen power |
-| --- | --- |
-| Red | Fireball |
-| Orange | Breezy Bash |
-| Yellow | Lightning Strike |
-| Green | Plant and Healing Acceleration |
-| Blue | Ice Manipulation |
-| Indigo | Energy Drain |
-| Violet | Telekinesis |
+**Cover another player.** Collect all seven throne rubbings. Hold the Rainbow Crystal, select the matching colour’s mode and crouch within eight blocks of your teammate at release. Two players without teams can both crouch to agree. Keep sight of your friend and the Vessel. Both players must be within 32 blocks of the boss. The target gets first chance, then the nearest eligible ally. Only the successful crystal cools down. A recent fight between you prevents a rescue.
+
+| Crystal | Stolen power | Rainbow mode |
+| --- | --- | --- |
+| Red | Fireball | Inferno |
+| Orange | Breezy Bash | Cloning |
+| Yellow | Lightning Strike | Size Shift |
+| Green | Plant and Healing Acceleration | Life Bloom |
+| Blue | Ice Manipulation | Chrono Stop |
+| Indigo | Energy Drain | Middleworld Gateway |
+| Violet | Telekinesis | Soul Link |
 
 **Breaking the seals** · The boss bar counts down the lightning hits left during each two-second warning. Aim Lightning Strike directly at the Vessel. World Suture needs two damaging primary strikes, Last Firmament needs three. Allies share the count. Leave time for the eight-tick charge and the boss’s damage immunity between hits. Conducted arcs, splash damage, blocked bolts and mastery repeats do not count. A rising impact note marks each remaining seal. A final clash and a message confirm the interruption.
 

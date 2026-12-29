@@ -24,18 +24,21 @@ public final class LarkspurDome {
 
 	public static void submit(ClientLevel level,SubmitNodeCollector collector,Vec3 eye,double time,double scale) {
 		double distance=eye.distanceToSqr(X,Y,Z);
-		if (distance>=160*160 || !LarkspurGuardhouse.powered(level)) return;
+		if (distance>=160*160) return;
+		int cells=LarkspurGuardhouse.liveCells(level);
+		if (cells==0) return;
+		var sections=Mesh.forCells(cells);
 		// Read the camera during extraction only. The immutable mesh has at most
 		// 7*7 roof sections and 4*7*5 wall sections, so three words cover it.
 		var frustum=Minecraft.getInstance().gameRenderer.mainCamera().getCullFrustum();
-		long a=visible(frustum,0),b=visible(frustum,64),c=visible(frustum,128);
+		long a=visible(frustum,sections,0),b=visible(frustum,sections,64),c=visible(frustum,sections,128);
 		if ((a|b|c)==0) return;
-		float strength=(float)(Math.clamp((160-Math.sqrt(distance))/24,0.,1.)*(.45+.55*scale));
+		float strength=(float)(Math.clamp((160-Math.sqrt(distance))/24,0.,1.)*(.45+.55*scale)*nearFade(eye));
 		int sweep=sweep(time,scale);
 		collector.submitCustomGeometry(Mesh.IDENTITY,RenderTypes.debugQuads(),(pose,out)->{
-			draw(out,eye,strength,sweep,0,a);
-			draw(out,eye,strength,sweep,64,b);
-			draw(out,eye,strength,sweep,128,c);
+			draw(out,eye,strength,sweep,sections,0,a);
+			draw(out,eye,strength,sweep,sections,64,b);
+			draw(out,eye,strength,sweep,sections,128,c);
 		});
 	}
 
@@ -43,18 +46,26 @@ public final class LarkspurDome {
 		return scale<.45 ? 0 : (int)(time%256);
 	}
 
-	private static long visible(Frustum camera,int start) {
+	// Below the equator the last ten blocks of glass hang straight down.
+	static double nearFade(Vec3 eye) {
+		double dx=eye.x-X,dz=eye.z-Z,above=Math.max(0,eye.y-Y);
+		double radius=Math.sqrt(dx*dx+dz*dz+above*above);
+		double gap=Math.hypot(radius-R,Math.min(0,eye.y-Y+10));
+		return Math.clamp(gap/9,.13,1.);
+	}
+
+	private static long visible(Frustum camera,Section[] sections,int start) {
 		long mask=0;
-		for (int i=start;i<Math.min(start+64,Mesh.SECTIONS.length);i++) {
-			if (camera==null || camera.isVisible(Mesh.SECTIONS[i].bounds)) mask|=1L<<(i-start);
+		for (int i=start;i<Math.min(start+64,sections.length);i++) {
+			if (camera==null || camera.isVisible(sections[i].bounds)) mask|=1L<<(i-start);
 		}
 		return mask;
 	}
 
-	private static void draw(VertexConsumer out,Vec3 eye,float strength,int sweep,int start,long mask) {
+	private static void draw(VertexConsumer out,Vec3 eye,float strength,int sweep,Section[] sections,int start,long mask) {
 		float dx=(float)(X-eye.x),dy=(float)(Y-eye.y),dz=(float)(Z-eye.z);
 		for (;mask!=0;mask&=mask-1) {
-			var section=Mesh.SECTIONS[start+Long.numberOfTrailingZeros(mask)];
+			var section=sections[start+Long.numberOfTrailingZeros(mask)];
 			for (var face:section.faces) face.draw(out,dx,dy,dz,strength,sweep);
 		}
 	}
@@ -82,6 +93,33 @@ public final class LarkspurDome {
 	static final class Mesh {
 		private static final PoseStack IDENTITY=new PoseStack();
 		static final Section[] SECTIONS=bake();
+		private static final Section[][] STAGES={{},arc(4),arc(10),SECTIONS};
+
+		static Section[] forCells(int cells) {
+			return STAGES[cells];
+		}
+
+		// Keep the same stepped panes when the last cell lights. Bake only once, so
+		// looking at a broken shield never visits the rest of the dome each frame.
+		private static Section[] arc(int width) {
+			var result=new ArrayList<Section>();
+			for (var section:SECTIONS) {
+				if (section.bounds.maxZ<Z+30) continue;
+				var panes=new ArrayList<Face>();
+				for (var f:section.faces) {
+					if (f.z<30 || f.y<4) continue;
+					float x=(f.x+f.endX)/2+5, y=(f.y+f.endY)/2;
+					// A high, pale spine over the south moat, tapering away at both ends.
+					float edge=Math.abs(y-24+x*x/70)+x*x/165;
+					if (edge>width) continue;
+					int alpha=118-(int)(84*edge/width);
+					panes.add(new Face(f.x,f.y,f.z,f.endX,f.endY,f.endZ,
+							edge<2 ? 0xfff5b8 : 0xffd657,alpha-12,alpha+12,f.phase));
+				}
+				if (!panes.isEmpty()) result.add(new Section(section.bounds,panes.toArray(Face[]::new)));
+			}
+			return result.toArray(Section[]::new);
+		}
 
 		private static Section[] bake() {
 			var result=new ArrayList<Section>();
