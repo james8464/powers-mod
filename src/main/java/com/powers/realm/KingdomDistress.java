@@ -1,6 +1,7 @@
 package com.powers.realm;
 
 import com.powers.entity.KingdomNative;
+import com.powers.player.PlayerPowers;
 import com.powers.fx.VisualLightning;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
@@ -62,16 +63,23 @@ public final class KingdomDistress {
 
 	/** The watch reports a last known post. No tracking of individual entities or distant chunk reads. */
 	public static String report(ServerPlayer player) {
-		if (!MiddleworldOutpostManager.protects(player.level()) || player.position().distanceToSqr(HUB) > 80 * 80)
+		if (!MiddleworldOutpostManager.protects(player.level()))
 			return "Take me to the Rainbow Hub. I can hear all seven watches there.";
+		boolean hub = player.position().distanceToSqr(HUB) <= 80 * 80;
+		var log = PlayerPowers.get(player).realmMemories();
+		long linked = hub ? 7 : ColourKingdom.ALL.stream()
+				.filter(k -> log.contains(WatchPost.at(k.ordinal()).key())).count();
+		if (linked == 0) return "I need a bell to listen through. Take me to the Hub or brush a watch post north of a city.";
 		var server = player.level().getServer();
 		var active = CALLS.get(server);
 		var lines = new java.util.StringJoiner(" ");
 		if (active != null) active.forEach((kingdom, call) -> {
-			if (server.getTickCount() - call.lastHit < QUIET_TICKS)
+			if ((hub || log.contains(WatchPost.at(kingdom.ordinal()).key()))
+					&& server.getTickCount() - call.lastHit < QUIET_TICKS)
 				lines.add(kingdom.colourName() + " gate. " + kingdom.capital() + ", post at X "
 						+ call.post.getX() + ", Z " + call.post.getZ() + ".");
 		});
+		if (lines.length() == 0 && linked < 7) return "Quiet. I can hear " + linked + " of the seven watches from here.";
 		return lines.length() == 0 ? "The bells are silent. Even I can’t hear a fight out there." : lines.toString();
 	}
 

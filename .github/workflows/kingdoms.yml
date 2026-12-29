@@ -14,6 +14,11 @@ on:
       - 'src/**/Crown*.java'
       - 'src/**/realm/worldgen/*.java'
       - 'src/**/ShadowHunt.java'
+      - 'src/**/ShadowWatch*.java'
+      - 'src/**/ShadowFieldGuide*.java'
+      - 'src/**/Watch*.java'
+      - 'src/**/Teleport*.java'
+      - 'src/**/RealmHerald*.java'
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ permissions:
 jobs:
   middleworld:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -35,8 +40,8 @@ jobs:
         env:
           POWERS_RUNTIME_WORKER: 'true'
         run: |
-          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_seven_thrones_|shadow_watch_game_tests_hunt_)')
-          test "${#names[@]}" -eq 14
+          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_(seven_thrones_|both_heralds_lock_|two_aimed_bolts_)|shadow_watch_game_tests_(hunt_|two_players_|watch_guards_|orders_wait_)|powers_game_tests_(time_shift_can_move_|artifact_time_shift_))')
+          test "${#names[@]}" -eq 21
           args=()
           for name in "${names[@]}"; do args+=(--test-id "$name"); done
           python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"

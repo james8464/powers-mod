@@ -1,0 +1,183 @@
+package com.powers.realm.worldgen;
+
+import com.powers.realm.ColourKingdom;
+import com.powers.realm.WatchPost;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Check the assembled district, including terrain, the pass road and actual chunk seams. */
+class NorthPassTest {
+	static {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+	}
+
+	private final Map<BlockPos,BlockState> cells=new HashMap<>();
+
+	@Test
+	void theSignalSchoolConnectsTheLibraryCircuitBenchAndRelayWalk() {
+		var walk=visit(WatchPost.ACADEMY);
+		assertTrue(walk.contains(new BlockPos(72,22,-318)),"Reading tables");
+		assertTrue(walk.contains(new BlockPos(67,30,-318)),"Stacks gallery");
+		assertTrue(walk.contains(new BlockPos(61,54,-318)),"Relay walk");
+		for(int x=53;x<=57;x+=2) {
+			assertTrue(walk.contains(new BlockPos(x,46,-318)),"Bench "+x);
+			assertTrue(at(x,48,-319).is(Blocks.LEVER));
+			assertTrue(at(x,48,-320).is(Blocks.REDSTONE_LAMP));
+		}
+	}
+
+	@Test
+	void aKeeperCanWalkToTheLoftFiveHiveFacesAndBothMillLandings() {
+		var walk=visit(WatchPost.MILL);
+		assertTrue(walk.contains(new BlockPos(29,21,-302)),"Cottage loft");
+		assertTrue(walk.contains(new BlockPos(60,29,-321)),"Millstones");
+		assertTrue(walk.contains(new BlockPos(60,45,-341)),"Hoist");
+		assertTrue(walk.contains(new BlockPos(60,53,-325)),"Driving gear");
+		int count=0;
+		for(var e:cells.entrySet()) {
+			var hive=e.getValue();
+			if(!hive.is(Blocks.BEEHIVE)) continue;
+			var pos=e.getKey();
+			assertEquals(5,hive.getValue(BlockStateProperties.LEVEL_HONEY));
+			assertTrue(cells.get(pos.below()).is(Blocks.CAMPFIRE));
+			var face=pos.relative(hive.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			assertTrue(walk.contains(face.below()),"Blocked hive "+pos);
+			count++;
+		}
+		assertEquals(5,count);
+	}
+
+	@Test
+	void theSunBatteryLeavesAnAisleBetweenAllFourConsolesAndTheLiveCell() {
+		var post=WatchPost.BATTERY;
+		var walk=visit(post);
+		for(int x:new int[]{-7,7}) for(int z:new int[]{-6,6}) {
+			assertTrue(walk.contains(local(post,x,0,z-2*Integer.signum(z))));
+			assertTrue(cells.get(local(post,x,2,z-1)).is(Blocks.DAYLIGHT_DETECTOR));
+		}
+		assertTrue(cells.get(local(post,0,14,0)).is(Blocks.OCHRE_FROGLIGHT));
+	}
+
+	@Test
+	void theOakWardHasAnOpenUpperLandingAndRealWorkbenchBlocks() {
+		var post=WatchPost.HOSPICE;
+		var walk=visit(post);
+		assertTrue(walk.contains(local(post,0,6,-5)),"Upper ward");
+		assertTrue(cells.get(local(post,11,1,10)).is(Blocks.CHEST));
+		assertTrue(cells.get(local(post,-18,2,6)).is(Blocks.BREWING_STAND));
+		assertTrue(cells.get(local(post,15,1,-8)).is(Blocks.SMOKER));
+	}
+
+	@Test
+	void thePierCrossesDeepWaterAllTheWayToTheEmptyBerth() {
+		var post=WatchPost.ORCHID;
+		var walk=visit(post);
+		assertTrue(walk.contains(local(post,2,0,-5)),"Unmarked berth");
+		assertTrue(cells.get(local(post,11,-1,2)).is(Blocks.WATER));
+		for(int x:new int[]{-8,-6,-4,4,6,8}) assertTrue(cells.get(local(post,x,1,-3)).is(Blocks.BLUE_ORCHID));
+		assertTrue(cells.get(local(post,-2,1,-6)).is(Blocks.BLUE_ORCHID));
+		assertTrue(cells.get(local(post,2,0,-6)).is(Blocks.SEA_LANTERN));
+	}
+
+	@Test
+	void aKeeperCanCrossTheSuspensionBridgeAndClimbOutOntoTheParapet() {
+		var post=WatchPost.BEACON;
+		var walk=visit(post);
+		for(int x=-41;x<=-18;x++) assertTrue(walk.contains(local(post,x,0,33)));
+		assertNull(cells.get(local(post,-29,-8,33)),"The bridge must span open air");
+		for(int floor=1;floor<=4;floor++)
+			assertTrue(walk.contains(local(post,1,8*floor,1)),"Lantern floor "+floor);
+		assertTrue(walk.contains(local(post,0,32,10)),"Outer gallery");
+	}
+
+	@Test
+	void bothTheCouncilLecternAndTheArchiveAreReachableWithoutClimbingALadder() {
+		var post=WatchPost.COUNCIL;
+		var walk=visit(post);
+		assertTrue(cells.get(local(post,0,1,0)).is(Blocks.LECTERN));
+		assertTrue(walk.contains(local(post,0,0,1)),"Council");
+		assertTrue(walk.contains(local(post,17,8,3)),"East stair");
+		assertTrue(walk.contains(local(post,0,8,-6)),"West gallery");
+	}
+
+	private static BlockPos local(WatchPost post,int x,int y,int z) {
+		return new BlockPos(post.x+x,post.height+y,post.z+z);
+	}
+
+	private BlockState at(int x,int y,int z) {
+		return cells.get(new BlockPos(x,y,z));
+	}
+
+	private Set<BlockPos> visit(WatchPost post) {
+		ColourKingdom k=post.kingdom();
+		int side=Integer.signum(post.x);
+		int west=side>0?-8:-104,east=side>0?120:-8;
+		for(int a=west;a<=east;a+=16) for(int b=-360;b<=-280;b+=16) {
+			int tx=k.x()+a,tz=k.z()+b;
+			new RealmLandscape(RealmAtlas.BETWEEN,tx,tz,(x,y,z,state)->{
+				if (x<tx || x>=tx+16 || z<tz || z>=tz+16) fail("Neighbouring chunk write");
+				if (y<64 || (x-k.x())*side<4 || z>k.z()-281) return;
+				var key=new BlockPos(x-k.x(),y-64,z-k.z());
+				if(state.isAir()) cells.remove(key);
+				else cells.put(key,state);
+			},Blocks.SEA_LANTERN).paint();
+		}
+		var unsupported=new java.util.ArrayList<BlockPos>();
+		cells.forEach((pos,state)->{
+			if (state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN)) {
+				var support=state.getValue(BlockStateProperties.HANGING) ? pos.above() : pos.below();
+				var face=state.getValue(BlockStateProperties.HANGING) ? Direction.DOWN : Direction.UP;
+				var base=cells.get(support);
+				if(base==null || !base.isFaceSturdy(EmptyBlockGetter.INSTANCE,support,face,
+						net.minecraft.world.level.block.SupportType.CENTER)) unsupported.add(pos);
+			}
+		});
+		assertTrue(unsupported.isEmpty(),post+" lanterns over air "+unsupported);
+		var queue=new ArrayDeque<BlockPos>();
+		var seen=new HashSet<BlockPos>();
+		queue.add(new BlockPos(side*5,OuterWards.streetHeight(k.ordinal(),2,post.turn),-post.turn));
+		while(!queue.isEmpty()) {
+			var here=queue.removeFirst();
+			if(!seen.add(here)) continue;
+			for(var direction:Direction.Plane.HORIZONTAL) {
+				var next=here.relative(direction);
+				var up=cells.get(next.above());
+				if (up!=null && up.getBlock() instanceof StairBlock && up.getValue(StairBlock.HALF)==Half.BOTTOM
+						&& up.getValue(StairBlock.FACING)==direction) next=next.above();
+				else {
+					var floor=cells.get(next);
+					if(floor==null || !floor.isFaceSturdy(EmptyBlockGetter.INSTANCE,next,Direction.UP)) continue;
+				}
+				if(open(next.above()) && open(next.above(2))) queue.add(next);
+			}
+		}
+		var plate=post.plate.offset(-k.x(),-64,-k.z());
+		assertTrue(seen.contains(plate),"Unreachable lore plate "+post.plate+" from "+post.turn);
+		assertTrue(cells.get(plate).is(Blocks.CUT_COPPER.waxed().exposed()));
+		assertNull(cells.get(plate.above()));
+		return seen;
+	}
+
+	private boolean open(BlockPos p) {
+		var state=cells.get(p);
+		return state==null || state.getCollisionShape(EmptyBlockGetter.INSTANCE,p).isEmpty()
+				|| state.is(Blocks.CARPET.white()) || state.is(Blocks.CARPET.green())
+				|| state.is(Blocks.CARPET.red()) || state.is(Blocks.CARPET.orange());
+	}
+}

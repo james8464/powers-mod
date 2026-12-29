@@ -1,5 +1,8 @@
 package com.powers.power.abilities;
 
+import com.powers.boss.BossReactionRules;
+import com.powers.boss.FirstVesselRules;
+import com.powers.entity.FirstVessel;
 import com.powers.fx.VisualLightning;
 import com.powers.PowerStatusEffects;
 import com.powers.PowersBlocks;
@@ -48,7 +51,7 @@ final class LightningStrikeImpactResolver {
 
 	/** Direct-impact evidence needed to seed exactly one wet chain. */
 	private record DamageResult(int affected, LivingEntity chainOrigin,
-			Set<UUID> struck) {
+			Set<UUID> struck, boolean empty) {
 	}
 
 	private LightningStrikeImpactResolver() {
@@ -100,8 +103,28 @@ final class LightningStrikeImpactResolver {
 		}
 		// Dominion hits again four ticks later during the same vanilla flash.
 		// Keep its damage and protection checks without a second bolt or thunder.
-		if (beat == LightningStrikeRules.Beat.PRIMARY) VisualLightning.spawn(level, site.point());
+		if (beat == LightningStrikeRules.Beat.PRIMARY) {
+			VisualLightning.spawn(level, site.point());
+			if (tribunal.trackedTarget == null && direct.empty()
+					&& (medium == LightningStrikeRules.Counterplay.STRIKE || medium == LightningStrikeRules.Counterplay.ROOF)) {
+				divert(level, caster, site.point());
+			}
+		}
 		return new ImpactResult(site.point(), affected, medium);
+	}
+
+	/** Only a lawful player strike on empty ground or a roof can draw the Vessel away. */
+	private static void divert(ServerLevel level, ServerPlayer caster, Vec3 point) {
+		var bounds = new AABB(point, point).inflate(FirstVesselRules.HEARING_RANGE);
+		for (var boss : BoundedEntityCandidates.ofClass(level, FirstVessel.class, bounds,
+				BossReactionRules.MAX_BOSS_CANDIDATES, vessel -> PowerProtection.hostileTarget(caster, vessel)
+						&& FirstVesselRules.hearsThunder(vessel.distanceToSqr(point)))) {
+			if (!EntityFreezeController.isFrozen(boss)
+					&& LightningStrikeBodyResolver.resolve(level, caster, boss, point,
+							level.getServer().getTickCount(), true) == LightningStrikeRules.Counterplay.STRIKE) {
+				boss.investigateThunder(level, point);
+			}
+		}
 	}
 
 	/** Finds a roof catch or supporting surface, then classifies the vertical sky path. */
@@ -230,7 +253,7 @@ final class LightningStrikeImpactResolver {
 				}
 			}
 		}
-		return new DamageResult(affected, chainOrigin, struck);
+		return new DamageResult(affected, chainOrigin, struck, candidates.isEmpty());
 	}
 
 	/** Grows one unique nearest-neighbour chain and an optional one-node Communion fork. */

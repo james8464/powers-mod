@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 /** Private per-session sequence. Resolve pronouns after each result and never run generated commands. */
 final class ShadowOrders {
 	private static final Pattern SEPARATOR = Pattern.compile(
-			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:remember|mark|save|come|watch|track|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
+			"\\s*(?:[,;]?\\s+and then |,?\\s+then |,\\s*then |;\\s*|(?:,\\s*|\\s+and )(?=(?:remember|mark|save|come|watch|track|escort|guard|protect|return|give|take|bring|use|cast|hit|blast|zap|throw|shoot|defend|attack|heal|hide|follow|scan|find|sense|teleport|tp|wait|stay|scout|light|feed|strike|set|send|stop|make|conjure|show)\\b))");
 	private static final Pattern XP = Pattern.compile(
 			"^(give|grant|add|set|raise|increase|boost|conjure|make|award|get|i need|i want) (?:me |my |myself )?(?:(?:xp |experience )?levels? (?:to |by )?|(?:xp|experience) (?:to |by )?)?(\\d{1,6})(?: (?:xp|experience|levels?|points?|of|more|extra|to me)){0,4}$");
 	private static final Pattern HOME = Pattern.compile(
@@ -43,7 +43,8 @@ final class ShadowOrders {
 	}
 
 	static List<String> steps(String text) {
-		return List.of(SEPARATOR.split(text.toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ").replaceFirst("[?!.]+$", ""), 5));
+		String clean = text.toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ").replaceFirst("[?!.]+$", "");
+		return List.of(SEPARATOR.split(ShadowOrderLanguage.bindEscort(clean), 5));
 	}
 
 	static String action(String input, ShadowConversationMemory memory) {

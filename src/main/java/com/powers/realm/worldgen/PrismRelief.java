@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.Block;
 import static net.minecraft.world.level.block.Blocks.ANDESITE;
 import static net.minecraft.world.level.block.Blocks.AZALEA_LEAVES;
 import static net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS;
-import static net.minecraft.world.level.block.Blocks.COBBLESTONE;
+import static net.minecraft.world.level.block.Blocks.POLISHED_DIORITE;
 import static net.minecraft.world.level.block.Blocks.FLOWERING_AZALEA_LEAVES;
 import static net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE;
 import static net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS;
@@ -41,7 +41,7 @@ final class PrismRelief {
 				c.put(x,under,z,d==0 || d==3 ? POLISHED_ANDESITE : ANDESITE);
 				if (d>=4 && d<=6) c.put(x,spring-1,z,stone);
 			} else {
-				c.box(x,under,z,x,under+2,z,d==-2 ? ANDESITE : SMOOTH_STONE);
+				c.box(x,under,z,x,under+2,z,d==-2 ? POLISHED_ANDESITE : SMOOTH_STONE);
 				c.put(x,under+3,z,STONE_BRICK_SLAB);
 			}
 			if (d==4 || d==3) c.put(x,spring-2,z,d==4 ? stone : glass);
@@ -70,7 +70,7 @@ final class PrismRelief {
 					c.put(x,y,z,face==-3 ? SMOOTH_STONE : stonework(x,y,z));
 				}
 				if (d==face && u==9) {
-					c.box(x,6,z,x,24,z,stone);
+					c.box(x,6,z,x,24,z,POLISHED_ANDESITE);
 					c.put(x,25,z,SEA_LANTERN);
 				}
 				if (d==face && u==16) c.box(x,11,z,x,27,z,POLISHED_ANDESITE);
@@ -99,8 +99,10 @@ final class PrismRelief {
 
 	private static Block stonework(int x,int y,int z) {
 		double moss=RealmLandscape.noise(x+y/3,z-y,5)+.2*RealmLandscape.noise(x,z+y,2);
-		return moss>.37 ? y<8 ? MOSSY_COBBLESTONE : MOSSY_STONE_BRICKS :
-				moss<-.4 ? ANDESITE : moss<.13 ? COBBLESTONE : STONE_BRICKS;
+		if (y<8) return moss>.28?MOSSY_COBBLESTONE:moss<-.26?POLISHED_TUFF:TUFF_BRICKS;
+		if (moss>.48) return MOSSY_STONE_BRICKS;
+		if (y<14) return moss<-.2?ANDESITE:STONE_BRICKS;
+		return moss<-.3?POLISHED_DIORITE:moss<.24?SMOOTH_STONE:STONE_BRICKS;
 	}
 
 	// A different piece of leaded glass above each gate garden. The front layer carries

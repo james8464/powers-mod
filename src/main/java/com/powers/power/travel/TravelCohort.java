@@ -93,6 +93,11 @@ public final class TravelCohort {
 
 	/** Moves still-near companions. A single rejected companion never cancels the principal. */
 	public static int move(Snapshot cohort, ServerLevel targetLevel, Vec3 target) {
+		return move(cohort, targetLevel, target, false);
+	}
+
+	/** The whole group shares a quiet crossing. Validation and riding rules are identical. */
+	public static int move(Snapshot cohort, ServerLevel targetLevel, Vec3 target, boolean quiet) {
 		List<Member> travelling = new ArrayList<>(cohort.companions().size());
 		Set<UUID> guarded = new HashSet<>();
 		for (Member member : cohort.companions()) {
@@ -128,7 +133,8 @@ public final class TravelCohort {
 				travelled = PrivateCompanionManager.travelBody(shadow, targetLevel, destination);
 			} else {
 				travelled = entity.teleport(new TeleportTransition(targetLevel, destination, Vec3.ZERO,
-						entity.getYRot(), entity.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND)) != null;
+						entity.getYRot(), entity.getXRot(),
+						quiet ? TeleportTransition.DO_NOTHING : TeleportTransition.PLAY_PORTAL_SOUND)) != null;
 			}
 			if (travelled) moved++;
 		}

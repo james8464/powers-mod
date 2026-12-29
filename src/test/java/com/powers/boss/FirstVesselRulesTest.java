@@ -8,6 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FirstVesselRulesTest {
 	@Test
+	void heardThunderIsDistantButLocal() {
+		assertFalse(FirstVesselRules.hearsThunder(Math.nextDown(64.0)));
+		assertTrue(FirstVesselRules.hearsThunder(8 * 8));
+		assertTrue(FirstVesselRules.hearsThunder(32 * 32));
+		assertFalse(FirstVesselRules.hearsThunder(Math.nextUp(1024.0)));
+		assertFalse(FirstVesselRules.hearsThunder(Double.NaN));
+		assertFalse(FirstVesselRules.hearsThunder(Double.POSITIVE_INFINITY));
+	}
+
+	@Test
 	void phasesAndMultiplayerScalingAreBounded() {
 		assertEquals(FirstVesselPhase.AWAKENING, FirstVesselRules.phase(0.71));
 		assertEquals(FirstVesselPhase.UNBOUND, FirstVesselRules.phase(0.70));

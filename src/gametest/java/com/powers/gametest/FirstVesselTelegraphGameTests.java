@@ -82,7 +82,8 @@ public final class FirstVesselTelegraphGameTests {
 	public void twoAimedBoltsBreakWorldSutureBeforeRelease(GameTestHelper h) throws Exception {
 		var level = h.getLevel();
 		var spot = new BlockPos(3, 50, 7);
-		h.setBlock(spot.below(), Blocks.STONE);
+		for (int x = -1; x <= 16; x++) for (int z = -2; z <= 2; z++)
+			h.setBlock(spot.offset(x, -1, z), Blocks.STONE);
 		var boss = h.spawn(PowersEntities.FIRST_VESSEL, spot);
 		boss.setNoAi(true);
 		boss.setNoGravity(true);
@@ -100,7 +101,8 @@ public final class FirstVesselTelegraphGameTests {
 		h.runBeforeTestEnd(() -> {
 			CastingPoseService.clear(boss);
 			boss.discard();
-			h.setBlock(spot.below(), Blocks.AIR);
+			for (int x = -1; x <= 16; x++) for (int z = -2; z <= 2; z++)
+				h.setBlock(spot.offset(x, -1, z), Blocks.AIR);
 		});
 		var begin = com.powers.entity.FirstVessel.class.getDeclaredMethod("beginTechniqueTelegraph",
 				net.minecraft.server.level.ServerLevel.class, String.class);
@@ -119,6 +121,29 @@ public final class FirstVesselTelegraphGameTests {
 		h.runAfterDelay(27, () -> {
 			h.assertTrue(CastingPoseService.current(boss.getUUID(), level.getGameTime()).isEmpty(),
 					"The two casters did not interrupt the same warning");
+			h.assertTrue(!boss.investigatingThunder(), "Direct damage also diverted the Vessel");
+			// Re-enable the real selector. One player draws aggro while the other strikes bare stone.
+			boss.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot)), 0, 0);
+			boss.setDeltaMovement(Vec3.ZERO);
+			boss.setNoGravity(false);
+			boss.setNoAi(false);
+			south.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.north(14))), 0, 0);
+			north.snapTo(Vec3.atBottomCenterOf(h.absolutePos(spot.east(14).south(10))).add(0, 8.375, 0), 180, 45);
+			boss.setTarget(south);
+			PlayerPowers.get(north).forceRestoreEnergy();
+			h.assertTrue(AbilityActivationService.activate(north, new LightningStrikeAbility(), "powers:lightning_strike")
+					== AbilityActivationService.Result.ACTIVATED, "Ground strike failed to cast");
+		});
+		h.runAfterDelay(43, () -> {
+			h.assertTrue(boss.investigatingThunder() && boss.telegraph() == null,
+					"An empty ground strike should open a respite from boss casts");
+		});
+		h.runAfterDelay(55, () -> {
+			h.assertTrue(boss.getX() > h.absolutePos(spot).getX() + 1.25, "Vessel never moved towards the thunder");
+			h.assertTrue(boss.hurtServer(level, boss.damageSources().generic(), 100) && !boss.investigatingThunder(),
+					"Taking damage must end the investigation");
+			h.assertTrue(!boss.investigateThunder(level, boss.position().add(14, 0, 0)),
+					"Another caster could chain distractions without a recovery window");
 			h.succeed();
 		});
 	}
@@ -166,11 +191,62 @@ public final class FirstVesselTelegraphGameTests {
 			helper.assertTrue(target.getHealth() < initial, "Standing in the beam failed to deal damage");
 			double outward = target.getDeltaMovement().dot(target.position().subtract(herald.position()));
 			helper.assertTrue(light ? outward > 0 : outward < 0, "Court beam moved marked target the wrong way");
+			target.discard();
+			heraldCrystalParry(helper, herald, light, tick, profile);
 			CastingPoseService.clear(herald);
 			herald.discard();
-			target.discard();
 		}
 		helper.succeed();
+	}
+
+	private static void heraldCrystalParry(GameTestHelper h, com.powers.entity.RealmHerald herald, boolean light,
+			java.lang.reflect.Method tick, com.powers.realm.RealmHeraldCourtRules.Profile profile) throws Exception {
+		var stone = (light ? PowersItems.DARK_CRYSTAL : PowersItems.ORANGE_CRYSTAL).getDefaultInstance();
+		var hand = light ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+		var other = light ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+		var here = herald.position().add(4, 0, 0);
+		float yaw = light ? -90 : 90;
+		// Three independent pilots, one damaging beam each. Synthetic boss ticks do not advance
+		// the player's vanilla damage window. Keep the success and cooldown checks on the same pilot.
+		var first = courtPilot(h, light);
+		var second = courtPilot(h, light);
+		var third = courtPilot(h, light);
+		for (int attempt = 0; attempt < 7; attempt++) {
+			var player = attempt < 3 ? first : attempt == 3 ? second : third;
+			herald.setTarget(player);
+			player.setHealth(250);
+			player.snapTo(here, -yaw, 0);
+			player.setItemInHand(hand, stone);
+			player.setItemInHand(other, net.minecraft.world.item.ItemStack.EMPTY);
+			herald.tickCount = 320 + attempt * profile.beamCadenceTicks();
+			tick.invoke(herald, h.getLevel(), profile);
+			player.setYRot(yaw);
+			switch (attempt) {
+				case 0 -> player.setPos(here.add(0, 0, 3));
+				case 1 -> player.setItemInHand(other, net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+				case 2 -> player.setItemInHand(hand,
+						(light ? PowersItems.ORANGE_CRYSTAL : PowersItems.DARK_CRYSTAL).getDefaultInstance());
+				case 3 -> player.setYRot(-yaw);
+				case 6 -> com.powers.testing.TestingOverrides.setCooldownsDisabled(player.getUUID(), true);
+			}
+			herald.tickCount += 20;
+			tick.invoke(herald, h.getLevel(), profile);
+			boolean hit = attempt == 2 || attempt == 3 || attempt == 5;
+			h.assertTrue((player.getHealth() < 250) == hit, herald.realmKind() + " beam outcome " + attempt
+					+ " health " + player.getHealth() + " look " + player.getLookAngle()
+					+ " on cooldown " + player.getCooldowns().isOnCooldown(stone));
+			h.assertTrue(player.getCooldowns().isOnCooldown(stone) == (attempt >= 4),
+					herald.realmKind() + " crystal cooldown " + attempt);
+		}
+	}
+
+	private static net.minecraft.server.level.ServerPlayer courtPilot(GameTestHelper h, boolean light) {
+		var player = RiteTestPilot.survival(h);
+		h.runBeforeTestEnd(() -> com.powers.testing.TestingOverrides.clear(player.getUUID()));
+		if (light) player.addTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		else player.removeTag(com.powers.player.SkillSystem.DARKNESS_TAG);
+		player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(250);
+		return player;
 	}
 
 	@GameTest(maxTicks = 80, padding = 32)

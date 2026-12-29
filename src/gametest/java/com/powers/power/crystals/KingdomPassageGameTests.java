@@ -68,7 +68,7 @@ public final class KingdomPassageGameTests {
 		});
 	}
 
-	@GameTest(maxTicks = 340)
+	@GameTest(maxTicks = 640)
 	public void sevenThronesYieldOnePersonalFareBook(GameTestHelper h) {
 		var reader = RiteTestPilot.survival(h);
 		var bystander = RiteTestPilot.survival(h);
@@ -96,6 +96,28 @@ public final class KingdomPassageGameTests {
 					"Repeated plate duplicated the book");
 			h.assertTrue(PlayerPowers.get(bystander).realmMemories().stream().noneMatch(id -> id.startsWith("bellwake_fare_")),
 					"Receipts belong to the person holding the brush");
+			reader.stopUsingItem();
+		});
+		int step=0;
+		for (int index : new int[]{4,0,6,2,1,5,3,4}) {
+			var post=com.powers.realm.WatchPost.at(index);
+			h.runAfterDelay(300+step++*35, () -> {
+				var pos=post.plate;
+				reader.stopUsingItem();
+				reader.teleportTo(middle,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,Set.of(),0,90,false);
+				reader.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+				h.assertTrue(middle.getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed()),post.place);
+				reader.startUsingItem(hand);
+				for (int j=0;j<18;j++) reader.doTick();
+			});
+		}
+		h.runAfterDelay(585, () -> {
+			var log=PlayerPowers.get(reader).realmMemories();
+			h.assertTrue(log.stream().filter(id->id.startsWith("bellwake_watch_")).count()==7,"Missing watch "+log);
+			h.assertTrue(reader.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK)==2,
+					"A second visit to the bell must not issue another book");
+			h.assertTrue(PlayerPowers.get(bystander).realmMemories().stream().noneMatch(id->id.startsWith("bellwake_watch_")),
+					"Another player learned the route");
 			h.succeed();
 		});
 	}
@@ -133,6 +155,12 @@ public final class KingdomPassageGameTests {
 		h.assertFalse(KingdomPassage.intact(middle,destination), "An old chunk without a gate passed validation");
 		middle.setBlock(city.below(),stone,3);
 
+		// This isolated test starts on a cold server. Entity ticking needs the complete
+		// two-chunk halo. Resolve it here before timing the six-tick crossing.
+		for (var pad : List.of(approach,city,hub)) {
+			for (int dx=-2;dx<=2;dx++) for (int dz=-2;dz<=2;dz++)
+				middle.getChunkAt(pad.offset(dx*16,0,dz*16));
+		}
 		whenTicking(h,middle,List.of(approach,city,hub), () -> {
 			checkPad(h,player,middle);
 			move(h,player,middle,approach);
@@ -408,8 +436,10 @@ public final class KingdomPassageGameTests {
 	private static void whenTicking(GameTestHelper h, ServerLevel level, Collection<BlockPos> positions, Runnable ready) {
 		// A sequence runs after GameTest has iterated the scheduled callbacks. Registering the
 		// entire trip inside runAfterDelay can resize that live map and replay the setup.
-		h.startSequence().thenWaitUntil(() -> h.assertTrue(positions.stream().allMatch(level::isPositionEntityTicking),
-				"Waiting for forced portal chunks to track entities")).thenExecute(ready);
+		h.startSequence().thenWaitUntil(() -> {
+			for (var pos : positions) h.assertTrue(level.isPositionEntityTicking(pos),
+					"Waiting for entity ticking at portal " + pos);
+		}).thenExecute(ready);
 	}
 
 	private static void assertStrike(GameTestHelper h, ServerPlayer player) {

@@ -37,6 +37,19 @@ public final class FirstVesselCombat {
 	private FirstVesselCombat() {
 	}
 
+	public static void sevenfoldStep(ServerLevel level, FirstVessel boss) {
+		LivingEntity target = boss.getTarget();
+		if (target == null) return;
+		for (int step = 0; step < 7; step++) {
+			double angle = step * Math.PI * 2.0 / 7.0;
+			PowerFx.spiral(level, target.position().add(Math.cos(angle) * 5.0, 0,
+					Math.sin(angle) * 5.0), 0.65, 3.0, CastPalette.DARK, 12, angle);
+		}
+		double angle = (boss.tickCount % 7) * Math.PI * 2.0 / 7.0;
+		boss.randomTeleport(target.getX() + Math.cos(angle) * 5.0, target.getY(),
+				target.getZ() + Math.sin(angle) * 5.0, false, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
+	}
+
 	public static boolean cast(ServerLevel level, FirstVessel boss, LivingEntity target,
 			FirstVesselPowerAction action, FirstVesselPhase phase) {
 		if (!target.isAlive() || target.level() != level || target.isSpectator()

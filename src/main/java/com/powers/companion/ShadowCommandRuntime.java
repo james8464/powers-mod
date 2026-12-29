@@ -104,7 +104,8 @@ final class ShadowCommandRuntime {
 				else {
 					String line = ShadowWatch.begin(owner, PrivateCompanionManager.session(owner.getUUID()),
 							request.subject(), request.kind() == ShadowRequest.Kind.GUARD);
-					if (request.subject().startsWith("track:")) ShadowCompanionMessaging.replyPrivate(owner, line);
+					if (request.subject().startsWith("track:") || request.subject().startsWith("escort:"))
+						ShadowCompanionMessaging.replyPrivate(owner, line);
 					else ShadowCompanionMessaging.privateTurn(owner, request.original(), ShadowAgendaVoice.forTurn(
 							request.original(), line, ShadowCompanionStore.get(owner).memory()));
 				}

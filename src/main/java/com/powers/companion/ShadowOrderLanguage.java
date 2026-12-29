@@ -13,17 +13,26 @@ final class ShadowOrderLanguage {
 			"^(?:hit|strike|blast|attack|shoot) (.+?) with (?:your |a |an )?(.+)$");
 	private static final Pattern THROW = Pattern.compile(
 			"^(?:throw|shoot|launch|fire|send|hurl) (?:your |a |an )?(.+?) (?:at|towards?) (.+)$");
+	private static final Pattern ESCORT = Pattern.compile(
+			"\\b(?:follow|track) (?:the player )?([a-z0-9_]{1,16}) and (?:protect|defend|guard) (?:him|her|them)(?=$|[,;.!?]| then | and )");
 
 	private ShadowOrderLanguage() {}
 
+	// Bind the pronoun before splitting orders. A prior attack mark must never supply this name.
+	static String bindEscort(String line) {
+		return ESCORT.matcher(line).replaceAll("escort $1");
+	}
+
 	static String direct(String input, ShadowConversationMemory memory) {
 		String line = REQUEST.matcher(input.strip().replaceAll("\\s+", " ").replace('’', '\'').replaceFirst("[.?!]+$", "")).replaceFirst("")
-				.replaceFirst("(?:,? please|,? now|,? for me|,? right now|,? thanks|,? if you (?:can|could)|,? would you)+$", "");
+				.replaceFirst("(?:,? please|,? now|(?<!coming),? for me|,? right now|,? thanks|,? if you (?:can|could)|,? would you)+$", "");
 		if (line.matches("what are you doing|how is it going|where are you|report in|status report|are you there yet|what are your orders"))
 			return "sense watch report";
 		if (line.equals("don't do that") || line.equals("do not do that")) return line;
 		if (line.matches("am i safe|is it safe here|is anyone else here|tell me who is around"))
 			return line.contains("safe") ? "sense danger" : "sense players";
+		if (line.matches("(?:what|who)(?:'s| is) (?:after|coming for|attacking|targeting) me|is (?:anything|anyone) after me"))
+			return "sense danger";
 		if (line.equals("give me back my eyes")) return line;
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
 		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: powers?| magic| abilities)?(?: to| and|,)? ", "");
@@ -43,7 +52,7 @@ final class ShadowOrderLanguage {
 		}
 		if (line.equals("don't let anything hurt me")) return "guard me";
 		if (line.matches("(?:don't|dont) wander off")) return "follow me";
-		if (line.matches("(?:stop|cancel|end) (?:the |your )?(?:hunt|watch|patrol|pursuit|tracking|guard duty|guarding|following|scouting|orders?)"))
+		if (line.matches("(?:stop|cancel|end) (?:the |your )?(?:hunt|watch|patrol|pursuit|tracking|guard duty|guarding|following|scouting|escort|orders?)"))
 			return "stop";
 		if (line.equals("keep an eye on me")) return "guard me";
 		line = line.replaceFirst("^(?:protect|defend|watch over|keep watch over|guard) (here|there|this (?:place|spot|village|area|position)|our position)(?: while i(?:'m| am) (?:away|gone))?$", "guard $1")
@@ -51,6 +60,11 @@ final class ShadowOrderLanguage {
 				.replaceFirst("^(?:track|tail|follow|keep an eye on|watch) (?:the player )?([a-z0-9_]{1,16})(?: and (?:let me know|tell me) (?:if|when) they move| and report back)?$", "track $1");
 		if (line.equals("track me")) return "follow me";
 		if (INDIRECT.matcher(line).find()) return "";
+		line = bindEscort(line)
+				.replaceFirst("^(?:watch over|guard (?:the )?player|escort (?:the )?player) ([a-z0-9_]{1,16})$", "escort $1")
+				.replaceFirst("^(?:protect|defend|guard) ([a-z0-9_]{1,16}) from (?:the )?(?:monsters|mobs|hostiles)$", "escort $1")
+				.replaceFirst("^keep ([a-z0-9_]{1,16}) (?:safe|alive)(?: from (?:monsters|mobs|hostiles))?$", "escort $1");
+		if (line.equals("escort me")) return "guard me";
 		if (line.matches("^(?:i|we) (?:can )?see .+[,;] (?:please )?(?:kill|attack|take out|deal with) (?:them|it)$"))
 			return "attack " + line.replaceFirst("^(?:i|we) (?:can )?see ", "").split("[,;]", 2)[0] + " in my sight";
 		if (line.matches("(?:mark|pick out|single out|tag) (?!here |this (?:spot|place|location) |my position |our position ).+")

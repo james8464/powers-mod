@@ -26,6 +26,14 @@ public final class RealmHeraldCourtRules {
 	private RealmHeraldCourtRules() {
 	}
 
+	public static final int CRYSTAL_PARRY_TICKS = 200;
+
+	/** A 45-degree cone facing Darkness, or the opposite cone shielding one's eyes from Light. */
+	public static boolean parryFacing(RealmKind realm, double alignment) {
+		if (!Double.isFinite(alignment) || Math.abs(alignment) > 1.000001) return false;
+		return (realm == RealmKind.DARK ? alignment : -alignment) >= Math.sqrt(0.5);
+	}
+
 	public static Phase phase(float healthRatio) {
 		if (!Float.isFinite(healthRatio)) return Phase.LAST_COVENANT;
 		if (healthRatio > 2.0F / 3.0F) return Phase.VERDICT;

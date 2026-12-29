@@ -10,7 +10,6 @@ import com.powers.mind.BodyProxyKind;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.BodyReturnFallbackRules;
 import com.powers.player.PlayerPowers;
-import com.powers.player.SkillSystem;
 import com.powers.progression.PowerScalingService;
 import com.powers.power.Ability;
 import com.powers.power.AsyncAbilityTransaction;
@@ -271,7 +270,8 @@ public class TeleportAbility extends Ability {
 		UUID ownerId = caster.getUUID();
 		PENDING_TELEPORTS.put(ownerId, new PendingTeleport(ownerId, player.getUUID(),
 				originLevel.dimension(), dimension, target, castSource, STORM_TICKS,
-				TELEPORT_DELAY_TICKS, transaction, false, route == TravelKind.REALM_EXIT
+				TELEPORT_DELAY_TICKS, transaction, PendingTeleport.mayCrossQuietly(ownerId, player, dimension, target),
+				false, route == TravelKind.REALM_EXIT
 						? BodyProxyManager.bodyIdForOwner(player.getUUID()) : null));
 		boolean accepted = TravelChunkLoader.request(ownerId, targetLevel, BlockPos.containing(target),
 				"teleport_power", TeleportAbility::beginLoadedTeleport,
@@ -318,13 +318,7 @@ public class TeleportAbility extends Ability {
 		}
 		pending = pending.withBodyStarted(bodyStarted);
 		PENDING_TELEPORTS.put(ownerId, pending);
-		Vec3 origin = player.position();
-		PowerFx.stormGates(originLevel, origin, targetLevel, pending.target());
-		// Delay the blink until both storms have built up.
-		PowersMod.startStorm(originLevel, origin,
-				player instanceof ServerPlayer serverPlayer ? serverPlayer : null,
-				pending.stormTicks(), pending.teleportDelay(), themeFor(pending.destination()));
-		PowersMod.startStorm(targetLevel, pending.target(), null, pending.stormTicks(), 0);
+		pending.openCrossing(originLevel, player, targetLevel);
 		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(targetLevel, pending.target(), player);
 		PowersMod.scheduleDelayed(server, pending.teleportDelay(), ownerId, pending.origin(), ownerId,
 				"teleport_commit", TeleportAbility::completeDelayedTeleport);
@@ -368,18 +362,24 @@ public class TeleportAbility extends Ability {
 		TravelCohort.Snapshot cohort = TravelCohort.capture(origin, caster, traveller);
 		Vec3 departure = traveller.position();
 		var moved = traveller.teleport(new TeleportTransition(target, pending.target(), Vec3.ZERO,
-				traveller.getYRot(), traveller.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND));
+				traveller.getYRot(), traveller.getXRot(),
+				pending.quiet() ? TeleportTransition.DO_NOTHING : TeleportTransition.PLAY_PORTAL_SOUND));
 		if (!(moved instanceof LivingEntity arrived) || arrived.level() != target) {
 			abortStorm(server, pending, caster, traveller);
 			return;
 		}
 		if ((pending.bodyStarted() || pending.returning()) && traveller instanceof ServerPlayer subject)
 			BodyProxyManager.finish(subject);
-		PowerFx.crossing(origin, departure, arrived.getBbHeight(), arrived.getYRot(), false);
-		PowerFx.crossing(target, arrived.position(), arrived.getBbHeight(), arrived.getYRot(), true);
+		if (pending.quiet()) {
+			PowerFx.coloredBurst(origin, departure, 0xC43C35, 5, .25);
+			PowerFx.coloredBurst(target, arrived.position(), 0xC43C35, 5, .25);
+		} else {
+			PowerFx.crossing(origin, departure, arrived.getBbHeight(), arrived.getYRot(), false);
+			PowerFx.crossing(target, arrived.position(), arrived.getBbHeight(), arrived.getYRot(), true);
+		}
 		pending.transaction().succeed();
 		PENDING_TELEPORTS.remove(ownerId, pending);
-		TravelCohort.move(cohort, target, pending.target());
+		TravelCohort.move(cohort, target, pending.target(), pending.quiet());
 		scheduleStormFinish(server, ownerId, target.dimension(),
 				Math.max(1, pending.stormTicks() - pending.teleportDelay()));
 	}
@@ -437,12 +437,5 @@ public class TeleportAbility extends Ability {
 	private static boolean subjectMayContinue(LivingEntity subject) {
 		return subject.isAlive() && !subject.isRemoved()
 				&& (!(subject instanceof ServerPlayer player) || MagicUseGate.ongoingAllowed(player));
-	}
-
-	// Preserve the destination realm signature so departure telegraphs the impending arrival.
-	private static PowersMod.StormTheme themeFor(ResourceKey<Level> dimension) {
-		if (SkillSystem.isDarkRealm(dimension)) return PowersMod.StormTheme.DARK;
-		if (dimension.identifier().equals(PowersMod.id("light_realm"))) return PowersMod.StormTheme.LIGHT;
-		return PowersMod.StormTheme.NONE;
 	}
 }

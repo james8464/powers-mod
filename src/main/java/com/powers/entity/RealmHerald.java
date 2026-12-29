@@ -2,6 +2,11 @@ package com.powers.entity;
 
 import com.powers.fx.CastPalette;
 import com.powers.PowersEntities;
+import com.powers.PowersItems;
+import com.powers.power.MagicUseGate;
+import com.powers.testing.TestingOverrides;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
 import com.powers.PowersSounds;
 import com.powers.PowerStatusEffects;
 import com.powers.animation.CastingHand;
@@ -163,8 +168,11 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			CastingPoseService.start(this, CastingPose.CHANNEL, CastingPoseMapping.style(this),
 					CastingHand.BOTH, BEAM_WARNING_TICKS);
 			// Blindness can hide the ground ring. Warn only the player whose position was locked.
-			if (target instanceof ServerPlayer marked)
-				com.powers.util.PowerMessages.overlay(marked, Component.translatable("boss.powers.herald.lock"));
+			if (target instanceof ServerPlayer marked) {
+				String hint = parryStone(marked).isEmpty() ? "boss.powers.herald.lock"
+						: realmKind() == RealmKind.DARK ? "boss.powers.herald.lock.dark" : "boss.powers.herald.lock.light";
+				com.powers.util.PowerMessages.overlay(marked, Component.translatable(hint));
+			}
 			PowerFx.sound(level, target.position(), realmKind() == RealmKind.LIGHT
 					? PowersSounds.LIGHT_CHORUS : PowersSounds.DARK_WHISPER, 1.0F, 1.4F);
 		}
@@ -188,6 +196,8 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			PowerFx.cancelled(level, target.getEyePosition(), realmKind() == RealmKind.LIGHT ? 0x9B78FF : color);
 			return;
 		}
+		// A sidestep, cover or protection above always wins without spending the stone.
+		if (target instanceof ServerPlayer marked && parried(level, marked)) return;
 		boolean landed = target.hurtServer(level, PowerDamage.source(this), warning.damage());
 		// Cleansing the Court's mark before release prevents the second effect.
 		if (landed && courtEncounter && target.hasEffect(realmKind() == RealmKind.LIGHT
@@ -205,6 +215,33 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 				realmKind() == RealmKind.LIGHT ? 0.85F : 0.48F);
 		CastingPoseService.start(this, CastingPose.RELEASE, CastingPoseMapping.style(this),
 				CastingHand.BOTH, 10);
+	}
+
+	private ItemStack parryStone(ServerPlayer marked) {
+		if (!courtEncounter || marked.isSpectator() || marked.isCreative()) return ItemStack.EMPTY;
+		var crystal = realmKind() == RealmKind.DARK ? PowersItems.ORANGE_CRYSTAL : PowersItems.DARK_CRYSTAL;
+		var held = marked.getMainHandItem().is(crystal) ? marked.getMainHandItem() : marked.getOffhandItem();
+		if (!held.is(crystal) || AmethystDampening.blocksPowerImpact(marked) || !MagicUseGate.ongoingAllowed(marked)
+				|| !TestingOverrides.cooldownsDisabled(marked.getUUID()) && marked.getCooldowns().isOnCooldown(held))
+			return ItemStack.EMPTY;
+		return held;
+	}
+
+	private boolean parried(ServerLevel level, ServerPlayer marked) {
+		var stone = parryStone(marked);
+		if (stone.isEmpty()) return false;
+		var incoming = getEyePosition().subtract(marked.getEyePosition()).normalize();
+		if (!RealmHeraldCourtRules.parryFacing(realmKind(), marked.getLookAngle().dot(incoming))
+				|| !MagicUseGate.passes(marked, false, "herald_parry")) return false;
+		if (!TestingOverrides.cooldownsDisabled(marked.getUUID()))
+			marked.getCooldowns().addCooldown(stone, RealmHeraldCourtRules.CRYSTAL_PARRY_TICKS);
+		int color = realmKind() == RealmKind.DARK ? 0xF69232 : CastPalette.DARK;
+		var intercept = marked.getEyePosition().add(incoming.scale(.8));
+		PowerFx.beam(level, getEyePosition(), intercept, PowerFx.dust(color, .76F), 16);
+		PowerFx.cancelled(level, intercept, color);
+		PowerFx.sound(level, intercept, SoundEvents.AMETHYST_BLOCK_CHIME, .9F,
+				realmKind() == RealmKind.DARK ? 1.25F : .65F);
+		return true;
 	}
 
 	private boolean canBeam(ServerLevel level, LivingEntity target) {

@@ -67,4 +67,25 @@ class BellwakeWitnessTest {
 		}
 		assertEquals("", BellwakeWitness.answer("Use darkness on Alex", memory.turns(), List::of));
 	}
+
+	@Test
+	void theEighthPassengerStaysASecretUntilTheOwnerHasCollectedAllSevenAccounts() {
+		var log=new ArrayList<String>();
+		var question="Who was the eighth passenger?";
+		assertEquals(ShadowFieldGuide.Topic.NONE,ShadowFieldGuide.topic("Who was the eighth fare?"));
+		assertEquals(ShadowFieldGuide.Topic.FARE,ShadowFieldGuide.topic("Where is my next fare?"));
+		for (var post : com.powers.realm.WatchPost.values()) {
+			var hint=BellwakeWitness.answer(question,List.of(),()->log);
+			assertTrue(hint.contains(post.place) && !hint.contains("daughter"),hint);
+			log.add(post.key());
+		}
+		var memory=ShadowConversationMemory.empty();
+		for(String clue : List.of("carried her","invited it in","order me to leave")) {
+			var line=BellwakeWitness.answer(question,memory.turns(),()->log);
+			assertTrue(line.contains(clue),line);
+			memory=memory.remember(question,line);
+			question="Go on.";
+		}
+		assertEquals("",BellwakeWitness.answer("Open the door",List.of(),()->fail("order")));
+	}
 }

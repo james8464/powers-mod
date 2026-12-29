@@ -7,6 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DelayedTravelRulesTest {
 	@Test
+	void quietShiftRequiresLocalSelfCastAndOffhandWithAnInclusiveLimit() {
+		assertTrue(DelayedTravelRules.quiet(true, true, true, 1));
+		assertTrue(DelayedTravelRules.quiet(true, true, true, 24 * 24));
+		for (double invalid : new double[]{-1, 0, Math.nextUp(576.0), Double.NaN, Double.POSITIVE_INFINITY}) {
+			assertFalse(DelayedTravelRules.quiet(true, true, true, invalid));
+		}
+		assertFalse(DelayedTravelRules.quiet(false, true, true, 1));
+		assertFalse(DelayedTravelRules.quiet(true, false, true, 1));
+		assertFalse(DelayedTravelRules.quiet(true, true, false, 1));
+	}
+
+	@Test
 	void delayedTravellerMustRemainAliveAuthorizedAndInTheOrigin() {
 		assertTrue(DelayedTravelRules.travellerMayContinue(
 				true, true, true, true, true, false, false));

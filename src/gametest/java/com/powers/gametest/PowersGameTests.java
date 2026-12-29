@@ -4219,6 +4219,12 @@ public final class PowersGameTests {
 		helper.succeed();
 	}
 
+	private static boolean firstStormBoltAt(net.minecraft.server.level.ServerLevel level, Vec3 point) {
+		var bolt = point.add(7.5, 0, 0);
+		return !level.getEntitiesOfClass(com.powers.fx.VisualLightning.class,
+				new net.minecraft.world.phys.AABB(bolt, bolt).inflate(1), e -> e.distanceToSqr(bolt) < 0.01).isEmpty();
+	}
+
 	@GameTest(maxTicks = 140)
 	@SuppressWarnings("removal")
 	public void artifactTimeShiftCarriesEveryBoss(GameTestHelper helper) {
@@ -4252,10 +4258,39 @@ public final class PowersGameTests {
 				"Artifact Time Shift did not request coordinates");
 		var action = ArtifactWeaponManager.action(alignment, key);
 		var destination = origin.add(4, 5, 4);
+		caster.setItemInHand(InteractionHand.OFF_HAND, PowersItems.RED_CRYSTAL.getDefaultInstance());
 		helper.assertTrue(AbilityActivationService.activateArtifactTeleport(caster, caster, action.ability(),
 				level.dimension(), destination.x, destination.y, destination.z,
 				ArtifactWeaponManager.cooldown(caster, alignment, action)) == AbilityActivationService.Result.ACTIVATED
 				&& data.energy() < energy, "Artifact coordinate activation failed");
+		var pilot = RiteTestPilot.survival(helper);
+		pilot.setNoGravity(true);
+		var start = origin.add(0, 20, 0);
+		pilot.snapTo(start, 0, 0);
+		pilot.setItemInHand(InteractionHand.OFF_HAND, PowersItems.RED_CRYSTAL.getDefaultInstance());
+		var innate = PlayerPowers.get(pilot);
+		innate.setSlots(pilot, java.util.List.of("powers:time_shift"));
+		innate.forceRestoreEnergy();
+		int opening = innate.energy();
+		helper.assertTrue(AbilityActivationService.activateTeleport(pilot, pilot, new TeleportAbility(),
+				level.dimension(), start.x + 6, start.y, start.z, false) == AbilityActivationService.Result.ACTIVATED
+				&& innate.energy() < opening && innate.cooldownReadyAt("powers:time_shift") > level.getGameTime(),
+				"Quiet shift must pay the normal cost and cooldown");
+		helper.runAfterDelay(3, () -> {
+			helper.assertTrue(TeleportAbility.hasActiveStorm(caster.getUUID())
+					&& BodyProxyManager.hasSession(pilot, BodyProxyKind.MARKING), "Quiet shift skipped its windup");
+			for (Vec3 point : java.util.List.of(origin, destination, start, start.add(6, 0, 0))) {
+				helper.assertTrue(!firstStormBoltAt(level, point), "Quiet shift summoned lightning at " + point);
+			}
+			pilot.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(pilot.distanceToSqr(start) < 0.01 && !TeleportAbility.hasActiveStorm(pilot.getUUID())
+					&& !BodyProxyManager.hasSession(pilot, BodyProxyKind.MARKING)
+					&& innate.energy() >= opening && innate.cooldownReadyAt("powers:time_shift") <= level.getGameTime(),
+					"Removing the crystal should cancel, release the body and refund the cast");
+			helper.assertTrue(TeleportAbility.hasActiveStorm(caster.getUUID()), "Quiet shift released its lease early");
+		});
 		helper.runAfterDelay(100, () -> {
 			helper.assertTrue(caster.distanceToSqr(destination) < 0.01, "Time Shift changed the selected coordinates");
 			for (int i = 0; i < bosses.size(); i++) {
@@ -4292,11 +4327,14 @@ public final class PowersGameTests {
 		// Exact coordinate travel deliberately accepts a solid destination.
 		helper.setBlock(new BlockPos(7, 1, 7), Blocks.STONE);
 		TeleportAbility ability = new TeleportAbility();
+		caster.setItemInHand(InteractionHand.OFF_HAND, PowersItems.RED_CRYSTAL.getDefaultInstance());
 		helper.assertTrue(com.powers.power.AbilityActivationService.activateTeleport(
 				caster, actor, ability, helper.getLevel().dimension(),
 				destination.getX(), destination.getY(), destination.getZ(), false)
 				== com.powers.power.AbilityActivationService.Result.ACTIVATED,
 				"Time Shift rejected a player-compatible test actor");
+		helper.runAfterDelay(3, () -> helper.assertTrue(firstStormBoltAt(helper.getLevel(), Vec3.atLowerCornerOf(destination)),
+				"A red crystal must not hide a forced teleport"));
 		helper.runAfterDelay(75, () -> {
 			helper.assertTrue(actor.position().distanceToSqr(
 					new Vec3(destination.getX(), destination.getY(), destination.getZ())) < 0.01,

@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -73,9 +74,11 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	private FirstVesselWindup windup;
 	private java.util.UUID previousTarget;
 	private final FirstVesselMelee melee = new FirstVesselMelee();
+	private final FirstVesselThunderGoal thunder = new FirstVesselThunderGoal(this);
 
 	public FirstVessel(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
+		goalSelector.addGoal(1, thunder);
 		setPersistenceRequired();
 		setCustomName(Component.translatable("entity.powers.first_vessel"));
 		setCustomNameVisible(true);
@@ -127,7 +130,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	@Override
 	public boolean doHurtTarget(ServerLevel level, net.minecraft.world.entity.Entity target) {
 		return melee.ready(this, target, level, bossEvent, phase.name(),
-				windup != null || reconstitutionTicks > 0)
+				windup != null || reconstitutionTicks > 0 || investigatingThunder())
 				&& super.doHurtTarget(level, target);
 	}
 
@@ -135,7 +138,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		updateBossState(level);
-		if (melee.blocksPlanning(this, bossEvent, phase.name())) return;
+		if (melee.blocksPlanning(this, bossEvent, phase.name()) || investigatingThunder()) return;
 		if (windup != null) {
 			if (tickCount < windup.releaseTick) {
 				// Hold the casting stance without cancelling knockback or other external movement.
@@ -210,7 +213,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.phase_"
 					+ phase.name().toLowerCase(java.util.Locale.ROOT));
 			announceLore(level, "phase_" + phase.name().toLowerCase(java.util.Locale.ROOT));
-			sevenfoldStep(level);
+			FirstVesselCombat.sevenfoldStep(level, this);
 		}
 		if (!hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE)
 				&& getAttribute(Attributes.SCALE).getBaseValue() != 1.0) {
@@ -271,18 +274,14 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		return true;
 	}
 
-	private void sevenfoldStep(ServerLevel level) {
-		LivingEntity target = getTarget();
-		if (target == null) return;
-		for (int step = 0; step < 7; step++) {
-			double angle = step * Math.PI * 2.0 / 7.0;
-			PowerFx.spiral(level, target.position().add(Math.cos(angle) * 5.0, 0,
-					Math.sin(angle) * 5.0), 0.65, 3.0, CastPalette.DARK, 12, angle);
-		}
-		double angle = (tickCount % 7) * Math.PI * 2.0 / 7.0;
-		randomTeleport(target.getX() + Math.cos(angle) * 5.0, target.getY(),
-				target.getZ() + Math.sin(angle) * 5.0, false, net.minecraft.tags.BlockTags.CONSUMABLE_DOES_NOT_TELEPORT_TO);
+	/** Committed attacks and recovery keep their existing counters. */
+	public boolean investigateThunder(ServerLevel level, Vec3 point) {
+		return windup == null && reconstitutionTicks == 0 && !melee.committed()
+				&& !FirstVesselRules.shouldBeginReconstitution(effectiveHealthRatio(), reconstitutionUsed)
+				&& thunder.listen(level, point);
 	}
+
+	public boolean investigatingThunder() { return thunder.canUse(); }
 
 	private void beginReconstitution(ServerLevel level) {
 		reconstitutionUsed = true;
@@ -337,6 +336,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			incomingWardDamage = previousWardDamage;
 		}
 		if (!hurt) return false;
+		thunder.cancel();
 		float layerLoss = Math.max(0.0F, beforeLayer - getHealth());
 		float effectiveLoss = safeAmount > 0.0F && amount > safeAmount
 				? layerLoss * amount / safeAmount : layerLoss;

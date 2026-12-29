@@ -1,8 +1,10 @@
 package com.powers.client.screen;
 
+import com.powers.PowersItems;
 import com.powers.client.ClientPowerState;
 import com.powers.network.PowersPackets;
 import com.powers.network.ShadowSwordPackets;
+import com.powers.power.abilities.DelayedTravelRules;
 import com.powers.power.travel.TeleportDimensionMenu;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -48,6 +51,7 @@ public final class TeleportInputScreen extends Screen {
 	private int dimensionIndex;
 	private int mode;
 	private Component error;
+	private Vec3 preview;
 
 	public TeleportInputScreen(int slot) {
 		this(slot, null, 0L, "", OwnerSurface.INNATE);
@@ -144,8 +148,33 @@ public final class TeleportInputScreen extends Screen {
 				Component.translatable(narrationKey)));
 
 		field.setMaxLength(24);
-		field.setResponder(value -> error = null);
+		field.setResponder(value -> {
+			error = null;
+			preview = coordinates();
+		});
 		return field;
+	}
+
+	private Vec3 coordinates() {
+		try {
+			double x = Double.parseDouble(xField.getValue().trim());
+			double y = Double.parseDouble(yField.getValue().trim());
+			double z = Double.parseDouble(zField.getValue().trim());
+			return Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) ? new Vec3(x, y, z) : null;
+		} catch (NumberFormatException incomplete) {
+			return null;
+		}
+	}
+
+	private Component crossingHint() {
+		var player = Minecraft.getInstance().player;
+		if (preview != null && player != null && !available.isEmpty()) {
+			boolean local = player.level().dimension().identifier().toString().equals(available.get(dimensionIndex).id());
+			double distance = player.distanceToSqr(preview);
+			if (DelayedTravelRules.quiet(true, local, player.getOffhandItem().is(PowersItems.RED_CRYSTAL), distance))
+				return Component.translatable("screen.powers.teleport.quiet", (int) Math.ceil(Math.sqrt(distance)));
+		}
+		return Component.translatable("screen.powers.teleport.quiet_hint", DelayedTravelRules.QUIET_RANGE);
 	}
 
 	private List<String> serverDimensionIds() {
@@ -184,37 +213,32 @@ public final class TeleportInputScreen extends Screen {
 			error = Component.translatable("screen.powers.teleport.target_required");
 			return;
 		}
-		try {
-			if (mode == 1) {
-				ClientPowerState.markingSlot = slot;
-				ClientPowerState.markingTicks = 200;
-				ClientPlayNetworking.send(new PowersPackets.TeleportRequestPayload(
-						slot, 0, 0, 0,
-						ResourceKey.create(Registries.DIMENSION,
-								Identifier.fromNamespaceAndPath("minecraft", "overworld")), target, true));
-			} else {
-				double x = Double.parseDouble(xField.getValue().trim());
-				double y = Double.parseDouble(yField.getValue().trim());
-				double z = Double.parseDouble(zField.getValue().trim());
-				if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
-					throw new NumberFormatException("Coordinates must be finite");
-				}
-				Identifier id = Identifier.tryParse(available.get(dimensionIndex).id());
-				if (id == null) throw new IllegalStateException("Registered dimension ID became invalid");
-				ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
-				if (artifactAlignment != null) {
-					ClientPlayNetworking.send(new ShadowSwordPackets.TeleportPayload(
-							actionRevision, artifactAlignment, artifactActionKey,
-							x, y, z, key, mode == 1 ? target : ""));
-				} else {
-					ClientPlayNetworking.send(new PowersPackets.TeleportRequestPayload(
-							slot, x, y, z, key, mode == 1 ? target : "", false));
-				}
+		if (mode == 1) {
+			ClientPowerState.markingSlot = slot;
+			ClientPowerState.markingTicks = 200;
+			ClientPlayNetworking.send(new PowersPackets.TeleportRequestPayload(
+					slot, 0, 0, 0,
+					ResourceKey.create(Registries.DIMENSION,
+							Identifier.fromNamespaceAndPath("minecraft", "overworld")), target, true));
+		} else {
+			Vec3 point = coordinates();
+			if (point == null) {
+				error = Component.translatable("screen.powers.teleport.invalid");
+				return;
 			}
-			onClose();
-		} catch (NumberFormatException exception) {
-			error = Component.translatable("screen.powers.teleport.invalid");
+			Identifier id = Identifier.tryParse(available.get(dimensionIndex).id());
+			if (id == null) throw new IllegalStateException("Registered dimension ID became invalid");
+			ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, id);
+			if (artifactAlignment != null) {
+				ClientPlayNetworking.send(new ShadowSwordPackets.TeleportPayload(
+						actionRevision, artifactAlignment, artifactActionKey,
+						point.x, point.y, point.z, key, ""));
+			} else {
+				ClientPlayNetworking.send(new PowersPackets.TeleportRequestPayload(
+						slot, point.x, point.y, point.z, key, "", false));
+			}
 		}
+		onClose();
 	}
 
 	@Override
@@ -237,6 +261,7 @@ public final class TeleportInputScreen extends Screen {
 		super.extractRenderState(graphics);
 		PowersMenuChrome.title(graphics, font, title, width / 2, panelY() + 14, 200);
 		if (mode == 0) {
+			if (error == null) PowersMenuChrome.title(graphics, font, crossingHint(), width / 2, panelY() + 128, 234);
 			for (EditBox field : List.of(xField, yField, zField)) {
 				graphics.centeredText(font, field.getMessage(), field.getX() + 34, panelY() + 57, 0xFFFFFFFF);
 			}

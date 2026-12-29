@@ -2,6 +2,13 @@ package com.powers.power.abilities;
 
 /** Pure lifecycle gates for delayed teleports and their last-moment companions. */
 public final class DelayedTravelRules {
+	public static final int QUIET_RANGE = 24;
+
+	/** Only a deliberate local self-cast can suppress the storm. */
+	public static boolean quiet(boolean self, boolean sameDimension, boolean redOffhand, double distanceSquared) {
+		return self && sameDimension && redOffhand && distanceSquared > 0 && distanceSquared <= QUIET_RANGE * QUIET_RANGE;
+	}
+
 	private DelayedTravelRules() {
 	}
 

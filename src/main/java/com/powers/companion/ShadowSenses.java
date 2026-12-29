@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.companion.combat.ShadowCombatController;
 import com.powers.mind.BodyProxyManager;
 import com.powers.PowersBlocks;
 import com.powers.config.ResolvedPowerPolicy;
@@ -102,6 +103,20 @@ public final class ShadowSenses {
 		return true;
 	}
 
+	/** Only identify the first obstruction on a loaded, permitted sightline. */
+	static String obstruction(ServerPlayer owner, ShadowCompanionEntity shadow, LivingEntity target) {
+		var start = shadow.getEyePosition();
+		var end = target.getEyePosition();
+		if (target.level() != owner.level() || shadow.level() != owner.level()
+				|| !loaded(owner.level(), start, end)) return "The trail goes cold.";
+		var hit = owner.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.NONE, shadow));
+		if (hit.getType() != HitResult.Type.BLOCK || !observable(owner, hit.getBlockPos(), null))
+			return "I’ve lost the sightline.";
+		return owner.level().getBlockState(hit.getBlockPos()).getBlock().getName().getString()
+				+ " blocks my view.";
+	}
+
 	/** Read one subject on demand. Even a hostile crowd cannot extend the query past 64 bodies. */
 	public static String report(ServerPlayer owner, ShadowCompanionEntity shadow, String subject) {
 		if (!bound(owner, shadow)) return "Call me out of the blade first.";
@@ -169,22 +184,40 @@ public final class ShadowSenses {
 	}
 
 	private static String hunt(ServerPlayer owner, ShadowCompanionEntity shadow, String query) {
+		boolean danger = switch (query) {
+			case "", "danger", "threats", "enemies", "monsters", "hostiles" -> true;
+			default -> false;
+		};
+		var attacker = danger ? ShadowCombatController.recentAttacker(owner) : null;
+		Comparator<LivingEntity> order = Comparator.comparingDouble(shadow::distanceToSqr);
+		if (danger) order = Comparator.comparingInt((LivingEntity e) -> e instanceof Mob mob && mob.getTarget() == owner
+				? 0 : e == attacker ? 1 : e == shadow.getTarget() ? 2 : 3).thenComparing(order);
 		var bodies = BoundedEntityCandidates.living((ServerLevel) shadow.level(),
 				shadow.getBoundingBox().inflate(RANGE), LIMIT,
 				e -> e != owner && e != shadow && e.isAlive() && shadow.distanceToSqr(e) <= RANGE * RANGE
-						&& matches(owner, shadow, query, e) && observable(owner, e),
-				Comparator.comparingDouble(e -> shadow.distanceToSqr(e)));
+						&& (danger ? e instanceof Enemy || e == attacker || e == shadow.getTarget()
+								|| e instanceof Mob mob && (mob.getTarget() == owner || mob.getTarget() == shadow)
+								: matches(query, e))
+						&& observable(owner, e) && (!(e instanceof ServerPlayer)
+								|| loaded(owner.level(), shadow.position(), e.position()) && shadow.hasLineOfSight(e)), order);
 		if (bodies.isEmpty()) return "The dark brings me no such trace within thirty-two blocks.";
 		var nearest = bodies.getFirst();
+		if (danger) {
+			var prey = nearest instanceof Mob mob ? mob.getTarget() : null;
+			String intent = prey == owner ? " is coming for you." : nearest == attacker ? " struck you."
+					: prey == shadow ? " is coming for me." : " is close.";
+			String cover = !loaded(owner.level(), shadow.position(), nearest.position()) ? " The trail goes cold."
+					: shadow.hasLineOfSight(nearest) ? "" : " " + obstruction(owner, shadow, nearest);
+			int more = bodies.size() - 1;
+			return name(nearest) + intent + " " + bearing(shadow, nearest.position()) + cover
+					+ (more == 0 ? "" : " I sense " + more + " more.");
+		}
 		return "I taste " + bodies.size() + (bodies.size() == 1 ? " heartbeat. " : " heartbeats. ")
 				+ "The closest belongs to " + name(nearest) + ". " + bearing(shadow, nearest.position());
 	}
 
-	private static boolean matches(ServerPlayer owner, ShadowCompanionEntity shadow, String query, LivingEntity e) {
+	private static boolean matches(String query, LivingEntity e) {
 		return switch (query) {
-			case "", "danger", "threats", "enemies", "monsters", "hostiles" ->
-					e instanceof Enemy || e instanceof Mob mob && (mob.getTarget() == owner || mob.getTarget() == shadow)
-							|| e == owner.getLastAttacker() || e == shadow.getTarget();
 			case "life", "creatures", "mobs", "nearby", "everything" -> true;
 			case "players", "player", "people" -> e instanceof ServerPlayer;
 			default -> {

@@ -84,14 +84,18 @@ public final class SevenFares {
 		if (player.getTicksUsingItem() < 16 || RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN) return;
 		if (!(PowerTargeting.blockRay(player, 4.5) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 		var pos = hit.getBlockPos();
-		if (pos.getY()!=64 && pos.getY()!=67 || !player.level().getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed())) return;
+		if (!player.level().getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed())) return;
+		if (pos.getY()!=64 && pos.getY()!=67) {
+			if (player.getTicksUsingItem()<26) WatchLedger.brush(player,pos);
+			return;
+		}
 		if (pos.getY()==64) {
 			// First eligible ten-tick brush check only. The compass can be reread without granting a fare.
 			if (player.getTicksUsingItem()>=26) return;
 			for (var k : ColourKingdom.ALL) {
 				if (pos.getX()!=ColourKingdom.HUB_X+k.markerX() || pos.getZ()!=ColourKingdom.HUB_Z+k.markerZ()) continue;
 				boolean known=PlayerPowers.get(player).realmMemories().contains(key(k));
-				player.sendSystemMessage(Component.literal(k.title()+" · "+(known ? "Fare collected."
+				player.sendSystemMessage(Component.literal(k.title()+" · "+(known ? WatchPost.at(k.ordinal()).directions()
 						: "Brush the throne copper at "+copper(k)+".")).withColor(k.colour()));
 				player.sendSystemMessage(KingdomAnswers.lesson(k));
 				PowerFx.sound(player.level(),Vec3.atCenterOf(pos),SoundEvents.AMETHYST_BLOCK_CHIME,.48F,.73F+.11F*k.ordinal());
@@ -107,6 +111,7 @@ public final class SevenFares {
 			long count = ColourKingdom.ALL.stream().filter(city -> memories.contains(key(city))).count();
 			player.sendSystemMessage(Component.literal(k.title() + " · " + count + "/7\n" + account(k)).withColor(k.colour()));
 			player.sendSystemMessage(KingdomAnswers.lesson(k));
+			player.sendSystemMessage(Component.literal(WatchPost.at(k.ordinal()).directions()).withColor(k.colour()));
 			PowerFx.sound(player.level(), Vec3.atCenterOf(pos), SoundEvents.AMETHYST_BLOCK_CHIME,
 					.7F, .73F + .11F * k.ordinal());
 			if (count == ColourKingdom.ALL.size()) {

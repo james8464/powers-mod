@@ -19,6 +19,8 @@ final class FirstVesselMelee {
 	private int releaseAt;
 	private Component warningName;
 
+	boolean committed() { return targetId != null; }
+
 	boolean ready(FirstVessel vessel, Entity target, ServerLevel level,
 			ServerBossEvent bar, String phase, boolean busy) {
 		if (busy || !(target instanceof LivingEntity living) || !living.isAlive()

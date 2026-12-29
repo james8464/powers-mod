@@ -53,6 +53,12 @@ public final class KingdomDefenderGameTests {
 			h.assertTrue(report.contains("Red gate") && report.contains("Blue gate")
 					&& !report.contains("Green gate"), "Incorrect watch report");
 			h.assertFalse(KingdomDistress.report(visitor).contains("Red gate"), "Bell report leaked to Overworld");
+			visitor.teleportTo(middle,ColourKingdom.HUB_X+.5,80,ColourKingdom.HUB_Z+91.5,Set.of(),0,0,false);
+			visitor.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+			h.assertFalse(KingdomDistress.report(visitor).contains("Red gate"),"Unknown watch beyond the Hub");
+			com.powers.player.PlayerPowers.get(visitor).discoverRealmMemory("bellwake_watch_red");
+			String distant=KingdomDistress.report(visitor);
+			h.assertTrue(distant.contains("Red gate") && !distant.contains("Blue gate"),"Private links: "+distant);
 			enterHub(visitor, middle);
 		});
 		h.runAfterDelay(65, () -> {

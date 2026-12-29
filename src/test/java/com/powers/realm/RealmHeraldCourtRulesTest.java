@@ -8,6 +8,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RealmHeraldCourtRulesTest {
 	@Test
+	void crystalParriesNeedOppositeStancesAtRelease() {
+		double edge = Math.sqrt(0.5);
+		for (var realm : RealmKind.values()) {
+			double forward = realm == RealmKind.DARK ? 1 : -1;
+			assertTrue(RealmHeraldCourtRules.parryFacing(realm, forward));
+			assertTrue(RealmHeraldCourtRules.parryFacing(realm, forward * edge));
+			assertFalse(RealmHeraldCourtRules.parryFacing(realm, forward * Math.nextDown(edge)));
+			assertFalse(RealmHeraldCourtRules.parryFacing(realm, -forward));
+			assertFalse(RealmHeraldCourtRules.parryFacing(realm, 0));
+			assertFalse(RealmHeraldCourtRules.parryFacing(realm, Double.NaN));
+			assertFalse(RealmHeraldCourtRules.parryFacing(realm, Double.POSITIVE_INFINITY));
+		}
+	}
+
+	@Test
 	void healthSelectsThreeStableCourtPhases() {
 		assertEquals(RealmHeraldCourtRules.Phase.VERDICT,
 				RealmHeraldCourtRules.phase(1.0F));

@@ -1,6 +1,8 @@
 package com.powers.companion;
 
 import com.powers.realm.Bellwake;
+import com.powers.realm.ColourKingdom;
+import com.powers.realm.WatchPost;
 
 import java.util.List;
 import java.util.Locale;
@@ -9,6 +11,9 @@ import java.util.regex.Pattern;
 
 /** Shadow's account of the two bells. Only the owner's discovered memories open the last page. */
 final class BellwakeWitness {
+	private static final Pattern PASSENGER = Pattern.compile(
+			"^(?:who|what|how|why|was|did|tell me|explain) .*\\b(?:eighth (?:fare|passenger|traveller|traveler)|"
+					+ "the open door|iven.s daughter|let (?:it|them) in)\\b.*");
 	private static final Pattern SUBJECT = Pattern.compile(
 			"\\b(last ferry|sunken orrery|unwritten names|bellwake|bellwake's|bell keeper|bellkeeper|iven|mara|third bell|cracked bell|twenty[- ]three stars|23 stars)\\b");
 	private static final Pattern FOLLOW = Pattern.compile(
@@ -17,6 +22,10 @@ final class BellwakeWitness {
 	private static final Pattern TESTIMONY = Pattern.compile("\\b(Bellwake|Mara|Iven|whole world one face)\\b");
 
 	private BellwakeWitness() {}
+
+	static boolean passenger(String question) {
+		return PASSENGER.matcher(question).matches();
+	}
 
 	static String answer(String question, List<ShadowConversationMemory.Turn> turns, Supplier<List<String>> discovered) {
 		String q = question.strip().toLowerCase(Locale.ROOT).replace('’', '\'');
@@ -31,6 +40,24 @@ final class BellwakeWitness {
 		if (follow && last.contains("whole world one face")) {
 			return "The infection kept practising. Look at my hands. Look at yours. Tell me which of us you think it drew first.";
 		}
+		if (passenger(q) || FOLLOW.matcher(q).matches() && last.contains("eighth fare")) {
+			var log = discovered.get();
+			for (var k : ColourKingdom.ALL) {
+				var post = WatchPost.at(k.ordinal());
+				if (!log.contains(post.key())) {
+					return (last.contains("eighth fare") ? "You want a name. Take a brush to " :
+							"Ask who held the door. Start at ") + post.place + " in " + k.capital()
+							+ ". The copper at " + post.plate.toShortString() + " remembers the eighth fare.";
+				}
+			}
+			if (last.contains("carried her")) {
+				return "He invited it in. You did the same when you first called me. Shall I tell you what the difference is?";
+			}
+			return "Iven’s daughter was asleep. Something carried her across. He saw its hands and opened the door anyway. That was the eighth fare.";
+		}
+		if (last.contains("what the difference is?") && (FOLLOW.matcher(q).matches()
+				|| q.matches("(?:yes|please|tell me|what.s the difference|what is it)[?!. ]*")))
+			return "You can still order me to leave. Iven never learned how.";
 		if (!follow && !SUBJECT.matcher(q).find()) return "";
 		if (q.contains("my sword") || q.contains("my blade") || q.contains("my weapon")) return "";
 		List<String> memories = discovered.get();

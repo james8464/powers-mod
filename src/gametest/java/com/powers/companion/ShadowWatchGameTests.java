@@ -267,6 +267,9 @@ public final class ShadowWatchGameTests {
 					helper.assertTrue(session.orders == null && session.watch == null, "Unknown mark kept the queue");
 					PrivateCompanionManager.handleChat(owner, "shadow, go to camp then mark here as arrived");
 					helper.assertTrue(session.watch != null && session.watch.walking(), "No monitored path");
+					var queue = session.orders;
+					PrivateCompanionManager.handleChat(owner, "shadow, where is the next watch post?");
+					helper.assertTrue(session.orders == queue && session.watch.walking(), "Directions interrupted the walk");
 					session.orders.tick(owner, session, owner.level().getServer().getTickCount() + 6);
 					helper.assertTrue(ShadowCompanionStore.get(owner).places().find("arrived").isEmpty(),
 							"Follow-up ran before actual arrival");
@@ -360,6 +363,9 @@ public final class ShadowWatchGameTests {
 	@GameTest(padding = 48)
 	public void twoPlayersCanRevokeTracking(GameTestHelper helper) {
 		var level = helper.getLevel();
+		// The template wall crosses the eastward track. Establish an open sightline before adding the test wall.
+		for (int x=1; x<=13; x++) for (int z=1; z<=7; z++) for (int y=1; y<=4; y++)
+			helper.setBlock(new BlockPos(x,y,z), Blocks.AIR);
 		try (var observer = connect(level, "Watcher"); var guest = connect(level, "Finch")) {
 			var owner = observer.player();
 			var seen = guest.player();
@@ -394,12 +400,20 @@ public final class ShadowWatchGameTests {
 			PrivateCompanionManager.handleChat(owner, "shadow, guard here");
 			var post = session.watch;
 			helper.assertTrue(post != null, "Location watch failed");
+			PlayerPowers.get(owner).discoverRealmMemory("bellwake_watch_red");
+			other.clear();
+			PrivateCompanionManager.handleChat(owner, "Shadow, where is the Blue watch?");
+			PrivateCompanionManager.handleChat(owner, "Shadow, which bells are linked?");
+			helper.assertTrue(session.watch == post && replies.stream().anyMatch(p -> p.content().getString()
+					.contains(com.powers.realm.WatchPost.ORCHID.directions())) && replies.stream().anyMatch(
+					p -> p.content().getString().contains("1/7 bells across Middleworld. Red.")), "Missing private watch report");
+			helper.assertTrue(other.isEmpty(), "Revealed Shadow exposed a watch question or its answer");
 			PrivateCompanionManager.handleChat(owner, "shadow, track Finch and tell me when they move");
 			helper.assertTrue(session.watch != null && session.watch != post, "Tracking did not replace guard duty");
 			seen.setPos(center.add(5, 0, 0));
 			session.watch.tick(owner, session, tick + 100);
 			helper.assertTrue(replies.stream().anyMatch(packet -> packet.content().getString().contains("Finch moved. 5 blocks east")),
-					"Movement report did not match the actual player");
+					"Movement report did not match the actual player " + replies.stream().map(p -> p.content().getString()).toList());
 			helper.assertTrue(other.stream().noneMatch(packet -> packet.content().getString().contains("Finch")),
 					"Revealed Shadow broadcast a private tracking order");
 			replies.clear();
@@ -416,6 +430,52 @@ public final class ShadowWatchGameTests {
 			helper.assertTrue(session.watch != null, "A new order could not start after consent was restored");
 			PrivateCompanionManager.handleChat(owner, "shadow, stop tracking");
 			helper.assertTrue(session.watch == null, "Owner cancellation left the watch active");
+
+			seen.setPos(center.add(5, 0, 0));
+			PlayerPowers.get(seen).setConsent(ConsentKind.COMPANION, false);
+			PrivateCompanionManager.handleChat(owner, "shadow, escort Finch");
+			helper.assertTrue(session.watch == null, "Locator consent alone allowed a combat escort");
+			PlayerPowers.get(seen).setConsent(ConsentKind.COMPANION, true);
+			PrivateCompanionManager.handleChat(owner, "shadow, follow Finch and protect them");
+			helper.assertTrue(session.watch != null && session.orders == null, "Escort split into unrelated commands");
+			var idle = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(11, 1, 5));
+			var stalker = helper.spawn(EntityTypes.HUSK, new BlockPos(11, 1, 3));
+			stalker.setTarget(seen);
+			int energy = session.body.energy();
+			session.watch.tick(owner, session, tick);
+			helper.assertTrue(stalker.getHealth() < stalker.getMaxHealth() && session.body.energy() < energy,
+					"Escort failed to intercept the mob targeting Finch before its first strike");
+			helper.assertTrue(idle.getHealth() == idle.getMaxHealth() && seen.getHealth() == seen.getMaxHealth(),
+					"Escort hit the nearer idle mob or its charge");
+			helper.assertTrue(replies.stream().anyMatch(packet -> packet.content().getString().contains("after Finch.")),
+					"Escort omitted its interception report");
+			replies.clear();
+			var shooter = helper.spawn(EntityTypes.SKELETON, new BlockPos(12, 1, 6));
+			shooter.setTarget(owner);
+			for (int y = 1; y <= 4; y++) helper.setBlock(new BlockPos(8, y, 6), Blocks.STONE);
+			session.watch.tick(owner, session, tick + 20);
+			session.watch.tick(owner, session, tick + 40);
+			helper.assertTrue(replies.stream().filter(packet -> packet.content().getString().contains("lost sight of Finch")).count() == 1,
+					"Occlusion should cause one warning, not repeated position updates");
+			PrivateCompanionManager.handleChat(owner, "shadow, report in");
+			helper.assertTrue(replies.stream().noneMatch(packet -> packet.content().getString().contains("east")),
+					"Reported the player's bearing through a wall");
+			PrivateCompanionManager.handleChat(owner, "shadow, who is coming for me?");
+			helper.assertTrue(replies.stream().anyMatch(packet -> {
+				String text = packet.content().getString();
+				return text.contains("coming for you") && text.contains("6 blocks east") && text.contains("blocks my view");
+			}), "Shadow missed the active threat behind cover in favour of a closer idle mob");
+			for (int y = 1; y <= 4; y++) helper.setBlock(new BlockPos(8, y, 6), Blocks.AIR);
+			session.watch.tick(owner, session, tick + 60);
+			helper.assertTrue(replies.stream().anyMatch(packet -> packet.content().getString().contains("Finch is back in sight")),
+					"Escort failed to resume when sight returned");
+			PlayerPowers.get(seen).setConsent(ConsentKind.COMPANION, false);
+			idle.setTarget(seen);
+			session.watch.tick(owner, session, tick + 80);
+			helper.assertTrue(session.watch == null && idle.getHealth() == idle.getMaxHealth(),
+					"Revoked escort continued to fight");
+			helper.assertTrue(other.stream().noneMatch(packet -> packet.content().getString().contains("Finch")),
+					"Escort orders or reports leaked into public chat");
 			PrivateCompanionManager.dismiss(owner);
 		}
 		helper.succeed();

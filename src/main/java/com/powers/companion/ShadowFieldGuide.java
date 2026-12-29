@@ -5,6 +5,7 @@ import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.SevenFares;
+import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -25,6 +26,10 @@ final class ShadowFieldGuide {
 	private static final Pattern MOVE = Pattern.compile("\\b(?:cast(?:ing)?|channel(?:ling|ing)?|charging|winding up|"
 			+ "doing|up to|attack|preparing|spell|interrupt|stop|break|counter|beat|survive|seals?|lightning|bolts?|weakness)\\b");
 	private static final Pattern BODY = Pattern.compile("\\b(?:mob|creature|enemy|monster|target|beast|looking at|aiming at)\\b");
+	private static final Pattern WATCH = Pattern.compile("\\bwatch[ -]?(?:posts?|stations?)\\b|"
+			+ "^(?:where|next|nearest|closest|directions|point me|show me)\\b.*\\bwatch(?: here| please)?[?!. ]*$");
+	private static final Pattern LINKS = Pattern.compile("\\b(?:bells|watches)\\b");
+	private static final Pattern LISTEN = Pattern.compile("\\b(?:linked|connected|unlocked|hear|heard|reached)\\b");
 
 	private ShadowFieldGuide() {}
 
@@ -36,6 +41,9 @@ final class ShadowFieldGuide {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = line.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceAll("\\s+", " ");
 		if (!QUESTION.matcher(q).find()) return Topic.NONE;
+		if (BellwakeWitness.passenger(q)) return Topic.NONE;
+		if (LINKS.matcher(q).find() && LISTEN.matcher(q).find()) return Topic.LINKS;
+		if (WATCH.matcher(q).find()) return Topic.WATCH;
 		if (q.matches(".*\\b(?:fares?|ferry receipts?|ferry tickets?)\\b.*")) return Topic.FARE;
 		if (q.matches(".*\\bthrones?\\b.*")) return Topic.THRONE;
 		if (FOE.matcher(q).find() && MOVE.matcher(q).find()) return Topic.VESSEL;
@@ -49,7 +57,7 @@ final class ShadowFieldGuide {
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
 		if (topic == Topic.NONE) return "";
-		if (topic == Topic.FARE || topic == Topic.THRONE) {
+		if (topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
 		}
@@ -111,15 +119,27 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.LINKS) {
+			var linked = ColourKingdom.ALL.stream().filter(k -> log.contains(WatchPost.at(k.ordinal()).key()))
+					.map(ColourKingdom::colourName).toList();
+			return linked.isEmpty() ? "No bells linked. Brush a watch post’s copper plate and I’ll hear its calls across Middleworld."
+					: "I can hear " + linked.size() + "/7 bells across Middleworld. " + String.join(", ", linked) + ".";
+		}
 		String words = " " + question.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", " ") + " ";
 		ColourKingdom goal = null;
+		boolean nearby = topic == Topic.THRONE || topic == Topic.WATCH && !words.contains(" next ");
 		for (var city : ColourKingdom.ALL) {
 			String name = city.capital().toLowerCase(Locale.ROOT);
 			if (words.contains(" " + city.id() + " ") || words.contains(" " + name + " ")) {
 				goal = city;
 				break;
 			}
-			if (topic == Topic.THRONE && middle && Math.hypot(x - city.x(), z - city.z()) <= 512) goal = city;
+			if (nearby && middle && Math.hypot(x - city.x(), z - city.z()) <= 512) goal = city;
+		}
+		if (topic == Topic.WATCH && goal == null) {
+			goal = ColourKingdom.ALL.stream().filter(k -> !log.contains(WatchPost.at(k.ordinal()).key()))
+					.findFirst().orElse(null);
+			if (goal == null) return "All seven bells are linked. Ask me who needs help.";
 		}
 		if (goal == null && topic == Topic.THRONE) return "Seven thrones. Give me a colour.";
 		if (goal == null) goal = SevenFares.next(log).orElse(null);
@@ -127,6 +147,7 @@ final class ShadowFieldGuide {
 		boolean local = middle && Math.hypot(x - goal.x(), z - goal.z()) <= 512;
 		String approach = local ? "" : "Take the " + goal.id() + " gate in Middleworld’s Rainbow Hub at "
 				+ (ColourKingdom.HUB_X + goal.gateX()) + ", 65, " + (ColourKingdom.HUB_Z + goal.gateZ()) + ". ";
+		if (topic == Topic.WATCH) return approach + goal.title() + ". " + WatchPost.at(goal.ordinal()).directions();
 		return approach + goal.title() + ". " + (topic == Topic.FARE ? "Brush the copper" : "Look for the copper")
 				+ " at " + SevenFares.copper(goal) + ", at the foot of the throne.";
 	}

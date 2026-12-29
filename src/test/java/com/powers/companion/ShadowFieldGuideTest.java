@@ -2,6 +2,7 @@ package com.powers.companion;
 
 import com.powers.entity.FirstVessel;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.WatchPost;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -31,6 +32,18 @@ class ShadowFieldGuideTest {
 			assertTrue(privateQuestion(parse(phrase)), phrase);
 		}
 		assertEquals(THRONE, topic("directions to the blue throne"));
+		for (String phrase : List.of("where is the next watch post?", "where is the Blue watch?",
+				"where’s the nearest watchpost?", "directions to Tidehaven’s watch station")) {
+			assertEquals(WATCH, topic(phrase), phrase);
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+		}
+		for (String phrase : List.of("which bells are linked?", "what bells can you hear?", "how many watches are connected?")) {
+			assertEquals(LINKS, topic(phrase), phrase);
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+		}
+		assertEquals(NONE, topic("How do I answer the third bell?"));
+		assertFalse(privateQuestion(parse("watch over Finch")));
+		assertFalse(privateQuestion(parse("check the hub bells")));
 		assertEquals(CREATURE, topic("how badly hurt is the mob I'm aiming at?"));
 		assertEquals(NEAREST, topic("nearby creature status"));
 		assertEquals(NONE, topic("How are you holding up?"));
@@ -71,5 +84,19 @@ class ShadowFieldGuideTest {
 		assertTrue(route(THRONE, "where is the throne?", List.of(), false, red.x(), red.z()).contains("colour"));
 		var all = ColourKingdom.ALL.stream().map(k -> "bellwake_fare_" + k.id()).toList();
 		assertTrue(route(FARE, "next fare", all, false, 0, 0).contains("all seven"));
+		var log = List.of("bellwake_watch_red", "bellwake_watch_blue", "bellwake_fare_orange");
+		String post = route(WATCH, "where is the next watch post?", log, true, red.x(), red.z());
+		assertTrue(post.contains("orange gate") && post.endsWith(WatchPost.MILL.directions()), post);
+		String here = route(WATCH, "where's the watch?", log, true, red.x(), red.z());
+		assertTrue(here.endsWith(WatchPost.ACADEMY.directions()) && !here.contains("gate"), here);
+		for (String phrase : List.of("where is the Blue watch?", "directions to Tidehaven’s watch station")) {
+			String blue = route(WATCH, phrase, log, true, red.x(), red.z());
+			assertTrue(blue.contains("blue gate") && blue.endsWith(WatchPost.ORCHID.directions()), blue);
+		}
+		String heard = route(LINKS, "which bells are linked?", log, false, 0, 0);
+		assertTrue(heard.contains("2/7") && heard.contains("Red, Blue") && !heard.contains("Orange"), heard);
+		assertTrue(route(LINKS, "which bells are linked?", all, false, 0, 0).contains("No bells"));
+		var linked = ColourKingdom.ALL.stream().map(k -> "bellwake_watch_" + k.id()).toList();
+		assertTrue(route(WATCH, "next watch post", linked, false, 0, 0).contains("All seven"));
 	}
 }

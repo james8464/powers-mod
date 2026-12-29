@@ -78,6 +78,7 @@ final class KingdomLandscape {
 				int y = (int)Math.round(hills*(1-blend) + (blend == 0 ? 0 : blend*(land.height(cx+x,cz+z)-FLOOR)));
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
+				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
 				if (!hub && r>500 && cross<16) {
 					// Join the last paving directly to the natural ground at the boundary.
 					// Only the verges take the full variation of the surrounding hillside.
@@ -126,6 +127,7 @@ final class KingdomLandscape {
 		else {
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
+			WatchRoad.paint(c);
 		}
 	}
 
@@ -276,6 +278,7 @@ final class KingdomLandscape {
 				if (!c.near(x-7,z-7,x+7,z+7) || Math.min(Math.abs(x),Math.abs(z))<17
 						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
 				double grade=hub ? 1 : OuterWards.grade(x,z);
+				if (!hub && WatchRoad.reserved(c.index,x,z)) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
 				boolean dry=!hub && c.index==1;

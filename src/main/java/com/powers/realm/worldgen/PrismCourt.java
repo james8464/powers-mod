@@ -29,6 +29,7 @@ final class PrismCourt {
 		if (!c.near(-80,-80,80,80)) return;
 		HearthVillage.paint(c, BAND);
 		gallery(c);
+		FerryArches.jewels(c,BAND,LENS);
 		if (c.near(-29,-29,29,29)) HubPlatform.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
@@ -58,7 +59,8 @@ final class PrismCourt {
 			double spoke=Math.atan2(x,-z)*4/Math.PI;
 			int gate=(int)Math.round(spoke);
 			int hue=HearthVillage.hue(gate);
-			int offset=(int)Math.round((spoke-gate)*41.6);
+			double angle=(spoke-gate)*41.6;
+			int offset=(int)Math.round(angle);
 			int u=Math.abs(offset), d=(int)Math.floor(r)-49;
 			int spring=vault(u);
 			if (u<=8 && (d==5 || d==6)) {
@@ -66,6 +68,7 @@ final class PrismCourt {
 				portal(c,x,z,hue,Math.abs(x)>Math.abs(z)?Direction.Axis.Z:Direction.Axis.X,spring-2,u==8);
 			}
 			PrismRelief.carve(c,x,z,offset,d,spring,hue,BAND[hue],LENS[hue]);
+			FerryArches.face(c,x,z,angle,d,hue,BAND[hue]);
 		}
 	}
 

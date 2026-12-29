@@ -147,6 +147,7 @@ public final class BellwakeCampaign {
 			else if (log.contains("bellwake_reunion")) say(player, story, story.memory(log));
 		}
 		note(player, SevenFares.journal(log));
+		note(player, WatchLedger.journal(log));
 		if (FERRY.decision(log) != 0) conclusion(player, log);
 		return 1;
 	}

@@ -3,6 +3,9 @@ package com.powers.boss;
 /** Pure phase, scaling, channel, and performance limits for the boss. */
 public final class FirstVesselRules {
 	public static final int MAX_CANDIDATES = 24;
+	public static final int HEARING_RANGE = 32;
+	public static final int INVESTIGATION_TICKS = 60;
+	public static final int THUNDER_COOLDOWN = 200;
 	public static final float BASE_HEALTH = 5_000.0F;
 
 	private FirstVesselRules() {
@@ -12,6 +15,11 @@ public final class FirstVesselRules {
 		if (healthRatio > 0.70) return FirstVesselPhase.AWAKENING;
 		if (healthRatio > 0.35) return FirstVesselPhase.UNBOUND;
 		return FirstVesselPhase.LAST_COVENANT;
+	}
+
+	/** Nearby bolts are obviously part of the fight. Distant thunder offers a believable diversion. */
+	public static boolean hearsThunder(double distanceSquared) {
+		return distanceSquared >= 8 * 8 && distanceSquared <= HEARING_RANGE * HEARING_RANGE;
 	}
 
 	/** 55% per extra nearby player, capped at four times base health. */
