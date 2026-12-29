@@ -157,7 +157,7 @@ final class EmberLodge {
 
 	private void chamber() {
 		c.box(-12,0,-6,-5,0,4,DARK);
-		c.box(-11,0,-5,-6,0,3,Blocks.CHERRY_PLANKS);
+		c.box(-11,0,-5,-6,0,3,Blocks.RED_NETHER_BRICKS);
 		c.box(-11,1,-5,-6,4,3,Blocks.AIR);
 		c.box(-12,1,-6,-12,4,4,STONE);
 		for (int z : new int[]{-6,4}) {
@@ -177,7 +177,7 @@ final class EmberLodge {
 		c.box(-11,1,-4,-11,2,-4,Blocks.END_ROD);
 		c.put(-11,3,-4,Blocks.RED_MUSHROOM_BLOCK);
 		c.put(-8,1,-4,OAK);
-		c.put(-8,2,-4,Blocks.POTTED_RED_MUSHROOM);
+		c.put(-8,2,-4,Blocks.POTTED_RED_TULIP);
 		c.box(-6,1,-4,-6,3,-2,Blocks.BOOKSHELF);
 		lodge.at(-6,-2,1).workstation(0,1,0,Blocks.BARREL);
 		c.box(-9,1,0,-7,1,2,Blocks.CARPET.red());

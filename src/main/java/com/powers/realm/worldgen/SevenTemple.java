@@ -6,11 +6,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static com.powers.realm.worldgen.RealmLandscape.noise;
 
-/** The old west quarry. The wet forecourt leads under the broken lip to a dry, ribbed sanctuary. */
+/** The old west quarry. Water seeps through its outer paving, leaving the procession dry. */
 final class SevenTemple {
 	private static final Block PALE=Blocks.SMOOTH_QUARTZ, CARVED=Blocks.CHISELED_QUARTZ_BLOCK;
 	private static final Block ASH=Blocks.TUFF_BRICKS, STONE=Blocks.STONE_BRICKS;
@@ -36,6 +37,7 @@ final class SevenTemple {
 			door(c);
 		}
 		if (c.near(-208,-16,-160,16)) {
+			paving(c);
 			for (int s : SIDES) {
 				for (int x : new int[]{-161,-166}) lamp(c,x,5*s,32,s);
 				for (int x : new int[]{-178,-186,-194,-202}) lamp(c,x,14*s,34,s);
@@ -138,31 +140,36 @@ final class SevenTemple {
 		int top=spring+(span==6 ? 4 : 14)-Math.max(0,w-2)*Math.max(0,w-2)/(span==6 ? 5 : 18);
 		if (rib) top--;
 		if (w==span || u==209) {
-			c.box(x,26,z,x,55,z,ASH);
-			c.box(x,26,z,x,28,z,STONE);
-			c.put(x,29,z,Blocks.POLISHED_ANDESITE);
+			// The masonry behind the arch gets darker towards the vault.
+			c.box(x,26,z,x,28,z,Blocks.POLISHED_CALCITE_BRICKS);
+			c.put(x,29,z,Blocks.POLISHED_TUFF);
+			c.box(x,30,z,x,35,z,ASH);
+			c.box(x,36,z,x,40,z,Blocks.DEEPSLATE_BRICKS);
+			c.box(x,41,z,x,55,z,Blocks.DEEPSLATE_TILES);
+			if (u==182 || u==190 || u==198) {
+				c.box(x,32,z,x,39,z,Blocks.POLISHED_DEEPSLATE);
+				c.put(x,32,z,Blocks.CHISELED_TUFF_BRICKS);
+				c.put(x,39,z,Blocks.CHISELED_DEEPSLATE);
+			}
 			return;
 		}
 		c.box(x,27,z,x,top-1,z,Blocks.AIR);
 		c.box(x,top,z,x,56,z,rib ? Blocks.DEEPSLATE_BRICKS : ASH);
 		c.put(x,top,z,rib ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS);
-		int salt=hash(x,z);
-		// A low limestone course continues around each pier and into the passage.
+		// The worn limestone plinth turns around the foot of each lamp pier.
 		if (w==span-1 || rib && w==span-2) {
-			if (rib) c.box(x,27,z,x,top,z,Blocks.POLISHED_TUFF);
-			c.box(x,26,z,x,27,z,Blocks.POLISHED_ANDESITE);
-			c.put(x,28,z,Blocks.STONE_BRICK_SLAB);
+			c.put(x,27,z,Blocks.POLISHED_CALCITE_BRICKS);
+			c.put(x,28,z,Blocks.POLISHED_CALCITE);
 			if (rib) {
-				c.put(x,28,z,STONE);
+				c.box(x,30,z,x,top,z,Blocks.POLISHED_TUFF);
 				c.put(x,29,z,Blocks.CHISELED_STONE_BRICKS);
 				c.put(x,spring,z,Blocks.CHISELED_TUFF_BRICKS);
-			}
+			} else if (span==16) recess(c,x,z,top);
+			else c.put(x,29,z,Blocks.POLISHED_ANDESITE_SLAB);
+		} else if (w==span-2 && (span==16 || span==6)) {
+			c.put(x,27,z,Blocks.POLISHED_CALCITE_BRICK_SLAB);
 		}
-		if (u>167 && w==15 && !rib) {
-			c.box(x,30,z,x,top,z,STONE);
-			if (u<205 && (u-178)%4==0) c.box(x,32,z,x,top-2,z,Blocks.DEEPSLATE_BRICKS);
-		}
-		Block path=salt%9==0 ? Blocks.CRACKED_STONE_BRICKS : salt%3==0 ? Blocks.POLISHED_ANDESITE : STONE;
+		Block path=w<=1 || w>=13 ? Blocks.POLISHED_ANDESITE : STONE;
 		if (w==3 || w==12) path=Blocks.POLISHED_TUFF;
 		// A dark double file from the gate splits into an octagonal procession round the dais.
 		int dx=Math.abs(u-189), rim=Math.max(Math.max(dx,w)*2,dx+w+5);
@@ -170,6 +177,98 @@ final class SevenTemple {
 		if (u<181 && w==0 && u%4==0 || rim==16 && (w==0 || dx==0)) path=Blocks.CHISELED_STONE_BRICKS;
 		if ((w==3 && (u-160)%6==0) || (w==12 && (u-178)%4==0)) path=LIT;
 		c.put(x,26,z,path);
+	}
+
+	private static void recess(KingdomCanvas c,int x,int z,int top) {
+		int bay=Math.abs(Math.floorMod(-x-174,8)-4);
+		c.put(x,29,z,Blocks.POLISHED_ANDESITE);
+		if (bay==1) {
+			c.box(x,30,z,x,38,z,ASH);
+			c.put(x,39,z,Blocks.CHISELED_TUFF_BRICKS);
+			c.box(x,40,z,x,top,z,Blocks.POLISHED_TUFF);
+			return;
+		}
+		int arch=bay==2 ? 39 : bay==3 ? 41 : 42;
+		c.box(x,arch,z,x,top,z,ASH);
+		c.put(x,arch,z,bay==4 ? Blocks.CHISELED_TUFF_BRICKS : Blocks.POLISHED_TUFF);
+		c.stair(x,30,z,Blocks.TUFF_BRICK_STAIRS,z<0 ? Direction.NORTH : Direction.SOUTH);
+		if (bay<4) c.state(x,arch-1,z,Blocks.TUFF_BRICK_STAIRS.defaultBlockState()
+				.setValue(BlockStateProperties.HALF,Half.TOP)
+				.setValue(BlockStateProperties.HORIZONTAL_FACING,Math.floorMod(-x-174,8)<4 ? Direction.WEST : Direction.EAST));
+	}
+
+	private static void paving(KingdomCanvas c) {
+		// A split in the north gutter runs into the aisle. Keep all dips
+		// off the paths taken by the seven departing figures.
+		if (c.near(-181,-12,-161,9)) {
+			c.box(-165,26,1,-164,26,1,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-166,26,2,Blocks.CRACKED_DEEPSLATE_TILES);
+			c.put(-168,26,-3,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-170,26,-4,-169,26,-4,Blocks.STONE_BRICK_SLAB);
+			c.put(-170,26,-5,Blocks.POLISHED_ANDESITE_SLAB);
+			c.put(-171,26,-5,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-172,26,-7,-172,26,-6,Blocks.MOSSY_STONE_BRICKS);
+			pool(c,-174,-9);
+			c.box(-176,26,-11,-175,26,-11,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-171,26,5,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-173,26,6,-172,26,6,Blocks.POLISHED_TUFF_SLAB);
+			c.put(-173,26,7,Blocks.STONE_BRICK_SLAB);
+			c.box(-174,26,7,-174,26,8,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-175,26,1,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-176,26,2,Blocks.CRACKED_DEEPSLATE_TILES);
+			c.box(-177,26,0,-177,26,1,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-178,26,0,Blocks.STONE_BRICKS);
+			c.put(-180,26,2,Blocks.DEEPSLATE_TILE_SLAB);
+			c.put(-180,26,3,Blocks.POLISHED_TUFF_SLAB);
+			c.put(-181,26,3,Blocks.CRACKED_STONE_BRICKS);
+		}
+		if (c.near(-198,-14,-179,14)) {
+			pool(c,-182,12);
+			c.box(-184,26,10,-183,26,10,Blocks.MOSSY_STONE_BRICKS);
+			c.put(-183,26,9,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-181,26,-1,-180,26,-1,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-182,26,-2,Blocks.CRACKED_DEEPSLATE_TILES);
+			c.box(-183,26,-3,-182,26,-3,Blocks.POLISHED_TUFF_SLAB);
+			c.put(-183,26,-4,Blocks.STONE_BRICK_SLAB);
+			c.put(-184,26,-4,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-184,26,-2,Blocks.CRACKED_DEEPSLATE_TILES);
+			c.box(-192,26,5,-191,26,5,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-193,26,6,-192,26,6,Blocks.STONE_BRICK_SLAB);
+			c.put(-193,26,5,Blocks.POLISHED_ANDESITE_SLAB);
+			c.box(-194,26,0,-194,26,1,Blocks.CRACKED_STONE_BRICKS);
+			c.put(-195,26,1,Blocks.TUFF_BRICKS);
+			c.put(-190,26,-11,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-193,26,-12,-191,26,-12,Blocks.POLISHED_TUFF_SLAB);
+			c.put(-193,26,-13,Blocks.CRACKED_STONE_BRICKS);
+			// Two surviving kneeling mats, with a thin woven edge towards the altar.
+			c.box(-187,27,-4,-185,27,-3,Blocks.CARPET.gray());
+			c.box(-187,27,-3,-186,27,-3,Blocks.CARPET.lightGray());
+			c.box(-189,27,6,-188,27,6,Blocks.CARPET.gray());
+			c.put(-188,27,5,Blocks.CARPET.lightGray());
+		}
+		if (c.near(-206,-12,-199,11)) {
+			pool(c,-203,7);
+			c.box(-204,26,5,-203,26,5,Blocks.MOSSY_STONE_BRICKS);
+			c.put(-202,26,4,Blocks.CRACKED_STONE_BRICKS);
+			c.box(-203,26,-8,-201,26,-8,Blocks.STONE_BRICK_SLAB);
+			c.put(-201,26,-7,Blocks.POLISHED_ANDESITE_SLAB);
+			c.put(-200,26,-7,Blocks.CRACKED_STONE_BRICKS);
+		}
+	}
+
+	// A pair of missing flags expose the light below. The submerged lip on
+	// every side lets a player walk out without jumping or disturbing the water.
+	private static void pool(KingdomCanvas c,int x,int z) {
+		var lip=Blocks.POLISHED_ANDESITE_SLAB.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,true);
+		for (int t : SIDES) {
+			c.state(x-1,26,z+t,lip);
+			c.state(x,26,z+t,lip);
+		}
+		c.state(x-2,26,z,lip);
+		c.state(x+1,26,z,lip);
+		c.put(x-1,25,z,Blocks.POLISHED_TUFF);
+		c.put(x,25,z,LIT);
+		c.box(x-1,26,z,x,26,z,Blocks.WATER);
 	}
 
 	// The two ferry chains above the east arch. One still carries its lamp.

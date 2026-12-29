@@ -33,6 +33,8 @@ final class PrismCourt {
 		if (c.near(-29,-29,29,29)) HubPlatform.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
+		HubWood.paint(c);
+		LastFerryman.paint(c);
 	}
 
 	private static void landing(KingdomCanvas c,int x,int z,Block colour) {

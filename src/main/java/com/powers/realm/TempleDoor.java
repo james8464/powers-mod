@@ -57,6 +57,7 @@ public final class TempleDoor {
 		player.sendSystemMessage(Component.literal("I heard the door shut. I looked back. Daylight still reached the altar.")
 				.withColor(0xECA889));
 		player.sendSystemMessage(Component.literal(SevenFares.journal(data.realmMemories())));
+		BellwakeCampaign.note(player,DryStorm.guide(data.realmMemories()));
 	}
 
 	static void visit(ServerPlayer player) {

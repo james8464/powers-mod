@@ -5,8 +5,10 @@ import com.powers.player.PlayerPowers;
 import com.powers.fx.VisualLightning;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -127,27 +129,46 @@ public final class KingdomDistress {
 			var kingdom = entry.getKey();
 			var call = entry.getValue();
 			boolean quiet = server.getTickCount() - call.lastHit >= QUIET_TICKS;
-			boolean occupied = false;
 			var gate = BlockPos.containing(HUB).offset(kingdom.gateX(), 0, kingdom.gateZ());
+			boolean visible = !quiet && LoadedChunks.contains(level, gate);
+			ClientboundLevelParticlesPacket[] trails = null;
 			for (var player : level.players()) {
 				if (!player.isAlive() || player.position().distanceToSqr(HUB) > 80 * 80) continue;
-				occupied = true;
 				if (quiet) {
 					if (call.heard.contains(player.getUUID()))
 						player.sendSystemMessage(Component.translatable("realm.powers.watch_quiet", kingdom.capital())
 								.withColor(kingdom.colour()));
-				} else if (call.heard.add(player.getUUID())) {
-					signal(player, kingdom, gate, call.post);
+				} else {
+					if (call.heard.add(player.getUUID())) signal(player, kingdom, gate, call.post);
+					if (!visible) continue;
+					if (trails == null) trails = archSignal(kingdom);
+					for (var trail : trails) player.connection.send(trail);
 				}
 			}
 			if (quiet) {
 				it.remove();
-			} else if (occupied && !call.flashed && LoadedChunks.contains(level, gate)) {
+			} else if (trails != null && !call.flashed) {
 				VisualLightning.spawn(level, Vec3.atCenterOf(gate.above(14)), true);
 				call.flashed = true;
 			}
 		}
 		if (active.isEmpty()) clear(server);
+	}
+
+	// Two streams climb the inner face of the calling arch and meet beneath its keystone.
+	// Share the same pair of packets across the court for this one-second bell interval.
+	private static ClientboundLevelParticlesPacket[] archSignal(ColourKingdom kingdom) {
+		var out = new Vec3(kingdom.gateX(), 0, kingdom.gateZ()).normalize();
+		var crown = HUB.add(out.scale(43)).add(0, 17, 0);
+		var sparks = new TrailParticleOption(crown, kingdom.colour(), 20);
+		var pair = new ClientboundLevelParticlesPacket[2];
+		for (int i = 0; i < 2; i++) {
+			int side = i == 0 ? -6 : 6;
+			var start = crown.add(out.z * side, -6, -out.x * side);
+			pair[i] = new ClientboundLevelParticlesPacket(sparks, true, false,
+					start.x, start.y, start.z, .22F, .32F, .22F, 0F, 5);
+		}
+		return pair;
 	}
 
 	private static void signal(ServerPlayer player, ColourKingdom kingdom, BlockPos gate, BlockPos post) {

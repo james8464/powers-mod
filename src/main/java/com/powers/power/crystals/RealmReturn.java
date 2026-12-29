@@ -24,9 +24,14 @@ public final class RealmReturn {
 
 	public static boolean returnHome(ServerPlayer player) {
 		if (player == null || !player.isAlive() || player.isRemoved()) return false;
-		RealmWaystep.clear(player.getUUID());
 		if (BodyProxyManager.hasSession(player, BodyProxyKind.REALM)) {
-			return BodyProxyManager.returnToBody(player);
+			boolean accepted = BodyProxyManager.returnToBody(player);
+			// A queued return can still fail. Keep the gate latched until travel actually completes.
+			// For deferred returns the normal gate poll observes the change of world.
+			if (accepted && !BodyProxyManager.hasSession(player, BodyProxyKind.REALM)) {
+				RealmWaystep.clear(player.getUUID());
+			}
+			return accepted;
 		}
 		if (player.level().dimension().equals(Level.OVERWORLD)) return true;
 		if (!unbound(player)) return false;
@@ -61,6 +66,7 @@ public final class RealmReturn {
 			if (!SafeDestinationResolver.validate(player, home, feet, TravelKind.REALM_EXIT).allowed()) continue;
 			if (player.teleport(new TeleportTransition(home, feet, Vec3.ZERO,
 					player.getYRot(), player.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND)) == null) break;
+			RealmWaystep.clear(player.getUUID());
 			player.resetFallDistance();
 			PowerFx.crossing(home, feet, player.getBbHeight(), player.getYRot(), true);
 			return true;

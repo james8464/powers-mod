@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** A roadside settlement built in the eight wedges between the ferries. All heights are relative to the road. */
 final class HearthVillage {
@@ -41,18 +42,8 @@ final class HearthVillage {
 			int dye=hue(sector);
 			int seed=RealmLandscape.hash(x,z);
 			if (r<54) {
-				// Keep the landing open and let a fine strip of colour trace the garden edge.
-				double lip=r-32-bend*1.6;
-				double joints=RealmLandscape.noise(x,z,2);
-				Block paving=bend>.44 ? Blocks.ANDESITE : bend<-.5 ? Blocks.STONE :
-						joints>.27 ? Blocks.COBBLESTONE : Blocks.SMOOTH_STONE;
-				if(bend<-.36 && joints<-.05) paving=Blocks.MOSSY_COBBLESTONE;
-				if(side<4.6) paving=joints<-.32 ? Blocks.ANDESITE : Blocks.SMOOTH_STONE;
-				if (r>29 && side>=4.6 && side<5.7) paving=Blocks.STONE_BRICKS;
-				if (Math.abs(lip)<.6 && side>=5.7) paving=colours[dye];
-				if (r>=32 && lip>=.6 && side>=5.7 && side<r*.305) {
-					roseBed(c,x,z,r,side,dye,seed);
-				} else c.put(x,0,z,paving);
+				if (side>=5.7 && Math.abs(r-32-bend*1.6)<.6) c.put(x,0,z,colours[dye]);
+				else square(c,x,z,r,side,bend,dye,seed);
 				continue;
 			}
 			int ground=forestHeight(x,z);
@@ -89,8 +80,66 @@ final class HearthVillage {
 		}
 	}
 
-	// Keep the open stone square, loading stalls, paths and both kinds of door at grade.
-	// The low beds occupy the gaps between the stalls and the old rose wall.
+	// The wheel tracks stay nine blocks wide. Between them a mown path leads past the
+	// benches to each of the smaller village arches. The brass compass crosses it at r=22.
+	private static void square(KingdomCanvas c,int x,int z,double r,double side,double bend,int dye,int seed) {
+		// The seven fixed pitches in KingdomDefenderPosts.ENVOYS need a full block
+		// and air, including where their old street is now a flowering verge.
+		if (z==-23 && (x==-5 || x==-14) || z==23 && (x==14 || x==-13)
+				|| x==14 && z==-24 || x==24 && z==-15 || x==-24 && z==14) {
+			c.put(x,0,z,Blocks.POLISHED_ANDESITE);
+			return;
+		}
+		double wear=RealmLandscape.noise(x,z,3);
+		if (side>=4.6) {
+			double drift=RealmLandscape.noise(x+17,z-29,7);
+			if (r<20.5 && r>=16+2*drift && side>=5.15+.6*bend) {
+				roseBed(c,x,z,r,side,dye,seed);
+				return;
+			}
+			if (r>=24) {
+				// Distance across the bisector of this 45-degree wedge. Splay the
+				// worn strip out to the width of the arch as it passes the stalls.
+				int a=Math.abs(x), b=Math.abs(z);
+				double across=Math.abs(Math.max(a,b)*.38268343-Math.min(a,b)*.92387953+.55*bend);
+				double flare=Math.clamp((r-36)/10,0,1);
+				double lane=1.35+flare*1.7+.32*wear;
+				double margin=Math.min(side-5.55-drift-wear*.6-flare*2.2,r-25.4-2.6*bend-.45*wear);
+				if (margin>=0 && across>lane) {
+					roseBed(c,x,z,r,side,dye,seed);
+					return;
+				}
+				if (margin>=0 && r<32) {
+					c.put(x,0,z,wear>.42 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
+					return;
+				}
+				if (margin<0 && margin> -1.1 && across>lane && r<43 && bend>-.25) {
+					// Surviving runs of old oak edging, broken where the meadow has spread.
+					if (wear>.24) c.put(x,0,z,Blocks.OAK_PLANKS);
+					else joint(c,x,z,Blocks.OAK_SLAB,r<38 && wear<-.32);
+					return;
+				}
+			}
+		}
+
+		boolean wet=side>=3 && bend<-.24;
+		if (side>=4.6 && r>=24 && r<44 && Math.abs(wear)>.39) {
+			Block slab=wear<0 ? Blocks.COBBLESTONE_SLAB : wet ? Blocks.MOSSY_STONE_BRICK_SLAB : Blocks.STONE_BRICK_SLAB;
+			joint(c,x,z,slab,r<38 && bend<-.44 && wear<-.5);
+			return;
+		}
+		Block stone=wet ? wear>.12 ? Blocks.MOSSY_STONE_BRICKS : Blocks.MOSSY_COBBLESTONE
+				: bend>.45 ? Blocks.STONE : wear<-.35 ? Blocks.ANDESITE
+				: wear>.34 ? Blocks.STONE_BRICKS : Blocks.COBBLESTONE;
+		c.put(x,0,z,stone);
+	}
+
+	// The occasional sunken joint is a half-step down off the traffic lanes.
+	private static void joint(KingdomCanvas c,int x,int z,Block slab,boolean low) {
+		c.state(x,0,z,slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,
+				low ? SlabType.BOTTOM : SlabType.TOP));
+	}
+
 	private static void roseBed(KingdomCanvas c,int x,int z,double r,double side,int hue,int seed) {
 		double relief=Quarry.relief(7,x,z);
 		double drift=RealmLandscape.noise(x,z,4);
@@ -102,7 +151,7 @@ final class HearthVillage {
 		if(back && r<41 && drift+.35*relief>.24) {
 			c.put(x,rise+1,z,seed%5==0?Blocks.FLOWERING_AZALEA_LEAVES:Blocks.AZALEA_LEAVES);
 			if(rise==1 && drift>.54)c.put(x,3,z,Blocks.OAK_LEAVES);
-		} else if (seed%4!=0) {
+		} else if (seed%5<3) {
 			Block flower=switch(hue) {
 				case 0 -> Blocks.POPPY;
 				case 1 -> Blocks.ORANGE_TULIP;
@@ -113,8 +162,11 @@ final class HearthVillage {
 				case 6 -> Blocks.ALLIUM;
 				default -> Blocks.OXEYE_DAISY;
 			};
-			c.put(x,rise+1,z,drift<-.14 && seed%5!=1?flower:
-					relief>.16 && seed%6==0?Blocks.AZURE_BLUET:Blocks.SHORT_GRASS);
+			double driftRed=RealmLandscape.noise(x-11,z+7,4);
+			Block plant=driftRed>.34 && seed%3!=1 ? Blocks.POPPY
+					: drift<-.16 && seed%3!=2 ? flower
+					: relief>.12 && seed%4==0 ? Blocks.OXEYE_DAISY : Blocks.SHORT_GRASS;
+			c.put(x,rise+1,z,plant);
 		}
 	}
 

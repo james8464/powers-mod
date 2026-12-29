@@ -1,5 +1,6 @@
 package com.powers.power.crystals;
 
+import com.powers.KingdomPortalBlock;
 import com.powers.PowersItems;
 import com.powers.PowersMod;
 import com.powers.PowersWeapons;
@@ -17,6 +18,7 @@ import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -141,7 +143,13 @@ public final class KingdomPassageGameTests {
 		var id = player.getUUID();
 		var roof = middle.getBlockState(city.above());
 		var stone = middle.getBlockState(city.below());
+		var arch = start.offset(3,1,-3);
+		var panel = middle.getBlockState(arch);
+		var doorway = city.south(2).above();
+		var orange = middle.getBlockState(doorway);
 		h.runBeforeTestEnd(() -> {
+			middle.setBlock(arch,panel,18);
+			middle.setBlock(doorway,orange,18);
 			middle.setBlock(city.above(),roof,3);
 			middle.setBlock(city.below(),stone,3);
 			TravelChunkLoader.cancel(server,id);
@@ -154,6 +162,12 @@ public final class KingdomPassageGameTests {
 		middle.setBlock(city.below(),Blocks.STONE.defaultBlockState(),3);
 		h.assertFalse(KingdomPassage.intact(middle,destination), "An old chunk without a gate passed validation");
 		middle.setBlock(city.below(),stone,3);
+		h.assertTrue(KingdomPassage.intact(middle,destination), "Generated Coppercross portal is incomplete");
+		middle.setBlock(doorway,orange.setValue(KingdomPortalBlock.HUE,ColourKingdom.RED.ordinal()),18);
+		h.assertFalse(KingdomPassage.intact(middle,destination), "Wrong-colour destination still accepted travellers");
+		middle.setBlock(doorway,orange.setValue(KingdomPortalBlock.AXIS,Direction.Axis.Z),18);
+		h.assertFalse(KingdomPassage.intact(middle,destination), "Rotated destination still accepted travellers");
+		middle.setBlock(doorway,orange,18);
 
 		// This isolated test starts on a cold server. Entity ticking needs the complete
 		// two-chunk halo. Resolve it here before timing the six-tick crossing.
@@ -171,9 +185,24 @@ public final class KingdomPassageGameTests {
 				assertStrike(h,player);
 				move(h,player,middle,outside);
 			});
-			h.runAfterDelay(15, () -> {
+			h.runAfterDelay(7, () -> {
 				h.assertTrue(player.blockPosition().equals(outside) && !TravelChunkLoader.busy(id),
 						"Leaving the gate did not cancel the first crossing");
+				move(h,player,middle,approach);
+			});
+			h.runAfterDelay(10, () -> {
+				h.assertTrue(RealmWaystep.channeling(id), "Diagonal gate did not rearm");
+				middle.setBlock(arch,Blocks.AIR.defaultBlockState(),18);
+				h.assertFalse(route.present(middle), "Bare lodestone held a broken portal open");
+			});
+			h.runAfterDelay(13, () -> {
+				h.assertFalse(RealmWaystep.channeling(id) || TravelChunkLoader.busy(id),
+						"Breaking a panel during the strike did not cancel travel");
+				middle.setBlock(arch,panel,18);
+				h.assertTrue(route.present(middle), "Restored panel left the route blocked");
+				move(h,player,middle,outside);
+			});
+			h.runAfterDelay(15, () -> {
 				messages.clear();
 				move(h,player,middle,approach);
 			});
@@ -195,7 +224,20 @@ public final class KingdomPassageGameTests {
 				assertStrike(h,player);
 				move(h,player,middle,start); // ordinary movement crosses the old hold-still limit
 			});
-			h.runAfterDelay(115, () -> h.assertTrue(player.blockPosition().equals(city), "Approach missed Coppercross"));
+			h.runAfterDelay(115, () -> {
+				h.assertTrue(player.blockPosition().equals(city), "Approach missed Coppercross");
+				var session = java.util.UUID.randomUUID();
+				var owner = new MindSessionManager.Participant(id, MindSessionManager.Role.OWNER);
+				h.assertTrue(MindSessionManager.acquire(session, MindSessionManager.Kind.ASTRAL_PROJECTION,
+						id, List.of(owner)).accepted(), "Could not reserve the traveller's mind");
+				try {
+					h.assertFalse(RealmReturn.returnHome(player), "Return bypassed another mind session");
+				} finally {
+					MindSessionManager.release(session);
+				}
+				h.assertTrue(KingdomPassage.onThreshold(player,KingdomPassage.HUB),
+						"Refused return rearmed the gate under a stationary traveller");
+			});
 			h.runAfterDelay(235, () -> {
 				h.assertTrue(player.blockPosition().equals(city) && !TravelChunkLoader.busy(id),
 						"Arrival bounced back after the lease or cooldown expired");
@@ -285,10 +327,22 @@ public final class KingdomPassageGameTests {
 			crews.put(player,city);
 			starts.put(player,gate);
 		}
+		// An eighth traveller, with no crystal or story unlock, waits on the edge of Wick's stone.
+		var wick = new BlockPos(ColourKingdom.WICK_X,ColourKingdom.WICK_FLOOR_Y+1,ColourKingdom.WICK_Z);
+		load(h,middle,wick);
+		var walker = RiteTestPilot.survival(h);
+		h.runBeforeTestEnd(() -> {
+			TravelChunkLoader.cancel(server,walker.getUUID());
+			RealmWaystep.clear(walker.getUUID());
+		});
+		h.assertTrue(walker.teleportTo(middle,wick.getX()+.03,wick.getY(),wick.getZ()+.5,Set.of(),0,0,false),
+				"Could not position the Wick traveller");
+		walker.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		// Approach together after the newly generated chunks have entered entity ticking.
 		var pads = new java.util.ArrayList<>(starts.values());
 		pads.addAll(crews.values());
 		pads.add(hub);
+		pads.add(wick);
 		whenTicking(h,middle,pads, () -> {
 			starts.forEach((player,gate) -> move(h,player,middle,gate));
 			h.runAfterDelay(3, () -> crews.keySet().forEach(player -> assertStrike(h,player)));
@@ -299,7 +353,18 @@ public final class KingdomPassageGameTests {
 				h.assertFalse(TravelChunkLoader.busy(player.getUUID()), "Lease remained at " + city);
 				move(h,player,middle,city.north(8));
 			}));
-			h.runAfterDelay(182, () -> crews.forEach((player,city) -> move(h,player,middle,city.north(3))));
+			h.runAfterDelay(182, () -> {
+				h.assertTrue(walker.blockPosition().equals(wick) && !RealmWaystep.channeling(walker.getUUID())
+						&& !TravelChunkLoader.busy(walker.getUUID()), "Skirting the Wick beam triggered travel");
+				move(h,walker,middle,wick);
+				crews.forEach((player,city) -> move(h,player,middle,city.north(3)));
+			});
+			h.runAfterDelay(185, () -> assertStrike(h,walker));
+			h.runAfterDelay(216, () -> {
+				h.assertTrue(RealmWaystep.onHubPlatform(walker), "Wick missed the Hub at " + walker.position());
+				h.assertTrue(crews.keySet().stream().noneMatch(other -> walker.getBoundingBox()
+						.intersects(other.getBoundingBox())), "Wick stacked a visitor on a returning crew");
+			});
 			h.runAfterDelay(217, () -> crews.forEach((player,city) -> {
 				h.assertTrue(RealmWaystep.onHubPlatform(player) && player.blockPosition().closerThan(hub,4),
 						"Shared exit lost a traveller from " + city + " at " + player.blockPosition());
@@ -309,6 +374,8 @@ public final class KingdomPassageGameTests {
 						&& player.getBoundingBox().intersects(other.getBoundingBox())), "Stacked visitors from " + city);
 			}));
 			h.runAfterDelay(290, () -> {
+				h.assertTrue(walker.isAlive() && RealmWaystep.onHubPlatform(walker)
+						&& !TravelChunkLoader.busy(walker.getUUID()), "Wick arrival bounced or leaked a lease");
 				for (var player : crews.keySet()) {
 					h.assertFalse(TravelChunkLoader.busy(player.getUUID()), "Return lease leaked");
 					h.assertTrue(player.isAlive(), "Return landing harmed a visitor");

@@ -22,6 +22,7 @@
 			"com.powers.power.crystals.KingdomPassageGameTests",
 			"com.powers.realm.HarbourOrdersGameTests",
 			"com.powers.realm.VaultWakeGameTests",
+			"com.powers.realm.DryStormGameTests",
 			"com.powers.realm.TempleDoorGameTests",
 			"com.powers.realm.TempleRiteGameTests",
 			"com.powers.realm.TempleFlightGameTests",

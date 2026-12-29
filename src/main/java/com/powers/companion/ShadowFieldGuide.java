@@ -4,8 +4,10 @@ import com.powers.entity.CombatCombinations;
 import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.DryStorm;
 import com.powers.realm.HarbourOrders;
 import com.powers.realm.SevenFares;
+import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.util.BoundedEntityCandidates;
@@ -19,7 +21,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -31,6 +33,19 @@ final class ShadowFieldGuide {
 			+ "^(?:where|next|nearest|closest|directions|point me|show me)\\b.*\\bwatch(?: here| please)?[?!. ]*$");
 	private static final Pattern LINKS = Pattern.compile("\\b(?:bells|watches)\\b");
 	private static final Pattern LISTEN = Pattern.compile("\\b(?:linked|connected|unlocked|hear|heard|reached)\\b");
+	private static final Pattern HUB_ROUTE = Pattern.compile("\\b(?:where(?:'s| is)|find|reach|takes? (?:me|us) to|"
+			+ "(?:get|go|walk|travel|return|way|route|path|gate|launch|beam|directions)(?: back)? (?:to|into)) "
+			+ "(?:the )?(?:rainbow )?hub(?: platform)?(?=[?!. ]*$| (?:from|without|in|using|again|please)\\b)");
+	private static final Pattern LAUNCH = Pattern.compile("\\b(?:(?:orange|wick house|heartway) (?:beam|launch)"
+			+ "|(?:beam|launch) (?:at|behind|near|by) wick house|(?:closest|nearest) launch"
+			+ "|(?:get back|return) from wick house)\\b(?! (?:spell|attack|power|damage)\\b)");
+	private static final String SHADES = "(?:(?:the |those )?(?:seven(?: (?:figures|shades|shadows))?|shadows|shades))";
+	private static final Pattern RELEASE = Pattern.compile("(?:(?:did (?:i|we)|who) let (?:them|"+SHADES+") out"
+			+ "|(?:who (?:released|freed)|did (?:i|we) (?:release|free)) (?:them|"+SHADES+")"
+			+ "|what (?:escaped|got out|have (?:i|we) released|did (?:i|we) (?:release|let out)))(?: from the temple)?[?!. ]*");
+	private static final Pattern STONE = Pattern.compile("(?:why didn'?t (?:the )?(?:stone|walls?|door) (?:stop|hold) (?:them|"+SHADES+")"
+			+ "|(?:can|could|did|how did) (?:they|"+SHADES+") (?:walk|pass|go|run) through (?:the )?(?:walls?|stone|door))[?!. ]*");
+	private static final Pattern REMAIN = Pattern.compile("(?:are "+SHADES+" still (?:here|in the temple)|where did "+SHADES+" go)[?!. ]*");
 	private static final Pattern CROSSING = Pattern.compile("\\b(?:why|how) (?:(?:did|does|would) )?(?:that|the|this) "
 			+ "(?:(?:violet|blue|one[- ]way) )?(?:portal|gate|arch) "
 			+ "(?:let (?:me|us) (?:in|through)|open for (?:me|us)|allow (?:me|us) (?:in|through))\\b");
@@ -55,9 +70,15 @@ final class ShadowFieldGuide {
 	static Topic topic(String line) {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
+		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
+		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
+				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
+						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
 		if (!QUESTION.matcher(q).find()) return Topic.NONE;
 		if (BellwakeWitness.passenger(q)) return Topic.NONE;
 		if (LINKS.matcher(q).find() && LISTEN.matcher(q).find()) return Topic.LINKS;
+		if (q.matches(".*\\b(?:dry storm|wick house|mushroom lamp|lamp in (?:the )?ember lodge|orange shipwright|"
+				+ "black nail|(?:thunder|thundered) (?:indoors|inside|under the desk)|indoor thunder)\\b.*")) return Topic.STORM;
 		if (q.matches(".*\\b(?:harbou?r|coppercross|orange kingdom|dockside|quay)\\b.*")
 				&& q.matches(".*\\b(?:jobs?|deliver(?:y|ies)|orders?|chores?|work|errands?|parcels?)\\b.*")) return Topic.HARBOUR;
 		if (q.matches(".*\\b(?:blue (?:vault|crypt|tomb|seal)|name vault|ember lodge|tidehaven tomb|buried watch)\\b.*"))
@@ -85,7 +106,8 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
+		if (topic == Topic.HUB || topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
+				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
 		}
@@ -146,8 +168,46 @@ final class ShadowFieldGuide {
 				? "Break his line of sight before he finishes." : "No storm seals. Save your lightning.") + counter;
 	}
 
+	private static String hubRoute(String question, boolean middle, double x, double z) {
+		if (middle && Math.hypot(x-ColourKingdom.HUB_X,z-ColourKingdom.HUB_Z) <= 96)
+			return "You’re already in the Rainbow Hub. The gold beam marks the central platform. The white arch leads to Heartway.";
+		double ridge = Math.hypot(x-ColourKingdom.WICK_X,z-ColourKingdom.WICK_Z);
+		double garden = Math.hypot(x-ColourKingdom.LAUNCH_X,z-ColourKingdom.LAUNCH_Z);
+		if (middle && !LAUNCH.matcher(normalize(question)).find()) {
+			for (var city : ColourKingdom.ALL) {
+				int gateZ = city.z()+ColourKingdom.RETURN_Z;
+				if (Math.hypot(x-city.x(),z-city.z()) > 536 || Math.hypot(x-city.x(),z-gateZ) >= Math.min(ridge,garden)) continue;
+				return "Use the " + city.id() + " arch at " + city.x() + ", 65, " + gateZ
+						+ ". If you just landed, walk seven blocks away first. Run back to the stone. The lightning takes you to the Rainbow Hub.";
+			}
+		}
+		String beam = middle && ridge < garden
+				? "On Red’s north ridge, climb the steps to the orange beam at " + ColourKingdom.WICK_X
+						+ ", " + (ColourKingdom.WICK_FLOOR_Y+1) + ", " + ColourKingdom.WICK_Z
+				: (middle ? "" : "Take an Indigo Crystal into Middleworld first. ")
+						+ "Follow Heartway’s south road to the orange beam on the east side at " + ColourKingdom.LAUNCH_X
+						+ ", " + (ColourKingdom.LAUNCH_FLOOR_Y+1) + ", " + ColourKingdom.LAUNCH_Z;
+		return beam + ". Stand on foot in the centre of the lodestone until the lightning takes you to the Rainbow Hub.";
+	}
+
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
-		if (topic == Topic.TEMPLE) return com.powers.realm.TempleRite.guide(log);
+		if (topic == Topic.HUB) return hubRoute(question,middle,x,z);
+		if (topic == Topic.STORM) return DryStorm.guide(log);
+		if (topic == Topic.TEMPLE) {
+			String guide = TempleRite.guide(log);
+			if (!log.contains(TempleRite.COMPLETE) || !log.contains(com.powers.power.crystals.RealmWaystep.EMBER_ARRIVAL))
+				return guide;
+			String q = normalize(question);
+			if (STONE.matcher(q).matches())
+				return "They fade before they reach the door. Go on, try to wall up a memory.";
+			if (REMAIN.matcher(q).matches())
+				return "The seven were echoes. Save your blade for the First Vessel. "
+						+ (SevenFares.next(log).isEmpty() ? "You know all seven counters. Let him think he has a chance."
+						: "Brush the copper at each throne to learn his counters.");
+			if (RELEASE.matcher(q).matches())
+				return "Your step woke the seven shadows. You make a splendid key. " + guide;
+			return guide;
+		}
 		if (topic == Topic.VAULT) {
 			String q = normalize(question);
 			if (log.contains(com.powers.power.crystals.RealmWaystep.EMBER_ARRIVAL)) {

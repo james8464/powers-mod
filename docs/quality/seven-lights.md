@@ -73,3 +73,13 @@ I followed [episode 2](https://www.youtube.com/watch?v=W7Rp0CeBIu4) through the 
 | [11:05](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=665s) · [11:21](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=681s) · [13:25](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=805s) | Grey centres, low coloured crosses, white steps, a spiral and a much taller hall beyond the entrance. |
 | [13:41](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=821s) · [14:17](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=857s) | Darkness at the edges and a story of confinement that depended on cooperation. |
 | [14:57](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=897s) · [15:14](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=914s) · [16:36](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=996s) · [16:45](https://www.youtube.com/watch?v=W7Rp0CeBIu4&t=1005s) | A sound comes before the figures, then comes the rush toward the exit and the closing door. |
+
+### Inside the seal
+
+In [episode 3](https://www.youtube.com/watch?v=lEY4M_B6hGk), the story stays in the same room long enough to see how the builders laid out the floor. The [pale courses below the dark walls](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=37s) continue past the piers. [Sunken stones](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=121s) and [small pools of light](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=302s) break up the aisle. The [long view](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=232s) and [close view of the wheel](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=245s) show the order clearly. Read clockwise from Red at the top.
+
+The travellers [wonder whether stone can stop the escapees](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=109s) before [recognising the danger](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=131s) and [questioning who let it out](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=173s).
+
+The [shouting at the closed door](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=363s) achieves little. The focus changes to [catching the fugitives](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=417s) and [what the prisoners actually want](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=438s). [Daylight returns](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=484s). The [last look back](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=500s) leaves the pair outside. In the mod, the noise of that door follows each traveller. The real doorway stays open so a friend can still get through.
+
+Follow the [birches](https://www.youtube.com/watch?v=lEY4M_B6hGk&t=518s) back towards [the next clue](dry-storm.md).

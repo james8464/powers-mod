@@ -44,6 +44,7 @@ public enum RealmAtmosphere {
 			if (realm == BETWEEN) {
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, WICK, 0xffff8220);
 			}
 			if (scale <= 0) return;
 			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
@@ -55,6 +56,8 @@ public enum RealmAtmosphere {
 			ColourKingdom.HUB_FLOOR_Y, ColourKingdom.HUB_Z);
 	private static final BlockPos LAUNCH = new BlockPos(ColourKingdom.LAUNCH_X,
 			ColourKingdom.LAUNCH_FLOOR_Y, ColourKingdom.LAUNCH_Z);
+	private static final BlockPos WICK = new BlockPos(ColourKingdom.WICK_X,
+			ColourKingdom.WICK_FLOOR_Y, ColourKingdom.WICK_Z);
 
 	// The ferry sits above the landing, so a beacon block here could never see sky.
 	private static void arrivalBeam(ClientLevel level, SubmitNodeCollector collector, Vec3 eye, double time, double scale,
@@ -64,7 +67,7 @@ public enum RealmAtmosphere {
 		var pos = stone.mutable();
 		var chunk = level.getChunkAt(stone);
 		int height = 0;
-		int limit = stone == LAUNCH ? 128 : 56;
+		int limit = stone == LANDING ? 56 : 128;
 		while (height < limit && chunk.getBlockState(pos.move(0,1,0)).isAir()) height++;
 		if (height == 0) return;
 		// Keep the traveller's view clear while standing in the light.
@@ -73,7 +76,7 @@ public enum RealmAtmosphere {
 		if (start >= height) return;
 		var pose = new PoseStack();
 		pose.translate(stone.getX() - eye.x, stone.getY() + 1 - eye.y, stone.getZ() - eye.z);
-		// These two landmarks still guide travellers with screen effects disabled.
+		// These landmarks still guide travellers with screen effects disabled.
 		float radius = (float)(.10 + .055 * scale);
 		BeaconRenderer.submitBeaconBeam(pose, collector, BeaconRenderer.BEAM_LOCATION,
 				1, (float)(time % 40), start, height - start, colour, radius, radius * 2);

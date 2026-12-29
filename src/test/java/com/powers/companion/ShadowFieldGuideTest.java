@@ -113,8 +113,86 @@ class ShadowFieldGuideTest {
 			log.add("bellwake_prism_"+city.id());
 		}
 		assertTrue(route(TEMPLE,"",log,true,0,0).contains("Face east"));
+		var questions = Map.of("Did I let them out?", "splendid key", "What have I released?", "splendid key",
+				"Who released the seven?", "splendid key", "What escaped from the temple?", "splendid key",
+				"Why didn't the stone stop them?", "memory", "Can the shadows pass through walls?", "memory",
+				"Are the seven shadows still here?", "First Vessel", "Where did those shades go?", "First Vessel");
+		for (var question : questions.keySet()) {
+			assertEquals(TEMPLE, topic(question), question);
+			assertTrue(privateQuestion(parse(question)), question);
+			assertTrue(route(TEMPLE,question,List.of(),false,0,0).contains("lapis"), question);
+			assertEquals(route(TEMPLE,"",log,true,0,0), route(TEMPLE,question,log,true,0,0), question);
+		}
 		log.add("bellwake_seven_lights");
+		questions.forEach((question, answer) ->
+				assertTrue(route(TEMPLE,question,log,true,0,0).contains(answer), question));
+		String release = "did I let them out?";
+		assertTrue(route(TEMPLE,release,log,true,0,0).contains("east door"));
+		assertFalse(route(TEMPLE,release,log,true,0,0).contains("stayed with you"));
+		log.add("bellwake_eighth_step");
+		log.add("bellwake_fare_red");
+		assertTrue(route(TEMPLE,release,log,true,0,0).contains(ColourKingdom.ORANGE.capital()));
 		assertTrue(route(TEMPLE,"",log,true,0,0).contains("eighth"));
+		String gone = "Are the seven shadows still here?";
+		assertTrue(route(TEMPLE,gone,log,true,0,0).contains("Brush"));
+		for (var city : ColourKingdom.ALL) if (city != ColourKingdom.RED) log.add("bellwake_fare_" + city.id());
+		assertTrue(route(TEMPLE,gone,log,true,0,0).contains("all seven counters"));
+		assertEquals(ShadowRequest.Kind.ATTACK, parse("attack the seven shadows").kind());
+		assertFalse(privateQuestion(parse("guard the temple door")));
+		assertEquals(NONE, topic("why didn't my forcefield stop them?"));
+		assertEquals(NONE, topic("can you walk through walls?"));
+	}
+
+	@Test
+	void theDryStormOnlyRevealsTheReadersNextClue() {
+		for (String phrase : List.of("Where is Wick House?", "Which lamp in Ember Lodge?",
+				"What is the Dry Storm?", "Why did it thunder indoors?", "What happened to the Orange shipwright?")) {
+			assertEquals(STORM, topic(phrase), phrase);
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+		}
+		var journal = new java.util.ArrayList<>(List.of("ember_lodge_arrival", "bellwake_seven_lights"));
+		assertEquals(route(TEMPLE,"",journal,true,0,0), route(STORM,"",journal,true,0,0));
+		journal.add("bellwake_eighth_step");
+		String lamp = route(STORM,"",journal,true,0,0);
+		assertTrue(lamp.contains("-73, 77, -4542") && !lamp.contains("Wick House"));
+		journal.add("bellwake_dry_wick");
+		String table = route(STORM,"",journal,true,0,0);
+		assertTrue(table.contains("Wick House") && table.contains("-24, 75, -4538") && !table.contains("nail"));
+		journal.add("bellwake_dry_storm");
+		assertTrue(route(STORM,"",journal,true,0,0).contains("wrist"));
+		assertFalse(privateQuestion(parse("guard Wick House")));
+		assertEquals(NONE, topic("Why did my thunderclap fail?"));
+	}
+
+	@Test
+	void hubAdviceUsesTheNearestCrossingWithoutReadingAheadOrTakingOverOrders() {
+		for (String phrase : List.of("How do I get back to the Rainbow Hub from Wick House?",
+				"Where's the nearest launch?", "How do I get back from Wick House?", "What does the orange beam behind Wick House do?",
+				"Does the orange beam take me to the Hub?", "Directions to the Rainbow Hub")) {
+			assertEquals(HUB,topic(phrase),phrase);
+			assertTrue(privateQuestion(parse(phrase)),phrase);
+			var answer = route(HUB,phrase,List.of(),true,-24,-4538);
+			assertTrue(answer.contains("-18, 80, -4566") && answer.contains("centre") && answer.contains("on foot"),answer);
+			assertEquals(answer,route(HUB,phrase,List.of("bellwake_dry_storm"),true,-24,-4538));
+			assertFalse(answer.contains("nail") || answer.contains("shipwright"));
+		}
+		String ask = "How do I get to the Rainbow Hub?";
+		assertTrue(route(HUB,ask,List.of(),true,8,8).contains("22, 67, 52"));
+		assertTrue(route(HUB,ask,List.of(),false,-24,-4538).contains("Indigo Crystal"));
+		assertTrue(route(HUB,ask,List.of(),true,8,-3064).contains("already"));
+		for (var city : ColourKingdom.ALL) {
+			var answer = route(HUB,ask,List.of(),true,city.x(),city.z());
+			assertTrue(answer.contains(city.x()+", 65, "+(city.z()+ColourKingdom.RETURN_Z))
+					&& answer.contains("seven blocks"),answer);
+		}
+		for (String order : List.of("take me to the Rainbow Hub", "could you find me a way to the Rainbow Hub?")) {
+			assertEquals("hub",ShadowOrders.action(order, ShadowConversationMemory.empty()));
+			assertFalse(privateQuestion(parse(order)),order);
+		}
+		assertEquals(NONE,topic("Who built the Rainbow Hub?"));
+		assertEquals(NONE,topic("What did my ice beam hit?"));
+		assertEquals(NONE,topic("How much damage does the orange beam attack do?"));
+		assertEquals(STORM,topic("Where is Wick House?"));
 	}
 
 	@Test

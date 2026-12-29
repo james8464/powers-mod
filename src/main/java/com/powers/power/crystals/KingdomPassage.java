@@ -37,12 +37,15 @@ final class KingdomPassage {
 	static final List<Gate> GATES = routes();
 	static final Gate LAUNCH = new Gate(ColourKingdom.LAUNCH_X, ColourKingdom.LAUNCH_Z, 0xFFD06B,
 			HUB, ColourKingdom.LAUNCH_FLOOR_Y);
+	static final Gate WICK = new Gate(ColourKingdom.WICK_X, ColourKingdom.WICK_Z, 0xFF8220,
+			HUB, ColourKingdom.WICK_FLOOR_Y);
 	// A one-way passage. The lodge is neither a return trigger nor a selectable crystal stop.
 	static final Stop EMBER_LODGE = new Stop("Ember Lodge", ColourKingdom.RED.x()-70, ColourKingdom.RED.z()-322, 0, 74);
 	static final Gate VAULT = new Gate(ColourKingdom.BLUE.x()-70, ColourKingdom.BLUE.z()-369,
-			ColourKingdom.VIOLET.colour(), EMBER_LODGE, 74);
+			ColourKingdom.VIOLET.colour(), EMBER_LODGE, 74,
+			new Panel(ColourKingdom.BLUE.x()-70, ColourKingdom.BLUE.z()-370, Direction.Axis.X, ColourKingdom.VIOLET.ordinal()));
 	private static final List<Gate> VAULT_EXIT = List.of(VAULT);
-	private static final List<Gate> HEARTWAY = List.of(LAUNCH);
+	private static final List<Gate> BEAMS = List.of(LAUNCH, WICK);
 	// The destination pad is also the return gate. Rearm by leaving its apron, never by elapsed time.
 	private static final Map<UUID, Gate> HELD = new HashMap<>();
 	static final int TRIGGER = 4;
@@ -54,24 +57,33 @@ final class KingdomPassage {
 	static void forget(UUID owner) { HELD.remove(owner); }
 	static void clear() { HELD.clear(); }
 
-	static void arrived(UUID owner, Stop stop) {
+	private static Gate gateAt(Stop stop) {
 		for (var gate : GATES) {
-			if (gate.x == stop.x() && gate.z == stop.z()) {
-				HELD.put(owner, gate);
-				return;
-			}
+			if (gate.x == stop.x() && gate.z == stop.z() && gate.floorY == stop.floorY()) return gate;
 		}
-		forget(owner);
+		return null;
 	}
 
-	record Gate(int x, int z, int tint, Stop destination, int floorY) {
-		Gate(int x, int z, int tint, Stop destination) { this(x,z,tint,destination,64); }
+	static void arrived(UUID owner, Stop stop) {
+		var gate = gateAt(stop);
+		if (gate == null) forget(owner);
+		else HELD.put(owner, gate);
+	}
+
+	private record Panel(int x, int z, Direction.Axis axis, int hue) {}
+
+	record Gate(int x, int z, int tint, Stop destination, int floorY, Panel panel) {
+		Gate(int x, int z, int tint, Stop destination, int floorY) { this(x,z,tint,destination,floorY,null); }
+
+		boolean footOnly() { return this == VAULT || this == WICK; }
 
 		boolean triggered(double px, double py, double pz) {
 			// Only the five-wide sill and the portal immediately behind it. A runner
 			// can pass through the first row during the six-tick lightning strike.
 			if (this == VAULT) return px >= x-2 && px < x+3 && pz >= z-1 && pz < z+1
 					&& Math.abs(py - floorY - 1) < .02;
+			// Stand in the beam for the full strike. Skirting the stone leaves the path open.
+			if (this == WICK) return Math.abs(py - floorY - 1) < .02 && near(px,py,pz,.4);
 			// The garden launch is a single deliberate footstep, not a proximity portal.
 			if (this == LAUNCH) return px >= x && px < x + 1 && pz >= z && pz < z + 1
 					&& Math.abs(py - floorY - 1) < .02;
@@ -88,33 +100,47 @@ final class KingdomPassage {
 		boolean present(ServerLevel level) {
 			if (!level.hasChunk(x >> 4, z >> 4)
 					|| !level.getBlockState(new BlockPos(x,floorY,z)).is(Blocks.LODESTONE)) return false;
-			if (this != VAULT) return true;
-			// All fifteen panels are in the sill's chunk. Recheck during slow arrivals too.
-			var panel = new BlockPos.MutableBlockPos();
-			for (int u=-2;u<=2;u++) for (int h=1;h<=3;h++) {
-				var state = level.getBlockState(panel.set(x+u,floorY+h,z-1));
+			if (panel == null) return true;
+			// The central strip and the vault’s wider sill lie in the marker’s chunk.
+			int halfWidth = this == VAULT ? 2 : 0;
+			var pos = new BlockPos.MutableBlockPos();
+			for (int u=-halfWidth;u<=halfWidth;u++) for (int h=1;h<=3;h++) {
+				var state = level.getBlockState(pos.set(panel.x+u,floorY+h,panel.z));
 				if (!(state.getBlock() instanceof KingdomPortalBlock)
-						|| state.getValue(KingdomPortalBlock.HUE) != ColourKingdom.VIOLET.ordinal()
-						|| state.getValue(KingdomPortalBlock.AXIS) != Direction.Axis.X) return false;
+						|| state.getValue(KingdomPortalBlock.HUE) != panel.hue
+						|| state.getValue(KingdomPortalBlock.AXIS) != panel.axis) return false;
 			}
 			return true;
 		}
 	}
 
+	private static Gate hubGate(int x, int z, int tint, int hue, Stop destination) {
+		// PrismCourt curves the portal through radii [54,56). On the diagonal (39,39)
+		// is inside that band and the equal offsets select the X axis.
+		int d = x != 0 && z != 0 ? 39 : 54;
+		var panel = new Panel(HUB_X+Integer.signum(x)*d, HUB_Z+Integer.signum(z)*d,
+				z == 0 ? Direction.Axis.Z : Direction.Axis.X, hue);
+		return new Gate(HUB_X+x,HUB_Z+z,tint,destination,64,panel);
+	}
+
 	private static List<Gate> routes() {
 		var gates = new ArrayList<Gate>();
 		for (var k : ColourKingdom.ALL) {
-			gates.add(new Gate(HUB_X+k.gateX(), HUB_Z+k.gateZ(), k.colour(),
+			gates.add(hubGate(k.gateX(), k.gateZ(), k.colour(), k.ordinal(),
 					new Stop(k.title(), k.x(), k.z()+RETURN_Z, 180)));
-			gates.add(new Gate(k.x(), k.z()+RETURN_Z, k.colour(), HUB));
+			gates.add(new Gate(k.x(), k.z()+RETURN_Z, k.colour(), HUB, 64,
+					new Panel(k.x(), k.z()+RETURN_Z+2, Direction.Axis.X, k.ordinal())));
 		}
-		gates.add(new Gate(HUB_X,HUB_Z+52,0xFEFAE5,HOME));
+		gates.add(hubGate(0,52,0xFEFAE5,7,HOME));
 		return List.copyOf(gates);
 	}
 
 	static boolean intact(ServerLevel level, Stop stop) {
 		// Old explored chunks may predate this route. Never drop a visitor at an unbuilt portal.
 		if (stop.z() > -1408) return true;
+		var gate = gateAt(stop);
+		if (gate != null) return gate.present(level);
+		// The central deck, old southern landing and lodge have no portal panels.
 		return level.hasChunk(stop.x() >> 4,stop.z() >> 4)
 				&& level.getBlockState(new BlockPos(stop.x(),stop.floorY(),stop.z())).is(Blocks.LODESTONE);
 	}
@@ -144,8 +170,8 @@ final class KingdomPassage {
 	static boolean onThreshold(ServerPlayer player, Stop destination) {
 		Gate gate = HELD.get(player.getUUID());
 		if (gate == null || !gate.destination.equals(destination)) return false;
-		if (gate == VAULT) return gate.triggered(player.getX(),player.getY(),player.getZ())
-				&& onFoot(player) && awake(player) && gate.present(player.level());
+		if (gate.footOnly()) return gate.triggered(player.getX(),player.getY(),player.getZ())
+				&& onFoot(player) && (gate != VAULT || awake(player)) && gate.present(player.level());
 		return gate.near(player.getX(),player.getY(),player.getZ(),gate.apron()) && gate.present(player.level());
 	}
 
@@ -173,13 +199,13 @@ final class KingdomPassage {
 			Gate held = HELD.get(id);
 			if (held != null) {
 				// Jumping, hovering or waiting out a ticket on the landing must never bounce a visitor.
-				if (held == VAULT ? held.triggered(x,held.floorY+1,z) : held.near(x,held.floorY+1,z,held.apron())) continue;
+				if (held.footOnly() ? held.triggered(x,held.floorY+1,z) : held.near(x,held.floorY+1,z,held.apron())) continue;
 				forget(id);
 			}
 			if (player.isPassenger() || player.isVehicle() || player.hurtTime > 0) continue;
-			var routes = heartway ? HEARTWAY : VAULT.triggered(x,y,z) ? VAULT_EXIT : GATES;
+			var routes = heartway || WICK.near(x,y,z,9) ? BEAMS : VAULT.triggered(x,y,z) ? VAULT_EXIT : GATES;
 			for (var gate : routes) {
-				if (gate == VAULT && !onFoot(player)) continue;
+				if (gate.footOnly() && !onFoot(player)) continue;
 				if (!gate.near(x,y,z,hint ? 9 : TRIGGER) || !gate.present(player.level())) continue;
 				if (!gate.triggered(x,y,z)) {
 					if (!hint) continue;

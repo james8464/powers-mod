@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Blocks;
 final class HubPlatform {
 	private static final Block WOOD=Blocks.STRIPPED_DARK_OAK_WOOD;
 	private static final Block BRASS=Blocks.CUT_COPPER.waxed().exposed();
-	private static final Block GOLD=Blocks.GOLD_BLOCK;
 	private static final Block TILE=Blocks.SMOOTH_QUARTZ;
 	private static final Block[] DYE={Blocks.DYED_TERRACOTTA.red(),Blocks.DYED_TERRACOTTA.orange(),
 			Blocks.DYED_TERRACOTTA.yellow(),Blocks.DYED_TERRACOTTA.lime(),Blocks.DYED_TERRACOTTA.lightBlue(),
@@ -48,11 +47,11 @@ final class HubPlatform {
 		for (int x=-6;x<=6;x++) for (int z=-6;z<=6;z++) {
 			int a=Math.max(Math.abs(x),Math.abs(z)), b=Math.min(Math.abs(x),Math.abs(z));
 			int hue=HearthVillage.hue((int)Math.round(Math.atan2(x,-z)*4/Math.PI));
-			Block floor=a==0 ? Blocks.LODESTONE : a==1 ? (b==0 ? GOLD : Blocks.OCHRE_FROGLIGHT)
-					: a==2 ? Blocks.CHISELED_QUARTZ_BLOCK : a==5 ? BRASS : a==6 ? Blocks.STONE_BRICKS : a==4 ? Blocks.POLISHED_DIORITE : TILE;
-			if (a>=3 && (b==0 || a==b)) {
-				floor=a==3 ? GLASS[hue] : a==5 ? GOLD : DYE[hue];
-				if (a==3) c.put(x,2,z,Blocks.OCHRE_FROGLIGHT);
+			Block floor=a==0 ? Blocks.LODESTONE : a==1 ? (b==0 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE)
+					: a==2 ? Blocks.SMOOTH_STONE : a==6 ? Blocks.OAK_PLANKS : TILE;
+			if (a==5 && (b==0 || a==b)) {
+				floor=GLASS[hue];
+				c.put(x,2,z,Blocks.OCHRE_FROGLIGHT);
 			}
 			c.put(x,3,z,floor);
 		}
@@ -77,9 +76,9 @@ final class HubPlatform {
 			int post=side*5;
 			p.box(post,1,7,post,4,8,Blocks.STONE_BRICKS);
 			p.put(post,4,8,Blocks.CHISELED_STONE_BRICKS);
-			p.box(post,5,8,post,6,8,Blocks.COBBLESTONE_WALL);
-			p.box(post,7,8,post,10,8,Blocks.STRIPPED_SPRUCE_LOG);
-			p.put(post,7,8,Blocks.CHISELED_COPPER.waxed().exposed());
+			p.box(post,5,8,post,9,8,Blocks.COBBLESTONE_WALL);
+			p.put(post,6,8,Blocks.MOSSY_COBBLESTONE_WALL);
+			p.put(post,10,8,WOOD);
 			p.stair(post,5,7,Blocks.STONE_BRICK_STAIRS,Direction.SOUTH);
 			p.box(post,1,9,post,3,9,Blocks.MOSSY_STONE_BRICKS);
 			p.stair(post,4,9,Blocks.COBBLESTONE_STAIRS,Direction.NORTH);
@@ -95,58 +94,35 @@ final class HubPlatform {
 		}
 	}
 
-	// Four open trusses frame the ferry and leave the entire beam column clear.
+	// A hip roof with a smoke opening under the ferry. From the landing, the north
+	// slope must leave the full dial in view, including the tip of the long hand.
 	private static void canopy(KingdomLot p,int side) {
-		int hue=HearthVillage.hue(4+2*side);
-		p.box(-8,11,8,8,11,8,WOOD);
-		p.box(-8,11,9,8,11,9,Blocks.SMOOTH_QUARTZ_SLAB);
-		for (int s:new int[]{-1,1}) {
-			p.corbel(4*s,10,8,Blocks.SPRUCE_STAIRS,s>0 ? Direction.EAST : Direction.WEST);
-			p.corbel(6*s,10,8,Blocks.SPRUCE_STAIRS,s>0 ? Direction.WEST : Direction.EAST);
-			p.corbel(3*s,11,7,Blocks.DARK_OAK_STAIRS,s>0 ? Direction.EAST : Direction.WEST);
-			p.put(4*s,11,7,BRASS);
-			p.put(5*s,10,9,BRASS);
-			p.hanging(5*s,9,9);
+		p.box(-7,10,8,7,10,8,WOOD);
+		for (int sign:new int[]{-1,1}) {
+			p.corbel(4*sign,9,8,Blocks.SPRUCE_STAIRS,sign>0 ? Direction.EAST : Direction.WEST);
+			p.corbel(6*sign,9,8,Blocks.SPRUCE_STAIRS,sign>0 ? Direction.WEST : Direction.EAST);
+			p.put(5*sign,10,9,BRASS);
+			p.hanging(5*sign,9,9);
 		}
-		for (int i=-9;i<=9;i++) {
-			int w=Math.abs(i);
-			p.box(i,12,8,i,12,9,Blocks.SPRUCE_PLANKS);
-			p.stair(i,12,10,Blocks.SMOOTH_QUARTZ_STAIRS,Direction.NORTH);
-			p.stair(i,13,9,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-			// Keep the northern lintel low. The six o’clock mark is just above it.
-			if (side==2 && w<=4) {
-				p.put(i,13,9,Blocks.DARK_OAK_SLAB);
-				if (w<=1) {
-					p.put(i,12,9,Blocks.OCHRE_FROGLIGHT);
-					p.put(i,12,10,GLASS[hue]);
-				}
-				continue;
-			}
-			p.put(i,13,8,WOOD);
-			if (w<=3) {
-				p.box(i,12,9,i,15-w,9,WOOD);
-				if (w<=1) {
-					p.box(i,12,9,i,14-w,9,Blocks.OCHRE_FROGLIGHT);
-					p.box(i,12,10,i,14-w,10,GLASS[hue]);
-				}
-				if (w==0) {
-					p.put(0,16,9,BRASS);
-					p.put(0,16,10,Blocks.SMOOTH_QUARTZ_SLAB);
-				} else {
-					var face=i>0 ? Direction.WEST : Direction.EAST;
-					p.stair(i,16-w,9,Blocks.DARK_OAK_STAIRS,face);
-					p.stair(i,16-w,10,Blocks.SMOOTH_QUARTZ_STAIRS,face);
-				}
+		for(int r=4;r<=10;r++) {
+			int span=r>8 ? 16-r : r;
+			for(int i=-span;i<=span;i++) {
+				int w=Math.abs(i);
+				if (w==r && i<0) continue;
+				boolean north=side==2 && w<=3;
+				if(north && r<8) continue;
+				int y=north ? 11 : 11+(10-r)/2;
+				boolean rib=w==r || r>=8 && w==16-r;
+				p.put(i,y-1,r,rib || r==4 || r==8 ? WOOD : Blocks.DARK_OAK_PLANKS);
+				if(r==10) p.stair(i,y-1,r,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+				else if(rib) p.put(i,y,r,r==4 ? BRASS : Blocks.STRIPPED_SPRUCE_WOOD);
+				else if((r&1)==0) p.put(i,y,r,Blocks.SPRUCE_SLAB);
+				else p.put(i,y,r,Blocks.SPRUCE_PLANKS);
 			}
 		}
-		p.put(0,11,8,Blocks.CHISELED_COPPER.waxed().exposed());
-		p.put(9,12,9,BRASS);
-		p.put(9,11,9,Blocks.CHISELED_COPPER.waxed().exposed());
-		p.put(9,10,9,Blocks.IRON_CHAIN);
-		p.hanging(9,9,9);
-		p.put(9,13,9,WOOD);
-		p.put(9,14,9,Blocks.DARK_OAK_FENCE);
-		p.put(9,15,9,Blocks.LANTERN);
-		p.put(10,12,10,TILE);
+		// Four short pendants light the passengers without crossing the beam.
+		if (side!=2) p.box(-3,13,4,3,13,4,Blocks.OAK_PLANKS);
+		p.put(4,13,4,BRASS);
+		p.hanging(4,12,4);
 	}
 }

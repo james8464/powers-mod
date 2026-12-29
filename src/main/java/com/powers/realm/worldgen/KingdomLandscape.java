@@ -80,6 +80,7 @@ final class KingdomLandscape {
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
+				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==1 && CopperHarbour.terrain(c,x,z,y,seed)) continue;
 				if (!hub && r>500 && cross<16) {
@@ -134,6 +135,8 @@ final class KingdomLandscape {
 			if (c.index==1) CopperHarbour.paint(c);
 			VaultRoad.paint(c);
 			if (c.index==0) {
+				WickBank.paint(c);
+				WickHouse.paint(c);
 				GateRidge.paint(c);
 				SevenTemple.paint(c);
 			}

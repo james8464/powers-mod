@@ -110,7 +110,7 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 | --- | --- | --- |
 | Light · `powers:light_realm` | Light Crystal. The Concord holds a single instant of noon. Stay within 1,120 blocks of the hub. | Palace approach `280, −2` |
 | Darkness · `powers:dark_realm` | Dark Crystal. A Darkness bearer must lead the crossing. The black stone here is dormant. Stay within 1,792 blocks. | Castle approach `280, −525` |
-| Middleworld · `powers:middleworld` | Indigo Crystal or Rainbow’s Middleworld mode. The Archivists enforce a truce. Your body outside can still be attacked. | The Witness `8, 155` · Spire Islands `428, 8` · Suspended Font `−326, 8` · Rainbow Hub `8, −3048` · Still Sea `8, 928` |
+| Middleworld · `powers:middleworld` | Indigo Crystal or Rainbow’s Middleworld mode. The Archivists enforce a truce. Your body outside can still be attacked. | The Witness `8, 155` · Spire Islands `428, 8` · Suspended Font `−326, 8` · Rainbow Hub `8, −3064` · Still Sea `8, 928` |
 
 **Crossing.** Keep anyone you want to bring within two blocks and ask others to step away. Crystal travel, Teleport, Miniportals and artifact gates can take **up to 16 living travellers including the caster**, automatically. The consent command for hostile displacement does not change this.
 
@@ -138,9 +138,9 @@ When the Last Ferry stopped above the mountains, the seven crews laid their ston
 
 **From elsewhere in Middleworld**, sneak-use the crystal facing the horizon until **Rainbow Hub** appears, about half a second between clicks. Look up at least 60° and sneak-use the same crystal within ten seconds. Stand still for 1.5 seconds. Shadow can also select this road for you. Operators can visit directly with `/execute in powers:middleworld run tp @s 8.5 68 -3063.5 180 -6`.
 
-**Calls for help.** If a mob wounds a guard at their post, a bell sounds in the direction of the corresponding gate. Look for the lightning above the arch. The message gives both the gate and the last post to call. Several kingdoms can call at once. Each falls quiet after 20 seconds without another hit. Normal crossings stay open. The truce still protects civilian residents.
+**Calls for help.** If a mob wounds a guard at their post, a bell sounds in the direction of the corresponding gate. Look for the lightning above the arch. Two coloured trails rise to its crown every second while the call lasts. The message gives both the gate and the last post to call. Several kingdoms can call at once. Each falls quiet after 20 seconds without another hit. Normal crossings stay open. The truce still protects civilian residents.
 
-**Run toward a coloured portal.** Within four blocks of its lodestone, harmless lightning strikes at your feet. Keep moving toward the arch. Crossing starts after six ticks and waits for a safe landing. Step back beyond six blocks to cancel. No crouching or held item is required. To return, leave the arrival apron by more than six blocks before approaching it again. The white arch leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
+**Run toward a coloured portal.** Within four blocks of its lodestone, harmless lightning strikes at your feet. Keep moving toward the arch. Crossing starts after six ticks and waits for a safe landing. Step back beyond six blocks to cancel. The bottom three central portal blocks at either arch must still match its colour and axis. No crouching or held item is required. To return, leave the arrival apron by more than six blocks before approaching it again. The white arch leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
 
 | Gate from the platform | Kingdom and centre X, Z | Look for | Watch power | Market |
 | --- | --- | --- | --- | --- |
@@ -209,6 +209,8 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 **[The buried watch](docs/quality/crossings.md#blue--the-buried-watch)** · From Blue’s north bridge, turn west at Z −2206. Follow the skull into the birch hill. Brush the lapis on the tomb at **−1214, 77, −2252**. The first visitor wakes a guard. Every traveller must take their own rubbing. The white passage behind the tomb leads to a one-way gate into Red’s Ember Lodge. Leave through the south door.
 
 **[The Temple of Seven Lights](docs/quality/seven-lights.md)** · Walk west from Ember Lodge at Z −4519. Stand on the lodestone at **−146, 90, −4519**. Each traveller needs the Blue crossing and all seven grey centres. Finish on the white dais at **−181, 92, −4519**, facing east. Listen on the way out. The door stays open for everyone. Each throne rubbing unlocks the counter the temple teaches. Ask `Shadow, how do I open the temple door?` for the next step.
+
+**[The Dry Storm](docs/quality/dry-storm.md)** · After hearing the temple door, brush the red mushroom lamp at **−73, 77, −4542** in Ember Lodge. Take the east road to Wick House and brush the chart table at **−24, 75, −4538**. Follow the path past the greenhouse and pond. Stand still on foot in the orange beam at **−18, 80, −4566** to reach the Hub. Anyone can take this crossing. From the landing, head northeast to Orange for the harbour deliveries. Ask Shadow “How do I get back to the Rainbow Hub?” for local directions.
 
 **The south road** · The return arch, the keeper’s house and the guild on the wall tell one story. Measure from each kingdom’s centre. The arch stands 156 blocks south. The keeper lives 16 east and 122 south. The guild ladder is on the west side of the raised gallery at 48 west and 229 south.
 

@@ -118,12 +118,15 @@ public final class HarbourOrders {
 	}
 
 	private static boolean matches(Player player,BlockPos pos) {
-		if (pos.getZ()>-4480 || pos.getZ()<-4570 || pos.getX()<950 || pos.getX()>1200) return false;
+		if (pos.getZ()>-4480 || pos.getZ()<-4570) return false;
+		boolean storm=DryStorm.site(pos);
+		if (!storm && (pos.getX()<950 || pos.getX()>1200)) return false;
 		var held=player.getMainHandItem();
 		boolean brush=held.is(Items.BRUSH);
 		if (!brush && (!player.isShiftKeyDown() || held.isEmpty())) return false;
 		if (!player.isAlive() || player.isSpectator() || RealmAtlas.of(player.level())!=RealmAtlas.BETWEEN
 				|| !player.isWithinBlockInteractionRange(pos,0)) return false;
+		if (storm) return brush && DryStorm.intact(player.level(),pos);
 		if (brush && BAKER.equals(pos)) return player.level().getBlockState(pos).is(Blocks.BELL);
 		for (var job : Job.ALL)
 			if (job.pos.equals(pos)) return (brush || job.accepts(held)) && player.level().getBlockState(pos).is(job.block);
@@ -133,6 +136,10 @@ public final class HarbourOrders {
 	public static boolean use(ServerPlayer player,BlockPos pos) {
 		if (!matches(player,pos)) return false;
 		if (GlobalTimeStopManager.rejectIfStopped(player)) return true;
+		if (DryStorm.site(pos)) {
+			DryStorm.brush(player,pos);
+			return true;
+		}
 		var held=player.getMainHandItem();
 		boolean brush=held.is(Items.BRUSH);
 		var data=PlayerPowers.get(player);
