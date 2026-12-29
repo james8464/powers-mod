@@ -8,7 +8,7 @@ All 285 playlist entries and the four additional episodes have timestamped notes
 
 Of the 284 available caption tracks, six were too garbled to use. For those six and the five videos without captions, the notes rely on visible details. The playback column records selected shots. The three topic columns point to minutes with clusters of matching words in the other 278 tracks. They are leads, as a character may propose something that never happens.
 
-Start with the [Crossing gallery](crossing.md) for the features in the game. Read the main tables for related events across episodes, then [the additional observations](#additional-observations) for individual details in the other videos.
+See the [Bookbinder watch routes](bookbinder.md) for the seven outposts. Start with the [Crossing gallery](crossing.md) for the features in the game. Read the main tables for related events across episodes, then [the additional observations](#additional-observations) for individual details in the other videos.
 
 ## What the camera shows
 

@@ -6,7 +6,7 @@ When the Unseen erased a bridge, the ferryman still took fares. He could remembe
 
 Start with **three innate powers**. Follow the traces of a lost town across three realms, learn magic from crystals and grimoires, and decide what to do with the infection that gave you Shadow.
 
-[Install](#install-and-play) · [Controls](#controls) · [Story](#the-fall-of-bellwake) · [Campaign](#campaign-walkthrough) · [Realms](#realms-and-travel) · [Bosses](#bosses) · [Infection](#infection-and-purification) · [Ranks](#ranks-and-energy)<br>
+[Seven watch posts](docs/quality/bookbinder.md) · [Install](#install-and-play) · [Controls](#controls) · [Story](#the-fall-of-bellwake) · [Campaign](#campaign-walkthrough) · [Realms](#realms-and-travel) · [Bosses](#bosses) · [Infection](#infection-and-purification) · [Ranks](#ranks-and-energy)<br>
 [Innates](#innate-powers) · [Crystals](#crystals) · [Spells](#grimoire-spells) · [Astrolabe](#astrolabe-rites) · [Swords](#mythic-weapons) · [Shadow](#shadow) · [Combat](#combat-and-counterplay) · [Items](#items-and-crafting)<br>
 [Commands](#commands) · [Server settings](#server-settings) · [Development](#development-and-verification) · [Reference tables](#reference-tables)
 
@@ -114,6 +114,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **Crossing.** Keep anyone you want to bring within two blocks and ask others to step away. Crystal travel, Teleport, Miniportals and artifact gates can take **up to 16 living travellers including the caster**, automatically. The consent command for hostile displacement does not change this.
 
+**Quiet Teleport.** Keep a Red Crystal in your off hand. Cast Teleport (`time_shift`) on yourself and enter coordinates in this dimension within 24 blocks. This works with the innate and the artifact. A red ring gives the destination away, but the party crosses without the storm or portal sound. Keep the stone equipped and stay in range through the crossing. The delay, energy, protections, exact landing and passenger rules still apply.
+
 **Returning.** Realm crystals leave each player a vulnerable body. Use the matching crystal again, sneak-use looking down past 45°, or use `/powers return`. Travellers can return separately. A crystal used without a body in its home realm returns you near Overworld spawn. Ordinary portals and death obey different rules. Leaving Darkness that way requires Darkness rank 5 and the infection. Light requires rank 5 in either path. Enter Middleworld by crystal.
 
 **Waystep.** Face the horizon and sneak-use the matching crystal to cycle gates or Heartway. Within ten seconds look up at least 60° and sneak-use again. Keep still with the same crystal for 1.5 seconds. Travel is personal, free and has a six-second cooldown. Damage, suppression, moving, mounting or blocked landings can stop it. In Middleworld, cast a successful spell in one of the first three districts or within 32 blocks of its gate to charge the observatory for 90 seconds. Crouch on the central lodestone to rise 40 blocks. Release and crouch again to descend.
@@ -150,7 +152,7 @@ When the Last Ferry stopped above the mountains, the seven crews laid their ston
 | West · Indigo | Nightglass · −1144, −3064 | Snow ridge, stair terraces and chart galleries | Weakness and brief magic suppression | Cartographer |
 | Northwest · Violet | Irisfall · −1144, −4216 | Glazed conservatory, book market and scriptorium | Lifts attackers off the ground | Cleric |
 
-**Read the roads.** Follow a stripe from the platform to its copper tile, 14 blocks out on a straight road or ten along each axis on a diagonal. Look down and hold use with a brush. The tile gives the throne coordinates and explains a crystal counter against the First Vessel. Only a rubbing at the throne itself earns the fare.
+**Read the roads.** Follow a stripe from the platform to its copper tile, 14 blocks out on a straight road or ten along each axis on a diagonal. Look down and hold use with a brush. The tile gives the throne coordinates and explains a crystal counter against the First Vessel. Only a rubbing at the throne itself earns the fare. Brush the same compass tile afterwards for the road to that kingdom’s watch post.
 
 Beyond the arches, eight lodges face the ring road. Look for the bakery chimney north of the platform, the dyer’s sail loft and the honey house to the east, and the bell ropes to the south. Above the landing, the ferryman’s chart table still has a place for each colour. Take the stair to the gallery for a view back down over the gates.
 
@@ -187,6 +189,20 @@ Inside a kingdom, take the north road from the arrival gate to the throne. The w
 | Tidehaven | Glass-covered tide pools | Sail loft |
 | Nightglass | Gilt astrolabe | Lens workshop |
 | Irisfall | Cherry branches and tea screen | Tea pavilion |
+
+**The Open Door** · Iven brought seven children home. At each stop on the alarm line, someone wrote down what followed them. Take the north road past the palace and across the moat. Turn at the lamp, follow the rising path and brush the copper underfoot. The coordinates below give the copper block itself. Stand one block higher. The [illustrated route](docs/quality/bookbinder.md) shows the buildings.
+
+| Kingdom | Turn on the north road | Copper X, Y, Z | What to look for |
+| --- | --- | --- | --- |
+| Red | East at Z −4510 | `61 86 -4528` | The Signal School. Hit the three targets with arrows, then climb to the lamp bench and relay roof. |
+| Orange | East at Z −4501 | `1187 79 -4513` | The Bee Yard. Five smoking hives start full. Bring bottles or shears. Follow the grain uphill to the millstones and hoist. |
+| Yellow | East at Z −3355 | `1221 86 -3380` | The Sun Battery. Follow the cooling pools to the amber cell under the copper dome. |
+| Green | West at Z −2200 | `1096 81 -2224` | The Oak Ward. West of the main stair is the infirmary. The oven, serving hatch and stores are east. |
+| Blue | East at Z −2206 | `-1072 77 -2232` | Orchid Sound. Ring either small bell on the pier and count the graves across the ice. |
+| Indigo | East at Z −3363 | `-1057 98 -3391` | The Far Lantern. Cross the suspension bridge, then climb four storeys to the glass gallery. |
+| Violet | West at Z −4506 | `-1203 84 -4530` | The House of Names. Read at the council table. Take the east stair or climb the ladders behind the chairs. |
+
+Each rubbing links a watch to **your** journal, in any order. Away from the Hub, ask `Shadow, who needs help?` for recent calls from linked watches in Middleworld. In the Hub, you hear all seven. Collect all seven accounts for *The Open Door*, then ask `Shadow, who was the eighth passenger?` and follow up with `Go on`. The journal and books work even without Shadow. Previously generated land stays as it was. Use a fresh world for the complete route.
 
 **The south road** · The return arch, the keeper’s house and the guild on the wall tell one story. Measure from each kingdom’s centre. The arch stands 156 blocks south. The keeper lives 16 east and 122 south. The guild ladder is on the west side of the raised gallery at 48 west and 229 south.
 
@@ -247,6 +263,8 @@ Visit the completed **Herald Court at 22, −16** in each force realm. Each cour
 
 Each has **1,024 health**. Verdict, Ascendant and Last Covenant occupy successive thirds of the bar. The beam locks on the ground. Move more than two blocks within one second, break sight, interrupt the wind-up or use amethyst or Sanctuary. Pressure scales to eight participants and six temporary guardians. The court stays open for retreat.
 
+**Catch a beam.** At release, hold the Orange Crystal in either hand and look directly at the Dark Herald. Against the Light Herald, hold the Dark Crystal and face directly away. You have 45° either side of that direction. Keep sight clear. Success uses ten seconds of cooldown on the stone. A suppressed or cooling crystal cannot catch a beam. You can still dodge.
+
 ### The First Vessel
 
 At Darkness rank 10, sneak-use the **Shadow Sword** on an Arcane Crucible. Match this layout on one level. `D` is Darkness, `L` Pure Light, `C` the Crucible. A successful summoning consumes the eight anchors. Keep other Vessels out of the surrounding 256-block cube. Operators can use `/powers boss spawn`.
@@ -270,6 +288,8 @@ The Vessel starts with **5,000 vitality**, gaining 55% per extra nearby particip
 | Reconstitution · below 50% | Once per fight it can recover a quarter of maximum vitality. Deal 8% of its maximum in five seconds, place amethyst at its feet or use a Light dominion to interrupt. |
 | Last Covenant · 35% | The Orrery choice returns for 15 seconds and the Registry choice for 20 if you completed the ferry. Listen for the name of the power you used to answer Iven. |
 | Last Firmament · below 15% | Get behind a wall or more than 32 blocks away before the wave throws you. |
+
+**Draw the Vessel away.** Aim Lightning Strike at empty ground or a clear roof 8–32 blocks from the boss. It looks towards the flash and can move towards it for three seconds. A hit or a close target breaks the distraction. Wind-ups and Reconstitution take priority. Everyone shares the same ten-second window between distractions. A strike aimed at the Vessel itself still counts towards a lightning counter when appropriate.
 
 **Call back a stolen gift.** The seven crews knew a way to make the ferryman let go. Take a rubbing from a throne to learn that kingdom’s counter. Watch the boss bar for the kingdom and the incoming power. If you are the target, crouch at release with its crystal in either hand. Keep the Vessel in sight within 32 blocks. The cast fails and the crystal takes ten seconds to recover. You keep the stone. Amethyst and other magic restrictions still apply. Allies need their own rubbings.
 
@@ -598,13 +618,16 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, remember this place as camp` · `Shadow, list places` | Store up to 16 private points. Remove one with `Shadow, forget place camp`. |
 | `Shadow, go to camp then scan for danger and guard there` | Same dimension, loaded destination, up to 128 blocks away. Guard lasts up to five minutes. |
 | `Shadow, track Finch and tell me when they move` · `Shadow, report in` | Monitor a consenting player for up to 90 seconds. Say `Shadow, end your watch` to stop. |
+| `Shadow, escort Finch` · `Shadow, end your escort` | For up to 90 seconds he follows a visible player and fights mobs targeting them. The player must be within 32 blocks of Shadow and 64 of you. By default use `/powers consent locator allow` and `/powers consent companion allow` as the escorted player. Losing sight pauses pursuit for up to five seconds. Revoking consent ends it. |
+| `Shadow, who’s coming for me?` · `Shadow, report in` | Check current threats or an active assignment. He can explain what blocked his view. |
 | `Shadow, retrieve the arrows` · `Shadow, conjure 12 dirt` | Retrieve drops or make permitted supplies. Conjuration cannot produce admin items, spawn eggs or mythic weapons. |
 | `Shadow, take me to the Rainbow Hub` | In Middleworld, hold Indigo or a Rainbow Crystal set to Middleworld and stand still for the crossing. |
-| `Shadow, who needs our help?` | At the Hub he names the gates and posts currently calling for help. Asking on its own leaves his other orders running. |
+| `Shadow, who needs our help?` | Hear all active calls at the Hub, or only linked watches elsewhere in Middleworld. Asking on its own leaves his orders running. |
 | `Shadow, take me to the Overworld` · `Shadow, follow` · `Shadow, stay` | Travel, recall or wait. Operators and unrestricted testers can also request safe group teleports, healing and XP. |
 | `Shadow, what should I use?` · `Shadow, why did you use that?` | Get a recommendation or ask about his last combat choice. |
 | `Shadow, why didn’t that work?` · `Shadow, are you hurt?` | Identify a failed cast or check his condition. |
 | `Shadow, what’s the Vessel casting?` · `Shadow, how do I stop him?` | Read the visible Vessel’s wind-up, remaining lightning seals or counterplay. |
+| `Shadow, where is the Blue watch?` · `Shadow, where is the next watch post?` · `Shadow, which bells are linked?` | Ask privately for a specific post, the next missing one, or your linked watches. |
 | `Shadow, where is my next fare?` · `Shadow, directions to the Tidehaven throne` | Get a private route to a missing rubbing or a specific throne. |
 | `Shadow, how badly hurt is the mob I’m aiming at?` | Check a visible creature’s condition without leaving combat. |
 | `Shadow, who made Darkness?` · `Shadow, go on` | Hear his account of Bellwake. His answers change with your discoveries and decisions. |
