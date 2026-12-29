@@ -1,12 +1,16 @@
 package com.powers.power.crystals;
 
+import com.powers.KingdomPortalBlock;
+import com.powers.player.PlayerPowers;
 import com.powers.power.MagicUseGate;
 import com.powers.power.crystals.WaystepRules.Stop;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.VaultWake;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +37,11 @@ final class KingdomPassage {
 	static final List<Gate> GATES = routes();
 	static final Gate LAUNCH = new Gate(ColourKingdom.LAUNCH_X, ColourKingdom.LAUNCH_Z, 0xFFD06B,
 			HUB, ColourKingdom.LAUNCH_FLOOR_Y);
+	// A one-way passage. The lodge is neither a return trigger nor a selectable crystal stop.
+	static final Stop EMBER_LODGE = new Stop("Ember Lodge", ColourKingdom.RED.x()-70, ColourKingdom.RED.z()-322, 0, 74);
+	static final Gate VAULT = new Gate(ColourKingdom.BLUE.x()-70, ColourKingdom.BLUE.z()-369,
+			ColourKingdom.VIOLET.colour(), EMBER_LODGE, 74);
+	private static final List<Gate> VAULT_EXIT = List.of(VAULT);
 	private static final List<Gate> HEARTWAY = List.of(LAUNCH);
 	// The destination pad is also the return gate. Rearm by leaving its apron, never by elapsed time.
 	private static final Map<UUID, Gate> HELD = new HashMap<>();
@@ -59,6 +68,10 @@ final class KingdomPassage {
 		Gate(int x, int z, int tint, Stop destination) { this(x,z,tint,destination,64); }
 
 		boolean triggered(double px, double py, double pz) {
+			// Only the five-wide sill and the portal immediately behind it. A runner
+			// can pass through the first row during the six-tick lightning strike.
+			if (this == VAULT) return px >= x-2 && px < x+3 && pz >= z-1 && pz < z+1
+					&& Math.abs(py - floorY - 1) < .02;
 			// The garden launch is a single deliberate footstep, not a proximity portal.
 			if (this == LAUNCH) return px >= x && px < x + 1 && pz >= z && pz < z + 1
 					&& Math.abs(py - floorY - 1) < .02;
@@ -73,7 +86,18 @@ final class KingdomPassage {
 			return py >= 64.5 && py <= floorY + 3 && dx*dx+dz*dz <= radius*radius;
 		}
 		boolean present(ServerLevel level) {
-			return level.hasChunk(x >> 4, z >> 4) && level.getBlockState(new BlockPos(x,floorY,z)).is(Blocks.LODESTONE);
+			if (!level.hasChunk(x >> 4, z >> 4)
+					|| !level.getBlockState(new BlockPos(x,floorY,z)).is(Blocks.LODESTONE)) return false;
+			if (this != VAULT) return true;
+			// All fifteen panels are in the sill's chunk. Recheck during slow arrivals too.
+			var panel = new BlockPos.MutableBlockPos();
+			for (int u=-2;u<=2;u++) for (int h=1;h<=3;h++) {
+				var state = level.getBlockState(panel.set(x+u,floorY+h,z-1));
+				if (!(state.getBlock() instanceof KingdomPortalBlock)
+						|| state.getValue(KingdomPortalBlock.HUE) != ColourKingdom.VIOLET.ordinal()
+						|| state.getValue(KingdomPortalBlock.AXIS) != Direction.Axis.X) return false;
+			}
+			return true;
 		}
 	}
 
@@ -119,8 +143,18 @@ final class KingdomPassage {
 
 	static boolean onThreshold(ServerPlayer player, Stop destination) {
 		Gate gate = HELD.get(player.getUUID());
-		return gate != null && gate.destination.equals(destination)
-				&& gate.near(player.getX(),player.getY(),player.getZ(),gate.apron()) && gate.present(player.level());
+		if (gate == null || !gate.destination.equals(destination)) return false;
+		if (gate == VAULT) return gate.triggered(player.getX(),player.getY(),player.getZ())
+				&& onFoot(player) && awake(player) && gate.present(player.level());
+		return gate.near(player.getX(),player.getY(),player.getZ(),gate.apron()) && gate.present(player.level());
+	}
+
+	private static boolean onFoot(ServerPlayer player) {
+		return !player.isPassenger() && !player.isVehicle() && !player.getAbilities().flying && !player.isFallFlying();
+	}
+
+	private static boolean awake(ServerPlayer player) {
+		return PlayerPowers.get(player).realmMemories().contains(VaultWake.KEY);
 	}
 
 	static void tick(MinecraftServer server, Set<UUID> inTransit) {
@@ -139,11 +173,13 @@ final class KingdomPassage {
 			Gate held = HELD.get(id);
 			if (held != null) {
 				// Jumping, hovering or waiting out a ticket on the landing must never bounce a visitor.
-				if (held.near(x,held.floorY+1,z,held.apron())) continue;
+				if (held == VAULT ? held.triggered(x,held.floorY+1,z) : held.near(x,held.floorY+1,z,held.apron())) continue;
 				forget(id);
 			}
 			if (player.isPassenger() || player.isVehicle() || player.hurtTime > 0) continue;
-			for (var gate : heartway ? HEARTWAY : GATES) {
+			var routes = heartway ? HEARTWAY : VAULT.triggered(x,y,z) ? VAULT_EXIT : GATES;
+			for (var gate : routes) {
+				if (gate == VAULT && !onFoot(player)) continue;
 				if (!gate.near(x,y,z,hint ? 9 : TRIGGER) || !gate.present(player.level())) continue;
 				if (!gate.triggered(x,y,z)) {
 					if (!hint) continue;
@@ -151,6 +187,11 @@ final class KingdomPassage {
 				} else if (!TravelChunkLoader.busy(id) && player.level().isPositionEntityTicking(player.blockPosition())) {
 					// A direct arrival can load the lodestone before the chunk can show the bolt.
 					HELD.put(id, gate);
+					if (gate == VAULT && !awake(player)) {
+						player.sendSystemMessage(Component.literal("Brush the lapis seal in the vault to wake the watch.")
+								.withColor(gate.tint), true);
+						break;
+					}
 					// Proximity is automatic. A suppressed visitor must not take amethyst backlash.
 					if (MagicUseGate.passes(player,false,"waystep")) {
 						RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);

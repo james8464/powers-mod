@@ -31,6 +31,15 @@ class ShadowFieldGuideTest {
 			assertEquals(FARE, topic(phrase), phrase);
 			assertTrue(privateQuestion(parse(phrase)), phrase);
 		}
+		for (String phrase : List.of("what’s my next harbour delivery?", "any errands in Coppercross?",
+				"which orange kingdom jobs are left?", "next harbor chore")) {
+			assertEquals(HARBOUR, topic(phrase), phrase);
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+		}
+		assertEquals(VAULT,topic("how do I wake the buried watch?"));
+		assertTrue(privateQuestion(parse("where is the blue tomb?")));
+		assertTrue(route(VAULT,"where is the blue tomb?",List.of(),true,0,0).contains("birches"));
+		assertTrue(route(VAULT,"where is Ember Lodge?",List.of("bellwake_vault_blue"),true,0,0).contains("one way"));
 		assertEquals(THRONE, topic("directions to the blue throne"));
 		for (String phrase : List.of("where is the next watch post?", "where is the Blue watch?",
 				"where’s the nearest watchpost?", "directions to Tidehaven’s watch station")) {

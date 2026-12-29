@@ -204,6 +204,10 @@ Inside a kingdom, take the north road from the arrival gate to the throne. The w
 
 Each rubbing links a watch to **your** journal, in any order. Away from the Hub, ask `Shadow, who needs help?` for recent calls from linked watches in Middleworld. In the Hub, you hear all seven. Collect all seven accounts for *The Open Door*, then ask `Shadow, who was the eighth passenger?` and follow up with `Go on`. The journal and books work even without Shadow. Previously generated land stays as it was. Use a fresh world for the complete route.
 
+**[Six deliveries at Coppercross](docs/quality/crossings.md)** · From Orange’s north bridge, turn west at Z −4501. Brush the baker’s bell at **1028, 71, −4511** for the first parcel. Crouch and use a stack of the requested goods on each counter. The last stop pays a named spyglass. Check `/powers bellwake journey` or ask `Shadow, what’s my next harbour delivery?`
+
+**[The buried watch](docs/quality/crossings.md#blue--the-buried-watch)** · From Blue’s north bridge, turn west at Z −2206. Follow the skull into the birch hill. Brush the lapis on the tomb at **−1214, 77, −2252**. The first visitor wakes a guard. Every traveller must take their own rubbing. The white passage behind the tomb leads to a one-way gate into Red’s Ember Lodge. Leave through the south door.
+
 **The south road** · The return arch, the keeper’s house and the guild on the wall tell one story. Measure from each kingdom’s centre. The arch stands 156 blocks south. The keeper lives 16 east and 122 south. The guild ladder is on the west side of the raised gallery at 48 west and 229 south.
 
 | Kingdom | Keeper’s house | Guild above the south wall | Royal gate |

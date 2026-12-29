@@ -1,0 +1,171 @@
+package com.powers.realm;
+
+import com.powers.fx.PowerFx;
+import com.powers.player.PlayerPowers;
+import com.powers.power.state.GlobalTimeStopManager;
+import com.powers.realm.worldgen.RealmAtlas;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/** Coppercross keeps a separate tally for each courier. The harbour can be worked in any order. */
+public final class HarbourOrders {
+	private static final String PICKUP = "coppercross_baker";
+	public static final BlockPos BAKER = at(-132,7,-295);
+
+	private HarbourOrders() {}
+
+	private static BlockPos at(int x,int height,int z) {
+		return new BlockPos(ColourKingdom.ORANGE.x()+x,64+height,ColourKingdom.ORANGE.z()+z);
+	}
+
+	public enum Job {
+		GUARD("guard",-17,7,-282,Blocks.BARREL,Items.COOKIE,4,"cookies","guard barrel","One for each watchman."),
+		HONEY("honey",33,16,-297,Blocks.BARREL,Items.HONEY_BOTTLE,5,"honey bottles",
+				"barrel under the Bee Yard candle","Five jars for the winter. Take your bottles back."),
+		TIMBER("timber",-61,12,-308,Blocks.STONECUTTER,Items.SPRUCE_LOG,4,"logs or planks",
+				"tower stonecutter","That will shore up the signal stair."),
+		COD("cod",-95,12,-328,Blocks.SMOKER,Items.COD,3,"raw cod","market smoker","Salt the tails for the crossing."),
+		SAIL("sail",-158,7,-334,Blocks.BARREL,Items.WOOL.white(),4,"white wool",
+				"barrel under the cutter’s lantern","Enough to patch the jib before the tide turns."),
+		FLOWERS("flowers",-201,7,-341,Blocks.DECORATED_POT,Items.ORANGE_TULIP,10,"orange tulips",
+				"gazebo pot","Now the fleet can spot home from the water.");
+
+		private static final Job[] ALL = values();
+		public final BlockPos pos;
+		public final Block block;
+		public final Item item;
+		public final int count;
+		private final String key, instruction, receipt;
+
+		Job(String id,int x,int y,int z,Block block,Item item,int count,String goods,String place,String receipt) {
+			pos=at(x,y,z);
+			this.block=block;
+			this.item=item;
+			this.count=count;
+			this.receipt=receipt;
+			key="coppercross_"+id;
+			instruction="Hold "+count+" "+goods+" in one main-hand stack. Crouch and use the "+place+" at "+pos.toShortString()+".";
+		}
+
+		public String key() { return key; }
+
+		private boolean accepts(ItemStack held) {
+			return this==TIMBER ? held.is(ItemTags.LOGS) || held.is(ItemTags.PLANKS) : held.is(item);
+		}
+	}
+
+	public static String next(List<String> log) {
+		for (var job : Job.ALL) if (!log.contains(job.key)) return directions(job,log);
+		return "All six deliveries are in. The Harbourmaster’s Glass is yours.";
+	}
+
+	private static String directions(Job job,List<String> log) {
+		if (job==Job.GUARD) return (log.contains(PICKUP) ? "Crafted cookies work too. "
+				: "Use a brush on the baker’s bell at "+BAKER.toShortString()+" for four cookies. ")+job.instruction;
+		if (job==Job.FLOWERS) return job.instruction+" Pick them on the island or bring them from home.";
+		return job.instruction;
+	}
+
+	// A client predicting placement of the wool or the planks would obscure the drop-off.
+	// Claim the same gestures on both sides, and award goods only on the server.
+	public static void initialize() {
+		UseBlockCallback.EVENT.register((player,level,hand,hit) -> {
+			if (hand!=InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+			var pos=hit.getBlockPos();
+			boolean handled=player instanceof ServerPlayer server ? use(server,pos) : matches(player,pos);
+			return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		});
+	}
+
+	private static boolean matches(Player player,BlockPos pos) {
+		if (pos.getZ()>-4480 || pos.getZ()<-4570 || pos.getX()<950 || pos.getX()>1200) return false;
+		var held=player.getMainHandItem();
+		boolean brush=held.is(Items.BRUSH);
+		if (!brush && (!player.isShiftKeyDown() || held.isEmpty())) return false;
+		if (!player.isAlive() || player.isSpectator() || RealmAtlas.of(player.level())!=RealmAtlas.BETWEEN
+				|| !player.isWithinBlockInteractionRange(pos,0)) return false;
+		if (brush && BAKER.equals(pos)) return player.level().getBlockState(pos).is(Blocks.BELL);
+		for (var job : Job.ALL)
+			if (job.pos.equals(pos)) return (brush || job.accepts(held)) && player.level().getBlockState(pos).is(job.block);
+		return false;
+	}
+
+	public static boolean use(ServerPlayer player,BlockPos pos) {
+		if (!matches(player,pos)) return false;
+		if (GlobalTimeStopManager.rejectIfStopped(player)) return true;
+		var held=player.getMainHandItem();
+		boolean brush=held.is(Items.BRUSH);
+		var data=PlayerPowers.get(player);
+		var log=data.realmMemories();
+		if (BAKER.equals(pos)) {
+			if (!log.contains(Job.GUARD.key) && !log.contains(PICKUP)) {
+				var parcel=new ItemStack(Items.COOKIE,Job.GUARD.count);
+				if (!roomFor(player,0,parcel,false) || !data.discoverRealmMemory(PICKUP)) return true;
+				player.getInventory().placeItemBackInInventory(parcel,Prediction.SERVER_ONLY);
+				PowerFx.sound(player.level(),Vec3.atCenterOf(pos),SoundEvents.BELL_BLOCK,.55F,1.25F);
+			}
+			tell(player,next(data.realmMemories()));
+			return true;
+		}
+		for (var job : Job.ALL) {
+			if (!job.pos.equals(pos)) continue;
+			if (log.contains(job.key)) tell(player,next(log));
+			else if (brush || held.getCount()<job.count) tell(player,directions(job,log));
+			else {
+				int done=1;
+				for (var entry : Job.ALL) if (log.contains(entry.key)) done++;
+				boolean last=done==Job.ALL.length;
+				var bottles=job==Job.HONEY ? new ItemStack(Items.GLASS_BOTTLE,job.count) : ItemStack.EMPTY;
+				if (!roomFor(player,job.count,bottles,last) || !data.discoverRealmMemory(job.key)) return true;
+				held.shrink(job.count);
+				if (last) {
+					var glass=new ItemStack(Items.SPYGLASS);
+					glass.set(DataComponents.CUSTOM_NAME,Component.literal("Harbourmaster’s Glass"));
+					player.getInventory().placeItemBackInInventory(glass,Prediction.SERVER_ONLY);
+				}
+				if (!bottles.isEmpty()) player.getInventory().placeItemBackInInventory(bottles,Prediction.SERVER_ONLY);
+				PowerFx.sound(player.level(),Vec3.atCenterOf(pos),SoundEvents.EXPERIENCE_ORB_PICKUP,.45F,.75F+.14F*done);
+				tell(player,"Coppercross "+done+"/6 · "+job.receipt+"\n"+next(data.realmMemories()));
+			}
+			return true;
+		}
+		return false;
+	}
+
+	// Check the inventory after payment. Cookies or bottles can merge, the spyglass needs its own slot.
+	private static boolean roomFor(ServerPlayer player,int payment,ItemStack goods,boolean glass) {
+		if (goods.isEmpty() && !glass) return true;
+		int free=0, remaining=goods.getCount();
+		var held=player.getMainHandItem();
+		for (var stack : player.getInventory().getNonEquipmentItems()) {
+			if (stack.isEmpty() || stack==held && stack.getCount()==payment) free++;
+			else if (remaining>0 && ItemStack.isSameItemSameComponents(stack,goods))
+				remaining-=Math.max(0,stack.getMaxStackSize()-stack.getCount());
+		}
+		int missing=(glass ? 1 : 0)+(remaining>0 ? Math.ceilDiv(remaining,goods.getMaxStackSize()) : 0)-free;
+		if (missing<=0) return true;
+		tell(player,"Free "+missing+" inventory "+(missing==1 ? "slot" : "slots")+" and try again. Nothing was taken.");
+		return false;
+	}
+
+	private static void tell(ServerPlayer player,String line) {
+		player.sendSystemMessage(Component.literal(line).withColor(ColourKingdom.ORANGE.colour()));
+	}
+}

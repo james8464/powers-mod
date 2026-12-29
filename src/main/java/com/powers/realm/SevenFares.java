@@ -84,6 +84,10 @@ public final class SevenFares {
 		if (player.getTicksUsingItem() < 16 || RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN) return;
 		if (!(PowerTargeting.blockRay(player, 4.5) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 		var pos = hit.getBlockPos();
+		if (VaultWake.SEAL.equals(pos)) {
+			if (player.getTicksUsingItem()<26) VaultWake.brush(player,pos);
+			return;
+		}
 		if (!player.level().getBlockState(pos).is(Blocks.CUT_COPPER.waxed().exposed())) return;
 		if (pos.getY()!=64 && pos.getY()!=67) {
 			if (player.getTicksUsingItem()<26) WatchLedger.brush(player,pos);

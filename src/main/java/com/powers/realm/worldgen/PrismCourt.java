@@ -79,7 +79,7 @@ final class PrismCourt {
 	private static final Block PORTAL=BuiltInRegistries.BLOCK
 			.getOptional(Identifier.fromNamespaceAndPath("powers","kingdom_portal")).orElse(Blocks.NETHER_PORTAL);
 
-	private static void portal(KingdomCanvas c,int x,int z,int hue,Direction.Axis axis,int top,boolean edge) {
+	static void portal(KingdomCanvas c,int x,int z,int hue,Direction.Axis axis,int top,boolean edge) {
 		var state=PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS,axis);
 		if (PORTAL instanceof KingdomPortalBlock) state=state.setValue(KingdomPortalBlock.HUE,hue);
 		c.put(x,0,z,Blocks.OBSIDIAN);

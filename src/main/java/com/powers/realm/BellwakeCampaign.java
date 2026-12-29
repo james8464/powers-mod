@@ -148,6 +148,7 @@ public final class BellwakeCampaign {
 		}
 		note(player, SevenFares.journal(log));
 		note(player, WatchLedger.journal(log));
+		note(player, "Coppercross · "+HarbourOrders.next(log));
 		if (FERRY.decision(log) != 0) conclusion(player, log);
 		return 1;
 	}

@@ -54,6 +54,7 @@ final class PowersBootstrap {
 		CrystalPowerRegistry.initialize();
 		ArtifactWeaponManager.initialize();
 		CrucibleWeaponRuntime.initialize();
+		com.powers.realm.HarbourOrders.initialize();
 		PowersPackets.initialize();
 		PowerCommand.register();
 		PowerCombatEvents.register();

@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -43,6 +43,10 @@ final class ShadowFieldGuide {
 		if (!QUESTION.matcher(q).find()) return Topic.NONE;
 		if (BellwakeWitness.passenger(q)) return Topic.NONE;
 		if (LINKS.matcher(q).find() && LISTEN.matcher(q).find()) return Topic.LINKS;
+		if (q.matches(".*\\b(?:harbou?r|coppercross|orange kingdom|dockside|quay)\\b.*")
+				&& q.matches(".*\\b(?:jobs?|deliver(?:y|ies)|orders?|chores?|work|errands?|parcels?)\\b.*")) return Topic.HARBOUR;
+		if (q.matches(".*\\b(?:blue (?:vault|crypt|tomb|seal)|name vault|ember lodge|tidehaven tomb|buried watch)\\b.*"))
+			return Topic.VAULT;
 		if (WATCH.matcher(q).find()) return Topic.WATCH;
 		if (q.matches(".*\\b(?:fares?|ferry receipts?|ferry tickets?)\\b.*")) return Topic.FARE;
 		if (q.matches(".*\\bthrones?\\b.*")) return Topic.THRONE;
@@ -57,7 +61,7 @@ final class ShadowFieldGuide {
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
 		if (topic == Topic.NONE) return "";
-		if (topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
+		if (topic == Topic.VAULT || topic == Topic.HARBOUR || topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
 		}
@@ -119,6 +123,16 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.VAULT) {
+			if (log.contains(com.powers.realm.VaultWake.KEY))
+				return "Walk behind the coffin. Follow the white stones to the violet gate at −1214, 75, −2281. "
+						+ "It only opens one way. Leave the lodge by the south door.";
+			return "Tidehaven. Turn west at Z −2206. There’s a skull among the birches. "
+					+ "Brush the blue stone on the coffin at −1214, 77, −2252. Leave your amethyst behind.";
+		}
+		if (topic == Topic.HARBOUR) {
+			return "Coppercross, beyond the north bridge. " + com.powers.realm.HarbourOrders.next(log);
+		}
 		if (topic == Topic.LINKS) {
 			var linked = ColourKingdom.ALL.stream().filter(k -> log.contains(WatchPost.at(k.ordinal()).key()))
 					.map(ColourKingdom::colourName).toList();

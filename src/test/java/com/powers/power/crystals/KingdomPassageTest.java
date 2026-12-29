@@ -10,6 +10,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KingdomPassageTest {
 	@Test
+	void vaultOnlyAcceptsTheSillOrPortalAtGroundLevelAndCanNeverBeSelectedAsAWaystep() {
+		var vault = KingdomPassage.VAULT;
+		assertEquals(new WaystepRules.Stop("Ember Lodge",-62,-4538,0,74),vault.destination());
+		assertEquals(ColourKingdom.VIOLET.colour(),vault.tint());
+		assertFalse(KingdomPassage.GATES.contains(vault));
+		for (int x=-1217;x<=-1211;x++) for(int z=-2283;z<=-2280;z++) {
+			boolean inside=x>=-1216 && x<=-1212 && z>=-2282 && z<=-2281;
+			assertEquals(inside,vault.triggered(x+.5,75,z+.5));
+			assertFalse(vault.triggered(x+.5,75.1,z+.5));
+			assertFalse(vault.triggered(x+.5,74,z+.5));
+		}
+		var realm=RealmAtlas.BETWEEN;
+		for (int i=0;i<WaystepRules.count(realm);i++) {
+			var stop=new WaystepRules.Preview(realm,i,0).stop();
+			assertNotEquals(vault.destination(),stop);
+			assertFalse(vault.triggered(stop.x()+.5,stop.floorY()+1,stop.z()+.5));
+		}
+	}
+
+	@Test
 	void sevenDistinctTripsReturnToTheHubOffTheTriggersAndTheWhiteRoadGoesHome() {
 		assertEquals(List.of("red","orange","yellow","green","blue","indigo","violet"),
 				ColourKingdom.ALL.stream().map(ColourKingdom::id).toList());

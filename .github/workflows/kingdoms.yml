@@ -17,6 +17,10 @@ on:
       - 'src/**/ShadowWatch*.java'
       - 'src/**/ShadowFieldGuide*.java'
       - 'src/**/Watch*.java'
+      - 'src/**/HarbourOrders*.java'
+      - 'src/**/Vault*.java'
+      - 'src/**/SevenFares.java'
+      - 'src/**/BellwakeCampaign.java'
       - 'src/**/Teleport*.java'
       - 'src/**/RealmHerald*.java'
 
@@ -40,8 +44,8 @@ jobs:
         env:
           POWERS_RUNTIME_WORKER: 'true'
         run: |
-          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_(seven_thrones_|both_heralds_lock_|two_aimed_bolts_)|shadow_watch_game_tests_(hunt_|two_players_|watch_guards_|orders_wait_)|powers_game_tests_(time_shift_can_move_|artifact_time_shift_))')
-          test "${#names[@]}" -eq 21
+          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(vault_(wake|passage)_game_tests_|harbour_orders_game_tests_|kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_(seven_thrones_|both_heralds_lock_|two_aimed_bolts_)|shadow_watch_game_tests_(hunt_|two_players_|watch_guards_|orders_wait_)|powers_game_tests_(time_shift_can_move_|artifact_time_shift_))')
+          test "${#names[@]}" -eq 24
           args=()
           for name in "${names[@]}"; do args+=(--test-id "$name"); done
           python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"
