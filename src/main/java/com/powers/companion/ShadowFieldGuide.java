@@ -3,6 +3,7 @@ package com.powers.companion;
 import com.powers.entity.CombatCombinations;
 import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
+import com.powers.realm.ChamberGifts;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.DryStorm;
 import com.powers.realm.GlassLesson;
@@ -24,11 +25,12 @@ import net.minecraft.world.entity.Mob;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -89,6 +91,9 @@ final class ShadowFieldGuide {
 	private static final Pattern LURE = Pattern.compile("\\b(?:decoy|ambush(?:ed)?|trap(?:ped)?|bait|lure|end rod|button"
 			+ "|(?:follow(?:ed)?|chased?) (?:my|the|our|your) (?:energy|power))\\b");
 	private static final Pattern LURE_SITE = Pattern.compile("\\b(?:sunspire|yellow(?! (?:crystal|power|sword))|battery|bunker|pond|on the ice)\\b");
+	private static final Pattern CHAMBER_SITE = Pattern.compile("\\b(?:(?:orange|amber|coppercross) (?:crystal )?(?:cavern|cave|mine|vault|chamber|gift|trial|lava|(?:pressure )?plates?|lamps?)"
+			+ "|underwater (?:glass|skylight)|glass under (?:the )?harbou?r|pressure plates? (?:in|under) (?:the )?(?:orange|coppercross)"
+			+ "|(?:red|ember) (?:crystal )?(?:crypt|vault|cave|chamber|gift)|red (?:crystal )?(?:comes? |go(?:es)? |be )?(?:the )?last)\\b");
 	private static final Pattern KEEPER = Pattern.compile("\\b(?:bridge[ -]?keeper|the keeper(?!'s tally)|keeper'?s (?:bell|escape|refuge|poppy|charge|brother)"
 			+ "|(?:battery|refuge) bell|sally (?:port|gate)|rear gate|gold (?:inlay|floor tile)|steady (?:the |his |this )?(?:shield )?charge"
 			+ "|(?:take|bring|deliver|offer|give|use) (?:a |the |this |my |one )?poppy|after (?:winning )?(?:the )?(?:yellow |larkspur )?siege)\\b");
@@ -137,6 +142,10 @@ final class ShadowFieldGuide {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
+		if (ASK_DECOY.matcher(q).find() && !q.matches(".*\\b(?:(?:re)?charg(?:e|ing|ed)|cooldown|craft|recipe)\\b.*")
+				&& (CHAMBER_SITE.matcher(q).find() || q.matches(".*\\b(?:red|orange)(?:'s)? crystal\\b.*")
+				&& q.matches(".*\\b(?:where|find|earn|unlock|claim|obtain|get|reach|receive|trust(?:ed)?|qualify|requirements?|need|last)\\b.*")))
+			return Topic.CHAMBER;
 		if (ASK_DECOY.matcher(q).find() && q.matches(".*\\b(?:still sea|rain stair(?:case)?|(?:nightglass|indigo) (?:spire|tower|shaft|dive|trial)"
 				+ "|upper (?:indigo )?(?:tower|gallery)|tower gallery|(?:gold(?:en)?|second|pale) (?:return )?beam(?! (?:spell|power|attack|damage))"
 				+ "|mirror (?:sea|floor|trial)|(?:trial|reflection|apparition) (?:of|in|on) (?:the )?middle world)\\b.*"))
@@ -181,6 +190,7 @@ final class ShadowFieldGuide {
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
 		if (topic == Topic.NONE) return "";
+		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,owner));
 		if (topic == Topic.HARBOUR) {
 			var log = PlayerPowers.get(owner).realmMemories();
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
@@ -294,7 +304,27 @@ final class ShadowFieldGuide {
 				+ "If the winch stops, either bell will start it again. The inner bell is at 943, 100, -3491.";
 	}
 
+	private static String chamber(String question,Function<ColourKingdom,String> progress) {
+		String q=normalize(question);
+		boolean red=q.matches(".*\\b(?:red|ember (?:crystal )?(?:crypt|vault|cave|chamber|gift))\\b.*");
+		var k=red ? ColourKingdom.RED : ColourKingdom.ORANGE;
+		if (red && q.contains("last"))
+			return "The smith kept the road lit until the wounded were clear. He left last. "+progress.apply(k);
+		if (!red) {
+			if (q.matches(".*\\b(?:plates?|lamps?)\\b.*"))
+				return "Step on either plate. It lights the lamps at your feet. Keep going east under the harbour to "+ChamberGifts.ORANGE.toShortString()+".";
+			if (q.contains("glass") || q.contains("skylight"))
+				return "See the copper patch? Two layers hold back the harbour. Leave the roof intact. The gift lies east at "+ChamberGifts.ORANGE.toShortString()+".";
+			if (q.matches(".*\\b(?:lava|jumps?|jumping|cross|dry)\\b.*"))
+				return "Three obsidian islands cross the lava. Prefer dry boots? Take the north passage, turn east at 881, 43, -4593, then south at the copper pipes.";
+		}
+		if (q.matches(".*\\b(?:where|find|reach|directions|enter|entrance|way|path|route|get (?:in|into|to))\\b.*"))
+			return ChamberGifts.directions(k);
+		return progress.apply(k);
+	}
+
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,log));
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);
 			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home|upper|gallery|beam)\\b.*"))

@@ -79,6 +79,7 @@ final class VaultRoad {
 		} else {
 			EmberWood.paint(site);
 			EmberLodge.paint(site);
+			EmberCrypt.paint(site);
 			site.put(0,0,0,Blocks.LODESTONE);
 		}
 	}

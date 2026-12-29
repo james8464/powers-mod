@@ -79,6 +79,7 @@ final class OrangeAvenue {
 		int y=(int)Math.round(ground+(hill-ground)*bank);
 		boolean garden=u<250 && d<295 || u>348 && (d<282 || d>318);
 		if (garden) y+=(int)Math.round((wind*1.4+roll)*ease((edge-5)/6.)*(1-bank));
+		y=AmberCavern.rim(x,z,y);
 		KingdomLandscape.hillside(c,1,x,z,y,seed,false);
 		if (bank>.68 && y>19) return true;
 

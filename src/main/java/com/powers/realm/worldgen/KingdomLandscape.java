@@ -84,7 +84,11 @@ final class KingdomLandscape {
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
-				if (!hub && c.index==1 && (GlassWood.terrain(c,x,z,y,seed) || OrangeAvenue.terrain(c,x,z,y,seed) || CopperHarbour.terrain(c,x,z,y,seed))) continue;
+				if (!hub && c.index==1) {
+					if (GlassWood.terrain(c,x,z,y,seed) || OrangeAvenue.terrain(c,x,z,y,seed)
+							|| CopperHarbour.terrain(c,x,z,y,seed)) continue;
+					y=AmberCavern.rim(x,z,y);
+				}
 				if (!hub && r>500 && cross<16) {
 					// Join the last paving directly to the natural ground at the boundary.
 					// Only the verges take the full variation of the surrounding hillside.
@@ -150,6 +154,7 @@ final class KingdomLandscape {
 				OrangeAvenue.paint(c);
 				GlassWood.paint(c);
 				GlassHouse.paint(c);
+				AmberCavern.paint(c);
 			}
 			VaultRoad.paint(c);
 			if (c.index==0) {
@@ -312,7 +317,8 @@ final class KingdomLandscape {
 				if (!hub && c.index==5 && IndigoGlade.reserved(x,z)) continue;
 				if (!hub && c.index==2 && (WinterBank.reserved(x,z) || Larkspur.reserved(x,z))) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
-				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z))) continue;
+				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z)
+						|| AmberCavern.reserved(x,z))) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
 				boolean dry=!hub && c.index==1;

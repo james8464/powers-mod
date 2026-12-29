@@ -28,6 +28,7 @@ public enum RealmAtmosphere {
 
 	public static void initialize() {
 		StillSeaReflections.initialize();
+		SuspendedCrystal.initialize();
 		HubPortalWake.initialize();
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			var mc = Minecraft.getInstance();

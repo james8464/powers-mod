@@ -1,6 +1,7 @@
 package com.powers.companion;
 
 import com.powers.entity.FirstVessel;
+import com.powers.realm.ChamberGifts;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.LarkspurSiege;
@@ -372,6 +373,31 @@ class ShadowFieldGuideTest {
 				List.of(com.powers.realm.LarkspurSiege.COMPLETE),true,973,-3495).contains("only once"));
 		for (var command: List.of("Attack the guard on the drawbridge", "Take me to Larkspur", "Open the shield"))
 			assertNotEquals(KEEP,topic(command));
+	}
+
+	@Test
+	void theChambersGiveDirectionsBeforeTrustAndKeepOrdersSeparate() {
+		for (var entry:Map.of("Where is the Orange Crystal?", "880, 76, -4541",
+				"How do I find the Ember Crypt?", "birches at -80, 73, -4538",
+				"How can I reach the Red Crystal?", "rose walk",
+				"How do we cross the lava in the Orange cavern?", "north passage",
+				"What do the Orange pressure plates do?", "lamps at your feet",
+				"Is the underwater glass safe?", "copper patch",
+				"Why does Red come last?", "six other colour crystals",
+				"How do I earn the Red Crystal?", "Coppercross").entrySet()) {
+			String q=entry.getKey();
+			assertEquals(CHAMBER,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertTrue(route(CHAMBER,q,List.of(),true,8,-3064).contains(entry.getValue()),q);
+		}
+		String earn="How do I unlock the Orange Crystal?";
+		assertTrue(privateQuestion(parse(earn)));
+		assertTrue(route(topic(earn),earn,List.of("bellwake_orange_seal"),true,0,0).contains("943, 45, -4551"));
+		assertTrue(route(topic(earn),earn,List.of(ChamberGifts.key(ColourKingdom.ORANGE)),true,0,0).contains("Clone Swarm"));
+		for (String q:List.of("Find the Orange Crystal", "Take me to the Ember Crypt", "Can you fetch the Red Crystal?",
+				"How do I charge the Red Crystal?", "Where can I recharge my Orange Crystal?", "How do I craft the Orange Crystal?",
+				"How do I use the Red Crystal?", "Cast Inferno in the Ember Crypt"))
+			assertNotEquals(CHAMBER,topic(q),q);
 	}
 
 	@Test

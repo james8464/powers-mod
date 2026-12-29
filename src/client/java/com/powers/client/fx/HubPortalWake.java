@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
@@ -127,6 +128,25 @@ final class HubPortalWake {
 
 		void reset() { linger=0; last=fill=0; mask=null; }
 
+		// A brief veil of coloured dust as the last traveller leaves. Sample only real portal cells.
+		void dissolve(ClientLevel level,int hue) {
+			var client=Minecraft.getInstance();
+			if (FxAccessibility.reducedMotion(client)) return;
+			int colour=hue==7?0xfff3d9:ColourKingdom.ALL.get(hue).colour();
+			var dust=new DustParticleOptions(colour,1.15f);
+			var random=RandomSource.create(level.getGameTime()+hue);
+			for (int n=(int)(64*FxAccessibility.effectScale(client));n>0;n--) {
+				int i=random.nextInt(mask.length);
+				int bits=mask[i];
+				if (bits==0) continue;
+				for (int j=random.nextInt(Integer.bitCount(bits));j>0;j--) bits&=bits-1;
+				var f=faces.get(i);
+				double t=random.nextDouble()-.5;
+				level.addParticle(dust,f.x+.5+f.nx*.55-t*f.nz,65+Integer.numberOfTrailingZeros(bits)+random.nextDouble(),
+						f.z+.5+f.nz*.55+t*f.nx,f.nx*.03,.015,f.nz*.03);
+			}
+		}
+
 		// Read only loaded, outward-facing columns at an awake doorway. The submit callback
 		// owns an immutable snapshot, so it never queries a departed level or a live chunk.
 		int[] capture(ClientLevel level,int hue) {
@@ -170,6 +190,7 @@ final class HubPortalWake {
 			a.last=a.fill;
 			a.fill=Math.clamp(a.fill+(a.linger>0 ? .10f : -.075f),0f,1f);
 			if (a.linger>0) a.linger--;
+			if (a.last>=.5f && a.fill<.5f && a.mask!=null) a.dissolve(level,i);
 			if (a.fill==0 && a.last==0) a.mask=null;
 			else if (a.mask==null || (level.getGameTime()+i)%4==0) a.mask=a.capture(level,i);
 		}
@@ -222,17 +243,20 @@ final class HubPortalWake {
 				float rise=fill*26-delay-y;
 				if (!still && rise<=0) break;
 				int low=colour(still ? fill : rise*.5f), high=colour(still ? fill : (rise-1)*.5f);
-				var s=((x*349+z*173+y*197)&4)==0 ? ebb : flood;
+				int column=nx*z-nz*x;
+				var s=(((column>>2)^(y>>2))&1)==0 ? ebb : flood;
+				float du=(s.getU1()-s.getU0())*.25f, dv=(s.getV1()-s.getV0())*.25f;
+				float u=s.getU0()+du*(column&3), v=s.getV1()-dv*(y&3);
 				float b=(float)(65+y-eye.y);
-				vertex(out,x0,b,z0,low,s.getU0(),s.getV1());
-				vertex(out,x1,b,z1,low,s.getU1(),s.getV1());
-				vertex(out,x1,b+1,z1,high,s.getU1(),s.getV0());
-				vertex(out,x0,b+1,z0,high,s.getU0(),s.getV0());
+				vertex(out,x0,b,z0,low,u,v);
+				vertex(out,x1,b,z1,low,u+du,v);
+				vertex(out,x1,b+1,z1,high,u+du,v-dv);
+				vertex(out,x0,b+1,z0,high,u,v-dv);
 			}
 		}
 
 		private static int colour(float opacity) {
-			return ((int)(255*Math.clamp(opacity,0f,1f))<<24)|0xffffff;
+			return ((int)(204*Math.clamp(opacity,0f,1f))<<24)|0xffffff;
 		}
 
 		private void vertex(VertexConsumer out,float x,float y,float z,int argb,float u,float v) {

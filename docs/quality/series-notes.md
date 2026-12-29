@@ -14,6 +14,9 @@ See the [Bookbinder watch routes](bookbinder.md) for the seven outposts. Start w
 
 | Footage | Building detail |
 | --- | --- |
+| [#16 8:57](https://www.youtube.com/watch?v=AYGDWlABNps&t=537s) · [11:11](https://www.youtube.com/watch?v=AYGDWlABNps&t=671s) · [12:02](https://www.youtube.com/watch?v=AYGDWlABNps&t=722s) | A brick opening under the birches leads past redstone torches to a chamber with glowing glass in a plank floor. Three rods point at the stone. See [Two stones](two-stones.md). |
+| [#16 16:28](https://www.youtube.com/watch?v=AYGDWlABNps&t=988s) · [16:35](https://www.youtube.com/watch?v=AYGDWlABNps&t=995s) | Dark steps and pale paving sit inside a timber border. The colour drains from the Red arch, leaving a brief cloud. |
+| [#17 8:16](https://www.youtube.com/watch?v=JIpPYsq615Y&t=496s) · [9:56](https://www.youtube.com/watch?v=JIpPYsq615Y&t=596s) · [10:32](https://www.youtube.com/watch?v=JIpPYsq615Y&t=632s) | Upstairs, the flower errand begins near a crafting bench. An open stair overlooks a chequered floor. The tulip chest is outside. |
 | [#5 at 6:46](https://www.youtube.com/watch?v=lvtAt6hb4mQ&t=406s) and [#108 at 14:45](https://www.youtube.com/watch?v=ze7IucRgVLE&t=885s) | A path leads to short steps and a beam bounded by stone. The Hub receives travellers on a raised surface with space to walk straight off. The beam marks where feet go. |
 | [#8 at 14:50](https://www.youtube.com/watch?v=Chs4PeuPr0w&t=890s) | Large patches of sun and shade break up the gold paving. The back wall has actual recesses behind its front edge. |
 | [#46 at 16:50](https://www.youtube.com/watch?v=FEGNfPktoxY&t=1010s) and [#85 at 6:20](https://www.youtube.com/watch?v=nj2RuWvdYic&t=380s) | In one brief interior view, foliage touches the timber shelves. At the librarian encounter a torch lights the side of a masonry pier and the shelving behind it. The floor edge stays dark. |

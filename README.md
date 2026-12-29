@@ -212,6 +212,10 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **Containing Darkness** · Stack up to three full glass blocks directly on a solid gold block. New Darkness cannot spread into those three through any face. Use clear, stained or tinted glass. The sill must remain intact. Seal the sides and corners too. The aura passes through, and the barrier cannot cure an infection.
 
+**[Two stones](docs/quality/two-stones.md)** · Behind Orange Avenue, climb to the winch at **880, 76, −4541**. Descend around the shaft. Jump the obsidian or take the dry north passage. Go east under the harbour to **943, 45, −4551**. Solve the Missing Seal or complete all six harbour deliveries to earn Orange.
+
+The smith leaves last. Bring all six other colours in your inventory or offhand, or take the six other throne rubbings. Outside Ember Lodge, follow the rose walk west to the lilacs at **−80, 73, −4538**. Take the stairs to **−81, 58, −4560**. For either gift, use the coloured glass or its lodestone with an empty main hand. Each player can claim once at each site and keeps the other stones. Recipes still work.
+
 **[The Rain Stair](docs/quality/rain-stair.md)** · Turn west off Nightglass’s north road at Z −3363. Climb the 160 wooden steps outside the tower at −1262, −3373. Drop through the white rim on foot. Stay in the pool until the chime. In the Still Sea, face the apparition with an empty main hand and hold still for three seconds. The memory and up to 20 energy are personal. The pale beam at **8, 65, 920** leads to the foot. Walk east to the [seven prisms](docs/quality/bridge-keeper.md). The short gold beam at **63, 65, 928** takes you back to the gallery. Both work even if you fail. Use fresh chunks at both ends.
 
 **[The siege of Larkspur](docs/quality/larkspur.md)** · From Sunspire’s north bridge, turn west at Z −3355. Follow the lamps uphill. Ring the bell at **949, 100, −3478** empty-handed to lower the drawbridge. Behind the throne, light the three banks to raise the dome. One gold ingot at **922, 100, −3547** repairs up to 12 shield points. Climb the east gate tower to **Y 116**. Each gunner rings the middle bell at **973, 117, −3493**. When the figure on the ridge gathers fire, press both cannon buttons in either order within 12 seconds. A live dome at the deadline buys six more seconds. Solo or shared, the first victory returns up to 40 energy per participant.
@@ -646,6 +650,8 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, who’s coming for me?` · `Shadow, report in` | Check current threats or an active assignment. He can explain what blocked his view. |
 | `Shadow, retrieve the arrows` · `Shadow, conjure 12 dirt` | Retrieve drops or make permitted supplies. Conjuration cannot produce admin items, spawn eggs or mythic weapons. |
 | `Shadow, take me to the Rainbow Hub` | In Middleworld, hold Indigo or a Rainbow Crystal set to Middleworld and stand still for the crossing. |
+| `Shadow, why does Red come last?` | Hear the smith’s story and check what you still need for his gift. |
+| `Shadow, how do I cross the lava in the Orange cavern?` | Get directions to the obsidian islands and the dry passage. |
 | `Shadow, who needs our help?` | Hear all active calls at the Hub, or only linked watches elsewhere in Middleworld. Asking on its own leaves his orders running. |
 | `Shadow, take me to the Overworld` · `Shadow, follow` · `Shadow, stay` | Travel, recall or wait. Operators and unrestricted testers can also request safe group teleports, healing and XP. |
 | `Shadow, what should I use?` · `Shadow, why did you use that?` | Get a recommendation or ask about his last combat choice. |
@@ -917,6 +923,6 @@ Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source co
 
 ### Combat compatibility and stress tests
 
-See [Crossing](docs/quality/crossing.md) for the current Hub, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
+See [Two stones](docs/quality/two-stones.md) for the current Hub and the crystal chambers, [Crossing](docs/quality/crossing.md) for the harbour, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

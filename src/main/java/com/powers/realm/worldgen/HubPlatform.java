@@ -4,28 +4,43 @@ import com.powers.realm.ColourKingdom;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 
-/** The ferry landing. The rays in the paving point at real doors.
- * Seven copper receipts can be read. The eighth stone points home. */
+/** The ferry landing. Seven copper receipts can be read. The eighth spoke points home. */
 final class HubPlatform {
-	private static final Block WOOD=Blocks.STRIPPED_DARK_OAK_WOOD;
+	private static final Block BEAM=Blocks.STRIPPED_SPRUCE_WOOD;
 	private static final Block BRASS=Blocks.CUT_COPPER.waxed().exposed();
-	private static final Block TILE=Blocks.SMOOTH_QUARTZ;
 	private static final Block[] DYE={Blocks.DYED_TERRACOTTA.red(),Blocks.DYED_TERRACOTTA.orange(),
 			Blocks.DYED_TERRACOTTA.yellow(),Blocks.DYED_TERRACOTTA.lime(),Blocks.DYED_TERRACOTTA.lightBlue(),
 			Blocks.DYED_TERRACOTTA.blue(),Blocks.DYED_TERRACOTTA.purple(),Blocks.CALCITE};
 	private static final Block[] GLASS={Blocks.STAINED_GLASS.red(),Blocks.STAINED_GLASS.orange(),
 			Blocks.STAINED_GLASS.yellow(),Blocks.STAINED_GLASS.lime(),Blocks.STAINED_GLASS.lightBlue(),
 			Blocks.STAINED_GLASS.blue(),Blocks.STAINED_GLASS.magenta(),Blocks.GLASS};
+	private static final Block[] FLOWERS={Blocks.POPPY,Blocks.ORANGE_TULIP,Blocks.DANDELION,Blocks.LILY_OF_THE_VALLEY,
+			Blocks.BLUE_ORCHID,Blocks.CORNFLOWER,Blocks.ALLIUM,Blocks.OXEYE_DAISY};
+	private static final int[] SIDES={-1,1};
 	private HubPlatform() {}
+
+	static void paint(KingdomCanvas c) {
+		compass(c);
+		if (!c.near(-8,-8,8,8)) return;
+		landing(c);
+		canopy(c);
+	}
 
 	private static void compass(KingdomCanvas c) {
 		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
+			int a=Math.max(Math.abs(x),Math.abs(z)),b=Math.min(Math.abs(x),Math.abs(z));
+			if (a<=7) continue;
 			double r=Math.hypot(x,z);
-			if (r<9 || r>29) continue;
+			if (r>29) continue;
 			int sector=(int)Math.round(Math.atan2(x,-z)*4/Math.PI);
 			int hue=HearthVillage.hue(sector);
-			double edge=(sector&1)==0?Math.min(Math.abs(x),Math.abs(z)):Math.abs(Math.abs(x)-Math.abs(z))*.7071;
+			double edge=(sector&1)==0?b:(a-b)*.7071;
+			if (a>=12 && a<=18 && b>=5 && b<=9 && flowerbed(c,x,z,a,b,hue)) continue;
 			double ring=Math.abs(r-22);
 			double leaf=Math.abs(r-14)+edge*1.6;
 			Block ink=null;
@@ -35,94 +50,106 @@ final class HubPlatform {
 			if (leaf<=4.4) ink=leaf>=3.55?Blocks.POLISHED_TUFF:leaf>2.7?BRASS:DYE[hue];
 			if (r>=24 && r<28 && Math.abs(28-r-edge)<.57) ink=edge>=2.4?BRASS:DYE[hue];
 			if (ink!=null) c.put(x,0,z,ink);
+			else if (r<15) {
+				double wear=RealmLandscape.noise(x-13,z+2,4)+.23*RealmLandscape.noise(z,x,2);
+				c.put(x,0,z,wear<-.44?Blocks.MOSSY_COBBLESTONE:wear<-.15?Blocks.COBBLESTONE:
+						wear<.16?Blocks.ANDESITE:wear<.45?Blocks.STONE:Blocks.STONE_BRICKS);
+			}
+		}
+		// Worn flags sit half a block low. Keep the spoke centres and the immediate step-off level.
+		for (int n=0;n<4;n++) {
+			var p=new KingdomLot(c,0,0,n);
+			if ((n&1)==0) {
+				p.put(3,0,10,Blocks.COBBLESTONE_SLAB);
+				p.put(4,0,10,Blocks.MOSSY_COBBLESTONE_SLAB);
+				p.put(-7,0,10,Blocks.STONE_SLAB);
+				if (n==0) p.put(-7,0,11,Blocks.ANDESITE_SLAB);
+			} else {
+				p.put(-4,0,13,Blocks.STONE_BRICK_SLAB);
+				p.put(4,0,9,Blocks.MOSSY_COBBLESTONE_SLAB);
+				if (n==3) p.put(-4,0,14,Blocks.STONE_SLAB);
+			}
 		}
 		for (var k:ColourKingdom.ALL) c.put(k.markerX(),0,k.markerZ(),BRASS);
 	}
 
-	static void paint(KingdomCanvas c) {
-		compass(c);
-		if (!c.near(-11,-11,11,11)) return;
-		// The central nine by nine is reserved for travelling parties.
-		c.box(-6,1,-6,6,2,6,Blocks.STONE_BRICKS);
-		for (int x=-6;x<=6;x++) for (int z=-6;z<=6;z++) {
-			int a=Math.max(Math.abs(x),Math.abs(z)), b=Math.min(Math.abs(x),Math.abs(z));
-			int hue=HearthVillage.hue((int)Math.round(Math.atan2(x,-z)*4/Math.PI));
-			Block floor=a==0 ? Blocks.LODESTONE : a==1 ? (b==0 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE)
-					: a==2 ? Blocks.SMOOTH_STONE : a==6 ? Blocks.OAK_PLANKS : TILE;
-			if (a==5 && (b==0 || a==b)) {
-				floor=GLASS[hue];
-				c.put(x,2,z,Blocks.OCHRE_FROGLIGHT);
-			}
-			c.put(x,3,z,floor);
+	// Flowering turf inside flush oak edging, in the wedge between a straight and diagonal street.
+	private static final String[] BEDS={"OO   ","O.O  ","O..O ","O...O","O...O"," O..O","  OOO"};
+
+	private static boolean flowerbed(KingdomCanvas c,int x,int z,int a,int b,int hue) {
+		char cell=BEDS[a-12].charAt(b-5);
+		if (cell==' ') return false;
+		if (cell=='O') {
+			c.put(x,0,z,a==12 || a==18?Blocks.STRIPPED_OAK_LOG:Blocks.OAK_PLANKS);
+			c.put(x,1,z,Blocks.AIR);
+		} else {
+			int seed=RealmLandscape.hash(x,z);
+			c.put(x,0,z,seed%3==1?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
+			if (a==14 && b==6 || seed%7==2) {
+				c.put(x,1,z,Blocks.TALL_GRASS);
+				c.state(x,2,z,Blocks.TALL_GRASS.defaultBlockState().setValue(
+						BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
+			} else c.put(x,1,z,seed%3==0?Blocks.SHORT_GRASS:seed%5==0?Blocks.OXEYE_DAISY:FLOWERS[hue]);
 		}
+		return true;
+	}
+
+	private static void landing(KingdomCanvas c) {
+		// The oak sill meets the court in one half step. Only the nine arrival stones rise to Y67.
+		for (int x=-7;x<=7;x++) for (int z=-7;z<=7;z++) {
+			int ax=Math.abs(x),az=Math.abs(z),a=Math.max(ax,az),b=Math.min(ax,az);
+			Block tile=a==7 ? Blocks.OAK_SLAB : a==6 ? Blocks.OAK_PLANKS : Blocks.SMOOTH_QUARTZ;
+			if (a==5 && (b==0 || a==b)) {
+				tile=GLASS[HearthVillage.hue((int)Math.round(Math.atan2(x,-z)*4/Math.PI))];
+				c.put(x,0,z,Blocks.OCHRE_FROGLIGHT);
+			}
+			c.put(x,1,z,tile);
+			if (a>3) continue;
+			if (a<=2) c.put(x,2,z,Blocks.POLISHED_DEEPSLATE);
+			if (a<=1) {
+				c.put(x,3,z,a==0?Blocks.LODESTONE:b==0?Blocks.POLISHED_BLACKSTONE:Blocks.POLISHED_DEEPSLATE);
+				continue;
+			}
+			Direction up=ax>az?(x>0?Direction.WEST:Direction.EAST):(z>0?Direction.NORTH:Direction.SOUTH);
+			var tread=(a==2?Blocks.POLISHED_BLACKSTONE_STAIRS:Blocks.POLISHED_DEEPSLATE_STAIRS)
+					.defaultBlockState().setValue(StairBlock.FACING,up);
+			if (a==b) tread=tread.setValue(StairBlock.SHAPE,x*z>0?StairsShape.OUTER_LEFT:StairsShape.OUTER_RIGHT);
+			c.state(x,5-a,z,tread);
+		}
+	}
+
+	private static void canopy(KingdomCanvas c) {
+		// The lower ring takes the roof load. Cantilever the last course over the oak step.
 		for (int n=0;n<4;n++) {
 			var p=new KingdomLot(c,0,0,n);
-			approach(p);
-			canopy(p,n);
-		}
-	}
-
-	private static void approach(KingdomLot p) {
-		for (int r=7;r<=9;r++) {
-			int y=10-r;
-			if (y>1) p.box(-r,1,r,r,y-1,r,Blocks.STONE_BRICKS);
-			for (int i=-r+1;i<r;i++) {
-				int w=Math.abs(i);
-				p.stair(i,y,r,w==3 || w==r-1 ? Blocks.STONE_BRICK_STAIRS : Blocks.COBBLESTONE_STAIRS,Direction.NORTH);
-			}
-			p.put(r,y,r,r==8 ? Blocks.CHISELED_STONE_BRICKS : Blocks.ANDESITE);
-		}
-		for (int side:new int[]{-1,1}) {
-			int post=side*5;
-			p.box(post,1,7,post,4,8,Blocks.STONE_BRICKS);
-			p.put(post,4,8,Blocks.CHISELED_STONE_BRICKS);
-			p.box(post,5,8,post,9,8,Blocks.COBBLESTONE_WALL);
-			p.put(post,6,8,Blocks.MOSSY_COBBLESTONE_WALL);
-			p.put(post,10,8,WOOD);
-			p.stair(post,5,7,Blocks.STONE_BRICK_STAIRS,Direction.SOUTH);
-			p.box(post,1,9,post,3,9,Blocks.MOSSY_STONE_BRICKS);
-			p.stair(post,4,9,Blocks.COBBLESTONE_STAIRS,Direction.NORTH);
-			p.box(post,1,10,post,2,10,Blocks.STONE_BRICKS);
-			p.put(post,3,10,Blocks.LANTERN);
-			for (int i=4;i<=6;i++) for (int j=9;j<=11;j++) {
-				if (i==5 && j<11 || i==6 && j==9) continue;
-				int x=i*side;
-				p.put(x,0,j,Blocks.MOSS_BLOCK);
-				if (j==11) p.put(x,1,j,i==5 ? Blocks.AZALEA : i==4 ? Blocks.OXEYE_DAISY : Blocks.DANDELION);
-				else p.box(x,1,j,x,i==4 && j==9 ? 3 : 2,j,i==6 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES);
+			p.box(-6,8,6,6,8,6,BEAM);
+			for (int sign:SIDES) {
+				int x=4*sign;
+				p.put(x,2,6,Blocks.CHISELED_STONE_BRICKS);
+				p.box(x,3,6,x,7,6,Blocks.COBBLESTONE_WALL);
+				p.put(x,3,6,Blocks.MOSSY_COBBLESTONE_WALL);
+				if ((n==0 || n==3)==(sign>0)) p.put(x,5,6,Blocks.MOSSY_COBBLESTONE_WALL);
+				p.corbel(3*sign,7,6,Blocks.SPRUCE_STAIRS,sign>0?Direction.EAST:Direction.WEST);
+				p.corbel(5*sign,7,6,Blocks.SPRUCE_STAIRS,sign>0?Direction.WEST:Direction.EAST);
+				p.corbel(x,7,7,Blocks.OAK_STAIRS,Direction.NORTH);
 			}
 		}
-	}
-
-	// A hip roof with a smoke opening under the ferry. From the landing, the north
-	// slope must leave the full dial in view, including the tip of the long hand.
-	private static void canopy(KingdomLot p,int side) {
-		p.box(-7,10,8,7,10,8,WOOD);
-		for (int sign:new int[]{-1,1}) {
-			p.corbel(4*sign,9,8,Blocks.SPRUCE_STAIRS,sign>0 ? Direction.EAST : Direction.WEST);
-			p.corbel(6*sign,9,8,Blocks.SPRUCE_STAIRS,sign>0 ? Direction.WEST : Direction.EAST);
-			p.put(5*sign,10,9,BRASS);
-			p.hanging(5*sign,9,9);
+		for (int x=-8;x<=8;x++) for (int z=-8;z<=8;z++) {
+			int a=Math.max(Math.abs(x),Math.abs(z)),b=Math.min(Math.abs(x),Math.abs(z));
+			if (a>7 && b>6 || a<3) continue;
+			// The oculus opens a further two rows north so all nine arrivals can see the dial.
+			if (z>=-4 && z<=-3 && Math.abs(x)<=3) continue;
+			int y=8+(8-a)/2;
+			if (a==4) c.put(x,9,z,BEAM);
+			if ((a&1)==0) c.put(x,y,z,Blocks.SPRUCE_SLAB);
+			else c.put(x,y,z,b==a || a==3 || a==7 && b==4 ? BEAM : Blocks.SPRUCE_PLANKS);
 		}
-		for(int r=4;r<=10;r++) {
-			int span=r>8 ? 16-r : r;
-			for(int i=-span;i<=span;i++) {
-				int w=Math.abs(i);
-				if (w==r && i<0) continue;
-				boolean north=side==2 && w<=3;
-				if(north && r<8) continue;
-				int y=north ? 11 : 11+(10-r)/2;
-				boolean rib=w==r || r>=8 && w==16-r;
-				p.put(i,y-1,r,rib || r==4 || r==8 ? WOOD : Blocks.DARK_OAK_PLANKS);
-				if(r==10) p.stair(i,y-1,r,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-				else if(rib) p.put(i,y,r,r==4 ? BRASS : Blocks.STRIPPED_SPRUCE_WOOD);
-				else if((r&1)==0) p.put(i,y,r,Blocks.SPRUCE_SLAB);
-				else p.put(i,y,r,Blocks.SPRUCE_PLANKS);
-			}
+		var ring=new KingdomLot(c,0,0,0);
+		for (int x:SIDES) for (int z:SIDES) {
+			int post=3*x, end=2*z;
+			c.put(post,10,end,BRASS);
+			c.put(post,9,end,Blocks.IRON_CHAIN);
+			ring.hanging(post,8,end);
 		}
-		// Four short pendants light the passengers without crossing the beam.
-		if (side!=2) p.box(-3,13,4,3,13,4,Blocks.OAK_PLANKS);
-		p.put(4,13,4,BRASS);
-		p.hanging(4,12,4);
 	}
 }
