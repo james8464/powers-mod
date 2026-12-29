@@ -82,7 +82,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
-				if (!hub && c.index==1 && CopperHarbour.terrain(c,x,z,y,seed)) continue;
+				if (!hub && c.index==1 && (OrangeAvenue.terrain(c,x,z,y,seed) || CopperHarbour.terrain(c,x,z,y,seed))) continue;
 				if (!hub && r>500 && cross<16) {
 					// Join the last paving directly to the natural ground at the boundary.
 					// Only the verges take the full variation of the surrounding hillside.
@@ -132,7 +132,10 @@ final class KingdomLandscape {
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
 			WatchRoad.paint(c);
-			if (c.index==1) CopperHarbour.paint(c);
+			if (c.index==1) {
+				CopperHarbour.paint(c);
+				OrangeAvenue.paint(c);
+			}
 			VaultRoad.paint(c);
 			if (c.index==0) {
 				WickBank.paint(c);
@@ -292,7 +295,7 @@ final class KingdomLandscape {
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
-				if (!hub && c.index==1 && CopperHarbour.reserved(x,z)) continue;
+				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z))) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;
 				boolean dry=!hub && c.index==1;

@@ -19,6 +19,7 @@ import com.powers.power.damage.LayeredDamageResolver;
 import com.powers.power.state.PowerEntityState;
 import com.powers.progression.ScaledMagicValues;
 import com.powers.protection.PowerProtection;
+import com.powers.realm.OrangeInquiry;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.PowerMessages;
 import net.minecraft.network.chat.Component;
@@ -67,23 +68,35 @@ public class ForcefieldAbility extends Ability {
 		boolean reflective = scaled.unlockedVariants().contains("reflective_ward");
 		boolean dark = SkillSystem.hasDarknessTag(player);
 		// The caster is never displaced by a crowded entity-section prefix.
-		raiseWard(level, player, player.getUUID(), integrity, reflective, dark);
-		for (LivingEntity protectedTarget : com.powers.util.BoundedEntityCandidates.living(
-				level, player.getBoundingBox().inflate(2.0), 16,
-				target -> target != player && target.isAlive() && !target.isSpectator()
-						&& ForcefieldRules.mayShare(PlayerLikeTarget.isCompatible(target),
-								target instanceof ServerPlayer ally && ally.isShiftKeyDown(),
-								target.distanceToSqr(player)))) {
-			raiseWard(level, protectedTarget, player.getUUID(), integrity, reflective, dark);
+		boolean raised=raiseWard(level, player, player.getUUID(), integrity, reflective, dark);
+		if (!raised || !OrangeInquiry.shelter(player,
+				ally -> raiseWard(level, ally, player.getUUID(), integrity, reflective, dark))) {
+			shareNearby(level, player, integrity, reflective, dark);
 		}
+		PowerFx.sound(level, player.position(), dark ? PowersSounds.WARD_SHADOW : PowersSounds.WARD_RAISE, .82F, 1F);
+		return true;
+	}
+
+	private static void shareNearby(ServerLevel level, ServerPlayer player, float integrity, boolean reflective, boolean dark) {
+		// The player list is current even as players cross a chunk seam. A crowd of mobs
+		// in the first section must not push a consenting friend out of the sample.
+		int remaining = 16;
 		for (ServerPlayer ally : level.players()) {
-			if (ally != player && ally.isShiftKeyDown() && ally.distanceToSqr(player) <= 4.0) {
+			if (ally == player || !ally.isAlive() || ally.isSpectator()
+					|| !ForcefieldRules.withinSharingRadius(ally.distanceToSqr(player))) continue;
+			if (ally.isShiftKeyDown()) {
 				ally.sendSystemMessage(Component.translatable("ability.powers.forcefield.opted_out"), true);
+			} else if (remaining > 0 && raiseWard(level, ally, player.getUUID(), integrity, reflective, dark)) {
+				remaining--;
 			}
 		}
-		com.powers.fx.PowerFx.sound(level,
-				player.position(), dark ? PowersSounds.WARD_SHADOW : PowersSounds.WARD_RAISE, .82F, 1F);
-		return true;
+		if (remaining == 0) return;
+		for (LivingEntity target : com.powers.util.BoundedEntityCandidates.living(
+				level, player.getBoundingBox().inflate(ForcefieldRules.SHARING_RADIUS), remaining,
+				entity -> !(entity instanceof ServerPlayer) && entity.isAlive() && !entity.isSpectator()
+						&& ForcefieldRules.mayShare(PlayerLikeTarget.isCompatible(entity), false, entity.distanceToSqr(player)))) {
+			raiseWard(level, target, player.getUUID(), integrity, reflective, dark);
+		}
 	}
 
 	private static boolean raiseWard(ServerLevel level, LivingEntity target, UUID sourceOwner,

@@ -165,6 +165,49 @@ class ShadowFieldGuideTest {
 	}
 
 	@Test
+	void missingSealUsesOnlyTheReadersWitnessesAndNeverSpoilsTheLedger() {
+		for (String phrase : List.of("Someone here lost a seal.", "Where is the Orange village?",
+				"Where do I knock?", "Which door should we knock on next?", "How does door knocking work?",
+				"Who do I ask on the avenue?", "Directions to the Orange avenue", "Where’s the Warden’s hall?",
+				"What happened in Orange?", "Orange infection", "How did Coppercross get infected?",
+				"Where did the Darkness come from in Orange?", "Where did the Darkness in Orange come from?",
+				"Did Darkness spread to the Orange Kingdom?", "Who stole the seal?")) {
+			assertEquals(INQUIRY,topic(phrase),phrase);
+			assertTrue(privateQuestion(parse(phrase)),phrase);
+		}
+		var log = new java.util.ArrayList<>(List.of("coppercross_baker","bellwake_dry_storm"));
+		String follow = "Who else witnessed it?";
+		assertEquals(INQUIRY,topic(follow));
+		assertTrue(route(INQUIRY,follow,log,true,0,0).isEmpty());
+		String ask = "Where is the missing seal?";
+		String start = route(INQUIRY,ask,log,true,0,0);
+		assertTrue(start.contains("894, 77, -4516") && start.contains("empty main hand") && !start.contains("lectern"),start);
+		log.add("bellwake_orange_weaver");
+		String second = route(INQUIRY,follow,log,true,0,0);
+		assertTrue(second.contains("894, 77, -4506") && !second.contains("-4526"),second);
+		log.add("bellwake_orange_baker");
+		String desk = route(INQUIRY,ask,log,true,0,0);
+		assertTrue(desk.contains("798, 92, -4516") && !desk.contains("wax"),desk);
+		log.add("bellwake_orange_seal");
+		assertTrue(route(INQUIRY,"What was stolen?",log,true,0,0).contains("wax"));
+	}
+
+	@Test
+	void theInquiryLeavesOrdersBossSealsAndOtherStoriesAlone() {
+		assertEquals(VESSEL,topic("How many seals does the First Vessel have left in Orange village?"));
+		assertEquals(VAULT,topic("Where is the blue seal?"));
+		assertEquals(TEMPLE,topic("How do I open the temple seal?"));
+		assertEquals(STORM,topic("What happened to the Orange shipwright?"));
+		assertEquals(HARBOUR,topic("Where do I deliver my orange tulips in Coppercross?"));
+		assertEquals(NONE,topic("How do I knock back a player?"));
+		assertEquals(NONE,topic("Where did the Darkness come from?"));
+		assertEquals(NONE,topic("Why did my Darkness spell fail in Coppercross?"));
+		for (String order : List.of("guard the Warden's hall","could you attack the Orange warden?",
+				"take me to Orange village","knock on that door","cast lightning on the Warden"))
+			assertFalse(privateQuestion(parse(order)),order);
+	}
+
+	@Test
 	void hubAdviceUsesTheNearestCrossingWithoutReadingAheadOrTakingOverOrders() {
 		for (String phrase : List.of("How do I get back to the Rainbow Hub from Wick House?",
 				"Where's the nearest launch?", "How do I get back from Wick House?", "What does the orange beam behind Wick House do?",

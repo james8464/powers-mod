@@ -230,7 +230,7 @@ final class CopperHarbour {
 				for (int x=-2;x<=2;x++) c.stair(x,y+1,z,Blocks.OAK_STAIRS,z>0 ? Direction.NORTH : Direction.SOUTH);
 			for (int x:new int[]{-3,3}) {
 				c.box(x,y-1,z,x,y,z,Blocks.STRIPPED_SPRUCE_WOOD);
-				c.put(x,y+1,z,Blocks.SPRUCE_SLAB);
+				if (x>0 || z<13) c.put(x,y+1,z,Blocks.SPRUCE_SLAB);
 				if (run==3 || run==6) c.box(x,-10,z,x,y,z,Blocks.DARK_OAK_WOOD);
 				if (run>6 && run<11) {
 					int drop=11-run;

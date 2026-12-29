@@ -112,6 +112,7 @@ public final class HarbourOrders {
 		UseBlockCallback.EVENT.register((player,level,hand,hit) -> {
 			if (hand!=InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 			var pos=hit.getBlockPos();
+			if (OrangeInquiry.use(player,pos)) return InteractionResult.SUCCESS;
 			boolean handled=player instanceof ServerPlayer server ? use(server,pos) : matches(player,pos);
 			return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
@@ -156,7 +157,7 @@ public final class HarbourOrders {
 		}
 		for (var job : Job.ALL) {
 			if (!job.pos.equals(pos)) continue;
-			if (log.contains(job.key)) tell(player,next(log));
+			if (log.contains(job.key)) tell(player,next(log)+(brush && job==Job.FLOWERS?"\n"+OrangeInquiry.guide(log):""));
 			else if (brush || held.getCount()<job.count) tell(player,directions(job,log));
 			else {
 				int done=1;
@@ -172,7 +173,8 @@ public final class HarbourOrders {
 				}
 				if (!bottles.isEmpty()) player.getInventory().placeItemBackInInventory(bottles,Prediction.SERVER_ONLY);
 				PowerFx.sound(player.level(),Vec3.atCenterOf(pos),SoundEvents.EXPERIENCE_ORB_PICKUP,.45F,.75F+.14F*done);
-				tell(player,"Coppercross "+done+"/6 · "+job.receipt+"\n"+next(data.realmMemories()));
+				tell(player,"Coppercross "+done+"/6 · "+job.receipt+"\n"+next(data.realmMemories())
+						+(job==Job.FLOWERS?"\n"+OrangeInquiry.guide(log):""));
 			}
 			return true;
 		}
