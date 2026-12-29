@@ -79,6 +79,7 @@ final class KingdomLandscape {
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
+				if (!hub && c.index==2 && WinterBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
@@ -132,6 +133,10 @@ final class KingdomLandscape {
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
 			WatchRoad.paint(c);
+			if (c.index==2) {
+				WinterBank.paint(c);
+				SnowCellar.paint(c);
+			}
 			if (c.index==1) {
 				CopperHarbour.paint(c);
 				OrangeAvenue.paint(c);
@@ -296,6 +301,7 @@ final class KingdomLandscape {
 						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
+				if (!hub && c.index==2 && WinterBank.reserved(x,z)) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
 				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z))) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;

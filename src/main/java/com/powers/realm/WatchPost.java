@@ -9,7 +9,8 @@ public enum WatchPost {
 	MILL(ColourKingdom.ORANGE, "The Bee Yard", 27,15,-299,2,285,
 			"The mill stopped at dusk. The bees came back after dark with pollen from the far bank. We marked five hives and left their gates open."),
 	BATTERY(ColourKingdom.YELLOW, "The Sun Battery", 61,22,-323,7,291,
-			"I ran the shield off the last cell so the watch could sleep. At dawn there was a knock on the inside of the glass."),
+			"I ran the shield off the last cell so the watch could sleep. At dawn there was a knock on the inside of the glass. "
+			+"Follow the east fork from the cooling pools. The last refuge is under the red mushroom beyond the ice."),
 	HOSPICE(ColourKingdom.GREEN, "The Oak Ward", -64,17,-318,6,288,
 			"They carried her in from the docks. The dark had reached her eyes. I asked her to squeeze my hand. Something beneath the floor squeezed back."),
 	ORCHID(ColourKingdom.BLUE, "Orchid Sound", 72,13,-324,4,294,

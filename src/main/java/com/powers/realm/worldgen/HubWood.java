@@ -54,9 +54,44 @@ final class HubWood {
 	static void paint(KingdomCanvas c) {
 		for (Oak t:WOOD) if (near(c,t)) bank(c,t);
 		hangingGardens(c);
+		backwoods(c);
 		for (Oak t:WOOD) if (near(c,t)) crown(c,t);
 		// Set the wood last so neighbouring leaves never cut a branch in half at a chunk edge.
 		for (Oak t:WOOD) if (near(c,t)) trunk(c,t);
+	}
+
+	// Seen through a sleeping ferry. Leave the middle of the old footway and
+	// both lodge roofs clear. Each pair of trees forks in a different direction.
+	private static void backwoods(KingdomCanvas c) {
+		for (int n=0;n<4;n++) {
+			var p=new KingdomLot(c,0,0,n);
+			if (!p.near(-12,65,12,80)) continue;
+			branch(p.at(-5,73,0),12+n%3,-1,n==1?BIRCH_LEAVES:OAK_LEAVES);
+			branch(p.at(5,74,0),9+(3-n)*2,1,n==0?AZALEA_LEAVES:OAK_LEAVES);
+			branch(p.at(n%2==0?-2:2,78,0),16-n,n%2==0?-1:1,OAK_LEAVES);
+		}
+	}
+
+	private static void branch(KingdomLot p,int h,int side,Block leaf) {
+		if (!p.near(-6,-6,6,4)) return;
+		for (int i=0;i<3;i++) {
+			int u=i==0?0:i==1?-side*3:side*2;
+			int v=i==0?0:i==1?-3:1;
+			int y=i==0?h+2:i==1?h-2:h;
+			int r=i==0?4:3;
+			for (int a=-r;a<=r;a++) for (int b=-r;b<=r;b++) {
+				if (v+b>2) continue;
+				int d=r*r-a*a-b*b;
+				if (d<0) continue;
+				int thick=d>8?2:d>=2?1:0;
+				int tip=RealmLandscape.hash(a+u+h,b+v)%3==0?1:0;
+				p.box(u+a,y-thick-1-tip,v+b,u+a,y+thick,v+b,leaf);
+			}
+			p.line(0,y-3,0,u,y,v,Blocks.OAK_WOOD);
+		}
+		p.box(0,1,0,0,h+1,0,Blocks.OAK_LOG);
+		p.box(0,1,1,0,2,1,Blocks.OAK_WOOD);
+		p.put(-side,1,0,Blocks.AZALEA);
 	}
 
 	private static boolean near(KingdomCanvas c,Oak t) {

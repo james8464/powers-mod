@@ -2,6 +2,7 @@ package com.powers.companion;
 
 import com.powers.entity.FirstVessel;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.SunspireDecoy;
 import com.powers.realm.WatchPost;
 import org.junit.jupiter.api.Test;
 
@@ -239,6 +240,42 @@ class ShadowFieldGuideTest {
 		for (String order : List.of("cast lightning on the golden basin", "guard Glass Wood",
 				"take me to the glass prison", "could you protect the glass?"))
 			assertFalse(privateQuestion(parse(order)),order);
+	}
+
+	@Test
+	void sunspireDecoyReadsOnlyTheOwnersJournal() {
+		var before=List.of("bellwake_watch_yellow","bellwake_glass_bell");
+		var after=List.of(SunspireDecoy.COMPLETE);
+		for (String question : List.of("Where's the snow bunker?", "The frozen pond?",
+				"How do I get to the shelter buried under the snow?", "Where were we ambushed on the ice?",
+				"Who set the trap in Sunspire?", "What happened by the frozen lake?", "Did we survive the pond ambush?",
+				"The Yellow battery decoy?", "Tell me about the Sunspire decoy.", "How does the Sun Battery decoy work?",
+				"Could you explain how to lure the Darkness into the battery?",
+				"Why did the Darkness follow my energy into the battery?",
+				"What do I do with the end rod in the iron cell?", "When should I press the button in the bunker?")) {
+			assertEquals(DECOY,topic(question),question);
+			assertTrue(privateQuestion(parse(question)),question);
+			assertEquals(SunspireDecoy.guide(before),route(DECOY,question,before,true,1341,-3389),question);
+			assertEquals(SunspireDecoy.guide(after),route(DECOY,question,after,false,0,0),question);
+		}
+		assertNotEquals(SunspireDecoy.guide(before),SunspireDecoy.guide(after));
+	}
+
+	@Test
+	void theDecoyDoesNotStealBatteryDirectionsOrActualOrders() {
+		assertEquals(WATCH,topic("Where is the Yellow watch post?"));
+		assertEquals(THRONE,topic("How do I reach the Sunspire throne?"));
+		assertEquals(VESSEL,topic("What's the First Vessel casting at the frozen pond?"));
+		for (String question : List.of("Where is the Sun Battery?", "Where do I brush the Yellow battery?",
+				"How do I use a forcefield?", "Why did my force field fail by the frozen pond?",
+				"How do I charge my yellow crystal?", "Where was the ambush?", "What is an end rod for?"))
+			assertEquals(NONE,topic(question),question);
+		for (String order : List.of("guard the snow bunker", "could you attack the decoy by the pond?",
+				"take me to the frozen lake", "Can you scout the frozen pond?", "cast lightning at the iron cell",
+				"lure them into the battery", "press the button in the bunker")) {
+			assertEquals(NONE,topic(order),order);
+			assertFalse(privateQuestion(parse(order)),order);
+		}
 	}
 
 	@Test
