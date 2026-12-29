@@ -63,6 +63,26 @@ class AmberCavernTest {
 	}
 
 	@Test
+	void bothSpansHaveHeadroomAndTheUndercroftHasAnExit() {
+		for (int x=12;x<=23;x++) for (int z:new int[]{11,14}) path(x,45,z);
+		for (int x=14;x<=22;x++) {
+			path(x,37,12);
+			for (int y=38;y<=46;y++) clear(ORIGIN.offset(x,y,12));
+		}
+		for (int y=38;y<=45;y++) {
+			var p=ORIGIN.offset(13,y,12);
+			assertTrue(at(p).is(Blocks.LADDER));
+			assertTrue(at(p.west()).isFaceSturdy(EmptyBlockGetter.INSTANCE,p.west(),Direction.EAST));
+		}
+		path(12,45,12);
+		for (int x=12;x<=23;x++) for (int z=0;z<=24;z++) {
+			var base=ORIGIN.offset(x,35,z);
+			assertTrue(at(base).is(Blocks.BEDROCK),()->"Exposed void at "+base);
+			assertTrue(at(base.above()).isFaceSturdy(EmptyBlockGetter.INSTANCE,base.above(),Direction.UP));
+		}
+	}
+
+	@Test
 	void theRearLaneAndBothTravelDirectionsHaveAnUnbrokenDryRoute() {
 		path(8,76,31);
 		for (int i=0;i<12;i++) step(8,77+i,30-i,Direction.NORTH);

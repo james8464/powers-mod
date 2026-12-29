@@ -376,6 +376,46 @@ class ShadowFieldGuideTest {
 	}
 
 	@Test
+	void aPrivateLeadFollowsTheTradersNoteThePulseAndTheTreasury() {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		for (var entry:Map.of("Where's the shy trader?",TULIPS,
+				"Which chest has the three orange tulips?",TULIPS,
+				"Where is Yellow’s infirmary?",INFIRMARY,
+				"How do I help the watchkeeper?",INFIRMARY,
+				"Should I choose gold or obsidian?",INFIRMARY,
+				"Where's the crystal treasury?",TREASURY,
+				"What do the seven glass lenses do?",TREASURY,
+				"Where can I store my crystals?",TREASURY,
+				"Which crystals am I missing?",TREASURY).entrySet()) {
+			assertEquals(entry.getValue(),topic(entry.getKey()),entry.getKey());
+			assertTrue(privateQuestion(parse(entry.getKey())),entry.getKey());
+		}
+		String hunt="Where can we find three orange tulips?";
+		assertTrue(route(TULIPS,hunt,List.of(),false,0,0).contains("804, 92, -4526"));
+		assertTrue(route(TULIPS,hunt,List.of("coppercross_tulip_note"),true,0,0).contains("1045, 70, -4548"));
+		assertTrue(route(TULIPS,hunt,List.of("coppercross_tulip_note","coppercross_tulip_stems"),true,0,0)
+				.contains("10 orange tulips"));
+		assertTrue(route(TULIPS,hunt,List.of("coppercross_flowers"),true,0,0).contains("at the gazebo"));
+		assertEquals(HARBOUR,topic("Where do I hand in my orange tulips?"));
+		String plea="What do I do about the second pulse?";
+		assertTrue(route(INFIRMARY,plea,List.of(),true,0,0).contains("1195, 56, -2928"));
+		String choice=route(INFIRMARY,plea,List.of("bellwake_pulse_heard"),true,0,0);
+		assertTrue(choice.contains("offhand") && choice.contains("lapis") && choice.contains("glow"));
+		assertTrue(route(INFIRMARY,plea,List.of("bellwake_pulse_heard","bellwake_pulse_gold"),true,0,0).contains("settled"));
+		assertTrue(route(INFIRMARY,plea,List.of("bellwake_pulse_heard","bellwake_pulse_dark"),true,0,0).contains("sentry"));
+		String check="Where is the crystal ledger?";
+		assertTrue(route(TREASURY,check,List.of(),false,0,0).contains("-20, 65, -3078"));
+		assertTrue(route(TREASURY,check,List.of(),false,-18,-3072).contains("-18, 65, -3072"));
+		assertTrue(route(TREASURY,check,List.of(),true,-18,-3072).contains("gift claimed"));
+		for (String order:List.of("Bring me three orange tulips", "Can you fetch the trader's flowers?",
+				"Heal the watchkeeper", "Take me to the treasury", "Guard the crystal ledger")) {
+			assertEquals(NONE,topic(order),order);
+			assertFalse(privateQuestion(parse(order)),order);
+		}
+	}
+
+	@Test
 	void theChambersGiveDirectionsBeforeTrustAndKeepOrdersSeparate() {
 		for (var entry:Map.of("Where is the Orange Crystal?", "880, 76, -4541",
 				"How do I find the Ember Crypt?", "birches at -80, 73, -4538",

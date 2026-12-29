@@ -56,6 +56,8 @@ final class AmberCavern {
 			furnace(c);
 		}
 		if (c.near(6,-26,47,25)) service(c);
+		if (c.near(7,-6,14,11)) VineDescent.paint(c);
+		BrokenSpan.paint(c);
 		if (c.near(45,10,80,31)) AmberVault.paint(c);
 	}
 

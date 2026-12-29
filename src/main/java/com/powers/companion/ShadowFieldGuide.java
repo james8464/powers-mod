@@ -10,12 +10,14 @@ import com.powers.realm.GlassLesson;
 import com.powers.realm.HarbourOrders;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.OrangeInquiry;
+import com.powers.realm.SecondPulse;
 import com.powers.realm.SevenFares;
 import com.powers.realm.StillSeaTrial;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.LarkspurSiege;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
+import com.powers.realm.worldgen.CrystalTreasury;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillSea;
 import com.powers.util.BoundedEntityCandidates;
@@ -30,7 +32,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, TULIPS, INFIRMARY, TREASURY, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -91,6 +93,13 @@ final class ShadowFieldGuide {
 	private static final Pattern LURE = Pattern.compile("\\b(?:decoy|ambush(?:ed)?|trap(?:ped)?|bait|lure|end rod|button"
 			+ "|(?:follow(?:ed)?|chased?) (?:my|the|our|your) (?:energy|power))\\b");
 	private static final Pattern LURE_SITE = Pattern.compile("\\b(?:sunspire|yellow(?! (?:crystal|power|sword))|battery|bunker|pond|on the ice)\\b");
+	private static final Pattern TULIP_TRAIL = Pattern.compile("\\b(?:shy trader|trader'?s (?:flowers?|tulips?|note|chest)|"
+			+ "(?:orange |three |3 |extra )?tulips?|(?:three|3) (?:orange )?flowers|flower chest|chest .*flowers|quay chest)\\b");
+	private static final Pattern PULSE_SITE = Pattern.compile("\\b(?:infirmary|second pulse|watch ?keeper|redstone heart|lapis (?:tile|pad)"
+			+ "|gold or obsidian|obsidian or gold|(?:yellow|sunspire)(?:'s)? (?:hospital|sickroom|ward|cistern))\\b");
+	private static final Pattern LEDGER = Pattern.compile("\\b(?:treasury|crystal (?:ledger|counter|display|collection|storage)|(?:store|stash|bank|keep) (?:my |our |the )?crystals"
+			+ "|(?:glass|seven|7|crystal|colou?red) lens(?:es)?|(?:which|what|how many) crystals "
+			+ "(?:am i (?:carrying|missing)|do i (?:have|carry)|have i (?:got|collected)|are missing))\\b");
 	private static final Pattern CHAMBER_SITE = Pattern.compile("\\b(?:(?:orange|amber|coppercross) (?:crystal )?(?:cavern|cave|mine|vault|chamber|gift|trial|lava|(?:pressure )?plates?|lamps?)"
 			+ "|underwater (?:glass|skylight)|glass under (?:the )?harbou?r|pressure plates? (?:in|under) (?:the )?(?:orange|coppercross)"
 			+ "|(?:red|ember) (?:crystal )?(?:crypt|vault|cave|chamber|gift)|red (?:crystal )?(?:comes? |go(?:es)? |be )?(?:the )?last)\\b");
@@ -142,6 +151,11 @@ final class ShadowFieldGuide {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
+		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ")) {
+			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
+			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;
+			if (TULIP_TRAIL.matcher(q).find() && !DELIVERY.matcher(q).find()) return Topic.TULIPS;
+		}
 		if (ASK_DECOY.matcher(q).find() && !q.matches(".*\\b(?:(?:re)?charg(?:e|ing|ed)|cooldown|craft|recipe)\\b.*")
 				&& (CHAMBER_SITE.matcher(q).find() || q.matches(".*\\b(?:red|orange)(?:'s)? crystal\\b.*")
 				&& q.matches(".*\\b(?:where|find|earn|unlock|claim|obtain|get|reach|receive|trust(?:ed)?|qualify|requirements?|need|last)\\b.*")))
@@ -196,7 +210,8 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.INDIGO || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
+		if (topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
+				|| topic == Topic.INDIGO || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
 				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
@@ -324,6 +339,17 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.TULIPS) return (log.contains(HarbourOrders.Job.FLOWERS.key()) ? "" : "The trader prefers discretion. So do I. ")
+				+HarbourOrders.tulipTrail(log);
+		if (topic == Topic.INFIRMARY) return (SecondPulse.started(log) ? "" : "Take Yellow’s gate. Listen for the beat below. ")
+				+SecondPulse.guide(log);
+		if (topic == Topic.TREASURY) {
+			String desk=CrystalTreasury.DESK.toShortString();
+			if (middle && Math.hypot(x-CrystalTreasury.DESK.getX(),z-CrystalTreasury.DESK.getZ())<6)
+				return "Use the desk or any glass lens empty-handed. ◆ means carried, ◇ a gift claimed, + a throne rubbing alone. Only you see the tally. The Ender chest opposite keeps your stones safe.";
+			return "Between Indigo and Violet in the Rainbow Hub. Use the copper desk at "+desk
+					+" or any of the seven glass lenses with an empty hand. They count what you carry. Stash the rest in the Ender chest opposite at "+CrystalTreasury.CHEST.toShortString()+".";
+		}
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,log));
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);

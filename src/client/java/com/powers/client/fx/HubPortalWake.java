@@ -103,10 +103,29 @@ final class HubPortalWake {
 		return arches;
 	}
 
+	// Unroll each side of the arch along its own tangent. At a stair corner the block
+	// normal changes, but the two faces must share an atlas edge and the same tiny lift.
+	static List<Face> strips(int dx,int dz) {
+		var faces=new ArrayList<Face>();
+		for (int u=dx-8;u<=dx+8;u++) for (int v=dz-8;v<=dz+8;v++) {
+			if (!ring(u,v)) continue;
+			for (Direction side:Direction.Plane.HORIZONTAL) {
+				int nx=side.getStepX(),nz=side.getStepZ();
+				if (ring(u+nx,v+nz)) continue;
+				int outward=Integer.signum(nx*dx+nz*dz);
+				int sx=outward*Integer.signum(dx),sz=outward*Integer.signum(dz);
+				// U runs from this corner to (x0+nz, z0-nx), one strip even at a bend.
+				int x0=u+(1+nx-nz)/2,z0=v+(1+nz+nx)/2;
+				faces.add(new Face(HUB_X+u,HUB_Z+v,nx,nz,sx,sz,x0*sz-z0*sx,Math.abs(u*dz-v*dx)*.007f));
+			}
+		}
+		return faces;
+	}
+
 	private static final class Arch {
 		final int x,z;
 		final Identifier ebb,flood;
-		final List<Face> faces = new ArrayList<>();
+		final List<Face> faces;
 		int linger;
 		float last,fill;
 		int[] mask;
@@ -116,14 +135,7 @@ final class HubPortalWake {
 			z=HUB_Z+dz;
 			ebb=PowersMod.id("block/kingdom_portal_"+colour+"_ebb");
 			flood=PowersMod.id("block/kingdom_portal_"+colour+"_flood");
-			for (int u=dx-8;u<=dx+8;u++) for (int v=dz-8;v<=dz+8;v++) {
-				if (!ring(u,v)) continue;
-				for (Direction side:Direction.Plane.HORIZONTAL) {
-					int nx=side.getStepX(),nz=side.getStepZ();
-					if (!ring(u+nx,v+nz)) faces.add(new Face(HUB_X+u,HUB_Z+v,nx,nz,
-							Math.abs(u*dz-v*dx)*.007f));
-				}
-			}
+			faces=strips(dx,dz);
 		}
 
 		void reset() { linger=0; last=fill=0; mask=null; }
@@ -233,17 +245,16 @@ final class HubPortalWake {
 
 	// Each strip rides just outside the faint model. Keep complete cells in their
 	// original shape and soften only the front of the rising tide.
-	private record Face(int x,int z,int nx,int nz,float delay) {
+	record Face(int x,int z,int nx,int nz,int sx,int sz,int column,float delay) {
 		void draw(VertexConsumer out,Vec3 eye,int bits,float fill,boolean still,TextureAtlasSprite ebb,TextureAtlasSprite flood) {
-			float cx=(float)(x+.5-eye.x)+nx*.502f,cz=(float)(z+.5-eye.z)+nz*.502f;
+			double cx=x+.5-eye.x+nx*.5+sx*.002,cz=z+.5-eye.z+nz*.5+sz*.002;
 			if (cx*nx+cz*nz>=0) return;
-			float x0=cx-nz*.5f,x1=cx+nz*.5f,z0=cz+nx*.5f,z1=cz-nx*.5f;
+			float x0=(float)(cx-nz*.5),x1=(float)(cx+nz*.5),z0=(float)(cz+nx*.5),z1=(float)(cz-nx*.5);
 			for (int y=0;bits!=0;y++,bits>>>=1) {
 				if ((bits&1)==0) continue;
 				float rise=fill*26-delay-y;
 				if (!still && rise<=0) break;
 				int low=colour(still ? fill : rise*.5f), high=colour(still ? fill : (rise-1)*.5f);
-				int column=nx*z-nz*x;
 				var s=(((column>>2)^(y>>2))&1)==0 ? ebb : flood;
 				float du=(s.getU1()-s.getU0())*.25f, dv=(s.getV1()-s.getV0())*.25f;
 				float u=s.getU0()+du*(column&3), v=s.getV1()-dv*(y&3);

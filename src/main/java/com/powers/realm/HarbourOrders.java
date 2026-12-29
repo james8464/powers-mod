@@ -3,13 +3,17 @@ package com.powers.realm;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.power.state.GlobalTimeStopManager;
+import com.powers.protection.PowerProtection;
 import com.powers.realm.worldgen.RealmAtlas;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +33,8 @@ import java.util.regex.Pattern;
 public final class HarbourOrders {
 	private static final String PICKUP = "coppercross_baker";
 	public static final BlockPos BAKER = at(-132,7,-295);
+	static final BlockPos TRADER = at(-356,28,-310), QUAY_CHEST = at(-115,6,-332);
+	static final String NOTE = "coppercross_tulip_note", STEMS = "coppercross_tulip_stems";
 
 	private HarbourOrders() {}
 
@@ -102,8 +108,40 @@ public final class HarbourOrders {
 	private static String directions(Job job,List<String> log) {
 		if (job==Job.GUARD) return (log.contains(PICKUP) ? "Crafted cookies work too. "
 				: "Use a brush on the baker’s bell at "+BAKER.toShortString()+" for four cookies. ")+job.instruction;
-		if (job==Job.FLOWERS) return job.instruction+" Pick them on the island or bring them from home.";
+		if (job==Job.FLOWERS) return job.instruction+" Pick them on the island or bring them from home."
+				+(log.contains(STEMS) ? "" : " "+tulipTrail(log));
 		return job.instruction;
+	}
+
+	public static String tulipTrail(List<String> log) {
+		if (log.contains(Job.FLOWERS.key)) return "Your tulips are at the gazebo. "+next(log);
+		if (log.contains(STEMS)) return Job.FLOWERS.instruction;
+		if (log.contains(NOTE)) return "Brush the chest beside two barrels on the quay behind the fish market at "
+				+QUAY_CHEST.toShortString()+".";
+		return "For three tulips, brush the crafting table by the potted tulip upstairs in the Warden’s hall at "
+				+TRADER.toShortString()+".";
+	}
+
+	// The chest is a landmark. Neither open its inventory nor change it for other visitors.
+	private static void tulips(ServerPlayer player,BlockPos pos) {
+		if (!OrangeInquiry.allowed(player,pos) || !PowerProtection.mayRitual(player,player.level(),player.blockPosition())) return;
+		var data=PlayerPowers.get(player);
+		var log=data.realmMemories();
+		String line="";
+		if (!log.contains(Job.FLOWERS.key)) {
+			if (TRADER.equals(pos) && data.discoverRealmMemory(NOTE)) {
+				line="A folded note · I meant to ask you downstairs. Too many faces at that table. "
+						+"I saved three orange tulips for the fleet. ";
+			} else if (QUAY_CHEST.equals(pos) && log.contains(NOTE) && !log.contains(STEMS)) {
+				var stems=new ItemStack(Job.FLOWERS.item,3);
+				if (!roomFor(player,0,stems,false) || !data.discoverRealmMemory(STEMS)) return;
+				player.getInventory().placeItemBackInInventory(stems,Prediction.SERVER_ONLY);
+				player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.CHEST_OPEN),
+						SoundSource.BLOCKS,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,.5F,1.12F,player.getRandom().nextLong()));
+				line="Three orange tulips wrapped in the trader’s tally. Add seven of your own. ";
+			}
+		}
+		tell(player,line+tulipTrail(data.realmMemories()));
 	}
 
 	// A client predicting placement of the wool or the planks would obscure the drop-off.
@@ -113,7 +151,9 @@ public final class HarbourOrders {
 			if (hand!=InteractionHand.MAIN_HAND) return InteractionResult.PASS;
 			var pos=hit.getBlockPos();
 			if (OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
-					|| ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos) || LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos) || com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;
+					|| SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
+					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos)
+					|| com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;
 			boolean handled=player instanceof ServerPlayer server ? use(server,pos) : matches(player,pos);
 			return handled ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
@@ -122,13 +162,15 @@ public final class HarbourOrders {
 	private static boolean matches(Player player,BlockPos pos) {
 		if (pos.getZ()>-4480 || pos.getZ()<-4570) return false;
 		boolean storm=DryStorm.site(pos);
-		if (!storm && (pos.getX()<950 || pos.getX()>1200)) return false;
+		if (!storm && !TRADER.equals(pos) && (pos.getX()<950 || pos.getX()>1200)) return false;
 		var held=player.getMainHandItem();
 		boolean brush=held.is(Items.BRUSH);
 		if (!brush && (!player.isShiftKeyDown() || held.isEmpty())) return false;
 		if (!player.isAlive() || player.isSpectator() || RealmAtlas.of(player.level())!=RealmAtlas.BETWEEN
 				|| !player.isWithinBlockInteractionRange(pos,0)) return false;
 		if (storm) return brush && DryStorm.intact(player.level(),pos);
+		if (TRADER.equals(pos) || QUAY_CHEST.equals(pos)) return brush && player.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)
+				&& player.level().getBlockState(pos).is(TRADER.equals(pos) ? Blocks.CRAFTING_TABLE : Blocks.CHEST);
 		if (brush && BAKER.equals(pos)) return player.level().getBlockState(pos).is(Blocks.BELL);
 		for (var job : Job.ALL)
 			if (job.pos.equals(pos)) return (brush || job.accepts(held)) && player.level().getBlockState(pos).is(job.block);
@@ -140,6 +182,10 @@ public final class HarbourOrders {
 		if (GlobalTimeStopManager.rejectIfStopped(player)) return true;
 		if (DryStorm.site(pos)) {
 			DryStorm.brush(player,pos);
+			return true;
+		}
+		if (TRADER.equals(pos) || QUAY_CHEST.equals(pos)) {
+			tulips(player,pos);
 			return true;
 		}
 		var held=player.getMainHandItem();

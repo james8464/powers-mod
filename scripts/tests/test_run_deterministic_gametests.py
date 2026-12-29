@@ -49,12 +49,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_596_server_tests(self):
+    def test_repository_inventory_matches_the_registered_599_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(596, len(registered))
+        self.assertEqual(599, len(registered))
         self.assertIn("powers-gametest:orange_inquiry_game_tests_the_hall_shelters_its_guests", registered)
         self.assertIn("powers-gametest:glass_lesson_game_tests_two_readers_trace_the_rescue", registered)
+        self.assertIn("powers-gametest:crystal_ledger_game_tests_personal_sockets_never_deposit_or_share", registered)
+        self.assertIn("powers-gametest:second_pulse_game_tests_two_keepers_choose_at_the_same_heart", registered)
+        self.assertIn("powers-gametest:tulip_trail_game_tests_three_stems_still_need_seven_more", registered)
         self.assertIn("powers-gametest:chamber_gifts_game_tests_each_chamber_trusts_its_own_visitor", registered)
         self.assertIn("powers-gametest:keepers_escape_game_tests_the_keeper_follows_only_his_escort", registered)
         self.assertIn("powers-gametest:rainbow_rescue_game_tests_fused_crystal_requires_all_fares_and_the_right_mode", registered)

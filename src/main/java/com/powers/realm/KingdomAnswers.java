@@ -43,7 +43,7 @@ public final class KingdomAnswers {
 		return null;
 	}
 
-	static Item stone(ColourKingdom k) {
+	public static Item stone(ColourKingdom k) {
 		return switch (k) {
 			case RED -> PowersItems.RED_CRYSTAL;
 			case ORANGE -> PowersItems.ORANGE_CRYSTAL;

@@ -69,7 +69,8 @@ public final class SevenFares {
 			String address=switch (k) {
 				case RED -> "Look for the crane at 131, −4093. The stair behind the armour display goes up to the clerks’ loft.";
 				case ORANGE -> "Follow the wet cloth to the dye house at 1037, −4093. The best view is from the drying racks.";
-				case YELLOW -> "Cut through the grain exchange at 1037, −3187. The clock stair is inside.";
+				case YELLOW -> "The clock stair is inside the grain exchange at 1037, −3187."
+						+SecondPulse.invitation(PlayerPowers.get(player).realmMemories());
 				case GREEN -> "Enter the mill from the east. The granary stair at 1283, −2049 leads up to the loft.";
 				case BLUE -> "Our ship is in dry dock at −1021, −1789. Take the gangway across the trench.";
 				case INDIGO -> "Two flights to the lens at −1267, −3187. We saw the empty boat from up there.";

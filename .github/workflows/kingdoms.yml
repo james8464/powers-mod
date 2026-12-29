@@ -26,6 +26,9 @@ on:
       - 'src/**/SunspireDecoy*.java'
       - 'src/**/Larkspur*.java'
       - 'src/**/KeepersEscape*.java'
+      - 'src/**/CrystalLedger*.java'
+      - 'src/**/SecondPulse*.java'
+      - 'src/**/TulipTrail*.java'
       - 'src/**/ChamberGifts*.java'
       - 'src/**/Rainbow*.java'
       - 'src/**/SevenFares*.java'
@@ -64,8 +67,8 @@ jobs:
         env:
           POWERS_RUNTIME_WORKER: 'true'
         run: |
-          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(chamber_gifts_|rainbow_rescue_|keepers_escape_|indigo_passage_|still_sea_trial_|larkspur_|sunspire_decoy_game_tests_|glass_lesson_game_tests_|living_force_game_tests_broken_force_branches_|orange_inquiry_game_tests_|dry_storm_game_tests_|temple_(door|flight|rite)_game_tests_|vault_(wake|passage)_game_tests_|harbour_orders_game_tests_|kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_(seven_thrones_|both_heralds_lock_|two_aimed_bolts_)|shadow_watch_game_tests_(hunt_|two_players_|watch_guards_|orders_wait_)|powers_game_tests_(time_shift_can_move_|artifact_time_shift_))')
-          test "${#names[@]}" -eq 42
+          mapfile -t names < <(python3 scripts/run_deterministic_gametests.py --list | grep -E ':(crystal_ledger_|tulip_trail_|second_pulse_|chamber_gifts_|rainbow_rescue_|keepers_escape_|indigo_passage_|still_sea_trial_|larkspur_|sunspire_decoy_game_tests_|glass_lesson_game_tests_|living_force_game_tests_broken_force_branches_|orange_inquiry_game_tests_|dry_storm_game_tests_|temple_(door|flight|rite)_game_tests_|vault_(wake|passage)_game_tests_|harbour_orders_game_tests_|kingdom_(passage|defender|portal_terrain)_game_tests_|conversion_rite_game_tests_life_bloom_|first_vessel_telegraph_game_tests_(seven_thrones_|both_heralds_lock_|two_aimed_bolts_)|shadow_watch_game_tests_(hunt_|two_players_|watch_guards_|orders_wait_)|powers_game_tests_(time_shift_can_move_|artifact_time_shift_))')
+          test "${#names[@]}" -eq 45
           args=()
           for name in "${names[@]}"; do args+=(--test-id "$name"); done
           python3 scripts/run_deterministic_gametests.py --log-dir build/kingdom-tests "${args[@]}"

@@ -31,6 +31,7 @@ final class PrismCourt {
 		gallery(c);
 		FerryArches.jewels(c,BAND,LENS);
 		if (c.near(-29,-29,29,29)) HubPlatform.paint(c);
+		CrystalTreasury.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
 		HubWood.paint(c);

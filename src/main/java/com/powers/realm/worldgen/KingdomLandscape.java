@@ -148,6 +148,7 @@ final class KingdomLandscape {
 				Larkspur.paint(c);
 				LarkspurKeep.paint(c);
 				SnowCellar.paint(c);
+				SecondPulseHall.paint(c);
 			}
 			if (c.index==1) {
 				CopperHarbour.paint(c);

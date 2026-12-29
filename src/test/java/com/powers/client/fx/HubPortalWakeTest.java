@@ -41,4 +41,30 @@ class HubPortalWakeTest {
 			assertFalse(HubPortalWake.panel(wx,86,wz,hue));
 		}
 	}
+
+	@Test
+	void theCurrentContinuesAroundEveryBendOnBothSidesOfEachArch() {
+		for (var k:ColourKingdom.ALL) checkStrips(k.gateX(),k.gateZ());
+		checkStrips(0,52);
+	}
+
+	private static void checkStrips(int dx,int dz) {
+		var strips=HubPortalWake.strips(dx,dz);
+		int joins=0,bends=0;
+		for (var a:strips) {
+			// Match the right vertex to its neighbour's left vertex in half-block units.
+			int x=2*a.x()+a.nx()+a.nz(),z=2*a.z()+a.nz()-a.nx();
+			for (var b:strips) {
+				if (x!=2*b.x()+b.nx()-b.nz() || z!=2*b.z()+b.nz()+b.nx()) continue;
+				assertEquals(a.column()+1,b.column(),a::toString);
+				assertEquals(a.sx(),b.sx());
+				assertEquals(a.sz(),b.sz());
+				assertEquals(1,a.sx()*a.nx()+a.sz()*a.nz());
+				joins++;
+				if (a.nx()!=b.nx()) bends++;
+			}
+		}
+		assertEquals(strips.size()-2,joins); // One open chain on each side.
+		assertEquals(dx!=0 && dz!=0,bends>0);
+	}
 }

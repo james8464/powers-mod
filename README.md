@@ -212,6 +212,12 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **Containing Darkness** · Stack up to three full glass blocks directly on a solid gold block. New Darkness cannot spread into those three through any face. Use clear, stained or tinted glass. The sill must remain intact. Seal the sides and corners too. The aura passes through, and the barrier cannot cure an infection.
 
+**[The Second Pulse](docs/quality/second-pulse.md)** · Visit the treasury between Indigo and Violet in the Rainbow Hub. Use the copper desk at **−18, 65, −3072** empty-handed to check carried and stored colours, throne rubbings and gifts. The seven lenses reflect your inventory. Use the Ender chest opposite at **−20, 65, −3078** to put anything away.
+
+In Coppercross, brush the crafting table at **804, 92, −4526**, then the quay chest at **1045, 70, −4548** for three orange tulips. Add seven and deliver all ten together. At the winch, slide down the vines at **882, 89, −4567**. After the lava jumps, cross either narrow stone span. If you fall, take the west ladder between them. The north route avoids both hazards.
+
+In Sunspire, read the lectern at **1172, 65, −2925**. Descend under the grain hoist. Touch the redstone heart at **1195, 56, −2928** empty-handed. Put Yellow in your offhand, keep the main hand empty and crouch-use one block. Gold on the left heals you and one eligible friend crouching on lapis for 30 seconds. Obsidian grants Strength II for 90 seconds and reveals you through walls for 30. Each player chooses once and keeps Yellow.
+
 **[Two stones](docs/quality/two-stones.md)** · Behind Orange Avenue, climb to the winch at **880, 76, −4541**. Descend around the shaft. Jump the obsidian or take the dry north passage. Go east under the harbour to **943, 45, −4551**. Solve the Missing Seal or complete all six harbour deliveries to earn Orange.
 
 The smith leaves last. Bring all six other colours in your inventory or offhand, or take the six other throne rubbings. Outside Ember Lodge, follow the rose walk west to the lilacs at **−80, 73, −4538**. Take the stairs to **−81, 58, −4560**. For either gift, use the coloured glass or its lodestone with an empty main hand. Each player can claim once at each site and keeps the other stones. Recipes still work.
@@ -923,6 +929,6 @@ Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source co
 
 ### Combat compatibility and stress tests
 
-See [Two stones](docs/quality/two-stones.md) for the current Hub and the crystal chambers, [Crossing](docs/quality/crossing.md) for the harbour, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
+See [The Second Pulse](docs/quality/second-pulse.md) for the current Hub and mine, [Two stones](docs/quality/two-stones.md) for the crystal chambers, [Crossing](docs/quality/crossing.md) for the harbour, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.
