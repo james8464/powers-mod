@@ -41,7 +41,8 @@ public final class OrangeInquiry {
 			+"I mended my seal with a ferry nail. Darkness bled down the shank into the wax. "
 			+"By the time the seal went missing, I’d stamped a parcel for every house.\n"
 			+"Stand beside this lectern and raise Forcefield to shelter players inside the hall. Crouch to decline.\n"
-			+"The smith’s account · Brush the throne copper in Emberwatch at "+SevenFares.copper(ColourKingdom.RED)+".";
+			+"The smith’s account · Brush the throne copper in Emberwatch at "+SevenFares.copper(ColourKingdom.RED)+".\n"
+			+"Two neighbours were taken to Glass Wood. Follow the path north from 814, 80, -4541 and brush the bell.";
 
 	private record Witness(BlockPos door,String key,String reply) {}
 	private static Witness at(int x,int y,int z,String name,String line) {
@@ -106,7 +107,7 @@ public final class OrangeInquiry {
 		return false;
 	}
 
-	private static boolean allowed(ServerPlayer player,BlockPos pos) {
+	static boolean allowed(ServerPlayer player,BlockPos pos) {
 		var level=player.level();
 		return !GlobalTimeStopManager.rejectIfStopped(player) && !MagicUseGate.timeLocked(player)
 				&& !MindSessionManager.blocksOrdinaryMagic(player.getUUID()) && !AmethystDampening.update(player)

@@ -12,12 +12,15 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import com.powers.PowersParticles;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +39,8 @@ import java.util.Optional;
 public final class ForceGrowth {
 	static final int MAX_STEPS = 24;
 	static final int PER_CHUNK = 512;
+	private static final TagKey<Block> QUARANTINE_GLASS =
+			TagKey.create(Registries.BLOCK, PowersMod.id("quarantine_glass"));
 
 	record Imprint(int cell, BlockState original, boolean darkness, Optional<Direction> towardSource, int depth) {
 		static final Codec<Imprint> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -123,6 +128,7 @@ public final class ForceGrowth {
 				|| chunk.getAttachedOrElse(ROOTS, Map.of()).size() >= PER_CHUNK) return false;
 		BlockState state = level.getBlockState(target);
 		if (LivingForceKind.from(state) != null || !eligible(level, target, state)
+				|| (kind == LivingForceKind.DARKNESS && state.is(QUARANTINE_GLASS) && goldSill(chunk, target))
 				|| AmethystDampening.findPoweredWard(level, target).isPresent()
 				|| !PowerProtection.mayAffectBlock(caster, level, target)
 				|| level.getBlockState(target) != state) return false;
@@ -133,6 +139,17 @@ public final class ForceGrowth {
 		updated.put(id, new Imprint(id, state, kind == LivingForceKind.DARKNESS, Optional.ofNullable(towardSource), depth));
 		chunk.setAttached(ROOTS, Map.copyOf(updated));
 		return true;
+	}
+
+	/** Only check a new infection. Repairing the sill neither purges nor traps an existing branch. */
+	private static boolean goldSill(LevelChunk chunk, BlockPos glass) {
+		var below = glass.mutable();
+		for (int i = 0; i < 3; i++) {
+			BlockState support = chunk.getBlockState(below.move(Direction.DOWN));
+			if (support.is(Blocks.GOLD_BLOCK)) return true;
+			if (!support.is(QUARANTINE_GLASS)) return false;
+		}
+		return false;
 	}
 
 	private static final Direction[] FACES = { Direction.UP, Direction.NORTH, Direction.EAST,

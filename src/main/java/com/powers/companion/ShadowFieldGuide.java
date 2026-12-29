@@ -5,6 +5,7 @@ import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.DryStorm;
+import com.powers.realm.GlassLesson;
 import com.powers.realm.HarbourOrders;
 import com.powers.realm.OrangeInquiry;
 import com.powers.realm.SevenFares;
@@ -22,7 +23,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -66,6 +67,17 @@ final class ShadowFieldGuide {
 	private static final Pattern ORIGIN = Pattern.compile("\\b(?:from|spread|enter(?:ed)?|arrive[ds]?|start(?:ed)?|begin|began|reach(?:ed)?|get into)\\b");
 	private static final Pattern WITNESS = Pattern.compile("(?:who (?:else )?(?:saw|witnessed) (?:it|that)"
 			+ "|what (?:was stolen|went missing)|who(?:'s| is) (?:my |the )?next witness|which door next)[?!. ]*");
+	private static final Pattern BASIN = Pattern.compile("\\b(?:glass ?woods?|gold(?:en)? (?:basin|pit|sill)"
+			+ "|(?:gold(?: and |-and-))?glass (?:prison|enclosure|pit|quarantine)|(?:quarantine|containment) (?:glass|house|pit|basin)"
+			+ "|glass (?:on|above|over) (?:a )?gold|gold (?:under|beneath) (?:the )?glass)\\b");
+	private static final Pattern CONTAIN = Pattern.compile("\\b(?:(?:hold back|contain|stop|prevent|block|keep|quarantine) "
+			+ "(?:the )?(?:spread of (?:the )?darkness|darkness(?:'s)? (?:from )?(?:spread(?:ing)?|growth|growing))"
+			+ "|(?:contain|quarantine|hold back) (?:the )?darkness(?=[?!. ]*$)"
+			+ "|protect (?:my |the )?(?:stained |tinted )?glass(?: from (?:the )?darkness)?(?=[?!. ]*$))\\b");
+	private static final Pattern RESCUE = Pattern.compile("(?:who was rescued|did (?:they|both neighbou?rs) survive"
+			+ "|(?:does|did|can) (?:it|that|this) cure (?:the )?darkness)[?!. ]*");
+	private static final Pattern ASK_GLASS = Pattern.compile("^(?:how|where|what|which|who|why|is|do|does|did|"
+			+ "will (?:the|gold|glass|a)|(?:can|could) (?:i|we|a|the|gold|glass|you tell me)|directions|tell me|show me)\\b");
 
 	private ShadowFieldGuide() {}
 
@@ -87,6 +99,14 @@ final class ShadowFieldGuide {
 				|| ORANGE.matcher(q).find() && (OUTBREAK.matcher(q).find() || q.contains("darkness") && ORIGIN.matcher(q).find());
 	}
 
+	private static boolean glassLesson(String q) {
+		if (RESCUE.matcher(q).matches()) return true;
+		boolean place = BASIN.matcher(q).find();
+		if (!place && !CONTAIN.matcher(q).find()) return false;
+		if (place && BASIN.matcher(q.replaceFirst("^the ", "").replaceFirst("[?!. ]+$", "")).matches()) return true;
+		return ASK_GLASS.matcher(q).find() && !BODY.matcher(q).find() && !(FOE.matcher(q).find() && MOVE.matcher(q).find());
+	}
+
 	static Topic topic(String line) {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
@@ -94,6 +114,7 @@ final class ShadowFieldGuide {
 		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
 				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
 						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
+		if (glassLesson(q)) return Topic.GLASS;
 		if (q.matches("^(?:someone|somebody|the warden|i heard|did|has|was)\\b.*") && inquiry(q)
 				|| q.matches("(?:the )?(?:orange (?:village|avenue|infection)|warden'?s hall|missing seal|door knocking)[?!. ]*"))
 			return Topic.INQUIRY;
@@ -130,7 +151,7 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.INQUIRY || topic == Topic.HUB || topic == Topic.STORM || topic == Topic.TEMPLE
+		if (topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB || topic == Topic.STORM || topic == Topic.TEMPLE
 				|| topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
@@ -216,6 +237,10 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.GLASS) {
+			if (RESCUE.matcher(normalize(question)).matches() && !GlassLesson.started(log)) return "";
+			return GlassLesson.guide(log);
+		}
 		if (topic == Topic.INQUIRY) {
 			if (WITNESS.matcher(normalize(question)).matches() && !OrangeInquiry.started(log)) return "";
 			return OrangeInquiry.guide(log);

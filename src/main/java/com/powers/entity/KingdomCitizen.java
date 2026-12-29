@@ -1,6 +1,7 @@
 package com.powers.entity;
 
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.GlassLesson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -77,9 +78,10 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 	@Override protected void pushEntities() {}
 
 	@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-		if (!player.getItemInHand(hand).isEmpty()) return super.mobInteract(player, hand);
+		boolean asking = player.getItemInHand(hand).isEmpty();
+		if (!asking && !GlassLesson.offer(player, this, hand)) return super.mobInteract(player, hand);
 		// A deliberate question must still work if another visitor just received a wave.
-		if (player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {
+		if (asking && player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {
 			visitor.sendSystemMessage(com.powers.realm.SevenFares.localAdvice(visitor, kingdom()));
 		}
 		if (level() instanceof ServerLevel && tickCount >= nextGreeting) {

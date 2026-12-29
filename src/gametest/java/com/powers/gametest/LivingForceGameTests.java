@@ -197,7 +197,47 @@ public final class LivingForceGameTests {
 			helper.randomTick(tip);
 			helper.assertBlockPresent(Blocks.STONE, tip);
 		}
+		assertQuarantineWindow(helper);
 		helper.succeed();
+	}
+
+	private static void assertQuarantineWindow(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var sill = new BlockPos(3, 1, 5);
+		var top = sill.above(3);
+		var source = top.east();
+		helper.setBlock(sill, Blocks.GOLD_BLOCK);
+		helper.setBlock(sill.above(), Blocks.GLASS);
+		helper.setBlock(sill.above(2), Blocks.STAINED_GLASS.orange());
+		helper.setBlock(top, Blocks.TINTED_GLASS);
+		for (int i = 1; i <= 3; i++) {
+			helper.assertFalse(ForceGrowth.blight(level, null, helper.absolutePos(sill.above(i))),
+					"Darkness seeded a sealed glass block at height " + i);
+		}
+		helper.setBlock(top.above(), Blocks.GLASS);
+		helper.assertTrue(ForceGrowth.blight(level, null, helper.absolutePos(top.above())),
+				"Gold protected glass four blocks up");
+		helper.setBlock(top.above(), Blocks.AIR);
+		helper.setBlock(top.below(), Blocks.AIR);
+		helper.assertTrue(ForceGrowth.blight(level, null, helper.absolutePos(top)), "Gold bridged an air gap");
+		helper.setBlock(top, Blocks.TINTED_GLASS);
+		helper.setBlock(top.below(), Blocks.STAINED_GLASS.orange());
+
+		helper.setBlock(source, PowersBlocks.DARKNESS);
+		for (int i = 0; i < 96; i++) helper.randomTick(source);
+		helper.assertBlockPresent(Blocks.TINTED_GLASS, top);
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, source);
+		helper.setBlock(sill, Blocks.STONE);
+		for (int i = 0; i < 192 && !helper.getBlockState(top).is(PowersBlocks.DARKNESS); i++) helper.randomTick(source);
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, top);
+		helper.setBlock(sill, Blocks.GOLD_BLOCK);
+		helper.randomTick(top);
+		helper.assertBlockPresent(PowersBlocks.DARKNESS, top);
+		helper.setBlock(source, Blocks.AIR);
+		helper.randomTick(top);
+		helper.assertBlockPresent(Blocks.TINTED_GLASS, top);
+		helper.assertTrue(ForceGrowth.seed(level, null, helper.absolutePos(top), LivingForceKind.PURE_LIGHT),
+				"The gold sill suppressed Pure Light");
 	}
 
 	@GameTest

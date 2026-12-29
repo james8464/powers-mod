@@ -11,6 +11,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,17 +25,50 @@ final class KingdomPopulation {
 	private static final int BUDGET = 8;
 	private static final int MAX_TRIES = 24;
 
-	record Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo) {
+	record Workshop(BlockPos door, Item goods) {
+		boolean present(BlockState sill, BlockState lower, BlockState upper) {
+			return sill.is(Blocks.SMOOTH_STONE) && DoorBlock.isWoodenDoor(lower)
+					&& lower.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+					&& lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).equals(upper);
+		}
+	}
+
+	record Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo,
+				Workshop workshop) {
+		Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo) {
+			this(kingdom, feet, eastWest, terrace, id, cargo, null);
+		}
+
 		boolean near(BlockPos player) {
 			return feet.distSqr(player) <= RADIUS * RADIUS;
 		}
 	}
 
+	private static final List<Home> AVENUE = List.of(
+			workshop("weaver", 894, 77, -4526, Items.WOOL.orange()),
+			workshop("grower", 894, 77, -4506, Items.APPLE),
+			workshop("clockmaker", 860, 79, -4526, Items.CLOCK),
+			workshop("apothecary", 860, 79, -4506, Items.GLASS_BOTTLE),
+			workshop("painter", 828, 79, -4526, Items.BRUSH),
+			workshop("baker", 828, 79, -4506, Items.BREAD));
 	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
 
 	private KingdomPopulation() {}
 
 	static List<Home> streets(ColourKingdom k) { return STREETS.get(k.ordinal()); }
+
+	private static Home workshop(String trade, int x, int y, int z, Item goods) {
+		var door = new BlockPos(x, y, z);
+		// Stand at the edge of the crossing, five blocks from the knock and in its chunk.
+		var feet = door.offset(-1, 0, z == -4526 ? 5 : -5);
+		return new Home(ColourKingdom.ORANGE, feet, true, false, "neighbour_orange_" + trade, 0,
+				new Workshop(door, goods));
+	}
+
+	static BlockPos avenueDoor(BlockPos home) {
+		for (var resident : AVENUE) if (resident.feet().equals(home)) return resident.workshop().door();
+		return null;
+	}
 
 	private static List<Home> plan(ColourKingdom k) {
 		var homes = new ArrayList<Home>();
@@ -50,6 +87,7 @@ final class KingdomPopulation {
 				add(homes, k, side, -x, 155, true);
 			}
 		}
+		if (k == ColourKingdom.ORANGE) homes.addAll(AVENUE);
 		return List.copyOf(homes);
 	}
 
@@ -94,6 +132,12 @@ final class KingdomPopulation {
 	static boolean settle(ServerLevel level, Home home, RealmLandmarkSavedData progress) {
 		String dimension = level.dimension().identifier().toString();
 		if (progress.isComplete(dimension, home.id()) || !LoadedChunks.contains(level, home.feet())) return false;
+		// Old chunks may predate the avenue. Leave the address unclaimed until a complete doorway exists.
+		if (home.workshop() != null) {
+			var door = home.workshop().door();
+			if (!LoadedChunks.contains(level, door) || !home.workshop().present(level.getBlockState(door.below()),
+					level.getBlockState(door), level.getBlockState(door.above()))) return false;
+		}
 		BlockPos pos = streetLevel(level, home);
 		if (pos == null || level.getNearestPlayer(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 3, false) != null)
 			return false;
@@ -122,6 +166,7 @@ final class KingdomPopulation {
 	}
 
 	static Item cargo(Home home) {
+		if (home.workshop() != null) return home.workshop().goods();
 		return switch (home.cargo()) {
 			case 0, 1, 2 -> Items.AIR;
 			case 3 -> Items.BREAD;

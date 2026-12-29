@@ -208,6 +208,40 @@ class ShadowFieldGuideTest {
 	}
 
 	@Test
+	void glassWoodAnswersContainmentQuestionsOnlyFromTheOwnersJournal() {
+		for (String phrase : List.of("Where is Glass Wood?", "Directions to the golden basin", "The gold-and-glass prison?",
+				"Who built the gold and glass prison?", "Where's the quarantine house?",
+				"How do I hold back Darkness spread?", "How can we stop the spread of the Darkness?",
+				"How do I keep Darkness from spreading?", "How do I protect glass?",
+				"Do gold blocks protect stained glass?", "Does the golden basin cure Darkness?")) {
+			assertEquals(GLASS,topic(phrase),phrase);
+			assertTrue(privateQuestion(parse(phrase)),phrase);
+		}
+		String rescue = "Who was rescued?";
+		assertEquals(GLASS,topic(rescue));
+		var log = new java.util.ArrayList<>(List.of("bellwake_orange_seal"));
+		assertTrue(route(GLASS,rescue,log,true,0,0).isEmpty());
+		String first = route(GLASS,"Where is Glass Wood?",log,true,0,0);
+		assertTrue(first.contains("788, 92, -4579") && !first.contains("survived"),first);
+		log.add("bellwake_glass_bell");
+		String lesson = route(GLASS,"Does it cure Darkness?",log,true,0,0);
+		assertTrue(lesson.contains("gold") && lesson.contains("glass") && !lesson.contains("survived"),lesson);
+		log.add("bellwake_glass_west");
+		String next = route(GLASS,rescue,log,true,0,0);
+		assertTrue(next.contains("788, 85, -4591") && !next.contains("survived"),next);
+		log.add("bellwake_glass_east");
+		assertTrue(route(GLASS,rescue,log,true,0,0).contains("Both neighbours survived"));
+		assertEquals(TEMPLE,topic("Who released the seven?"));
+		assertEquals(VESSEL,topic("What's the Vessel casting in Glass Wood?"));
+		assertEquals(INQUIRY,topic("How did Darkness spread to Orange?"));
+		assertEquals(NONE,topic("How do I protect glass from Thunderclap?"));
+		assertEquals(NONE,topic("How do I cure Darkness?"));
+		for (String order : List.of("cast lightning on the golden basin", "guard Glass Wood",
+				"take me to the glass prison", "could you protect the glass?"))
+			assertFalse(privateQuestion(parse(order)),order);
+	}
+
+	@Test
 	void hubAdviceUsesTheNearestCrossingWithoutReadingAheadOrTakingOverOrders() {
 		for (String phrase : List.of("How do I get back to the Rainbow Hub from Wick House?",
 				"Where's the nearest launch?", "How do I get back from Wick House?", "What does the orange beam behind Wick House do?",
