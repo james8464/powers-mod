@@ -108,17 +108,24 @@ public final class VfxGalleryFixture {
 		}
 	}
 
-	public static void clearBosses(ServerPlayer viewer) {
+	/** Discarding a tracked entity can change the live entity iterator, including via passenger removal. */
+	public static void discardTagged(ServerPlayer viewer, String tag) {
+		var matches = new ArrayList<Entity>();
 		for (Entity entity : viewer.level().getAllEntities()) {
-			if (entity.entityTags().contains("powers_vfx_ui_boss")) entity.discard();
+			if (entity.entityTags().contains(tag)) matches.add(entity);
 		}
+		for (Entity entity : matches) {
+			if (!entity.isRemoved()) entity.discard();
+		}
+	}
+
+	public static void clearBosses(ServerPlayer viewer) {
+		discardTagged(viewer, "powers_vfx_ui_boss");
 		viewer.setGameMode(GameType.SURVIVAL);
 	}
 
 	public static void clearRendererEntities(ServerPlayer viewer) {
-		for (Entity entity : viewer.level().getAllEntities()) {
-			if (entity.entityTags().contains("powers_vfx_gallery")) entity.discard();
-		}
+		discardTagged(viewer, "powers_vfx_gallery");
 	}
 
 	/** Moves the connected fixture player through the same vanilla dimension command path. */
@@ -148,9 +155,7 @@ public final class VfxGalleryFixture {
 	/** Configures actual vanilla player/vehicle state so HUD ordering is rendered by production code. */
 	public static void configureVanillaHud(ServerPlayer viewer, String state) {
 		viewer.stopRiding();
-		for (Entity entity : viewer.level().getAllEntities()) {
-			if (entity.entityTags().contains("powers_vfx_ui_mount")) entity.discard();
-		}
+		discardTagged(viewer, "powers_vfx_ui_mount");
 		viewer.setGameMode(GameType.SURVIVAL);
 		viewer.setPermanentlyInvulnerable(true);
 		viewer.setNoGravity(true);

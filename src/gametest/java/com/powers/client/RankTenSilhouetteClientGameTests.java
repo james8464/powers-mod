@@ -291,9 +291,7 @@ public final class RankTenSilhouetteClientGameTests implements FabricClientGameT
 	private static void setNearCasterBody(TestSingleplayerContext singleplayer, boolean present) {
 		singleplayer.getServer().runOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-			for (var entity : player.level().getAllEntities()) {
-				if (entity.entityTags().contains(NEAR_BODY_TAG)) entity.discard();
-			}
+			VfxGalleryFixture.discardTagged(player, NEAR_BODY_TAG);
 			if (!present) return;
 			var body = PowersEntities.POWER_TEST_ACTOR.create(player.level(), EntitySpawnReason.COMMAND);
 			if (body == null) throw new AssertionError("Could not create near caster body target");
