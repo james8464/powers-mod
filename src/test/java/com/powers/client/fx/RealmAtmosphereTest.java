@@ -1,6 +1,7 @@
 package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.powers.realm.worldgen.StillSea;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,27 @@ class RealmAtmosphereTest {
 				assertEquals(0, sample(realm, eye, 0, 0).count);
 			}
 		}
+	}
+
+	@Test
+	void mistReplacesTheForegroundOverOpenWaterAndFadesAcrossTheStrand() {
+		for (var p : new Vec3[]{Vec3.ZERO, new Vec3(8, 67, -3064), new Vec3(-2048, 80, -1232),
+				new Vec3(-736, 67, 0), new Vec3(736, 67, 0), new Vec3(8, 67, -576)}) {
+			assertEquals(0, StillSea.openWater(p.x, p.z));
+		}
+		assertEquals(.5, StillSea.openWater(8, 616), 1e-6);
+		assertEquals(.5, StillSea.openWater(-776, 0), 1e-6);
+		assertEquals(.5, StillSea.openWater(8, -1192), 1e-6);
+		var sea = RealmAtmosphere.BETWEEN;
+		var eye = new Vec3(8.5, 66.62, 928.5);
+		assertEquals(1, StillSea.openWater(eye.x, eye.z));
+		var mist = sample(sea, eye, 0, 1);
+		assertEquals(mist, sample(sea, eye, 0, 1));
+		assertNotEquals(mist.hash, sample(sea, eye, 40, 1).hash);
+		assertTrue(mist.count > 0 && mist.count <= 1024);
+		assertEquals(mist.count / 2, sample(sea, eye, 0, .25).count);
+		assertEquals(0, sample(sea, eye, 20, 0).count);
+		assertEquals(0, sample(sea, eye.add(0, 45, 0), 20, 1).count);
 	}
 
 	private record Sample(int count, int hash) {}

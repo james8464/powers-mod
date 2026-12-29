@@ -1,6 +1,7 @@
 package com.powers.realm.worldgen;
 
 import com.powers.StillMirrorBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -8,21 +9,15 @@ import static com.powers.realm.worldgen.RealmLandscape.FLOOR;
 import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static com.powers.realm.worldgen.RealmLandscape.noise;
 import static net.minecraft.world.level.block.Blocks.BEDROCK;
-import static net.minecraft.world.level.block.Blocks.BOOKSHELF;
-import static net.minecraft.world.level.block.Blocks.COBBLESTONE;
 import static net.minecraft.world.level.block.Blocks.CONCRETE;
-import static net.minecraft.world.level.block.Blocks.CRAFTING_TABLE;
-import static net.minecraft.world.level.block.Blocks.DIRT;
 import static net.minecraft.world.level.block.Blocks.GRASS_BLOCK;
-import static net.minecraft.world.level.block.Blocks.GRAVEL;
-import static net.minecraft.world.level.block.Blocks.OAK_LOG;
+import static net.minecraft.world.level.block.Blocks.LODESTONE;
 import static net.minecraft.world.level.block.Blocks.OAK_PLANKS;
-import static net.minecraft.world.level.block.Blocks.SAND;
-import static net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS;
-import static net.minecraft.world.level.block.Blocks.STONE;
 
 /** The walkable sea outside the middle atlas. No liquid updates, moving entities or particle emitters. */
-final class StillSea {
+public final class StillSea {
+	public static final int PLANE = FLOOR + 1;
+	public static final BlockPos RETURN_STONE = new BlockPos(8, FLOOR, 920);
 	private static final Direction[] FACING = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 	private static final int DEEP = -32;
 	private static final int SOUTH = 576;
@@ -32,15 +27,25 @@ final class StillSea {
 
 	private StillSea() {}
 
+	// Distances use the continuous edges of the four aligned atlas cuts. Sampling
+	// at the centre of a column preserves the same strand in previously visited worlds.
+	private static double shore(double x, double z) {
+		return Math.min(z - NORTH, Math.max(Math.abs(z) - SOUTH, Math.abs(x) - SIDE));
+	}
+
+	/** Crossfade on the way out to the sea, leaving the islands and kingdom skies alone. */
+	public static double openWater(double x, double z) {
+		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
+		return t * t * (3 - 2 * t);
+	}
+
 	static boolean paint(RealmLandscape land) {
 		if (land.realm != RealmAtlas.BETWEEN || land.minZ < NORTH) return false;
 		if (land.minZ < SOUTH && land.minZ + 15 >= -SOUTH
 				&& land.minX < SIDE && land.minX + 15 >= -SIDE) return false;
 		for (int x = land.minX; x < land.minX + 16; x++) {
 			for (int z = land.minZ; z < land.minZ + 16; z++) {
-				int shore = Math.min(z - NORTH, Math.max(Math.max(z - SOUTH, -SOUTH - 1 - z),
-						Math.max(x - SIDE, -SIDE - 1 - x)));
-				column(land, x, z, shore);
+				column(land, x, z, (int) Math.floor(shore(x + .5, z + .5)));
 			}
 		}
 		return true;
@@ -69,6 +74,10 @@ final class StillSea {
 		// An uninterrupted reflecting plane at Y=65. A distant, pale backing
 		// avoids a second visible grid at the waterline.
 		land.put(x, DEEP + 1, z, CONCRETE.lightBlue());
+		if (x == RETURN_STONE.getX() && z == RETURN_STONE.getZ()) {
+			land.put(x, FLOOR, z, LODESTONE);
+			return;
+		}
 		land.state(x, FLOOR, z, StillMirrorBlock.surface());
 		if (shore >= SHORE) fragment(land, x, z);
 	}
@@ -95,27 +104,16 @@ final class StillSea {
 			state = StillMirrorBlock.bed(reverse ? direction.getOpposite() : direction, (east ? x != a : z != b) ^ reverse);
 		} else state = object(key >>> 10);
 		land.state(x, y, z, state);
-		land.state(x, 2 * FLOOR + 1 - y, z, StillMirrorBlock.reflection(state));
+		land.state(x, 2 * PLANE - 1 - y, z, StillMirrorBlock.reflection(state));
 	}
 
 	private static BlockState object(int key) {
-		Direction facing = FACING[key >>> 8 & 3];
-		return switch (key % 22) {
-			case 0, 1, 2 -> StillMirrorBlock.chest(facing);
-			case 3, 4 -> StillMirrorBlock.furnace(facing);
-			default -> StillMirrorBlock.fragment(switch (key % 22) {
-				case 5, 6, 7 -> GRASS_BLOCK;
-				case 8, 9 -> DIRT;
-				case 10, 11 -> OAK_PLANKS;
-				case 12, 13 -> COBBLESTONE;
-				case 14, 15 -> OAK_LOG;
-				case 16 -> SPRUCE_PLANKS;
-				case 17 -> STONE;
-				case 18 -> BOOKSHELF;
-				case 19 -> GRAVEL;
-				case 20 -> SAND;
-				default -> CRAFTING_TABLE;
-			});
+		// Keep the same occupied cells and elevations. Legacy materials remain
+		// registered so an older sea can still be visited without losing its echoes.
+		return switch (key % 3) {
+			case 0 -> StillMirrorBlock.furnace(FACING[key >>> 8 & 3]);
+			case 1 -> StillMirrorBlock.fragment(GRASS_BLOCK);
+			default -> StillMirrorBlock.fragment(OAK_PLANKS);
 		};
 	}
 }

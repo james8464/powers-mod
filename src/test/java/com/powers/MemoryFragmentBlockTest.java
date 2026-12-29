@@ -63,6 +63,30 @@ class MemoryFragmentBlockTest {
 	}
 
 	@Test
+	void theFurnaceFrontKeepsItsHeadingWhileTheFloorInvertsTheTexture() throws IOException {
+		var variants = read("blockstates/memory_fragment").getAsJsonObject("variants");
+		var yaw = List.of("north", "east", "south", "west");
+		for (int i = 0; i < yaw.size(); i++) {
+			var key = "facing=" + yaw.get(i) + ",piece=furnace,reflected=";
+			var top = variants.getAsJsonObject(key + "false");
+			assertEquals("minecraft:block/furnace", top.get("model").getAsString());
+			assertEquals(90 * i, top.has("y") ? top.get("y").getAsInt() : 0);
+			assertEquals("powers:block/memory_furnace_echo", variants.getAsJsonObject(key + "true").get("model").getAsString());
+		}
+		var echo = read("models/block/memory_furnace_echo");
+		assertEquals("powers:block/memory_inverted", echo.get("parent").getAsString());
+		assertEquals("minecraft:block/furnace_front", echo.getAsJsonObject("textures").get("north").getAsString());
+		var faces = read("models/block/memory_inverted").getAsJsonArray("elements").get(0).getAsJsonObject()
+				.getAsJsonObject("faces");
+		assertEquals("#bottom", faces.getAsJsonObject("up").get("texture").getAsString());
+		assertEquals("#top", faces.getAsJsonObject("down").get("texture").getAsString());
+		for (String face : yaw) {
+			assertEquals("#" + face, faces.getAsJsonObject(face).get("texture").getAsString());
+			assertEquals(JsonParser.parseString("[0,16,16,0]"), faces.getAsJsonObject(face).get("uv"));
+		}
+	}
+
+	@Test
 	void mirrorIsOneTranslucentFaceWithoutGridLines() throws IOException {
 		var model = read("models/block/still_mirror");
 		assertFalse(model.get("ambientocclusion").getAsBoolean());

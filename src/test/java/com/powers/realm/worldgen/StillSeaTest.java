@@ -8,8 +8,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class StillSeaTest {
 	static {
@@ -38,17 +44,20 @@ class StillSeaTest {
 
 	@Test
 	void walkableSouthernApproachAndClearLanding() {
+		assertEquals(new BlockPos(8,64,920), StillSea.RETURN_STONE);
 		for (int z = 576; z <= 1024; z += 16) {
 			var tile = chunk(0, z);
 			for (int x = 4; x <= 12; x++) for (int v = z; v < z + 16; v++) {
 				assertEquals(Blocks.BEDROCK, tile.get(new BlockPos(x, -32, v)).getBlock());
 				var floor = tile.get(new BlockPos(x, 64, v));
 				assertNotNull(floor);
-				if (v >= 598) assertTrue(floor.is(Blocks.STAINED_GLASS.lightBlue()));
+				if (x == 8 && v == 920) assertTrue(floor.is(Blocks.LODESTONE));
+				else if (v >= 598) assertTrue(floor.is(Blocks.STAINED_GLASS.lightBlue()));
 			}
 			for (var pos : tile.keySet()) {
 				if (Math.abs(pos.getX() - 8) > 4 || pos.getY() <= 64) continue;
 				assertTrue(pos.getY() >= 71 && Math.abs(pos.getZ() - 928) > 8);
+				assertTrue(Math.abs(pos.getX() - 8) > 1 || Math.abs(pos.getZ() - 920) > 1);
 			}
 		}
 	}
@@ -80,9 +89,17 @@ class StillSeaTest {
 		int count = totals.values().stream().mapToInt(Integer::intValue).sum();
 		assertTrue(count >= 485 && count < 700, "Density out of range " + count);
 		assertEquals(totals.get(Blocks.WOOL.red()), totals.get(Blocks.WOOL.white()));
-		for (var material : new Block[]{Blocks.WOOL.red(), Blocks.OAK_PLANKS, Blocks.GRASS_BLOCK,
-				Blocks.CRAFTING_TABLE, Blocks.STRIPPED_OAK_WOOD, Blocks.SMOOTH_STONE})
-			assertTrue(totals.containsKey(material));
+		// The vanilla-only harness uses smooth stone for the inert furnace, and
+		// red and white wool for the two halves of each red bed.
+		var palette = Set.of(Blocks.SMOOTH_STONE, Blocks.GRASS_BLOCK, Blocks.OAK_PLANKS,
+				Blocks.WOOL.red(), Blocks.WOOL.white());
+		assertEquals(palette, totals.keySet());
+		for (var piece : palette) {
+			assertTrue(area.entrySet().stream().anyMatch(e -> e.getValue().is(piece)
+					&& e.getKey().getY() >= 66 && e.getKey().getY() < 71), "No low " + piece);
+			assertTrue(area.entrySet().stream().anyMatch(e -> e.getValue().is(piece)
+					&& e.getKey().getY() > 104), "No high " + piece);
+		}
 	}
 
 	private Map<BlockPos, BlockState> chunk(int x, int z) {

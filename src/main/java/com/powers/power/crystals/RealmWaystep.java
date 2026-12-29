@@ -54,6 +54,7 @@ public final class RealmWaystep {
 	private record Channel(RealmAtlas realm, Stop stop, Vec3 from, int entityId, UUID session, UUID body,
 			Item crystal, InteractionHand hand, int started) {
 		boolean gate() { return crystal == null; }
+		boolean indigo() { return gate() && (stop.equals(IndigoPassage.SEA) || stop.equals(IndigoPassage.FOOT)); }
 		int delay() { return gate() ? KingdomPassage.STRIKE_TICKS : WaystepRules.CHANNEL; }
 	}
 
@@ -130,13 +131,15 @@ public final class RealmWaystep {
 		} else if (!valid(player, channel) || !sourceAllowed(player)
 				|| !SafeDestinationResolver.validatePreload(player, player.level(),
 						road(stop), TravelKind.CRYSTAL).allowed()) {
-			message(player, "blocked");
+			if (channel.indigo()) IndigoPassage.failed(player,stop,"The passage is sealed.");
+			else message(player, "blocked");
 		} else {
 			PREVIEWS.remove(owner);
 			CHANNELS.put(owner, channel);
 			if (channel.gate()) {
 				message(player, "gateway", stop.name());
-				VisualLightning.spawn(player.level(), channel.from());
+				if (channel.indigo()) IndigoPassage.sparks(player,false);
+				else VisualLightning.spawn(player.level(), channel.from());
 			} else {
 				message(player, "channel", stop.name());
 				PowerFx.sound(player.level(), channel.from(), PowersSounds.RIFT_OPEN, 0.6F, pitch(realm));
@@ -215,6 +218,10 @@ public final class RealmWaystep {
 		Channel channel = CHANNELS.remove(owner);
 		ServerPlayer player = server.getPlayerList().getPlayer(owner);
 		if (player == null || channel == null || RealmAtlas.of(player.level()) != channel.realm()) return;
+		if (channel.indigo()) {
+			IndigoPassage.failed(player,channel.stop(),"The crossing slipped away.");
+			return;
+		}
 		PowerFx.cancelled(player.level(), player.position(), color(channel.realm()));
 		message(player, channel.gate() ? "withdraw" : "interrupted");
 	}
@@ -226,6 +233,7 @@ public final class RealmWaystep {
 	static Vec3 landing(ServerPlayer player, Stop stop) {
 		ServerLevel level = player.level();
 		Vec3 road = road(stop);
+		if (stop.equals(IndigoPassage.SEA) && !IndigoPassage.seaReady(level)) return null;
 		if (!KingdomPassage.intact(level, stop)) return null;
 		if (stop.equals(KingdomPassage.HUB)) return platform(player, road, 4);
 		if (stop.equals(KingdomPassage.LEGACY_HUB)) return platform(player, road, 1);
@@ -295,14 +303,11 @@ public final class RealmWaystep {
 		}
 		CHANNELS.remove(owner);
 		Vec3 target = landing(player, legacy ? KingdomPassage.LEGACY_HUB : channel.stop());
-		if (target == null) {
-			message(player, "blocked");
-			return;
-		}
-		float yaw = hub && channel.gate() ? KingdomPassage.facing(owner, target) : channel.stop().yaw();
-		if (player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
+		float yaw = target != null && hub && channel.gate() ? KingdomPassage.facing(owner, target) : channel.stop().yaw();
+		if (target == null || player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
 				yaw, hub ? -6 : 0, TeleportTransition.DO_NOTHING)) == null) {
-			message(player, "blocked");
+			if (channel.indigo()) IndigoPassage.failed(player,channel.stop(),"The far landing is unsafe.");
+			else message(player, "blocked");
 			return;
 		}
 		if (!TestingOverrides.cooldownsDisabled(owner)) LAST_STEP.put(owner, server.getTickCount());
@@ -310,6 +315,15 @@ public final class RealmWaystep {
 		if (channel.gate()) {
 			KingdomPassage.arrived(owner, channel.stop());
 			com.powers.realm.KingdomDistress.onArrival(player);
+		}
+		if (channel.indigo()) {
+			IndigoPassage.sparks(player,true);
+			if (channel.stop().equals(IndigoPassage.SEA)) {
+				com.powers.realm.StillSeaTrial.begin(player);
+				player.sendSystemMessage(Component.literal("Still Sea · Stand in the beam ahead to return to Indigo Tower.")
+						.withColor(0xC3B6F3),true);
+			} else message(player,"arrival",channel.stop().name());
+			return;
 		}
 		int rgb = color(channel.realm());
 		PowerFx.spiral(level, channel.from(), 1.1, 2.7, rgb, 22, 0);

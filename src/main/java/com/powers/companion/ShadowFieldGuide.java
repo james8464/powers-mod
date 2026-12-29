@@ -9,6 +9,7 @@ import com.powers.realm.GlassLesson;
 import com.powers.realm.HarbourOrders;
 import com.powers.realm.OrangeInquiry;
 import com.powers.realm.SevenFares;
+import com.powers.realm.StillSeaTrial;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.LarkspurSiege;
 import com.powers.realm.TempleRite;
@@ -25,7 +26,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -131,6 +132,9 @@ final class ShadowFieldGuide {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
+		if (ASK_DECOY.matcher(q).find() && q.matches(".*\\b(?:still sea|rain stair(?:case)?|(?:nightglass|indigo) (?:spire|tower|shaft|dive|trial)"
+				+ "|mirror (?:sea|floor|trial)|(?:trial|reflection|apparition) (?:of|in|on) (?:the )?middle world)\\b.*"))
+			return Topic.INDIGO;
 		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
 				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
 						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
@@ -176,7 +180,7 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
+		if (topic == Topic.INDIGO || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
 				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
@@ -278,6 +282,21 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.INDIGO) {
+			String q=normalize(question);
+			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home)\\b.*"))
+				return "Stand in the beam at 8, 65, 920. It leads to the foot of the Rain Stair. If you're still in the pool, swim south.";
+			if (q.matches(".*\\b(?:failed|failure|stuck|pool|didn't|did not|won't|wrong)\\b.*"))
+				return "Walk out south. Lose the amethyst, fold your wings and drop through the purple motes from the white rim. Stay in the water.";
+			if (q.matches(".*\\b(?:reflection|trial|shade|shadow|apparition|beat|fight|test|won|reward)\\b.*")
+					|| middle && Math.abs(x-8)<12 && Math.abs(z-928)<12)
+				return log.contains(StillSeaTrial.COMPLETE)
+						? "You let it come close. It had nothing of its own to strike with. The sea won't pay you twice."
+						: "That thing is borrowing your nerve. Empty your sword hand and stand still for three seconds. Let it come.";
+			if (middle && Math.abs(x+1262)<24 && Math.abs(z+3373)<24)
+				return "Up the east face. The white rim is your mark. Step off into the purple light and keep your wings shut.";
+			return "Go north from Nightglass. Turn west at Z -3363. The stairs climb the outside of the tower at -1262, -3373.";
+		}
 		if (topic == Topic.KEEP) return keep(question,log,middle && Math.abs(x-946)<42 && Math.abs(z+3513)<43);
 		if (topic == Topic.DECOY) return SunspireDecoy.guide(log);
 		if (topic == Topic.GLASS) {

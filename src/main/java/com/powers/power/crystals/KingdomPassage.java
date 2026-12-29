@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.powers.power.crystals.IndigoPassage.BEAM;
+import static com.powers.power.crystals.IndigoPassage.POOL;
 import static com.powers.realm.ColourKingdom.HUB_X;
 import static com.powers.realm.ColourKingdom.HUB_Z;
 import static com.powers.realm.ColourKingdom.RETURN_Z;
@@ -45,7 +47,7 @@ final class KingdomPassage {
 			ColourKingdom.VIOLET.colour(), EMBER_LODGE, 74,
 			new Panel(ColourKingdom.BLUE.x()-70, ColourKingdom.BLUE.z()-370, Direction.Axis.X, ColourKingdom.VIOLET.ordinal()));
 	private static final List<Gate> VAULT_EXIT = List.of(VAULT);
-	private static final List<Gate> BEAMS = List.of(LAUNCH, WICK);
+	private static final List<Gate> BEAMS = List.of(LAUNCH, WICK, BEAM);
 	// The destination pad is also the return gate. Rearm by leaving its apron, never by elapsed time.
 	private static final Map<UUID, Gate> HELD = new HashMap<>();
 	static final int TRIGGER = 4;
@@ -54,8 +56,8 @@ final class KingdomPassage {
 
 	private KingdomPassage() {}
 
-	static void forget(UUID owner) { HELD.remove(owner); }
-	static void clear() { HELD.clear(); }
+	static void forget(UUID owner) { HELD.remove(owner); IndigoPassage.forget(owner); }
+	static void clear() { HELD.clear(); IndigoPassage.clear(); }
 
 	private static Gate gateAt(Stop stop) {
 		for (var gate : GATES) {
@@ -75,17 +77,18 @@ final class KingdomPassage {
 	record Gate(int x, int z, int tint, Stop destination, int floorY, Panel panel) {
 		Gate(int x, int z, int tint, Stop destination, int floorY) { this(x,z,tint,destination,floorY,null); }
 
-		boolean footOnly() { return this == VAULT || this == WICK; }
+		boolean footOnly() { return this == VAULT || this == WICK || this == POOL || this == BEAM; }
 
 		boolean triggered(double px, double py, double pz) {
 			// Only the five-wide sill and the portal immediately behind it. A runner
 			// can pass through the first row during the six-tick lightning strike.
 			if (this == VAULT) return px >= x-2 && px < x+3 && pz >= z-1 && pz < z+1
 					&& Math.abs(py - floorY - 1) < .02;
+			if (this == POOL) return IndigoPassage.shaft(px,py,pz) && py < floorY+2;
 			// Stand in the beam for the full strike. Skirting the stone leaves the path open.
 			if (this == WICK) return Math.abs(py - floorY - 1) < .02 && near(px,py,pz,.4);
-			// The garden launch is a single deliberate footstep, not a proximity portal.
-			if (this == LAUNCH) return px >= x && px < x + 1 && pz >= z && pz < z + 1
+			// The whole lodestone counts, including the corners where a walker comes to rest.
+			if (this == LAUNCH || this == BEAM) return px >= x && px < x + 1 && pz >= z && pz < z + 1
 					&& Math.abs(py - floorY - 1) < .02;
 			return near(px,py,pz,TRIGGER);
 		}
@@ -100,6 +103,7 @@ final class KingdomPassage {
 		boolean present(ServerLevel level) {
 			if (!level.hasChunk(x >> 4, z >> 4)
 					|| !level.getBlockState(new BlockPos(x,floorY,z)).is(Blocks.LODESTONE)) return false;
+			if (this == POOL) return level.getBlockState(new BlockPos(x,floorY+1,z)).is(Blocks.WATER);
 			if (panel == null) return true;
 			// The central strip and the vault’s wider sill lie in the marker’s chunk.
 			int halfWidth = this == VAULT ? 2 : 0;
@@ -171,11 +175,12 @@ final class KingdomPassage {
 		Gate gate = HELD.get(player.getUUID());
 		if (gate == null || !gate.destination.equals(destination)) return false;
 		if (gate.footOnly()) return gate.triggered(player.getX(),player.getY(),player.getZ())
-				&& onFoot(player) && (gate != VAULT || awake(player)) && gate.present(player.level());
+				&& onFoot(player) && (gate != VAULT || awake(player))
+				&& (gate != POOL || IndigoPassage.wet(player)) && gate.present(player.level());
 		return gate.near(player.getX(),player.getY(),player.getZ(),gate.apron()) && gate.present(player.level());
 	}
 
-	private static boolean onFoot(ServerPlayer player) {
+	static boolean onFoot(ServerPlayer player) {
 		return !player.isPassenger() && !player.isVehicle() && !player.getAbilities().flying && !player.isFallFlying();
 	}
 
@@ -188,10 +193,11 @@ final class KingdomPassage {
 		for (var player : server.getPlayerList().getPlayers()) {
 			var id = player.getUUID();
 			boolean heartway = player.getZ() > -1408;
-			if ((heartway && !LAUNCH.near(player.getX(),player.getY(),player.getZ(),9)) || !player.isAlive() || player.isSpectator()
+			if ((heartway && !LAUNCH.near(player.getX(),player.getY(),player.getZ(),9)
+					&& !BEAM.near(player.getX(),player.getY(),player.getZ(),5)) || !player.isAlive() || player.isSpectator()
 					|| RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN
 					|| !(player.level().getChunkSource().getGenerator() instanceof RealmGenerator)) {
-				if (!HELD.isEmpty()) forget(id);
+				forget(id);
 				continue;
 			}
 			if (inTransit.contains(id)) continue;
@@ -199,8 +205,21 @@ final class KingdomPassage {
 			Gate held = HELD.get(id);
 			if (held != null) {
 				// Jumping, hovering or waiting out a ticket on the landing must never bounce a visitor.
-				if (held.footOnly() ? held.triggered(x,held.floorY+1,z) : held.near(x,held.floorY+1,z,held.apron())) continue;
+				double testY = held == POOL ? y : held.floorY+1;
+				if (held.footOnly() ? held.triggered(x,testY,z) : held.near(x,testY,z,held.apron())) continue;
 				forget(id);
+			}
+			if (IndigoPassage.descending(player,server.getTickCount())) {
+				// One attempt per descent, even when the sea or pool is damaged.
+				if (!POOL.present(player.level()) || !IndigoPassage.wet(player)) {
+					IndigoPassage.failed(player,POOL.destination,"The pool seal is broken.");
+				} else if (player.hurtTime > 0 || TravelChunkLoader.busy(id)
+						|| !player.level().isPositionEntityTicking(player.blockPosition())) {
+					IndigoPassage.failed(player,POOL.destination,"The water will not settle.");
+				} else {
+					enter(player,POOL);
+				}
+				continue;
 			}
 			if (player.isPassenger() || player.isVehicle() || player.hurtTime > 0) continue;
 			var routes = heartway || WICK.near(x,y,z,9) ? BEAMS : VAULT.triggered(x,y,z) ? VAULT_EXIT : GATES;
@@ -212,19 +231,25 @@ final class KingdomPassage {
 					player.sendSystemMessage(Component.literal(gate.destination.name()).withColor(gate.tint),true);
 				} else if (!TravelChunkLoader.busy(id) && player.level().isPositionEntityTicking(player.blockPosition())) {
 					// A direct arrival can load the lodestone before the chunk can show the bolt.
-					HELD.put(id, gate);
-					if (gate == VAULT && !awake(player)) {
-						player.sendSystemMessage(Component.literal("Brush the lapis seal in the vault to wake the watch.")
-								.withColor(gate.tint), true);
-						break;
-					}
-					// Proximity is automatic. A suppressed visitor must not take amethyst backlash.
-					if (MagicUseGate.passes(player,false,"waystep")) {
-						RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
-					}
+					enter(player,gate);
 				}
 				break;
 			}
+		}
+	}
+
+	private static void enter(ServerPlayer player, Gate gate) {
+		HELD.put(player.getUUID(), gate);
+		if (gate == VAULT && !awake(player)) {
+			player.sendSystemMessage(Component.literal("Brush the lapis seal in the vault to wake the watch.")
+					.withColor(gate.tint), true);
+			return;
+		}
+		// Proximity is automatic. A suppressed visitor must not take amethyst backlash.
+		if (MagicUseGate.passes(player,false,"waystep")) {
+			RealmWaystep.start(player,RealmAtlas.BETWEEN,gate.destination,null,null);
+		} else if (gate == POOL || gate == BEAM) {
+			IndigoPassage.failed(player,gate.destination,"The crossing is suppressed.");
 		}
 	}
 }

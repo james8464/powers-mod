@@ -371,4 +371,19 @@ class ShadowFieldGuideTest {
 		for (var command: List.of("Attack the guard on the drawbridge", "Take me to Larkspur", "Open the shield"))
 			assertNotEquals(KEEP,topic(command));
 	}
+
+	@Test
+	void theSeaRemembersRestraintWithoutSwallowingOrders() {
+		assertEquals(INDIGO,topic("Where is the Rain Stair?"));
+		assertEquals(INDIGO,topic("How can I leave the Still Sea?"));
+		assertTrue(privateQuestion(parse("How do I pass the Indigo trial?")));
+		assertEquals(NONE,topic("take me to the Still Sea"));
+		assertEquals(NONE,topic("strike the Indigo tower with lightning"));
+		assertTrue(route(INDIGO,"Where is the Still Sea?",List.of(),false,8,928).contains("Nightglass"));
+		assertTrue(route(INDIGO,"Where is the Still Sea?",List.of(),true,-1260,-3370).contains("rim"));
+		assertTrue(route(INDIGO,"What is this Still Sea?",List.of(),true,8,928).contains("three seconds"));
+		assertTrue(route(INDIGO,"How do I leave the Still Sea?",List.of(),true,8,928).contains("920"));
+		assertTrue(route(INDIGO,"What is the Still Sea trial?",List.of(com.powers.realm.StillSeaTrial.COMPLETE),
+				true,8,928).contains("twice"));
+	}
 }

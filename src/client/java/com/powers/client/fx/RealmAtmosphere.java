@@ -2,6 +2,7 @@ package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.worldgen.StillSea;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -47,6 +48,7 @@ public enum RealmAtmosphere {
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, WICK, 0xffff8220);
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, StillSea.RETURN_STONE, 0xffbfefff);
 			}
 			if (scale <= 0) return;
 			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
@@ -85,6 +87,20 @@ public enum RealmAtmosphere {
 	}
 
 	void draw(VertexConsumer out, Vec3 eye, double time, double scale) {
+		if (scale <= 0) return;
+		if (this == BETWEEN && eye.y >= StillSea.PLANE) {
+			double sea = StillSea.openWater(eye.x, eye.z);
+			if (sea > 0) {
+				double opacity = scale * sea * Math.clamp((98 - eye.y) / 20, 0, 1);
+				if (opacity > .01) {
+					silvering(out,eye,opacity,scale>=.5 ? 32 : 16);
+					fogBank(out, eye, time, opacity, false);
+					if (scale >= .5) fogBank(out, eye, time, opacity, true);
+				}
+				scale *= 1 - sea;
+				if (scale < .01) return;
+			}
+		}
 		int cx = (int) Math.floor(eye.x / 12), cz = (int) Math.floor(eye.z / 12);
 		int cy = (int) Math.floor(eye.y / 24);
 		for (int x = cx - 3; x <= cx + 3; x++) {
@@ -118,6 +134,49 @@ public enum RealmAtmosphere {
 					}
 				}
 			}
+		}
+	}
+
+	// The echo blocks otherwise read like a second sky. Shade only the underside of
+	// the sheet, with a soft falloff inside the camera fog and no change to collision.
+	private static void silvering(VertexConsumer out,Vec3 eye,double opacity,int sides) {
+		double y=StillSea.PLANE-.045-eye.y;
+		Vec3 centre=new Vec3(0,y,0), far=new Vec3(47,y,0), near=new Vec3(26,y,0);
+		for (int i=1;i<=sides;i++) {
+			double a=i*2*Math.PI/sides,x=Math.cos(a),z=Math.sin(a);
+			Vec3 inner=new Vec3(x*26,y,z*26),outer=new Vec3(x*47,y,z*47);
+			double edge=opacity*95;
+			quad(out,centre,near,inner,centre,0x122e63,opacity*118,edge,edge,opacity*118);
+			quad(out,near,far,outer,inner,0x122e63,edge,0,0,edge);
+			far=outer;
+			near=inner;
+		}
+	}
+
+	// World-height mist, visible through the sheet as well as above it. Sample two
+	// gentle waves in world space so the pale patches stay put as the camera turns.
+	private static void fogBank(VertexConsumer out, Vec3 eye, double time, double opacity, boolean high) {
+		double radius = high ? 36 : 43;
+		double height = StillSea.PLANE + (high ? 6.25 : 1.35) - eye.y;
+		double density = opacity * (high ? 21 : 70);
+		int hue = high ? 0xf1faff : 0xdcefff;
+		var upper = new Vec3(0, high ? 2.4 : 5.6, 0);
+		var lower = new Vec3(0, high ? -2 : -5, 0);
+		Vec3 last = null;
+		double previous = 0;
+		for (int i = 0; i <= 16; i++) {
+			double angle = i * (Math.PI / 8);
+			double x = radius * Math.cos(angle), z = radius * Math.sin(angle);
+			double wave = .57 * Math.sin((eye.x + x) * .085 + (eye.z + z) * .04 + time * .0021)
+					+ .43 * Math.cos((eye.x + x) * .03 - (eye.z + z) * .062 + time * .0016);
+			double alpha = density * (.77 + wave * (high ? -.53 : .22));
+			var point = new Vec3(x, height + wave * (high ? .52 : .24), z);
+			if (last != null) {
+				strip(out, last, point, upper, hue, previous, alpha, 0);
+				strip(out, last, point, lower, hue, previous, alpha, 0);
+			}
+			last = point;
+			previous = alpha;
 		}
 	}
 

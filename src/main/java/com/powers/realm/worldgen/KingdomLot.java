@@ -89,6 +89,16 @@ final class KingdomLot {
 				.setValue(BlockStateProperties.OPEN,true));
 	}
 
+	void vine(int u,int y,int v) {
+		var side=switch (rotate(Direction.NORTH)) {
+			case EAST -> BlockStateProperties.EAST;
+			case WEST -> BlockStateProperties.WEST;
+			case SOUTH -> BlockStateProperties.SOUTH;
+			default -> BlockStateProperties.NORTH;
+		};
+		c.state(x(u,v),y,z(u,v),Blocks.VINE.defaultBlockState().setValue(side,true));
+	}
+
 	void hanging(int u, int y, int v) {
 		c.state(x(u,v),y,z(u,v),Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING,true));
 	}
