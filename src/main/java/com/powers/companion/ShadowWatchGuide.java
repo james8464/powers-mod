@@ -26,7 +26,13 @@ final class ShadowWatchGuide {
 	private static final Pattern RESCUER = Pattern.compile("\\b(?:friends?|all(?:y|ies)|team[ -]?mates?|partner|another player|"
 			+ "someone else|for (?:him|her|them)|yellow|intercept|rescue|(?:protect|save|guard|shield) (?!m(?:e|yself)\\b))\\b");
 
-	static Topic yellowAdvice(String q) {
+	private static final Pattern LIBRARY = Pattern.compile("\\b(?:great (?:library|register)|(?:hub|rainbow|crystal) library|"
+			+ "(?:lectern|classroom|reading room|archive|dome|library)(?: at the hub| in the (?:great )?library)|"
+			+ "(?:where|how do (?:i|we) (?:reach|find|get to)) (?:is |can i find )?(?:the )?library)\\b");
+
+	static Topic landmarkAdvice(String q) {
+		if (LIBRARY.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.LIBRARY : Topic.NONE;
+		if (ShadowCinderGuide.matches(q)) return Topic.CINDERS;
 		boolean camp=CAMP_SITE.matcher(q).find(),regent=REGENT.matcher(q).find(),lockup=LOCKUP_SITE.matcher(q).find();
 		if (!camp && !regent && !lockup && !q.contains("yellow")) return Topic.NONE;
 		if (ShadowOrders.steps(q).size()!=1 || q.matches(".*\\b(?:you (?:please )?(?:guard|attack|shield|protect|take|lead|bring|cast|free|flip|pull)"

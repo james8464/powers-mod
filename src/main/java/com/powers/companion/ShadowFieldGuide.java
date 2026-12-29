@@ -17,6 +17,7 @@ import com.powers.realm.StillSeaTrial;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
+import com.powers.realm.WhiteWitness;
 import com.powers.realm.worldgen.CrystalTreasury;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillSea;
@@ -32,7 +33,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, HERALD, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, HERALD, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -76,6 +77,12 @@ final class ShadowFieldGuide {
 	private static final Pattern ORIGIN = Pattern.compile("\\b(?:from|spread|enter(?:ed)?|arrive[ds]?|start(?:ed)?|begin|began|reach(?:ed)?|get into)\\b");
 	private static final Pattern WITNESS = Pattern.compile("(?:who (?:else )?(?:saw|witnessed) (?:it|that)"
 			+ "|what (?:was stolen|went missing)|who(?:'s| is) (?:my |the )?next witness|which door next)[?!. ]*");
+	private static final Pattern REACH = Pattern.compile("\\b(?:white (?:reach|horizon)|still sea(?:'s)? witness"
+			+ "|(?<!aureate )witness (?:on|in|of|at|from|by) (?:the )?still sea"
+			+ "|(?:seven|7)(?: (?:rulers|shades|figures|shadows))? (?:(?:take|took) (?:(?:their |the )?crystals back|back (?:their |the )?crystals)"
+			+ "|(?:reclaim(?:ed)?|withdraw|withdrew) (?:their |the )?crystals))\\b");
+	private static final Pattern EXIT_REACH = Pattern.compile("\\b(?:exit|way out|way back|return (?:stone|path|trip)|"
+			+ "(?:i|we|to) (?:leave|escape|return (?:home|to the still sea|from)|(?:go|get|walk|head) (?:out|back|home)))\\b(?! to (?:the )?white)");
 	private static final Pattern BASIN = Pattern.compile("\\b(?:glass ?woods?|gold(?:en)? (?:basin|pit|sill)"
 			+ "|(?:gold(?: and |-and-))?glass (?:prison|enclosure|pit|quarantine)|(?:quarantine|containment) (?:glass|house|pit|basin)"
 			+ "|glass (?:on|above|over) (?:a )?gold|gold (?:under|beneath) (?:the )?glass)\\b");
@@ -146,12 +153,14 @@ final class ShadowFieldGuide {
 	static Topic topic(String line) {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
+		if (ShadowCinderGuide.fell(q)) return Topic.CINDERS;
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
 		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ")) {
+			if (REACH.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.REACH : Topic.NONE;
 			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
 			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;
 			if (TULIP_TRAIL.matcher(q).find() && !DELIVERY.matcher(q).find()) return Topic.TULIPS;
-			var advice=ShadowWatchGuide.yellowAdvice(q);
+			var advice=ShadowWatchGuide.landmarkAdvice(q);
 			if (advice!=Topic.NONE) return advice;
 		}
 		if (ASK_DECOY.matcher(q).find() && !q.matches(".*\\b(?:(?:re)?charg(?:e|ing|ed)|cooldown|craft|recipe)\\b.*")
@@ -201,7 +210,8 @@ final class ShadowFieldGuide {
 
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
-		if (topic == Topic.NONE) return "";
+		if (topic == Topic.NONE) return RealmAtlas.of(owner.level())==RealmAtlas.BETWEEN
+				? ShadowCinderGuide.nearby(question,owner.getX(),owner.getY(),owner.getZ()) : "";
 		if (topic == Topic.HERALD) return ShadowWatchGuide.herald(question,owner.getOffhandItem().is(PowersItems.YELLOW_CRYSTAL));
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,owner));
 		if (topic == Topic.HARBOUR) {
@@ -209,8 +219,8 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.CAMP || topic == Topic.LOCKUP || topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
-				|| topic == Topic.INDIGO || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
+		if (topic == Topic.LIBRARY || topic == Topic.CINDERS || topic == Topic.CAMP || topic == Topic.LOCKUP || topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
+				|| topic == Topic.INDIGO || topic == Topic.REACH || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
 				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
@@ -315,6 +325,8 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.CINDERS) return ShadowCinderGuide.route(normalize(question),log,middle,x,z);
+		if (topic == Topic.LIBRARY) return com.powers.realm.GreatRegister.guide(log);
 		if (topic == Topic.LOCKUP) return Lockup.guide(log);
 		if (topic == Topic.CAMP) return ShadowWatchGuide.camp(middle,x,z);
 		if (topic == Topic.TULIPS) return (log.contains(HarbourOrders.Job.FLOWERS.key()) ? "" : "The trader prefers discretion. So do I. ")
@@ -331,6 +343,16 @@ final class ShadowFieldGuide {
 					+" or any of the seven glass lenses with an empty hand. They count what you carry. Stash the rest in the Ender chest opposite at "+CrystalTreasury.CHEST.toShortString()+".";
 		}
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,log));
+		if (topic == Topic.REACH) {
+			String q=normalize(question);
+			if (EXIT_REACH.matcher(q).find())
+				return "Use the lodestone at "+StillSea.WITNESS_RETURN.toShortString()+" with an empty main hand. It takes you back to the Still Sea.";
+			String advice=WhiteWitness.guide(log);
+			if (!log.contains(StillSeaTrial.COMPLETE) || (log.contains(WhiteWitness.KEEP) || log.contains(WhiteWitness.LEND))
+					&& q.matches(".*\\b(?:where|directions|return to|(?:go|get|walk|head)(?: back)? to|find|enter|visit)\\b.*"))
+				return advice+" Brush the gold-marked stone at "+StillSea.WITNESS_STONE.toShortString()+", south of the landing.";
+			return advice;
+		}
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);
 			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home|upper|gallery|beam)\\b.*"))

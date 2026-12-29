@@ -19,6 +19,8 @@ public final class StillSea {
 	public static final int PLANE = FLOOR + 1;
 	public static final BlockPos RETURN_STONE = new BlockPos(8, FLOOR, 920);
 	public static final BlockPos LESSON_STONE = new BlockPos(63, FLOOR, 928);
+	public static final BlockPos WITNESS_STONE = new BlockPos(8, FLOOR, 966);
+	public static final BlockPos WITNESS_RETURN = new BlockPos(8, FLOOR, 1256);
 	private static final Direction[] FACING = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 	private static final int DEEP = -32;
 	private static final int SOUTH = 576;
@@ -74,15 +76,17 @@ public final class StillSea {
 
 		// An uninterrupted reflecting plane at Y=65. A distant, pale backing
 		// avoids a second visible grid at the waterline.
-		land.put(x, DEEP + 1, z, CONCRETE.lightBlue());
+		boolean quiet = WhiteReach.quiet(x & ~1, z & ~1);
+		land.put(x, DEEP + 1, z, quiet ? CONCRETE.white() : CONCRETE.lightBlue());
 		if (x == RETURN_STONE.getX() && z == RETURN_STONE.getZ()
 				|| x == LESSON_STONE.getX() && z == LESSON_STONE.getZ()) {
 			land.put(x, FLOOR, z, LODESTONE);
 			return;
 		}
+		if (WhiteReach.inlay(land, x, z)) return;
 		land.state(x, FLOOR, z, StillMirrorBlock.surface());
 		if (x >= 70 && x <= 74) SevenPrisms.column(land, x, z);
-		if (shore >= SHORE) fragment(land, x, z);
+		if (!quiet && shore >= SHORE) fragment(land, x, z);
 	}
 
 	private static void fragment(RealmLandscape land, int x, int z) {
@@ -92,6 +96,7 @@ public final class StillSea {
 		int dx = Math.abs(a - 8), dz = Math.abs(b - 928);
 		if (a >= 20 && a <= 76 && dz <= 22) return;
 		if (dx <= 10 && dz <= 10) return;
+		if (dx <= 4 && Math.abs(b - WITNESS_STONE.getZ()) <= 4) return;
 		int h = hash(a + 105, b - 17);
 		boolean east = (h & 1) == 0;
 		boolean bed = (h >>> 3) % 27 == 0 && (east ? z - b : x - a) == (h >>> 1 & 1);

@@ -17,13 +17,16 @@ final class KingdomRamparts {
 			tower(q.at(157*s,229,0),7,side+2);
 		}
 		tower(q.at(229,229,0),9,side);
-		if (q.near(-28,219,28,239)) {
-			Gatehouse.paint(q.at(0,229,0));
-			tower(q.at(-18,229,0),8,side);
-			tower(q.at(18,229,0),8,side);
-		}
-		if (q.near(-24,237,24,240)) {
-			for (int s : CrownLandmarks.SIDES) lookout(q.at(18*s,229,0),s,side);
+		if (side==0 && q.c.index==2) SunspireGate.paint(q);
+		else {
+			if (q.near(-28,219,28,239)) {
+				Gatehouse.paint(q.at(0,229,0));
+				tower(q.at(-18,229,0),8,side);
+				tower(q.at(18,229,0),8,side);
+			}
+			if (q.near(-24,237,24,240)) {
+				for (int s : CrownLandmarks.SIDES) lookout(q.at(18*s,229,0),s,side);
+			}
 		}
 		WallGuilds.paint(q,side);
 		WallWorks.fit(q,side);

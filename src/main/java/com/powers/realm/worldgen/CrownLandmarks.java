@@ -34,6 +34,7 @@ abstract class CrownLandmarks {
 		new PalaceThresholds(c).build();
 		new PalaceGatecraft(c).build();
 		CrownWing.fit(c);
+		if (c.index==2) SunspireGuardians.paint(c);
 		RoyalDais.paint(c);
 	}
 

@@ -56,7 +56,7 @@ class HubPlatformTest {
 
 	@Test
 	void finishedDeckHasEightExitsAndRoomForEveryArrival() {
-		for (int x=-16;x<=16;x+=16) for (int z=HUB_Z-24;z<=HUB_Z+8;z+=16) draw(x,z);
+		for (int x=-40;x<40;x+=16) for (int z=-40;z<40;z+=16) draw(HUB_X+x,HUB_Z+z);
 		assertEquals(67,HUB_FLOOR_Y);
 		assertTrue(at(new BlockPos(0,3,0)).is(Blocks.LODESTONE));
 		for (int y=4;y<=55;y++) clear(new BlockPos(0,y,0));
@@ -79,6 +79,36 @@ class HubPlatformTest {
 		gardens();
 		raisedEdging();
 		paving();
+		gateApproaches();
+	}
+
+	private void gateApproaches() {
+		int flags=0,cobbles=0,damp=0,breaks=0;
+		for (int x=-37;x<=37;x++) for (int z=-37;z<=37;z++) {
+			double r=Math.hypot(x,z);
+			if (r<24 || r>=38) continue;
+			int a=Math.abs(x),b=Math.abs(z);
+			double edge=Math.min(Math.min(a,b),Math.abs(a-b)/Math.sqrt(2));
+			if (edge>=4.6) continue;
+			var p=new BlockPos(x,0,z);
+			var stone=at(p);
+			if (edge<=2) {
+				solid(p);
+				clear(p.above());
+				clear(p.above(2));
+			}
+			if (stone.hasProperty(BlockStateProperties.SLAB_TYPE)) {
+				assertEquals(SlabType.BOTTOM,stone.getValue(BlockStateProperties.SLAB_TYPE));
+				solid(p.below());
+				clear(p.above());
+				breaks++;
+			}
+			if (stone.is(Blocks.STONE_BRICKS)) flags++;
+			if (stone.is(Blocks.COBBLESTONE)) cobbles++;
+			if (stone.is(Blocks.MOSSY_STONE_BRICKS) || stone.is(Blocks.MOSSY_COBBLESTONE)) damp++;
+		}
+		assertTrue(flags>cobbles && cobbles>damp && damp>100);
+		assertTrue(breaks>0 && breaks<40);
 	}
 
 	private void raisedEdging() {
@@ -86,7 +116,10 @@ class HubPlatformTest {
 			for (int i=12;i<=19;i++) {
 				var p=BlockPos.ZERO.relative(road,i).relative(road.getClockWise(),5*side);
 				solid(p);
-				if (i==12) clear(p.above());
+				if (i==12) {
+					assertEquals(road.getClockWise().getAxis(),at(p).getValue(BlockStateProperties.AXIS));
+					clear(p.above());
+				}
 				else {
 					var kerb=at(p.above());
 					assertTrue(kerb.is(Blocks.OAK_SLAB),p::toString);

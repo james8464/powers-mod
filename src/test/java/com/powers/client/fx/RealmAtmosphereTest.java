@@ -18,7 +18,7 @@ class RealmAtmosphereTest {
 	void stableDistinctRealmsRespectBudgetsAndFadeAtTheWorldBorder() {
 		var signatures = new HashSet<Integer>();
 		for (var realm : RealmAtmosphere.values()) {
-			for (var eye : new Vec3[]{Vec3.ZERO, new Vec3(-29999980, -64, 29999980)}) {
+			for (var eye : new Vec3[]{new Vec3(0, 65, 0), new Vec3(-29999980, 65, 29999980)}) {
 				var still = sample(realm, eye, 0, 1);
 				assertTrue(signatures.add(still.hash));
 				assertEquals(still, sample(realm, eye, 0, 1));
@@ -50,6 +50,18 @@ class RealmAtmosphereTest {
 		assertEquals(mist.count / 2, sample(sea, eye, 0, .25).count);
 		assertEquals(0, sample(sea, eye, 20, 0).count);
 		assertEquals(0, sample(sea, eye.add(0, 45, 0), 20, 1).count);
+	}
+
+	@Test
+	void streetsHideTheSkyBelowThePavementAndTheWhiteReachStaysStill() {
+		var realm=RealmAtmosphere.BETWEEN;
+		for (int y:new int[]{-64,0,25,52}) assertEquals(0,sample(realm,new Vec3(1160,y,-3074),0,1).count);
+		assertTrue(sample(realm,new Vec3(1160,65,-3074),0,1).count>0);
+		var glass=new Vec3(8.5,66.62,1256.5);
+		var white=sample(realm,glass,0,1);
+		assertTrue(white.count>0 && white.count<=1024);
+		assertEquals(white,sample(realm,glass,180,1));
+		assertEquals(0,sample(realm,glass,0,0).count);
 	}
 
 	private record Sample(int count, int hash) {}

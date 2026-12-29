@@ -37,7 +37,7 @@ final class HubPlatform {
 			int a=Math.max(Math.abs(x),Math.abs(z)),b=Math.min(Math.abs(x),Math.abs(z));
 			if (a<=7) continue;
 			double r=Math.hypot(x,z);
-			if (r>29) continue;
+			if (r>=38) continue; // The stone reveals of the gates begin here.
 			int sector=(int)Math.round(Math.atan2(x,-z)*4/Math.PI);
 			int hue=HearthVillage.hue(sector);
 			double edge=(sector&1)==0?b:(a-b)*.7071;
@@ -51,11 +51,20 @@ final class HubPlatform {
 			if (leaf<=4.4) ink=leaf>=3.55?Blocks.POLISHED_TUFF:leaf>2.7?BRASS:DYE[hue];
 			if (r>=24 && r<28 && Math.abs(28-r-edge)<.57) ink=edge>=2.4?BRASS:DYE[hue];
 			if (ink!=null) c.put(x,0,z,ink);
-			// The inner court has a single cut of stone. Stop where the street meets the turf.
-			else if (r<14 || r<20.5 && edge<4.6) c.put(x,0,z,Blocks.STONE_BRICKS);
+			else if (r<14 || edge<4.6) c.put(x,0,z,r<19?Blocks.STONE_BRICKS:paver(x,z,r,edge));
 		}
-		if (c.near(-17,-12,13,13)) for (var repair:REPAIRS) repair.lay(c);
+		if (c.near(-17,-18,15,15)) for (var repair:REPAIRS) repair.lay(c);
 		for (var k:ColourKingdom.ALL) c.put(k.markerX(),0,k.markerZ(),BRASS);
+	}
+
+	// Older cobbled patches show through the flagstones, with cracked joints around
+	// the breaks. Damp crosses the repairs from the grass. Keep both tracks level.
+	private static Block paver(int x,int z,double r,double edge) {
+		double wear=RealmLandscape.noise(x+29,z-53,2);
+		boolean damp=RealmLandscape.noise(x+7,z-9,3)+edge*.145>.71;
+		if (wear<-.83 && edge>2.1 && r>24) return damp?Blocks.MOSSY_COBBLESTONE_SLAB:Blocks.COBBLESTONE_SLAB;
+		if (damp) return wear<-.21?Blocks.MOSSY_COBBLESTONE:Blocks.MOSSY_STONE_BRICKS;
+		return wear<-.21?Blocks.COBBLESTONE:wear<-.13?Blocks.CRACKED_STONE_BRICKS:Blocks.STONE_BRICKS;
 	}
 
 	// Three timber repairs bridge old drains. The boards sit half a step below the
@@ -68,7 +77,14 @@ final class HubPlatform {
 			new Repair(-14,-7,"  mMm","   mc","   c","  ##cc","    uc"),
 			new Repair(-17,2, " m","mMmc"," Mccc"),
 			new Repair(11,-6, "M","m","ccc"," cm"),
-			new Repair(-6,9,  "  c","cu","mM","  m","   m")
+			new Repair(-6,9,  "  c","cu","mM","  m","   m"),
+			// Broken courses under the noses of the beds. The low stones are set
+			// back from both the raised oak and the coloured procession lines.
+			new Repair(-3,-18,"cm","uc"," k"),
+			new Repair(3,-15, " m","mM","cm","cc","u","cc"," k"),
+			new Repair(13,-12," k","cMm","cc"," k"),
+			new Repair(-15,8, "  mk"," mm","Mcc"," c"),
+			new Repair(10,13, " c","mcc","Mm")
 	};
 
 	private record Repair(int x,int z,String... rows) {
@@ -90,6 +106,7 @@ final class HubPlatform {
 						case 'm' -> Blocks.MOSSY_STONE_BRICKS;
 						case 'M' -> Blocks.MOSSY_COBBLESTONE;
 						case 'c' -> Blocks.COBBLESTONE;
+						case 'k' -> Blocks.CRACKED_STONE_BRICKS;
 						case 'u' -> Blocks.COBBLESTONE_SLAB;
 						case 'o' -> Blocks.OAK_SLAB;
 						case 's' -> Blocks.SPRUCE_SLAB;
@@ -109,7 +126,9 @@ final class HubPlatform {
 		char cell=BEDS[a-12].charAt(b-5);
 		if (cell==' ') return false;
 		if (cell=='O') {
-			c.put(x,0,z,a==12 || a==19?Blocks.STRIPPED_OAK_LOG:Blocks.OAK_PLANKS);
+			if (a==12 || a==19) c.state(x,0,z,Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(
+					BlockStateProperties.AXIS,Math.abs(x)==a?Direction.Axis.Z:Direction.Axis.X));
+			else c.put(x,0,z,Blocks.OAK_PLANKS);
 			c.put(x,1,z,a==12?Blocks.AIR:Blocks.OAK_SLAB);
 			c.put(x,2,z,Blocks.AIR);
 		} else {

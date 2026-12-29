@@ -188,8 +188,12 @@ final class SunspireFront extends CastleStone {
 		else bell(x,top-4,z);
 		course(x,top,z,0,12,HONEY);
 		course(x,top+1,z,0,13,PALE);
-		pinnacle(x,top+2,z,13,front?38:22);
-		if (front) pennon(x,top+40,z,Blocks.WOOL.yellow());
+		if (front) {
+			pinnacle(x,top+2,z,13,132-top);
+			c.put(x,133,z,GILT);
+			c.box(x,134,z,x,135,z,Blocks.QUARTZ_PILLAR);
+			c.put(x,136,z,Blocks.END_ROD);
+		} else pinnacle(x,top+2,z,13,22);
 	}
 
 	private void pierAt(int x,int y,int z,int h) {
@@ -254,12 +258,13 @@ final class SunspireFront extends CastleStone {
 
 	private void pinnacle(int x,int y,int z,int r,int height) {
 		if (!c.near(x-r,z-r,x+r,z+r)) return;
+		boolean needle=height>40;
 		for (int i=0;i<=height;i++) {
 			int radius=Math.max(1,(int)Math.round(r*Math.pow(1-i/(double)height,1.35)));
-			course(x,y+i,z,Math.max(0,radius-2),radius,i<3 ? SHADE : i==height-3 ? GILT:OCHRE);
+			course(x,y+i,z,Math.max(0,radius-2),radius,i<3 ? INK : i==height-3 ? GILT : needle ? PALE : OCHRE);
 			for (int t : SIDES) {
-				c.put(x+radius*t,y+i,z,i%7==0?GILT:SHADE);
-				c.put(x,y+i,z+radius*t,i%7==0?GILT:SHADE);
+				c.put(x+radius*t,y+i,z,needle ? Blocks.SMOOTH_QUARTZ : i%7==0?GILT:SHADE);
+				c.put(x,y+i,z+radius*t,needle ? Blocks.SMOOTH_QUARTZ : i%7==0?GILT:SHADE);
 				if (radius<7) continue;
 				int n=chord(radius,(radius*7)/10);
 				for (int s : SIDES) c.put(x+n*t,y+i,z+s*(radius*7/10),ASHLAR);

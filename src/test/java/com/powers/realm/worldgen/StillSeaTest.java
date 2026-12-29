@@ -45,21 +45,70 @@ class StillSeaTest {
 	@Test
 	void walkableSouthernApproachAndClearLanding() {
 		assertEquals(new BlockPos(8,64,920), StillSea.RETURN_STONE);
+		assertEquals(new BlockPos(8,64,966), StillSea.WITNESS_STONE);
 		for (int z = 576; z <= 1024; z += 16) {
 			var tile = chunk(0, z);
 			for (int x = 4; x <= 12; x++) for (int v = z; v < z + 16; v++) {
 				assertEquals(Blocks.BEDROCK, tile.get(new BlockPos(x, -32, v)).getBlock());
 				var floor = tile.get(new BlockPos(x, 64, v));
 				assertNotNull(floor);
-				if (x == 8 && v == 920) assertTrue(floor.is(Blocks.LODESTONE));
+				if (x == 8 && (v == 920 || v == 966)) assertTrue(floor.is(Blocks.LODESTONE));
+				else if (v == 966 && (x == 6 || x == 10) || v == 967 && (x == 7 || x == 9))
+					assertTrue(floor.is(Blocks.GOLD_BLOCK));
 				else if (v >= 598) assertTrue(floor.is(Blocks.STAINED_GLASS.lightBlue()));
 			}
 			for (var pos : tile.keySet()) {
 				if (Math.abs(pos.getX() - 8) > 4 || pos.getY() <= 64) continue;
 				assertTrue(pos.getY() >= 71 && Math.abs(pos.getZ() - 928) > 8);
 				assertTrue(Math.abs(pos.getX() - 8) > 1 || Math.abs(pos.getZ() - 920) > 1);
+				assertTrue(Math.abs(pos.getZ() - 966) > 4);
 			}
 		}
+	}
+
+	@Test
+	void whiteReachIsClearAboveAndBelowWithWholeMemoriesReturningGradually() {
+		assertEquals(new BlockPos(8, 64, 1256), StillSea.WITNESS_RETURN);
+		var gold = Set.of(new BlockPos(6,64,1256), new BlockPos(10,64,1256),
+				new BlockPos(7,64,1255), new BlockPos(9,64,1255));
+		int[] pieces = new int[4], area = new int[4];
+		int clear = 0;
+		for (int cx = -176; cx <= 176; cx += 16) for (int cz = 1088; cz <= 1440; cz += 16) {
+			var tile = chunk(cx, cz);
+			for (var pos : tile.keySet()) {
+				int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+				double radius = Math.hypot(x - 8, z - 1264);
+				var state = tile.get(pos);
+				if (radius <= 112) {
+					if (y == -32) assertTrue(state.is(Blocks.BEDROCK));
+					else if (y == -31) assertTrue(state.is(Blocks.CONCRETE.white()));
+					else {
+						assertEquals(64, y, pos::toString);
+						Block expected = pos.equals(StillSea.WITNESS_RETURN) ? Blocks.LODESTONE
+								: gold.contains(pos) ? Blocks.GOLD_BLOCK : Blocks.STAINED_GLASS.lightBlue();
+						assertTrue(state.is(expected), pos::toString);
+						clear++;
+					}
+				} else if (radius < 176) {
+					int band = (int) (radius - 112) / 16;
+					if (y == 64) area[band]++;
+					if (y <= 64) continue;
+					pieces[band]++;
+					assertEquals(state, tile.get(new BlockPos(x, 129 - y, z)));
+					if (state.is(Blocks.WOOL.red())) {
+						assertTrue(java.util.stream.Stream.of(pos.north(), pos.south(), pos.east(), pos.west())
+								.anyMatch(p -> Blocks.WOOL.white().defaultBlockState().equals(tile.get(p))));
+					}
+				}
+			}
+		}
+		assertEquals(39381, clear);
+		assertTrue(pieces[0] > 0 && pieces[3] > area[3] / 10);
+		for (int band = 1; band < 4; band++)
+			assertTrue(pieces[band] * area[band - 1] > pieces[band - 1] * area[band]);
+		assertEquals(1, WhiteReach.light(8.5, 1264.5));
+		assertEquals(.5, WhiteReach.light(80.5, 1264.5));
+		assertEquals(0, WhiteReach.light(8.5, 966.5));
 	}
 
 	@Test

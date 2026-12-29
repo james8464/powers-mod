@@ -163,7 +163,7 @@ public final class StillSeaTrial {
 		PowersPackets.syncTo(p);
 		sound(p,p.position(),SoundEvents.AMETHYST_BLOCK_CHIME,1.2F);
 		p.sendSystemMessage(Component.literal("Still Sea · The shape opened its hand when you did. A drawn blade would have given it yours. "
-				+"The pale beam north leads to the foot. Look east for the seven stones. Gold brings you back to the loft.").withColor(0xB5E9FA));
+				+"The pale beam north leads to the foot. Gold in the east leads to the loft. Brush the southern stone at 8, 64, 966 to hear a witness.").withColor(0xB5E9FA));
 	}
 
 	private static void sound(ServerPlayer p,Vec3 pos,SoundEvent event,float pitch) {

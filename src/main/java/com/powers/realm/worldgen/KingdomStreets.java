@@ -47,6 +47,9 @@ final class KingdomStreets {
 						default -> style & 3;
 					};
 					district(q.at(x, z, turn), plan.charAt(n), style);
+					// Sunspire's two flour markets face the avenue. Both mills catch the southern wind.
+					if (c.index==2 && (side==0 && n==0 || side==1 && n==2))
+						SunspireMills.paint(q.at(x,z,-side),side==0);
 				}
 			}
 			if (q.near(-225, 211, 240, 240)) KingdomRamparts.build(q, side);

@@ -3,16 +3,21 @@ package com.powers.client.fx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.worldgen.StillSea;
+import com.powers.realm.worldgen.WhiteReach;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.block.Blocks;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 
 /** World-anchored volumes shared by all observers without spawning entities or ticking particles. */
 public enum RealmAtmosphere {
@@ -51,6 +56,7 @@ public enum RealmAtmosphere {
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, WICK, 0xffff8220);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, StillSea.RETURN_STONE, 0xffbfefff);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, StillSea.LESSON_STONE, 0xffffce72);
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, 0, scale, StillSea.WITNESS_STONE, 0xffffedc0);
 			}
 			if (scale <= 0) return;
 			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
@@ -64,6 +70,7 @@ public enum RealmAtmosphere {
 			ColourKingdom.LAUNCH_FLOOR_Y, ColourKingdom.LAUNCH_Z);
 	private static final BlockPos WICK = new BlockPos(ColourKingdom.WICK_X,
 			ColourKingdom.WICK_FLOOR_Y, ColourKingdom.WICK_Z);
+	private static final Vector3fc REACH_SKY = ARGB.vector3fFromRGB24(0x8cbcf0);
 
 	// The ferry sits above the landing, so a beacon block here could never see sky.
 	private static void arrivalBeam(ClientLevel level, SubmitNodeCollector collector, Vec3 eye, double time, double scale,
@@ -73,7 +80,7 @@ public enum RealmAtmosphere {
 		var pos = stone.mutable();
 		var chunk = level.getChunkAt(stone);
 		int height = 0;
-		int limit = stone == StillSea.LESSON_STONE ? 4 : stone == LANDING ? 56 : 128;
+		int limit = stone == StillSea.WITNESS_STONE ? 3 : stone == StillSea.LESSON_STONE ? 4 : stone == LANDING ? 56 : 128;
 		while (height < limit && chunk.getBlockState(pos.move(0,1,0)).isAir()) height++;
 		if (height == 0) return;
 		// Keep the traveller's view clear while standing in the light.
@@ -88,16 +95,40 @@ public enum RealmAtmosphere {
 				1, (float)(time % 40), start, height - start, colour, radius, radius * 2);
 	}
 
+	// Fade distant debris before it silhouettes against the empty horizon, even at
+	// long view distances. Leave boss, fluid and short visibility effects alone.
+	static void whiteHorizon(LevelRenderState frame) {
+		var camera = frame.cameraRenderState;
+		var eye = camera.pos;
+		double light = WhiteReach.light(eye.x, eye.z);
+		if (light == 0 || eye.y < StillSea.PLANE || eye.y >= 98 || camera.fogType != FogType.NONE) return;
+		var fog = camera.fogData;
+		if (fog == null || fog.shouldCreateBossFog || fog.environmentalEnd < 76) return;
+		float t = (float) (light * Math.min(1, (98 - eye.y) / 20) * FxAccessibility.effectScale(Minecraft.getInstance()));
+		if (t <= 0) return;
+		var sky = frame.skyRenderState;
+		if (sky.skyColor != null) sky.skyColor = t == 1 ? REACH_SKY : ARGB.srgbLerp(t, sky.skyColor, REACH_SKY);
+		sky.starBrightness *= 1 - t;
+		fog.environmentalStart = Math.min(fog.environmentalStart, 91 - 47 * t);
+		fog.environmentalEnd = Math.min(fog.environmentalEnd, 288 - 212 * t);
+		fog.color.x += (.94f - fog.color.x) * t;
+		fog.color.y += (.95f - fog.color.y) * t;
+		fog.color.z += (.94f - fog.color.z) * t;
+	}
+
 	void draw(VertexConsumer out, Vec3 eye, double time, double scale) {
+		// The drifting lines belong to the sky above the cities. Fade them out under their streets.
+		if (this == BETWEEN) scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
 		if (scale <= 0) return;
 		if (this == BETWEEN && eye.y >= StillSea.PLANE) {
 			double sea = StillSea.openWater(eye.x, eye.z);
 			if (sea > 0) {
 				double opacity = scale * sea * Math.clamp((98 - eye.y) / 20, 0, 1);
 				if (opacity > .01) {
-					silvering(out,eye,opacity,scale>=.5 ? 32 : 16);
-					fogBank(out, eye, time, opacity, false);
-					if (scale >= .5) fogBank(out, eye, time, opacity, true);
+					float light = (float) WhiteReach.light(eye.x, eye.z);
+					silvering(out, eye, opacity, scale >= .5 ? 32 : 16, light);
+					fogBank(out, eye, time, opacity, false, light);
+					if (scale >= .5) fogBank(out, eye, time, opacity, true, light);
 				}
 				scale *= 1 - sea;
 				if (scale < .01) return;
@@ -141,15 +172,16 @@ public enum RealmAtmosphere {
 
 	// The echo blocks otherwise read like a second sky. Shade only the underside of
 	// the sheet, with a soft falloff inside the camera fog and no change to collision.
-	private static void silvering(VertexConsumer out,Vec3 eye,double opacity,int sides) {
+	private static void silvering(VertexConsumer out, Vec3 eye, double opacity, int sides, float light) {
 		double y=StillSea.PLANE-.045-eye.y;
 		Vec3 centre=new Vec3(0,y,0), far=new Vec3(47,y,0), near=new Vec3(26,y,0);
+		int hue = ARGB.srgbLerp(light, 0x122e63, 0xfff7e5);
+		double edge = opacity * (95 + light * 128);
 		for (int i=1;i<=sides;i++) {
 			double a=i*2*Math.PI/sides,x=Math.cos(a),z=Math.sin(a);
 			Vec3 inner=new Vec3(x*26,y,z*26),outer=new Vec3(x*47,y,z*47);
-			double edge=opacity*95;
-			quad(out,centre,near,inner,centre,0x122e63,opacity*118,edge,edge,opacity*118);
-			quad(out,near,far,outer,inner,0x122e63,edge,0,0,edge);
+			quad(out,centre,near,inner,centre,hue,opacity*118,edge,edge,opacity*118);
+			quad(out,near,far,outer,inner,hue,edge,0,0,edge);
 			far=outer;
 			near=inner;
 		}
@@ -157,20 +189,21 @@ public enum RealmAtmosphere {
 
 	// World-height mist, visible through the sheet as well as above it. Sample two
 	// gentle waves in world space so the pale patches stay put as the camera turns.
-	private static void fogBank(VertexConsumer out, Vec3 eye, double time, double opacity, boolean high) {
+	private static void fogBank(VertexConsumer out, Vec3 eye, double time, double opacity, boolean high, float light) {
 		double radius = high ? 36 : 43;
 		double height = StillSea.PLANE + (high ? 6.25 : 1.35) - eye.y;
-		double density = opacity * (high ? 21 : 70);
-		int hue = high ? 0xf1faff : 0xdcefff;
-		var upper = new Vec3(0, high ? 2.4 : 5.6, 0);
-		var lower = new Vec3(0, high ? -2 : -5, 0);
+		double density = opacity * (high ? 21 + light * 54 : 70 + light * 205);
+		int hue = high ? ARGB.srgbLerp(light, 0xf1faff, 0xa5cdf6) : ARGB.srgbLerp(light, 0xdcefff, 0xfff9ec);
+		var upper = new Vec3(0, high ? 2.4 + light * 16 : 5.6, 0);
+		var lower = new Vec3(0, high ? -2 - light * 3 : -5 - light * 6, 0);
 		Vec3 last = null;
 		double previous = 0;
 		for (int i = 0; i <= 16; i++) {
 			double angle = i * (Math.PI / 8);
 			double x = radius * Math.cos(angle), z = radius * Math.sin(angle);
-			double wave = .57 * Math.sin((eye.x + x) * .085 + (eye.z + z) * .04 + time * .0021)
-					+ .43 * Math.cos((eye.x + x) * .03 - (eye.z + z) * .062 + time * .0016);
+			double wave = light == 1 ? 0 : (1 - light) * (
+					.57 * Math.sin((eye.x + x) * .085 + (eye.z + z) * .04 + time * .0021)
+					+ .43 * Math.cos((eye.x + x) * .03 - (eye.z + z) * .062 + time * .0016));
 			double alpha = density * (.77 + wave * (high ? -.53 : .22));
 			var point = new Vec3(x, height + wave * (high ? .52 : .24), z);
 			if (last != null) {

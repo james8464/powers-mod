@@ -79,6 +79,7 @@ final class KingdomLandscape {
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
+				if (!hub && c.index==2 && SunspireMeadow.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==5 && IndigoGlade.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==2 && (WinterBank.terrain(c,x,z,y,seed) || Larkspur.terrain(c,x,z,y,seed) || YellowCamp.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
@@ -132,9 +133,13 @@ final class KingdomLandscape {
 			if (road.near(-11,241,11,276)) bridge(road);
 		}
 		woodland(c,hub,cx,cz,land);
-		Coastlines.town(c,hub);
-		if (hub) SkyFerry.paint(c);
-		else {
+		if (hub) {
+			GreatLibraryBank.coast(c);
+			SkyFerry.paint(c);
+			GreatLibraryBank.paint(c);
+		} else {
+			if (c.index==2) SunspireMeadow.coast(c);
+			else Coastlines.town(c,false);
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
 			WatchRoad.paint(c);
@@ -143,6 +148,10 @@ final class KingdomLandscape {
 				IndigoSpire.paint(c);
 			}
 			if (c.index==2) {
+				SunspireRiver.paint(c);
+				SunspireMeadow.plant(c);
+				SunspireArch.paint(c);
+				CinderCourt.paint(c);
 				WinterBank.paint(c);
 				LarkspurCommon.paint(c);
 				Larkspur.paint(c);
@@ -150,6 +159,7 @@ final class KingdomLandscape {
 				YellowCamp.paint(c);
 				SnowCellar.paint(c);
 				SecondPulseHall.paint(c);
+				CinderStair.paint(c);
 			}
 			if (c.index==1) {
 				CopperHarbour.paint(c);
@@ -216,7 +226,8 @@ final class KingdomLandscape {
 			double coast=Math.clamp(-bay(x,z)/47.0,0,1);
 			rock*=coast*coast*(3-2*coast);
 		}
-		return Math.max(0,rock + Math.sin(rock*.76)*Math.min(1.65,crag*1.9));
+		double height=Math.max(0,rock + Math.sin(rock*.76)*Math.min(1.65,crag*1.9));
+		return hub ? GreatLibraryBank.grade(x,z,height) : height;
 	}
 
 	// Continue the same bedding through exposed cuts. Soil gathers on the
@@ -315,9 +326,11 @@ final class KingdomLandscape {
 				if (!c.near(x-7,z-7,x+7,z+7) || Math.min(Math.abs(x),Math.abs(z))<17
 						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
 				double grade=hub ? 1 : OuterWards.grade(x,z);
+				if (hub && GreatLibraryBank.reserved(x,z)) continue;
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
 				if (!hub && c.index==5 && IndigoGlade.reserved(x,z)) continue;
 				if (!hub && c.index==2 && (WinterBank.reserved(x,z) || Larkspur.reserved(x,z) || YellowCamp.reserved(x,z))) continue;
+				if (!hub && c.index==2 && SunspireMeadow.reserved(x,z)) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
 				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z)
 						|| AmberCavern.reserved(x,z))) continue;

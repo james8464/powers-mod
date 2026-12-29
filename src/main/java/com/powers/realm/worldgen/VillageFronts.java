@@ -26,7 +26,8 @@ final class VillageFronts {
 			KingdomCourts.tree(q,-9,114,seed,4);
 			HouseYards.paint(q.at(-18,117,turn),side,false);
 			cottage(q,s,side,134,4,seed+3,height(west,1,side),HousePlan.street(cross,side,1));
-			KingdomCourts.tree(q,-8,142,seed+21,4);
+			if (cross==2 && side==0) pollard(q,-8,142);
+			else KingdomCourts.tree(q,-8,142,seed+21,4);
 			cottage(q,s,side,176,5,seed+8,height(west,2,side),HousePlan.street(cross,side,2));
 			cottage(q,s,side,192,5,seed+5,height(west,3,side),HousePlan.street(cross,side,3));
 			KingdomCourts.tree(q,-8,202,seed+7,4);
@@ -39,7 +40,8 @@ final class VillageFronts {
 			if (side==0) HouseKeepers.paint(q.at(16,122,1));
 			else cottage(q,s,side,122,5,seed+2,height(east,1,side),HousePlan.street(cross,side,6));
 			HouseYards.paint(q.at(17,136,turn),side,true);
-			KingdomCourts.tree(q,9,145,seed+6,5);
+			if (cross==2 && side==0) pollard(q,9,145);
+			else KingdomCourts.tree(q,9,145,seed+6,5);
 			cottage(q,s,side,175,4,seed+1,height(east,2,side),HousePlan.street(cross,side,7));
 			cottage(q,s,side,189,5,seed+9,height(east,3,side),HousePlan.street(cross,side,8));
 			KingdomCourts.tree(q,15,209,seed+4,5);
@@ -52,6 +54,21 @@ final class VillageFronts {
 			cottage(q,s,side,154+s*2,5,seed+6,1+seed%2,HousePlan.street(cross,side,s<0 ? 9 : 10));
 		}
 		KingdomCourts.tree(q,s*7,165+s*2,seed+5,4);
+	}
+
+	// The procession passes between two clipped trees. Leave the view above them open to the spires.
+	private static void pollard(KingdomLot q, int x, int z) {
+		if (!q.near(x-2,z-2,x+2,z+2)) return;
+		q.box(x-1,0,z-1,x+1,0,z+1,Blocks.ROOTED_DIRT);
+		q.box(x,1,z,x,3,z,Blocks.DARK_OAK_LOG);
+		for (int s : CrownLandmarks.SIDES) {
+			q.put(x+s,1,z,Blocks.SMOOTH_SANDSTONE_SLAB);
+			q.put(x,1,z+s,Blocks.SMOOTH_SANDSTONE_SLAB);
+			q.put(x+2*s,3,z,Blocks.AZALEA_LEAVES);
+			q.put(x,3,z+2*s,Blocks.AZALEA_LEAVES);
+		}
+		q.box(x-1,3,z-1,x+1,4,z+1,Blocks.AZALEA_LEAVES);
+		q.put(x,5,z,Blocks.FLOWERING_AZALEA_LEAVES);
 	}
 
 	private static int height(String row, int index, int side) {

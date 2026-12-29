@@ -51,7 +51,7 @@ final class PalaceGrounds {
 		if (!nearby) return;
 		int right=Math.min(c.minX+15,85), south=Math.min(c.minZ+15,76);
 		for (int u=Math.max(c.minX,-85);u<=right;u++) for (int v=Math.max(c.minZ,-78);v<=south;v++) {
-			if (reserved(c.index,u,v)) continue;
+			if (reserved(c.index,u,v) || c.index==2 && SunspireArch.root(u,v)) continue;
 			double cut=Quarry.relief(c.index,u,v);
 			double cross=Quarry.relief(c.index,v,-u);
 			double warp=RealmLandscape.noise(u+c.index*23,v,13);

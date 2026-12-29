@@ -3,6 +3,7 @@ package com.powers.client.fx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.powers.StillMirrorBlock;
+import com.powers.realm.worldgen.WhiteReach;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
@@ -26,6 +27,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 
@@ -53,7 +55,9 @@ final class StillSeaReflections {
 			var frame = context.levelState();
 			var bodies = frame.getData(BODIES);
 			if (bodies == null || bodies.isEmpty()) return;
-			for (var body : bodies) draw(body, frame.cameraRenderState.pos, context.submitNodeCollector());
+			var eye = frame.cameraRenderState.pos;
+			int hue = ARGB.srgbLerp((float) WhiteReach.light(eye.x, eye.z), 0xADD8ED, 0xD4DBE3);
+			for (var body : bodies) draw(body, eye, context.submitNodeCollector(), hue);
 		});
 	}
 
@@ -62,6 +66,8 @@ final class StillSeaReflections {
 		var frame = context.levelState();
 		var camera = frame.cameraRenderState;
 		if (camera == null || camera.isPanoramicMode || camera.pos == null) return;
+		// Keep the same horizon while crossing an inlay, even though gold does not reflect.
+		RealmAtmosphere.whiteHorizon(frame);
 		var eye = camera.pos;
 		if (eye.y <= PLANE + .05 || eye.y > PLANE + RANGE || !mirror(context, eye.x, eye.z)) return;
 		var client = Minecraft.getInstance();
@@ -114,7 +120,7 @@ final class StillSeaReflections {
 	}
 
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	private static void draw(LivingEntityRenderState s, Vec3 eye, SubmitNodeCollector collector) {
+	private static void draw(LivingEntityRenderState s, Vec3 eye, SubmitNodeCollector collector, int hue) {
 		if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(s) instanceof LivingEntityRenderer renderer)
 				|| !SUPPORTED.contains(renderer.getClass())) return;
 		var offset = renderer.getRenderOffset(s);
@@ -131,6 +137,6 @@ final class StillSeaReflections {
 		int alpha = (int) (170 * Math.min(1, (RANGE - distance) / 4));
 		if (alpha <= 0) return;
 		collector.submitModel(renderer.getModel(), s, pose, RenderTypes.entityTranslucent(renderer.getTextureLocation(s), false),
-				s.lightCoords, OverlayTexture.NO_OVERLAY, alpha << 24 | 0xADD8ED, null, EntityRenderState.NO_OUTLINE);
+				s.lightCoords, OverlayTexture.NO_OVERLAY, alpha << 24 | hue, null, EntityRenderState.NO_OUTLINE);
 	}
 }
