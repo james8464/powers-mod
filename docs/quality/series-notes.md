@@ -108,7 +108,7 @@ Start with the [Crossing gallery](crossing.md) for the features in the game. Rea
 | Source | What happens |
 | --- | --- |
 | [#278 4:38](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=278s) · [#278 5:54](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=354s) | Red’s leader speaks to his people before revealing himself to the other leaders. He honours a friend in the spruce forest beside the library. |
-| [#278 7:14](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=434s) · [#278 7:42](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=462s) | Red’s defensive towers find a new purpose. The leader plans an academy for every colour using texts salvaged from the ruined Great Library. |
+| [#278 7:14](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=434s) · [7:22](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=442s) · [#278 7:42](https://www.youtube.com/watch?v=i_s7_dlaOgo&t=462s) | Red’s defensive towers find a new purpose. The leader plans an academy for every colour using texts salvaged from the ruined Great Library. The upper walkway wraps around exposed redstone. The working parts remain visible between the iron rails and the raised stone edges. |
 | [#280 2:17](https://www.youtube.com/watch?v=_6NOsTOLUVU&t=137s) · [#280 3:14](https://www.youtube.com/watch?v=_6NOsTOLUVU&t=194s) | The road to the library still runs past a ruined Yellow outpost. Darkness has receded. Yellow trades with Orange and Green and considers powering armouries with the towers. |
 | [#281 1:04](https://www.youtube.com/watch?v=59XhPx_jnh4&t=64s) · [#281 1:53](https://www.youtube.com/watch?v=59XhPx_jnh4&t=113s) | A distant core powers the redstone towers. Green’s guards monitor fish and crops for a week. They find no evidence of harm, but residents remain divided. |
 | [#281 7:02](https://www.youtube.com/watch?v=59XhPx_jnh4&t=422s) · [#281 8:10](https://www.youtube.com/watch?v=59XhPx_jnh4&t=490s) | Huts, dirt paths and campfires in a lush cave grow into a mixed settlement. Green sends supplies by sea. |
@@ -226,7 +226,7 @@ These fill the gaps between the linked scenes above. The numbers still follow pl
 | [#119 3:15](https://www.youtube.com/watch?v=QXdPTbNEwzU&t=195s) | Time Steve must sustain several time states at once, since releasing Rainbow Steve would cause him to fall apart. |
 | [#121 4:23](https://www.youtube.com/watch?v=ltoWEqLZNOI&t=263s) | Sabre considers abandoning the Hub and unfreezing Elemental Steve so he can teleport the survivors away. |
 | [#123 11:13](https://www.youtube.com/watch?v=o0T5Ax61LEY&t=673s) | Time Steve’s emergency pause scatters the group and leaves Sabre cycling through time loops until Gerald guides him out. |
-| [#124 8:37](https://www.youtube.com/watch?v=LUqyxfEh7m0&t=517s) | An apparently abandoned decoy occupies the former Hub site while the real Hub lies hidden far underground. |
+| [#124 8:37](https://www.youtube.com/watch?v=LUqyxfEh7m0&t=517s) | An apparently abandoned decoy occupies the former Hub site while the real Hub lies hidden far underground. A rough cobble strip cuts across smoother brick behind the speaker, with leaves against both sides. |
 | [#126 9:12](https://www.youtube.com/watch?v=t0pDjOsEvA0&t=552s) | After the Yellow Kingdom falls, Sabre hopes the Yellow Steve in leather armour can help the scattered survivors. |
 | [#127 7:20](https://www.youtube.com/watch?v=Kog0C-iZwWU&t=440s) | Sabre asks Elemental Steve to shelter the Orange leader in the Yellow king’s pocket dimension but keep them apart. |
 | [#128 1:16](https://www.youtube.com/watch?v=o0DU2289i9M&t=76s) | The Orange and Yellow portals never opened, and the survivors now consider themselves the last kingdom. |
@@ -235,7 +235,7 @@ These fill the gaps between the linked scenes above. The numbers still follow pl
 | [#131 9:44](https://www.youtube.com/watch?v=VShkVa3DZlg&t=584s) | Sabre warns Void Steve that the same Darkness that caused the crystals to reject him still makes them incompatible. |
 | [#132 3:40](https://www.youtube.com/watch?v=O1f8KedPXMU&t=220s) | Sabre realises the prophecy he trusted through his friendship with Red Steve was a ploy to recover the crystals. |
 | [#133 1:21](https://www.youtube.com/watch?v=ThTFzEPfBU4&t=81s) | The original house marks both the first meeting with Orange Steve and the spot where Red Steve fell apart. |
-| [#136 10:25](https://www.youtube.com/watch?v=vrp7_Wq9moE&t=625s) | The neglected Hub has grown over, but the village remains tidy and its stables have been reinforced. |
+| [#136 10:25](https://www.youtube.com/watch?v=vrp7_Wq9moE&t=625s) · [10:27](https://www.youtube.com/watch?v=vrp7_Wq9moE&t=627s) | The neglected Hub has grown over, but the village remains tidy and its stables have been reinforced. At the edge of the clearing, blue flowers sit just inside the tree shadow. |
 | [#138 3:01](https://www.youtube.com/watch?v=w0pk0A6bQFc&t=181s) | Destruction of the Great Library lifts its librarian’s curse and forces him into the Spirit World. |
 | [#141 9:19](https://www.youtube.com/watch?v=QVE6EkXxCQk&t=559s) | A guard patrols in circles near a tower portal, allowing Sabre to climb by keeping to the opposite side. |
 | [#144 6:07](https://www.youtube.com/watch?v=pcxI3wMRfSg&t=367s) | Rainbow Void allows the kingdom to grow because concentrating everyone in one place makes his siege easier. |
@@ -264,7 +264,7 @@ These fill the gaps between the linked scenes above. The numbers still follow pl
 | [#167 9:41](https://www.youtube.com/watch?v=HGqQOAcvu8Q&t=581s) | Sabre uses rooftops and balconies to descend unseen while patrols watch the streets below the citadel. |
 | [#168 7:01](https://www.youtube.com/watch?v=aCbMWqAoFaI&t=421s) | Red Steve denies having a village nearby, but Sabre suspects he is concealing a larger community. |
 | [#169 3:39](https://www.youtube.com/watch?v=Cjuu2CxeNTs&t=219s) | A policy of nonintervention explains why the Red Steves stayed out of sight during the return of Darkness. |
-| [#170 5:37](https://www.youtube.com/watch?v=rdCuN6TQda4&t=337s) | Guard headquarters sits across the stairs in the Green sector, with a blacksmith, armoury and kitchen inside. |
+| [#170 5:37](https://www.youtube.com/watch?v=rdCuN6TQda4&t=337s) · [5:41](https://www.youtube.com/watch?v=rdCuN6TQda4&t=341s) | Guard headquarters sits across the stairs in the Green sector, with a blacksmith, armoury and kitchen inside. The broad wooden stairs have a dark stepped rail. Yellow and lime floor strips run between the flared feet of pale pillars below. |
 | [#171 11:01](https://www.youtube.com/watch?v=yjZzWPN718o&t=661s) | Red Steve confirms he can suppress lightning on short teleports but needs it to cross longer distances. |
 | [#172 5:15](https://www.youtube.com/watch?v=yvPPqeANHhQ&t=315s) | A rescue turns into a trap when the captor disables teleportation and cuts off the rescuers’ escape. |
 | [#174 8:18](https://www.youtube.com/watch?v=NzXg5Bb6MqA&t=498s) | Sabre suspects the teleportation ban prevents the caster from escaping but still allows sending someone else away. |
@@ -306,8 +306,8 @@ These fill the gaps between the linked scenes above. The numbers still follow pl
 | [#222 11:48](https://www.youtube.com/watch?v=Q4-11lJRoWc&t=708s) | Sabre learns that willpower underlies both light and darkness, giving him a way to understand what connects them. |
 | [#223 2:44](https://www.youtube.com/watch?v=nxrhiSgVUfA&t=164s) | Shadow suspects Sabre could exchange their positions because the two of them share a nature. |
 | [#224 7:56](https://www.youtube.com/watch?v=10QGgA0LRWo&t=476s) | Sabre turns Elemental away to protect the village, then denies speaking to anyone when Time asks about the voices. |
-| [#229 6:12](https://www.youtube.com/watch?v=Y0v-RH0HtwY&t=372s) | Gerald’s enormous pink castle stands on a mountaintop overlooking the Orange Kingdom’s cluster of orange houses. |
-| [#230 5:22](https://www.youtube.com/watch?v=wdSMy1R4PK8&t=322s) | The beekeeper at the windmill house sends Sabre around town to gather honey from five separate hives. |
+| [#229 6:12](https://www.youtube.com/watch?v=Y0v-RH0HtwY&t=372s) · [6:17](https://www.youtube.com/watch?v=Y0v-RH0HtwY&t=377s) · [6:21](https://www.youtube.com/watch?v=Y0v-RH0HtwY&t=381s) | Gerald’s enormous pink castle stands on a mountaintop overlooking the Orange Kingdom’s cluster of orange houses. A broad pale climb ends at a deeply recessed doorway. Beside the wall, a fenced sheep pen has bare patches of dirt in the grass. |
+| [#230 5:22](https://www.youtube.com/watch?v=wdSMy1R4PK8&t=322s) · [5:27](https://www.youtube.com/watch?v=wdSMy1R4PK8&t=327s) | The beekeeper at the windmill house sends Sabre around town to gather honey from five separate hives. A book gives the errand. Back outside, a tall orange post stands across a broad pale path from a house with a low projecting roof. |
 | [#231 0:49](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=49s) | After a party at Gerald’s castle, most residents are still asleep when Sabre and Time prepare to leave. |
 | [#233 12:19](https://www.youtube.com/watch?v=6zneqfOgfxE&t=739s) | The searchers consider whether a machine could conceal the Red leader’s signal without draining his own energy. |
 | [#234 10:04](https://www.youtube.com/watch?v=Pxb_QFa4jAI&t=604s) | What Sabre initially takes for a statue appears to be Rainbow Steve, followed by a visibly changed Shadow. |
