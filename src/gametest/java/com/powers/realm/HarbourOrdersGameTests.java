@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.powers.realm.HarbourOrders.BAKER;
+import static com.powers.realm.HarbourOrders.forCargo;
 import static com.powers.realm.HarbourOrders.use;
 
 /** Two survival connections share the actual Coppercross docks, without replacing any blocks. */
@@ -41,6 +42,29 @@ public final class HarbourOrdersGameTests {
 		var receipts = BossControlResponseGameTests.capture(first);
 		var other = BossControlResponseGameTests.capture(second);
 		var hand = InteractionHand.MAIN_HAND;
+		h.assertTrue(forCargo(List.of(), ItemStack.EMPTY).isEmpty()
+				&& forCargo(List.of(), new ItemStack(Items.BREAD)).isEmpty(), "Assigned unrelated cargo");
+		var timber = forCargo(List.of(), new ItemStack(Items.BIRCH_LOG, 2));
+		h.assertTrue(timber.contains("2 more") && timber.contains(Job.TIMBER.pos.toShortString()),
+				"Log substitution missed the timber order");
+		var logs = new ItemStack(Items.BIRCH_LOG, 2);
+		h.assertTrue(forCargo(List.of(), logs, "Where do I deliver this parcel?").equals(timber)
+				&& forCargo(List.of(), logs, "Who takes timber?").equals(timber), "Lost held cargo or shortfall");
+		for (var job : Job.values()) {
+			String goods = switch (job) {
+				case GUARD -> "cookies";
+				case HONEY -> "honey bottles";
+				case TIMBER -> "planks";
+				case COD -> "raw cod";
+				case SAIL -> "white wool";
+				case FLOWERS -> "orange tulips";
+			};
+			var wrong = job == Job.TIMBER ? new ItemStack(Items.COOKIE) : logs;
+			var route = forCargo(List.of(), wrong, "Where do I take my " + goods + "?");
+			h.assertTrue(route.contains(job.pos.toShortString()) && !route.contains("more")
+					&& route.equals(forCargo(List.of(), ItemStack.EMPTY, "Who wants " + goods + "?")),
+					"Held stack overrode named delivery " + job);
+		}
 		visit(h, middle, first, BAKER.south().below());
 		h.assertTrue(middle.getBlockState(BAKER).is(Blocks.BELL), "Missing baker's bell");
 		first.getInventory().setSelectedSlot(0);
@@ -60,6 +84,9 @@ public final class HarbourOrdersGameTests {
 			if (first.getInventory().getItem(slot).is(Items.COOKIE)) first.getInventory().setSelectedSlot(slot);
 		}
 		h.assertTrue(first.getMainHandItem().is(Items.COOKIE), "Missing parcel in empty hotbar");
+		var parcel = forCargo(PlayerPowers.get(first).realmMemories(), first.getMainHandItem());
+		h.assertTrue(parcel.contains(Job.GUARD.pos.toShortString()) && !parcel.contains("more"),
+				"Sent a full parcel back for more cookies");
 
 		visit(h, middle, first, Job.GUARD.pos.north());
 		visit(h, middle, second, Job.GUARD.pos.south());
@@ -80,6 +107,8 @@ public final class HarbourOrdersGameTests {
 		// The second courier does honey first. The same barrel must still accept the first courier's order.
 		deliver(h, middle, second, Job.HONEY);
 		h.assertFalse(has(first, Job.HONEY), "Honey receipt crossed players");
+		h.assertTrue(forCargo(PlayerPowers.get(second).realmMemories(), logs, "Who takes honey?")
+				.contains("already made"), "A named order ignored the courier's receipt");
 		for (var job : List.of(Job.COD, Job.TIMBER, Job.SAIL, Job.FLOWERS)) {
 			h.assertTrue(first.getInventory().countItem(Items.SPYGLASS) == 0, "Reward issued before " + job);
 			deliver(h, middle, first, job);
@@ -144,6 +173,9 @@ public final class HarbourOrdersGameTests {
 		var stack = new ItemStack(goods, job.count - 1);
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(goods));
+		var route = forCargo(PlayerPowers.get(player).realmMemories(), stack);
+		h.assertTrue(route.contains("1 more") && route.contains(job.pos.toShortString()),
+				"Wrong destination or shortage for " + job);
 		h.assertTrue(use(player, job.pos) && !has(player, job) && stack.getCount() == job.count - 1,
 				"Short stack credited or consumed for " + job);
 		stack.grow(2);
@@ -152,6 +184,8 @@ public final class HarbourOrdersGameTests {
 		h.assertTrue(click(player, job.pos, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS
 				&& has(player, job) && stack.getCount() == 1, "Bad quantity for " + job);
 		stack.grow(job.count);
+		h.assertTrue(forCargo(PlayerPowers.get(player).realmMemories(), stack).isEmpty(),
+				"Recommended a completed job " + job);
 		h.assertTrue(use(player, job.pos) && stack.getCount() == job.count + 1
 				&& player.getOffhandItem().is(goods), "Repeat or offhand stack charged for " + job);
 		if (job == Job.HONEY)

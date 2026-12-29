@@ -45,6 +45,7 @@ final class PlayerPowerTicker {
 		boolean sync = cadence.passiveRefresh();
 		if (cadence.fiveTick()) AmethystDampening.update(player);
 		com.powers.player.DarkRealmExposure.tick(player);
+		com.powers.realm.TempleRite.step(player);
 		sync |= ArtifactInventoryRuntime.tickPlayer(player, tick);
 		sync |= ImportedArtifactRuntime.tickPlayer(player, tick);
 		PrivateCompanionManager.tickPlayer(player, tick);

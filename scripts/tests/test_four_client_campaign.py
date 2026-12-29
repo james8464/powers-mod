@@ -1,7 +1,8 @@
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
@@ -12,6 +13,34 @@ finally:
 
 
 class FourClientTest(unittest.TestCase):
+    def test_joined_players_wait_for_all_four_renderers_and_an_online_party(self):
+        joins = [f"[Dormant] {role} joined the game" for role in campaign.ROLES]
+        clients = [Mock() for _ in campaign.ROLES]
+        with TemporaryDirectory() as root, patch.object(campaign, "OUTPUT", Path(root)):
+            for role, client in zip(campaign.ROLES, clients):
+                client.poll.return_value = None
+                name = "Caster" if role == "Enemy" else role
+                (Path(root) / f"{role}.log").write_text(f"QA client role={name} ready in arena with 256 HP")
+            self.assertFalse(campaign.arena_ready(joins, clients))
+            (Path(root) / "Enemy.log").write_text("QA client role=Enemy ready in arena with 256 HP")
+            self.assertTrue(campaign.arena_ready(joins, clients))
+            self.assertFalse(campaign.arena_ready(joins + ["Observer left the game"], clients))
+
+    def test_both_duelists_can_survive_the_full_beam_capture_window(self):
+        steps = {role: campaign.script(role).read_text().splitlines() for role in campaign.ROLES}
+        for role, script in steps.items():
+            self.assertIn(f"1040\tscreenshot\t{role.lower()}-beam-collision", script)
+        # Rank 10 beam, first hit at age 8, then every 10 ticks. Include two extra beats for skew.
+        damage = 4 * 8 * (1 + 1.15 + 4 * 1.30)
+        for role in ("Caster", "Enemy"):
+            self.assertIn("1000\tactivate\t1", steps[role])
+            commands = campaign.duel_setup()
+            maximum = f"attribute {role} minecraft:max_health base set {campaign.DUEL_HP}"
+            heal = next(c for c in commands if c.startswith(f"effect give {role} instant_health "))
+            self.assertLess(commands.index(maximum), commands.index(heal))
+            self.assertGreater(campaign.DUEL_HP, damage)
+            self.assertGreaterEqual(20 + (4 << int(heal.split()[5])), campaign.DUEL_HP)
+
     def test_every_starting_loadout_releases_the_campaign_slots(self):
         from itertools import permutations
         powers = ("forcefield", "energy_beam", "thunderclap", "void_beam", "flight",

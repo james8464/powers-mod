@@ -79,21 +79,8 @@ public final class VaultPassageGameTests {
 				.thenExecute(() -> {
 					h.assertTrue(!RealmWaystep.channeling(id) && !TravelChunkLoader.busy(id),
 							"Withdrawing one block left a trip active");
-					move(h,player,middle,SILL.east(2));
-				})
-				.thenIdle(3)
-				.thenExecute(() -> {
-					h.assertTrue(RealmWaystep.channeling(id), "Outside lane missed the gate");
-					move(h,player,middle,SILL.east(2).north());
-				})
-				.thenWaitUntil(() -> h.assertTrue(player.blockPosition().equals(LODGE),
-						"Runner did not reach Ember Lodge from the portal plane: " + player.position()))
-				.thenExecute(() -> h.assertTrue(Math.abs(player.getYRot()) < .1
-						&& middle.getBlockState(LODGE.below()).is(Blocks.LODESTONE), "Unsafe or reversed arrival"))
-				.thenIdle(75)
-				.thenExecute(() -> {
-					h.assertTrue(player.blockPosition().equals(LODGE) && !RealmWaystep.channeling(id)
-							&& !TravelChunkLoader.busy(id), "Lodge bounced the visitor or retained its travel ticket");
+					h.assertFalse(PlayerPowers.get(player).realmMemories().contains(RealmWaystep.EMBER_ARRIVAL),
+							"A locked or interrupted crossing left an arrival memory");
 					var roof = middle.getBlockState(LODGE.above());
 					h.runBeforeTestEnd(() -> middle.setBlock(LODGE.above(),roof,3));
 					messages.clear();
@@ -109,11 +96,34 @@ public final class VaultPassageGameTests {
 						"No blocked exit feedback"))
 				.thenExecute(() -> {
 					h.assertTrue(player.blockPosition().equals(SILL), "Passed through a blocked exit");
+					h.assertFalse(PlayerPowers.get(player).realmMemories().contains(RealmWaystep.EMBER_ARRIVAL),
+							"A blocked landing left an arrival memory");
 					middle.setBlock(LODGE.above(), Blocks.AIR.defaultBlockState(),3);
 				})
 				.thenIdle(75)
-				.thenExecute(() -> h.assertTrue(player.blockPosition().equals(SILL) && !RealmWaystep.channeling(id)
-						&& !TravelChunkLoader.busy(id), "Stationary visitor retried after a blocked landing"))
+				.thenExecute(() -> {
+					h.assertTrue(player.blockPosition().equals(SILL) && !RealmWaystep.channeling(id)
+							&& !TravelChunkLoader.busy(id), "Stationary visitor retried after a blocked landing");
+					move(h,player,middle,SILL.south());
+				})
+				.thenIdle(8)
+				.thenExecute(() -> move(h,player,middle,SILL.east(2)))
+				.thenIdle(3)
+				.thenExecute(() -> {
+					h.assertTrue(RealmWaystep.channeling(id), "Outside lane missed the gate");
+					move(h,player,middle,SILL.east(2).north());
+				})
+				.thenWaitUntil(() -> h.assertTrue(player.blockPosition().equals(LODGE),
+						"Runner did not reach Ember Lodge from the portal plane: " + player.position()))
+				.thenExecute(() -> h.assertTrue(Math.abs(player.getYRot()) < .1
+						&& middle.getBlockState(LODGE.below()).is(Blocks.LODESTONE), "Unsafe or reversed arrival"))
+				.thenIdle(75)
+				.thenExecute(() -> {
+					h.assertTrue(player.blockPosition().equals(LODGE) && !RealmWaystep.channeling(id)
+							&& !TravelChunkLoader.busy(id), "Lodge bounced the visitor or retained its travel ticket");
+					h.assertTrue(PlayerPowers.get(player).realmMemories().contains(RealmWaystep.EMBER_ARRIVAL),
+							"Successful crossing did not record an Ember Lodge arrival");
+				})
 				.thenSucceed();
 	}
 

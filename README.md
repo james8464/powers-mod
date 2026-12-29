@@ -208,6 +208,8 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **[The buried watch](docs/quality/crossings.md#blue--the-buried-watch)** · From Blue’s north bridge, turn west at Z −2206. Follow the skull into the birch hill. Brush the lapis on the tomb at **−1214, 77, −2252**. The first visitor wakes a guard. Every traveller must take their own rubbing. The white passage behind the tomb leads to a one-way gate into Red’s Ember Lodge. Leave through the south door.
 
+**[The Temple of Seven Lights](docs/quality/seven-lights.md)** · Walk west from Ember Lodge at Z −4519. Stand on the lodestone at **−146, 90, −4519**. Each traveller needs the Blue crossing and all seven grey centres. Finish on the white dais at **−181, 92, −4519**, facing east. Listen on the way out. The door stays open for everyone. Each throne rubbing unlocks the counter the temple teaches. Ask `Shadow, how do I open the temple door?` for the next step.
+
 **The south road** · The return arch, the keeper’s house and the guild on the wall tell one story. Measure from each kingdom’s centre. The arch stands 156 blocks south. The keeper lives 16 east and 122 south. The guild ladder is on the west side of the raised gallery at 48 west and 229 south.
 
 | Kingdom | Keeper’s house | Guild above the south wall | Royal gate |

@@ -41,6 +41,7 @@ public final class AcceptanceClientAgent {
 	private static boolean scriptLoaded;
 	private static int nextStep;
 	private static int inspectLookAt;
+	private static LivingEntity arenaEntrant;
 	private static List<AcceptanceClientScript.Step> script = List.of();
 
 	private AcceptanceClientAgent() {
@@ -57,6 +58,7 @@ public final class AcceptanceClientAgent {
 		if (client.gui.screen() instanceof TitleScreen) client.gui.setScreen(null);
 		disconnectedTicks = 0;
 		connecting = false;
+		if (connectedTicks == 0 && waitingForArena(client)) return;
 		if (++connectedTicks == 20) {
 			PowersMod.LOGGER.info("QA client role={} connected as {} to {}", CONFIG.role(),
 					client.player.getName().getString(), CONFIG.server());
@@ -79,6 +81,20 @@ public final class AcceptanceClientAgent {
 			PowersMod.LOGGER.info("QA client role={} captured its connected-world evidence",
 					CONFIG.role());
 		}
+	}
+
+	/** Only the four-client replay gates its clock on the last loaded arena view. */
+	private static boolean waitingForArena(Minecraft client) {
+		String start = System.getProperty("powers.qa.arenaStart");
+		if (start == null) return false;
+		var player = client.player;
+		if (client.gui.screen() != null || player.distanceToSqr(1000.5, 100, 1000.5) > 16 * 16
+				|| player.getHealth() < Integer.getInteger("powers.qa.arenaHealth", 20)) return true;
+		if (arenaEntrant == null) {
+			arenaEntrant = player;
+			PowersMod.LOGGER.info("QA client role={} ready in arena with {} HP", CONFIG.role(), player.getHealth());
+		}
+		return !Files.isRegularFile(Path.of(start));
 	}
 
 	private static void loadScript() {
@@ -211,6 +227,14 @@ public final class AcceptanceClientAgent {
 	}
 
 	private static void verifyScreenshotState(Minecraft client, String label) {
+		if (arenaEntrant != null && label.endsWith("-beam-collision")) {
+			// Only the duelists must survive the exchange. Ally can legitimately respawn.
+			if (Integer.getInteger("powers.qa.arenaHealth", 20) > 20
+					&& (client.player != arenaEntrant || !arenaEntrant.isAlive())) {
+				throw new AssertionError("Arena entrant died before " + label);
+			}
+			arenaEntrant = null;
+		}
 		if (label.equals("locator_entity_two_clients")) {
 			if (!(client.gui.screen() instanceof CelestialLocatorScreen locator)
 					|| !locator.acceptanceVisiblePlayers().contains("VfxObserver")) {

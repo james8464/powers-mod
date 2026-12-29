@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.junit.jupiter.api.Test;
 
@@ -24,11 +25,12 @@ class VaultRoadTest {
 
 	private void visit(ColourKingdom k) {
 		int z0=k==ColourKingdom.BLUE ? -340 : -322;
-		for (int dx=-88;dx<=-56;dx+=16) for(int dz=-376;dz<=-296;dz+=16) {
+		int margin=k==ColourKingdom.RED ? 16 : 0;
+		for (int dx=-88-margin;dx<=-56+margin;dx+=16) for(int dz=-376;dz<=-296;dz+=16) {
 			int tx=k.x()+dx,tz=k.z()+dz;
 			new RealmLandscape(RealmAtlas.BETWEEN,tx,tz,(x,y,z,b)->{
 				if (x<tx || z<tz || x>=tx+16 || z>=tz+16) fail("Vault outside owning chunk");
-				if (y<74 || y>98) return;
+				if (y<71 || y>98) return;
 				var p=new BlockPos(x-k.x()+70,y-74,z-k.z()-z0);
 				if(b.isAir()) blocks.remove(p);
 				else blocks.put(p,b);
@@ -82,5 +84,38 @@ class VaultRoadTest {
 		}
 		assertTrue(at(-11,3,-4).is(Blocks.RED_MUSHROOM_BLOCK));
 		assertTrue(at(11,1,-2).is(Blocks.SMOKER));
+		woodland();
+	}
+
+	private void woodland() {
+		int birches=0, oaks=0, grass=0;
+		for(var entry:blocks.entrySet()) {
+			var p=entry.getKey();
+			if(Math.abs(p.getX())>28 || p.getZ()<-28 || p.getZ()>34) continue;
+			var b=entry.getValue();
+			boolean birch=b.is(Blocks.BIRCH_LOG), oak=b.is(Blocks.OAK_LOG);
+			if(!birch && !oak && !b.is(Blocks.TALL_GRASS)) continue;
+			var below=blocks.get(p.below());
+			boolean turf=below!=null && (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK));
+			if(birch || oak) {
+				if(turf && birch) birches++;
+				if(turf && oak) oaks++;
+			} else if(b.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF)==DoubleBlockHalf.LOWER) {
+				assertTrue(turf,"Unsupported grass at "+p);
+				assertEquals(b.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER),blocks.get(p.above()));
+				grass++;
+			}
+		}
+		assertEquals(26,birches+oaks,"Every timber stem should meet the bank");
+		assertTrue(birches>8 && oaks>6 && grass>10);
+		// The rear oak grows west of the chunk boundary and overhangs the next chunk.
+		assertTrue(at(-3,15,-24).is(Blocks.OAK_LOG) && at(-2,16,-24).is(Blocks.OAK_LEAVES));
+		for(int x=-1;x<=1;x++) for(int z=14;z<=28;z++) clear(x,z);
+		for(int x=3;x<20;x+=4) for(int z=19;z<=20;z++) {
+			assertTrue(at(-x,1+x/4,z).is(z==19 ? Blocks.MOSSY_COBBLESTONE_STAIRS : Blocks.COBBLESTONE_STAIRS));
+			assertTrue(at(-x,2+x/4,z).isAir() && at(-x,3+x/4,z).isAir());
+		}
+		assertTrue(at(13,0,19).is(Blocks.WATER) && at(13,1,19).is(Blocks.WATER));
+		assertTrue(at(11,2,20).is(Blocks.LILY_PAD) && at(11,1,20).is(Blocks.WATER));
 	}
 }

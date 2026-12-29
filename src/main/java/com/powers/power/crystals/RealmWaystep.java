@@ -21,10 +21,14 @@ import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -41,6 +45,7 @@ import java.util.UUID;
 
 /** A crystal can follow its own realm's roads without creating or consuming a body tether. */
 public final class RealmWaystep {
+	public static final String EMBER_ARRIVAL = "ember_lodge_arrival";
 	private static final int MAX_PLATFORM_BODIES = 128;
 	private static final Map<UUID, Preview> PREVIEWS = new HashMap<>();
 	private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
@@ -302,12 +307,26 @@ public final class RealmWaystep {
 		}
 		if (!TestingOverrides.cooldownsDisabled(owner)) LAST_STEP.put(owner, server.getTickCount());
 		player.resetFallDistance();
-		if (channel.gate()) KingdomPassage.arrived(owner, channel.stop());
+		if (channel.gate()) {
+			KingdomPassage.arrived(owner, channel.stop());
+			com.powers.realm.KingdomDistress.onArrival(player);
+		}
 		int rgb = color(channel.realm());
 		PowerFx.spiral(level, channel.from(), 1.1, 2.7, rgb, 22, 0);
 		PowerFx.rune(level, target, 2.1, rgb, 32, Math.toRadians(yaw));
 		PowerFx.spiral(level, target, 1.3, 3.4, rgb, 24, Math.PI);
-		PowerFx.sound(level, target, PowersSounds.RIFT_CLOSE, 0.75F, pitch(channel.realm()));
+		if (channel.stop().equals(KingdomPassage.EMBER_LODGE)) {
+			if (PlayerPowers.get(player).discoverRealmMemory(EMBER_ARRIVAL))
+				player.sendSystemMessage(Component.literal("Ember Lodge · A promise cut into the sill reads “Keep a place "
+						+ "for the one who will bring our names home.” Someone has set two chairs. The western trail at Z −4519 leads to the temple.").withColor(0xECA889));
+			// The cold arch stands three blocks north of the landing. Only the traveller hears it close.
+			var arch = road(channel.stop()).add(0, 1.5, -3);
+			player.connection.send(new ClientboundSoundPacket(
+					BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BRITTLE_ICE_CRACK),
+					SoundSource.BLOCKS, arch.x, arch.y, arch.z, .5F, .85F, player.getRandom().nextLong()));
+		} else {
+			PowerFx.sound(level, target, PowersSounds.RIFT_CLOSE, 0.75F, pitch(channel.realm()));
+		}
 		message(player, "arrival", channel.stop().name());
 	}
 

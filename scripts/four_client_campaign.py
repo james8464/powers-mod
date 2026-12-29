@@ -16,6 +16,10 @@ from restart_soak import (ROOT, client_command, enqueue_output, prepare_client_l
                           send, stop_process_group)
 
 ROLES = ("Caster", "Ally", "Enemy", "Observer")
+# Rank 10 Energy Beam hits at ages 8, 18, 28 and 38 before the tick-1040
+# capture. Allow six unopposed pulses (235.2 HP) plus fire and render skew.
+DUEL_HP = 256
+DUELISTS = ("Caster", "Enemy")
 SCRIPTS = ROOT / "docs/verification/evidence/2026-08-14-qa-005-7455a02/four-client/scripts"
 OUTPUT = ROOT / "build/four-client"
 
@@ -33,6 +37,17 @@ def prepare_slots(role):
     # The other two slots can block at most two of these three distinct shared powers.
     return tuple(f"powers assign {role} {power} {slot}" for slot in range(3)
                  for power in ("speed_burst", "fireball", "size_shift"))
+
+
+def arena_ready(rows, clients):
+    return connected_clients(rows, clients) and all(
+        f"QA client role={role} ready in arena" in (OUTPUT / f"{role}.log").read_text(errors="replace")
+        for role in ROLES)
+
+
+def duel_setup():
+    return (*(f"attribute {role} minecraft:max_health base set {DUEL_HP}" for role in DUELISTS),
+            *(f"effect give {role} instant_health 1 6 true" for role in DUELISTS))
 
 
 def together(lines: list[str]) -> bool:
@@ -109,6 +124,7 @@ def run() -> None:
         else:
             raise TimeoutError("Arena chunks did not finish loading")
         clients = []
+        start = runtime / "start-arena"
         for role in ROLES:
             home = OUTPUT / role
             home.mkdir()
@@ -118,7 +134,9 @@ def run() -> None:
             # Concurrent JVMs must not unpack native libraries into the same directory.
             scratch = home / "tmp"
             scratch.mkdir()
-            command[1:1] = [f"-Djava.io.tmpdir={scratch.resolve()}", "-Dpowers.qa.arenaFloor=100"]
+            command[1:1] = [f"-Djava.io.tmpdir={scratch.resolve()}", "-Dpowers.qa.arenaFloor=100",
+                            f"-Dpowers.qa.arenaStart={start.resolve()}",
+                            f"-Dpowers.qa.arenaHealth={DUEL_HP if role in DUELISTS else 20}"]
             output = stack.enter_context((OUTPUT / f"{role}.log").open("wb"))
             client = subprocess.Popen(command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
                                       start_new_session=True)
@@ -134,8 +152,7 @@ def run() -> None:
                     # Respawn at the sidelines facing the action, clear of both rays.
                     "spawnpoint Caster 992 100 1000 -63 0", "spawnpoint Ally 992 100 1004 -90 0",
                     "spawnpoint Enemy 1008 100 1008 117 0", "effect give @a slow_falling 180 0 true",
-                    "attribute Enemy minecraft:max_health base set 80", "attribute Caster minecraft:max_health base set 80",
-                    "effect give Enemy instant_health 1 5 true", "effect give Caster instant_health 1 5 true",
+                    *duel_setup(),
                     *prepare_slots("Caster"), "powers assign Caster forcefield 0", "powers assign Caster energy_beam 1",
                     "powers assign Caster flight 2", "tag Enemy add darkness",
                     *prepare_slots("Enemy"), "powers assign Enemy thunderclap 0", "powers assign Enemy void_beam 1",
@@ -147,6 +164,9 @@ def run() -> None:
         wait(lambda rows: all(any(f"Assigned {name} to slot {slot} of {role}" in row for row in rows)
                               for role, name, slot in expected),
              "server-confirmed loadouts", 30)
+        wait(lambda rows: arena_ready(rows, clients), "four loaded arena views and full health", 90)
+        start.touch(exist_ok=False)
+
         def campaign_complete(rows):
             return connected_clients(rows, clients) and all(complete(role) for role in ROLES)
 

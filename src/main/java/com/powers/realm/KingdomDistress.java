@@ -27,6 +27,8 @@ import java.util.WeakHashMap;
 /** Each watch can call the Hub independently. Only confirmed hits reach this point. */
 public final class KingdomDistress {
 	private static final int QUIET_TICKS = 20 * 20;
+	private static final String[] BEARINGS = {"north", "north-east", "east", "south-east",
+			"south", "south-west", "west", "north-west"};
 	private static final Map<MinecraftServer, EnumMap<ColourKingdom, Call>> CALLS = new WeakHashMap<>();
 	private static final Vec3 HUB = new Vec3(ColourKingdom.HUB_X + .5, ColourKingdom.HUB_FLOOR_Y + 1,
 			ColourKingdom.HUB_Z + .5);
@@ -35,6 +37,7 @@ public final class KingdomDistress {
 
 	private static final class Call {
 		final Set<UUID> heard = new HashSet<>();
+		final Set<UUID> guided = new HashSet<>();
 		int lastHit;
 		BlockPos post;
 		boolean flashed;
@@ -61,6 +64,32 @@ public final class KingdomDistress {
 		call.post = home.immutable();
 	}
 
+	/** Only a traveller who heard this particular call gets a bearing on the nine-stone return pad. */
+	public static void onArrival(ServerPlayer player) {
+		if (!MiddleworldOutpostManager.protects(player.level()) || !player.isAlive() || player.isSpectator()
+				|| Math.abs(player.getY() - 65) > .02) return;
+		var server = player.level().getServer();
+		var active = CALLS.get(server);
+		if (active == null) return;
+		var feet = player.blockPosition();
+		for (var entry : active.entrySet()) {
+			var city = entry.getKey();
+			if (Math.abs(feet.getX() - city.x()) > 1 || Math.abs(feet.getZ() - city.z() - ColourKingdom.RETURN_Z) > 1)
+				continue;
+			var call = entry.getValue();
+			if (server.getTickCount() - call.lastHit >= QUIET_TICKS || !call.heard.contains(player.getUUID())
+					|| !call.guided.add(player.getUUID())) return;
+			int dx = call.post.getX() - feet.getX(), dz = call.post.getZ() - feet.getZ();
+			long distance = Math.round(Math.hypot(dx, dz));
+			int octant = Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)), 8);
+			String where = distance == 0 ? "here" : "about " + distance + (distance == 1 ? " block " : " blocks ")
+					+ BEARINGS[octant];
+			player.sendSystemMessage(Component.literal(city.capital() + " · The watch called from " + where
+					+ " at " + call.post.toShortString() + ".").withColor(city.colour()));
+			return;
+		}
+	}
+
 	/** The watch reports a last known post. No tracking of individual entities or distant chunk reads. */
 	public static String report(ServerPlayer player) {
 		if (!MiddleworldOutpostManager.protects(player.level()))
@@ -69,7 +98,6 @@ public final class KingdomDistress {
 		var log = PlayerPowers.get(player).realmMemories();
 		long linked = hub ? 7 : ColourKingdom.ALL.stream()
 				.filter(k -> log.contains(WatchPost.at(k.ordinal()).key())).count();
-		if (linked == 0) return "I need a bell to listen through. Take me to the Hub or brush a watch post north of a city.";
 		var server = player.level().getServer();
 		var active = CALLS.get(server);
 		var lines = new java.util.StringJoiner(" ");
@@ -79,8 +107,15 @@ public final class KingdomDistress {
 				lines.add(kingdom.colourName() + " gate. " + kingdom.capital() + ", post at X "
 						+ call.post.getX() + ", Z " + call.post.getZ() + ".");
 		});
-		if (lines.length() == 0 && linked < 7) return "Quiet. I can hear " + linked + " of the seven watches from here.";
-		return lines.length() == 0 ? "The bells are silent. Even I can’t hear a fight out there." : lines.toString();
+		if (lines.length() != 0) return lines.toString();
+		var orange = ColourKingdom.ORANGE;
+		if (Math.hypot(player.getX() - orange.x(), player.getZ() - orange.z()) <= 512) {
+			String route = HarbourOrders.forCargo(log, player.getMainHandItem());
+			if (!route.isEmpty()) return (linked == 0 ? "I can’t hear the bells here. " : "No calls. ") + route;
+		}
+		if (linked == 0) return "I need a bell to listen through. Take me to the Hub or brush a watch post north of a city.";
+		if (linked < 7) return "Quiet. I can hear " + linked + " of the seven watches from here.";
+		return "The bells are silent. Even I can’t hear a fight out there.";
 	}
 
 	static void tick(ServerLevel level) {

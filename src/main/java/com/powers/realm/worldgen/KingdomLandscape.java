@@ -79,6 +79,7 @@ final class KingdomLandscape {
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
+				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==1 && CopperHarbour.terrain(c,x,z,y,seed)) continue;
 				if (!hub && r>500 && cross<16) {
@@ -132,6 +133,10 @@ final class KingdomLandscape {
 			WatchRoad.paint(c);
 			if (c.index==1) CopperHarbour.paint(c);
 			VaultRoad.paint(c);
+			if (c.index==0) {
+				GateRidge.paint(c);
+				SevenTemple.paint(c);
+			}
 		}
 	}
 
@@ -283,6 +288,7 @@ final class KingdomLandscape {
 						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
+				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
 				if (!hub && c.index==1 && CopperHarbour.reserved(x,z)) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;

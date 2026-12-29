@@ -220,6 +220,7 @@ final class EmberLodge {
 		c.box(11,5,-3,12,13,-2,Blocks.BRICKS);
 		for (int y : new int[]{10,13}) c.box(11,y,-3,12,y,-2,STONE);
 		c.box(11,14,-3,12,14,-2,Blocks.BRICK_SLAB);
+		c.put(11,14,-3,Blocks.CAMPFIRE);
 		c.box(11,1,1,11,1,5,BEAM);
 		c.put(11,1,2,Blocks.WATER_CAULDRON);
 		c.put(11,1,4,Blocks.CRAFTING_TABLE);
@@ -242,6 +243,8 @@ final class EmberLodge {
 			lodge.corbel(x,3,9,RIM,Direction.SOUTH);
 			lodge.corbel(2*s,3,10,RIM,s<0 ? Direction.WEST : Direction.EAST);
 			lodge.hanging(x,3,8);
+			c.put(x,4,11,BEAM);
+			lodge.hanging(x,3,11);
 			c.box(2*s,0,11,2*s,0,13,Blocks.COBBLESTONE);
 		}
 		c.box(-3,4,10,3,4,10,BEAM);
@@ -250,7 +253,7 @@ final class EmberLodge {
 			c.stair(x,6,9,TILE,Direction.NORTH);
 			c.put(x,5,9,RED);
 			c.stair(x,5,10,TILE,Direction.NORTH);
-			c.put(x,4,11,Blocks.DARK_OAK_SLAB);
+			if (Math.abs(x)!=3) c.put(x,4,11,Blocks.DARK_OAK_SLAB);
 		}
 		// A pair of short rose walks. The west walk turns the corner to the bedroom window.
 		for (int s : SIDES) {

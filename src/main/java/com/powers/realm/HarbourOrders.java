@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Coppercross keeps a separate tally for each courier. The harbour can be worked in any order. */
 public final class HarbourOrders {
@@ -36,16 +37,16 @@ public final class HarbourOrders {
 	}
 
 	public enum Job {
-		GUARD("guard",-17,7,-282,Blocks.BARREL,Items.COOKIE,4,"cookies","guard barrel","One for each watchman."),
+		GUARD("guard",-17,7,-282,Blocks.BARREL,Items.COOKIE,4,"cookies","guard barrel","One for each watchman.","cookies?"),
 		HONEY("honey",33,16,-297,Blocks.BARREL,Items.HONEY_BOTTLE,5,"honey bottles",
-				"barrel under the Bee Yard candle","Five jars for the winter. Take your bottles back."),
+				"barrel under the Bee Yard candle","Five jars for the winter. Take your bottles back.","honey|bottles?"),
 		TIMBER("timber",-61,12,-308,Blocks.STONECUTTER,Items.SPRUCE_LOG,4,"logs or planks",
-				"tower stonecutter","That will shore up the signal stair."),
-		COD("cod",-95,12,-328,Blocks.SMOKER,Items.COD,3,"raw cod","market smoker","Salt the tails for the crossing."),
+				"tower stonecutter","That will shore up the signal stair.","logs?|planks?|timber"),
+		COD("cod",-95,12,-328,Blocks.SMOKER,Items.COD,3,"raw cod","market smoker","Salt the tails for the crossing.","cod|fish"),
 		SAIL("sail",-158,7,-334,Blocks.BARREL,Items.WOOL.white(),4,"white wool",
-				"barrel under the cutter’s lantern","Enough to patch the jib before the tide turns."),
+				"barrel under the cutter’s lantern","Enough to patch the jib before the tide turns.","wool"),
 		FLOWERS("flowers",-201,7,-341,Blocks.DECORATED_POT,Items.ORANGE_TULIP,10,"orange tulips",
-				"gazebo pot","Now the fleet can spot home from the water.");
+				"gazebo pot","Now the fleet can spot home from the water.","flowers?|tulips?");
 
 		private static final Job[] ALL = values();
 		public final BlockPos pos;
@@ -53,13 +54,15 @@ public final class HarbourOrders {
 		public final Item item;
 		public final int count;
 		private final String key, instruction, receipt;
+		private final Pattern cargo;
 
-		Job(String id,int x,int y,int z,Block block,Item item,int count,String goods,String place,String receipt) {
+		Job(String id,int x,int y,int z,Block block,Item item,int count,String goods,String place,String receipt,String names) {
 			pos=at(x,y,z);
 			this.block=block;
 			this.item=item;
 			this.count=count;
 			this.receipt=receipt;
+			cargo=Pattern.compile("\\b(?:"+names+")\\b",Pattern.CASE_INSENSITIVE);
 			key="coppercross_"+id;
 			instruction="Hold "+count+" "+goods+" in one main-hand stack. Crouch and use the "+place+" at "+pos.toShortString()+".";
 		}
@@ -74,6 +77,26 @@ public final class HarbourOrders {
 	public static String next(List<String> log) {
 		for (var job : Job.ALL) if (!log.contains(job.key)) return directions(job,log);
 		return "All six deliveries are in. The Harbourmaster’s Glass is yours.";
+	}
+
+	/** A named delivery takes precedence. Only a matching stack can establish a shortfall. */
+	public static String forCargo(List<String> log,ItemStack held,String question) {
+		for (var job : Job.ALL) {
+			if (!job.cargo.matcher(question).find()) continue;
+			if (log.contains(job.key)) return "You already made that delivery. "+next(log);
+			return job.accepts(held) ? forCargo(log,held) : directions(job,log);
+		}
+		return forCargo(log,held);
+	}
+
+	public static String forCargo(List<String> log,ItemStack held) {
+		if (held.isEmpty()) return "";
+		for (var job : Job.ALL) {
+			if (!job.accepts(held) || log.contains(job.key)) continue;
+			int shortfall=job.count-held.getCount();
+			return shortfall>0 ? "You need "+shortfall+" more. "+directions(job,log) : job.instruction;
+		}
+		return "";
 	}
 
 	private static String directions(Job job,List<String> log) {

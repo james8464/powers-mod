@@ -51,6 +51,11 @@ class ShadowFieldGuideTest {
 			assertTrue(privateQuestion(parse(phrase)), phrase);
 		}
 		assertEquals(NONE, topic("How do I answer the third bell?"));
+		for (String phrase : List.of("Who was the eighth passenger?", "Who carried Iven’s daughter?",
+				"Tell me about the eighth fare.")) {
+			assertEquals(NONE, topic(phrase), phrase);
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+		}
 		assertFalse(privateQuestion(parse("watch over Finch")));
 		assertFalse(privateQuestion(parse("check the hub bells")));
 		assertEquals(CREATURE, topic("how badly hurt is the mob I'm aiming at?"));
@@ -63,6 +68,53 @@ class ShadowFieldGuideTest {
 		assertFalse(privateQuestion(parse("could you attack him?")));
 		assertFalse(privateQuestion(parse("guard the throne")));
 		assertFalse(privateQuestion(parse("stop")));
+	}
+
+	@Test
+	void theTravellerRemembersWhichSideOfTheGateTheyAreOn() {
+		var journal = List.of("bellwake_vault_blue","ember_lodge_arrival");
+		String why = "why did the portal let me through?";
+		assertEquals(ShadowRequest.Kind.DIAGNOSE, parse(why).kind());
+		for (String phrase : List.of(why, "how did that gate let us in?", "why did the violet portal open for me?",
+				"Please, tell me why this arch let us through.")) {
+			assertTrue(privateQuestion(parse(phrase)), phrase);
+			assertEquals(VAULT,topic(phrase), phrase);
+			assertTrue(route(VAULT,phrase,journal,true,-62,-4538).contains("both of us"), phrase);
+		}
+		for (String phrase : List.of("where do I take these cookies?", "where do I deliver this parcel?",
+				"Who should I bring the honey bottles to?", "where can we drop off our white wool?",
+				"Please, where do I hand in my orange tulips?", "who needs these planks?", "who wants my raw cod?")) {
+			assertEquals(HARBOUR,topic(phrase),phrase);
+			assertTrue(privateQuestion(parse(phrase)),phrase);
+		}
+		assertEquals(ShadowRequest.Kind.DIAGNOSE, parse("why did it fail?").kind());
+		assertFalse(privateQuestion(parse("why did it fail?")));
+		assertEquals(ShadowRequest.Kind.GUARD, parse("guard Ember Lodge").kind());
+		assertFalse(privateQuestion(parse("could you guard Ember Lodge?")));
+		assertFalse(privateQuestion(parse("bring me 4 cookies")));
+		assertFalse(privateQuestion(parse("take Finch to the portal")));
+		assertFalse(route(VAULT,why,List.of(),true,-62,-4538).contains("both of us"));
+		assertTrue(route(VAULT,"where is Ember Lodge?",journal,true,-62,-4538).contains("Go south"));
+		assertTrue(route(VAULT,"where is Ember Lodge?",journal,true,8,-3064).contains("smoke"));
+		assertFalse(route(VAULT,"where is Ember Lodge?",journal,false,-62,-4538).contains("Go south"));
+		assertFalse(privateQuestion(parse("take me to the overworld")));
+	}
+
+	@Test
+	void templeAnswersRevealOnlyWhatThisTravellerHasSeen() {
+		assertTrue(privateQuestion(parse("how do I open the temple door?")));
+		assertEquals(TEMPLE,topic("where are the seven lights?"));
+		assertEquals(TEMPLE,topic("what are the coloured pedestals for?"));
+		assertEquals(TEMPLE,topic("who were the seven figures?"));
+		assertTrue(route(TEMPLE,"",List.of(),true,0,0).contains("lapis"));
+		var log=new java.util.ArrayList<>(List.of("ember_lodge_arrival"));
+		for (var city : ColourKingdom.ALL) {
+			assertTrue(route(TEMPLE,"",log,true,0,0).contains(city.colourName()));
+			log.add("bellwake_prism_"+city.id());
+		}
+		assertTrue(route(TEMPLE,"",log,true,0,0).contains("Face east"));
+		log.add("bellwake_seven_lights");
+		assertTrue(route(TEMPLE,"",log,true,0,0).contains("eighth"));
 	}
 
 	@Test

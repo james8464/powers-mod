@@ -4,6 +4,7 @@ import com.powers.entity.CombatCombinations;
 import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.HarbourOrders;
 import com.powers.realm.SevenFares;
 import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.RealmAtlas;
@@ -18,9 +19,9 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, CREATURE, NEAREST }
 
-	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|can|could|is|are|"
+	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
 	private static final Pattern FOE = Pattern.compile("\\b(?:vessel|boss|he|him|his|seals?|world suture|last firmament)\\b");
 	private static final Pattern MOVE = Pattern.compile("\\b(?:cast(?:ing)?|channel(?:ling|ing)?|charging|winding up|"
@@ -30,16 +31,30 @@ final class ShadowFieldGuide {
 			+ "^(?:where|next|nearest|closest|directions|point me|show me)\\b.*\\bwatch(?: here| please)?[?!. ]*$");
 	private static final Pattern LINKS = Pattern.compile("\\b(?:bells|watches)\\b");
 	private static final Pattern LISTEN = Pattern.compile("\\b(?:linked|connected|unlocked|hear|heard|reached)\\b");
+	private static final Pattern CROSSING = Pattern.compile("\\b(?:why|how) (?:(?:did|does|would) )?(?:that|the|this) "
+			+ "(?:(?:violet|blue|one[- ]way) )?(?:portal|gate|arch) "
+			+ "(?:let (?:me|us) (?:in|through)|open for (?:me|us)|allow (?:me|us) (?:in|through))\\b");
+	private static final Pattern DELIVERY = Pattern.compile("\\b(?:(?:where|who) (?:do|can|should|could) (?:i|we) "
+			+ "(?:take|deliver|bring|give|drop off|hand in)|who (?:needs|wants|takes)) "
+			+ "(?:(?:this|that|these|those|the|my|our|some) )?(?:parcels?|cargo|delivery|goods|supplies|"
+			+ "cookies?|flowers?|(?:orange )?tulips?|logs?|planks?|timber|(?:honey )?bottles?|honey|fish|(?:white )?wool|(?:raw )?cod)\\b");
 
 	private ShadowFieldGuide() {}
 
 	static boolean privateQuestion(ShadowRequest request) {
-		return request.kind() == ShadowRequest.Kind.CONVERSE && topic(request.original()) != Topic.NONE;
+		// Both kinds enter ShadowCompanionMessaging.answer. In particular, “why did” is a diagnosis.
+		return (request.kind() == ShadowRequest.Kind.CONVERSE || request.kind() == ShadowRequest.Kind.DIAGNOSE)
+				&& (topic(request.original()) != Topic.NONE || BellwakeWitness.passenger(normalize(request.original())));
+	}
+
+	private static String normalize(String line) {
+		return line.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceAll("\\s+", " ")
+				.replaceFirst("^(?:hey[, ]+)?please[, ]+", "");
 	}
 
 	static Topic topic(String line) {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
-		String q = line.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceAll("\\s+", " ");
+		String q = normalize(line);
 		if (!QUESTION.matcher(q).find()) return Topic.NONE;
 		if (BellwakeWitness.passenger(q)) return Topic.NONE;
 		if (LINKS.matcher(q).find() && LISTEN.matcher(q).find()) return Topic.LINKS;
@@ -47,6 +62,10 @@ final class ShadowFieldGuide {
 				&& q.matches(".*\\b(?:jobs?|deliver(?:y|ies)|orders?|chores?|work|errands?|parcels?)\\b.*")) return Topic.HARBOUR;
 		if (q.matches(".*\\b(?:blue (?:vault|crypt|tomb|seal)|name vault|ember lodge|tidehaven tomb|buried watch)\\b.*"))
 			return Topic.VAULT;
+		if (q.matches(".*\\b(?:seven lights|(?:red|sealed|mountain|hillside) temple|temple (?:door|gate|trial|seal)|"
+				+ "(?:the|seven|colou?red) pedestals?|seven (?:shades|figures|shadows))\\b.*")) return Topic.TEMPLE;
+		if (CROSSING.matcher(q).find()) return Topic.VAULT;
+		if (DELIVERY.matcher(q).find()) return Topic.HARBOUR;
 		if (WATCH.matcher(q).find()) return Topic.WATCH;
 		if (q.matches(".*\\b(?:fares?|ferry receipts?|ferry tickets?)\\b.*")) return Topic.FARE;
 		if (q.matches(".*\\bthrones?\\b.*")) return Topic.THRONE;
@@ -61,7 +80,12 @@ final class ShadowFieldGuide {
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
 		if (topic == Topic.NONE) return "";
-		if (topic == Topic.VAULT || topic == Topic.HARBOUR || topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
+		if (topic == Topic.HARBOUR) {
+			var log = PlayerPowers.get(owner).realmMemories();
+			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
+			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
+		}
+		if (topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE || topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
 		}
@@ -123,15 +147,24 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.TEMPLE) return com.powers.realm.TempleRite.guide(log);
 		if (topic == Topic.VAULT) {
+			String q = normalize(question);
+			if (log.contains(com.powers.power.crystals.RealmWaystep.EMBER_ARRIVAL)) {
+				if (CROSSING.matcher(q).find() || q.contains("prophecy"))
+					return "The watchman gave up his name. That left one blank line in the book. "
+							+ "They expected a saviour. They got both of us.";
+				if (!q.contains("blue") && middle && Math.abs(x+61.5) <= 17 && Math.abs(z+4537.5) <= 17)
+					return "You’re in Ember Lodge. The arch is cold. Go south to Z −4510, then east to Red’s bridge.";
+				if (q.contains("ember lodge"))
+					return "We came through there. In Red, follow the north road to Z −4510, turn west to X −62, "
+							+ "then look north for smoke among the birches.";
+			}
 			if (log.contains(com.powers.realm.VaultWake.KEY))
 				return "Walk behind the coffin. Follow the white stones to the violet gate at −1214, 75, −2281. "
 						+ "It only opens one way. Leave the lodge by the south door.";
 			return "Tidehaven. Turn west at Z −2206. There’s a skull among the birches. "
 					+ "Brush the blue stone on the coffin at −1214, 77, −2252. Leave your amethyst behind.";
-		}
-		if (topic == Topic.HARBOUR) {
-			return "Coppercross, beyond the north bridge. " + com.powers.realm.HarbourOrders.next(log);
 		}
 		if (topic == Topic.LINKS) {
 			var linked = ColourKingdom.ALL.stream().filter(k -> log.contains(WatchPost.at(k.ordinal()).key()))

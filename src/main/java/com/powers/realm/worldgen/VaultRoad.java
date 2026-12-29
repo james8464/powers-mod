@@ -15,7 +15,7 @@ final class VaultRoad {
 		return (city==0 || city==4) && x<=-6 && x>=-123 && z<=-277 && z>=-379;
 	}
 
-	private static int rise(int city,int u) {
+	static int rise(int city,int u) {
 		int h=OuterWards.streetHeight(city,2,294);
 		return h+(int)Math.round((10-h)*Math.clamp((u-6)/43.,0,1));
 	}
@@ -27,12 +27,14 @@ final class VaultRoad {
 		int u=-x,d=-z,v=Math.abs(u-70);
 		int step=rise(city,u);
 		double path=Math.max(Math.abs(d-294)-3,u-73);
-		double yard=Math.max(v-(tomb ? 10 : 17),Math.max(294-d,d-(tomb ? 310 : 338)));
+		double yard=tomb ? Math.max(v-10,Math.max(294-d,d-310))
+				: Math.max(v-28,Math.abs(d-319)-31);
 		double lip=Math.min(Math.min(380-d,d-276),Math.min(124-u,u-5));
 		double edge=Math.max(0,Math.min(path,yard));
 		double cut=1-Math.clamp(edge/Math.min(lip,22),0,1);
 		double weather=noise(x,z,9)+.33*noise(x,z,4);
 		double target=step+Math.min(edge,5)*weather;
+		if (!tomb) target+=EmberWood.bank(70-u,322-d);
 		if (tomb && d>308) {
 			// A low brow hides the mouth. The wide portion of the hill covers the
 			// high stone vault. The spur behind it shelters the narrow light well.
@@ -59,13 +61,14 @@ final class VaultRoad {
 			if (rise(city,u+1)>y) c.stair(x,y+1,z,Blocks.COBBLESTONE_STAIRS,Direction.WEST);
 		} else {
 			c.put(x,y,z,weather<-.51 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK);
-			if ((tomb || d<306) && seed%6==0) c.put(x,y+1,z,weather>.55 ? Blocks.FERN : Blocks.SHORT_GRASS);
+			if (!tomb) EmberWood.verge(c,x,y,z,seed,weather);
+			else if (seed%6==0) c.put(x,y+1,z,weather>.55 ? Blocks.FERN : Blocks.SHORT_GRASS);
 		}
 		return true;
 	}
 
 	static void paint(KingdomCanvas c) {
-		if ((c.index!=0 && c.index!=4) || !c.near(-99,-375,-16,-283)) return;
+		if ((c.index!=0 && c.index!=4) || !c.near(-104,-375,-16,-281)) return;
 		int z=c.index==4 ? -340 : -322;
 		var site=new KingdomCanvas(c.index,c.minX+70,c.minZ-z,(a,h,b,s)->c.state(a-70,h+10,b+z,s));
 		if (c.index==4) {
@@ -74,6 +77,7 @@ final class VaultRoad {
 			gallery(site);
 			grove(site);
 		} else {
+			EmberWood.paint(site);
 			EmberLodge.paint(site);
 			site.put(0,0,0,Blocks.LODESTONE);
 		}

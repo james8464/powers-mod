@@ -8,6 +8,7 @@ import com.powers.PowerStatusEffects;
 import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.HarbourOrders;
 import com.powers.realm.KingdomDistress;
 import com.powers.realm.KingdomPostChecks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -56,14 +57,33 @@ public final class KingdomDefenderGameTests {
 			visitor.teleportTo(middle,ColourKingdom.HUB_X+.5,80,ColourKingdom.HUB_Z+91.5,Set.of(),0,0,false);
 			visitor.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 			h.assertFalse(KingdomDistress.report(visitor).contains("Red gate"),"Unknown watch beyond the Hub");
+			visitor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_PLANKS, 2));
+			var tower = HarbourOrders.Job.TIMBER.pos.toShortString();
+			h.assertFalse(KingdomDistress.report(visitor).contains(tower), "Cargo hint far from Coppercross");
+			visitor.setPos(ColourKingdom.ORANGE.x()+.5, 65, ColourKingdom.ORANGE.z()+ColourKingdom.RETURN_Z+.5);
+			String cargo = KingdomDistress.report(visitor);
+			h.assertTrue(cargo.contains(tower) && cargo.contains("2 more")
+					&& visitor.getMainHandItem().getCount() == 2, "Missing or consuming cargo advice " + cargo);
 			com.powers.player.PlayerPowers.get(visitor).discoverRealmMemory("bellwake_watch_red");
 			String distant=KingdomDistress.report(visitor);
-			h.assertTrue(distant.contains("Red gate") && !distant.contains("Blue gate"),"Private links: "+distant);
+			h.assertTrue(distant.contains("Red gate") && !distant.contains("Blue gate") && !distant.contains(tower),
+					"Private links or cargo suppressed the alarm " + distant);
+			arrival(visitor, ColourKingdom.RED, 0);
+			arrival(listener, ColourKingdom.ORANGE, 0);
+			arrival(listener, ColourKingdom.RED, 2);
+			h.assertTrue(bearings(late) == 0 && bearings(messages) == 0, "Unheard, unrelated or off-pad call");
+			arrival(listener, ColourKingdom.RED, 0);
+			arrival(listener, ColourKingdom.RED, 1);
+			h.assertTrue(bearings(late) == 0 && bearings(messages) == 1 && messages.stream().anyMatch(packet ->
+					packet.content().getString().contains("22 blocks north at 14, 65, -4081")),
+					"Missing, repeated or broadcast post directions");
 			enterHub(visitor, middle);
 		});
 		h.runAfterDelay(65, () -> {
 			h.assertTrue(calls(late, "call", ColourKingdom.BLUE) == 1
 					&& calls(late, "call", ColourKingdom.RED) == 1, "A late visitor missed the open calls");
+			arrival(visitor, ColourKingdom.RED, 1);
+			h.assertTrue(bearings(late) == 1, "Off-centre landing or second traveller missed the post");
 			hitWatch(h, middle, ColourKingdom.RED);
 		});
 		h.runAfterDelay(430, () -> {
@@ -71,6 +91,9 @@ public final class KingdomDefenderGameTests {
 					&& calls(messages, "quiet", ColourKingdom.RED) == 0, "The two calls shared a timer");
 			h.assertTrue(calls(messages, "call", ColourKingdom.RED) == 1
 					&& calls(late, "call", ColourKingdom.RED) == 1, "A second hit repeated the call");
+			arrival(listener, ColourKingdom.BLUE, 0);
+			arrival(listener, ColourKingdom.RED, 0);
+			h.assertTrue(bearings(messages) == 1, "Expired or repeated post directions");
 		});
 		h.runAfterDelay(492, () -> {
 			h.assertFalse(KingdomDistress.report(listener).contains("gate"), "Shadow repeated a stale call");
@@ -78,6 +101,18 @@ public final class KingdomDefenderGameTests {
 					&& calls(late, "quiet", ColourKingdom.RED) == 1, "A quiet watch did not stand down");
 			h.succeed();
 		});
+	}
+
+	private static void arrival(ServerPlayer player, ColourKingdom city, int offset) {
+		var previous = player.position();
+		player.setPos(city.x()+offset+.5, 65, city.z()+ColourKingdom.RETURN_Z+.5);
+		KingdomDistress.onArrival(player);
+		player.setPos(previous);
+	}
+
+	private static long bearings(List<ClientboundSystemChatPacket> packets) {
+		return packets.stream().filter(packet -> !packet.overlay()
+				&& packet.content().getString().contains("The watch called from")).count();
 	}
 
 	@GameTest(maxTicks = 60)
