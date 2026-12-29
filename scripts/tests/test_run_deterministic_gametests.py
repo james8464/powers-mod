@@ -49,10 +49,10 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_572_server_tests(self):
-        # 571 registered server cases plus the vanilla bootstrap test.
+    def test_repository_inventory_matches_the_registered_576_server_tests(self):
+        # 575 registered server cases plus the vanilla bootstrap test.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(572, len(registered))
+        self.assertEqual(576, len(registered))
         self.assertIn("powers-gametest:kingdom_passage_game_tests_compass_teaches_all_seven_counters_without_granting_fares", registered)
         self.assertIn("powers-gametest:first_vessel_telegraph_game_tests_seven_thrones_can_recall_only_their_own_gift", registered)
         self.assertIn("powers-gametest:powers_game_tests_energy_drain_cannot_siphon_its_own_body", registered)

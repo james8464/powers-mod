@@ -7,6 +7,7 @@ import com.powers.PowersMod;
 import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
+import com.powers.power.artifact.ConversionRiteAbility;
 import com.powers.util.BoundedEntityCandidates;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -41,11 +42,13 @@ public class LifeBloomAbility extends Ability {
 		// never omit its source, then inspect only nearby companions below.
 		bless(player, player, blessingDuration, level);
 		// Crowded mob farms must not exhaust the player inspection budget.
-		for (ServerPlayer ally : BoundedEntityCandidates.ofClass(level, ServerPlayer.class,
+		var companions = BoundedEntityCandidates.ofClass(level, ServerPlayer.class,
 				AABB.ofSize(origin, radius * 2, radius * 2, radius * 2), 256,
 				other -> other != player && other.isAlive() && !other.isSpectator()
 						&& CrystalTargeting.withinRadius(other.distanceToSqr(player), radius)
-						&& canSupport(player, other))) {
+						&& canSupport(player, other));
+		ConversionRiteAbility.breakInfusions(player, companions);
+		for (ServerPlayer ally : companions) {
 			bless(player, ally, blessingDuration, level);
 		}
 		PowerFx.coloredBurst(level, origin, 0x00C853, 32, 2.0);

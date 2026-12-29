@@ -75,9 +75,9 @@ class KingdomTerrainTest {
 
 	@Test
 	void sevenSpokesAndTheWhiteRoadHaveClearApproachesAndNineUsableLandingCells() {
-		pad(HUB_X,HUB_Z+16);
+		assertNotSame(Blocks.LODESTONE,walk(HUB_X,HUB_Z+16));
 		pad(HUB_X,HUB_Z+52);
-		for (int z = 16; z <= 52; z++) walk(HUB_X,HUB_Z+z);
+		for (int z = 10; z <= 52; z++) walk(HUB_X,HUB_Z+z);
 		for (var k : ALL) {
 			pad(HUB_X+k.gateX(),HUB_Z+k.gateZ());
 			int dx = Integer.signum(k.gateX()), dz = Integer.signum(k.gateZ());

@@ -29,7 +29,7 @@ import static net.minecraft.world.level.block.Blocks.STAINED_GLASS;
 import static net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_WOOD;
 import static net.minecraft.world.level.block.Blocks.WOOL;
 
-/** The port of the Last Ferry. A humpback carries the old pilot's house above the well.
+/** The port of the Last Ferry. A humpback carries the old pilot's house above the arrival platform.
  * The stations are transverse sections, from the flukes to the rostrum, in court coordinates. */
 final class SkyFerry {
 	private static final int[][] SPINE = {
@@ -59,6 +59,7 @@ final class SkyFerry {
 				if (Math.abs(u)>1) continue;
 				double h=depth*Math.sqrt(1-u*u);
 				int top=(int)Math.round(height+h), bottom=(int)Math.round(height-h);
+				if (Math.abs(x)==10) FerryClock.suspend(c,x,bottom,z);
 				int girth=Math.min(Math.abs(x+14),Math.abs(x-28));
 				// Harness, exposed cheeks and longitudinal throat grooves.
 				int lip=(int)Math.round(height-7+Math.max(0,x-48)*.27);
@@ -101,6 +102,7 @@ final class SkyFerry {
 			}
 		}
 		harbour(c);
+		FerryClock.paint(c);
 	}
 
 	private static void eye(KingdomCanvas c,int s) {

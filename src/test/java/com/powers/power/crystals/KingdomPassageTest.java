@@ -15,8 +15,19 @@ class KingdomPassageTest {
 				ColourKingdom.ALL.stream().map(ColourKingdom::id).toList());
 		var gates = KingdomPassage.GATES;
 		assertEquals(15, gates.size());
+		var launch = KingdomPassage.LAUNCH;
+		assertEquals(KingdomPassage.HUB,launch.destination());
+		assertTrue(launch.triggered(22.5,67,52.5));
+		assertTrue(launch.triggered(22.01,67,52.99));
+		assertFalse(launch.triggered(21.99,67,52.5));
+		assertFalse(launch.triggered(22.5,67,53));
+		assertFalse(launch.triggered(22.5,66,52.5));
+		assertFalse(launch.triggered(22.5,68,52.5));
+		assertFalse(launch.near(8.5,65,8.5,9));
+		assertFalse(launch.near(12.5,65,52.5,9));
 		var hub = KingdomPassage.HUB;
-		assertEquals(new WaystepRules.Stop("Rainbow Hub", 8, -3048, -142), hub);
+		assertEquals(new WaystepRules.Stop("Rainbow Hub", 8, -3064, 180, 67), hub);
+		assertEquals(new WaystepRules.Stop("Rainbow Hub", 8, -3048, 180), KingdomPassage.LEGACY_HUB);
 		assertEquals(hub, new WaystepRules.Preview(RealmAtlas.BETWEEN, RealmAtlas.BETWEEN.districts().size(), 0).stop());
 		for (var k : ColourKingdom.ALL) {
 			var outward = gate(ColourKingdom.HUB_X + k.gateX(), ColourKingdom.HUB_Z + k.gateZ());
@@ -36,7 +47,8 @@ class KingdomPassageTest {
 		var realm = RealmAtlas.BETWEEN;
 		for (int i = 0; i < WaystepRules.count(realm); i++) {
 			var stop = new WaystepRules.Preview(realm, i, 0).stop();
-			for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+			int radius = stop.equals(KingdomPassage.HUB) ? 4 : 1;
+			for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
 				double x = stop.x()+.5+dx, z = stop.z()+.5+dz;
 				assertTrue(KingdomPassage.GATES.stream().noneMatch(g -> g.near(x,65,z,9)), stop.name());
 			}

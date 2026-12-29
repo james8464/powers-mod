@@ -130,13 +130,17 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 ### Rainbow Hub and the seven kingdoms
 
-When the ferries stopped, seven crews took one stone apiece from the Last Ferry. They raised a new well in the mountains and laid their stones around its rim. Each crew keeps a different road open. The white arch is the promise they made to one another that everyone gets a way home.
+When the Last Ferry stopped above the mountains, the seven crews laid their stones at the foot of its golden beam. The pilot’s watch stopped at ten past ten. Stand on the **central arrival platform** and look up through the open roof toward Red. The seven colours in the floor point to the kingdoms. The eighth road is white so even a traveller without a colour can go home.
 
-Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode. Sneak-use it facing the horizon until **Rainbow Hub** appears, about half a second between clicks. Look up at least 60° and sneak-use the same crystal within ten seconds. Stand still for 1.5 seconds. Operators can visit directly with `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 -142 -16`.
+**First visit.** Enter Middleworld with an Indigo Crystal or a Rainbow Crystal set to Middleworld. From Heartway, follow the south road to Z 52. Turn east behind the reading garden, climb two steps and stand in the orange beam at **22, 67, 52**. The launch needs no held item. Land on the Hub platform at **8, 68, −3064**. A group spreads across the clear tiles. On a return trip you face the gate you came through.
+
+**From elsewhere in Middleworld**, sneak-use the crystal facing the horizon until **Rainbow Hub** appears, about half a second between clicks. Look up at least 60° and sneak-use the same crystal within ten seconds. Stand still for 1.5 seconds. Shadow can also select this road for you. Operators can visit directly with `/execute in powers:middleworld run tp @s 8.5 68 -3063.5 180 -6`.
+
+**Calls for help.** If a mob wounds a guard at their post, a bell sounds in the direction of the corresponding gate. Look for the lightning above the arch. The message gives both the gate and the last post to call. Several kingdoms can call at once. Each falls quiet after 20 seconds without another hit. Normal crossings stay open. The truce still protects civilian residents.
 
 **Run toward a coloured portal.** Within four blocks of its lodestone, harmless lightning strikes at your feet. Keep moving toward the arch. Crossing starts after six ticks and waits for a safe landing. Step back beyond six blocks to cancel. No crouching or held item is required. To return, leave the arrival apron by more than six blocks before approaching it again. The white arch leads to Heartway. Use `/powers return` to reach your body if you came by crystal.
 
-| Gate from the well | Kingdom and centre X, Z | Look for | Watch power | Market |
+| Gate from the platform | Kingdom and centre X, Z | Look for | Watch power | Market |
 | --- | --- | --- | --- | --- |
 | North · Red | Emberwatch · 8, −4216 | Bell keep, falconry and armoury bridge | Ignites attackers | Weaponsmith |
 | Northeast · Orange | Coppercross · 1160, −4216 | Citrus gallery and west bell tower | Pushes enemies back or shatters frost | Shepherd |
@@ -146,9 +150,11 @@ Enter Middleworld with an Indigo Crystal or Rainbow Crystal in Middleworld mode.
 | West · Indigo | Nightglass · −1144, −3064 | Snow ridge, stair terraces and chart galleries | Weakness and brief magic suppression | Cartographer |
 | Northwest · Violet | Irisfall · −1144, −4216 | Glazed conservatory, book market and scriptorium | Lifts attackers off the ground | Cleric |
 
-**Read the roads.** Follow a stripe from the well to its copper tile, 14 blocks out on a straight road or ten along each axis on a diagonal. Look down and hold use with a brush. The tile gives the throne coordinates and explains a crystal counter against the First Vessel. Only a rubbing at the throne itself earns the fare.
+**Read the roads.** Follow a stripe from the platform to its copper tile, 14 blocks out on a straight road or ten along each axis on a diagonal. Look down and hold use with a brush. The tile gives the throne coordinates and explains a crystal counter against the First Vessel. Only a rubbing at the throne itself earns the fare.
 
-Beyond the arches, eight lodges face the ring road. Look for the bakery chimney north of the well, the dyer’s sail loft and the honey house to the east, and the bell ropes to the south. Above the well, the ferryman’s chart table still has a place for each colour. Take the stair to the gallery for a view back down over the gates.
+Beyond the arches, eight lodges face the ring road. Look for the bakery chimney north of the platform, the dyer’s sail loft and the honey house to the east, and the bell ropes to the south. Above the landing, the ferryman’s chart table still has a place for each colour. Take the stair to the gallery for a view back down over the gates.
+
+**Existing worlds.** These structures generate with new chunks. An intact old Hub keeps the southern arrival stone and previously generated Heartway streets stay unchanged. Use the crystal route in those worlds. A missing or blocked modern landing cancels travel. [View the new crossing](docs/quality/crossing.md) and [read the series notes](docs/quality/series-notes.md).
 
 **Inside the gates**
 
@@ -164,7 +170,7 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
-**From the well to the outer wards**
+**From the platform to the outer wards**
 
 One merchant from each kingdom meets at the Hub. Follow the flowers and the colour in the paving to find the matching gate. The white arch leads back to Heartway.
 
@@ -415,7 +421,7 @@ All ten recipes are shapeless. For the first seven combine **one amethyst cluste
 | Red | Red dye + blaze rod | **Inferno** follows you for eight seconds, burning within 12 blocks. Keep away from homes. |
 | Orange | Orange dye + honeycomb | **Clone Swarm** calls three unarmed, 80-health Echoes for a minute. Switch to **Creativity Manifestation**, select a plan and aim at clear ground. Look steeply up and sneak-use in building mode to reopen plans. |
 | Yellow | Yellow dye + golden apple | **Size Shift** lasts 20 seconds. Choose 0.25×, 0.5×, 0.75×, 1.5×, 2×, 4×, 6× or 10×. Dismount and allow room for movement. |
-| Green | Green dye + moss block | **Life Bloom** heals players within 20 blocks, excluding recent enemies and rival teams. Regeneration and absorption follow. Amethyst Poisoning and Exhaustion remain. |
+| Green | Green dye + moss block | **Life Bloom** heals players within 20 blocks, excluding recent enemies and rival teams. Regeneration and absorption follow. Amethyst Poisoning and Exhaustion remain. A caster free of Darkness breaks unfinished Darkness Infusion on themselves, visible teammates and visible allies who crouch. A completed infection still needs the Light rite. |
 | Blue | Blue dye + clock | **Chrono Stop** freezes the world until recast or 1,200 control ticks. **Dreamwalking** lets you steer a host. |
 | Indigo | Lapis lazuli + ender pearl | **Middleworld** carries your group to the Between. Bring a bell. |
 | Violet | Purple dye + chorus fruit | **Soul Link** connects 2–8 souls for ten seconds. Wounds spread up to each target's damage cap. |
@@ -593,6 +599,8 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, go to camp then scan for danger and guard there` | Same dimension, loaded destination, up to 128 blocks away. Guard lasts up to five minutes. |
 | `Shadow, track Finch and tell me when they move` · `Shadow, report in` | Monitor a consenting player for up to 90 seconds. Say `Shadow, end your watch` to stop. |
 | `Shadow, retrieve the arrows` · `Shadow, conjure 12 dirt` | Retrieve drops or make permitted supplies. Conjuration cannot produce admin items, spawn eggs or mythic weapons. |
+| `Shadow, take me to the Rainbow Hub` | In Middleworld, hold Indigo or a Rainbow Crystal set to Middleworld and stand still for the crossing. |
+| `Shadow, who needs our help?` | At the Hub he names the gates and posts currently calling for help. Asking on its own leaves his other orders running. |
 | `Shadow, take me to the Overworld` · `Shadow, follow` · `Shadow, stay` | Travel, recall or wait. Operators and unrestricted testers can also request safe group teleports, healing and XP. |
 | `Shadow, what should I use?` · `Shadow, why did you use that?` | Get a recommendation or ask about his last combat choice. |
 | `Shadow, why didn’t that work?` · `Shadow, are you hurt?` | Identify a failed cast or check his condition. |
@@ -862,6 +870,6 @@ Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source co
 
 ### Combat compatibility and stress tests
 
-See [the Crown building tour](docs/quality/crown.md) for the Hub and kingdom checks, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
+See [Crossing](docs/quality/crossing.md) for the current Hub, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

@@ -1081,7 +1081,7 @@ darkness_infusion,host_heaven,ARTIFACT,ARTIFACT,CONTEST,eclipse,light_chorus,5,0
 darkness_infusion,ice_manipulation,ARTIFACT,INNATE,COEXIST,harmonic_weave,crystal_resonate,1,1.000,1.000,1.000,1.000,1.000,1.000,,false,false,Independent forces coexist with a restrained harmonic weave.
 darkness_infusion,inferno,ARTIFACT,CRYSTAL,RESONATE,storm_resonance,crystal_resonate,3,1.120,1.120,1.100,1.100,1.050,1.050,STORM,false,false,Shared aspects resonate with bounded potency and duration.
 darkness_infusion,invisibility,ARTIFACT,INNATE,COEXIST,harmonic_weave,crystal_resonate,1,1.000,1.000,1.000,1.000,1.000,1.000,,false,false,Independent forces coexist with a restrained harmonic weave.
-darkness_infusion,life_bloom,ARTIFACT,CRYSTAL,CONSUME,eclipse_break,light_chorus,5,1.150,0.350,1.000,0.500,1.000,1.000,,false,true,The higher-priority force breaks the opposed aspect.
+darkness_infusion,life_bloom,ARTIFACT,CRYSTAL,CONTEST,withered_bloom,crystal_resonate,3,1.000,1.000,1.000,1.000,1.000,1.000,,false,false,Life Bloom can interrupt a willing subject's unfinished infusion without preventing another attempt.
 darkness_infusion,light_crystal,ARTIFACT,CRYSTAL,CONSUME,eclipse_break,light_chorus,5,1.150,0.350,1.000,0.500,1.000,1.000,,false,true,The higher-priority force breaks the opposed aspect.
 darkness_infusion,lightning_strike,ARTIFACT,INNATE,RESONATE,storm_resonance,crystal_resonate,3,1.120,1.120,1.100,1.100,1.050,1.050,STORM,false,false,Shared aspects resonate with bounded potency and duration.
 darkness_infusion,middleworld,ARTIFACT,CRYSTAL,COEXIST,harmonic_weave,crystal_resonate,1,1.000,1.000,1.000,1.000,1.000,1.000,,false,false,Independent forces coexist with a restrained harmonic weave.

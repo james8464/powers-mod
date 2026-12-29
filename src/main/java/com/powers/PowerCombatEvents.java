@@ -61,6 +61,7 @@ final class PowerCombatEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			BodyProxyManager.afterDamage(entity, source, damageTaken);
 			if (damageTaken <= 0) return;
+			if (!blocked) com.powers.realm.KingdomDistress.attacked(entity, source.getEntity());
 			BrittleArmorManager.breakWithFire(entity, source.is(DamageTypeTags.IS_FIRE));
 			BloodReadingHistoryService.recordDamage(entity, damageTaken);
 			BossContributionManager.recordDamage(entity, source, damageTaken);
@@ -81,6 +82,7 @@ final class PowerCombatEvents {
 					|| !ArtifactDeathWardManager.preventDeath(player, source);
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			com.powers.realm.KingdomDistress.attacked(entity, source.getEntity());
 			BrittleArmorManager.clear(entity);
 			BloodReadingHistoryService.clear(entity);
 			PrivateCompanionManager.afterDeath(entity);

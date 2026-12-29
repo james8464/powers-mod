@@ -1,6 +1,12 @@
 package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.powers.realm.ColourKingdom;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
@@ -32,13 +38,45 @@ public enum RealmAtmosphere {
 			};
 			if (realm == null) return;
 			double scale = FxAccessibility.effectScale(mc);
-			if (scale <= 0) return;
 			double time = FxAccessibility.reducedMotion(mc) ? 0
 					: mc.level.getGameTime() + (double) mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			var eye = context.levelState().cameraRenderState.pos;
+			if (realm == BETWEEN) {
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);
+				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
+			}
+			if (scale <= 0) return;
 			context.submitNodeCollector().submitCustomGeometry(new PoseStack(), RenderTypes.debugQuads(),
 					(ignored, out) -> realm.draw(out, eye, time, scale));
 		});
+	}
+
+	private static final BlockPos LANDING = new BlockPos(ColourKingdom.HUB_X,
+			ColourKingdom.HUB_FLOOR_Y, ColourKingdom.HUB_Z);
+	private static final BlockPos LAUNCH = new BlockPos(ColourKingdom.LAUNCH_X,
+			ColourKingdom.LAUNCH_FLOOR_Y, ColourKingdom.LAUNCH_Z);
+
+	// The ferry sits above the landing, so a beacon block here could never see sky.
+	private static void arrivalBeam(ClientLevel level, SubmitNodeCollector collector, Vec3 eye, double time, double scale,
+			BlockPos stone, int colour) {
+		if (stone.distToCenterSqr(eye) > 144 * 144 || !level.hasChunk(stone.getX() >> 4, stone.getZ() >> 4)
+				|| !level.getBlockState(stone).is(Blocks.LODESTONE)) return;
+		var pos = stone.mutable();
+		var chunk = level.getChunkAt(stone);
+		int height = 0;
+		int limit = stone == LAUNCH ? 128 : 56;
+		while (height < limit && chunk.getBlockState(pos.move(0,1,0)).isAir()) height++;
+		if (height == 0) return;
+		// Keep the traveller's view clear while standing in the light.
+		double dx = eye.x - stone.getX() - .5, dz = eye.z - stone.getZ() - .5;
+		int start = dx*dx + dz*dz < 1 ? Math.max(0,(int)Math.ceil(eye.y - stone.getY())) : 0;
+		if (start >= height) return;
+		var pose = new PoseStack();
+		pose.translate(stone.getX() - eye.x, stone.getY() + 1 - eye.y, stone.getZ() - eye.z);
+		// These two landmarks still guide travellers with screen effects disabled.
+		float radius = (float)(.10 + .055 * scale);
+		BeaconRenderer.submitBeaconBeam(pose, collector, BeaconRenderer.BEAM_LOCATION,
+				1, (float)(time % 40), start, height - start, colour, radius, radius * 2);
 	}
 
 	void draw(VertexConsumer out, Vec3 eye, double time, double scale) {

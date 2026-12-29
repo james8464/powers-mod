@@ -76,7 +76,9 @@ public final class KingdomDefenderPosts {
 	public static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 20 != 0) return;
 		var level = server.getLevel(MIDDLEWORLD);
-		if (level == null || level.players().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
+		if (level == null) return;
+		KingdomDistress.tick(level);
+		if (level.players().isEmpty() || !level.getGameRules().get(GameRules.SPAWN_MOBS)) return;
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		KingdomPopulation.tick(level, progress);
 		int budget = 4;

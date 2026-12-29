@@ -1,5 +1,6 @@
 package com.powers.gametest;
 
+import com.powers.PowersItems;
 import com.powers.PowersWeapons;
 import com.powers.item.ArtifactWeaponManager;
 import com.powers.item.artifact.ArtifactAlignment;
@@ -9,11 +10,14 @@ import com.powers.player.SkillSystem;
 import com.powers.power.AbilityActivationService;
 import com.powers.power.abilities.ForcefieldAbility;
 import com.powers.power.artifact.ConversionRiteAbility;
+import com.powers.power.crystals.CrystalPowerRegistry;
+import com.powers.power.crystals.ModeCrystalAbility;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionAction;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -101,6 +105,86 @@ public final class ConversionRiteGameTests {
 	@GameTest(maxTicks = 280)
 	public void thirtyPartisanBoltsCleanseAndPreserveEarnedRanks(GameTestHelper h) {
 		complete(h, setup(h, LIGHT, 8), 0);
+	}
+
+	private static ServerPlayer helperAt(GameTestHelper h, int z) {
+		var healer = RiteTestPilot.survival(h);
+		var pos = h.absolutePos(new BlockPos(6, 1, z));
+		healer.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 90, 0);
+		healer.setNoGravity(true);
+		return healer;
+	}
+
+	private static void bloom(GameTestHelper h, ServerPlayer healer, boolean rainbow) {
+		var crystal = rainbow ? PowersItems.RAINBOW_CRYSTAL : PowersItems.GREEN_CRYSTAL;
+		healer.setItemInHand(InteractionHand.MAIN_HAND, crystal.getDefaultInstance());
+		if (rainbow) {
+			var modes = (ModeCrystalAbility) CrystalPowerRegistry.get(crystal);
+			h.assertTrue(modes.selectMode(healer, modes.modeIds().indexOf("life_bloom")), "Rainbow lost Life Bloom");
+		}
+		var data = PlayerPowers.get(healer);
+		data.forceRestoreEnergy();
+		int before = data.energy();
+		if (!CrystalPowerRegistry.tryActivate(healer, crystal)) {
+			h.fail("Life Bloom rejected via " + crystal + " with " + before + " energy, reason="
+					+ com.powers.knowledge.MagicAttemptJournal.global().latestGlobalFailure());
+		}
+		h.assertTrue(data.energy() == before - com.powers.power.PowerEnergy.baseCost("life_bloom"),
+				"Wrong Life Bloom charge via " + crystal + " (" + before + " to " + data.energy() + ")");
+	}
+
+	@GameTest(maxTicks = 320)
+	public void lifeBloomInterruptsInfusionOnlyOnVisibleWillingSubjects(GameTestHelper h) {
+		var pair = setup(h, DARKNESS, 8);
+		var target = pair.target();
+		var messages = BossControlResponseGameTests.capture(target);
+		java.util.function.LongSupplier breaks = () -> messages.stream().filter(packet -> packet.overlay()
+				&& packet.content().getContents() instanceof TranslatableContents t
+				&& t.getKey().equals("conversion.powers.broken")).count();
+		var stranger = helperAt(h, 3);
+		var obscured = helperAt(h, 6);
+		var rescuer = helperAt(h, 5);
+		h.runAfterDelay(1, () -> {
+			h.assertTrue(pair.strike(), "Missing initial charge");
+			bloom(h, target, false);
+			h.assertTrue(breaks.getAsLong() == 1, "Green Crystal did not save its bearer");
+		});
+		h.runAfterDelay(9, () -> {
+			h.assertTrue(pair.strike(), "Bloom left immunity behind");
+			bloom(h, stranger, false);
+			h.assertTrue(breaks.getAsLong() == 1, "Stranger undid a voluntary rite");
+			target.setShiftKeyDown(true);
+			for (int y = 1; y <= 3; y++) h.setBlock(new BlockPos(5, y, 6), Blocks.STONE);
+			h.assertFalse(obscured.hasLineOfSight(target), "Missing obstruction");
+			bloom(h, obscured, false);
+			h.assertTrue(breaks.getAsLong() == 1, "Interrupted through a wall");
+			for (int y = 1; y <= 3; y++) h.setBlock(new BlockPos(5, y, 6), Blocks.AIR);
+			target.setShiftKeyDown(false);
+		});
+		// The last bolt's residue has faded after 30 ticks, but its rite lives for 80.
+		h.runAfterDelay(45, () -> {
+			target.setShiftKeyDown(true);
+			h.assertTrue(rescuer.hasLineOfSight(target), "The rescue lane must be clear");
+			bloom(h, rescuer, true);
+			h.assertTrue(breaks.getAsLong() == 2, "Rainbow ignored a crouching recipient");
+			target.setShiftKeyDown(false);
+		});
+		complete(h, pair, 48);
+	}
+
+	@GameTest(maxTicks = 280)
+	public void lifeBloomCannotCureInfectionOrInterruptThePartisan(GameTestHelper h) {
+		var pair = setup(h, LIGHT, 8);
+		var target = pair.target();
+		var healer = helperAt(h, 6);
+		complete(h, pair, 0);
+		h.runAfterDelay(12, () -> {
+			target.setShiftKeyDown(true);
+			bloom(h, healer, true);
+			target.setShiftKeyDown(false);
+			h.assertTrue(SkillSystem.hasDarknessTag(target) && SkillSystem.effectiveLevel(target) == 8,
+					"Life Bloom erased a completed infection or its rank");
+		});
 	}
 
 	@GameTest(maxTicks = 280)

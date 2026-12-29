@@ -13,11 +13,10 @@ import static net.minecraft.world.level.block.Blocks.CONCRETE;
 import static net.minecraft.world.level.block.Blocks.GLASS;
 import static net.minecraft.world.level.block.Blocks.LODESTONE;
 import static net.minecraft.world.level.block.Blocks.QUARTZ_BRICKS;
-import static net.minecraft.world.level.block.Blocks.PRISMARINE_BRICKS;
 import static net.minecraft.world.level.block.Blocks.SEA_LANTERN;
 import static net.minecraft.world.level.block.Blocks.STAINED_GLASS;
 
-/** The ferries meet around the covered well. The eighth gate leads back to Heartway. */
+/** The ferries meet around the arrival platform. The eighth gate leads back to Heartway. */
 final class PrismCourt {
 	private static final Block[] BAND = {CONCRETE.red(), CONCRETE.orange(), CONCRETE.yellow(),
 			CONCRETE.lime(), CONCRETE.lightBlue(), CONCRETE.blue(), CONCRETE.purple(), QUARTZ_BRICKS};
@@ -30,11 +29,9 @@ final class PrismCourt {
 		if (!c.near(-80,-80,80,80)) return;
 		HearthVillage.paint(c, BAND);
 		gallery(c);
-		if (c.near(-10,-10,10,10)) well(c);
-		if (c.near(-29,-29,29,29)) RainbowWell.compass(c);
+		if (c.near(-29,-29,29,29)) HubPlatform.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
-		c.put(0,0,16,LODESTONE);
 	}
 
 	private static void landing(KingdomCanvas c,int x,int z,Block colour) {
@@ -87,54 +84,6 @@ final class PrismCourt {
 			if (edge || y==top) c.put(x,y,z,Blocks.OBSIDIAN);
 			else c.state(x,y,z,state);
 		}
-	}
-
-	// A low water house. A working draw chain hangs from the spindle inside the timber truss.
-	private static void well(KingdomCanvas c) {
-		for(int x=-9;x<=9;x++) for(int z=-9;z<=9;z++) {
-			int a=Math.max(Math.abs(x),Math.abs(z)), b=Math.min(Math.abs(x),Math.abs(z));
-			if (a+b>13) continue;
-			if(a<=6 && a+b<=10) {
-				c.box(x,1,z,x,2,z,Blocks.STONE_BRICKS);
-				c.put(x,2,z,b==0 || b==a ? Blocks.COBBLESTONE : Blocks.ANDESITE);
-				if(a<=2) {
-					c.put(x,0,z,a==0 ? SEA_LANTERN : PRISMARINE_BRICKS);
-					c.box(x,1,z,x,2,z,Blocks.WATER);
-				} else if(a==3) {
-					c.put(x,3,z,b==3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS);
-					if(b<3) c.put(x,4,z,Blocks.STONE_BRICK_SLAB);
-				}
-			} else if(b>2) {
-				int seed=RealmLandscape.hash(x,z);
-				c.put(x,0,z,Blocks.MOSS_BLOCK);
-				c.put(x,1,z,a<8 ? Blocks.AZALEA_LEAVES : seed%3==0 ? Blocks.DANDELION : Blocks.SHORT_GRASS);
-				if(a<8 && b>3) c.put(x,2,z,seed%4==0 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES);
-			}
-		}
-		for (int n=0;n<4;n++) {
-			var p=new KingdomLot(c,0,0,n);
-			for (int i=-2;i<=2;i++) {
-				p.stair(i,1,7,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-				p.stair(i,2,6,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-			}
-			p.box(3,1,6,3,2,7,Blocks.MOSSY_STONE_BRICKS);
-			p.put(3,3,6,Blocks.LANTERN);
-			p.stair(-3,2,7,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-			p.box(3,4,3,3,8,3,Blocks.STRIPPED_SPRUCE_LOG);
-			p.box(3,3,4,3,4,4,Blocks.ANDESITE);
-			p.box(4,3,3,4,4,3,Blocks.ANDESITE);
-			p.stair(3,5,4,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
-			p.stair(4,5,3,Blocks.STONE_BRICK_STAIRS,Direction.WEST);
-			p.box(-4,9,3,4,9,3,Blocks.DARK_OAK_WOOD);
-			p.corbel(2,8,3,Blocks.SPRUCE_STAIRS,Direction.EAST);
-			p.corbel(-2,8,3,Blocks.SPRUCE_STAIRS,Direction.WEST);
-			p.hanging(0,8,3);
-			RainbowWell.truss(p,n);
-		}
-		c.box(-3,8,0,3,8,0,Blocks.DARK_OAK_WOOD);
-		c.box(0,5,0,0,7,0,Blocks.IRON_CHAIN);
-		c.put(0,4,0,Blocks.CAULDRON);
-		RainbowWell.cupola(c);
 	}
 
 	static void gate(KingdomCanvas c,int x,int z) {

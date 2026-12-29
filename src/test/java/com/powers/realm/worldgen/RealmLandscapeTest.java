@@ -1,11 +1,17 @@
 package com.powers.realm.worldgen;
 
+import com.powers.realm.MiddleworldLibrary;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.LeavesBlock;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,6 +24,7 @@ class RealmLandscapeTest {
 
 	@Test
 	void everyGateHasAContinuousNineBlockWalkFromTheHub() {
+		checkHeartwayTurn();
 		for (var realm : RealmAtlas.values()) for (var site : realm.districts()) {
 			int u = Integer.signum(site.gateX() - 8);
 			int v = Integer.signum(site.gateZ() - 8);
@@ -44,6 +51,33 @@ class RealmLandscapeTest {
 				}
 			}
 		}
+	}
+
+	private static void checkHeartwayTurn() {
+		var tiles = new HashMap<BlockPos,BlockState>();
+		for (int west : new int[]{0,16}) {
+			RealmLandscape.Painter sink = (x,y,z,state) -> {
+				assertTrue(x>=west && x<west+16 && z>=48 && z<64, "Launch crossed a chunk boundary");
+				tiles.put(new BlockPos(x,y,z),state);
+			};
+			var land = new RealmLandscape(RealmAtlas.BETWEEN,west,48,sink,Blocks.SEA_LANTERN);
+			land.paint();
+			MiddleworldLibrary.paint(west,48,land::put);
+			var before = new HashMap<>(tiles);
+			HeartwayLaunch.paint(land);
+			before.forEach((pos,state) -> {
+				if (pos.getY()!=64 || pos.getX()<=12) assertEquals(state,tiles.get(pos),pos.toString());
+			});
+		}
+		for (int x=8;x<=22;x++) for (int z=51;z<=53;z++) {
+			int y = x<18 ? 64 : x==18 ? 65 : 66;
+			var pos = new BlockPos(x,y,z);
+			var floor = tiles.get(pos);
+			assertTrue(floor!=null && !floor.isAir(), "Gap on Heartway branch at " + pos);
+			if (x==18 || x==19) assertEquals(Direction.EAST,floor.getValue(StairBlock.FACING));
+			for (int h=1;h<=3;h++) assertTrue(!tiles.containsKey(pos.above(h)), "Blocked step at " + pos);
+		}
+		assertTrue(tiles.get(new BlockPos(22,66,52)).is(Blocks.LODESTONE));
 	}
 
 	@Test

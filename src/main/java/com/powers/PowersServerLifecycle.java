@@ -182,6 +182,7 @@ final class PowersServerLifecycle {
 	private static void onServerStopped(MinecraftServer server) {
 		com.powers.power.artifact.ConversionRiteAbility.clear();
 		VisualScarService.clear(server);
+		com.powers.realm.KingdomDistress.clear(server);
 		com.powers.testing.network.PacketFaultController.clear(server);
 		com.powers.magic.ActionRegistryReloadListener.serverStopped();
 		com.powers.performance.ServerTickProfiler.cancel(server);

@@ -26,6 +26,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -144,6 +146,35 @@ public final class ConversionRiteAbility extends Ability {
 	private static boolean reject(ServerPlayer caster, String reason) {
 		caster.sendSystemMessage(Component.translatable("conversion.powers." + reason), true);
 		return false;
+	}
+
+	/** A Life Bloom can wash off an unfinished stain. The sword rite remains the
+	 * only way to switch an infected player back to Light. Outside a team the
+	 * recipient must ask for help by crouching, so bystanders can still heal
+	 * around a voluntary conversion without breaking it. */
+	public static void breakInfusions(ServerPlayer healer, List<ServerPlayer> companions) {
+		if (ACTIVE.isEmpty() || (SkillSystem.hasDarknessTag(healer)
+				&& !TestingOverrides.unrestricted(healer.getUUID()))) return;
+		var nearby = new HashSet<>(companions);
+		var freed = new HashSet<ServerPlayer>();
+		var broken = Component.translatable("conversion.powers.broken");
+		ACTIVE.entrySet().removeIf(entry -> {
+			var rite = entry.getValue();
+			if (rite.ability().alignment != ArtifactAlignment.DARKNESS || healer.level() != rite.level()) return false;
+			var target = rite.target();
+			if (target != healer && !freed.contains(target)) {
+				if (!nearby.contains(target) || AmethystDampening.blocksPowerImpact(target)) return false;
+				if (!target.isShiftKeyDown() && !healer.isAlliedTo(target)) return false;
+				if (!healer.hasLineOfSight(target)) return false;
+			}
+			var attacker = rite.level().getServer().getPlayerList().getPlayer(entry.getKey());
+			if (attacker != null) attacker.sendSystemMessage(broken, true);
+			if (freed.add(target)) {
+				target.sendSystemMessage(broken, true);
+				PowerFx.sound(rite.level(), target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.65F, 1.35F);
+			}
+			return true;
+		});
 	}
 
 	/** The original anchor catches a step away and back between consecutive strikes. */

@@ -30,6 +30,7 @@ public final class RealmLandscape {
 		if (realm == RealmAtlas.BETWEEN) {
 			land.paint();
 			com.powers.realm.MiddleworldLibrary.paint(land.minX,land.minZ,land::put);
+			HeartwayLaunch.paint(land);
 		} else {
 			var kind = realm == RealmAtlas.DARK ? com.powers.force.LivingForceKind.DARKNESS
 					: com.powers.force.LivingForceKind.PURE_LIGHT;

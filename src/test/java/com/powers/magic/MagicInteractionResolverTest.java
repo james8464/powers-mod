@@ -59,7 +59,7 @@ class MagicInteractionResolverTest {
 					+ value.cue().intensity() + "|" + value.mechanics() + "\n";
 			digest.update(row.getBytes(StandardCharsets.UTF_8));
 		}
-		assertEquals("766a9321124e32ad9aca50662da8b051183aa6d4e1555ecd7598ab4d3ebb3c87",
+		assertEquals("a245875889ebc8090fb35897679deaba00c2230ff9e289bb2247d58181afbd7e",
 				HexFormat.of().formatHex(digest.digest()));
 	}
 
@@ -90,6 +90,19 @@ class MagicInteractionResolverTest {
 
 		assertEquals(InteractionOutcome.CONTEST, resolution.outcome());
 		assertEquals("eclipse", resolution.cue().motif());
+	}
+
+	@Test
+	void infusionAndBloomLeaveTheDecisionToTheActiveRiteInBothOrders() {
+		for (var pair : java.util.List.of(resolve("life_bloom", "darkness_infusion"),
+				resolve("darkness_infusion", "life_bloom"))) {
+			assertEquals(InteractionOutcome.CONTEST, pair.outcome());
+			assertEquals("withered_bloom", pair.cue().motif());
+			assertTrue(!pair.blocksFirst() && !pair.blocksSecond());
+			assertEquals(1.0, pair.firstDurationMultiplier());
+			assertEquals(1.0, pair.firstRangeMultiplier());
+		}
+		assertTrue(resolve("life_bloom", "nightfall_dominion").blocksFirst());
 	}
 
 	@Test

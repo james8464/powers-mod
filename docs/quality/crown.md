@@ -1,5 +1,7 @@
 # Crown · A walk through the seven kingdoms
 
+> Archived tour. [Crossing](crossing.md) replaces the water feature pictured below with the Hub’s central teleport platform. The kingdom tour remains current.
+
 Start in a fresh Middleworld. The new buildings generate with the terrain. The mod leaves previously saved streets alone. Operators can start at the well with `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 178 -10`. Bring a brush and take a crystal that matches the road you choose.
 
 ## The Rainbow Hub

@@ -15,6 +15,10 @@ public enum ColourKingdom {
 
 	public static final int HUB_X = 8;
 	public static final int HUB_Z = -3064;
+	public static final int HUB_FLOOR_Y = 67;
+	public static final int LAUNCH_X = 22;
+	public static final int LAUNCH_FLOOR_Y = 66;
+	public static final int LAUNCH_Z = 52;
 	public static final int RETURN_Z = 156;
 	public static final List<ColourKingdom> ALL = List.of(values());
 	private final String title;

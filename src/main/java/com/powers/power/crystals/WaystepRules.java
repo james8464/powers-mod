@@ -12,7 +12,9 @@ final class WaystepRules {
 	static final int CHANNEL = 30;
 	static final int COOLDOWN = 120;
 
-	record Stop(String name, int x, int z, float yaw) { }
+	record Stop(String name, int x, int z, float yaw, int floorY) {
+		Stop(String name, int x, int z, float yaw) { this(name, x, z, yaw, 64); }
+	}
 
 	// Only Middleworld still generates the old district roads.
 	private static final List<Stop> DARK = List.of(new Stop("Castle", 280, -525, 0), KingdomPassage.HOME);

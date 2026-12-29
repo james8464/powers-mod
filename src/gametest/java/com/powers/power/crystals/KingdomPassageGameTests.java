@@ -1,12 +1,16 @@
 package com.powers.power.crystals;
 
+import com.powers.PowersItems;
 import com.powers.PowersMod;
+import com.powers.PowersWeapons;
+import com.powers.companion.PrivateCompanionManager;
 import com.powers.fx.VisualLightning;
 import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
+import com.powers.player.SkillSystem;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.worldgen.RealmAtlas;
@@ -20,7 +24,9 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Collection;
 import java.util.List;
@@ -28,6 +34,8 @@ import java.util.Set;
 
 /** Real gate polling, channel revalidation, destination checks and the arrival latch on a server pilot. */
 public final class KingdomPassageGameTests {
+	private static final BlockPos HUB = new BlockPos(ColourKingdom.HUB_X, 68, ColourKingdom.HUB_Z);
+
 	@GameTest(maxTicks = 240)
 	public void compassTeachesAllSevenCountersWithoutGrantingFares(GameTestHelper h) {
 		var reader = RiteTestPilot.survival(h);
@@ -93,7 +101,7 @@ public final class KingdomPassageGameTests {
 	}
 
 	// This fixture physically seals the Coppercross landing. The crew fixture needs the same doorway.
-	@GameTest(environment = "powers:blocked_gate_isolated", maxTicks = 1500)
+	@GameTest(environment = "powers:blocked_gate_isolated", maxTicks = 1600)
 	public void rainbowPassageRechecksBothEndsAndRequiresAFreshApproachToReturn(GameTestHelper h) {
 		var server = h.getLevel().getServer();
 		var middle = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
@@ -104,7 +112,7 @@ public final class KingdomPassageGameTests {
 		var destination = route.destination();
 		var start = new BlockPos(route.x(),65,route.z());
 		var city = new BlockPos(destination.x(),65,destination.z());
-		var hub = new BlockPos(KingdomPassage.HUB.x(),65,KingdomPassage.HUB.z());
+		var hub = HUB;
 		for (var pos : new BlockPos[]{start,city,hub}) load(h,middle,pos);
 		var player = RiteTestPilot.survival(h);
 		var messages = BossControlResponseGameTests.capture(player);
@@ -126,6 +134,7 @@ public final class KingdomPassageGameTests {
 		middle.setBlock(city.below(),stone,3);
 
 		whenTicking(h,middle,List.of(approach,city,hub), () -> {
+			checkPad(h,player,middle);
 			move(h,player,middle,approach);
 			// Leave before the strike expires. Returning later starts a fresh crossing.
 			h.runAfterDelay(3, () -> {
@@ -171,16 +180,64 @@ public final class KingdomPassageGameTests {
 				h.assertTrue(player.getHealth() == player.getMaxHealth() && !player.isOnFire(), "Gate lightning caused harm");
 				h.assertTrue(MindSessionManager.activeFor(id).isEmpty() && BodyProxyManager.bodyIdForOwner(id) == null
 						&& PlayerPowers.get(player).mindBody() == null, "A local crossing created a body or mind session");
+			});
+			h.runAfterDelay(330, () -> {
+				h.assertTrue(player.blockPosition().equals(hub) && !TravelChunkLoader.busy(id), "The platform bounced a traveller");
+				restoreOldHub(h,middle);
+				move(h,player,middle,city.north(3));
+			});
+			h.runAfterDelay(350, () -> {
+				h.assertTrue(player.blockPosition().equals(hub.south(16).below(3)),
+						"Old save landed in the water or missed its southern stone at " + player.blockPosition());
 				h.succeed();
 			});
 		});
+	}
+
+	private static void checkPad(GameTestHelper h, ServerPlayer player, ServerLevel level) {
+		var head = HUB.above();
+		var unsafe = HUB.north().west().below();
+		var floor = level.getBlockState(unsafe);
+		try {
+			level.setBlock(head,Blocks.STONE.defaultBlockState(),3);
+			level.setBlock(unsafe,Blocks.MAGMA_BLOCK.defaultBlockState(),3);
+			var alternative = RealmWaystep.landing(player,KingdomPassage.HUB);
+			h.assertTrue(alternative != null && !BlockPos.containing(alternative).equals(HUB)
+					&& !BlockPos.containing(alternative).equals(unsafe.above()), "Hub ignored a low ceiling or hazardous tile");
+			for (var pos : BlockPos.betweenClosed(head.offset(-4,0,-4),head.offset(4,0,4)))
+				level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
+			h.assertTrue(RealmWaystep.landing(player,KingdomPassage.HUB) == null, "Blocked deck spilled onto stairs");
+		} finally {
+			level.setBlock(unsafe,floor,3);
+			for (var pos : BlockPos.betweenClosed(head.offset(-4,0,-4),head.offset(4,0,4)))
+				level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+		}
+	}
+
+	private static void restoreOldHub(GameTestHelper h, ServerLevel level) {
+		var old = HUB.south(16).below(3);
+		int x = old.getX() >> 4, z = old.getZ() >> 4;
+		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));
+		level.getChunkAt(old);
+		for (var pos : List.of(HUB.below(4), HUB.below(3), HUB.below(2), HUB.below(), old.below(), old, old.above())) {
+			var saved = level.getBlockState(pos);
+			h.runBeforeTestEnd(() -> level.setBlock(pos,saved,18));
+		}
+		level.setBlock(HUB.below(),Blocks.AIR.defaultBlockState(),18);
+		level.setBlock(HUB.below(4),Blocks.SEA_LANTERN.defaultBlockState(),18);
+		level.setBlock(HUB.below(3),Blocks.WATER.defaultBlockState(),18);
+		level.setBlock(HUB.below(2),Blocks.WATER.defaultBlockState(),18);
+		level.setBlock(old.below(),Blocks.LODESTONE.defaultBlockState(),18);
+		level.setBlock(old,Blocks.AIR.defaultBlockState(),18);
+		level.setBlock(old.above(),Blocks.AIR.defaultBlockState(),18);
+		h.assertTrue(KingdomPassage.oldPool(level), "Legacy pool was not recognised");
 	}
 
 	@GameTest(maxTicks = 1500)
 	public void sevenCrewsCanLeaveTogetherAndShareTheReturnGate(GameTestHelper h) {
 		var server = h.getLevel().getServer();
 		var middle = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
-		var hub = new BlockPos(KingdomPassage.HUB.x(),65,KingdomPassage.HUB.z());
+		var hub = HUB;
 		load(h,middle,hub);
 		var crews = new java.util.LinkedHashMap<ServerPlayer,BlockPos>();
 		var starts = new java.util.LinkedHashMap<ServerPlayer,BlockPos>();
@@ -216,8 +273,12 @@ public final class KingdomPassageGameTests {
 			}));
 			h.runAfterDelay(182, () -> crews.forEach((player,city) -> move(h,player,middle,city.north(3))));
 			h.runAfterDelay(217, () -> crews.forEach((player,city) -> {
-				h.assertTrue(player.level()==middle && player.blockPosition().closerThan(hub,4),
+				h.assertTrue(RealmWaystep.onHubPlatform(player) && player.blockPosition().closerThan(hub,4),
 						"Shared exit lost a traveller from " + city + " at " + player.blockPosition());
+				var toward = Vec3.atBottomCenterOf(starts.get(player)).subtract(player.position()).normalize();
+				h.assertTrue(player.getLookAngle().dot(toward) > .98, "Returned facing away from the gate for " + city);
+				h.assertTrue(crews.keySet().stream().noneMatch(other -> other != player
+						&& player.getBoundingBox().intersects(other.getBoundingBox())), "Stacked visitors from " + city);
 			}));
 			h.runAfterDelay(290, () -> {
 				for (var player : crews.keySet()) {
@@ -234,8 +295,11 @@ public final class KingdomPassageGameTests {
 		var server = h.getLevel().getServer();
 		var middle = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
 		var white = new BlockPos(ColourKingdom.HUB_X,65,ColourKingdom.HUB_Z+52);
+		var launch = new BlockPos(ColourKingdom.LAUNCH_X,ColourKingdom.LAUNCH_FLOOR_Y+1,ColourKingdom.LAUNCH_Z);
+		load(h,middle,launch);
 		var home = new BlockPos(KingdomPassage.HOME.x(),65,KingdomPassage.HOME.z());
 		load(h,middle,white);
+		load(h,middle,HUB);
 		if (middle.setChunkForced(0,0,true)) h.runBeforeTestEnd(() -> middle.setChunkForced(0,0,false));
 		middle.getChunkAt(home);
 		var pair = List.of(RiteTestPilot.survival(h), RiteTestPilot.survival(h));
@@ -249,7 +313,38 @@ public final class KingdomPassageGameTests {
 			move(h,player,middle,white.offset(i==0 ? -2 : 2,0,-8));
 			player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		}
-		whenTicking(h,middle,List.of(white,home), () -> {
+		var walker = RiteTestPilot.survival(h);
+		h.runBeforeTestEnd(() -> {
+			TravelChunkLoader.cancel(server,walker.getUUID());
+			RealmWaystep.clear(walker.getUUID());
+		});
+		move(h,walker,middle,launch.west());
+		walker.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		whenTicking(h,middle,List.of(white,home,HUB,launch), () -> {
+			// Middleworld has no skylight channel. Inspect the actual air shaft.
+			for (int y=launch.getY(); y<middle.getMaxY(); ++y) h.assertTrue(
+					middle.getBlockState(new BlockPos(launch.getX(),y,launch.getZ())).isAir(), "Blocked launch at y=" + y);
+			h.runAfterDelay(12, () -> {
+				h.assertTrue(walker.level() == middle && walker.blockPosition().equals(launch.west()),
+						"Walker left the adjacent tile at " + launch.west() + " for " + walker.position()
+								+ " over " + middle.getBlockState(launch.west().below()) + " channel "
+								+ RealmWaystep.channeling(walker.getUUID()) + " travel " + TravelChunkLoader.busy(walker.getUUID()));
+				h.assertTrue(!RealmWaystep.channeling(walker.getUUID()) && !TravelChunkLoader.busy(walker.getUUID()),
+						"Stepping beside the launch triggered travel");
+				move(h,walker,middle,launch);
+			});
+			h.runAfterDelay(15, () -> {
+				assertStrike(h,walker);
+				move(h,walker,middle,launch.west(6).below(2));
+			});
+			h.runAfterDelay(24, () -> {
+				h.assertTrue(!RealmWaystep.channeling(walker.getUUID()) && !TravelChunkLoader.busy(walker.getUUID()),
+						"Leaving the launch did not cancel travel");
+				move(h,walker,middle,launch);
+			});
+			h.runAfterDelay(27, () -> assertStrike(h,walker));
+			h.runAfterDelay(45, () -> h.assertTrue(RealmWaystep.onHubPlatform(walker),
+					"Empty-handed launch missed the Hub at " + walker.position()));
 			for (int i=0; i<pair.size(); i++) {
 				var player = pair.get(i);
 				var id = player.getUUID();
@@ -272,6 +367,38 @@ public final class KingdomPassageGameTests {
 					h.assertTrue(player.blockPosition().closerThan(home,2), "White gate missed Heartway at " + player.position());
 					h.assertFalse(TravelChunkLoader.busy(player.getUUID()), "White gate leaked a ticket");
 				}
+			});
+			// One player cycles to the Hub. The other asks Shadow for the same crossing.
+			var first = pair.getFirst();
+			var second = pair.getLast();
+			int choices = RealmAtlas.BETWEEN.districts().size() + 1;
+			h.runAfterDelay(180, () -> {
+				h.assertFalse(RealmWaystep.toHub(second), "Shadow bypassed the crystal requirement");
+				first.setItemInHand(InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL.getDefaultInstance());
+				second.setItemInHand(InteractionHand.OFF_HAND,PowersItems.INDIGO_CRYSTAL.getDefaultInstance());
+				second.addTag(SkillSystem.DARKNESS_TAG);
+				PlayerPowers.get(second).setDarknessLevel(second,8);
+				second.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
+			});
+			for (int i = 0; i < choices; ++i) h.runAfterDelay(190 + i*10, () -> {
+				first.setShiftKeyDown(true);
+				first.setXRot(0);
+				h.assertTrue(RealmWaystep.handle(first,InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL),
+						"Failed to select a Middleworld road");
+			});
+			h.runAfterDelay(190 + choices*10, () -> {
+				first.setShiftKeyDown(true);
+				first.setXRot(-75);
+				RealmWaystep.handle(first,InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL);
+				first.setShiftKeyDown(false);
+				PrivateCompanionManager.handleChat(second,"Shadow, take me to the Rainbow Hub");
+				for (var player : pair) h.assertTrue(RealmWaystep.channeling(player.getUUID()),
+						"No Hub channel for " + player.getName().getString());
+			});
+			h.runAfterDelay(190 + choices*10 + WaystepRules.CHANNEL + 15, () -> {
+				h.assertTrue(RealmWaystep.onHubPlatform(first) && RealmWaystep.onHubPlatform(second),
+						"Heartway arrivals missed the Hub at " + first.position() + " and " + second.position());
+				h.assertFalse(first.blockPosition().equals(second.blockPosition()), "Shadow stacked the two arrivals");
 				h.succeed();
 			});
 		});
@@ -279,11 +406,10 @@ public final class KingdomPassageGameTests {
 
 	// A forced chunk can expose its blocks before the server starts tracking its entities.
 	private static void whenTicking(GameTestHelper h, ServerLevel level, Collection<BlockPos> positions, Runnable ready) {
-		// An accelerated headless server can simulate hundreds of ticks during terrain generation.
-		// The actual approach, strike, travel and lease deadlines all start after this barrier.
-		h.assertTrue(h.getTick() < 1200, "Timed out preparing forced portal chunks for entity tracking");
-		if (positions.stream().allMatch(level::isPositionEntityTicking)) ready.run();
-		else h.runAfterDelay(1, () -> whenTicking(h,level,positions,ready));
+		// A sequence runs after GameTest has iterated the scheduled callbacks. Registering the
+		// entire trip inside runAfterDelay can resize that live map and replay the setup.
+		h.startSequence().thenWaitUntil(() -> h.assertTrue(positions.stream().allMatch(level::isPositionEntityTicking),
+				"Waiting for forced portal chunks to track entities")).thenExecute(ready);
 	}
 
 	private static void assertStrike(GameTestHelper h, ServerPlayer player) {
@@ -307,7 +433,7 @@ public final class KingdomPassageGameTests {
 	}
 
 	private static void move(GameTestHelper h, ServerPlayer player, ServerLevel level, BlockPos pos) {
-		h.assertTrue(player.teleportTo(level,pos.getX()+.5,65,pos.getZ()+.5,Set.of(),0,0,false),
+		h.assertTrue(player.teleportTo(level,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),0,0,false),
 				"Could not position the pilot at " + pos);
 	}
 }

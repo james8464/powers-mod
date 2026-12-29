@@ -51,6 +51,16 @@ class ShadowOrdersTest {
 				"could you find me a way back to the main world please?", "use your darkness to get me out of here")) {
 			assertEquals("home", ShadowOrders.action(s, memory), s);
 		}
+		for (String s : List.of("take me to the Rainbow Hub", "please bring me back to the hub",
+				"could you find me a way to the Rainbow Hub?", "teleport me to the Rainbow Hub platform")) {
+			assertEquals("hub", ShadowOrders.action(s, memory), s);
+		}
+		for (var question : List.of("Who needs our help?", "Listen to the bells", "Which kingdoms are under attack?", "Any calls for help?"))
+			assertEquals("bells", ShadowOrders.action(question, memory), question);
+		assertEquals("", ShadowOrders.action("don't take me to the Rainbow Hub", memory));
+		assertEquals("", ShadowOrders.action("how do I get to the Rainbow Hub?", memory));
+		assertEquals("move", ShadowOrders.action("take me to waypoint Rainbow Hub", memory));
+		assertEquals("move", ShadowOrders.action("teleport Alex to Hub", memory));
 		assertEquals("addLevels30", ShadowOrders.action("give me 30 xp levels", memory));
 		assertEquals("addLevels25", ShadowOrders.action("could you give me twenty five levels please?", memory));
 		assertEquals("setLevels45", ShadowOrders.action("get me to level forty-five", memory));

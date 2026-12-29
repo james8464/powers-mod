@@ -2,6 +2,8 @@ package com.powers.companion;
 
 import com.powers.player.PlayerPowers;
 import com.powers.power.crystals.RealmReturn;
+import com.powers.power.crystals.RealmWaystep;
+import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.testing.TestingOverrides;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,10 +23,17 @@ final class ShadowOrders {
 			"^(give|grant|add|set|raise|increase|boost|conjure|make|award|get|i need|i want) (?:me |my |myself )?(?:(?:xp |experience )?levels? (?:to |by )?|(?:xp|experience) (?:to |by )?)?(\\d{1,6})(?: (?:xp|experience|levels?|points?|of|more|extra|to me)){0,4}$");
 	private static final Pattern HOME = Pattern.compile(
 			"^(?:(?:get|bring|take|send|move|carry|return|lead|guide|pull|warp|transport|teleport|tp|put|let) me |(?:go|head|return|travel|back|let me go|i want to go|i need to get|i need to go) )?(?:back )?(?:in |into |to )?(?:the |my )?(?:over ?world|normal world|main world|world of the living|real world|surface|home|body)(?: again)?$");
+	private static final Pattern WATCH = Pattern.compile(
+			"^(?:who needs (?:our |my )?help|(?:which|what) kingdoms? (?:needs? help|(?:is|are) (?:calling|under attack|in danger))"
+					+ "|(?:check|listen to|read) (?:the )?(?:hub |watch )?bells|(?:any|are there any) calls for help)$");
+	private static final Pattern HUB = Pattern.compile(
+			"^(?:(?:get|bring|take|send|carry|lead|warp|move|teleport|tp|return|transport) me|go|head|travel|return)"
+					+ " (?:back )?(?:into |to )?(?:the (?:rainbow )?hub|rainbow hub)(?: platform)?(?: again)?$");
 	private final ArrayDeque<String> remaining;
 	private final int deadline;
 	private int next;
 	private boolean returning;
+	private boolean crossingToHub;
 	private boolean returningToBody;
 	boolean loading;
 
@@ -40,10 +49,13 @@ final class ShadowOrders {
 	static String action(String input, ShadowConversationMemory memory) {
 		String s = ShadowOrderLanguage.direct(input.toLowerCase(Locale.ROOT), memory);
 		if (s.isEmpty()) return "";
-		if (!s.contains(" level ") && !HOME.matcher(s).matches() && ShadowPassage.parse(s) != null) return "move";
+		String direct = s;
 		s = s.replaceFirst("^(?:i want|i need|i'd like|let me|help me) (?:to )?(?:travel|go|get|return|head|make it) ", "take me ")
 				.replaceFirst("^(?:find|get|open|make) (?:me )?(?:a|the) (?:way|portal|path|passage) ", "take me ")
 				.replaceFirst(" (?:using|through|with|via) (?:the |your )?darkness$", "");
+		if (WATCH.matcher(s).matches()) return "bells";
+		if (HUB.matcher(s).matches()) return "hub";
+		if (!direct.contains(" level ") && !HOME.matcher(direct).matches() && ShadowPassage.parse(direct) != null) return "move";
 		if (HOME.matcher(s).matches() || s.matches("(?:get|take|bring) me out of (?:here|this realm)|return me to life"))
 			return "home";
 
@@ -70,7 +82,13 @@ final class ShadowOrders {
 		if (request.kind() == ShadowRequest.Kind.TOO_LONG || request.original().isEmpty()) return false;
 		var memory = ShadowCompanionStore.get(owner).memory();
 		List<String> parts = steps(request.original());
-		if (parts.size() == 1 && action(parts.getFirst(), memory).isEmpty()) {
+		// Listening to a bell must not cancel an active hunt or a crossing.
+		String single = parts.size() == 1 ? action(parts.getFirst(), memory) : null;
+		if ("bells".equals(single)) {
+			report(owner, session);
+			return true;
+		}
+		if ("".equals(single)) {
 			if (session != null && direct(request) && request.kind() != ShadowRequest.Kind.SENSE) session.orders = null;
 			return false;
 		}
@@ -104,6 +122,14 @@ final class ShadowOrders {
 		return true;
 	}
 
+	private static void report(ServerPlayer owner, PrivateCompanionSession session) {
+		if (session == null) PrivateCompanionManager.answerOrder(owner);
+		var current = PrivateCompanionManager.session(owner.getUUID());
+		if (current == null) ShadowCompanionMessaging.replyPrivate(owner, "I’m still bound to the blade.");
+		else ShadowCompanionMessaging.replyPrivate(owner, ShadowMagicState.blockedNow(owner, current.body)
+				? ShadowBattleMemory.suppression(owner) : com.powers.realm.KingdomDistress.report(owner));
+	}
+
 	private static boolean direct(ShadowRequest request) {
 		return switch (request.kind()) {
 			case NONE, CONVERSE, DIAGNOSE, CLARIFY, EMPTY, TOO_LONG -> false;
@@ -117,6 +143,16 @@ final class ShadowOrders {
 			return false;
 		}
 		if (loading || now < next) return false;
+		if (crossingToHub) {
+			if (RealmWaystep.channeling(owner.getUUID())) return false;
+			if (!RealmWaystep.onHubPlatform(owner)) {
+				fail(owner, "The path closed. We’re still on this side.");
+				return false;
+			}
+			crossingToHub = false;
+			recallBody(owner);
+			ShadowCompanionMessaging.replyPrivate(owner, "Seven kingdoms within reach. Pick one.");
+		}
 		if (returning) {
 			if (TravelChunkLoader.busy(owner.getUUID())) return false;
 			if (owner.level().dimension() != Level.OVERWORLD || PlayerPowers.get(owner).mindBody() != null) {
@@ -148,6 +184,21 @@ final class ShadowOrders {
 		if (ShadowMagicState.blockedNow(owner, session.body)) {
 			fail(owner, ShadowBattleMemory.suppression(owner));
 			return false;
+		}
+		if (tool.equals("bells")) {
+			report(owner, session);
+			return true;
+		}
+		if (tool.equals("hub")) {
+			if (RealmAtlas.of(owner.level()) != RealmAtlas.BETWEEN) {
+				fail(owner, "Get us into Middleworld first. I can reach the Hub from there.");
+			} else if (RealmWaystep.onHubPlatform(owner)) {
+				ShadowCompanionMessaging.replyPrivate(owner, "You’re standing on the Hub platform.");
+			} else if (RealmWaystep.toHub(owner)) {
+				crossingToHub = true;
+				ShadowCompanionMessaging.replyPrivate(owner, "Hold that crystal still. I’ll take us through.");
+			} else fail(owner, "I need an open road and an Indigo Crystal, or a Rainbow Crystal set to Middleworld, in your hand.");
+			return true;
 		}
 		if (tool.equals("home")) {
 			returningToBody = PlayerPowers.get(owner).mindBody() != null;

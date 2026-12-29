@@ -4,7 +4,7 @@ Take the Light Crystal to the Light Realm, the Dark Crystal to the Dark Realm, o
 
 1. Face the horizon and tap **sneak + use**. A trail points down the bearing of the selected gate. The action bar shows the district, compass heading and distance.
 2. Repeat to cycle the roads. **Heartway** follows the last stop and takes you back to the central plaza at X 8, Z 8.
-3. Within ten seconds, look up at least 60 degrees and tap **sneak + use** again. Keep the same crystal in hand and stay still while the spiral climbs. It takes 1.5 seconds to weave the path, plus up to about four seconds for distant terrain to load.
+3. Within ten seconds, look up at least 60 degrees and tap **sneak + use** again. Keep the same crystal in hand and stay still while the spiral climbs. It takes 1.5 seconds to weave the path, plus terrain loading time of up to seven seconds for the Hub.
 4. You arrive facing the district. Another step becomes available after six seconds. Travel is personal and costs no energy. To return to your body, use the crystal normally without sneaking or sneak-use while looking down past 45 degrees. Travellers without a body return near Overworld spawn. The Waystep cooldown doesn't block the return.
 
 Moving more than a block, taking damage, mounting, changing hands or losing magic breaks the weave. The road checks both ends for travel restrictions. Wards, unsafe footing and blocked headroom can prevent arrival. A previous crossing may hold the crystal for a few seconds while your body settles.
@@ -30,10 +30,14 @@ Waystep shows the roads in this order, followed by Heartway at X 8, Z 8. Feet ar
 | Middleworld | The Witness | 8, 155 | South |
 | Middleworld | Spire Islands | 428, 8 | East |
 | Middleworld | The Suspended Font | −326, 8 | West |
-| Middleworld | Rainbow Hub | 8, −3048 | Follow a colour from the well |
+| Middleworld | Rainbow Hub | 8, −3064 | Arrive at Y 68 on the central platform |
 | Middleworld | Still Sea | 8, 928 | South toward the horizon |
 
 ### Crossing the Hub
+
+From Heartway, travel south to Z 52. Leave the road to the east and climb the two steps to the orange beam. Step onto the centre stone at 22, 67, 52 with empty hands. Leave the steps during the flash to cancel. If the street was generated before the launch was built, take the crystal route instead.
+
+The Hub receives groups on separate tiles at the central golden beam. Look north and up to see the pilot’s clock. Returns face the matching coloured arch. Old Hubs with their original pool use the stone 16 blocks south. Nobody gets sent to that old position if a new platform is obstructed.
 
 Walk or sprint along a colour until the gate strikes lightning at your feet. A sprint jump counts. Keep within six blocks of its lodestone while the destination loads. Walk out of that radius and approach again to return. An injured traveller, a passenger, a rider carrying passengers or a suppressed traveller may need to step away and try again. The white portal goes to Heartway.
 
@@ -47,7 +51,8 @@ Use Spectator for elevated viewpoints and Creative or Survival to exercise cross
 | Rose window | `/execute in powers:dark_realm run tp @s 367.5 65 -548.5 0 -18` |
 | Black Basilica | `/execute in powers:dark_realm run tp @s 280.5 65 -313.5 0 -22` |
 | Sunbird | `/execute in powers:light_realm run tp @s 280.5 65 -1.5 180 -30` |
-| Rainbow Hub | `/execute in powers:middleworld run tp @s 8.5 65 -3047.5 -142 -16` |
+| Garden launch | `/execute in powers:middleworld run tp @s 13.5 65 52.5 -90 -8` |
+| Rainbow Hub | `/execute in powers:middleworld run tp @s 8.5 68 -3063.5 180 -6` |
 | Still Sea | `/execute in powers:middleworld run tp @s 8.5 65 928.5 0 -8` |
 
 

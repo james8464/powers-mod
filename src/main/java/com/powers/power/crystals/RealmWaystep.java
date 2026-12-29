@@ -17,6 +17,7 @@ import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
 import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -38,6 +41,7 @@ import java.util.UUID;
 
 /** A crystal can follow its own realm's roads without creating or consuming a body tether. */
 public final class RealmWaystep {
+	private static final int MAX_PLATFORM_BODIES = 128;
 	private static final Map<UUID, Preview> PREVIEWS = new HashMap<>();
 	private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
 	private static final Map<UUID, Integer> LAST_STEP = new HashMap<>();
@@ -75,6 +79,34 @@ public final class RealmWaystep {
 		}
 
 		return start(player, realm, stop, item, hand);
+	}
+
+	/** A named order selects the same road as preview + confirm, with the same held-item checks. */
+	public static boolean toHub(ServerPlayer player) {
+		if (RealmAtlas.of(player.level()) != RealmAtlas.BETWEEN || channeling(player.getUUID())) return false;
+		for (var hand : InteractionHand.values()) {
+			var item = player.getItemInHand(hand).getItem();
+			if (!matches(player, RealmAtlas.BETWEEN, item)) continue;
+			if (!MagicUseGate.passes(player, true, "waystep")) return false;
+			start(player, RealmAtlas.BETWEEN, KingdomPassage.HUB, item, hand);
+			return channeling(player.getUUID());
+		}
+		return false;
+	}
+
+	public static boolean channeling(UUID owner) {
+		return CHANNELS.containsKey(owner);
+	}
+
+	public static boolean onHubPlatform(ServerPlayer player) {
+		return RealmAtlas.of(player.level()) == RealmAtlas.BETWEEN
+				&& (onPlatform(player, KingdomPassage.HUB, 4) || onPlatform(player, KingdomPassage.LEGACY_HUB, 1));
+	}
+
+	private static boolean onPlatform(ServerPlayer player, Stop stop, int radius) {
+		var pos = player.blockPosition();
+		return pos.getY() == stop.floorY() + 1 && Math.abs(pos.getX() - stop.x()) <= radius
+				&& Math.abs(pos.getZ() - stop.z()) <= radius && KingdomPassage.intact(player.level(), stop);
 	}
 
 	static boolean start(ServerPlayer player, RealmAtlas realm, Stop stop, Item item, InteractionHand hand) {
@@ -169,7 +201,8 @@ public final class RealmWaystep {
 				continue;
 			}
 			TravelChunkLoader.request(owner, player.level(), BlockPos.containing(road(channel.stop())),
-					channel.gate() ? "kingdom_passage" : "waystep", RealmWaystep::arrive, RealmWaystep::interrupt);
+					channel.gate() || channel.stop().equals(KingdomPassage.HUB) ? "kingdom_passage" : "waystep",
+					RealmWaystep::arrive, RealmWaystep::interrupt);
 		}
 	}
 
@@ -182,12 +215,15 @@ public final class RealmWaystep {
 	}
 
 	private static Vec3 road(Stop stop) {
-		return new Vec3(stop.x() + 0.5, 65, stop.z() + 0.5);
+		return new Vec3(stop.x() + 0.5, stop.floorY() + 1, stop.z() + 0.5);
 	}
 
-	private static Vec3 landing(ServerPlayer player, Stop stop) {
+	static Vec3 landing(ServerPlayer player, Stop stop) {
 		ServerLevel level = player.level();
 		Vec3 road = road(stop);
+		if (!KingdomPassage.intact(level, stop)) return null;
+		if (stop.equals(KingdomPassage.HUB)) return platform(player, road, 4);
+		if (stop.equals(KingdomPassage.LEGACY_HUB)) return platform(player, road, 1);
 		var result = SafeDestinationResolver.validate(player, level, road, TravelKind.CRYSTAL);
 		if (result.allowed()) return clearHeadroom(level, road)
 				? com.powers.realm.worldgen.ResonantGate.openLanding(player, road) : null;
@@ -201,6 +237,28 @@ public final class RealmWaystep {
 				&& clearHeadroom(level, surface) ? surface : null;
 	}
 
+	/** Both platforms fit in their own chunk. A denied centre seals the whole pad.
+	 * Occupants and physical obstructions only take their own spaces out of use. */
+	private static Vec3 platform(ServerPlayer player, Vec3 center, int radius) {
+		ServerLevel level = player.level();
+		if (!SafeDestinationResolver.validateExact(player, level, center, TravelKind.CRYSTAL).allowed()) return null;
+		var bounds = player.getBoundingBox().move(center.subtract(player.position()));
+		var nearby = BoundedEntityCandidates.collectBatch(level, EntityTypeTest.forClass(LivingEntity.class),
+				bounds.inflate(radius, 0, radius), MAX_PLATFORM_BODIES,
+				body -> body != player && body.isAlive() && !body.isSpectator());
+		// A truncated crowd could conceal a traveller already on the tile.
+		if (nearby.inspected() >= MAX_PLATFORM_BODIES) return null;
+		for (var offset : MindscapeArrivalRules.horizontalOffsets()) {
+			if (Math.max(Math.abs(offset.x()), Math.abs(offset.z())) > radius) break;
+			var point = center.add(offset.x(), 0, offset.z());
+			if (!clearHeadroom(level, point)) continue;
+			var box = bounds.move(offset.x(), 0, offset.z());
+			if (nearby.candidates().stream().anyMatch(body -> box.intersects(body.getBoundingBox()))) continue;
+			if (SafeDestinationResolver.validate(player, level, point, TravelKind.CRYSTAL).allowed()) return point;
+		}
+		return null;
+	}
+
 	// A crouching player must be able to stand up. Fire and portals have no solid collision.
 	private static boolean clearHeadroom(ServerLevel level, Vec3 destination) {
 		BlockPos feet = BlockPos.containing(destination);
@@ -208,6 +266,10 @@ public final class RealmWaystep {
 	}
 
 	private static void arrive(MinecraftServer server, UUID owner) {
+		arrive(server, owner, false);
+	}
+
+	private static void arrive(MinecraftServer server, UUID owner, boolean legacy) {
 		ServerPlayer player = server.getPlayerList().getPlayer(owner);
 		Channel channel = CHANNELS.get(owner);
 		if (channel == null) return;
@@ -216,11 +278,25 @@ public final class RealmWaystep {
 			interrupt(server, owner);
 			return;
 		}
-		CHANNELS.remove(owner);
-		Vec3 target = landing(player, channel.stop());
 		ServerLevel level = player.level();
-		if (target == null || !KingdomPassage.intact(level, channel.stop()) || player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
-				channel.stop().yaw(), channel.stop().equals(KingdomPassage.HUB) ? -16 : 0, TeleportTransition.DO_NOTHING)) == null) {
+		boolean hub = channel.stop().equals(KingdomPassage.HUB);
+		if (!legacy && hub && KingdomPassage.oldPool(level)
+				&& SafeDestinationResolver.validateExact(player, level, road(channel.stop()), TravelKind.CRYSTAL).allowed()) {
+			// The old arrival stone is one chunk farther south. Obtain its ticket without
+			// synchronously loading it, then recheck the player's channel before committing.
+			TravelChunkLoader.request(owner, level, BlockPos.containing(road(KingdomPassage.LEGACY_HUB)),
+					"kingdom_passage", (current, id) -> arrive(current, id, true), RealmWaystep::interrupt);
+			return;
+		}
+		CHANNELS.remove(owner);
+		Vec3 target = landing(player, legacy ? KingdomPassage.LEGACY_HUB : channel.stop());
+		if (target == null) {
+			message(player, "blocked");
+			return;
+		}
+		float yaw = hub && channel.gate() ? KingdomPassage.facing(owner, target) : channel.stop().yaw();
+		if (player.teleport(new TeleportTransition(level, target, Vec3.ZERO,
+				yaw, hub ? -6 : 0, TeleportTransition.DO_NOTHING)) == null) {
 			message(player, "blocked");
 			return;
 		}
@@ -229,7 +305,7 @@ public final class RealmWaystep {
 		if (channel.gate()) KingdomPassage.arrived(owner, channel.stop());
 		int rgb = color(channel.realm());
 		PowerFx.spiral(level, channel.from(), 1.1, 2.7, rgb, 22, 0);
-		PowerFx.rune(level, target, 2.1, rgb, 32, Math.toRadians(channel.stop().yaw()));
+		PowerFx.rune(level, target, 2.1, rgb, 32, Math.toRadians(yaw));
 		PowerFx.spiral(level, target, 1.3, 3.4, rgb, 24, Math.PI);
 		PowerFx.sound(level, target, PowersSounds.RIFT_CLOSE, 0.75F, pitch(channel.realm()));
 		message(player, "arrival", channel.stop().name());

@@ -35,6 +35,12 @@ public final class MagicInteractionResolver {
 				(first, second, context) -> symmetric(InteractionOutcome.CONTEST, 0.70, 0.70,
 						cue("eclipse", first, second, 5),
 						"Equal light and darkness form a revealing eclipse field."));
+		// The active rite owns consent and interruption. Residue from earlier bolts must
+		// neither lock out a rescue nor grant immunity to a later paid strike.
+		register(exact, "life_bloom", "darkness_infusion",
+				(first, second, context) -> symmetric(InteractionOutcome.CONTEST, 1.0, 1.0,
+						cue("withered_bloom", first, second, 3),
+						"Life Bloom can interrupt a willing subject's unfinished infusion without preventing another attempt."));
 		register(exact, "soul_link", "purification_circle",
 				(first, second, context) -> cancellation(first, second, "purifying_severance",
 						"Purification severs the active soul tether."));

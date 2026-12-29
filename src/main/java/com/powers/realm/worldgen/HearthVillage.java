@@ -41,7 +41,7 @@ final class HearthVillage {
 			int dye=hue(sector);
 			int seed=RealmLandscape.hash(x,z);
 			if (r<54) {
-				// Keep the well square open and let a fine strip of colour trace the garden edge.
+				// Keep the landing open and let a fine strip of colour trace the garden edge.
 				double lip=r-32-bend*1.6;
 				double joints=RealmLandscape.noise(x,z,2);
 				Block paving=bend>.44 ? Blocks.ANDESITE : bend<-.5 ? Blocks.STONE :

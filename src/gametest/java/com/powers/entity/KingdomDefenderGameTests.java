@@ -5,13 +5,21 @@ import com.powers.power.PowerDamage;
 import com.powers.PowersEntities;
 import com.powers.PowersMod;
 import com.powers.PowerStatusEffects;
+import com.powers.gametest.BossControlResponseGameTests;
+import com.powers.gametest.RiteTestPilot;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.KingdomDistress;
 import com.powers.realm.KingdomPostChecks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -23,7 +31,104 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 
+import java.util.List;
+import java.util.Set;
+
 public final class KingdomDefenderGameTests {
+	@GameTest(maxTicks = 515)
+	public void hubBellsFollowTheWatch(GameTestHelper h) {
+		var middle = h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		var listener = RiteTestPilot.survival(h);
+		var visitor = RiteTestPilot.survival(h);
+		var messages = BossControlResponseGameTests.capture(listener);
+		var late = BossControlResponseGameTests.capture(visitor);
+		enterHub(listener, middle);
+		hitWatch(h, middle, ColourKingdom.RED);
+		hitWatch(h, middle, ColourKingdom.BLUE);
+		h.runAfterDelay(30, () -> {
+			h.assertTrue(calls(messages, "call", ColourKingdom.RED) == 1
+					&& calls(messages, "call", ColourKingdom.BLUE) == 1, "One alarm drowned out the other");
+			h.assertTrue(calls(late, "call", ColourKingdom.RED) == 0, "A Hub call reached the Overworld");
+			var report = KingdomDistress.report(listener);
+			h.assertTrue(report.contains("Red gate") && report.contains("Blue gate")
+					&& !report.contains("Green gate"), "Incorrect watch report");
+			h.assertFalse(KingdomDistress.report(visitor).contains("Red gate"), "Bell report leaked to Overworld");
+			enterHub(visitor, middle);
+		});
+		h.runAfterDelay(65, () -> {
+			h.assertTrue(calls(late, "call", ColourKingdom.BLUE) == 1
+					&& calls(late, "call", ColourKingdom.RED) == 1, "A late visitor missed the open calls");
+			hitWatch(h, middle, ColourKingdom.RED);
+		});
+		h.runAfterDelay(430, () -> {
+			h.assertTrue(calls(messages, "quiet", ColourKingdom.BLUE) == 1
+					&& calls(messages, "quiet", ColourKingdom.RED) == 0, "The two calls shared a timer");
+			h.assertTrue(calls(messages, "call", ColourKingdom.RED) == 1
+					&& calls(late, "call", ColourKingdom.RED) == 1, "A second hit repeated the call");
+		});
+		h.runAfterDelay(492, () -> {
+			h.assertFalse(KingdomDistress.report(listener).contains("gate"), "Shadow repeated a stale call");
+			h.assertTrue(calls(messages, "quiet", ColourKingdom.RED) == 1
+					&& calls(late, "quiet", ColourKingdom.RED) == 1, "A quiet watch did not stand down");
+			h.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void hubBellsRespectTheTruce(GameTestHelper h) {
+		var middle = h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		var listener = RiteTestPilot.survival(h);
+		var messages = BossControlResponseGameTests.capture(listener);
+		enterHub(listener, middle);
+		var guard = post(middle, ColourKingdom.GREEN);
+		var husk = EntityTypes.HUSK.create(middle, EntitySpawnReason.EVENT);
+		husk.setPos(guard.position().add(1, 0, 0));
+		h.assertFalse(guard.hurtServer(middle, middle.damageSources().playerAttack(listener), 8), "Player broke truce");
+		h.assertFalse(guard.hurtServer(middle, middle.damageSources().fall(), 8), "Fall broke truce");
+		var resident = PowersEntities.KINGDOM_CITIZEN.create(middle, EntitySpawnReason.EVENT);
+		resident.setPos(guard.position());
+		resident.settle(ColourKingdom.GREEN, guard.blockPosition(), false);
+		h.assertFalse(resident.hurtServer(middle, middle.damageSources().mobAttack(husk), 8), "Civilian lost protection");
+		guard.setHomeTo(guard.blockPosition().offset(100, 0, 0), 22);
+		h.assertTrue(guard.hurtServer(middle, middle.damageSources().mobAttack(husk), 8), "Away guard was immune");
+		h.runAfterDelay(35, () -> {
+			h.assertTrue(calls(messages, "call", ColourKingdom.GREEN) == 0, "An invalid hit rang the bells");
+			h.succeed();
+		});
+	}
+
+	private static void enterHub(ServerPlayer player, ServerLevel middle) {
+		player.teleportTo(middle, ColourKingdom.HUB_X + .5, ColourKingdom.HUB_FLOOR_Y + 1,
+				ColourKingdom.HUB_Z + .5, Set.of(), 0, 0, false);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+	}
+
+	private static KingdomDefender post(ServerLevel middle, ColourKingdom kingdom) {
+		var guard = PowersEntities.KINGDOM_DEFENDER.create(middle, EntitySpawnReason.EVENT);
+		guard.setKingdom(kingdom);
+		guard.setPos(kingdom.x() + 6.5, 65, kingdom.z() + 135.5);
+		guard.setHomeTo(guard.blockPosition(), 22);
+		return guard;
+	}
+
+	private static void hitWatch(GameTestHelper h, ServerLevel middle, ColourKingdom kingdom) {
+		var guard = post(middle, kingdom);
+		var husk = EntityTypes.HUSK.create(middle, EntitySpawnReason.EVENT);
+		husk.setPos(guard.position().add(1, 0, 0));
+		h.assertTrue(guard.hurtServer(middle, middle.damageSources().mobAttack(husk), 8), "Watch ignored a monster");
+	}
+
+	private static long calls(List<ClientboundSystemChatPacket> messages, String kind, ColourKingdom kingdom) {
+		Object[] args = kind.equals("call")
+				? new Object[]{kingdom.capital(), kingdom.colourName(),
+						ColourKingdom.HUB_X + kingdom.gateX(), ColourKingdom.HUB_Z + kingdom.gateZ(),
+						kingdom.x()+6, kingdom.z()+135}
+				: new Object[]{kingdom.capital()};
+		return messages.stream().filter(packet -> packet.content().getContents() instanceof TranslatableContents text
+				&& text.getKey().equals("realm.powers.watch_" + kind)
+				&& java.util.Arrays.equals(text.getArgs(), args)).count();
+	}
+
 	@GameTest(maxTicks = 40, padding = 24)
 	@SuppressWarnings("removal")
 	public void kingdomWatchesKeepTheirColoursAndProtectBystanders(GameTestHelper h) {
