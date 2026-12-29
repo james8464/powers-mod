@@ -1,0 +1,135 @@
+package com.powers.realm.worldgen;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+/** Follow finished Middleworld tiles from the west road through both levels of the camp. */
+class YellowCampTest {
+	static {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+	}
+
+	private static final BlockPos CAMP=new BlockPos(834,85,-3136);
+	private final Map<Long,BlockState[]> chunks=new HashMap<>();
+
+	private BlockState at(BlockPos pos) {
+		int x=pos.getX()&~15,z=pos.getZ()&~15;
+		var column=chunks.computeIfAbsent(((long)x<<32)|(z&0xffffffffL),key->{
+			var tile=new BlockState[256*40];
+			new RealmLandscape(RealmAtlas.BETWEEN,x,z,StoneFinish.dress(RealmAtlas.BETWEEN,(a,y,b,state)->{
+				if (a<x || a>=x+16 || b<z || b>=z+16) fail("Camp escaped its chunk");
+				if (y>=72 && y<112) tile[((y-72)<<8)+(b-z)*16+a-x]=state;
+			}),Blocks.SEA_LANTERN).paint();
+			return tile;
+		});
+		var state=column[((pos.getY()-72)<<8)+(pos.getZ()-z)*16+pos.getX()-x];
+		return state==null?Blocks.AIR.defaultBlockState():state;
+	}
+
+	private void clear(BlockPos pos) {
+		var state=at(pos);
+		assertTrue(state.getCollisionShape(EmptyBlockGetter.INSTANCE,pos).isEmpty() && state.getFluidState().isEmpty(),
+				()->"Obstruction at "+pos+" "+state);
+	}
+
+	private void walk(BlockPos pos) {
+		assertTrue(at(pos).isFaceSturdy(EmptyBlockGetter.INSTANCE,pos,Direction.UP),()->"No footing at "+pos+" "+at(pos));
+		clear(pos.above());
+		clear(pos.above(2));
+	}
+
+	private void stair(BlockPos pos) {
+		var state=at(pos);
+		assertTrue(state.getBlock() instanceof StairBlock && state.getValue(StairBlock.FACING)==Direction.NORTH
+				&& state.getValue(StairBlock.HALF)==Half.BOTTOM,()->"Missing north tread at "+pos+" "+state);
+		clear(pos.above());
+		clear(pos.above(2));
+		clear(pos.south().above(2));
+	}
+
+	private void fixture(int u,int h,int v,Block block) {
+		var pos=CAMP.offset(u,h,v);
+		assertTrue(at(pos).is(block),()->"Expected "+block+" at "+pos+" got "+at(pos));
+	}
+
+	@Test
+	void walkFromTheWestRoadToTheMapAndAllNineWorkingTents() {
+		int y=-7;
+		for (int v=72;v>=-20;v--) {
+			var floor=CAMP.offset(0,y,v);
+			if (at(floor.above()).getBlock() instanceof StairBlock) {
+				stair(floor.above());
+				y++;
+			} else walk(floor);
+			if (v==32 || v==0) assertTrue(y==0,"Wrong height on the lower yard");
+		}
+		assertTrue(y==1,"Command tent lost its upper terrace");
+		for (int u:new int[]{-3,3,-2}) {
+			int v=u==-2?-5:30;
+			walk(CAMP.offset(u,0,v));
+			fixture(u,-1,v,Blocks.CUT_COPPER.waxed().exposed());
+		}
+		walk(CAMP.offset(1,0,0));
+		fixture(2,1,0,Blocks.CARTOGRAPHY_TABLE);
+		for (int side:new int[]{-1,1}) {
+			for (int v:side<0?new int[]{17,6,-5,-17}:new int[]{16,5,-6,-17}) {
+				int base=v<-12?1:0;
+				for (int u=1;u<=11;u++) walk(CAMP.offset(u*side,base,v));
+				int peak=v==16 || v==-6?7:6;
+				fixture(side*11,base+peak,v,Blocks.WOOL.yellow());
+			}
+		}
+		fixture(-14,2,16,Blocks.BREWING_STAND);
+		fixture(13,1,14,Blocks.SMOKER);
+		fixture(-13,1,8,Blocks.BLAST_FURNACE);
+		fixture(10,1,7,Blocks.FLETCHING_TABLE);
+		fixture(-10,1,-3,Blocks.CARTOGRAPHY_TABLE);
+		fixture(10,1,-4,Blocks.NOTE_BLOCK);
+		fixture(-12,2,-19,Blocks.BED.yellow());
+		fixture(12,2,-15,Blocks.LOOM);
+		fixture(0,3,-22,Blocks.LECTERN);
+	}
+
+	@Test
+	void walkThePatrolAndClimbEveryWatchtower() {
+		for (int side:new int[]{-1,1}) {
+			for (int v=22;v>=-22;v--) {
+				if (v==-12) stair(CAMP.offset(side*19,1,v));
+				else walk(CAMP.offset(side*19,v<-12?1:0,v));
+			}
+			for (int end:new int[]{-1,1}) {
+				int base=end<0?1:0;
+				int h=end<0?(side<0?14:12):(side<0?11:13);
+				if (end<0) for (int u=0;u<19;u++) walk(CAMP.offset(side*u,0,-11));
+				for (int u=end<0?19:0;u<=22;u++) walk(CAMP.offset(side*u,base,end*22));
+				for (int d=23;d<=28;d++) walk(CAMP.offset(side*22,base,end*d));
+				Direction face=end<0?Direction.SOUTH:Direction.NORTH;
+				for (int y=1;y<=h;y++) {
+					var rung=CAMP.offset(side*22,base+y,end*29);
+					assertTrue(at(rung).is(Blocks.LADDER) && at(rung).getValue(BlockStateProperties.HORIZONTAL_FACING)==face,
+							()->"Missing rung "+rung);
+					var back=rung.relative(face.getOpposite());
+					assertTrue(at(back).isFaceSturdy(EmptyBlockGetter.INSTANCE,back,face),()->"Unbacked rung "+rung);
+				}
+				clear(CAMP.offset(side*22,base+h+1,end*29));
+				clear(CAMP.offset(side*22,base+h+2,end*29));
+				for (int d=26;d<=28;d++) walk(CAMP.offset(side*22,base+h,end*d));
+			}
+		}
+	}
+}

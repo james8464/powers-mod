@@ -34,6 +34,7 @@
 			"com.powers.realm.TulipTrailGameTests",
 			"com.powers.realm.CrystalLedgerGameTests",
 			"com.powers.realm.SecondPulseGameTests",
+			"com.powers.realm.LockupGameTests",
 			"com.powers.realm.LarkspurSiegeGameTests",
 			"com.powers.realm.worldgen.LarkspurBridgeGameTests",
 			"com.powers.realm.DryStormGameTests",

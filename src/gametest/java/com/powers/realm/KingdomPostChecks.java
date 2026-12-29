@@ -31,7 +31,9 @@ public final class KingdomPostChecks {
 			com.powers.realm.worldgen.KingdomRoadChecks.check(h, post.feet(), post.kingdom(), post.guard());
 			h.assertTrue(ids.add(post.id()) && occupied.add(post.feet()), "Duplicate post " + post.id());
 		}
-		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size() + 6, "Missing gate or market posts");
+		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size() + 9, "Missing town or sentry posts");
+		h.assertTrue(ids.contains("yellow_border_west") && ids.contains("yellow_border_east")
+				&& ids.contains("yellow_border_map"), "Missing Yellow border watch");
 		var level = h.getLevel();
 		var progress = new RealmLandmarkSavedData();
 		for (boolean guard : new boolean[]{true, false}) {

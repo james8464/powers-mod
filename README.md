@@ -212,6 +212,10 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **Containing Darkness** · Stack up to three full glass blocks directly on a solid gold block. New Darkness cannot spread into those three through any face. Use clear, stained or tinted glass. The sill must remain intact. Seal the sides and corners too. The aura passes through, and the barrier cannot cure an infection.
 
+**[Roll Call](docs/quality/roll-call.md)** · Between Red and Orange, touch the coloured wool to check your carried crystals. Use the Ender chest between Indigo and Violet for storage. Take a brush to Yellow’s west road. Turn north at **834, 78, −3064** and read the camp map at **836, 86, −3136** empty-handed. Two missing soldiers left their boots behind. The stairs at **840, 85, −3125** lead below the mess. Brush both copper plates and read the lectern for bow materials. Shoot the centre target from the lectern side, then return to the map for Speed I for two minutes.
+
+**A volunteer in the Dark Court** · Hold Yellow in your offhand and crouch within five blocks of a teammate marked by the Veiled Regent. Keep your ally and the boss in sight. If unteamed, both crouch. A successful catch costs 40 energy and starts a ten-second cooldown. A dodge, Orange parry or active personal ward takes priority. Ask Shadow how to catch the Dark Herald’s beam.
+
 **[The Second Pulse](docs/quality/second-pulse.md)** · Visit the treasury between Indigo and Violet in the Rainbow Hub. Use the copper desk at **−18, 65, −3072** empty-handed to check carried and stored colours, throne rubbings and gifts. The seven lenses reflect your inventory. Use the Ender chest opposite at **−20, 65, −3078** to put anything away.
 
 In Coppercross, brush the crafting table at **804, 92, −4526**, then the quay chest at **1045, 70, −4548** for three orange tulips. Add seven and deliver all ten together. At the winch, slide down the vines at **882, 89, −4567**. After the lava jumps, cross either narrow stone span. If you fall, take the west ladder between them. The north route avoids both hazards.
@@ -929,6 +933,6 @@ Bundled runtime and model licences are in `src/shadowWorker/licenses`. Source co
 
 ### Combat compatibility and stress tests
 
-See [The Second Pulse](docs/quality/second-pulse.md) for the current Hub and mine, [Two stones](docs/quality/two-stones.md) for the crystal chambers, [Crossing](docs/quality/crossing.md) for the harbour, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
+See [Roll Call](docs/quality/roll-call.md) for the Hub, Yellow camp and lockup, [The Second Pulse](docs/quality/second-pulse.md) for the treasury and mine, [Two stones](docs/quality/two-stones.md) for the crystal chambers, [Crossing](docs/quality/crossing.md) for the harbour, [Crown](docs/quality/crown.md) for the kingdom tour, [Afterlight](docs/quality/afterlight.md) for episode references, [projectile and control tags](docs/quality/projectile-control.md) for integration settings and [Boss Rifts](docs/quality/boss-rifts.md) for the dedicated server limitation.
 
 The [external combat profile](docs/quality/external-combat.md) covers six optional mods. Run those checks in a disposable development world. The [kingdom and combat test notes](docs/quality/guildhall.md) include the ordered cast sweep, load profiles and coverage limits.

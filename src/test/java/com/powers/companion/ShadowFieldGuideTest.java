@@ -5,6 +5,7 @@ import com.powers.realm.ChamberGifts;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.LarkspurSiege;
+import com.powers.realm.Lockup;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.WatchPost;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 import static com.powers.companion.ShadowFieldGuide.Topic.*;
 import static com.powers.companion.ShadowFieldGuide.*;
+import static com.powers.companion.ShadowWatchGuide.herald;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShadowFieldGuideTest {
@@ -413,6 +415,63 @@ class ShadowFieldGuideTest {
 			assertEquals(NONE,topic(order),order);
 			assertFalse(privateQuestion(parse(order)),order);
 		}
+	}
+
+	@Test
+	void theWestTurnThePrisonersAndTheMapStayPrivate() {
+		for (var q:List.of("Where’s Yellow’s border camp?", "How do I reach the tents outside Sunspire?",
+				"Directions to the Yellow camp", "Which way to the border camp?", "Where is the map in Sunspire’s camp?")) {
+			assertEquals(CAMP,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+		}
+		var ask="Where is the Yellow camp?";
+		assertTrue(route(CAMP,ask,List.of(),false,836,-3136).contains("Rainbow Hub"));
+		assertTrue(route(CAMP,ask,List.of(),true,1160,-3064).contains("834, 78, -3064"));
+		assertTrue(route(CAMP,ask,List.of(),true,834,-3064).contains("north"));
+		assertTrue(route(CAMP,ask,List.of(),true,834,-3080).contains("834, -3104"));
+		assertTrue(route(CAMP,ask,List.of(),true,834,-3104).contains("836, 86, -3136"));
+		assertTrue(route(CAMP,ask,List.of(),true,836,-3136).contains("empty hand"));
+		for (var q:List.of("How do we free the prisoners under the Yellow camp?", "Where is Yellow’s lockup?",
+				"What do I do for the lockup escape?", "What does the middle switch do?", "Who are the camp prisoners?")) {
+			assertEquals(LOCKUP,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertEquals(Lockup.guide(List.of()),route(LOCKUP,q,List.of(),true,834,-3104));
+			var ready=List.of("sunspire_heard");
+			assertEquals(Lockup.guide(ready),route(LOCKUP,q,ready,true,834,-3104));
+			assertNotEquals(Lockup.guide(List.of()),Lockup.guide(ready));
+		}
+	}
+
+	@Test
+	void yellowCatchesAnotherPlayersBeamWhileOrangeParriesYourOwn() {
+		for (var q:List.of("How do I protect a friend from the Dark Herald’s beam?",
+				"Can I save Finch from the Veiled Regent?", "How can I intercept the beam with Yellow?",
+				"How does a teammate catch the Herald of Darkness’s beam?")) {
+			assertEquals(HERALD,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			var lesson=herald(q,false);
+			for (var hint:List.of("offhand","Crouch","five blocks","sight","both crouch","40 energy"))
+				assertTrue(lesson.contains(hint),q+" missing "+hint);
+			assertTrue(herald(q,true).contains("keep Yellow"));
+		}
+		String own="How can I protect myself against the Dark Herald’s beam?";
+		assertEquals(HERALD,topic(own));
+		assertTrue(herald(own,false).contains("face him with Orange"));
+		String miss="Why didn't Yellow catch the Dark Herald's beam for my ally?";
+		assertTrue(privateQuestion(parse(miss)));
+		assertTrue(herald(miss,true).contains("cooldown"));
+		for (var q:List.of("Where is my camp?", "Where is the red border camp?", "How do I build a prison?",
+				"Which switch powers my farm?", "What does a Yellow Crystal cost?", "How do I block a yellow beam?",
+				"Can I protect someone from the Light Herald’s beam with Yellow?","How do I cast Energy Beam?"))
+			assertEquals(NONE,topic(q),q);
+		for (var q:List.of("Can you protect Finch from the Dark Herald’s beam?", "Guard the Yellow camp",
+				"Take me to the border camp", "Free the camp prisoners", "Flip the middle switch",
+				"Cast lightning on the Veiled Regent", "Where is Yellow’s camp, then guard me?")) {
+			assertEquals(NONE,topic(q),q);
+			assertFalse(privateQuestion(parse(q)),q);
+		}
+		assertEquals(ShadowRequest.Kind.DEFEND,parse("Can you protect Finch from the Dark Herald’s beam?").kind());
+		assertEquals(ShadowRequest.Kind.GUARD,parse("Guard the Yellow camp").kind());
 	}
 
 	@Test

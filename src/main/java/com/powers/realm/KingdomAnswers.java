@@ -77,8 +77,8 @@ public final class KingdomAnswers {
 		if (target.isShiftKeyDown() && recall(boss,target,target,k)) return true;
 
 		return level.players().stream()
-				.filter(p -> p!=target && p.isShiftKeyDown() && p.distanceToSqr(target)<=64
-						&& p.isHolding(PowersItems.RAINBOW_CRYSTAL) && ally(p,target))
+				.filter(p -> p.distanceToSqr(target)<=64
+						&& p.isHolding(PowersItems.RAINBOW_CRYSTAL) && acceptsRescue(p,target))
 				.sorted(Comparator.comparingDouble((ServerPlayer p) -> p.distanceToSqr(target))
 						.thenComparing(ServerPlayer::getUUID))
 				.anyMatch(p -> participant(p,boss) && p.hasLineOfSight(target) && recall(boss,p,target,k));
@@ -89,8 +89,10 @@ public final class KingdomAnswers {
 				&& player.distanceToSqr(boss)<=32*32 && player.hasLineOfSight(boss);
 	}
 
-	private static boolean ally(ServerPlayer player, ServerPlayer target) {
-		return (player.isAlliedTo(target) || player.getTeam()==null && target.getTeam()==null && target.isShiftKeyDown())
+	/** The rescuer always crouches. Outside a team, the recipient must join them. */
+	public static boolean acceptsRescue(ServerPlayer player, ServerPlayer target) {
+		return player!=target && player.isShiftKeyDown()
+				&& (player.isAlliedTo(target) || player.getTeam()==null && target.getTeam()==null && target.isShiftKeyDown())
 				&& !hurtBy(player,target) && !hurtBy(target,player);
 	}
 

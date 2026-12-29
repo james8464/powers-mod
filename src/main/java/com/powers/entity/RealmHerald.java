@@ -197,7 +197,8 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 			return;
 		}
 		// A sidestep, cover or protection above always wins without spending the stone.
-		if (target instanceof ServerPlayer marked && parried(level, marked)) return;
+		if (target instanceof ServerPlayer marked && (parried(level, marked)
+				|| courtEncounter && CourtRescue.intercept(level, this, marked))) return;
 		boolean landed = target.hurtServer(level, PowerDamage.source(this), warning.damage());
 		// Cleansing the Court's mark before release prevents the second effect.
 		if (landed && courtEncounter && target.hasEffect(realmKind() == RealmKind.LIGHT

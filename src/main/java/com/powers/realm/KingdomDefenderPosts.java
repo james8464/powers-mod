@@ -74,6 +74,12 @@ public final class KingdomDefenderPosts {
 			posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(946 + 4 * sign, 99, -3533),
 					true, "larkspur_dais" + side, true));
 		}
+		posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(831, 86, -3106),
+				true, "yellow_border_west", true));
+		posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(837, 86, -3106),
+				true, "yellow_border_east", true));
+		posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(832, 86, -3141),
+				true, "yellow_border_map", true));
 		return List.copyOf(posts);
 	}
 

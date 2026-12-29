@@ -1,5 +1,6 @@
 package com.powers.companion;
 
+import com.powers.PowersItems;
 import com.powers.entity.CombatCombinations;
 import com.powers.entity.FirstVessel;
 import com.powers.player.PlayerPowers;
@@ -8,13 +9,12 @@ import com.powers.realm.ColourKingdom;
 import com.powers.realm.DryStorm;
 import com.powers.realm.GlassLesson;
 import com.powers.realm.HarbourOrders;
-import com.powers.realm.KeepersEscape;
+import com.powers.realm.Lockup;
 import com.powers.realm.OrangeInquiry;
 import com.powers.realm.SecondPulse;
 import com.powers.realm.SevenFares;
 import com.powers.realm.StillSeaTrial;
 import com.powers.realm.SunspireDecoy;
-import com.powers.realm.LarkspurSiege;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
 import com.powers.realm.worldgen.CrystalTreasury;
@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, TULIPS, INFIRMARY, TREASURY, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, HERALD, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -103,12 +103,8 @@ final class ShadowFieldGuide {
 	private static final Pattern CHAMBER_SITE = Pattern.compile("\\b(?:(?:orange|amber|coppercross) (?:crystal )?(?:cavern|cave|mine|vault|chamber|gift|trial|lava|(?:pressure )?plates?|lamps?)"
 			+ "|underwater (?:glass|skylight)|glass under (?:the )?harbou?r|pressure plates? (?:in|under) (?:the )?(?:orange|coppercross)"
 			+ "|(?:red|ember) (?:crystal )?(?:crypt|vault|cave|chamber|gift)|red (?:crystal )?(?:comes? |go(?:es)? |be )?(?:the )?last)\\b");
-	private static final Pattern KEEPER = Pattern.compile("\\b(?:bridge[ -]?keeper|the keeper(?!'s tally)|keeper'?s (?:bell|escape|refuge|poppy|charge|brother)"
-			+ "|(?:battery|refuge) bell|sally (?:port|gate)|rear gate|gold (?:inlay|floor tile)|steady (?:the |his |this )?(?:shield )?charge"
-			+ "|(?:take|bring|deliver|offer|give|use) (?:a |the |this |my |one )?poppy|after (?:winning )?(?:the )?(?:yellow |larkspur )?siege)\\b");
 	private static final Pattern ASK_DECOY = Pattern.compile("^(?:how|where|what|when|which|who|why|is|are|was|were|do|does|did|"
 			+ "(?:can|could|would) (?:i|we|the|you (?:tell me|explain|show me))|tell me|show me|explain|directions)\\b");
-
 	private ShadowFieldGuide() {}
 
 	static boolean privateQuestion(ShadowRequest request) {
@@ -117,7 +113,7 @@ final class ShadowFieldGuide {
 				&& (topic(request.original()) != Topic.NONE || BellwakeWitness.passenger(normalize(request.original())));
 	}
 
-	private static String normalize(String line) {
+	static String normalize(String line) {
 		return line.strip().toLowerCase(Locale.ROOT).replace('’', '\'').replaceAll("\\s+", " ")
 				.replaceFirst("^(?:hey[, ]+)?please[, ]+", "");
 	}
@@ -155,6 +151,8 @@ final class ShadowFieldGuide {
 			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
 			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;
 			if (TULIP_TRAIL.matcher(q).find() && !DELIVERY.matcher(q).find()) return Topic.TULIPS;
+			var advice=ShadowWatchGuide.yellowAdvice(q);
+			if (advice!=Topic.NONE) return advice;
 		}
 		if (ASK_DECOY.matcher(q).find() && !q.matches(".*\\b(?:(?:re)?charg(?:e|ing|ed)|cooldown|craft|recipe)\\b.*")
 				&& (CHAMBER_SITE.matcher(q).find() || q.matches(".*\\b(?:red|orange)(?:'s)? crystal\\b.*")
@@ -167,7 +165,7 @@ final class ShadowFieldGuide {
 		if ((HUB_ROUTE.matcher(q).find() || LAUNCH.matcher(q).find())
 				&& q.matches("^(?:how|where|which|what|is|does|do|will (?:that|this|the)|(?:can|could) (?:i|we|you tell me)|"
 						+ "tell me|show me|directions|nearest|closest)\\b.*")) return Topic.HUB;
-		if (ASK_DECOY.matcher(q).find() && (KEEPER.matcher(q).find() || q.matches(".*\\b(?:larkspur|draw ?bridge|yellow (?:castle|keep|siege|cannons?)"
+		if (ASK_DECOY.matcher(q).find() && (ShadowWatchGuide.KEEPER.matcher(q).find() || q.matches(".*\\b(?:larkspur|draw ?bridge|yellow (?:castle|keep|siege|cannons?)"
 				+ "|(?:shield|force ?field) (?:batteries|battery|banks|cells|repair)|siege (?:guns?|cannons?|bell)"
 				+ "|(?:charge|repair|mend) (?:a |my |the )?(?:shield|force ?field) (?:at|in|with) (?:the )?(?:gold|yellow|keep))\\b.*")))
 			return Topic.KEEP;
@@ -204,13 +202,14 @@ final class ShadowFieldGuide {
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
 		if (topic == Topic.NONE) return "";
+		if (topic == Topic.HERALD) return ShadowWatchGuide.herald(question,owner.getOffhandItem().is(PowersItems.YELLOW_CRYSTAL));
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,owner));
 		if (topic == Topic.HARBOUR) {
 			var log = PlayerPowers.get(owner).realmMemories();
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
+		if (topic == Topic.CAMP || topic == Topic.LOCKUP || topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
 				|| topic == Topic.INDIGO || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
 				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
 				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
@@ -296,29 +295,6 @@ final class ShadowFieldGuide {
 		return beam + ". Stand on foot in the centre of the lodestone until the lightning takes you to the Rainbow Hub.";
 	}
 
-	private static String keep(String question, List<String> log, boolean inside) {
-		String q=normalize(question);
-		boolean won=log.contains(LarkspurSiege.COMPLETE);
-		if (KEEPER.matcher(q).find() || won && q.matches(".*\\b(?:battery|batteries|banks|cells|next|what now)\\b.*")
-				&& !q.matches(".*\\b(?:repair|mend|gold ingot|charge|restore)\\b.*")) {
-			String first=won && !KeepersEscape.started(log)
-					? "Behind the throne’s left guard, turn west. The bell is on your right inside the battery. " : "";
-			return first+KeepersEscape.guide(log);
-		}
-		if (q.matches(".*\\b(?:shield|force ?field|battery|batteries|levers?|repair|gold|mend)\\b.*"))
-			return "Pass the left guard at the throne. Behind him, turn west. Light all three banks with the levers. "
-					+ "Touch the lodestone at 922, 100, -3547 with a gold ingot. It mends twelve points. It buys you no time.";
-		if (q.matches(".*\\b(?:siege|cannons?|guns?|vessel|ridge|defend)\\b.*")) {
-			if (won && q.matches(".*\\b(?:won|win|happened|again|reward)\\b.*"))
-				return "You broke both seals. They heard the warning below. Fight the memory again if you like. They pay only once.";
-			return "Take the ladder inside the east gate tower. Ring the bell at 973, 117, -3493. Each gunner must join. "
-					+ "When its hand catches fire, press both stone buttons within twelve seconds. Keep the three shield banks lit for six more.";
-		}
-		String road=inside ? "" : "From Yellow’s north bridge, turn west at Z -3355. Follow the lamps uphill. ";
-		return road+"Empty your main hand. Ring the bell at 949, 100, -3478. Keep the gap clear. "
-				+ "If the winch stops, either bell will start it again. The inner bell is at 943, 100, -3491.";
-	}
-
 	private static String chamber(String question,Function<ColourKingdom,String> progress) {
 		String q=normalize(question);
 		boolean red=q.matches(".*\\b(?:red|ember (?:crystal )?(?:crypt|vault|cave|chamber|gift))\\b.*");
@@ -339,11 +315,15 @@ final class ShadowFieldGuide {
 	}
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
+		if (topic == Topic.LOCKUP) return Lockup.guide(log);
+		if (topic == Topic.CAMP) return ShadowWatchGuide.camp(middle,x,z);
 		if (topic == Topic.TULIPS) return (log.contains(HarbourOrders.Job.FLOWERS.key()) ? "" : "The trader prefers discretion. So do I. ")
 				+HarbourOrders.tulipTrail(log);
 		if (topic == Topic.INFIRMARY) return (SecondPulse.started(log) ? "" : "Take Yellow’s gate. Listen for the beat below. ")
 				+SecondPulse.guide(log);
 		if (topic == Topic.TREASURY) {
+			if (middle && Math.hypot(x-19,z+3092)<12)
+				return "Touch the coloured wool here with an empty hand. Only you see your stones. To stash one, take it to the Ender chest between Indigo and Violet.";
 			String desk=CrystalTreasury.DESK.toShortString();
 			if (middle && Math.hypot(x-CrystalTreasury.DESK.getX(),z-CrystalTreasury.DESK.getZ())<6)
 				return "Use the desk or any glass lens empty-handed. ◆ means carried, ◇ a gift claimed, + a throne rubbing alone. Only you see the tally. The Ender chest opposite keeps your stones safe.";
@@ -368,7 +348,7 @@ final class ShadowFieldGuide {
 				return "Up the east face. The white rim is your mark. Step off into the purple light and keep your wings shut.";
 			return "Go north from Nightglass. Turn west at Z -3363. The stairs climb the outside of the tower at -1262, -3373.";
 		}
-		if (topic == Topic.KEEP) return keep(question,log,middle && Math.abs(x-946)<42 && Math.abs(z+3513)<43);
+		if (topic == Topic.KEEP) return ShadowWatchGuide.keep(question,log,middle && Math.abs(x-946)<42 && Math.abs(z+3513)<43);
 		if (topic == Topic.DECOY) return SunspireDecoy.guide(log);
 		if (topic == Topic.GLASS) {
 			if (RESCUE.matcher(normalize(question)).matches() && !GlassLesson.started(log)) return "";

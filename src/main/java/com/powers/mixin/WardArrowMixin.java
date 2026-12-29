@@ -28,6 +28,11 @@ public abstract class WardArrowMixin {
 		ci.cancel();
 	}
 
+	@Inject(method = "onHitBlock", at = @At("TAIL"))
+	private void powers$lockupShot(net.minecraft.world.phys.BlockHitResult hit, CallbackInfo ci) {
+		if (!powers$spent) com.powers.realm.Lockup.struck((AbstractArrow) (Object) this, hit);
+	}
+
 	/** Spent shafts retain normal block collision and pickup while falling. */
 	@Inject(method = "canHitEntity", at = @At("HEAD"), cancellable = true)
 	private void powers$spentArrow(Entity target, CallbackInfoReturnable<Boolean> cir) {

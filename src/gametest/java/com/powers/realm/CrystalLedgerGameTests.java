@@ -7,6 +7,7 @@ import com.powers.player.PlayerPowers;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionAction;
 import com.powers.realm.worldgen.CrystalTreasury;
+import com.powers.realm.worldgen.FerryStand;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -29,9 +30,11 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -103,7 +106,51 @@ public final class CrystalLedgerGameTests {
 					&& a.lights(ColourKingdom.YELLOW)==1 && b.lights(ColourKingdom.YELLOW)==1,
 					"Transfer counts "+a.lines("2/7 carried")+" "+b.lines("1/7 carried")+" yellow "+a.lights(ColourKingdom.YELLOW)+" "+b.lights(ColourKingdom.YELLOW)+" pos "+a.player.blockPosition()+" "+b.player.blockPosition());
 			for (var k:ColourKingdom.ALL) h.assertTrue(hub.getBlockState(socket(k)).is(CrystalTreasury.lens(k)),"Changed "+k+" lens");
-		}).thenSucceed();
+		}).thenIdle(21).thenExecute(()->outdoorMounts(h,hub,a,b)).thenSucceed();
+	}
+
+	private static void outdoorMounts(GameTestHelper h,ServerLevel hub,Reader a,Reader b) {
+		var positions=new HashSet<BlockPos>();
+		for (var k:ColourKingdom.ALL) {
+			var pos=FerryStand.socket(k);
+			h.assertTrue(positions.add(pos) && hub.getBlockState(pos).is(FerryStand.wool(k))
+					&& hub.getBlockState(pos.below()).is(Blocks.COBBLESTONE_WALL)
+					&& hub.getBlockState(pos.above()).is(Blocks.SMOOTH_STONE_SLAB),"Broken outdoor mount "+k);
+		}
+		var orange=FerryStand.socket(ColourKingdom.ORANGE);
+		var yellow=FerryStand.socket(ColourKingdom.YELLOW);
+		var first=FerryStand.face(ColourKingdom.ORANGE);
+		var second=FerryStand.face(ColourKingdom.YELLOW);
+		h.assertFalse(a.tap(orange,MAIN_HAND,first),"Read outdoor wool from inside the treasury");
+		a.stand(hub,orange.relative(first,2).below());
+		b.stand(hub,yellow.relative(second,2).below());
+		h.assertFalse(a.tap(orange,OFF_HAND,first),"Offhand opened the outdoor tally");
+		a.player.setItemInHand(OFF_HAND,new ItemStack(Items.AMETHYST_SHARD));
+		h.assertTrue(a.tap(orange,MAIN_HAND,first) && a.lines("2/7 carried")==1,"Suppression missed a mount or cast a crystal");
+		a.player.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		String key="ferry_mount_test";
+		h.assertTrue(PowerProtectionAdapters.register(key,0,q->q.action()!=ProtectionAction.RITUAL || q.level()!=hub
+				|| !yellow.equals(q.position()) && !DESK.equals(q.position())),"Mount claim conflict");
+		try {
+			h.assertTrue(b.tap(yellow,MAIN_HAND,second) && b.lines("1/7 carried")==1,"Claimed wool answered");
+			h.assertTrue(a.tap(orange,MAIN_HAND,first) && a.lines("2/7 carried · 1/7 fares · 1/7 stored")==2,
+					"A distant claim blocked a local reading or changed its tally");
+		} finally {
+			PowerProtectionAdapters.unregister(key);
+		}
+		h.assertTrue(b.tap(yellow,MAIN_HAND,second) && b.lines("1/7 carried · 0/7 fares · 0/7 stored")==2,
+				"Empty hand missed the second visitor's tally");
+		for (var k:ColourKingdom.ALL) {
+			var pos=FerryStand.socket(k);
+			var face=FerryStand.face(k);
+			a.stand(hub,pos.relative(face,2).below());
+			h.assertTrue(a.tap(pos,MAIN_HAND,face),"Held crystal fell through at "+k);
+			h.assertTrue(a.lights(pos,face)==(k==ColourKingdom.ORANGE || k==ColourKingdom.GREEN ? 1 : 0)
+					&& b.lights(pos,face)==(k==ColourKingdom.YELLOW ? 1 : 0),"Wrong private light at "+k);
+		}
+		h.assertTrue(a.lines("2/7 carried")==2 && a.player.getMainHandItem().is(PowersItems.ORANGE_CRYSTAL)
+				&& a.player.getEnderChestInventory().getItem(0).is(PowersItems.VIOLET_CRYSTAL),
+				"Repeated outdoor read or missing crystal");
 	}
 
 	private static void privateStorage(GameTestHelper h,ServerLevel hub,Reader a,Reader b) {
@@ -131,7 +178,12 @@ public final class CrystalLedgerGameTests {
 		}
 
 		boolean tap(BlockPos pos,InteractionHand hand) {
-			var hit=new BlockHitResult(Vec3.atCenterOf(pos).add(0,0,-.5),Direction.NORTH,pos,false);
+			return tap(pos,hand,Direction.NORTH);
+		}
+
+		boolean tap(BlockPos pos,InteractionHand hand,Direction side) {
+			var point=Vec3.atCenterOf(pos).add(.5*side.getStepX(),0,.5*side.getStepZ());
+			var hit=new BlockHitResult(point,side,pos,false);
 			return UseBlockCallback.EVENT.invoker().interact(player,player.level(),hand,hit)==InteractionResult.SUCCESS;
 		}
 
@@ -142,9 +194,15 @@ public final class CrystalLedgerGameTests {
 		}
 
 		long lights(ColourKingdom k) {
+			return lights(socket(k),Direction.NORTH);
+		}
+
+		// Check the precise face so a particle behind a mount cannot count as a lit frame.
+		long lights(BlockPos pos,Direction side) {
 			wire.flushOutbound();
+			var center=Vec3.atCenterOf(pos).add(.62*side.getStepX(),0,.62*side.getStepZ());
 			return wire.outboundMessages().stream().filter(p -> p instanceof ClientboundLevelParticlesPacket fx
-					&& BlockPos.containing(fx.x(),fx.y(),fx.z()).equals(socket(k).north())).count();
+					&& center.distanceToSqr(fx.x(),fx.y(),fx.z())<.01).count();
 		}
 	}
 

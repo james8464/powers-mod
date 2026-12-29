@@ -173,19 +173,23 @@ class KingdomPopulationTest {
 	}
 
 	@Test
-	void sixKeepSentriesRequireTheNewCopperFootings() {
+	void keepAndBorderSentriesRequireTheirCopperFootings() {
 		var sockets = new HashSet<BlockPos>();
 		for (int side : new int[]{-1, 1}) {
 			sockets.add(new BlockPos(946 + 3 * side, 99, -3474));
 			sockets.add(new BlockPos(946 + 14 * side, 116, -3488));
 			sockets.add(new BlockPos(946 + 4 * side, 99, -3533));
 		}
+		sockets.add(new BlockPos(831, 86, -3106));
+		sockets.add(new BlockPos(837, 86, -3106));
+		sockets.add(new BlockPos(832, 86, -3141));
 		var posts = KingdomDefenderPosts.posts();
-		assertEquals(16 * ColourKingdom.ALL.size() + 6, posts.size());
+		assertEquals(16 * ColourKingdom.ALL.size() + sockets.size(), posts.size());
 		for (var post : posts) {
 			if (!post.sentry()) continue;
 			assertSame(ColourKingdom.YELLOW, post.kingdom());
 			assertTrue(post.guard() && sockets.remove(post.feet()), post.id());
+			assertTrue(KingdomDistress.covers(post.kingdom(), post.feet()), post.id());
 			var column = KingdomPopulationTerrain.doorway(post.feet().below());
 			assertTrue(column[0].is(Blocks.CUT_COPPER.waxed().exposed()), post.id());
 			assertTrue(column[1].isSolidRender() && column[2].isAir() && column[3].isAir(), post.id());

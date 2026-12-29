@@ -2,9 +2,18 @@ package com.powers.gametest;
 
 import com.powers.PowersEntities;
 import com.powers.PowersItems;
+import com.powers.entity.CombatCombinations;
+import com.powers.entity.RealmHerald;
+import com.powers.power.abilities.ForcefieldAbility;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.KingdomAnswers;
+import com.powers.realm.RealmHeraldCourtRules;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import com.powers.player.PlayerPowers;
 import com.powers.power.abilities.LightningStrikeAbility;
 import com.powers.power.AbilityActivationService;
@@ -197,6 +206,123 @@ public final class FirstVesselTelegraphGameTests {
 			herald.discard();
 		}
 		helper.succeed();
+	}
+
+	@GameTest(padding = 32)
+	public void yellowVolunteersCoverTheDarkCourtBeam(GameTestHelper h) throws Exception {
+		var boss = h.spawn(PowersEntities.DARK_HERALD, new BlockPos(2, 48, 2));
+		boss.beginCourtEncounter();
+		h.runBeforeTestEnd(boss::discard);
+		var target = courtPilot(h, false);
+		var far = courtPilot(h, false);
+		var near = courtPilot(h, false);
+		var mark = boss.position().add(4, 0, 0);
+		target.snapTo(mark, 90, 0);
+		target.setHealth(250);
+		target.setShiftKeyDown(true);
+		target.addEffect(com.powers.PowerStatusEffects.hidden(MobEffects.DARKNESS, 60, 0, false, true));
+		near.snapTo(mark.add(0, 0, 2), 0, 0);
+		far.snapTo(mark.add(0, 0, 5), 0, 0);
+		for (var p : java.util.List.of(far, near)) {
+			p.setItemInHand(InteractionHand.OFF_HAND, PowersItems.YELLOW_CRYSTAL.getDefaultInstance());
+			p.setShiftKeyDown(true);
+		}
+		var first = PlayerPowers.get(near);
+		var second = PlayerPowers.get(far);
+		int start = first.energy();
+		int reserve = second.energy();
+		var orange = PowersItems.ORANGE_CRYSTAL.getDefaultInstance();
+		target.setItemInHand(InteractionHand.MAIN_HAND, orange);
+		courtBeam(boss, target);
+		h.assertTrue(target.getCooldowns().isOnCooldown(orange), "Rescue stole a personal parry");
+		target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		h.assertTrue(ForcefieldAbility.grantWard(target, target, 400, false), "Missing test ward");
+		try {
+			courtBeam(boss, target);
+			h.assertTrue(CombatCombinations.wardIntegrity(h.getLevel(), target) < 400, "Bypassed a ward");
+		} finally {
+			ForcefieldAbility.clear(target.getUUID());
+		}
+		h.assertTrue(first.energy() == start && second.energy() == reserve, "Double paid for a protected beam");
+		target.setDeltaMovement(Vec3.ZERO);
+		courtBeam(boss, target);
+		h.assertTrue(first.energy() == start - 40 && second.energy() == reserve
+				&& near.getCooldowns().isOnCooldown(near.getOffhandItem())
+				&& target.getHealth() == 250 && target.getDeltaMovement().lengthSqr() == 0,
+				"Nearest Yellow bearer failed to catch the beam and its pull");
+		courtBeam(boss, target);
+		h.assertTrue(first.energy() == start - 40 && second.energy() == reserve - 40
+				&& far.getCooldowns().isOnCooldown(far.getOffhandItem()), "Five-block reserve did not take over");
+		courtBeam(boss, target);
+		h.assertTrue(target.getHealth() < 250, "Spent crystals protected the next beam");
+
+		// The next marked player has no vanilla damage window. Both crouch unless on the same team.
+		target.setShiftKeyDown(false);
+		far.setShiftKeyDown(false);
+		far.setHealth(250);
+		near.getCooldowns().removeCooldown(near.getCooldowns().getCooldownGroup(near.getOffhandItem()));
+		courtBeam(boss, far);
+		h.assertTrue(far.getHealth() < 250 && first.energy() == start - 40, "Intervened for a standing stranger");
+		var board = h.getLevel().getServer().getScoreboard();
+		var team = board.addPlayerTeam("yb" + near.getUUID().toString().substring(0, 10));
+		try {
+			board.addPlayerToTeam(near.getScoreboardName(), team);
+			board.addPlayerToTeam(far.getScoreboardName(), team);
+			near.setShiftKeyDown(false);
+			courtBeam(boss, far);
+			near.setShiftKeyDown(true);
+			near.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			near.setItemInHand(InteractionHand.MAIN_HAND, PowersItems.YELLOW_CRYSTAL.getDefaultInstance());
+			courtBeam(boss, far);
+			near.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			near.setItemInHand(InteractionHand.OFF_HAND, PowersItems.YELLOW_CRYSTAL.getDefaultInstance());
+			near.setPos(far.position().add(0, 0, -5.01));
+			courtBeam(boss, far);
+			near.setPos(mark.add(0, 0, 2));
+			h.assertTrue(first.energy() == start - 40, "Standing, main hand or out-of-range rescue");
+			near.setItemInHand(InteractionHand.MAIN_HAND, Items.AMETHYST_SHARD.getDefaultInstance());
+			courtBeam(boss, far);
+			near.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			var wall = near.blockPosition().south().above();
+			h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+			try {
+				courtBeam(boss, far);
+			} finally {
+				h.getLevel().setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+			}
+			String claim = "yellow_guard_test";
+			h.assertTrue(PowerProtectionAdapters.register(claim, 0, q -> q.action() != ProtectionAction.RITUAL
+					|| !q.position().equals(far.blockPosition())), "Claim conflict");
+			try {
+				courtBeam(boss, far);
+			} finally {
+				PowerProtectionAdapters.unregister(claim);
+			}
+			h.assertTrue(first.energy() == start - 40, "Ineligible, obstructed or protected rescue took energy");
+			h.assertTrue(first.consumeEnergy(first.energy() - 39), "Could not prime low energy");
+			courtBeam(boss, far);
+			h.assertTrue(first.energy() == 39 && !near.getCooldowns().isOnCooldown(near.getOffhandItem()),
+					"Failed rescue consumed energy or started cooldown");
+			first.refundEnergy(1);
+			courtBeam(boss, far);
+			h.assertTrue(first.energy() == 0 && near.getCooldowns().isOnCooldown(near.getOffhandItem()),
+					"A willing teammate could not shield a standing player at the exact cost");
+		} finally {
+			board.removePlayerTeam(team);
+		}
+		h.succeed();
+	}
+
+	private static void courtBeam(RealmHerald boss, ServerPlayer target) throws Exception {
+		var tick = RealmHerald.class.getDeclaredMethod("tickBeam", net.minecraft.server.level.ServerLevel.class,
+				RealmHeraldCourtRules.Profile.class);
+		tick.setAccessible(true);
+		var profile = RealmHeraldCourtRules.profile(RealmHeraldCourtRules.Phase.VERDICT, 3);
+		boss.setTarget(target);
+		boss.tickCount = (boss.tickCount / profile.beamCadenceTicks() + 1) * profile.beamCadenceTicks();
+		tick.invoke(boss, target.level(), profile);
+		boss.tickCount += 20;
+		tick.invoke(boss, target.level(), profile);
 	}
 
 	private static void heraldCrystalParry(GameTestHelper h, com.powers.entity.RealmHerald herald, boolean light,

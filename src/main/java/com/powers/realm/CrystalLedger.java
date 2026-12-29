@@ -5,7 +5,9 @@ import com.powers.fx.PowerFx;
 import com.powers.player.PlayerPowers;
 import com.powers.protection.PowerProtection;
 import com.powers.realm.worldgen.CrystalTreasury;
+import com.powers.realm.worldgen.FerryStand;
 import com.powers.realm.worldgen.RealmAtlas;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -29,11 +31,20 @@ final class CrystalLedger {
 	/** HarbourOrders supplies only the main-hand click. Claim it on the client as well to prevent a cast. */
 	static boolean use(Player player,BlockPos pos) {
 		boolean desk=DESK.equals(pos);
-		if (!desk && (pos.getZ()!=DESK.getZ()+2 || Math.abs(pos.getX()-DESK.getX())>3)) return false;
+		boolean outside=!desk && pos.getY()==FerryStand.socket(ColourKingdom.GREEN).getY()
+				&& pos.distSqr(FerryStand.socket(ColourKingdom.GREEN))<=64;
+		if (!desk && !outside && (pos.getZ()!=DESK.getZ()+2 || Math.abs(pos.getX()-DESK.getX())>3)) return false;
 		Level level=player.level();
 		if (!player.isAlive() || player.isSpectator() || RealmAtlas.of(level)!=RealmAtlas.BETWEEN
 				|| !player.isWithinBlockInteractionRange(pos,0) || !loaded(level,pos)) return false;
-		if (desk) {
+		if (outside) {
+			boolean mount=false;
+			for (var k:ColourKingdom.ALL) if (pos.equals(FerryStand.socket(k))) {
+				mount=FerryStand.intact(level,k);
+				break;
+			}
+			if (!mount) return false;
+		} else if (desk) {
 			if (!level.getBlockState(pos).is(CrystalTreasury.COUNTER)) return false;
 		} else {
 			var k=ColourKingdom.ALL.get(DESK.getX()+3-pos.getX());
@@ -44,10 +55,10 @@ final class CrystalLedger {
 				&& ColourKingdom.ALL.stream().noneMatch(k->held.is(KingdomAnswers.stone(k)))) return false;
 		if (!(player instanceof ServerPlayer p)) return true;
 		int now=p.level().getServer().getTickCount();
-		if (now<NEXT_READ.getOrDefault(p,0) || !loaded(level,DESK)
+		if (now<NEXT_READ.getOrDefault(p,0) || !outside && (!loaded(level,DESK)
 				|| !level.getBlockState(DESK).is(CrystalTreasury.COUNTER)
 				|| !level.getBlockState(DESK.below()).is(Blocks.GOLD_BLOCK)
-				|| !OrangeInquiry.allowed(p,DESK) || !desk && !OrangeInquiry.allowed(p,pos)
+				|| !OrangeInquiry.allowed(p,DESK)) || !desk && !OrangeInquiry.allowed(p,pos)
 				|| !PowerProtection.mayRitual(p,p.level(),p.blockPosition())) return true;
 		NEXT_READ.put(p,now+20);
 
@@ -67,10 +78,11 @@ final class CrystalLedger {
 			if (fare) fares++;
 			if (present) {
 				carried++;
-				var lens=CrystalTreasury.socket(k);
-				if (loaded(level,lens) && level.getBlockState(lens).is(CrystalTreasury.lens(k))) {
+				var lens=outside?FerryStand.socket(k):CrystalTreasury.socket(k);
+				var face=outside?FerryStand.face(k):Direction.NORTH;
+				if (outside?FerryStand.intact(level,k):loaded(level,lens) && level.getBlockState(lens).is(CrystalTreasury.lens(k))) {
 					p.connection.send(new ClientboundLevelParticlesPacket(PowerFx.dust(k.colour(),.8F),true,false,
-							lens.getX()+.5,lens.getY()+.5,lens.getZ()-.12,.14F,.21F,.03F,0,10));
+							lens.getX()+.5+face.getStepX()*.62,lens.getY()+.5,lens.getZ()+.5+face.getStepZ()*.62,.14F,.21F,.03F,0,10));
 				}
 			}
 			String icon=present?(safe?"◆▣":"◆"):safe?"▣":gift?"◇":fare?"+":"–";

@@ -77,6 +77,60 @@ class HubPlatformTest {
 			}
 		}
 		gardens();
+		raisedEdging();
+		paving();
+	}
+
+	private void raisedEdging() {
+		for (var road:Direction.Plane.HORIZONTAL) for (int side:new int[]{-1,1}) {
+			for (int i=12;i<=19;i++) {
+				var p=BlockPos.ZERO.relative(road,i).relative(road.getClockWise(),5*side);
+				solid(p);
+				if (i==12) clear(p.above());
+				else {
+					var kerb=at(p.above());
+					assertTrue(kerb.is(Blocks.OAK_SLAB),p::toString);
+					assertEquals(SlabType.BOTTOM,kerb.getValue(BlockStateProperties.SLAB_TYPE));
+				}
+				clear(p.above(2));
+			}
+		}
+		// Even cutting the corner diagonally, a sunken board cannot meet a raised sill.
+		for (int x=-18;x<=18;x++) for (int z=-18;z<=18;z++) {
+			var p=new BlockPos(x,0,z);
+			if (!at(p).hasProperty(BlockStateProperties.SLAB_TYPE) || Math.hypot(x,z)>19) continue;
+			for (int u=-1;u<=1;u++) for (int v=-1;v<=1;v++)
+				assertTrue(!at(p.offset(u,1,v)).is(Blocks.OAK_SLAB),p::toString);
+		}
+	}
+
+	private void paving() {
+		int grey=0,moss=0,drains=0;
+		for (int x=-18;x<=18;x++) for (int z=-18;z<=18;z++) {
+			int a=Math.max(Math.abs(x),Math.abs(z));
+			if (a<=7 || Math.hypot(x,z)>19) continue;
+			var p=new BlockPos(x,0,z);
+			var s=at(p);
+			if (a==8) solid(p); // A dip here would leave a full block up to the oak sill.
+			if (s.is(Blocks.STONE_BRICKS)) grey++;
+			if (s.is(Blocks.MOSSY_STONE_BRICKS)) moss++;
+			if (!s.is(Blocks.COPPER_GRATE.waxed().exposed())) continue;
+			assertTrue(at(p.below()).is(Blocks.POLISHED_BLACKSTONE));
+			solid(p);
+			clear(p.above());
+			clear(p.above(2));
+			drains++;
+		}
+		assertTrue(grey>=300 && moss>=16);
+		assertEquals(5,drains);
+		// Follow the grain of one repair on each side of the east and south chunk seams.
+		assertEquals(Direction.Axis.X,at(new BlockPos(-6,0,-11)).getValue(BlockStateProperties.AXIS));
+		assertEquals(Direction.Axis.Z,at(new BlockPos(9,0,3)).getValue(BlockStateProperties.AXIS));
+		for (var p:new BlockPos[]{new BlockPos(-5,0,-10),new BlockPos(10,0,4),new BlockPos(4,0,11)}) {
+			assertTrue(at(p).is(Blocks.OAK_SLAB));
+			assertEquals(SlabType.BOTTOM,at(p).getValue(BlockStateProperties.SLAB_TYPE));
+			clear(p.above(2));
+		}
 	}
 
 	private void deck(int x,int z) {

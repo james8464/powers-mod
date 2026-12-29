@@ -26,6 +26,7 @@ final class HubPlatform {
 
 	static void paint(KingdomCanvas c) {
 		compass(c);
+		FerryStand.paint(c);
 		if (!c.near(-8,-8,8,8)) return;
 		landing(c);
 		canopy(c);
@@ -40,7 +41,7 @@ final class HubPlatform {
 			int sector=(int)Math.round(Math.atan2(x,-z)*4/Math.PI);
 			int hue=HearthVillage.hue(sector);
 			double edge=(sector&1)==0?b:(a-b)*.7071;
-			if (a>=12 && a<=18 && b>=5 && b<=9 && flowerbed(c,x,z,a,b,hue)) continue;
+			if (a>=12 && a<=19 && b>=5 && b<=10 && flowerbed(c,x,z,a,b,hue)) continue;
 			double ring=Math.abs(r-22);
 			double leaf=Math.abs(r-14)+edge*1.6;
 			Block ink=null;
@@ -50,38 +51,67 @@ final class HubPlatform {
 			if (leaf<=4.4) ink=leaf>=3.55?Blocks.POLISHED_TUFF:leaf>2.7?BRASS:DYE[hue];
 			if (r>=24 && r<28 && Math.abs(28-r-edge)<.57) ink=edge>=2.4?BRASS:DYE[hue];
 			if (ink!=null) c.put(x,0,z,ink);
-			else if (r<15) {
-				double wear=RealmLandscape.noise(x-13,z+2,4)+.23*RealmLandscape.noise(z,x,2);
-				c.put(x,0,z,wear<-.44?Blocks.MOSSY_COBBLESTONE:wear<-.15?Blocks.COBBLESTONE:
-						wear<.16?Blocks.ANDESITE:wear<.45?Blocks.STONE:Blocks.STONE_BRICKS);
-			}
+			// The inner court has a single cut of stone. Stop where the street meets the turf.
+			else if (r<14 || r<20.5 && edge<4.6) c.put(x,0,z,Blocks.STONE_BRICKS);
 		}
-		// Worn flags sit half a block low. Keep the spoke centres and the immediate step-off level.
-		for (int n=0;n<4;n++) {
-			var p=new KingdomLot(c,0,0,n);
-			if ((n&1)==0) {
-				p.put(3,0,10,Blocks.COBBLESTONE_SLAB);
-				p.put(4,0,10,Blocks.MOSSY_COBBLESTONE_SLAB);
-				p.put(-7,0,10,Blocks.STONE_SLAB);
-				if (n==0) p.put(-7,0,11,Blocks.ANDESITE_SLAB);
-			} else {
-				p.put(-4,0,13,Blocks.STONE_BRICK_SLAB);
-				p.put(4,0,9,Blocks.MOSSY_COBBLESTONE_SLAB);
-				if (n==3) p.put(-4,0,14,Blocks.STONE_SLAB);
-			}
-		}
+		if (c.near(-17,-12,13,13)) for (var repair:REPAIRS) repair.lay(c);
 		for (var k:ColourKingdom.ALL) c.put(k.markerX(),0,k.markerZ(),BRASS);
 	}
 
-	// Flowering turf inside flush oak edging, in the wedge between a straight and diagonal street.
-	private static final String[] BEDS={"OO   ","O.O  ","O..O ","O...O","O...O"," O..O","  OOO"};
+	// Three timber repairs bridge old drains. The boards sit half a step below the
+	// oak sleepers. Leave a full course of paving between each dip and the landing.
+	private static final Repair[] REPAIRS={
+			new Repair(-7,-12,"m  cc","M---s","cooos#","mos--","  cm"),
+			new Repair(9,2,   "cc","|s#m","|o|Mm","so|","m|c"," m"),
+			new Repair(2,9,   "   mmc"," #o--m","c|oosM"," |c","  m"),
+			// Water collects beneath the western planters and follows the edge of the lane.
+			new Repair(-14,-7,"  mMm","   mc","   c","  ##cc","    uc"),
+			new Repair(-17,2, " m","mMmc"," Mccc"),
+			new Repair(11,-6, "M","m","ccc"," cm"),
+			new Repair(-6,9,  "  c","cu","mM","  m","   m")
+	};
+
+	private record Repair(int x,int z,String... rows) {
+		void lay(KingdomCanvas c) {
+			for (int j=0;j<rows.length;j++) {
+				int v=z+j;
+				if (v<c.minZ || v>=c.minZ+16) continue;
+				for (int i=0;i<rows[j].length();i++) {
+					char tile=rows[j].charAt(i);
+					int u=x+i;
+					if (tile==' ' || u<c.minX || u>=c.minX+16) continue;
+					if (tile=='-' || tile=='|') {
+						c.state(u,0,v,Blocks.DARK_OAK_LOG.defaultBlockState().setValue(
+								BlockStateProperties.AXIS,tile=='-'?Direction.Axis.X:Direction.Axis.Z));
+						continue;
+					}
+					if (tile=='#') c.put(u,-1,v,Blocks.POLISHED_BLACKSTONE);
+					c.put(u,0,v,switch (tile) {
+						case 'm' -> Blocks.MOSSY_STONE_BRICKS;
+						case 'M' -> Blocks.MOSSY_COBBLESTONE;
+						case 'c' -> Blocks.COBBLESTONE;
+						case 'u' -> Blocks.COBBLESTONE_SLAB;
+						case 'o' -> Blocks.OAK_SLAB;
+						case 's' -> Blocks.SPRUCE_SLAB;
+						case '#' -> Blocks.COPPER_GRATE.waxed().exposed();
+						default -> throw new IllegalArgumentException("Unknown paving mark "+tile);
+					});
+				}
+			}
+		}
+	}
+
+	// The raised oak follows the turf out to the copper ring. Its inner nose lies
+	// flush so the old sunken boards never lead straight into a block-high step.
+	private static final String[] BEDS={"OO    ","O.O   ","O..O  ","O...O ","O...O ","O....O","O..OO ","OOO   "};
 
 	private static boolean flowerbed(KingdomCanvas c,int x,int z,int a,int b,int hue) {
 		char cell=BEDS[a-12].charAt(b-5);
 		if (cell==' ') return false;
 		if (cell=='O') {
-			c.put(x,0,z,a==12 || a==18?Blocks.STRIPPED_OAK_LOG:Blocks.OAK_PLANKS);
-			c.put(x,1,z,Blocks.AIR);
+			c.put(x,0,z,a==12 || a==19?Blocks.STRIPPED_OAK_LOG:Blocks.OAK_PLANKS);
+			c.put(x,1,z,a==12?Blocks.AIR:Blocks.OAK_SLAB);
+			c.put(x,2,z,Blocks.AIR);
 		} else {
 			int seed=RealmLandscape.hash(x,z);
 			c.put(x,0,z,seed%3==1?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
@@ -89,7 +119,10 @@ final class HubPlatform {
 				c.put(x,1,z,Blocks.TALL_GRASS);
 				c.state(x,2,z,Blocks.TALL_GRASS.defaultBlockState().setValue(
 						BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
-			} else c.put(x,1,z,seed%3==0?Blocks.SHORT_GRASS:seed%5==0?Blocks.OXEYE_DAISY:FLOWERS[hue]);
+			} else {
+				c.put(x,1,z,seed%3==0?Blocks.SHORT_GRASS:seed%5==0?Blocks.OXEYE_DAISY:FLOWERS[hue]);
+				c.put(x,2,z,Blocks.AIR);
+			}
 		}
 		return true;
 	}
