@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import org.junit.jupiter.api.Test;
 
@@ -131,5 +132,46 @@ class YellowCampTest {
 				for (int d=26;d<=28;d++) walk(CAMP.offset(side*22,base+h,end*d));
 			}
 		}
+	}
+
+	private void door(int x,int z,Block wood,Direction inward) {
+		var sill=CAMP.offset(x,0,z);
+		assertTrue(at(sill).isFaceSturdy(EmptyBlockGetter.INSTANCE,sill,Direction.UP));
+		for (int y=1;y<=2;y++) {
+			var half=at(sill.above(y));
+			assertTrue(half.is(wood) && half.getValue(BlockStateProperties.HORIZONTAL_FACING)==inward
+					&& half.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF)==(y==1?DoubleBlockHalf.LOWER:DoubleBlockHalf.UPPER),
+					()->"Door at "+sill+" has "+half);
+		}
+	}
+
+	@Test
+	void followTheForkThroughBothWorkroomsAndBackPastThePickets() {
+		stair(CAMP.offset(0,0,44));
+		for (int x=-11;x<=10;x++) {
+			walk(CAMP.offset(x,0,x<0?43:42));
+			walk(CAMP.offset(x,0,32));
+		}
+		for (int x:new int[]{-11,10}) {
+			int radius=x<0?4:3;
+			int front=37+radius, back=37-radius;
+			door(x,front,Blocks.OAK_DOOR,Direction.NORTH);
+			door(x,back,Blocks.SPRUCE_DOOR,Direction.SOUTH);
+			for (int z=33;z<=front+1;z++) if (z!=front && z!=back) walk(CAMP.offset(x,0,z));
+		}
+		for (int y=1;y<=4;y++) {
+			var rung=CAMP.offset(-9,y,38);
+			assertTrue(at(rung).is(Blocks.LADDER) && at(rung).getValue(BlockStateProperties.HORIZONTAL_FACING)==Direction.NORTH);
+			assertTrue(at(rung.south()).isFaceSturdy(EmptyBlockGetter.INSTANCE,rung.south(),Direction.NORTH));
+		}
+		walk(CAMP.offset(-9,4,39));
+		fixture(-14,1,37,Blocks.CRAFTING_TABLE);
+		fixture(-14,1,39,Blocks.STONECUTTER);
+		fixture(-9,2,37,Blocks.GRINDSTONE);
+		fixture(13,1,37,Blocks.SMOKER);
+		fixture(12,1,39,Blocks.BED.yellow());
+		fixture(8,2,39,Blocks.CAKE);
+		fixture(13,1,42,Blocks.POPPY);
+		fixture(-6,1,41,Blocks.DANDELION);
 	}
 }

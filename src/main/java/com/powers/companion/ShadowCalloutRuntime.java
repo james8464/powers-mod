@@ -62,6 +62,8 @@ public final class ShadowCalloutRuntime {
 			return;
 		}
 		if (critical == null) state.ongoing = null;
+		// One private warning takes the place of the ordinary engagement chatter.
+		if (combatActive && emit(owner, state, mode, ShadowCalloutPolicy.Kind.AMBUSH, tick, shadow)) return;
 		if (critical == null && watched(owner, state)) {
 			emit(owner, state, mode, ShadowCalloutPolicy.Kind.WATCHED, tick);
 		}
@@ -117,10 +119,17 @@ public final class ShadowCalloutRuntime {
 
 	private static boolean emit(ServerPlayer owner, State state, ShadowCalloutMode mode,
 			ShadowCalloutPolicy.Kind kind, long tick) {
+		return emit(owner, state, mode, kind, tick, null);
+	}
+
+	private static boolean emit(ServerPlayer owner, State state, ShadowCalloutMode mode,
+			ShadowCalloutPolicy.Kind kind, long tick, ShadowCompanionEntity observer) {
 		long previous = state.lastByKind.getOrDefault(kind, Long.MIN_VALUE / 4L);
 		if (!ShadowCalloutPolicy.shouldEmit(kind, mode, tick, previous, state.lastChatterAt)) {
 			return false;
 		}
+		String ambush = observer == null ? null : ShadowAmbush.warning(owner, observer);
+		if (kind == ShadowCalloutPolicy.Kind.AMBUSH && ambush == null) return false;
 		state.lastByKind.put(kind, tick);
 		if (kind.critical()) criticalWarnings++;
 		else {
@@ -129,8 +138,10 @@ public final class ShadowCalloutRuntime {
 		}
 		if (kind.privateOnly()) {
 			privateCallouts++;
-			ShadowCompanionMessaging.replyPrivate(owner, ShadowCalloutPolicy.spoken(kind));
-			owner.sendSystemMessage(net.minecraft.network.chat.Component.literal(ShadowCalloutPolicy.visual(kind))
+			String line = ShadowCalloutPolicy.spoken(kind);
+			ShadowCompanionMessaging.replyPrivate(owner, ambush == null ? line : ambush + " " + line);
+			owner.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+					ambush == null ? ShadowCalloutPolicy.visual(kind) : ambush)
 					.withStyle(net.minecraft.ChatFormatting.RED), true);
 			return true;
 		}

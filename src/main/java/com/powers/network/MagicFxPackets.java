@@ -409,16 +409,18 @@ public final class MagicFxPackets {
 		for (ServerPlayer observer : level.players()) {
 			double distanceSquared = observer.position().distanceToSqr(event.x(), event.y(), event.z());
 			if (distanceSquared > 256.0 * 256.0) continue;
-			if (!ServerPlayNetworking.canSend(observer, MagicFxPayload.TYPE)) continue;
-			MagicFxPayload payload = Math.sqrt(distanceSquared) + MAGIC_GEOMETRY_MAX_EXTENT > 32.0
-					? distant : ordinary;
-			long tick = level.getServer().getTickCount();
-			if (COALESCER.allow(tick, observer.getUUID(), level.dimension().identifier().toString(),
-					((int) Math.floor(event.x())) >> 4, ((int) Math.floor(event.z())) >> 4,
-					"magic:" + event.motif(), event.kind().name().toLowerCase(java.util.Locale.ROOT),
-					encodedBodyBytes(payload))) {
-				deliver(observer, BatchEntry.magic(payload), encodedBodyBytes(payload));
-			}
+			sendTo(observer, Math.sqrt(distanceSquared) + MAGIC_GEOMETRY_MAX_EXTENT > 32.0 ? distant : ordinary);
+		}
+	}
+
+	public static void sendTo(ServerPlayer observer, MagicFxPayload cue) {
+		if (!ServerPlayNetworking.canSend(observer, MagicFxPayload.TYPE)) return;
+		var level=observer.level();
+		int bytes=encodedBodyBytes(cue);
+		if (COALESCER.allow(level.getServer().getTickCount(), observer.getUUID(), level.dimension().identifier().toString(),
+				((int) Math.floor(cue.x())) >> 4, ((int) Math.floor(cue.z())) >> 4,
+				"magic:" + cue.motif(), cue.kind().name().toLowerCase(java.util.Locale.ROOT), bytes)) {
+			deliver(observer, BatchEntry.magic(cue), bytes);
 		}
 	}
 
@@ -434,15 +436,12 @@ public final class MagicFxPackets {
 			int compressionThreshold) {
 		return SemanticFxTransport.plan(entries, batchSupported, compressionThreshold);
 	}
-
 	static int encodedBodyBytes(MagicFxPayload payload) {
 		return FxPacketWireSize.encodedBodyBytes(payload);
 	}
-
 	static int encodedBodyBytes(BeamFxPayload payload) {
 		return FxPacketWireSize.encodedBodyBytes(payload);
 	}
-
 	static int encodedBodyBytes(ShapeFxPayload payload) {
 		return FxPacketWireSize.encodedBodyBytes(payload);
 	}

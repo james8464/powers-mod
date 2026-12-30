@@ -2,6 +2,7 @@ package com.powers.power.crystals;
 
 import com.powers.mind.BodyProxyKind;
 import com.powers.mind.MindSessionManager;
+import com.powers.realm.RealmLayout;
 import com.powers.realm.worldgen.RealmAtlas;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ final class WaystepRules {
 
 	// Only Middleworld still generates the old district roads.
 	private static final List<Stop> DARK = List.of(new Stop("Castle", 280, -525, 0), KingdomPassage.HOME);
-	private static final List<Stop> LIGHT = List.of(new Stop("Palace", 280, -2, 180), KingdomPassage.HOME);
+	private static final List<Stop> LIGHT = List.of(new Stop("Palace", RealmLayout.PALACE_X, RealmLayout.PALACE_Z, 180), KingdomPassage.HOME);
 	private static final List<Stop> BETWEEN = middleworldRoads();
 
 	private static List<Stop> middleworldRoads() {

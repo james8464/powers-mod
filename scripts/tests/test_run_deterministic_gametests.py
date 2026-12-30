@@ -52,7 +52,13 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_629_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(629, len(registered))
+        self.assertEqual(635, len(registered))
+        self.assertIn("powers-gametest:ferryman_lamp_game_tests_borrowed_clock_reads_only_in_light", registered)
+        self.assertIn("powers-gametest:ferryman_lamp_game_tests_no_reading_through_stone_or_across_aclaim", registered)
+        self.assertIn("powers-gametest:ferryman_lamp_game_tests_only_the_reader_gets_the_bearing", registered)
+        self.assertIn("powers-gametest:ferryman_lamp_game_tests_the_lamp_needs_the_readers_own_borrowed_light", registered)
+        self.assertIn("powers-gametest:light_bench_rite_game_tests_claims_movement_and_suppression_break_the_circuit", registered)
+        self.assertIn("powers-gametest:light_bench_rite_game_tests_two_pairs_of_hands_use_one_bench", registered)
         self.assertIn("powers-gametest:beacon_rescue_game_tests_one_block_of_real_cover_and_an_interrupted_escape", registered)
         self.assertIn("powers-gametest:beacon_rescue_game_tests_two_orange_footprints_return_to_the_drain", registered)
         self.assertIn("powers-gametest:beacon_salmon_game_tests_only_the_rescuers_hear_the_salmon", registered)

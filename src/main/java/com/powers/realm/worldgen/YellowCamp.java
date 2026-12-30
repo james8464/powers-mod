@@ -100,6 +100,7 @@ final class YellowCamp {
 		muster(field);
 		CampLockup.paint(lower);
 		ExileSeat.paint(lower);
+		CampLane.paint(lower);
 	}
 
 	private static void socket(KingdomLot p,int x,int z) {

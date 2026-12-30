@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import org.junit.jupiter.api.Test;
 
@@ -72,6 +73,56 @@ class ExileSeatTest {
 		for (int z=-12;z<=-8;z++) for (int x=-31;x<=-27;x++) for (int y=-4;y<=-1;y++) {
 			var p=CAMP.offset(x,y,z);
 			assertTrue(!at(p).is(Blocks.GRASS_BLOCK) && !at(p).is(Blocks.DIRT),p::toString);
+		}
+	}
+
+	@Test
+	void theArchiveFramesTheWatchAndBothReadersCanStillReachTheDesk() {
+		draw(816,-3152);
+		var chair=ExileSeat.CHAIR;
+		for (int s:new int[]{-1,1}) {
+			for (int u=3;u>=1;u--) {
+				int top=6-u;
+				var book=chair.offset(s*u,top,-1);
+				assertTrue(at(book).is(Blocks.BOOKSHELF),book::toString);
+				assertTrue(at(book.south()).isAir(),book::toString);
+				var trim=at(book.south().above());
+				assertTrue(trim.is(Blocks.DARK_OAK_STAIRS));
+				assertEquals(Half.TOP,trim.getValue(BlockStateProperties.HALF));
+				assertEquals(s<0?Direction.WEST:Direction.EAST,trim.getValue(StairBlock.FACING));
+			}
+			var lamp=chair.offset(4*s,s>0?2:3,1);
+			assertTrue(at(lamp).is(Blocks.LANTERN) && at(lamp).getValue(BlockStateProperties.HANGING));
+			if (s>0) assertTrue(at(lamp.above()).is(Blocks.IRON_CHAIN));
+			var beam=chair.offset(4*s,4,1);
+			assertTrue(at(beam).isFaceSturdy(EmptyBlockGetter.INSTANCE,beam,Direction.DOWN));
+			assertTrue(at(chair.offset(3*s,5,2)).is(Blocks.TUFF_BRICK_STAIRS));
+			assertTrue(at(chair.offset(2*s,6,2)).is(Blocks.POLISHED_ANDESITE_STAIRS));
+		}
+		assertTrue(at(chair.north().above(5)).is(Blocks.BOOKSHELF));
+		assertTrue(at(chair.north().above(4)).is(Blocks.COPPER_GRATE.waxed().exposed()));
+		assertTrue(at(chair.north(2).above(4)).is(Blocks.WOOL.yellow()));
+		for (int x=2;x<=3;x++) for (int z=2;z<=3;z++) {
+			var reader=chair.offset(x,0,z);
+			assertTrue(at(reader).isAir() && at(reader.above()).isAir(),reader::toString);
+			assertTrue(at(reader.below()).isFaceSturdy(EmptyBlockGetter.INSTANCE,reader.below(),Direction.UP));
+		}
+		assertTrue(at(ExileSeat.LECTERN.above()).isAir());
+	}
+
+	@Test
+	void theCopperIntakeMeetsTheTurfAndKeepsThePassageDry() {
+		draw(800,-3152);
+		for (int x=-25;x<=-24;x++) {
+			for (int z=-2;z<=-1;z++) {
+				var rim=CAMP.offset(x,0,z);
+				assertTrue(at(rim).is(Blocks.COPPER_GRATE.waxed().exposed()));
+				assertTrue(at(rim.above()).isAir() && at(rim.below()).is(Blocks.GLASS));
+				for (int i=2;i<12;i++) assertTrue(at(rim.below(i)).isAir(),rim.below(i)::toString);
+				walk(x,-12,z);
+			}
+			assertTrue(at(CAMP.offset(x,-6,-3)).is(Blocks.STAINED_GLASS.white()));
+			assertTrue(at(CAMP.offset(x,-6,-4)).is(Blocks.SEA_LANTERN));
 		}
 	}
 

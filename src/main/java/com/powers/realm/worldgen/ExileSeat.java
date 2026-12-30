@@ -31,6 +31,7 @@ public final class ExileSeat {
 			shoulders(c);
 			woodcutters(c);
 			passage(c);
+			airshaft(c);
 		}
 		if (c.near(-22,-11,-7,5)) {
 			chamber(c);
@@ -247,6 +248,30 @@ public final class ExileSeat {
 		c.put(-23,FLOOR+3,0,Blocks.AIR);
 	}
 
+	// A flush grating just outside the palisade. Middleworld has no skylight
+	// propagation, so two cool lamps shine through milk glass in the north reveal.
+	private static void airshaft(KingdomCanvas c) {
+		for (int x=-26;x<=-23;x++) for (int z=-3;z<=0;z++) {
+			boolean vent=x>=-25 && x<=-24 && z>=-2 && z<=-1;
+			if (vent) {
+				c.box(x,FLOOR+4,z,x,-2,z,Blocks.AIR);
+				c.put(x,-1,z,Blocks.GLASS);
+				c.put(x,0,z,Blocks.COPPER_GRATE.waxed().exposed());
+			} else {
+				c.box(x,-7,z,x,-3,z,ASH);
+				c.put(x,-2,z,Blocks.MOSSY_COBBLESTONE);
+				c.put(x,-1,z,Blocks.TUFF_BRICKS);
+				c.put(x,0,z,x==-26 || z==-3?Blocks.MOSSY_COBBLESTONE:Blocks.POLISHED_TUFF);
+			}
+			c.put(x,1,z,Blocks.AIR);
+		}
+		for (int x=-25;x<=-24;x++) {
+			c.put(x,-6,-4,Blocks.SEA_LANTERN);
+			c.put(x,-6,-3,Blocks.STAINED_GLASS.white());
+		}
+		c.box(-23,FLOOR+4,-2,-23,FLOOR+4,-1,BARK);
+	}
+
 	// West edge, east edge and vault height of successive sections, from the
 	// low seam behind the chair to the broken alcove near the far end.
 	private static final int[][] CUT={
@@ -305,8 +330,61 @@ public final class ExileSeat {
 		c.put(-14,FLOOR,1,BARK);
 	}
 
+	// The west watch brought its rolls down in three cases. Their ends step
+	// up over the chair. The inner arch projects one full block past the books.
+	private static void archive(KingdomLot p,int y) {
+		var dark=Blocks.STRIPPED_DARK_OAK_WOOD;
+		var brass=Blocks.CHISELED_COPPER.waxed().exposed();
+		p.box(-1,y,-3,1,y+2,-3,ASH);
+		p.box(-3,y,-2,3,y+5,-2,Blocks.DARK_OAK_PLANKS);
+		p.put(0,y+3,-2,Blocks.WOOL.red());
+		p.put(0,y+4,-2,Blocks.WOOL.yellow());
+		p.put(0,y+4,-1,Blocks.COPPER_GRATE.waxed().exposed());
+		p.put(0,y+5,-1,Blocks.BOOKSHELF);
+		p.box(-1,y+4,0,1,y+5,0,Blocks.AIR);
+		p.box(-2,y+6,-1,2,y+6,-1,dark);
+		p.put(0,y+6,0,brass);
+		p.box(-1,y+7,0,1,y+7,0,Blocks.TUFF_BRICKS);
+		for (int s:new int[]{-1,1}) {
+			var out=s<0?Direction.WEST:Direction.EAST;
+			p.box(4*s,y,-1,4*s,y+4,-1,dark);
+			p.put(4*s,y,0,Blocks.POLISHED_TUFF);
+			p.box(4*s,y+1,0,4*s,y+3,0,dark);
+			p.put(4*s,y+4,0,Blocks.CHISELED_TUFF_BRICKS);
+			p.box(2*s,y,-1,3*s,y,-1,BARK);
+			p.box(3*s,y+1,-1,3*s,y+3,-1,Blocks.BOOKSHELF);
+			p.box(2*s,y+1,-1,2*s,y+4,-1,Blocks.BOOKSHELF);
+			p.corbel(s,y+3,-1,Blocks.DARK_OAK_STAIRS,out);
+			p.box(s,y+4,-1,s,y+5,-1,Blocks.BOOKSHELF);
+			p.put(3*s,y+4,-1,dark);
+			p.put(2*s,y+5,-1,dark);
+			p.corbel(3*s,y+4,0,Blocks.DARK_OAK_STAIRS,out);
+			p.put(3*s,y+5,0,dark);
+			p.corbel(2*s,y+5,0,Blocks.DARK_OAK_STAIRS,out);
+			p.put(2*s,y+6,0,dark);
+			p.corbel(s,y+6,0,Blocks.DARK_OAK_STAIRS,out);
+
+			// Carry the hewn rib across to the old chain. The lower of the
+			// two side lamps falls directly over the reader's right shoulder.
+			p.box(4*s,y+4,1,4*s,y+4,2,BARK);
+			if (s>0) p.put(4*s,y+3,1,Blocks.IRON_CHAIN);
+			p.hanging(4*s,y+(s>0?2:3),1);
+			p.put(4*s,y+5,2,Blocks.TUFF_BRICKS);
+			p.corbel(3*s,y+5,2,Blocks.TUFF_BRICK_STAIRS,out);
+			p.put(3*s,y+6,2,s<0?ASH:Blocks.POLISHED_TUFF);
+			p.corbel(2*s,y+6,2,Blocks.POLISHED_ANDESITE_STAIRS,out);
+			p.box(2*s,y+7,2,0,y+7,2,Blocks.TUFF_BRICKS);
+			p.box(2*s,y-1,1,2*s,y-1,4,dark);
+			p.put(2*s,y-1,5,brass);
+		}
+		p.put(0,y+7,2,Blocks.CHISELED_TUFF_BRICKS);
+		p.put(-3,y,0,BARK);
+		p.put(-3,y+1,0,Blocks.POTTED_FERN);
+	}
+
 	private static void seat(KingdomLot p) {
 		int y=FLOOR+1;
+		archive(p,y);
 		// Cut ends stand proud of the back. The same red binding used for
 		// the stacked timber here holds two strips of salvaged tent cloth.
 		for (int s:new int[]{-1,1}) {

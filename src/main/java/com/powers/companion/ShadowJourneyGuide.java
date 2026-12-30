@@ -24,7 +24,7 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
-			+"|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+			+"|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
 	private static final Pattern SWORD=Pattern.compile("\\b(?:sword watch|last bell|sun hall|hall of the sun"
 			+"|(?:yellow|sunspire)(?:'s)? (?:parliament|south bridge|bridge bell|golden sword|buried hall)"
 			+"|(?:bell|fireballs?|golden sword|two gates|both gates) (?:at|on|by|in|of) (?:the )?(?:south bridge|sunspire|yellow)"
@@ -47,6 +47,8 @@ final class ShadowJourneyGuide {
 	private static final Pattern FIELD=Pattern.compile("(?:where(?:'s| is) (?:the )?(?:guest|table|allay|lapis|guide|white flower)"
 			+"|where did (?:the (?:guide|allay)|she|it) go|what (?:is the lapis for|do i do with (?:the|this) lapis)"
 			+"|how do i (?:talk to the guest|ask a question|wake the guide)|which (?:seat|chair))[?!. ]*");
+	private static final Pattern LAMP=Pattern.compile("\\b(?:borrowed light|bench of light|light bench|ferryman(?:'s)? (?:lamp|lantern)"
+			+"|lamp (?:under the ferryman|at noon)|gold (?:floor|pad) at the hub|concord clock|next (?:unread )?light memory)\\b");
 	private static final Pattern BEACON=Pattern.compile("\\b(?:quiet exit|beacon (?:coast|island|pier|sewer|lab(?:oratory)?|shelter)"
 			+"|(?:island|coastal) (?:rescue|lab(?:oratory)?|sewer|intake|prison|sentries|patrol)"
 			+"|(?:lab|laboratory) (?:sentries|patrol|levers?|sewer|alarm)|orange (?:prisoners?|captives?|captain|hostages?)"
@@ -74,6 +76,7 @@ final class ShadowJourneyGuide {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
 				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
+				: LAMP.matcher(q).find() ? Topic.BORROWED_LIGHT
 				: MEADOW.matcher(q).find() ? Topic.MEADOW : BEACON.matcher(q).find() ? Topic.BEACON : Topic.NONE;
 		if (t==Topic.SWORD_WATCH && ShadowCinderGuide.matches(q)) return Topic.NONE;
 		return t!=Topic.NONE && ShadowOrders.steps(q).size()==1 ? t : Topic.NONE;
@@ -87,6 +90,9 @@ final class ShadowJourneyGuide {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
+		if (y>=64 && y<70 && (Math.hypot(x-.5,z+3094.5)<5 || Math.hypot(x-21.5,z+3025.5)<5)
+				&& (next || q.matches("(?:which (?:crystal|colour|glass|switch)|what (?:goes|fits) (?:here|there)|what now)[?!. ]*")))
+			return Topic.BORROWED_LIGHT;
 		if (x>=1139 && x<1182 && z>=-2835 && z< -2799 && y>=64 && y<=70 && (next || BRIDGE.matcher(q).matches()))
 			return Topic.SWORD_WATCH;
 		if (hall(x,y,z) && (next || BELOW.matcher(q).matches() || OUT.matcher(q).matches())) return Topic.SWORD_WATCH;
@@ -118,6 +124,7 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.BORROWED_LIGHT) return com.powers.realm.LightBenchRite.liveGuide(owner);
 		if (t==Topic.BEACON && middle && inLab(x,z) && y>=85 && y<108) {
 			String q=normalize(question);
 			if (!COAST.matcher(q).matches() && !travel(q) && !stealth(q) && !q.contains("fish")) {

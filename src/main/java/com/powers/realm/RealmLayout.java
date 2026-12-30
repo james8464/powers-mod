@@ -6,6 +6,7 @@ import java.util.List;
 public final class RealmLayout {
 	public static final double ENTRY_X = 8.5;
 	public static final double ENTRY_Z = 8.5;
+	public static final int PALACE_X = 280, PALACE_Z = -2;
 	public static final double TETHER_RADIUS = 1120.0;
 
 	/** Keep the outer bastions inside the Dark Realm's return boundary. */
@@ -16,7 +17,14 @@ public final class RealmLayout {
 	private RealmLayout() {
 	}
 
+	private static final List<MemorySite> LIGHT_SITES = makeSites(RealmKind.LIGHT);
+	private static final List<MemorySite> DARK_SITES = makeSites(RealmKind.DARK);
+
 	public static List<MemorySite> sites(RealmKind kind) {
+		return kind == RealmKind.LIGHT ? LIGHT_SITES : DARK_SITES;
+	}
+
+	private static List<MemorySite> makeSites(RealmKind kind) {
 		String prefix = kind == RealmKind.LIGHT ? "light" : "dark";
 		String[] paths = kind == RealmKind.LIGHT
 				? new String[] {"might_1", "motion_1", "insight_1", "ward_2", "veil_2", "communion_2"}

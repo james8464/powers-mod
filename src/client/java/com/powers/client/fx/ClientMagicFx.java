@@ -35,6 +35,10 @@ public final class ClientMagicFx {
 
 	public static void handle(MagicFxPackets.MagicFxPayload payload) {
 		Minecraft client = Minecraft.getInstance();
+		if (com.powers.realm.FerrymanLamp.DIAL.equals(payload.motif())) {
+			LampDial.read(client,payload);
+			return;
+		}
 		if (client.level == null || !remember(payload.eventId())
 				|| PENDING.size() >= MAX_PENDING_EVENTS) return;
 		ClientImpactFront.accept(payload, client);
@@ -44,6 +48,7 @@ public final class ClientMagicFx {
 	/** Advances the event-specific readable beats without blocking client threads. */
 	public static void tick() {
 		Minecraft client = Minecraft.getInstance();
+		LampDial.tick(client);
 		ClientImpactFront.tick(client);
 		ClientWardRenderer.tick(client);
 		ClientSigilRenderer.tick(client);

@@ -9,7 +9,7 @@ public final class ShadowCalloutPolicy {
 	public enum Kind {
 		ARRIVAL(true), DREAM(true), ANCHOR(true), GUARD_DOWN(true), WATCHED(true),
 		PURIFICATION_BLOCKED(true), PURIFICATION_EXPOSED(true),
-		OWNER_DANGER(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
+		OWNER_DANGER(true), AMBUSH(true), INTRUSION(true), SUPPRESSED(true), ENGAGE(false), DISENGAGE(false);
 
 		private final boolean critical;
 
@@ -18,7 +18,7 @@ public final class ShadowCalloutPolicy {
 		}
 
 		public boolean privateOnly() {
-			return purification() || this == ARRIVAL || this == DREAM || this == ANCHOR || this == GUARD_DOWN || this == WATCHED;
+			return purification() || this == AMBUSH || this == ARRIVAL || this == DREAM || this == ANCHOR || this == GUARD_DOWN || this == WATCHED;
 		}
 
 		boolean purification() {
@@ -50,6 +50,7 @@ public final class ShadowCalloutPolicy {
 			case ANCHOR -> "Someone tried to bind you to this realm. Their spell failed.";
 			case GUARD_DOWN -> "Someone’s reaching for you. I can’t hold them back.";
 			case WATCHED -> "We’re being watched. How brave of them.";
+			case AMBUSH -> "Move!";
 			case OWNER_DANGER -> "Fall back now. I won’t lose you here.";
 			case INTRUSION -> "Enemy close. Draw your blade.";
 			case SUPPRESSED -> "Amethyst. I can’t cast here.";
@@ -67,6 +68,7 @@ public final class ShadowCalloutPolicy {
 			case ANCHOR -> "SHADOW: BINDING ATTEMPT";
 			case GUARD_DOWN -> "SHADOW: GUARD UNAVAILABLE";
 			case WATCHED -> "SHADOW: UNSEEN OBSERVER";
+			case AMBUSH -> "SHADOW WARNING";
 			case OWNER_DANGER -> "SHADOW WARNING: OWNER IN DANGER";
 			case INTRUSION -> "SHADOW WARNING: HOSTILE CLOSE";
 			case SUPPRESSED -> "SHADOW WARNING: AMETHYST SUPPRESSION";

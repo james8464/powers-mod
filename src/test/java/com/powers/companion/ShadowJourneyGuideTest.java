@@ -39,6 +39,21 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void theLampFollowsTheOwnerAcrossTwoJourneysAndIntoTheLight() {
+		var ash=List.of(com.powers.realm.SnowReturn.KEY);
+		var both=List.of(ash.getFirst(),BeaconRescue.COMPLETE);
+		assertTrue(ask(Topic.BORROWED_LIGHT,"Borrowed Light",List.of()).contains("Ash Meadow"));
+		assertTrue(ask(Topic.BORROWED_LIGHT,"How do I use the light bench?",ash).contains("Quiet Exit"));
+		assertTrue(ask(Topic.BORROWED_LIGHT,"Where is the Ferryman's lamp?",both).contains("0, 64, -3095"));
+		assertTrue(ask(Topic.BORROWED_LIGHT,"Where is the lamp at noon?",
+				List.of(com.powers.realm.LightBenchRite.COMPLETE)).contains("21, 66, -3026"));
+		var road=List.of(com.powers.realm.FerrymanLamp.MEMORY,"light_memory_1");
+		assertTrue(ask(Topic.BORROWED_LIGHT,"Where is the next Light memory?",road).contains("22, 32"));
+		assertEquals(Topic.BORROWED_LIGHT,ShadowJourneyGuide.nearby("Which crystal?",.5,65,-3094.5));
+		assertEquals(Topic.NONE,ShadowJourneyGuide.nearby("Which crystal?",.5,65,40));
+		assertEquals(Topic.NONE,topic("Pull the lever and take me to the light bench"));
+	}
+
 	@Test void theWatchDistinguishesTheChallengeFromTheReward() {
 		var rescued=List.of(SwordWatch.RESCUED);
 		var done=List.of(SwordWatch.RESCUED,SwordWatch.COMPLETE);

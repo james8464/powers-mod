@@ -25,7 +25,7 @@ Waystep shows the roads in this order, followed by Heartway at X 8, Z 8. Feet ar
 
 | Realm | Stop | X, Z | Direction |
 |---|---|---|---|
-| Light | Palace | 280, −2 | North toward the Sunbird |
+| Light | Palace | 280, −2 | North toward the Sunbird. [Borrowed Light](../quality/borrowed-light.md) points here after six memories. |
 | Darkness | Castle | 280, −525 | South toward the gatehouse |
 | Middleworld | The Witness | 8, 155 | South |
 | Middleworld | Spire Islands | 428, 8 | East |

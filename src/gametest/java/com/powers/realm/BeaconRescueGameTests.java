@@ -119,6 +119,7 @@ public final class BeaconRescueGameTests {
 			}
 		}
 		a.p.setShiftKeyDown(false);
+		h.assertTrue(a.tap(CONTROL,OFF_HAND) && a.clue().contains("glass heart"),"An offhand click reached the real relay");
 		a.tap(CONTROL.west(),MAIN_HAND);
 		a.until(640);
 		a.tap(CONTROL,MAIN_HAND);

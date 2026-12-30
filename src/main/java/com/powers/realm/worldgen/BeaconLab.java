@@ -73,6 +73,7 @@ final class BeaconLab {
 		if (c.near(-51,-38,-27,36)) BeaconCells.paint(c,p);
 		if (c.near(-43,-46,43,46)) walks(c,p);
 		BeaconWorks.paint(c,p);
+		BeaconCondensers.paint(c,p);
 		if (c.near(22,-44,50,-15)) BeaconLantern.paint(c);
 	}
 

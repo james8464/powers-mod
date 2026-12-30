@@ -35,6 +35,7 @@ public enum RealmAtmosphere {
 
 	public static void initialize() {
 		StillSeaReflections.initialize();
+		LampDial.initialize();
 		SuspendedCrystal.initialize();
 		HubPortalWake.initialize();
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
@@ -51,6 +52,7 @@ public enum RealmAtmosphere {
 			double time = FxAccessibility.reducedMotion(mc) ? 0
 					: mc.level.getGameTime() + (double) mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			var eye = context.levelState().cameraRenderState.pos;
+			if (realm == LIGHT) LampDial.submit(context.levelState(),context.submitNodeCollector(),eye);
 			if (realm == BETWEEN) {
 				LarkspurDome.submit(mc.level,context.submitNodeCollector(),eye,time,scale);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);

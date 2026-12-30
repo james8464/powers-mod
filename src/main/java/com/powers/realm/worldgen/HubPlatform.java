@@ -157,13 +157,13 @@ final class HubPlatform {
 			}
 			c.put(x,1,z,tile);
 			if (a>3) continue;
-			if (a<=2) c.put(x,2,z,Blocks.POLISHED_DEEPSLATE);
+			if (a<=2) c.put(x,2,z,Blocks.STONE_BRICKS);
 			if (a<=1) {
-				c.put(x,3,z,a==0?Blocks.LODESTONE:b==0?Blocks.POLISHED_BLACKSTONE:Blocks.POLISHED_DEEPSLATE);
+				c.put(x,3,z,a==0?Blocks.LODESTONE:b==0?Blocks.POLISHED_ANDESITE:Blocks.CHISELED_STONE_BRICKS);
 				continue;
 			}
 			Direction up=ax>az?(x>0?Direction.WEST:Direction.EAST):(z>0?Direction.NORTH:Direction.SOUTH);
-			var tread=(a==2?Blocks.POLISHED_BLACKSTONE_STAIRS:Blocks.POLISHED_DEEPSLATE_STAIRS)
+			var tread=(a==2?Blocks.POLISHED_ANDESITE_STAIRS:Blocks.STONE_BRICK_STAIRS)
 					.defaultBlockState().setValue(StairBlock.FACING,up);
 			if (a==b) tread=tread.setValue(StairBlock.SHAPE,x*z>0?StairsShape.OUTER_LEFT:StairsShape.OUTER_RIGHT);
 			c.state(x,5-a,z,tread);

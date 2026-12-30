@@ -1325,10 +1325,9 @@ public final class PowersGameTests {
 
 	// Arrival notifies every nearby host. Global counters here measure one session and its observer.
 	@GameTest(environment = "powers:shadow_callouts_isolated", maxTicks = 60)
-	@SuppressWarnings("removal")
 	public void shadowCalloutsPreserveCriticalWarningsPrivacyAndFrequencyModes(
 			GameTestHelper helper) {
-		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+		ServerPlayer owner = RiteTestPilot.survival(helper);
 		owner.setPos(Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
 		owner.addTag(SkillSystem.DARKNESS_TAG);
 		com.powers.player.PlayerPowers.get(owner).setDarknessLevel(owner, 8);
@@ -1386,7 +1385,7 @@ public final class PowersGameTests {
 		helper.assertTrue(quiet.privateCallouts() == dream.privateCallouts()
 				&& quiet.globalCallouts() == dream.globalCallouts(), "Duplicate dream or self travel triggered a warning");
 		com.powers.companion.ShadowCalloutRuntime.incomingTeleport(helper.getLevel(), owner.position(),
-				helper.makeMockServerPlayerInLevel());
+				RiteTestPilot.survival(helper));
 		var alerts = PrivateCompanionManager.diagnostics();
 		helper.assertTrue(alerts.privateCallouts() == quiet.privateCallouts() + 1
 				&& alerts.globalCallouts() == quiet.globalCallouts(), "Incoming traveller warning was missing or public");

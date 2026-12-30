@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, SWORD_WATCH, FAVOURS, PIG_TRAIL, PRISMS, MEADOW, BEACON, HERALD, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, SWORD_WATCH, FAVOURS, PIG_TRAIL, PRISMS, MEADOW, BEACON, BORROWED_LIGHT, HERALD, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -211,7 +211,7 @@ final class ShadowFieldGuide {
 
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
-		if (topic == Topic.NONE || topic == Topic.SWORD_WATCH || topic == Topic.MEADOW || topic == Topic.BEACON)
+		if (topic == Topic.NONE || topic == Topic.SWORD_WATCH || topic == Topic.MEADOW || topic == Topic.BEACON || topic == Topic.BORROWED_LIGHT)
 			return ShadowJourneyGuide.scene(owner,topic,question);
 		if (topic == Topic.HERALD) return ShadowWatchGuide.herald(question,owner.getOffhandItem().is(PowersItems.YELLOW_CRYSTAL));
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,owner));
@@ -337,6 +337,7 @@ final class ShadowFieldGuide {
 		if (topic == Topic.TREASURY) return ShadowWatchGuide.treasury(middle,x,z);
 		if (topic == Topic.SWORD_WATCH) return ShadowJourneyGuide.sword(question,log);
 		if (topic == Topic.FAVOURS) return ShadowJourneyGuide.favours(question,log);
+		if (topic == Topic.BORROWED_LIGHT) return com.powers.realm.FerrymanLamp.guide(log);
 		if (topic == Topic.BEACON) return ShadowJourneyGuide.beacon(question,log,middle,x,z);
 		if (topic == Topic.MEADOW) return ShadowJourneyGuide.meadow(question,log,middle,x,z);
 		if (topic == Topic.PIG_TRAIL) return com.powers.realm.PigTrail.guide(log);

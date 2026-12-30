@@ -77,12 +77,12 @@ public final class RealmMindscapeManager {
 			PowerFx.burst(level, center, kind == RealmKind.LIGHT ? com.powers.PowersParticles.GLYPH : com.powers.PowersParticles.MOTE,
 					24, 1.1, 0.08);
 			PowerFx.sound(level, center, SoundEvents.END_PORTAL_SPAWN, 0.8f, kind == RealmKind.LIGHT ? 1.4f : 0.55f);
-			Bellwake.discovery(player, site, data.realmMemories());
+			var memories=data.realmMemories();
+			Bellwake.discovery(player, site, memories);
 			data.refundEnergy(site.rewardEnergy());
 			if (kind == RealmKind.LIGHT) SkillQuestTracker.recordLightMemory(player);
 			PowersPackets.syncTo(player);
-			long found = data.realmMemories().stream().filter(id -> id.startsWith(kind == RealmKind.LIGHT ? "light_" : "dark_")).count();
-			if (found == RealmLayout.sites(kind).size()) {
+			if (RealmLayout.sites(kind).stream().allMatch(s -> memories.contains(s.id()))) {
 				player.addEffect(PowerStatusEffects.hidden(MobEffects.ABSORPTION, 1200, 2, true, true));
 			}
 		}

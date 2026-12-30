@@ -72,7 +72,12 @@ public final class BeaconRescue {
 		return pos.getX()==1568 && pos.getY()==88 && pos.getZ()>=-19 && pos.getZ()<=31 && (pos.getZ()-1)%10==0;
 	}
 
-	/** HarbourOrders dispatches only main-hand use, on both sides. Leave each real switch untouched. */
+	// Claim the offhand too. A second use packet must never power a shared cell door.
+	static boolean switchAt(Player p, BlockPos pos) {
+		return (machine(pos) || cell(pos)) && RealmAtlas.of(p.level())==RealmAtlas.BETWEEN
+				&& p.level().hasChunk(pos.getX()>>4,pos.getZ()>>4) && p.level().getBlockState(pos).is(Blocks.LEVER);
+	}
+
 	static boolean use(Player player,BlockPos pos) {
 		boolean entry=ENTRY.equals(pos);
 		if (!entry && !machine(pos) && !cell(pos)) return false;
