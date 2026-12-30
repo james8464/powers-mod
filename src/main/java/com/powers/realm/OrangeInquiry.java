@@ -108,12 +108,16 @@ public final class OrangeInquiry {
 	}
 
 	static boolean allowed(ServerPlayer player,BlockPos pos) {
-		var level=player.level();
 		return !GlobalTimeStopManager.rejectIfStopped(player) && !MagicUseGate.timeLocked(player)
 				&& !MindSessionManager.blocksOrdinaryMagic(player.getUUID()) && !AmethystDampening.update(player)
-				&& !AmethystDampening.isDampenedAt(level,pos) && level.getWorldBorder().isWithinBounds(pos)
-				&& !PowerProtection.isSafeZone(level,player.position()) && !PowerProtection.isSafeZone(level,Vec3.atCenterOf(pos))
-				&& PowerProtection.mayRitual(player,level,pos);
+				&& !PowerProtection.isSafeZone(player.level(),player.position()) && siteAllowed(player,pos);
+	}
+
+	/** Additional sites in the same interaction share the caster check. */
+	static boolean siteAllowed(ServerPlayer player,BlockPos pos) {
+		var level=player.level();
+		return !AmethystDampening.isDampenedAt(level,pos) && level.getWorldBorder().isWithinBounds(pos)
+				&& !PowerProtection.isSafeZone(level,Vec3.atCenterOf(pos)) && PowerProtection.mayRitual(player,level,pos);
 	}
 
 	/** A fresh personal cast can use the hall instead of the usual two-block sharing circle.

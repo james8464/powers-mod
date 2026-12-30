@@ -276,7 +276,7 @@ public final class BreezyBashAbility extends Ability {
 				rite.radius * 2.0, rite.radius * 2.0);
 		List<Projectile> projectiles = BoundedEntityCandidates.ofClass(level, Projectile.class,
 				bounds, 128,
-				projectile -> projectile.isAlive()
+				projectile -> ProjectileControl.available(projectile)
 						&& !rite.curvedProjectiles.contains(projectile.getUUID())
 						&& (projectile.getOwner() == null
 								|| !projectile.getOwner().getUUID().equals(rite.owner))

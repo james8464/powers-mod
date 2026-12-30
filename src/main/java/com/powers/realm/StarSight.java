@@ -41,6 +41,7 @@ public final class StarSight {
 		var lens=p.getOffhandItem();
 		if (lens.is(PowersItems.DARK_CRYSTAL) || lens.is(PowersItems.LIGHT_CRYSTAL)) return;
 		var data=PlayerPowers.get(p);
+		if (SecondColour.observe(p,data)) return;
 		if (!data.realmMemories().contains(COMPLETE)) {
 			if (!p.onGround() || !p.blockPosition().below().equals(STATION)
 					|| RealmAtlas.of(p.level())!=RealmAtlas.BETWEEN) return;

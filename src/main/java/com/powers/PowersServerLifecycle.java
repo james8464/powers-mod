@@ -190,6 +190,8 @@ final class PowersServerLifecycle {
 		com.powers.realm.CinderCountermand.clear(server);
 		com.powers.realm.LensLesson.clear(server);
 		com.powers.realm.StolenFace.clear(server);
+		com.powers.realm.PigTrail.clear(server);
+		com.powers.realm.SwordWatch.clear(server);
 		com.powers.realm.LarkspurSiege.clear(server);
 		com.powers.testing.network.PacketFaultController.clear(server);
 		com.powers.magic.ActionRegistryReloadListener.serverStopped();
@@ -270,6 +272,8 @@ final class PowersServerLifecycle {
 		com.powers.realm.CinderCountermand.tick(server);
 		com.powers.realm.LensLesson.tick(server);
 		com.powers.realm.StolenFace.tick(server);
+		com.powers.realm.PigTrail.tick(server);
+		com.powers.realm.SwordWatch.tick(server);
 		com.powers.realm.LarkspurSiege.tick(server);
 		com.powers.realm.worldgen.ResonantGate.tick(server);
 		com.powers.realm.MiddleworldOutpostManager.tick(server);

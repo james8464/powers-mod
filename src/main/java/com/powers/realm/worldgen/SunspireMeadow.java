@@ -23,7 +23,7 @@ final class SunspireMeadow {
 		return Math.max(0,1-x*x-z*z);
 	}
 
-	private static int ground(int x,int z,int wild) {
+	static int ground(int x,int z,int wild) {
 		int u=Math.abs(x);
 		double broad=noise(x+15,z,20),rush=noise(x,z+7,6);
 		double a=x+3.4*broad+1.8*rush;

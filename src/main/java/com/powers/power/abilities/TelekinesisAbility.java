@@ -1,6 +1,7 @@
 package com.powers.power.abilities;
 
 import com.powers.PowersMod;
+import com.powers.PowersItems;
 import com.powers.PowersSounds;
 import com.powers.companion.ShadowGuard;
 import com.powers.fx.CastPalette;
@@ -21,6 +22,7 @@ import com.powers.protection.PowerProtection;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionAction;
 import com.powers.protection.ProtectionQuery;
+import com.powers.realm.SwordWatch;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
@@ -76,7 +78,8 @@ public final class TelekinesisAbility extends Ability {
 	/** Release is always free, even while recovery from the initial seizure is running. */
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
-		return player != null && ACTIVE.containsKey(player.getUUID());
+		// A second press during Last Bell must never roll back the volley already in flight.
+		return player != null && (ACTIVE.containsKey(player.getUUID()) || LastBell.ringing(player));
 	}
 
 	@Override
@@ -94,6 +97,9 @@ public final class TelekinesisAbility extends Ability {
 			}
 			return true;
 		}
+		// An existing grip owns its release, even if Orange was equipped after the catch.
+		if (LastBell.ringing(player) || player.isShiftKeyDown() && player.getOffhandItem().is(PowersItems.ORANGE_CRYSTAL)
+				&& data.realmMemories().contains(SwordWatch.COMPLETE)) return LastBell.ring(player);
 		if (ACTIVE.size() >= MAX_GRIPS || player.isSpectator()
 				|| PowerProtection.isSafeZone(level, player.position())) return false;
 		double range = Math.min(32, scaledRange(player, 18));
@@ -137,10 +143,11 @@ public final class TelekinesisAbility extends Ability {
 
 	/** Suppress projectile simulation only while this exact missile is in a live grip. */
 	public static boolean suspended(Projectile shot) {
-		return !HELD.isEmpty() && HELD.containsKey(shot.getUUID());
+		return !HELD.isEmpty() && HELD.containsKey(shot.getUUID()) || LastBell.suspended(shot);
 	}
 
 	public static void tickAll(MinecraftServer server) {
+		LastBell.tick(server);
 		if (ACTIVE.isEmpty()) return;
 		int now = server.getTickCount();
 		var iterator = ACTIVE.entrySet().iterator();
@@ -194,7 +201,7 @@ public final class TelekinesisAbility extends Ability {
 				&& ForcefieldAbility.wardOwner(target, owner.level().getServer().getTickCount()) == null;
 	}
 
-	private static boolean visible(ServerPlayer owner, Vec3 to) {
+	static boolean visible(ServerPlayer owner, Vec3 to) {
 		Vec3 from = owner.getEyePosition();
 		return owner.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
 				ClipContext.Fluid.NONE, owner)).getType() == HitResult.Type.MISS
@@ -281,11 +288,13 @@ public final class TelekinesisAbility extends Ability {
 	}
 
 	public static void clear(UUID owner) {
+		LastBell.clear(owner);
 		var grip = ACTIVE.remove(owner);
 		if (grip != null) release(grip, null);
 	}
 
 	public static void clearAll() {
+		LastBell.clearAll();
 		ACTIVE.values().forEach(grip -> release(grip, null));
 		ACTIVE.clear();
 		HELD.clear();

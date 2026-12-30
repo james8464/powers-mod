@@ -91,7 +91,11 @@ public final class CreationBlueprintParser {
 			blocks.add(new CreationBlueprintDefinition.BlockEntry(offset, Identifier.parse(blockId), orientation));
 		}
 		validateSpan(id, occupied);
-		return new CreationBlueprintDefinition(id, name, blocks, null);
+		var floor = json.get("clear_floor");
+		if (floor != null && (!floor.isJsonPrimitive() || !floor.getAsJsonPrimitive().isBoolean())) {
+			throw new IllegalArgumentException("clear_floor must be a boolean in " + id);
+		}
+		return new CreationBlueprintDefinition(id, name, blocks, null, floor != null && floor.getAsBoolean());
 	}
 
 	public static boolean approvedMaterial(Identifier id) {

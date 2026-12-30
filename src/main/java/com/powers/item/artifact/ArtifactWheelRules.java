@@ -61,6 +61,14 @@ public final class ArtifactWheelRules {
 		return 2.0 * layout.glyphRadius() * Math.sin(Math.PI / SLOT_COUNT);
 	}
 
+	/** Spread a crystal catalogue across the fewest wheels, keeping page sizes within one slot. */
+	public record Pages(int entries) {
+		public int count() { return Math.max(1, Math.ceilDiv(entries, SLOT_COUNT)); }
+		public int start(int page) { return Math.ceilDiv(page * entries, count()); }
+		public int slots(int page) { return start(page + 1) - start(page); }
+		public int containing(int index) { return entries == 0 ? 0 : index * count() / entries; }
+	}
+
 	/** SDL keyboard scancodes for digits one through eight and their keypad equivalents. */
 	public static int numberSlot(int key) {
 		if (key >= 30 && key <= 37) return key - 30;

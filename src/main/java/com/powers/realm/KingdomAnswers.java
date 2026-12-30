@@ -111,6 +111,15 @@ public final class KingdomAnswers {
 		boolean testing = TestingOverrides.unrestricted(player.getUUID());
 		var log = PlayerPowers.get(player).realmMemories();
 		var held = player==target ? ready(player,stone(k)) : ItemStack.EMPTY;
+		boolean reverse=false;
+		if (held.isEmpty() && player==target) {
+			var other=SecondColour.opposite(k,log);
+			if (other!=null && (TestingOverrides.cooldownsDisabled(player.getUUID())
+					|| !player.getCooldowns().isOnCooldown(stone(k).getDefaultInstance()))) {
+				held=ready(player,stone(other));
+				reverse=!held.isEmpty();
+			}
+		}
 		if (!held.isEmpty()) {
 			if (!testing && !log.contains(SevenFares.key(k))) return false;
 		} else {
@@ -125,7 +134,12 @@ public final class KingdomAnswers {
 		if (player!=target && (!PowerProtection.mayRitual(player,level,player.blockPosition())
 				|| !PowerProtection.mayRitual(player,level,target.blockPosition()))) return false;
 		if (!MagicUseGate.passes(player,false,"kingdom_answer")) return false;
-		if (!TestingOverrides.cooldownsDisabled(player.getUUID())) player.getCooldowns().addCooldown(held,200);
+		if (reverse && (!PowerProtection.mayRitual(player,level,player.blockPosition())
+				|| !PowerProtection.mayRitual(player,level,boss.blockPosition()))) return false;
+		if (!TestingOverrides.cooldownsDisabled(player.getUUID())) {
+			player.getCooldowns().addCooldown(held,200);
+			if (reverse) player.getCooldowns().addCooldown(stone(k).getDefaultInstance(),200);
+		}
 
 		var light = PowerFx.dust(k.colour(),.72F);
 		var hand = player.getEyePosition().add(0,-.4,0);

@@ -7,6 +7,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ArtifactWheelRulesTest {
 	@Test
+	void crystalPagesKeepEveryServerKeyReachableWithoutAnOrphanSlot() {
+		assertEquals(0, new ArtifactWheelRules.Pages(0).slots(0));
+		assertEquals(5, new ArtifactWheelRules.Pages(9).slots(0));
+		assertEquals(4, new ArtifactWheelRules.Pages(9).slots(1));
+		for (int total = 1; total <= 64; total++) {
+			var pages = new ArtifactWheelRules.Pages(total);
+			int index = 0;
+			for (int page = 0; page < pages.count(); page++) {
+				assertEquals(index, pages.start(page));
+				assertTrue(pages.slots(page) >= Math.min(total, 4) && pages.slots(page) <= 8);
+				for (int slot = 0; slot < pages.slots(page); slot++) {
+					assertEquals(page, pages.containing(index));
+					assertEquals(index, pages.start(page) + slot);
+					index++;
+				}
+			}
+			assertEquals(total, index);
+		}
+	}
+
+	@Test
 	void everyVisibleGlyphIsClickableInItsOwnSegmentAtEveryWheelSize() {
 		for (int height : new int[]{180, 240, 360, 540}) {
 			var layout = ArtifactWheelRules.layout(640, height);

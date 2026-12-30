@@ -49,10 +49,17 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_609_server_tests(self):
+    def test_repository_inventory_matches_the_registered_616_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(609, len(registered))
+        self.assertEqual(616, len(registered))
+        self.assertIn("powers-gametest:shadow_watch_game_tests_a_whisper_never_gives_shadow_away", registered)
+        self.assertIn("powers-gametest:council_favours_game_tests_four_small_favours", registered)
+        self.assertIn("powers-gametest:last_bell_game_tests_fireball_rescue_honours_consent_walls_and_suppression", registered)
+        self.assertIn("powers-gametest:last_bell_game_tests_pause_only_the_incoming_volley_then_restore_its_flight", registered)
+        self.assertIn("powers-gametest:pig_trail_game_tests_two_visitors_one_runaway", registered)
+        self.assertIn("powers-gametest:second_colour_game_tests_read_the_reflection_and_reverse_two_gifts", registered)
+        self.assertIn("powers-gametest:sword_watch_game_tests_two_watchers_must_save_their_own_gates", registered)
         self.assertIn("powers-gametest:stolen_face_game_tests_two_faces_only_one_breath", registered)
         self.assertIn("powers-gametest:lens_lesson_game_tests_private_images_and_fuse", registered)
         self.assertIn("powers-gametest:exile_record_game_tests_exile_offering_is_personal_and_leaves_books_alone", registered)

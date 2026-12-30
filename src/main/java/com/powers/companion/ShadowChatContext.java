@@ -51,6 +51,13 @@ public final class ShadowChatContext {
 		timeline(owner.level().getServer()).focusedUntil.put(owner.getUUID(), tick + FOCUS_TICKS);
 	}
 
+	/** Check focus before a private whisper could enter signed chat or the shared timeline. */
+	static boolean focused(ServerPlayer owner) {
+		var server = owner.level().getServer();
+		var timeline = TIMELINES.get(server);
+		return timeline != null && server.getTickCount() <= timeline.focusedUntil.getOrDefault(owner.getUUID(), Long.MIN_VALUE);
+	}
+
 	/** Records public chat once and returns whether this speaker's Shadow should answer naturally. */
 	public static boolean observe(ServerPlayer speaker, String rawMessage, long tick) {
 		if (speaker == null) return false;

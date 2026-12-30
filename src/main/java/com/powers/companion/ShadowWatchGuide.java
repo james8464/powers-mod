@@ -6,6 +6,7 @@ import com.powers.realm.ExileRecord;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.LarkspurSiege;
 import com.powers.realm.StarSight;
+import com.powers.realm.worldgen.CrystalTreasury;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -126,6 +127,16 @@ final class ShadowWatchGuide {
 			return "A dodge, parry or ward spares your energy. Check your offhand, the ten-second cooldown and your 40 energy. You can’t save someone you’ve just fought.";
 		return "In the Dark Herald’s court, "+(equipped?"keep Yellow in your offhand":"put the Yellow Crystal in your offhand")
 				+". Crouch within five blocks of your marked friend. Keep both in sight until he fires. Share a team, or both crouch without teams. A catch costs 40 energy.";
+	}
+
+	static String treasury(boolean middle,double x,double z) {
+		if (middle && Math.hypot(x-19,z+3092)<12)
+			return "Touch the coloured wool here with an empty hand. Only you see your stones. To stash one, take it to the Ender chest between Indigo and Violet.";
+		String desk=CrystalTreasury.DESK.toShortString();
+		if (middle && Math.hypot(x-CrystalTreasury.DESK.getX(),z-CrystalTreasury.DESK.getZ())<6)
+			return "Use the desk or any glass lens empty-handed. ◆ means carried, ◇ a gift claimed, + a throne rubbing alone. Only you see the tally. The Ender chest opposite keeps your stones safe.";
+		return "Between Indigo and Violet in the Rainbow Hub. Use the copper desk at "+desk
+				+" or any of the seven glass lenses with an empty hand. They count what you carry. Stash the rest in the Ender chest opposite at "+CrystalTreasury.CHEST.toShortString()+".";
 	}
 
 	static String camp(boolean middle,double x,double z) {

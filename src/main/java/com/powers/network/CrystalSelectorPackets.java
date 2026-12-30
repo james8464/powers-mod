@@ -8,6 +8,7 @@ import com.powers.player.CreationBlueprintSelectionStore;
 import com.powers.player.PlayerPowers;
 import com.powers.power.Ability;
 import com.powers.power.crystals.CreationBlueprintDefinition;
+import com.powers.power.crystals.CreationBlueprintRegistry;
 import com.powers.power.crystals.CreationBlueprintReloadListener;
 import com.powers.power.crystals.CrystalSizeShiftRules;
 import com.powers.power.crystals.SizeShiftAbility;
@@ -57,13 +58,13 @@ public final class CrystalSelectorPackets {
 		public static final StreamCodec<RegistryFriendlyByteBuf, OptionsPayload> STREAM_CODEC =
 				StreamCodec.composite(ByteBufCodecs.VAR_LONG, OptionsPayload::revision,
 						MODE_CODEC, OptionsPayload::action,
-						MODE_CODEC.apply(ByteBufCodecs.list(64)), OptionsPayload::keys,
-						MODE_CODEC.apply(ByteBufCodecs.list(64)), OptionsPayload::names,
+						MODE_CODEC.apply(ByteBufCodecs.list(CreationBlueprintRegistry.MAX_CHOICES)), OptionsPayload::keys,
+						MODE_CODEC.apply(ByteBufCodecs.list(CreationBlueprintRegistry.MAX_CHOICES)), OptionsPayload::names,
 						ByteBufCodecs.VAR_INT, OptionsPayload::selected, OptionsPayload::new);
 		public OptionsPayload {
 			keys = List.copyOf(keys);
 			names = List.copyOf(names);
-			if (keys.isEmpty() || keys.size() > 64 || names.size() != keys.size()
+			if (keys.isEmpty() || keys.size() > CreationBlueprintRegistry.MAX_CHOICES || names.size() != keys.size()
 					|| !action.equals("size_shift") && !action.equals("creativity_manifestation")) {
 				throw new IllegalArgumentException("Invalid crystal choices");
 			}
@@ -107,8 +108,7 @@ public final class CrystalSelectorPackets {
 	}
 
 	public static void openBlueprints(ServerPlayer player) {
-		var definitions = CreationBlueprintReloadListener.registry().definitions().stream()
-				.filter(definition -> definition.id().length() <= 128).limit(64).toList();
+		var definitions = CreationBlueprintReloadListener.registry().definitions();
 		if (definitions.isEmpty()) return;
 		var ids = definitions.stream().map(CreationBlueprintDefinition::id).toList();
 		PowersPlayNetworking.send(player, new OptionsPayload(MagicRuntime.catalogue().snapshot().revision(),
@@ -145,6 +145,9 @@ public final class CrystalSelectorPackets {
 					if (CreationBlueprintSelectionStore.select(player, registry.ids(), key)) {
 						PowerMessages.overlay(player, Component.translatable(
 								"crystal.powers.blueprint_selected", registry.findOrFirst(key).name()));
+					} else {
+						// A datapack reload can retire a plan while its wheel is still open.
+						openBlueprints(player);
 					}
 				});
 	}

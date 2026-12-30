@@ -18,6 +18,8 @@ final class SunspireRiver {
 			breach(c);
 			rebuild(c);
 		}
+		SwordGate.paint(c);
+		SwordMarch.paint(c);
 	}
 
 	private static void banks(KingdomCanvas c) {

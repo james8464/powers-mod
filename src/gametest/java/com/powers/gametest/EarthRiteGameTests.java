@@ -245,7 +245,10 @@ public final class EarthRiteGameTests {
 			arrow.setPos(Vec3.atCenterOf(site.west(4)));
 			arrow.setDeltaMovement(0, 0, 1);
 			level.setBlockAndUpdate(site, Blocks.LODESTONE.defaultBlockState());
+			var held = LastBellGameTests.pausedArrow(h, mob, Vec3.atCenterOf(site.west(3)));
+			var flight = held.getDeltaMovement();
 			h.assertTrue(RiteCasting.cast(p, Rite.LODESTONE) && arrow.getDeltaMovement().x > .9, "Arrow missed the magnet");
+			h.assertTrue(held.getDeltaMovement().equals(flight), "Lodestone redirected a suspended arrow");
 			h.assertTrue(RiteCasting.cast(p, Rite.LODESTONE), "Failed to release magnet");
 			mob.setPos(Vec3.atCenterOf(site.north(7)));
 			mob.setOnGround(true);

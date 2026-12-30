@@ -1,5 +1,6 @@
 package com.powers.client.screen;
 
+import com.powers.item.artifact.ArtifactWheelRules;
 import com.powers.network.CrystalSelectorPackets;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,6 +21,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	private final Set<String> discovered;
 	private final CrystalSelectorPackets.OptionsPayload options;
 	private final List<ItemStack> planIcons;
+	private final ArtifactWheelRules.Pages pages;
 	private int page;
 
 	public RainbowConvergenceScreen(long revision, List<String> modes, int selected) {
@@ -38,6 +40,8 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 		this.revision = revision;
 		this.discovered = Set.copyOf(discovered);
 		this.selected = Math.clamp(selected, 0, Math.max(0, modes.size() - 1));
+		this.pages = new ArtifactWheelRules.Pages(this.modes.size());
+		this.page = pages.containing(this.selected);
 		this.options = null;
 		this.planIcons = List.of();
 	}
@@ -50,40 +54,43 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 		this.modes = payload.keys();
 		this.discovered = Set.of();
 		this.selected = payload.selected();
-		this.page = selected / 8;
+		this.pages = new ArtifactWheelRules.Pages(this.modes.size());
+		this.page = pages.containing(this.selected);
 		this.planIcons = options.action().equals("creativity_manifestation")
 				? modes.stream().map(RainbowConvergenceScreen::icon).toList() : List.of();
 	}
 
-	@Override protected int slots() { return Math.min(8, modes.size() - page * 8); }
+	private int index(int slot) { return pages.start(page) + slot; }
+
+	@Override protected int slots() { return pages.slots(page); }
 	@Override protected long revision() { return revision; }
 	@Override protected int accent() { return options == null ? 0xFFF9D3F8 : 0xFFFFCB6F; }
 
 	@Override protected int color(int slot) {
 		if (options != null) return selected(slot) ? 0xFFFFFFFF : accent();
-		return discovered.contains(modes.get(page * 8 + slot)) ? HUES[(page * 8 + slot) % HUES.length] : 0xFFB0A8B0;
+		return discovered.contains(modes.get(index(slot))) ? HUES[(index(slot)) % HUES.length] : 0xFFB0A8B0;
 	}
 
-	@Override protected boolean selected(int slot) { return page * 8 + slot == selected; }
+	@Override protected boolean selected(int slot) { return index(slot) == selected; }
 
 	@Override protected Component centerLabel() {
-		return modes.size() > 8 ? Component.literal((page + 1) + " / " + ((modes.size() + 7) / 8) + " ›")
+		return pages.count() > 1 ? Component.literal((page + 1) + " / " + pages.count() + " ›")
 				: net.minecraft.network.chat.CommonComponents.GUI_DONE;
 	}
 
 	@Override protected void center() {
-		if (modes.size() <= 8) onClose();
+		if (pages.count() == 1) onClose();
 		else turnPage(1);
 	}
 
 	private void turnPage(int delta) {
-		page = Math.floorMod(page + delta, (modes.size() + 7) / 8);
+		page = Math.floorMod(page + delta, pages.count());
 		rebuildWidgets();
 	}
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-		if (vertical == 0 || modes.size() <= 8) return super.mouseScrolled(x, y, horizontal, vertical);
+		if (vertical == 0 || pages.count() == 1) return super.mouseScrolled(x, y, horizontal, vertical);
 		turnPage(vertical > 0 ? -1 : 1);
 		return true;
 	}
@@ -95,6 +102,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 	private static ItemStack icon(String key) {
 		return new ItemStack(switch (key) {
 			case "powers:orange_chamber" -> Items.CRAFTING_TABLE;
+			case "powers:orange_redoubt" -> Items.SHIELD;
 			case "powers:pilgrims_crossing" -> Items.SPRUCE_FENCE;
 			case "powers:plains_shelter" -> Items.OAK_DOOR;
 			case "powers:desert_shelter" -> Items.CHISELED_SANDSTONE;
@@ -108,7 +116,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 
 	@Override protected void drawGlyph(GuiGraphicsExtractor graphics, int slot, int x, int y, int tint) {
 		if (!planIcons.isEmpty()) {
-			graphics.item(planIcons.get(page * 8 + slot), x - 8, y - 8);
+			graphics.item(planIcons.get(index(slot)), x - 8, y - 8);
 		} else if (options != null) {
 			// Relative silhouettes show the size order, even when reading through the wheel quickly.
 			int height = 5 + (slot * 11 + 3) / 7;
@@ -123,28 +131,30 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 
 	@Override protected String glyph(int slot) {
 		if (options != null) return options.action();
-		String abilityId = modes.get(page * 8 + slot);
+		String abilityId = modes.get(index(slot));
 		return discovered.contains(abilityId) ? abilityId : "unknown";
 	}
 
 	@Override protected String shortName(int slot, String full) {
 		if (options == null) return super.shortName(slot, full);
 		if (planIcons.isEmpty()) return full;
-		String key = "screen.powers.wheel.short.blueprint." + modes.get(page * 8 + slot).replace(':', '.');
+		String key = "screen.powers.wheel.short.blueprint." + modes.get(index(slot)).replace(':', '.');
 		return Component.translatableWithFallback(key, full).getString();
 	}
 
 	@Override protected Component name(int slot) {
-		if (options != null) return Component.literal(options.names().get(page * 8 + slot));
-		String id = modes.get(page * 8 + slot);
-		if (!discovered.contains(id)) return Component.translatable("screen.powers.crystal_selector.unknown", page * 8 + slot + 1);
+		if (options != null) return Component.literal(options.names().get(index(slot)));
+		String id = modes.get(index(slot));
+		if (!discovered.contains(id)) return Component.translatable("screen.powers.crystal_selector.unknown", index(slot) + 1);
 		return Component.translatableWithFallback("ability.powers." + id, id);
 	}
 
 	/** Resolve a scripted position against the modes actually sent by the server. */
-	public boolean selectAcceptanceMode(int slot) {
-		if (slot < 0 || slot >= slots()) return false;
-		choose(slot, false);
+	public boolean selectAcceptanceMode(int index) {
+		if (index < 0 || index >= modes.size()) return false;
+		int targetPage = pages.containing(index);
+		if (targetPage != page) turnPage(targetPage - page);
+		choose(index - pages.start(page), false);
 		return true;
 	}
 
@@ -154,7 +164,7 @@ public final class RainbowConvergenceScreen extends CastingWheelScreen {
 			return;
 		}
 		if (slot < 0 || slot >= slots()) return;
-		String key = modes.get(page * 8 + slot);
+		String key = modes.get(index(slot));
 		if (options != null) key = options.action() + "#" + key;
 		ClientPlayNetworking.send(new CrystalSelectorPackets.SelectPayload(revision, key));
 		onClose();

@@ -1,6 +1,7 @@
 package com.powers.entity;
 
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.CouncilFavours;
 import com.powers.realm.GlassLesson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -79,9 +80,10 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 
 	@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		boolean asking = player.getItemInHand(hand).isEmpty();
-		if (!asking && !GlassLesson.offer(player, this, hand)) return super.mobInteract(player, hand);
+		boolean local = CouncilFavours.visit(player, this, hand);
+		if (!local && !asking && !GlassLesson.offer(player, this, hand)) return super.mobInteract(player, hand);
 		// A deliberate question must still work if another visitor just received a wave.
-		if (asking && player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {
+		if (!local && asking && player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {
 			visitor.sendSystemMessage(com.powers.realm.SevenFares.localAdvice(visitor, kingdom()));
 		}
 		if (level() instanceof ServerLevel && tickCount >= nextGreeting) {
@@ -136,6 +138,7 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 		boolean onDuty = !level.isDarkOutside() || getMainHandItem().is(Items.LANTERN) || random.nextInt(4) == 0;
 		var target = isWithinHome() && onDuty
 				? home.offset(eastWest ? along : across, 0, eastWest ? across : along) : home;
+		if (!isWithinHome(target)) target = home;
 		double distance = blockPosition().distSqr(target);
 		if (distance > 1 && distance <= 256 && pathAreaLoaded(level)) {
 			getNavigation().moveTo(target.getX() + .5, target.getY(), target.getZ() + .5,

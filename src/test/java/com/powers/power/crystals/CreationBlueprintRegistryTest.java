@@ -3,6 +3,7 @@ package com.powers.power.crystals;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,6 +75,43 @@ class CreationBlueprintRegistryTest {
 		assertEquals(List.of("powers:a", "powers:z"), registry.ids());
 		assertEquals("powers:z", CreationBlueprintSelection.next("powers:a", registry.ids()));
 		assertEquals("powers:a", CreationBlueprintSelection.next("missing", registry.ids()));
+	}
+
+	@Test
+	void overloadedPackKeepsWheelAndCastOnTheSamePlansAfterReload() {
+		var registry = new CreationBlueprintRegistry();
+		String plan = """
+				{"name":"Shelter","blocks":[{"pos":[0,0,0],"block":"minecraft:stone"}]}
+				""";
+		String workshop = "powers:orange_chamber";
+		String saved = "custom:164";
+		String longest = "b:" + "x".repeat(126);
+		String tooLong = "a:" + "x".repeat(127);
+		assertTrue(registry.reload(List.of(document(workshop, plan), document(saved, plan))));
+		assertEquals(saved, CreationBlueprintRegistry.selectedId(saved, registry.ids()));
+
+		var pack = new ArrayList<CreationBlueprintRegistry.Document>();
+		pack.add(document(workshop, plan));
+		for (int i = 164; i >= 100; i--) pack.add(document("custom:" + i, plan));
+		pack.add(document(tooLong, plan));
+		pack.add(document(longest, plan));
+		assertTrue(registry.reload(pack));
+		var ids = registry.ids();
+		assertEquals(64, ids.size());
+		assertEquals(longest, ids.getFirst());
+		assertEquals("custom:161", ids.get(62));
+		assertEquals(workshop, ids.getLast());
+		for (String stale : List.of("", saved, tooLong, "removed:old_plan")) {
+			assertFalse(ids.contains(stale));
+			String current = CreationBlueprintRegistry.selectedId(stale, ids);
+			assertEquals(workshop, current);
+			assertEquals(registry.definitions().get(ids.indexOf(current)), registry.findOrFirst(current));
+		}
+		for (String visible : ids) assertEquals(visible, CreationBlueprintRegistry.selectedId(visible, ids));
+		assertFalse(registry.reload(List.of(document(tooLong, plan))));
+		assertEquals(ids, registry.ids());
+		assertTrue(registry.reload(List.of(document("custom:only", plan))));
+		assertEquals("custom:only", CreationBlueprintRegistry.selectedId(workshop, registry.ids()));
 	}
 
 	@Test

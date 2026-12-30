@@ -481,6 +481,61 @@ public final class ShadowWatchGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(padding = 48)
+	public void aWhisperNeverGivesShadowAway(GameTestHelper helper) {
+		var level=helper.getLevel();
+		try (var host=connect(level,"Vesper"); var guest=connect(level,"Rook")) {
+			var owner=host.player();
+			var friend=guest.player();
+			owner.addTag(SkillSystem.DARKNESS_TAG);
+			PlayerPowers.get(owner).setDarknessLevel(owner,8);
+			owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
+			owner.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2,1,2))));
+			helper.assertFalse(PrivateCompanionManager.handleChat(owner,"Can anyone hear you?"),"Captured unrelated chat before focus");
+			PrivateCompanionManager.handleChat(owner,"Shadow, reveal yourself");
+			int tick=level.getServer().getTickCount();
+			PrivateCompanionManager.tickPlayer(owner,tick);
+			var body=PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(helper,owner,body);
+			friend.setPos(owner.position().add(7,0,0));
+			owner.setXRot(0);
+			owner.setYRot(-90);
+			owner.setYHeadRot(-90);
+			friend.setXRot(0);
+			friend.setYRot(90);
+			friend.setYHeadRot(90);
+			PlayerPowers.get(friend).setConsent(ConsentKind.LOCATOR,true);
+			var replies=BossControlResponseGameTests.capture(owner);
+			var overheard=BossControlResponseGameTests.capture(friend);
+			var history=ShadowCompanionStore.get(owner).memory().turns();
+			var timeline=ShadowChatContext.snapshot(owner,tick);
+			helper.assertTrue(PrivateCompanionManager.handleChat(owner,"Shadow, who can see you?"),"Did not consume a whisper");
+			helper.assertTrue(replies.size()==1 && replies.getFirst().content().getString().contains("Rook"),"Missed the visible witness");
+			friend.setInvisible(true);
+			helper.assertTrue(PrivateCompanionManager.handleChat(owner,"Who can see you?"),"Follow-up would have reached public chat");
+			helper.assertTrue(replies.size()==2 && !replies.getLast().content().getString().contains("Rook"),"Named an invisible player");
+			friend.setInvisible(false);
+			helper.setBlock(new BlockPos(5,2,2),Blocks.STONE);
+			PrivateCompanionManager.handleChat(owner,"Shadow, who can see you?");
+			helper.assertTrue(replies.size()==3 && !replies.getLast().content().getString().contains("Rook"),"Named a player behind a wall");
+			helper.assertTrue(PrivateCompanionManager.handleChat(owner,"Can my friend hear you?"),"Shared an audience question");
+			helper.assertTrue(replies.getLast().content().getString().contains("everyone"),"Missed public replies while revealed");
+			PrivateCompanionManager.handleChat(owner,"Shadow, can I borrow your eyes?");
+			helper.assertTrue(!ShadowSight.active(owner) && body.revealed(),"A question changed the view or body");
+			helper.assertTrue(overheard.isEmpty() && ShadowChatContext.snapshot(owner,tick).equals(timeline)
+					&& ShadowCompanionStore.get(owner).memory().turns().equals(history),"Leaked a private question or its answer");
+			PrivateCompanionManager.handleChat(owner,"Shadow, hide");
+			overheard.clear();
+			PrivateCompanionManager.handleChat(owner,"Shadow, am I imagining you?");
+			helper.assertTrue(replies.getLast().content().getString().contains("Only you") && !body.revealed(),"Wrong hidden state");
+			PrivateCompanionManager.dismiss(owner);
+			PrivateCompanionManager.handleChat(owner,"Shadow, are you in the blade?");
+			helper.assertTrue(replies.getLast().content().getString().contains("blade") && !PrivateCompanionManager.requested(owner.getUUID())
+					&& PrivateCompanionManager.session(owner.getUUID())==null && overheard.isEmpty(),"Checking the blade recalled Shadow or leaked chat");
+		}
+		helper.succeed();
+	}
+
 	private record Guest(ServerPlayer player, EmbeddedChannel channel) implements AutoCloseable {
 		@Override public void close() {
 			player.level().getServer().getPlayerList().remove(player);

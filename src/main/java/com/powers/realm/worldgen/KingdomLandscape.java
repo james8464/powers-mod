@@ -87,7 +87,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==1) {
-					if (GlassWood.terrain(c,x,z,y,seed) || OrangeAvenue.terrain(c,x,z,y,seed)
+					if (GlassWood.terrain(c,x,z,y,seed) || OrangeCouncil.terrain(c,x,z,y,seed) || OrangeAvenue.terrain(c,x,z,y,seed)
 							|| CopperHarbour.terrain(c,x,z,y,seed)) continue;
 					y=AmberCavern.rim(x,z,y);
 				}
@@ -161,10 +161,12 @@ final class KingdomLandscape {
 				SnowCellar.paint(c);
 				SecondPulseHall.paint(c);
 				CinderStair.paint(c);
+				SunHall.paint(c);
 			}
 			if (c.index==1) {
 				CopperHarbour.paint(c);
 				OrangeAvenue.paint(c);
+				OrangeCouncil.paint(c);
 				GlassWood.paint(c);
 				GlassHouse.paint(c);
 				AmberCavern.paint(c);
@@ -340,7 +342,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==2 && SunspireMeadow.reserved(x,z)) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
 				if (!hub && c.index==0 && AlpineBowl.reserved(x,z)) continue;
-				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z)
+				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || OrangeCouncil.reserved(x,z) || GlassWood.reserved(x,z)
 						|| AmberCavern.reserved(x,z))) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;
 				if (!hub && c.index==4 && bay(x,z)>-6 && z>244) continue;

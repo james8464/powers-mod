@@ -7,6 +7,7 @@ import com.powers.player.SkillSystem;
 import com.powers.power.AmethystDampening;
 import com.powers.power.MagicUseGate;
 import com.powers.power.abilities.ForcefieldAbility;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.protection.PowerProtection;
 import com.powers.util.BoundedEntityCandidates;
 import com.powers.util.LoadedChunks;
@@ -117,7 +118,7 @@ final class FallingOrbit {
 					|| AmethystDampening.isDampened(mob)) continue;
 			steer(mob, release, false);
 		}
-		for (Arrow arrow : BoundedEntityCandidates.ofClass(level, Arrow.class, region, 24, Entity::isAlive)) {
+		for (Arrow arrow : BoundedEntityCandidates.ofClass(level, Arrow.class, region, 24, ProjectileControl::available)) {
 			if (!(arrow.getOwner() instanceof LivingEntity shooter)
 					|| shooter.getType().getCategory() != MobCategory.MONSTER || caster.isAlliedTo(shooter)
 					|| arrow.getDeltaMovement().lengthSqr() < .0025 || arrow.isNoPhysics()

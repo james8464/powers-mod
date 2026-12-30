@@ -68,6 +68,11 @@ final class KingdomPopulation {
 			workshop("apothecary", 860, 79, -4506, Items.GLASS_BOTTLE),
 			workshop("painter", 828, 79, -4526, Items.BRUSH),
 			workshop("baker", 828, 79, -4506, Items.BREAD));
+	private static final List<Home> COUNCIL = List.of(
+			station(ColourKingdom.ORANGE, "twig", CouncilFavours.PORCH, Direction.NORTH, -1,0,3, Blocks.ACACIA_DOOR, Items.STICK),
+			station(ColourKingdom.ORANGE, "flowers", CouncilFavours.STALL, Direction.SOUTH, -1,0,-6, Blocks.CRAFTING_TABLE, Items.ORANGE_TULIP),
+			station(ColourKingdom.ORANGE, "listener", CouncilFavours.OAK, Direction.EAST, -3,0,0, Blocks.OAK_STAIRS, Items.WOOL.orange()),
+			station(ColourKingdom.ORANGE, "scribe", CouncilFavours.BENCH, Direction.WEST, -8,-1,-3, Blocks.LODESTONE, Items.PAPER));
 	private static final BlockPos MILL = new BlockPos(962, 95, -3454);
 	private static final Home SCOUT = new Home(ColourKingdom.YELLOW, new BlockPos(948, 94, -3454),
 			false, false, "neighbour_yellow_scout", 1, new Workshop(MILL, Items.SPYGLASS, true));
@@ -103,9 +108,13 @@ final class KingdomPopulation {
 
 	private static Home station(String trade, int x, int y, int z, Direction face, int dx, int dy, int dz,
 			Block fixture, Item goods) {
-		var feet = new BlockPos(x, y, z);
-		return new Home(ColourKingdom.RED, feet, face.getAxis() == Direction.Axis.X, false,
-				"neighbour_red_" + trade, face == Direction.EAST || face == Direction.NORTH ? 0 : 1,
+		return station(ColourKingdom.RED, trade, new BlockPos(x, y, z), face, dx, dy, dz, fixture, goods);
+	}
+
+	private static Home station(ColourKingdom k, String trade, BlockPos feet, Direction face, int dx, int dy, int dz,
+			Block fixture, Item goods) {
+		return new Home(k, feet, face.getAxis() == Direction.Axis.X, false,
+				"neighbour_" + k.id() + "_" + trade, face == Direction.EAST || face == Direction.NORTH ? 0 : 1,
 				new Station(feet.offset(dx,dy,dz), fixture, goods));
 	}
 
@@ -139,7 +148,10 @@ final class KingdomPopulation {
 			}
 		}
 		if (k == ColourKingdom.RED) homes.addAll(VALLEY);
-		if (k == ColourKingdom.ORANGE) homes.addAll(AVENUE);
+		if (k == ColourKingdom.ORANGE) {
+			homes.addAll(AVENUE);
+			homes.addAll(COUNCIL);
+		}
 		if (k == ColourKingdom.YELLOW) homes.addAll(MARKET);
 		return List.copyOf(homes);
 	}

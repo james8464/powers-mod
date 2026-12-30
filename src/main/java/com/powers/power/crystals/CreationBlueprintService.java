@@ -69,7 +69,7 @@ public final class CreationBlueprintService {
 					origin.offset(target.pos().subtract(origin).rotate(rotation)),
 					target.state().rotate(rotation))).toList();
 		}
-		if (occupied(level, targets)) return false;
+		if (occupied(level, targets, definition.clearFloor())) return false;
 		boolean placed = CreationBlueprintPreflight.placeAtomically(targets,
 				target -> mayPlace(player, level, target.pos()),
 				target -> level.setBlockAndUpdate(target.pos(), target.state()))
@@ -154,7 +154,7 @@ public final class CreationBlueprintService {
 	}
 
 	// A single bounded query protects bodies without rejecting a player in the clear central aisle.
-	private static boolean occupied(ServerLevel level, List<Target> targets) {
+	private static boolean occupied(ServerLevel level, List<Target> targets, boolean clearFloor) {
 		if (targets.isEmpty()) return false;
 		BlockPos first = targets.getFirst().pos();
 		int x0 = first.getX(), x1 = x0, y0 = first.getY(), y1 = y0, z0 = first.getZ(), z1 = z0;
@@ -166,6 +166,12 @@ public final class CreationBlueprintService {
 			x1 = Math.max(x1, p.getX());
 			y1 = Math.max(y1, p.getY());
 			z1 = Math.max(z1, p.getZ());
+		}
+		// A shelter with open exits needs headroom in the gaps as well as at solid targets.
+		if (clearFloor) {
+			for (var pos : BlockPos.betweenClosed(x0, y0, z0, x1, y0 + 1, z1)) {
+				if (!vacant(level, pos)) return true;
+			}
 		}
 		var bounds = new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1);
 		var batch = BoundedEntityCandidates.collectBatch(level, EntityTypeTest.forClass(LivingEntity.class),
@@ -221,11 +227,14 @@ public final class CreationBlueprintService {
 	}
 
 	private static boolean mayPlace(ServerPlayer player, ServerLevel level, BlockPos pos) {
-		return level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos)
-				&& level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
-				&& (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(Blocks.SHORT_GRASS)
-						|| level.getBlockState(pos).is(Blocks.FERN))
-				&& PowerProtection.mayAffectBlock(player, level, pos);
+		return vacant(level, pos) && PowerProtection.mayAffectBlock(player, level, pos);
+	}
+
+	private static boolean vacant(ServerLevel level, BlockPos pos) {
+		if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)
+				|| !level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return false;
+		var state = level.getBlockState(pos);
+		return state.isAir() || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN);
 	}
 
 	private static final class UnsafeTemplateException extends RuntimeException {

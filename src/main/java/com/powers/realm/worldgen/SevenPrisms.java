@@ -1,10 +1,12 @@
 package com.powers.realm.worldgen;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /** One folded sheet over the Still Sea. The front and the back both face the seven stones. */
-final class SevenPrisms {
+public final class SevenPrisms {
 	private SevenPrisms() {}
 
 	private static final Block INK=Blocks.DYED_TERRACOTTA.blue();
@@ -28,6 +30,16 @@ final class SevenPrisms {
 			" 12221100000 ",
 			"   1100000   "
 	};
+
+	/** Verify the original face, including its reversed twin below the mirror. */
+	public static boolean matchesFacet(BlockPos pos,BlockState state) {
+		int y=pos.getY();
+		if (pos.getX()!=70 || y<18 || y>111) return false;
+		int u=pos.getZ()-928;
+		if (u<4 || u>16) return false;
+		var expected=pixel(2,u,y<StillSea.PLANE?40-y:y-89);
+		return expected!=null && state.is(expected);
+	}
 
 	static void column(RealmLandscape land,int x,int z) {
 		int u=z-928, layer=Math.abs(x-72);

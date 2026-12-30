@@ -2,11 +2,15 @@ package com.powers.power.crystals;
 
 import com.google.gson.JsonObject;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
 /** Validates an entire datapack snapshot before atomically publishing it. */
 public final class CreationBlueprintRegistry {
+	public static final int MAX_CHOICES = 64;
+	private static final int MAX_ID_LENGTH = 128;
+	private static final String DEFAULT = "powers:orange_chamber";
 	public record Document(String id, JsonObject json) { }
 	private volatile List<CreationBlueprintDefinition> definitions = List.of();
 
@@ -19,8 +23,19 @@ public final class CreationBlueprintRegistry {
 					throw new IllegalArgumentException("Duplicate blueprint " + definition.id());
 				}
 			});
-			if (parsed.isEmpty()) throw new IllegalArgumentException("At least one blueprint is required");
-			definitions = List.copyOf(parsed.values());
+			// Keep casts and packets on one list. Reserve the last slot for the
+			// default workshop if an earlier namespace would push it off the wheel.
+			var choices = new ArrayList<CreationBlueprintDefinition>(MAX_CHOICES);
+			for (var plan : parsed.values()) {
+				if (plan.id().length() > MAX_ID_LENGTH) continue;
+				if (choices.size() == MAX_CHOICES) {
+					if (plan.id().equals(DEFAULT)) choices.set(MAX_CHOICES - 1, plan);
+					continue;
+				}
+				choices.add(plan);
+			}
+			if (choices.isEmpty()) return false;
+			definitions = List.copyOf(choices);
 			return true;
 		} catch (RuntimeException rejected) {
 			return false;
@@ -35,8 +50,15 @@ public final class CreationBlueprintRegistry {
 		return definitions.stream().map(CreationBlueprintDefinition::id).toList();
 	}
 
+	public static String selectedId(String saved, List<String> available) {
+		if (available.contains(saved)) return saved;
+		if (available.contains(DEFAULT)) return DEFAULT;
+		return available.isEmpty() ? "" : available.getFirst();
+	}
+
 	public CreationBlueprintDefinition findOrFirst(String id) {
-		return definitions.stream().filter(definition -> definition.id().equals(id)).findFirst()
-				.orElseGet(() -> definitions.isEmpty() ? null : definitions.getFirst());
+		var current = definitions;
+		return current.stream().filter(definition -> definition.id().equals(id)).findFirst()
+				.orElseGet(() -> current.isEmpty() ? null : current.getFirst());
 	}
 }

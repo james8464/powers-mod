@@ -103,7 +103,7 @@ class KingdomPopulationTest {
 			assertTrue(crossStreets.getMin() < crossStreets.getMax(), city.id() + " inner streets are flat");
 			assertTrue(outerWards.getMin() < outerWards.getMax(), city.id() + " outer wards are flat");
 		}
-		assertEquals(7 * 208 + 8 + 6 + 5, addresses.size());
+		assertEquals(7 * 208 + 8 + 10 + 5, addresses.size());
 		for (var post : KingdomDefenderPosts.posts()) {
 			assertNull(addresses.put(post.feet(), post.id()), post.id());
 		}
@@ -138,7 +138,7 @@ class KingdomPopulationTest {
 				assertTrue(Math.abs(x) > 8 || Math.abs(z - ColourKingdom.RETURN_Z) > 12, home.id());
 				cargo.add(KingdomPopulation.cargo(home));
 				if (home.job() instanceof KingdomPopulation.Station) {
-					assertSame(ColourKingdom.RED, k);
+					assertTrue(k == ColourKingdom.RED || k == ColourKingdom.ORANGE, home.id());
 					assertFalse(home.terrace(), home.id());
 					workshops++;
 				} else if (home.workshop() != null) {
@@ -172,7 +172,7 @@ class KingdomPopulationTest {
 	private static int trades(ColourKingdom k) {
 		return switch (k) {
 			case RED -> 8;
-			case ORANGE -> 6;
+			case ORANGE -> 10;
 			case YELLOW -> 5;
 			default -> 0;
 		};
@@ -202,6 +202,35 @@ class KingdomPopulationTest {
 			assertTrue(position[0].isSolidRender() && position[1].isAir() && position[2].isAir(), home.id());
 		}
 		assertTrue(expected.isEmpty(), expected::toString);
+	}
+
+	@Test
+	void fourCouncilNeighboursNeedTheirOwnFixtureInTheSameChunk() {
+		record Visitor(BlockPos home, Item held) {}
+		var seats = new HashMap<>(Map.of(
+				"twig", new Visitor(CouncilFavours.PORCH, Items.STICK),
+				"flowers", new Visitor(CouncilFavours.STALL, Items.ORANGE_TULIP),
+				"listener", new Visitor(CouncilFavours.OAK, Items.WOOL.orange()),
+				"scribe", new Visitor(CouncilFavours.BENCH, Items.PAPER)));
+		var air = Blocks.AIR.defaultBlockState();
+		for (var home : KingdomPopulation.streets(ColourKingdom.ORANGE)) {
+			if (!(home.job() instanceof KingdomPopulation.Station station)) continue;
+			assertEquals(seats.remove(home.id().replace("neighbour_orange_", "")),
+					new Visitor(home.feet(), KingdomPopulation.cargo(home)), home.id());
+			var marker = station.marker();
+			assertEquals(home.feet().getX() >> 4, marker.getX() >> 4);
+			assertEquals(home.feet().getZ() >> 4, marker.getZ() >> 4);
+			var made = KingdomPopulationTerrain.doorway(marker);
+			assertTrue(station.present(made[1], made[2]), () -> home.id() + " missing " + marker + " found " + made[1]);
+			assertFalse(station.present(air, made[2]));
+			if (station.fixture() instanceof DoorBlock) {
+				assertTrue(station.present(made[1].cycle(DoorBlock.OPEN), made[2].cycle(DoorBlock.OPEN)));
+				assertFalse(station.present(made[1], air));
+			}
+			var floor = KingdomPopulationTerrain.doorway(home.feet());
+			assertTrue(floor[0].isSolidRender() && floor[1].isAir() && floor[2].isAir(), home.id());
+		}
+		assertTrue(seats.isEmpty(), seats::toString);
 	}
 
 	@Test

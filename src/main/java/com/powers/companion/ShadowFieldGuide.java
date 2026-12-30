@@ -18,7 +18,6 @@ import com.powers.realm.SunspireDecoy;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
 import com.powers.realm.WhiteWitness;
-import com.powers.realm.worldgen.CrystalTreasury;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillSea;
 import com.powers.util.BoundedEntityCandidates;
@@ -33,7 +32,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, HERALD, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, SWORD_WATCH, FAVOURS, PIG_TRAIL, PRISMS, HERALD, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -153,6 +152,8 @@ final class ShadowFieldGuide {
 	static Topic topic(String line) {
 		if (line == null || line.length() > ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q = normalize(line);
+		var journey=ShadowJourneyGuide.topic(q,ASK_DECOY.matcher(q).find());
+		if (journey!=Topic.NONE) return journey;
 		if (ShadowCinderGuide.fell(q)) return Topic.CINDERS;
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
 		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ") || ShadowWatchGuide.bareLandmark(q)) {
@@ -210,8 +211,8 @@ final class ShadowFieldGuide {
 
 	static String answer(ServerPlayer owner, String question) {
 		Topic topic = topic(question);
-		if (topic == Topic.NONE) return RealmAtlas.of(owner.level())==RealmAtlas.BETWEEN
-				? ShadowCinderGuide.nearby(question,owner.getX(),owner.getY(),owner.getZ()) : "";
+		if (topic == Topic.NONE || topic == Topic.SWORD_WATCH)
+			return ShadowJourneyGuide.scene(owner,topic,question);
 		if (topic == Topic.HERALD) return ShadowWatchGuide.herald(question,owner.getOffhandItem().is(PowersItems.YELLOW_CRYSTAL));
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,owner));
 		if (topic == Topic.HARBOUR) {
@@ -333,15 +334,11 @@ final class ShadowFieldGuide {
 				+HarbourOrders.tulipTrail(log);
 		if (topic == Topic.INFIRMARY) return (SecondPulse.started(log) ? "" : "Take Yellow’s gate. Listen for the beat below. ")
 				+SecondPulse.guide(log);
-		if (topic == Topic.TREASURY) {
-			if (middle && Math.hypot(x-19,z+3092)<12)
-				return "Touch the coloured wool here with an empty hand. Only you see your stones. To stash one, take it to the Ender chest between Indigo and Violet.";
-			String desk=CrystalTreasury.DESK.toShortString();
-			if (middle && Math.hypot(x-CrystalTreasury.DESK.getX(),z-CrystalTreasury.DESK.getZ())<6)
-				return "Use the desk or any glass lens empty-handed. ◆ means carried, ◇ a gift claimed, + a throne rubbing alone. Only you see the tally. The Ender chest opposite keeps your stones safe.";
-			return "Between Indigo and Violet in the Rainbow Hub. Use the copper desk at "+desk
-					+" or any of the seven glass lenses with an empty hand. They count what you carry. Stash the rest in the Ender chest opposite at "+CrystalTreasury.CHEST.toShortString()+".";
-		}
+		if (topic == Topic.TREASURY) return ShadowWatchGuide.treasury(middle,x,z);
+		if (topic == Topic.SWORD_WATCH) return ShadowJourneyGuide.sword(question,log);
+		if (topic == Topic.FAVOURS) return ShadowJourneyGuide.favours(question,log);
+		if (topic == Topic.PIG_TRAIL) return com.powers.realm.PigTrail.guide(log);
+		if (topic == Topic.PRISMS) return com.powers.realm.SecondColour.guide(log);
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,log));
 		if (topic == Topic.REACH) {
 			String q=normalize(question);

@@ -3,6 +3,9 @@ package com.powers.gametest;
 import com.powers.power.crystals.CreationBlueprintReloadListener;
 import com.powers.power.crystals.CreationBlueprintDefinition;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.resources.Identifier;
 import java.util.List;
@@ -42,8 +45,22 @@ public final class CreationBlueprintGameTests {
 					var pos = site.offset(new BlockPos(offset.x(), offset.y(), offset.z()).rotate(rotation));
 					helper.getLevel().getChunkAt(pos);
 				}
+				if (plan.id().equals("powers:orange_redoubt")) {
+					player.snapTo(Vec3.atBottomCenterOf(site), (i % 4) * 90, 90);
+					var blocked = site.offset(new BlockPos(dark ? -3 : 3, 1, -1).rotate(rotation));
+					var level = helper.getLevel();
+					level.setBlockAndUpdate(blocked, Blocks.STONE.defaultBlockState());
+					helper.assertFalse(CreationBlueprintService.place(player, level, site, plan),
+							"Allowed a blocked escape lane");
+					helper.assertTrue(level.getBlockState(blocked).is(Blocks.STONE)
+							&& level.getBlockState(site.above(4)).isAir(), "Partial canopy or damaged terrain");
+					level.setBlockAndUpdate(blocked, Blocks.AIR.defaultBlockState());
+				}
 				helper.assertTrue(com.powers.fx.CastPalette.during(dark,
 						() -> CreationBlueprintService.place(player, helper.getLevel(), site, plan)), plan.name() + " " + i);
+				if (plan.id().equals("powers:orange_redoubt")) {
+					checkRedoubt(helper, player, site, rotation, dark);
+				}
 				for (var entry : plan.blocks()) {
 					var offset = entry.offset();
 					var pos = site.offset(new BlockPos(offset.x(), offset.y(), offset.z()).rotate(rotation));
@@ -68,8 +85,33 @@ public final class CreationBlueprintGameTests {
 			}
 			index++;
 		}
-		helper.assertTrue(index >= 8, "Missing authored Orange plans");
+		helper.assertTrue(index >= 9, "Missing authored Orange plans");
 		helper.succeed();
+	}
+
+	private static void checkRedoubt(GameTestHelper helper, ServerPlayer player, BlockPos site,
+			Rotation rotation, boolean dark) {
+		var level = helper.getLevel();
+		for (int x = -1; x <= 1; x++) {
+			var eye = Vec3.atBottomCenterOf(site.offset(new BlockPos(x, 0, 0).rotate(rotation))).add(0, 1.62, 0);
+			var from = eye.add(Vec3.atLowerCornerOf(new BlockPos(0, 0, 5).rotate(rotation)));
+			var hit = level.clip(new ClipContext(from, eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			var pane = site.offset(new BlockPos(x, 1, 2).rotate(rotation));
+			helper.assertTrue(hit.getBlockPos().equals(pane) && level.getBlockState(pane)
+					.is(Blocks.STAINED_GLASS.pick(dark ? DyeColor.BLACK : DyeColor.ORANGE)),
+					"Incoming shot bypassed the observation slit");
+			var overhead = level.clip(new ClipContext(eye.add(0, 8, 0), eye,
+					ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			helper.assertTrue(overhead.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK,
+					"Canopy exposes the centre to plunging fire");
+		}
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -1; z <= (Math.abs(x) > 1 ? -1 : 1); z++) {
+				var feet = site.offset(new BlockPos(x, 0, z).rotate(rotation));
+				helper.assertTrue(level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir(),
+						"Blocked redoubt exit " + feet);
+			}
+		}
 	}
 
 	@GameTest(maxTicks = 20, padding = 64)

@@ -18,7 +18,8 @@ class CrystalDiscoveryProductionBoundaryTest {
 		String wheel = Files.readString(root.resolve(
 				"src/client/java/com/powers/client/screen/CastingWheelScreen.java"));
 		assertTrue(screen.contains("extends CastingWheelScreen") && wheel.contains("choose(target, false)")
-				&& wheel.contains("choose(slot, false)") && screen.contains("modes.get(page * 8 + slot)"),
+				&& wheel.contains("choose(slot, false)") && screen.contains("String key = modes.get(index(slot))")
+				&& screen.contains("pages.start(page) + slot"),
 				"unknown modes must remain keyboard/mouse selectable");
 		String attachment = Files.readString(root.resolve(
 				"src/main/java/com/powers/player/PlayerPowerAttachments.java"));

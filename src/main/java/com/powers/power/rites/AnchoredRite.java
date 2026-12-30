@@ -5,6 +5,7 @@ import com.powers.fx.PowerFx;
 import com.powers.fx.VisualLightning;
 import com.powers.mind.BodyProxyManager;
 import com.powers.power.AmethystDampening;
+import com.powers.power.abilities.ProjectileControl;
 import com.powers.power.state.EntityFreezeController;
 import com.powers.power.state.GlobalTimeStopManager;
 import com.powers.power.state.MagicShieldManager;
@@ -159,7 +160,7 @@ final class AnchoredRite extends EarthRites.Working {
 	private void deflect(ServerPlayer owner) {
 		if (GlobalTimeStopManager.isStopped(level.getServer())) return;
 		for (var arrow : BoundedEntityCandidates.ofClass(level, Arrow.class, area, 32,
-				a -> a.isAlive() && !a.isNoPhysics() && !EntityFreezeController.isFrozen(a)
+				a -> ProjectileControl.available(a) && !a.isNoPhysics()
 						&& a.getDeltaMovement().lengthSqr() > .01
 						&& a.distanceToSqr(center) <= radius * radius)) {
 			var from = arrow.position();

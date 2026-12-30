@@ -1,5 +1,6 @@
 package com.powers.spell;
 
+import com.powers.gametest.LastBellGameTests;
 import com.powers.power.state.MagicShieldManager;
 import com.powers.power.rites.Rite;
 import com.powers.power.rites.RiteCasting;
@@ -122,6 +123,8 @@ public final class FallingOrbitGameTests {
 		var speed = new Vec3(.6, 0, 0);
 		arrow.setDeltaMovement(speed);
 		friendly.setDeltaMovement(speed);
+		var held = LastBellGameTests.pausedArrow(helper, skeleton, Vec3.atCenterOf(floor).add(-1, 1.9, 1));
+		var flight = held.getDeltaMovement();
 		MagicShieldManager.global().raise(warded.getUUID(), 40, Long.MAX_VALUE);
 		try {
 			var orbit = FallingOrbit.active(caster.getUUID());
@@ -131,8 +134,10 @@ public final class FallingOrbitGameTests {
 					"Ward or passive animal dragged");
 			helper.assertTrue(friendly.getDeltaMovement().equals(speed) && !arrow.getDeltaMovement().equals(speed),
 					"Wrong projectile allegiance");
+			helper.assertTrue(held.getDeltaMovement().equals(flight), "Orbit pulled a suspended arrow");
 			orbit.pulse(caster, true);
 			helper.assertTrue(arrow.getDeltaMovement().y < 0 && arrow.getOwner() == skeleton, "Shot stolen or relaunched");
+			helper.assertTrue(held.getDeltaMovement().equals(flight), "Orbit dropped a suspended arrow");
 		} finally {
 			MagicShieldManager.global().remove(warded.getUUID());
 			SpellCastingManager.clear(caster);
