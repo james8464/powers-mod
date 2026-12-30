@@ -169,7 +169,15 @@ public enum RealmAtmosphere {
 
 	void draw(VertexConsumer out, Vec3 eye, double time, double scale) {
 		// The drifting lines belong to the sky above the cities. Fade them out under their streets.
-		if (this == BETWEEN) scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
+		if (this == BETWEEN) {
+			scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
+			var refuge=com.powers.realm.worldgen.BuriedHub.CENTRE;
+			double dx=eye.x-refuge.getX(),dz=eye.z-refuge.getZ();
+			if (Math.abs(dx)<142 && Math.abs(dz)<142 && eye.y<196) {
+				double beyond=(Math.sqrt(dx*dx+dz*dz)-113)/28;
+				scale*=Math.clamp(Math.max(beyond,(eye.y-174)/22),0,1);
+			}
+		}
 		if (scale <= 0) return;
 		if (this == BETWEEN && eye.y >= StillSea.PLANE) {
 			var lake = com.powers.realm.worldgen.CanopyRiver.SPLASH;

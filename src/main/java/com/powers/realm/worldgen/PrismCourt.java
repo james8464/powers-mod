@@ -28,18 +28,31 @@ final class PrismCourt {
 	static void paint(KingdomCanvas c) {
 		if (!c.near(-80,-80,80,80)) return;
 		HearthVillage.paint(c, BAND);
+		court(c,false);
+		FoldCellar.paint(c);
+	}
+
+	static void refuge(KingdomCanvas c) {
+		if (!c.near(-69,-69,69,69)) return;
+		HearthVillage.paths(c,BAND,true);
+		court(c,true);
+	}
+
+	private static void court(KingdomCanvas c,boolean buried) {
 		gallery(c);
 		FerryArcade.paint(c);
 		FerryArches.jewels(c,BAND,LENS);
 		if (c.near(-37,-37,37,37)) HubPlatform.paint(c);
-		CrystalTreasury.paint(c);
+		if (!buried) CrystalTreasury.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
-		HubWood.paint(c);
-		LastFerryman.paint(c);
-		LensVault.paint(c);
-		LightBench.paint(c);
-		PrismBench.paint(c);
+		HubWood.paint(c,!buried);
+		if (!buried) {
+			LastFerryman.paint(c);
+			LensVault.paint(c);
+			LightBench.paint(c);
+			PrismBench.paint(c);
+		}
 		FerryLift.paint(c);
 		FerryAqueduct.paint(c);
 	}

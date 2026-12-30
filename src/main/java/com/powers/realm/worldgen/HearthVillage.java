@@ -11,7 +11,7 @@ final class HearthVillage {
 	private HearthVillage() {}
 
 	static void paint(KingdomCanvas c, Block[] colours) {
-		paths(c,colours);
+		paths(c,colours,false);
 		pen(new KingdomCanvas(c.index,c.minX+9,c.minZ-9,(x,y,z,state) -> c.state(x-9,y,z+9,state)));
 		folds(c);
 		for (int n=0;n<4;n++) {
@@ -33,7 +33,7 @@ final class HearthVillage {
 		return lane==4 ? 7 : lane<4 ? lane : lane-1;
 	}
 
-	private static void paths(KingdomCanvas c, Block[] colours) {
+	static void paths(KingdomCanvas c, Block[] colours,boolean buried) {
 		for (int x=c.minX; x<c.minX+16; x++) for (int z=c.minZ; z<c.minZ+16; z++) {
 			int ax=Math.abs(x), az=Math.abs(z);
 			if (Math.max(ax,az)>80) continue;
@@ -47,7 +47,8 @@ final class HearthVillage {
 				else square(c,x,z,r,side,bend,dye,seed);
 				continue;
 			}
-			int ground=forestHeight(x,z);
+			if (buried && r>=61) continue;
+			int ground=buried?0:forestHeight(x,z);
 			if (ground>0) {
 				woodland(c,x,z,seed,ground);
 				continue;

@@ -64,6 +64,14 @@ class RealmAtmosphereTest {
 		assertEquals(0,sample(realm,glass,0,0).count);
 	}
 
+	@Test void noSkyRibbonsBelowTheCrystalCeiling() {
+		var hub=com.powers.realm.worldgen.BuriedHub.CENTRE;
+		var sea=RealmAtmosphere.BETWEEN;
+		for (int h:new int[]{4,35,86}) for (int x:new int[]{-75,0,64})
+			assertEquals(0,sample(sea,Vec3.atCenterOf(hub.offset(x,h,26)),10,1).count);
+		assertTrue(sample(sea,Vec3.atCenterOf(hub.above(135)),10,1).count>0);
+	}
+
 	private record Sample(int count, int hash) {}
 
 	private Sample sample(RealmAtmosphere realm, Vec3 eye, double time, double scale) {

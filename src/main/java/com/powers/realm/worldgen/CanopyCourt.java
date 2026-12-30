@@ -22,7 +22,6 @@ import static net.minecraft.world.level.block.Blocks.ANDESITE;
 import static net.minecraft.world.level.block.Blocks.AZALEA_LEAVES;
 import static net.minecraft.world.level.block.Blocks.BED;
 import static net.minecraft.world.level.block.Blocks.BOOKSHELF;
-import static net.minecraft.world.level.block.Blocks.CARPET;
 import static net.minecraft.world.level.block.Blocks.CARTOGRAPHY_TABLE;
 import static net.minecraft.world.level.block.Blocks.CHISELED_COPPER;
 import static net.minecraft.world.level.block.Blocks.CHISELED_STONE_BRICKS;
@@ -88,6 +87,7 @@ public final class CanopyCourt {
 			climb(p);
 		}
 		if (c.near(4,-4,19,4)) roads(p);
+		CanopyRetreat.paint(p);
 	}
 
 	private static void hall(KingdomLot p) {
@@ -128,8 +128,7 @@ public final class CanopyCourt {
 			}
 
 		for (int side:SIDES) {
-			for (int x:new int[]{-4,0,4}) window(p.at(x,9*side,side>0?0:2));
-			window(p.at(10,side*4,3));
+			for (int x:new int[]{-4,0,4}) if (x!=4 || side>0) window(p.at(x,9*side,side>0?0:2));
 			for (int t:SIDES) {
 				p.box(7*t,45,7*side,7*t,51,7*side,BARK);
 				p.put(7*t,51,7*side,STUD);
@@ -156,11 +155,6 @@ public final class CanopyCourt {
 			c.state(x,45,-7,table);
 			p.put(x,46,-7,x==2?POTTED_DARK_OAK_SAPLING:POTTED_OAK_SAPLING);
 		}
-		p.box(0,45,-5,6,45,-3,MOSS_CARPET);
-		p.box(1,45,-4,5,45,-4,CARPET.green());
-		p.put(-1,45,-4,MOSS_CARPET);
-		p.put(7,45,-4,MOSS_CARPET);
-		p.put(3,45,-4,CARPET.lime());
 		// The high reading bench faces the south windows.
 		p.box(-3,45,7,3,45,7,SPRUCE_SLAB);
 		for (int x:new int[]{-3,3}) {

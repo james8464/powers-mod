@@ -147,6 +147,7 @@ final class KingdomLandscape {
 			GreatLibraryBank.coast(c);
 			SkyFerry.paint(c);
 			GreatLibraryBank.paint(c);
+			WatchmakerCottage.paint(c.finished());
 		} else {
 			if (c.index==2) SunspireMeadow.coast(c);
 			else Coastlines.town(c,false);

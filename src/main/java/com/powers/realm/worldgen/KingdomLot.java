@@ -3,6 +3,8 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -34,6 +36,16 @@ final class KingdomLot {
 	}
 
 	void put(int u, int y, int v, Block b) { c.put(x(u,v), y, z(u,v), b); }
+
+	void state(int u,int y,int v,BlockState state) {
+		Rotation turn=switch(rotation) {
+			case 1 -> Rotation.CLOCKWISE_90;
+			case 2 -> Rotation.CLOCKWISE_180;
+			case 3 -> Rotation.COUNTERCLOCKWISE_90;
+			default -> Rotation.NONE;
+		};
+		c.state(x(u,v),y,z(u,v),state.rotate(turn));
+	}
 
 	/** A source is placed separately at the spring. The drop below it must not generate more sources. */
 	void fallingWater(int u, int y, int v) {

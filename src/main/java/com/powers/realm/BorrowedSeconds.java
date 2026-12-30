@@ -101,6 +101,7 @@ public final class BorrowedSeconds {
 		var stay=new Stay(level,RealmTether.capture(ally),now+WINDOW);
 		if (!stay.valid(ally)) return false;
 		ACTIVE.put(ally,stay);
+		HiddenSupper.share(p,ally);
 		if (timed) data.setCooldown(READY,now+1200);
 		PowersPackets.syncTo(p);
 		BeaconRescue.sound(ally,ally.position(),SoundEvents.BELL_RESONATE,1.6F);

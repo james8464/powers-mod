@@ -36,8 +36,8 @@ final class HubWood {
 		return wood;
 	}
 
-	static void paint(KingdomCanvas c) {
-		backwoods(c);
+	static void paint(KingdomCanvas c,boolean village) {
+		if (village) backwoods(c);
 		for (Oak t:WOOD) if (near(c,t)) crown(c,t);
 		for (Oak t:WOOD) if (near(c,t)) trunk(c,t);
 	}

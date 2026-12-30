@@ -55,6 +55,7 @@ final class ShadowCinderGuide {
 	}
 
 	private static final Pattern INDEX=Pattern.compile("\\b(?:index of night|the west clerk|sixth pane|night index|long sight|indigo (?:chair|pane|lesson)|still sea (?:board|chairs?|lesson))\\b");
+	private static final Pattern SHELTER=Pattern.compile("\\b(?:(?:buried|underground|hidden) (?:rainbow )?hub|last loaf|shelter kitchen|pig (?:pen )?cellar|clockmaker[’']?s? (?:house|workshop|clock|dial)|feed (?:a |my )?(?:hungry )?(?:friend|ally))\\b");
 	private static final Pattern HEARTH=Pattern.compile("\\b(?:hearth ?line|ashen glass|three (?:cold |lost )?(?:furnaces|hearths)|fishing rod rescue)\\b");
 	private static final Pattern SECONDS=Pattern.compile("\\b(?:borrowed seconds|pig (?:pen )?clock|lapis dial|stop (?:a |the )?fever|stabili[sz]e (?:my |a )?(?:ally|friend))\\b");
 	private static final Pattern CINDER=Pattern.compile("\\b(?:cinder bank|cinder gate|burnt ford|cinder bell|three (?:gold |lightning )?rods|pufferfish signal)\\b");
@@ -63,7 +64,7 @@ final class ShadowCinderGuide {
 			+"|hub (?:ruins|crater)|fallen court|return shot|taking house|red weights|(?:down|bottom of) (?:the )?crater)\\b");
 
 	static boolean matches(String q) {
-		if (!HEARTH.matcher(q).find() && !SECONDS.matcher(q).find() && !CINDER.matcher(q).find() && !INDEX.matcher(q).find() && !BEND.matcher(q).find() && !SCAR.matcher(q).find() && !MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
+		if (!SHELTER.matcher(q).find() && !HEARTH.matcher(q).find() && !SECONDS.matcher(q).find() && !CINDER.matcher(q).find() && !INDEX.matcher(q).find() && !BEND.matcher(q).find() && !SCAR.matcher(q).find() && !MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
 				&& !LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
@@ -167,6 +168,8 @@ final class ShadowCinderGuide {
 	}
 
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
+		if (SHELTER.matcher(q).find()) return com.powers.realm.HiddenSupper.guide(log,middle && Math.hypot(x+8280,z+3064)<114,
+				EXIT.matcher(q).find(),q.contains("loaf") || q.contains("feed") || q.contains("kitchen"));
 		if (HEARTH.matcher(q).find()) return com.powers.realm.HearthLine.guide(log,EXIT.matcher(q).find());
 		if (SECONDS.matcher(q).find()) return com.powers.realm.BorrowedSeconds.guide(log);
 		if (CINDER.matcher(q).find()) return com.powers.realm.CinderSignal.guide(middle && Math.hypot(x+7384,z+3072)<242,EXIT.matcher(q).find());

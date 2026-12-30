@@ -116,6 +116,7 @@ final class CrossingFixtures {
 		blocks.put(IndexOfNight.INDIGO,Blocks.STAINED_GLASS.blue());
 		blocks.put(CinderBank.LANDING,Blocks.LODESTONE);
 		HearthLine.protect(blocks);
+		HiddenSupper.protect(blocks);
 		blocks.put(CinderYard.HORN,Blocks.BELL);
 		blocks.put(CinderYard.HORN.below(),Blocks.CHISELED_POLISHED_BLACKSTONE);
 		blocks.put(CinderBreach.CORE,Blocks.SEA_LANTERN);

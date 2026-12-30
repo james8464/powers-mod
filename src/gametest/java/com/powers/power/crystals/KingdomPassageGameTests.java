@@ -271,6 +271,48 @@ public final class KingdomPassageGameTests {
 		});
 	}
 
+	@GameTest(maxTicks=1800)
+	public void buriedHubSendsEightPilotsThroughTheirOwnGates(GameTestHelper h) {
+		var server=h.getLevel().getServer();
+		var middle=server.getLevel(ResourceKey.create(Registries.DIMENSION,PowersMod.id("middleworld")));
+		var starts=new java.util.LinkedHashMap<ServerPlayer,BlockPos>();
+		var ends=new java.util.LinkedHashMap<ServerPlayer,BlockPos>();
+		var centre=com.powers.realm.worldgen.BuriedHub.CENTRE;
+		load(h,middle,centre.above(4));
+		h.assertTrue(KingdomPassage.REFUGE.size()==8,"Missing refuge routes");
+		for (int lane=0;lane<8;lane++) {
+			var k=lane==7?null:ColourKingdom.ALL.get(lane);
+			var gate=centre.offset(k==null?0:k.gateX(),1,k==null?52:k.gateZ());
+			var end=k==null?new BlockPos(8,65,8):new BlockPos(k.x(),65,k.z()+ColourKingdom.RETURN_Z);
+			load(h,middle,gate);
+			if (k!=null) load(h,middle,end);
+			else if (middle.setChunkForced(0,0,true)) h.runBeforeTestEnd(()->middle.setChunkForced(0,0,false));
+			var p=RiteTestPilot.survival(h);
+			h.runBeforeTestEnd(()->{
+				TravelChunkLoader.cancel(server,p.getUUID());
+				RealmWaystep.clear(p.getUUID());
+			});
+			move(h,p,middle,gate.offset(-Integer.signum(gate.getX()-centre.getX())*8,0,-Integer.signum(gate.getZ()-centre.getZ())*8));
+			p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+			starts.put(p,gate);
+			ends.put(p,end);
+		}
+		var pads=new java.util.ArrayList<>(starts.values());
+		pads.addAll(ends.values());
+		whenTicking(h,middle,pads,()->{
+			starts.forEach((p,gate)->move(h,p,middle,gate));
+			h.runAfterDelay(3,()->starts.keySet().forEach(p->assertStrike(h,p)));
+			h.runAfterDelay(90,()->{
+				ends.forEach((p,end)->{
+					h.assertTrue(p.isAlive() && p.level()==middle && p.blockPosition().closerThan(end,2),
+							"Wrong destination from "+starts.get(p)+" at "+p.position());
+					h.assertFalse(TravelChunkLoader.busy(p.getUUID()),"Crossing ticket leaked");
+				});
+				h.succeed();
+			});
+		});
+	}
+
 	private static void checkPad(GameTestHelper h, ServerPlayer player, ServerLevel level) {
 		var head = HUB.above();
 		var unsafe = HUB.north().west().below();

@@ -7,6 +7,7 @@ import com.powers.power.crystals.WaystepRules.Stop;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.VaultWake;
+import com.powers.realm.worldgen.BuriedHub;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
 import net.minecraft.core.BlockPos;
@@ -38,6 +39,9 @@ final class KingdomPassage {
 	static final Stop LEGACY_HUB = new Stop(HUB.name(), HUB_X, HUB_Z + 16, 180);
 	static final Stop HOME = new Stop("Heartway", 8, 8, 0);
 	static final List<Gate> GATES = routes();
+	// Keep the surface path unchanged. Only a visitor inside the shelter tests its eight panels.
+	static final List<Gate> REFUGE = GATES.stream().filter(g->Math.abs(g.x-HUB_X)<=52 && Math.abs(g.z-HUB_Z)<=52)
+			.map(g->g.shift(BuriedHub.CENTRE.getX()-HUB_X)).toList();
 	static final Gate LAUNCH = new Gate(ColourKingdom.LAUNCH_X, ColourKingdom.LAUNCH_Z, 0xFFD06B,
 			HUB, ColourKingdom.LAUNCH_FLOOR_Y);
 	static final Gate WICK = new Gate(ColourKingdom.WICK_X, ColourKingdom.WICK_Z, 0xFF8220,
@@ -102,6 +106,10 @@ final class KingdomPassage {
 			// Include sprint-jumps, exclude the rooms above and below the road.
 			return py >= 64.5 && py <= floorY + 3 && dx*dx+dz*dz <= radius*radius;
 		}
+		private Gate shift(int dx) {
+			return new Gate(x+dx,z,tint,destination,floorY,new Panel(panel.x+dx,panel.z,panel.axis,panel.hue));
+		}
+
 		boolean present(ServerLevel level) {
 			if (!level.hasChunk(x >> 4, z >> 4)
 					|| !level.getBlockState(new BlockPos(x,floorY,z)).is(Blocks.LODESTONE)) return false;
@@ -224,7 +232,8 @@ final class KingdomPassage {
 				continue;
 			}
 			if (player.isPassenger() || player.isVehicle() || player.hurtTime > 0) continue;
-			var routes = heartway || WICK.near(x,y,z,9) ? BEAMS : VAULT.triggered(x,y,z) ? VAULT_EXIT : GATES;
+			var routes = heartway || WICK.near(x,y,z,9) ? BEAMS : VAULT.triggered(x,y,z) ? VAULT_EXIT
+					: Math.abs(x-BuriedHub.CENTRE.getX())<64 ? REFUGE : GATES;
 			for (var gate : routes) {
 				if (gate.footOnly() && !onFoot(player)) continue;
 				if (!gate.near(x,y,z,hint ? 9 : TRIGGER) || !gate.present(player.level())) continue;

@@ -31,6 +31,16 @@ class ShadowCinderGuideTest {
 	}
 
 	@Test
+	void aSupperAnswerFollowsTheVisitorFromTheLoftToTheStove() {
+		assertTrue(ask("How do I find the underground Hub?",List.of()).contains("-3155"));
+		assertTrue(ask("What is Last Loaf?",List.of()).contains("-3143"));
+		assertTrue(ask("How do I feed a friend?",List.of("bellwake_last_loaf")).contains("Borrowed Seconds"));
+		assertTrue(route(CINDERS,"How do I leave the buried Hub?",List.of(),true,-8280,-3064).contains("both hands empty"));
+		assertTrue(route(CINDERS,"Where is the shelter kitchen?",List.of(),true,-8276,-3110).contains("smoker"));
+		assertFalse(ShadowCinderGuide.matches("find the buried hub then strike with lightning"));
+	}
+
+	@Test
 	void ruinedHubRoutesFollowThePlayerAndRespectOtherOrders() {
 		assertTrue(ask("How do I get to the ruined Rainbow Hub?",List.of()).contains("torch"));
 		assertTrue(ask("How do I use Return Shot?",List.of("scar_return_shot")).contains("Resistance II"));
