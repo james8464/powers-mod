@@ -6,9 +6,11 @@
 
 ## Minecraft 26.2 · POWERS 1.0.2
 
-POWERS is a Fabric mod for Minecraft Java 26.2. On your first join, you get three powers and a guidebook. Cast with **V**, **X** and **C**, then open the Rank Maze with **B** to choose your next upgrade.
+POWERS is a Fabric mod for Minecraft Java 26.2. You start with three distinct powers. Open **POWERS: First Awakening** to see what you’ve been given, then try **V**, **X** and **C**. If your inventory was full when you joined, look for the book on the ground.
 
-The server checks casts and keeps track of energy and cooldowns. Install the mod on the server and on each player's client.
+Press **B** to open the Rank Maze and choose what to improve. Levelling up an innate power won’t change the strength of a spell you cast from a grimoire. The [level tables](docs/gameplay/innate-levels.md) show what changes as you progress.
+
+Install the mod on the server and on each player’s client. The server tracks energy and cooldowns.
 
 [Controls](#first-awakening-and-controls) · [Offline interaction reference](#offline-interaction-reference) · [All 23 powers](#innate-powers) · [Spells](#grimoires-and-practical-spells) · [Commands](#commands) · [Planned changes](docs/planning/IMPROVEMENT_BACKLOG.md)
 
@@ -32,6 +34,9 @@ From the repository root:
 ./test.sh check      # clean build, unit tests, audits, and resource validation
 ```
 
+<details>
+<summary>For mod developers: integration API</summary>
+
 ## Integration API
 
 Server-side extensions may implement `com.powers.api.v1.PowersExtension` and expose it through the
@@ -44,9 +49,11 @@ cast authority and pass range, lifetime, safe-zone, protection, collision, energ
 budgets before commit. See [API v1 integration](docs/development/integration-api-v1.md)
 and the independently compiled `src/exampleExtension` compatibility mod.
 
+</details>
+
 ## First awakening and controls
 
-Each persistent player receives three distinct allegiance-compatible innate powers on first join and one non-duplicating vanilla written guide, **POWERS: First Awakening**. A full inventory drops the guide safely at the player instead of losing it.
+Your starting powers depend on your allegiance. Rejoining the world won’t give you a second guidebook.
 
 | Input | Action |
 | --- | --- |
@@ -430,6 +437,9 @@ Quest telemetry stores bounded, anonymous Light/Dark completion durations and ro
 
 The accepted PRG-001 campaign used 20 real Fabric clients on commit `751b3bc`. Median cumulative progression was 8.17 hours for Light and 7.50 hours for Darkness; p90 was 9.33 and 8.47 hours. Every live rank interval exceeded five minutes. The complete 20-row publication and balance rationale are in [the PRG-001 evidence bundle](docs/verification/evidence/2026-08-14-prg-001-751b3bc/README.md).
 
+<details>
+<summary>Server configuration, performance and datapacks</summary>
+
 ## Configuration
 
 The server file uses schema version 4. Values are sanitized at load; `/powers reload` reapplies policy and reports each bounded original-to-sanitized delta, reason, and active revision. Credentials, free-form strings, and safe-zone coordinates are represented only by redacted summaries.
@@ -523,6 +533,8 @@ The exact generated appendices are:
 - [Lifecycle matrix](docs/interactions/lifecycle-matrix.csv): all 672 form/source/termination outcomes.
 - [System catalogue](docs/interactions/system-catalogue.md): collision and runtime systems.
 - [Requirement matrix](docs/verification/final-requirement-matrix.md) lists the checks for each feature.
+
+</details>
 
 ## Verification status
 
