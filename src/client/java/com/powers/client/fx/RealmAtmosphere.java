@@ -6,6 +6,7 @@ import com.powers.realm.worldgen.BeaconIsland;
 import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.PineRing;
+import com.powers.realm.worldgen.StillwaterHollow;
 import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.SeaTemple;
 import com.powers.realm.worldgen.StillSea;
@@ -172,7 +173,8 @@ public enum RealmAtmosphere {
 			if (sea < 1) {
 				scale *= (1 - Math.max(BeyondMeadow.weight(eye.x, eye.z),BeaconIsland.weight(eye.x, eye.z)))
 						* (1 - SeaTemple.weight(eye.x, eye.z)) * (1 - PinkGlen.weight(eye.x,eye.z))
-						* (1 - FurnaceReach.weight(eye.x,eye.z)) * (1 - PineRing.weight(eye.x,eye.z));
+						* (1 - FurnaceReach.weight(eye.x,eye.z)) * (1 - PineRing.weight(eye.x,eye.z))
+						* (1 - StillwaterHollow.weight(eye.x,eye.z));
 				if (scale < .01) return;
 			}
 		}

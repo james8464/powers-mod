@@ -41,7 +41,7 @@ public final class StillSea {
 		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
 		return t * t * (3 - 2 * t) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z))
 				* (1 - SeaTemple.weight(x,z)) * (1 - PinkGlen.weight(x,z))
-				* (1 - FurnaceReach.weight(x,z)) * (1 - PineRing.weight(x,z));
+				* (1 - FurnaceReach.weight(x,z)) * (1 - PineRing.weight(x,z)) * (1 - StillwaterHollow.weight(x,z));
 	}
 
 	static boolean paint(RealmLandscape land) {

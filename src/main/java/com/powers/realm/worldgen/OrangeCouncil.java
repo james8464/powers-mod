@@ -57,7 +57,7 @@ final class OrangeCouncil {
 		int grade=rise(d)+(int)Math.round((25-rise(d))*(1-ease(shop/7.))*ease((Math.abs(u-346)-3)/4.));
 		int y=grade+(int)Math.round((slope(u,d,wild)-grade)*t
 				+(roll*3+tuft)*4*t*(1-t));
-		if (OrchardCut.terrain(c,x,z,y,seed)) return true;
+		if (OrchardCut.terrain(c,x,z,y,seed) || CopperGarden.terrain(c,x,z,y,seed)) return true;
 		KingdomLandscape.hillside(c,1,x,z,y,seed,false);
 		if (path<=2) {
 			boolean step=d>=256 && rise(d-1)>y;

@@ -39,6 +39,31 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void returnFromStillwaterDistinguishesThreeFloorsAndTheVisit() {
+		var none=List.<String>of();
+		var heard=List.of("stillwater_return_wake","ferry_unpaired_lamp");
+		assertTrue(ask(Topic.CROSSING,"How do I get to Stillwater Hollow?",none).contains("83, 88, -4523"));
+		assertTrue(ask(Topic.CROSSING,"Where are the catacombs?",none).contains("Emberwatch"));
+		assertTrue(ask(Topic.WARD,"Where's the bedside bell?",none).contains("Emberwatch"));
+		assertTrue(ask(Topic.WARD,"How do we help the seventh miner?",List.of("ferry_released")).contains("827, 89"));
+		assertTrue(ask(Topic.WARD,"Where's the empty bed?",List.of("ferry_released","copper_ward_stone")).contains("818, 95"));
+		assertTrue(ask(Topic.WARD,"How do I use the ward bell?",List.of("copper_ward_bell")).contains("30 seconds"));
+		assertTrue(ask(Topic.SHIP,"How do I repair the ferry mural?",List.of("copper_ward_bell")).contains("garden"));
+		assertEquals(Topic.SHIP,nearby("Which window?",-4325,49,-579));
+		assertEquals(Topic.CROSSING,nearby("Which torch?",-4325,50,-510));
+		assertEquals(Topic.PRACTICE,nearby("What next?",-4352,78,-517));
+		assertEquals(Topic.CROSSING,nearby("Which shore?",-5418,76,-657));
+		assertEquals(Topic.WARD,nearby("What do I do with this cobblestone?",827,90,-4406));
+		assertEquals(Topic.NONE,nearby("Which torch?",827,90,-4406));
+		assertEquals(Topic.NONE,topic("Take me to Stillwater Hollow"));
+		assertEquals(Topic.NONE,topic("Strike the seventh miner with lightning"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.CROSSING,"What now?",none,true,-5418,76,-657).contains("split oak"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.CROSSING,"What now?",heard,true,-5418,76,-657).contains("lodestone"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.CROSSING,"Which switch?",heard,true,-4325,50,-510).contains("-4329"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.CROSSING,"How do we get out?",heard,true,-4325,50,-510).contains("stairs"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.CROSSING,"What now?",heard,false,-4325,50,-510).contains("Emberwatch"));
+	}
+
 	@Test void rescueAndStudioFollowProgressAndKeepCombatOrdersFree() {
 		assertTrue(ask(Topic.FURNACE,"Where is Furnace Reach?",List.of()).contains("Ember Lodge"));
 		assertTrue(ask(Topic.PRACTICE,"How do I practise lightning?",List.of()).contains("83, 88, -4523"));

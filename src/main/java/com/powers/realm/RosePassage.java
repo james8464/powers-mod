@@ -8,6 +8,9 @@ import com.powers.power.travel.TravelKind;
 import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.IrisfallMarket;
 import com.powers.realm.worldgen.PineRing;
+import com.powers.realm.worldgen.CopperGarden;
+import com.powers.realm.worldgen.PineCatacombs;
+import com.powers.realm.worldgen.StillwaterHollow;
 import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RoseGate;
@@ -30,7 +33,12 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
-		PINES(PineRing.LANDING,Blocks.LODESTONE,"Follow the lights up to the dome. Use the stone button on the floor to practise lightning. Touch this lodestone to return."),
+		LAKE(StillwaterHollow.LANDING,Blocks.LODESTONE,"Stillwater Hollow. Walk north to the water. Follow the west shore to the split oak. Touch the black seat empty-handed. Crouch and touch it to escape to Emberwatch. Use this lodestone to return."),
+		JETTY(PineRing.LANDING,Blocks.LODESTONE,"Pine Ring. The copper bench on the east bank returns you to the lake."),
+		MAZE(PineCatacombs.ARRIVAL,Blocks.CHISELED_COPPER.waxed().exposed(),"I walked out of this room once. Keep the wall on your right. Count the torches in pairs. Crouch and touch the copper floor to get back."),
+		SHIP(PineCatacombs.SEAL,Blocks.CHISELED_COPPER.waxed().exposed(),FerryMending.HOW),
+		WARD(CopperGarden.ARRIVAL,Blocks.LODESTONE,"Coppercross. Look east for a seat beneath the oak. Someone left you a stone."),
+		PINES(PineRing.LANDING,Blocks.LODESTONE,"Follow the lights up to the dome for lightning practice. The copper bench northeast of here leads to Stillwater Hollow. Touch this lodestone to return."),
 		RANGE(new BlockPos(ColourKingdom.RED.x()+75,86,ColourKingdom.RED.z()-300),Blocks.CUT_COPPER.waxed().exposed(),"The middle target will take you back to the pines."),
 		FURNACE(FurnaceReach.LANDING,Blocks.LODESTONE,"Furnace Reach. Read the black button where the tunnel ends. Touch this lodestone to leave."),
 		CRYPT(ChamberGifts.RED.offset(0,-1,3),Blocks.SPRUCE_PLANKS,"Ember Lodge. The stairs are behind you."),
@@ -86,9 +94,12 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
+		if (path==Path.SHIP) return CopperWardVisit.board(player,source);
+		if (LastCrossing.path(path)) return LastCrossing.valid(player,source,path);
 		if (path==Path.PINES) return source.equals(BULLSEYE) && level.getBlockState(source).is(Blocks.TARGET)
 				&& level.getBlockState(source.above()).is(Blocks.REDSTONE_LAMP);
-		if (path==Path.RANGE) return source.equals(PineRing.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
+		if (path==Path.RANGE) return source.equals(PineRing.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE)
+				|| LastCrossing.escape(player,source);
 		if (path==Path.FURNACE) return EmberRescue.crypt(player,source);
 		if (path==Path.CRYPT) return source.equals(FurnaceReach.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
 		if (path==Path.SEA) return level.getBlockState(source).is(Blocks.LODESTONE);
@@ -119,12 +130,27 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 				&& SafeDestinationResolver.validateExact(p,l,Vec3.atCenterOf(source),TravelKind.CRYSTAL).allowed();
 	}
 
+	private float facing() {
+		return switch (path) {
+			case SEA -> -90;
+			case MAZE -> 90;
+			case WARD -> -44;
+			case LAKE -> 12;
+			default -> 180;
+		};
+	}
+
 	private void arrive(MinecraftServer server,UUID id) {
 		var p=player;
 		if (server.getPlayerList().getPlayer(id)!=p || !TravelChunkLoader.owns(id,ROUTE)) return;
-		var at=valid() ? RealmTether.landing(p,path.destination,path.marker) : null;
+		Block marker=path.marker;
+		if ((path==Path.MAZE || path==Path.SHIP) && LoadedChunks.contains(p.level(),path.destination)) {
+			var copper=p.level().getBlockState(path.destination).getBlock();
+			if (LastCrossing.stamped(copper)) marker=copper;
+		}
+		var at=valid() ? RealmTether.landing(p,path.destination,marker) : null;
 		if (at==null || p.teleport(new TeleportTransition(p.level(),at,Vec3.ZERO,
-				path==Path.SEA?-90:180,path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
+				facing(),path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
 			failed(server,id);
 			return;
 		}

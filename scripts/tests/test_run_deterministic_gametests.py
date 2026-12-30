@@ -52,7 +52,12 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(669, len(registered))
+        self.assertEqual(674, len(registered))
+        self.assertIn("powers-gametest:copper_ward_visit_game_tests_replacement_stone_and_only_effective_paid_calls", registered)
+        self.assertIn("powers-gametest:copper_ward_visit_game_tests_six_knocks_and_one_private_answer", registered)
+        self.assertIn("powers-gametest:copper_ward_visit_game_tests_testing_skips_the_crossing_but_cannot_reach_through_walls_or_override_claims", registered)
+        self.assertIn("powers-gametest:last_crossing_game_tests_the_wrong_crossing_leaves_an_exit_and_the_right_one_needs_awitness", registered)
+        self.assertIn("powers-gametest:ferry_mending_game_tests_one_shared_pane_remembers_each_mender", registered)
         self.assertIn("powers-gametest:ferryman_guard_game_tests_one_call_buys_two_bolts_or_eight_seconds", registered)
         self.assertIn("powers-gametest:ferryman_guard_game_tests_locked_blocked_or_unpaid_calls_do_not_spend_or_cast", registered)
         self.assertIn("powers-gametest:ferryman_guard_game_tests_the_caller_cannot_replace_an_existing_ward_or_ignore_consent_or_proxy_claims", registered)

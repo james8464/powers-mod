@@ -138,6 +138,10 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The Pine Ring](docs/quality/furnace-reach.md#five-strikes-in-the-pines)** · Touch the middle archery target at **83, 88, −4523** empty-handed. Follow the lamps north. Practise five Lightning Strikes in one minute with either sword or your own power. Only you see your marks. The south dock takes you back.
 
+**[Stillwater Hollow](docs/quality/stillwater-hollow.md)** · On the Pine Ring jetty, tap the copper bench at **−4341, 80, −550** empty-handed. Walk north and follow the west shore to the split oak. Touch the black seat. Return to the lodestone and use it standing to enter the catacombs. Keep right. Find the torch without a partner, throw the lever and touch the copper tile.
+
+**[The seventh visitor](docs/quality/stillwater-hollow.md#the-bedside-bell)** · In Coppercross, touch the carved stone beneath the oak at **827, 89, −4406** with an empty hand. Hold the keepsake or any cobblestone to ring the bedside bell. Later, ring it with Orange to heal two hearts. Crouch to include up to seven nearby allies. Without teams, both crouch. Return to the garden, crouch and tap the carved stone empty-handed to mend the ship’s dark window.
+
 **[The Ferryman’s guard](docs/quality/furnace-reach.md#the-ferrymans-guard)** · After the lantern answers at noon, crouch and use Light on it at **21, 66, −3026**. The caller and up to seven allies on the Hub platform receive a ten-point ward for up to eight seconds. Guests without a team can crouch to opt in. The lamp rests for thirty seconds.
 
 **[Pink Glen and Irisfall](docs/quality/pink-glen.md)** · Touch the pink flower at **43, 64, 928** on the Still Sea empty-handed. In the glen, drop pink dye in front of the pink sheep. Back up three blocks and face her. When she takes it, walk north through the arch. Try the five market buttons empty-handed. Follow the south road to **Z −3853**, then take the lamps uphill to the lectern. Read it empty-handed. Make the promise in the garden to earn Violet. Each visitor earns their own passage and gift.

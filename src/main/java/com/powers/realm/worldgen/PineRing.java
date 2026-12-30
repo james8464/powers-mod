@@ -48,6 +48,7 @@ public final class PineRing {
 		PineCopse.paint(c);
 		if (c.near(-29,-29,29,29)) PineCourt.paint(c);
 		if (c.near(-12,20,12,104)) PineWalk.paint(c);
+		PineCatacombs.paint(c);
 		return true;
 	}
 

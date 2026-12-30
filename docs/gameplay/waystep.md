@@ -57,6 +57,14 @@ Walk or sprint along a colour until the gate strikes lightning at your feet. A s
 
 [Pink Glen](../quality/pink-glen.md) begins on the Still Sea at **43, 64, 928**. Touch the pink flower with an empty hand. The lodestone at **−1900, 78, 952** takes you back. To reach Irisfall, drop pink dye in front of the pink sheep, step back three blocks and watch. Each visitor makes a separate offering. Walk north through the open arch. Three landing spaces serve the quay at **−1171, 65, −3957**. Amethyst, an obstructed landing or a protected site can stop the crossing.
 
+### Stillwater Hollow
+
+In Emberwatch touch the middle target at **83, 88, −4523** empty-handed. At the Pine Ring follow the east side of the jetty to the copper bench at **−4341, 80, −550**. Use it empty-handed to visit the [lake and catacombs](../quality/stillwater-hollow.md).
+
+* **Lake** — Crouch and touch the arrival lodestone to return to the jetty. Crouch and touch the black seat under the split oak to leave directly for Emberwatch.
+* **Catacombs** — Crouch and tap the copper floor of the cell to return to the jetty. The stairs at **−4334, 50, −510** also lead to the surface. Turn south there.
+* **Coppercross** — After ringing the bedside bell, crouch and touch the carved sandstone at **827, 89, −4406** with an empty hand to return to the ship. The copper tile at **−4325, 50, −572** brings you back to the garden.
+
 ### Operator viewpoints
 
 Use Spectator for elevated viewpoints and Creative or Survival to exercise crossings. The new terrain appears in fresh chunks. No construction or repair job runs when a player arrives.

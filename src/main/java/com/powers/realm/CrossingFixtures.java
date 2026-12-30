@@ -1,0 +1,72 @@
+package com.powers.realm;
+
+import com.powers.realm.worldgen.CopperGarden;
+import com.powers.realm.worldgen.PineCatacombs;
+import com.powers.realm.worldgen.PineRing;
+import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.realm.worldgen.StillwaterHollow;
+import com.powers.testing.TestingOverrides;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import static com.powers.realm.worldgen.PineCatacombs.SEAL;
+import static com.powers.realm.worldgen.PineCatacombs.SWITCH;
+import static com.powers.realm.worldgen.PineCatacombs.TORCH;
+
+/** Keep a single visitor from stranding the next party. A replacement block remains removable. */
+final class CrossingFixtures {
+	private static final Map<BlockPos,Block> FIXED=fixtures();
+
+	private CrossingFixtures() {}
+
+	private static Map<BlockPos,Block> fixtures() {
+		var blocks=new HashMap<BlockPos,Block>();
+		var range=RosePassage.Path.RANGE.destination;
+		blocks.put(range,Blocks.CUT_COPPER.waxed().exposed());
+		blocks.put(range.offset(0,2,-7),Blocks.TARGET);
+		blocks.put(range.offset(0,3,-7),Blocks.REDSTONE_LAMP);
+		blocks.put(PineRing.LANDING,Blocks.LODESTONE);
+		blocks.put(StillwaterHollow.LANDING,Blocks.LODESTONE);
+		blocks.put(StillwaterHollow.SEAT,Blocks.POLISHED_BLACKSTONE_STAIRS);
+		blocks.put(StillwaterHollow.SEAT.west().above(),Blocks.CHISELED_POLISHED_BLACKSTONE);
+		blocks.put(PineCatacombs.ARRIVAL.below(),Blocks.LODESTONE);
+		blocks.put(TORCH,Blocks.REDSTONE_WALL_TORCH);
+		blocks.put(TORCH.east(),Blocks.CHISELED_STONE_BRICKS);
+		blocks.put(SWITCH,Blocks.LEVER);
+		blocks.put(SWITCH.below(),Blocks.POLISHED_BLACKSTONE);
+		for (int i=1;i<=4;i++) {
+			blocks.put(SWITCH.north(i),Blocks.REDSTONE_WIRE);
+			blocks.put(SWITCH.north(i).below(),Blocks.RED_NETHER_BRICKS);
+		}
+		blocks.put(SWITCH.north(5),Blocks.REDSTONE_LAMP);
+		blocks.put(SEAL.below(),Blocks.LODESTONE);
+		blocks.put(FerryMending.PANE.above(),Blocks.STRIPPED_DARK_OAK_WOOD);
+		blocks.put(FerryMending.PANE.north(),Blocks.OCHRE_FROGLIGHT);
+		blocks.put(CopperGarden.ARRIVAL,Blocks.LODESTONE);
+		blocks.put(CopperGarden.SEAT,Blocks.DARK_OAK_STAIRS);
+		blocks.put(CopperGarden.STONE,Blocks.CHISELED_SANDSTONE);
+		blocks.put(CopperGarden.BELL,Blocks.BELL);
+		blocks.put(CopperGarden.BELL.below(),Blocks.STRIPPED_OAK_WOOD);
+		blocks.put(CopperGarden.BELL.offset(2,-1,0),Blocks.BED.orange());
+		blocks.put(CopperGarden.BELL.offset(2,-1,1),Blocks.BED.orange());
+		return Map.copyOf(blocks);
+	}
+
+	static void initialize() {
+		PlayerBlockBreakEvents.BEFORE.register((level,p,pos,state,entity) ->
+				RealmAtlas.of(level)!=RealmAtlas.BETWEEN || !fixed(pos,state.getBlock())
+						|| p.isCreative() || TestingOverrides.unrestricted(p.getUUID()));
+	}
+
+	private static boolean fixed(BlockPos pos,Block block) {
+		if (FIXED.get(pos)==block) return true;
+		if (FerryMending.PANE.equals(pos)) return block==Blocks.CRACKED_STONE_BRICKS || block==Blocks.STAINED_GLASS.orange();
+		return (pos.equals(SEAL) || pos.equals(PineCatacombs.ARRIVAL) || pos.equals(PineCatacombs.BENCH))
+				&& LastCrossing.stamped(block);
+	}
+}

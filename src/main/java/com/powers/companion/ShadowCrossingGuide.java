@@ -1,0 +1,91 @@
+package com.powers.companion;
+
+import com.powers.companion.ShadowFieldGuide.Topic;
+import com.powers.realm.CopperWardVisit;
+import com.powers.realm.LastCrossing;
+import com.powers.realm.worldgen.StillwaterHollow;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+import static com.powers.companion.ShadowFieldGuide.normalize;
+import static com.powers.companion.ShadowJourneyGuide.OUT;
+
+final class ShadowCrossingGuide {
+	private static final Pattern CROSSING=Pattern.compile("\\b(?:still ?water(?: hollow)?|last crossing|split oak|black seat|pine catacombs|catacombs|"
+			+"copper bench|ferry (?:vault|maze|relay|passenger)|(?:lonely|unpaired|lone|odd|single) (?:red(?:stone)? )?torch|seventh passenger)\\b");
+	private static final Pattern SHIP=Pattern.compile("\\b(?:ferry mural|cracked (?:window|pane|brick)|seventh (?:light|window)|(?:fix|repair|mend) (?:the )?(?:ship|mural|ferry|window))\\b");
+	private static final Pattern WARD=Pattern.compile("\\b(?:bedside bell|coppercross (?:ward|bell|garden)|seventh miner(?:'s stone)?|empty bed"
+			+"|orange infirmary|ward bell|cobblestone (?:at|for) the bell|healing bell)\\b");
+	private static final Pattern DETAIL=Pattern.compile("(?:(?:which|what) (?:torch|switch|lever|light|stone|side|shore|way|seat|tree|wall)"
+			+"|where(?: is|'s) (?:the )?(?:tree|seat|torch|lever|bench|cell|relay|boat|lodestone)|how do (?:i|we) get back)[?!. ]*");
+	private static final Pattern VISIT=Pattern.compile("(?:(?:what|which) (?:hand|stone|bed|bell)|what (?:do|should|can) (?:i|we) "
+			+"(?:hold|bring|do with (?:this|the) (?:stone|cobblestone))|how (?:do|can) (?:i|we) (?:share|heal|ring it|heal (?:them|him|her|us|my friend))"
+			+"|where(?: is|'s) (?:the )?(?:bell|ward|bench|bed|garden|stone))[?!. ]*");
+	private static final Pattern HUNT=Pattern.compile("\\b(?:honey hill|ransom note|copper hunt|orange gallery|art hall|public mine|coppercross mine|stolen paint|the (?:three locks|prison levers))\\b");
+	private static final Pattern PINE=Pattern.compile("\\b(?:pine ring|training (?:arena|dome|ring)|lightning (?:practice|drill|lesson)|practi[cs]e (?:with )?lightning)\\b");
+	private static final Pattern FURNACE=Pattern.compile("\\b(?:furnace reach|furnace (?:rescue|bridge|lever|lab)|ember rescue|quiet teleport|stolen voice|orange socket)\\b");
+	private static final Pattern GUARDIAN=Pattern.compile("\\b(?:ferryman(?:'s)? (?:ward|guard|shield)|(?:wake|summon|activate) (?:the )?(?:ferryman|guardian)|protect (?:our|my) bod(?:y|ies))\\b");
+
+	private ShadowCrossingGuide() {}
+
+	static boolean guides(Topic t) {
+		return t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+	}
+
+	static Topic topic(String q) {
+		return SHIP.matcher(q).find() ? Topic.SHIP : CROSSING.matcher(q).find() ? Topic.CROSSING : WARD.matcher(q).find() ? Topic.WARD
+				: HUNT.matcher(q).find() ? Topic.HUNT
+				: PINE.matcher(q).find() ? Topic.PRACTICE
+				: FURNACE.matcher(q).find() ? Topic.FURNACE : GUARDIAN.matcher(q).find() ? Topic.GUARDIAN
+				: Topic.NONE;
+	}
+
+	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (aboard(x,y,z) && q.matches("(?:what do (?:i|we) do with (?:this|the) (?:stone|cobblestone)|which (?:window|brick|pane))[?!. ]*")) return Topic.SHIP;
+		if ((StillwaterHollow.weight(x,z)>.01 || x>=-4361 && x< -4299 && z>=-586 && z< -487 && y>=46 && y<76)
+				&& (next || OUT.matcher(q).matches() || DETAIL.matcher(q).matches())) return Topic.CROSSING;
+		if (x>=793 && x<836 && z>=-4422 && z< -4340 && y>=83 && y<112
+				&& (next || VISIT.matcher(q).matches())) return Topic.WARD;
+		if ((x>800 && x<870 && z>=-4210 && z< -4130 || x>=1055 && x<=1154 && z>-3915 && z< -3852
+				|| Math.hypot(x-1482,z+4278)<34) && (next || q.matches("(?:which (?:switch|lever|floor)|what (?:do i brush|order)|where is the (?:gravel|rose))[?!. ]*")))
+			return Topic.HUNT;
+		if (Math.hypot(x+4352,z+614)<150 && (next || OUT.matcher(q).matches())) return Topic.PRACTICE;
+		if (nearFurnace(x,z) && y>=56 && y<=105 && (next || OUT.matcher(q).matches()
+				|| q.matches("(?:where (?:is|are) the (?:stairs|glass|switch|lever)|what do i hold|which hand)[?!. ]*")))
+			return Topic.FURNACE;
+		return Topic.NONE;
+	}
+
+	private static boolean aboard(double x,double y,double z) {
+		return x>=-4335 && x< -4314 && z>=-583 && z< -561 && y>=48 && y<61;
+	}
+
+	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.CROSSING) {
+			String q=normalize(question);
+			boolean leave=OUT.matcher(q).matches() || q.contains("get back") || q.contains("escape") || q.contains("get out") || q.startsWith("how do i leave");
+			return LastCrossing.guide(log,middle?x:0,y,middle?z:0,leave);
+		}
+		if (topic==Topic.SHIP) return com.powers.realm.FerryMending.guide(log,middle && aboard(x,y,z));
+		if (topic==Topic.WARD) return CopperWardVisit.guide(log);
+		if (topic == Topic.HUNT) return com.powers.realm.CopperHunt.guide(log);
+		if (topic == Topic.PRACTICE) return pine(log,middle,x,z);
+		if (topic == Topic.FURNACE) return furnace(question,log,middle,x,z);
+		if (topic == Topic.GUARDIAN) return com.powers.realm.FerrymanGuard.guide(log);
+		return "";
+	}
+
+	private static String pine(List<String> log,boolean middle,double x,double z) {
+		if (!middle || Math.hypot(x+4352,z+614)>150) return "Emberwatch Academy. Touch the middle archery target at 83, 88, -4523 empty-handed. That opens the Pine Ring.";
+		return com.powers.realm.PineLesson.guide(log)+" The south dock takes you home. East bank for Stillwater.";
+	}
+
+	private static boolean nearFurnace(double x,double z) {
+		return x>=-3240 && x< -3159 && z>=830 && z<1028;
+	}
+
+	private static String furnace(String q,List<String> log,boolean middle,double x,double z) {
+		return com.powers.realm.EmberRescue.guide(log,middle && nearFurnace(x,z),OUT.matcher(normalize(q)).matches());
+	}
+}

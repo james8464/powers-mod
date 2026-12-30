@@ -22,7 +22,7 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 
 /** Questions about the owner's route. A short follow-up needs a nearby landmark in Middleworld. */
 final class ShadowJourneyGuide {
-	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
+	private static final Pattern BARE=Pattern.compile("(?:the )?(?:stillwater(?: hollow)?|last crossing|pine catacombs|bedside bell|coppercross ward|sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
 			+"|pink sheep|pink glen|rose gate|violet market|fusion bench|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
 	private static final Pattern GLEN=Pattern.compile("\\b(?:pink (?:sheep|glen|dye|arch|gate)|rose gate|irisfall (?:market|promise|lectern|garden)"
@@ -55,10 +55,7 @@ final class ShadowJourneyGuide {
 	private static final Pattern FIELD=Pattern.compile("(?:where(?:'s| is) (?:the )?(?:guest|table|allay|lapis|guide|white flower)"
 			+"|where did (?:the (?:guide|allay)|she|it) go|what (?:is the lapis for|do i do with (?:the|this) lapis)"
 			+"|how do i (?:talk to the guest|ask a question|wake the guide)|which (?:seat|chair))[?!. ]*");
-	private static final Pattern HUNT=Pattern.compile("\\b(?:honey hill|ransom note|copper hunt|orange gallery|art hall|public mine|coppercross mine|stolen paint|the (?:three locks|prison levers))\\b");
-	private static final Pattern PINE=Pattern.compile("\\b(?:pine ring|training (?:arena|dome|ring)|lightning (?:practice|drill|lesson)|practi[cs]e (?:with )?lightning)\\b");
-	private static final Pattern FURNACE=Pattern.compile("\\b(?:furnace reach|furnace (?:rescue|bridge|lever|lab)|ember rescue|quiet teleport|stolen voice|orange socket)\\b");
-	private static final Pattern GUARDIAN=Pattern.compile("\\b(?:ferryman(?:'s)? (?:ward|guard|shield)|(?:wake|summon|activate) (?:the )?(?:ferryman|guardian)|protect (?:our|my) bod(?:y|ies))\\b");
+
 	private static final Pattern LAMP=Pattern.compile("\\b(?:borrowed light|bench of light|light bench|ferryman(?:'s)? (?:lamp|lantern)"
 			+"|lamp (?:under the ferryman|at noon)|gold (?:floor|pad) at the hub|concord clock|next (?:unread )?light memory)\\b");
 	private static final Pattern BEACON=Pattern.compile("\\b(?:quiet exit|beacon (?:coast|island|pier|sewer|lab(?:oratory)?|shelter)"
@@ -79,7 +76,7 @@ final class ShadowJourneyGuide {
 	private static final Pattern BELOW=Pattern.compile("(?:(?:which way|how (?:do|can) (?:i|we) get) (?:down|to the (?:floor|gold|bottom))"
 			+"|where(?:'s| is| are) (?:the )?(?:stairs|next flight|gold|way down)|which stairs)[?!. ]*");
 
-	private static final Pattern OUT=Pattern.compile("(?:which way (?:up|out)|where(?:'s| is) (?:the )?(?:exit|way out)"
+	static final Pattern OUT=Pattern.compile("(?:which way (?:up|out)|where(?:'s| is) (?:the )?(?:exit|way out)"
 			+"|how (?:do|can) (?:i|we) (?:leave|get (?:back up|out)|escape))(?: (?:from |of )?(?:here|the sun hall|sun hall))?[?!. ]*");
 
 	private ShadowJourneyGuide() {}
@@ -152,10 +149,7 @@ final class ShadowJourneyGuide {
 	}
 
 	static String route(Topic topic,String question,List<String> log,boolean middle,double x,double z) {
-		if (topic == Topic.HUNT) return com.powers.realm.CopperHunt.guide(log);
-		if (topic == Topic.PRACTICE) return pine(log,middle,x,z);
-		if (topic == Topic.FURNACE) return furnace(question,log,middle,x,z);
-		if (topic == Topic.GUARDIAN) return com.powers.realm.FerrymanGuard.guide(log);
+		if (ShadowCrossingGuide.guides(topic)) return ShadowCrossingGuide.answer(topic,question,log,middle,x,80,z);
 		if (topic == Topic.SWORD_WATCH) return sword(question,log);
 		if (topic == Topic.FAVOURS) return favours(question,log);
 		if (topic == Topic.BORROWED_LIGHT) return com.powers.realm.FerrymanLamp.guide(log);
@@ -178,11 +172,9 @@ final class ShadowJourneyGuide {
 				: FUSION.matcher(q).find() ? Topic.FUSION
 				: TIDE.matcher(q).find() ? Topic.TIDE
 				: RIVER.matcher(q).find() ? Topic.RIVER
-				: HUNT.matcher(q).find() ? Topic.HUNT
-				: PINE.matcher(q).find() ? Topic.PRACTICE
-				: FURNACE.matcher(q).find() ? Topic.FURNACE : GUARDIAN.matcher(q).find() ? Topic.GUARDIAN
 				: LAMP.matcher(q).find() ? Topic.BORROWED_LIGHT
 				: MEADOW.matcher(q).find() ? Topic.MEADOW : BEACON.matcher(q).find() ? Topic.BEACON : Topic.NONE;
+		if (t==Topic.NONE) t=ShadowCrossingGuide.topic(q);
 		if (t==Topic.SWORD_WATCH && ShadowCinderGuide.matches(q)) return Topic.NONE;
 		return t!=Topic.NONE && ShadowOrders.steps(q).size()==1 ? t : Topic.NONE;
 	}
@@ -191,30 +183,12 @@ final class ShadowJourneyGuide {
 		return Math.abs(x-1160.5)<50 && Math.abs(z+3212.5)<50 && y>=-11 && y<=54;
 	}
 
-	private static String pine(List<String> log,boolean middle,double x,double z) {
-		if (!middle || Math.hypot(x+4352,z+614)>150) return "Emberwatch Academy. Touch the middle archery target at 83, 88, -4523 empty-handed. That opens the Pine Ring.";
-		return com.powers.realm.PineLesson.guide(log)+" The south dock has a lodestone to get back.";
-	}
-
-	private static boolean nearFurnace(double x,double z) {
-		return x>=-3240 && x< -3159 && z>=830 && z<1028;
-	}
-
-	private static String furnace(String q,List<String> log,boolean middle,double x,double z) {
-		return com.powers.realm.EmberRescue.guide(log,middle && nearFurnace(x,z),OUT.matcher(normalize(q)).matches());
-	}
-
 	static Topic nearby(String question,double x,double y,double z) {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
-		if ((x>800 && x<870 && z>=-4210 && z< -4130 || x>=1055 && x<=1154 && z>-3915 && z< -3852
-				|| Math.hypot(x-1482,z+4278)<34) && (next || q.matches("(?:which (?:switch|lever|floor)|what (?:do i brush|order)|where is the (?:gravel|rose))[?!. ]*")))
-			return Topic.HUNT;
-		if (Math.hypot(x+4352,z+614)<150 && (next || OUT.matcher(q).matches())) return Topic.PRACTICE;
-		if (nearFurnace(x,z) && y>=56 && y<=105 && (next || OUT.matcher(q).matches()
-				|| q.matches("(?:where (?:is|are) the (?:stairs|glass|switch|lever)|what do i hold|which hand)[?!. ]*")))
-			return Topic.FURNACE;
+		var passage=ShadowCrossingGuide.nearby(q,x,y,z,next);
+		if (passage!=Topic.NONE) return passage;
 		if (y>=64 && y<=71 && x>=-4 && x<6 && z>=-3043 && z< -3026
 				&& (next || q.matches("(?:which (?:chest|colour|one|stone|crystal)|what am i missing|how many left)[?!. ]*"))) return Topic.FUSION;
 		if ((atGlen(x,z) || atIrisfall(x,z)) && (next || OUT.matcher(q).matches()
@@ -260,10 +234,7 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
-		if (t==Topic.HUNT) return com.powers.realm.CopperHunt.guide(PlayerPowers.get(owner).realmMemories());
-		if (t==Topic.PRACTICE) return pine(PlayerPowers.get(owner).realmMemories(),middle,x,z);
-		if (t==Topic.FURNACE) return furnace(question,PlayerPowers.get(owner).realmMemories(),middle,x,z);
-		if (t==Topic.GUARDIAN) return com.powers.realm.FerrymanGuard.guide(PlayerPowers.get(owner).realmMemories());
+		if (ShadowCrossingGuide.guides(t)) return ShadowCrossingGuide.answer(t,question,PlayerPowers.get(owner).realmMemories(),middle,x,y,z);
 		if (t==Topic.FUSION) return com.powers.realm.PrismFusion.guide(owner);
 		if (t==Topic.GLEN) return glen(question,PlayerPowers.get(owner).realmMemories(),middle,x,z);
 		if (t==Topic.TIDE) return tide(question,PlayerPowers.get(owner).realmMemories(),middle,x,y,z);

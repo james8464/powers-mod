@@ -125,7 +125,7 @@ public final class FerrymanGuard {
 				&& feet.getY()>=65 && feet.getY()<=68;
 	}
 
-	private static boolean present(ServerPlayer p) {
+	static boolean present(ServerPlayer p) {
 		return p.isAlive() && !p.isRemoved() && !p.hasDisconnected() && !p.isSpectator()
 				&& p.onGround() && !p.isPassenger() && !p.isVehicle() && !p.isSleeping()
 				&& !p.getAbilities().flying && !MagicUseGate.timeLocked(p) && RealmTether.capture(p).matches(p);
@@ -133,7 +133,7 @@ public final class FerrymanGuard {
 
 	// The normal forcefield also intercepts blows to a travelling mind's
 	// vulnerable body. Check that location without loading a remote chunk.
-	private static boolean bodyAllowed(ServerPlayer caster,ServerPlayer guest) {
+	static boolean bodyAllowed(ServerPlayer caster,ServerPlayer guest) {
 		var id=BodyProxyManager.bodyIdForOwner(guest.getUUID());
 		if (id==null) return true;
 		for (var level:caster.level().getServer().getAllLevels()) {
@@ -143,7 +143,7 @@ public final class FerrymanGuard {
 		return false;
 	}
 
-	private static boolean permitted(ServerPlayer caster,ServerLevel level,LivingEntity target) {
+	static boolean permitted(ServerPlayer caster,ServerLevel level,LivingEntity target) {
 		var pos=target.blockPosition();
 		return LoadedChunks.contains(level,pos) && level.getWorldBorder().isWithinBounds(pos)
 				&& !PowerProtection.isSafeZone(level,target.position()) && !AmethystDampening.blocksPowerImpact(target)
