@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -23,6 +24,35 @@ class KingdomPopulationTest {
 	static {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();
+	}
+
+	@Test
+	void theBirchFoldHasTwoDryBedsAClosedGateAndAClearApproachInTheFinishedHub() {
+		var gate = KingdomDefenderPosts.BIRCH_GATE;
+		assertEquals(new BlockPos(83,65,-3089),gate);
+		var pen = KingdomPopulationTerrain.doorways(gate.offset(-3,0,-5),gate.east(3));
+		for (int x=-3;x<=3;x++) for (int z=-5;z<=0;z++) {
+			var point = gate.offset(x,0,z);
+			assertEquals(gate.getX()>>4,point.getX()>>4);
+			assertEquals(gate.getZ()>>4,point.getZ()>>4);
+			var row = pen.get(point);
+			if (point.equals(gate)) {
+				assertTrue(row[1].is(Blocks.BIRCH_FENCE_GATE));
+				assertFalse(row[1].getValue(BlockStateProperties.OPEN));
+				assertTrue(row[2].isAir());
+			} else if (Math.abs(x)==3 || z==-5 || z==0) {
+				assertTrue(row[1].is(Blocks.BIRCH_FENCE),point::toString);
+			} else {
+				if (x==0 && z==-4) assertTrue(row[0].is(Blocks.WATER_CAULDRON));
+				else assertTrue(row[0].isSolidRender() || row[0].is(Blocks.MUD),point::toString);
+				if (x==-1 && z==-4) assertTrue(row[0].is(Blocks.HAY_BLOCK));
+				assertTrue(row[1].isAir() && row[2].isAir(),point::toString);
+			}
+		}
+		var lane = new HashMap<BlockPos,String>();
+		for (int i=1;i<=4;i++) lane.put(gate.south(i),"pen entrance");
+		for (int i=1;i<=10;i++) lane.put(gate.south(4).west(i),"path to the sail loft");
+		KingdomPopulationTerrain.check(lane);
 	}
 
 	@Test
@@ -73,7 +103,7 @@ class KingdomPopulationTest {
 			assertTrue(crossStreets.getMin() < crossStreets.getMax(), city.id() + " inner streets are flat");
 			assertTrue(outerWards.getMin() < outerWards.getMax(), city.id() + " outer wards are flat");
 		}
-		assertEquals(7 * 208 + 6 + 5, addresses.size());
+		assertEquals(7 * 208 + 8 + 6 + 5, addresses.size());
 		for (var post : KingdomDefenderPosts.posts()) {
 			assertNull(addresses.put(post.feet(), post.id()), post.id());
 		}
@@ -107,7 +137,11 @@ class KingdomPopulationTest {
 				int x = home.feet().getX() - k.x(), z = home.feet().getZ() - k.z();
 				assertTrue(Math.abs(x) > 8 || Math.abs(z - ColourKingdom.RETURN_Z) > 12, home.id());
 				cargo.add(KingdomPopulation.cargo(home));
-				if (home.workshop() != null) {
+				if (home.job() instanceof KingdomPopulation.Station) {
+					assertSame(ColourKingdom.RED, k);
+					assertFalse(home.terrace(), home.id());
+					workshops++;
+				} else if (home.workshop() != null) {
 					assertSame(home.workshop().market() ? ColourKingdom.YELLOW : ColourKingdom.ORANGE, k);
 					assertFalse(home.terrace(), home.id());
 					assertEquals(!home.id().equals("neighbour_yellow_scout"), home.eastWest(), home.id());
@@ -127,12 +161,47 @@ class KingdomPopulationTest {
 			}
 			assertTrue(cargo.size() >= 8, k.id());
 			assertEquals(112, lanes, k.id());
-			assertEquals(k == ColourKingdom.ORANGE ? 6 : k == ColourKingdom.YELLOW ? 5 : 0, workshops, k.id());
+			assertEquals(trades(k), workshops, k.id());
 			for (int i = 0; i < 4; i++) {
 				assertEquals(16, roads[i]);
 				assertEquals(8, wards[i]);
 			}
 		}
+	}
+
+	private static int trades(ColourKingdom k) {
+		return switch (k) {
+			case RED -> 8;
+			case ORANGE -> 6;
+			case YELLOW -> 5;
+			default -> 0;
+		};
+	}
+
+	@Test
+	void eachRedResidentHasARealWorkplaceAndStandingRoomInOneFinishedChunk() {
+		var expected = new HashMap<>(Map.of(
+				"clerk", Items.PAPER, "florist", Items.POPPY, "greengrocer", Items.CARROT, "ironmonger", Items.IRON_INGOT,
+				"surveyor", Items.SPYGLASS, "miller", Items.WHEAT, "dyer", Items.WOOL.red(), "baker", Items.BREAD));
+		var air = Blocks.AIR.defaultBlockState();
+		for (var home : KingdomPopulation.streets(ColourKingdom.RED)) {
+			if (!(home.job() instanceof KingdomPopulation.Station station)) continue;
+			assertSame(expected.remove(home.id().replace("neighbour_red_", "")), KingdomPopulation.cargo(home), home.id());
+			assertTrue(KingdomDistress.covers(ColourKingdom.RED, home.feet()));
+			var marker = station.marker();
+			assertEquals(home.feet().getX() >> 4, marker.getX() >> 4, home.id());
+			assertEquals(home.feet().getZ() >> 4, marker.getZ() >> 4, home.id());
+			var made = KingdomPopulationTerrain.doorway(marker);
+			assertTrue(station.present(made[1], made[2]), () -> home.id() + " missing " + marker + " found " + made[1]);
+			assertFalse(station.present(air, made[2]));
+			if (station.fixture() instanceof DoorBlock) {
+				assertTrue(station.present(made[1].cycle(DoorBlock.OPEN), made[2].cycle(DoorBlock.OPEN)));
+				assertFalse(station.present(made[1], air));
+			}
+			var position = KingdomPopulationTerrain.doorway(home.feet());
+			assertTrue(position[0].isSolidRender() && position[1].isAir() && position[2].isAir(), home.id());
+		}
+		assertTrue(expected.isEmpty(), expected::toString);
 	}
 
 	@Test
@@ -236,7 +305,7 @@ class KingdomPopulationTest {
 	void visitorRangeIsBoundedInThreeDimensionsAndEveryCityHasItsOwnStreetPlan() {
 		for (var city : ColourKingdom.ALL) {
 			var homes = KingdomPopulation.streets(city);
-			assertEquals(208 + (city == ColourKingdom.ORANGE ? 6 : city == ColourKingdom.YELLOW ? 5 : 0), homes.size());
+			assertEquals(208 + trades(city), homes.size());
 			var first = homes.getFirst();
 			assertTrue(first.near(first.feet().east(80)));
 			assertFalse(first.near(first.feet().west(81)));

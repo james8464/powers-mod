@@ -809,6 +809,8 @@
 	"boss.powers.first_vessel.title.world_suture": "World Suture",
 	"boss.powers.first_vessel.title.last_firmament": "Last Firmament",
 	"boss.powers.first_vessel.casting": "First Vessel · %s",
+	"boss.powers.first_vessel.spyglass_cue": "Theft · Keep a plain spyglass on the First Vessel. Stay within 24 blocks.",
+	"boss.powers.first_vessel.spyglass_answer": "You saw through the theft of %s.",
 	"boss.powers.first_vessel.echo": "%s Kingdom · %s",
 	"boss.powers.first_vessel.lesson": "To stop the First Vessel’s %s, crouch with the %s in sight of him within 32 blocks.",
 	"boss.powers.first_vessel.answered": "%s reclaimed %s",

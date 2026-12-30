@@ -9,15 +9,19 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 
+import java.util.HashMap;
 import java.util.HashSet;
 
 /** Exercises the production one-time settlement path on a loaded road in the test arena. */
@@ -25,6 +29,7 @@ public final class KingdomPostChecks {
 	private KingdomPostChecks() {}
 
 	public static void verify(GameTestHelper h) {
+		birchFold(h);
 		var ids = new HashSet<String>();
 		var occupied = new HashSet<BlockPos>();
 		for (var post : KingdomDefenderPosts.posts()) {
@@ -71,6 +76,43 @@ public final class KingdomPostChecks {
 		h.assertFalse(KingdomPopulation.settle(level, home, progress), "Founded the same household twice");
 		h.assertTrue(progress.completedCount() == 3, "Missing population markers");
 		larkspur(h, progress, corner);
+	}
+
+	private static void birchFold(GameTestHelper h) {
+		var level = h.getLevel();
+		var gate = h.absolutePos(new BlockPos(4,3,6));
+		var area = new AABB(gate.offset(-3,0,-5)).expandTowards(6,1,5);
+		var progress = new RealmLandmarkSavedData();
+		var before = new HashMap<BlockPos,BlockState>();
+		try {
+			for (int x=-3;x<=3;x++) for (int z=-5;z<=0;z++) {
+				var p = gate.offset(x,0,z);
+				before.put(p.below(),level.getBlockState(p.below()));
+				before.put(p,level.getBlockState(p));
+				level.setBlock(p.below(),Blocks.GRASS_BLOCK.defaultBlockState(),2);
+				if (Math.abs(x)==3 || z==-5 || z==0) level.setBlock(p,Blocks.BIRCH_FENCE.defaultBlockState(),2);
+			}
+			level.setBlock(gate.offset(0,-1,-4),Blocks.WATER_CAULDRON.defaultBlockState(),2);
+			level.setBlock(gate.offset(-1,-1,-4),Blocks.HAY_BLOCK.defaultBlockState(),2);
+			var shut = Blocks.BIRCH_FENCE_GATE.defaultBlockState();
+			level.setBlock(gate,shut.setValue(BlockStateProperties.OPEN,true),2);
+			h.assertTrue(KingdomDefenderPosts.pigs(level,progress,gate,2)==0,"Pigs arrived through an open gate");
+			level.setBlock(gate,shut,2);
+			level.setBlock(gate.west(),Blocks.AIR.defaultBlockState(),2);
+			h.assertTrue(KingdomDefenderPosts.pigs(level,progress,gate,2)==0,"Broken birch rail accepted");
+			level.setBlock(gate.west(),Blocks.BIRCH_FENCE.defaultBlockState(),2);
+			h.assertTrue(KingdomDefenderPosts.pigs(level,progress,gate,1)==1 && progress.completedCount()==1,
+					"Pig settlement ignored budget");
+			h.assertTrue(KingdomDefenderPosts.pigs(level,progress,gate,2)==1 && progress.completedCount()==2,
+					"Missing second permanent pig");
+			var pigs = level.getEntitiesOfClass(Pig.class,area);
+			h.assertTrue(pigs.size()==2 && pigs.stream().allMatch(Pig::isPersistenceRequired),"Wrong inhabitants");
+			pigs.forEach(Pig::discard);
+			h.assertTrue(KingdomDefenderPosts.pigs(level,progress,gate,2)==0,"Migrated pigs were replaced");
+		} finally {
+			level.getEntitiesOfClass(Pig.class,area).forEach(Pig::discard);
+			before.forEach((pos,state)->level.setBlock(pos,state,2));
+		}
 	}
 
 	private static void larkspur(GameTestHelper h, RealmLandmarkSavedData progress, BlockPos corner) {

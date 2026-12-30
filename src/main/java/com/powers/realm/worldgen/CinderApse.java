@@ -55,6 +55,7 @@ final class CinderApse {
 			window(c);
 			throne(c);
 			marker(c);
+			CinderApparatus.paint(c);
 		}
 	}
 

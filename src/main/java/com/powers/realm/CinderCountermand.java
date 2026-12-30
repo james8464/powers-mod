@@ -48,16 +48,17 @@ public final class CinderCountermand {
 	static final BlockPos THRONE=new BlockPos(1160,38,-3130);
 	private static final Vec3 ASSISTANT=Vec3.atBottomCenterOf(GUARD);
 	private static final Vec3 FUSE=Vec3.atCenterOf(DECOY).add(0,.64,0);
-	private static final int ORDER=40, LIMIT=700, PROOF=30;
+	private static final int ORDER=40, PROOF=30;
+	private final int limit;
 	private static final Map<ServerPlayer,CinderCountermand> ACTIVE=new IdentityHashMap<>();
 	private int age,held,guard,vessel;
 
-	private CinderCountermand() {}
+	private CinderCountermand(int seconds) { limit=seconds*20; }
 
 	public static String guide(List<String> log) {
 		if (log.contains(COMPLETE)) return "Sunspire · The stolen Orange was a bomb. The flour queue was still there at sunrise.";
 		return "Sunspire · Take the east stair at 1170, 65, -2993. Wear full gold armour and use an empty main hand on the "
-				+"bridge lodestone at "+ENTRY.toShortString()+". You have 35 seconds. Brush the note block at "+DECOY.toShortString()
+				+"bridge lodestone at "+ENTRY.toShortString()+". You have "+LensLesson.seconds(log)+" seconds. Brush the note block at "+DECOY.toShortString()
 				+" or crouch beside the assistant at "+GUARD.toShortString()+" holding the Orange Crystal in your main hand for 1.5 seconds.";
 	}
 
@@ -77,13 +78,15 @@ public final class CinderCountermand {
 			}
 			hint(p,"The echo is out of reach.");
 		} else if (PlayerPowers.get(p).realmMemories().contains(COMPLETE)) {
-			hint(p,"The fuse is cold. The market is safe.");
+			if (!entry && p.getMainHandItem().isEmpty()) StolenFace.start(p);
+			else hint(p,"The market is safe. Touch the cold note block with an empty hand to question the watch.");
 		} else if (entry) {
 			if (event!=null) event.countdown(p);
 			else if (!disguised(p)) hint(p,"The guard checks every piece. Wear a full suit of gold armour.");
 			else {
-				ACTIVE.put(p,new CinderCountermand());
-				line(p,"The guard salutes your gold. Cross the bridge north. A fuse is burning. 35 seconds.");
+				int seconds=LensLesson.seconds(PlayerPowers.get(p).realmMemories());
+				ACTIVE.put(p,new CinderCountermand(seconds));
+				line(p,"The guard salutes your gold. Cross the bridge north. A fuse is burning. "+seconds+" seconds.");
 				sound(p,SoundEvents.IRON_TRAPDOOR_CLOSE,.75F);
 			}
 		} else if (event==null) hint(p,"Start at the bridge lodestone in gold armour.");
@@ -113,7 +116,7 @@ public final class CinderCountermand {
 		return x<=12 && y>=37 && y<=42;
 	}
 
-	private static boolean valid(ServerPlayer p) {
+	static boolean valid(ServerPlayer p) {
 		return !p.hasDisconnected() && !p.isSpectator() && !p.isPassenger() && inside(p.blockPosition())
 				&& RealmAtlas.of(p.level())==RealmAtlas.BETWEEN && TemporalClocks.worldAdvances(p.level().getServer())
 				&& MagicUseGate.ongoingAllowed(p) && !MindSessionManager.blocksOrdinaryMagic(p.getUUID());
@@ -155,7 +158,7 @@ public final class CinderCountermand {
 
 	private boolean step(ServerPlayer p) {
 		age++;
-		if (age>=LIMIT) {
+		if (age>=limit) {
 			if (permitted(p)) {
 				sound(p,SoundEvents.GENERIC_EXPLODE.value(),.65F);
 				burst(p,ParticleTypes.EXPLOSION,p.position().add(0,1,-1.6),2);
@@ -180,8 +183,8 @@ public final class CinderCountermand {
 			burst(p,ParticleTypes.SMALL_FLAME,FUSE,3);
 			burst(p,ParticleTypes.SMOKE,FUSE.add(0,.19,0),2);
 		}
-		if (age>=LIMIT-100 && age%20==0) sound(p,SoundEvents.WARDEN_HEARTBEAT,1.2F);
-		if (age==LIMIT-12) sound(p,SoundEvents.GLASS.breakSound().orElseThrow().value(),.66F);
+		if (age>=limit-100 && age%20==0) sound(p,SoundEvents.WARDEN_HEARTBEAT,1.2F);
+		if (age==limit-12) sound(p,SoundEvents.GLASS.breakSound().orElseThrow().value(),.66F);
 		if (guard==0 || !p.isShiftKeyDown() || p.getAbilities().flying || p.position().distanceToSqr(ASSISTANT)>9
 				|| !p.getMainHandItem().is(PowersItems.ORANGE_CRYSTAL)) {
 			held=0;
@@ -195,7 +198,7 @@ public final class CinderCountermand {
 	}
 
 	private void countdown(ServerPlayer p) {
-		hint(p,"False Orange · "+Math.ceilDiv(LIMIT-age,20)+" s · "+(p.position().distanceToSqr(ASSISTANT)<=9
+		hint(p,"False Orange · "+Math.ceilDiv(limit-age,20)+" s · "+(p.position().distanceToSqr(ASSISTANT)<=9
 				?"Crouch with Orange or continue north":"North to the throne"));
 	}
 
@@ -206,7 +209,7 @@ public final class CinderCountermand {
 		sound(p,SoundEvents.FIRE_EXTINGUISH,1.2F);
 		p.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE,1200,0,true,true));
 		line(p,(persuaded?"The assistant recognises the real stone and cuts the fuse. ":"Your brush lifts the fuse out of its wax bed. ")
-				+"The market opens at dawn. Resistance I for one minute.");
+				+"The market opens at dawn. Resistance I for one minute. Bring a spyglass. Touch the cold note block empty-handed to question the watch.");
 	}
 
 	private static int show(ServerPlayer p,BlockPos at,boolean boss) {

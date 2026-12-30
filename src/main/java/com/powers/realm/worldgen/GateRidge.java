@@ -114,6 +114,7 @@ final class GateRidge {
 			if(bank==0) y=road;
 			if(u<110 && d>2) y=(int)Math.round(base+(y-base)*ease(u-99,10));
 		}
+		if (AlpineBowl.terrain(c,x,z,y,seed)) return true;
 		KingdomLandscape.hillside(c,0,x,z,y,seed,false);
 		int shift=(int)Math.round(8*fold+4*grit);
 		boolean face=v>=17 || u<145 && d<20;

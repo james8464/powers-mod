@@ -19,15 +19,25 @@ public final class KingdomPopulationTerrain {
 
 	/** Capture the actual sill, door and lintel after the houses and yards have been placed. */
 	public static BlockState[] doorway(BlockPos door) {
-		var states = new BlockState[4];
-		Arrays.fill(states, Blocks.AIR.defaultBlockState());
-		new RealmLandscape(RealmAtlas.BETWEEN, door.getX() & ~15, door.getZ() & ~15,
+		return doorways(door,door).get(door);
+	}
+
+	/** Capture several adjacent columns at the same height with just one chunk paint. */
+	public static Map<BlockPos,BlockState[]> doorways(BlockPos from,BlockPos to) {
+		assertTrue(from.getX()>>4 == to.getX()>>4 && from.getZ()>>4 == to.getZ()>>4 && from.getY()==to.getY());
+		var rows = new HashMap<BlockPos,BlockState[]>();
+		for (var p : BlockPos.betweenClosed(from,to)) {
+			var states = new BlockState[4];
+			Arrays.fill(states, Blocks.AIR.defaultBlockState());
+			rows.put(p.immutable(),states);
+		}
+		new RealmLandscape(RealmAtlas.BETWEEN, from.getX() & ~15, from.getZ() & ~15,
 				StoneFinish.dress(RealmAtlas.BETWEEN, (x, y, z, state) -> {
-					if (x != door.getX() || z != door.getZ()) return;
-					int i = y - door.getY() + 1;
-					if (i >= 0 && i < states.length) states[i] = state;
+					int i = y - from.getY() + 1;
+					if (i<0 || i>=4 || x<from.getX() || x>to.getX() || z<from.getZ() || z>to.getZ()) return;
+					rows.get(new BlockPos(x,from.getY(),z))[i] = state;
 				}), Blocks.SEA_LANTERN).paint();
-		return states;
+		return rows;
 	}
 
 	public static void check(Map<BlockPos, String> addresses) {

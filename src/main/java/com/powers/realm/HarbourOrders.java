@@ -152,7 +152,8 @@ public final class HarbourOrders {
 			var pos=hit.getBlockPos();
 			if (OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
 					|| com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
-					|| GreatRegister.use(player,hand,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
+					|| GreatRegister.use(player,hand,pos) || ExileRecord.use(player,hand,pos)
+					|| LensLesson.use(player,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
 					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos)
 					|| com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;
 			boolean handled=player instanceof ServerPlayer server ? use(server,pos) : matches(player,pos);

@@ -12,6 +12,7 @@ import com.powers.realm.KingdomAnswers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
@@ -21,18 +22,21 @@ final class FirstVesselWindup {
 	final UUID target;
 	final String technique;
 	final int releaseTick;
+	final boolean stolen;
 	private int seals;
 
-	private FirstVesselWindup(FirstVesselPowerAction action, UUID target, String technique, int releaseTick, int seals) {
+	private FirstVesselWindup(FirstVesselPowerAction action, UUID target, String technique, int releaseTick, int seals,
+			boolean stolen) {
 		this.action = action;
 		this.target = target;
 		this.technique = technique;
 		this.releaseTick = releaseTick;
+		this.stolen = stolen;
 		this.seals = seals;
 	}
 
 	static FirstVesselWindup aim(FirstVessel boss, ServerLevel level, ServerBossEvent bar,
-			FirstVesselPowerAction action) {
+			FirstVesselPowerAction action, boolean stolen) {
 		int ticks = FirstVesselTelegraphRules.warningTicks(action);
 		var target = boss.getTarget();
 		var colour=KingdomAnswers.kingdom(action.powerId());
@@ -40,13 +44,16 @@ final class FirstVesselWindup {
 		bar.setName(colour == null ? Component.translatable("boss.powers.first_vessel.casting",gift)
 				: Component.translatable("boss.powers.first_vessel.echo",colour.colourName(),gift).withColor(colour.colour()));
 		if (action.requiresSight()) FirstVesselDialogue.announce(boss, level, "boss.powers.first_vessel.windup");
+		if (stolen && target instanceof ServerPlayer player && FirstVesselSight.warn(level, boss, player)) {
+			ticks = Math.max(30, ticks);
+		}
 		CastingPoseService.start(boss, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, ticks);
-		return new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0);
+		return new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0, stolen);
 	}
 
 	static FirstVesselWindup technique(FirstVessel boss, ServerLevel level, ServerBossEvent bar, String id) {
 		int seals = "world_suture".equals(id) ? 2 : 3;
-		var cast = new FirstVesselWindup(null, null, id, boss.tickCount + 40, seals);
+		var cast = new FirstVesselWindup(null, null, id, boss.tickCount + 40, seals, false);
 		cast.showSeals(bar);
 		LayeredAudioService.emit(level, boss.position(), LayeredAudioCue.SOUL_TETHER, .9F, seals == 2 ? .92F : .64F);
 		FirstVesselDialogue.announce(boss, level, "boss.powers.first_vessel." + id);

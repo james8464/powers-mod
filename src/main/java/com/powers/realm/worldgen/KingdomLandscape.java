@@ -83,6 +83,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==5 && IndigoGlade.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==2 && (WinterBank.terrain(c,x,z,y,seed) || Larkspur.terrain(c,x,z,y,seed) || YellowCamp.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
+				if (!hub && c.index==0 && (AlpineMill.terrain(c,x,z,y,seed) || AlpineBowl.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==0 && WickBank.terrain(c,x,z,y,seed)) continue;
 				if (!hub && VaultRoad.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==1) {
@@ -174,6 +175,12 @@ final class KingdomLandscape {
 				WickHouse.paint(c);
 				GateRidge.paint(c);
 				SevenTemple.paint(c);
+				AlpineBowl.paint(c);
+				AlpineMill.paint(c);
+				AlpineObservatory.paint(c);
+				RosePavilion.paint(c);
+				AlpineHomes.paint(c);
+				AlpineMarket.paint(c);
 			}
 		}
 	}
@@ -332,6 +339,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==2 && (WinterBank.reserved(x,z) || Larkspur.reserved(x,z) || YellowCamp.reserved(x,z))) continue;
 				if (!hub && c.index==2 && SunspireMeadow.reserved(x,z)) continue;
 				if (!hub && c.index==0 && GateRidge.reserved(x,z)) continue;
+				if (!hub && c.index==0 && AlpineBowl.reserved(x,z)) continue;
 				if (!hub && c.index==1 && (CopperHarbour.reserved(x,z) || OrangeAvenue.reserved(x,z) || GlassWood.reserved(x,z)
 						|| AmberCavern.reserved(x,z))) continue;
 				if(!hub && (grade<.16 || r>=407 && grade==1)) continue;

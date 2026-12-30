@@ -36,6 +36,7 @@ final class PrismCourt {
 		landing(c,0,52,BAND[7]);
 		HubWood.paint(c);
 		LastFerryman.paint(c);
+		LensVault.paint(c);
 	}
 
 	private static void landing(KingdomCanvas c,int x,int z,Block colour) {

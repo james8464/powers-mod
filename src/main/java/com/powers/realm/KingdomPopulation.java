@@ -5,12 +5,14 @@ import com.powers.realm.worldgen.InnerTerraces;
 import com.powers.realm.worldgen.OuterWards;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +27,19 @@ final class KingdomPopulation {
 	private static final int BUDGET = 8;
 	private static final int MAX_TRIES = 24;
 
-	record Workshop(BlockPos door, Item goods, boolean market) {
+	sealed interface Job permits Workshop, Station {
+		Item goods();
+	}
+
+	record Station(BlockPos marker, Block fixture, Item goods) implements Job {
+		boolean present(BlockState block, BlockState above) {
+			return block.is(fixture) && (!(fixture instanceof DoorBlock)
+					|| block.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+					&& block.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER).equals(above));
+		}
+	}
+
+	record Workshop(BlockPos door, Item goods, boolean market) implements Job {
 		boolean present(BlockState sill, BlockState lower, BlockState upper, BlockState lintel) {
 			return (market ? sill.isSolidRender() && lintel.is(Blocks.STAINED_GLASS.yellow()) : sill.is(Blocks.SMOOTH_STONE))
 					&& DoorBlock.isWoodenDoor(lower)
@@ -35,7 +49,7 @@ final class KingdomPopulation {
 	}
 
 	record Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo,
-				Workshop workshop) {
+				Job job) {
 		Home(ColourKingdom kingdom, BlockPos feet, boolean eastWest, boolean terrace, String id, int cargo) {
 			this(kingdom, feet, eastWest, terrace, id, cargo, null);
 		}
@@ -43,6 +57,8 @@ final class KingdomPopulation {
 		boolean near(BlockPos player) {
 			return feet.distSqr(player) <= RADIUS * RADIUS;
 		}
+
+		Workshop workshop() { return job instanceof Workshop shop ? shop : null; }
 	}
 
 	private static final List<Home> AVENUE = List.of(
@@ -60,6 +76,17 @@ final class KingdomPopulation {
 			shop("innkeeper", new BlockPos(961, 86, -3413), Items.BREAD),
 			shop("florist", new BlockPos(930, 90, -3437), Items.CORNFLOWER),
 			shop("miller", MILL, Items.WHEAT), SCOUT);
+	// Each marker is inside its resident's chunk. Leave the market aisle,
+	// reading desks and both ends of the telescope unobstructed.
+	private static final List<Home> VALLEY = List.of(
+			station("clerk", -309,102,-4651, Direction.SOUTH, -4,0,2, Blocks.CARTOGRAPHY_TABLE, Items.PAPER),
+			station("florist", -301,102,-4623, Direction.WEST, 1,0,-1, Blocks.COMPOSTER, Items.POPPY),
+			station("greengrocer", -321,102,-4604, Direction.EAST, 0,0,-1, Blocks.COMPOSTER, Items.CARROT),
+			station("ironmonger", -290,102,-4629, Direction.WEST, 0,0,2, Blocks.ANVIL, Items.IRON_INGOT),
+			station("surveyor", -421,128,-4578, Direction.SOUTH, 1,0,-2, Blocks.CARTOGRAPHY_TABLE, Items.SPYGLASS),
+			station("miller", -375,97,-4483, Direction.NORTH, 3,0,2, Blocks.LECTERN, Items.WHEAT),
+			station("dyer", -235,107,-4593, Direction.EAST, -5,1,0, Blocks.SPRUCE_DOOR, Items.WOOL.red()),
+			station("baker", -224,108,-4589, Direction.WEST, 2,0,-1, Blocks.DARK_OAK_DOOR, Items.BREAD));
 	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
 
 	private KingdomPopulation() {}
@@ -72,6 +99,14 @@ final class KingdomPopulation {
 		var feet = door.offset(-1, 0, z == -4526 ? 5 : -5);
 		return new Home(ColourKingdom.ORANGE, feet, true, false, "neighbour_orange_" + trade, 0,
 				new Workshop(door, goods, false));
+	}
+
+	private static Home station(String trade, int x, int y, int z, Direction face, int dx, int dy, int dz,
+			Block fixture, Item goods) {
+		var feet = new BlockPos(x, y, z);
+		return new Home(ColourKingdom.RED, feet, face.getAxis() == Direction.Axis.X, false,
+				"neighbour_red_" + trade, face == Direction.EAST || face == Direction.NORTH ? 0 : 1,
+				new Station(feet.offset(dx,dy,dz), fixture, goods));
 	}
 
 	// The porches stand a step above the market lane. Keep the centre of each stair open.
@@ -103,6 +138,7 @@ final class KingdomPopulation {
 				add(homes, k, side, -x, 155, true);
 			}
 		}
+		if (k == ColourKingdom.RED) homes.addAll(VALLEY);
 		if (k == ColourKingdom.ORANGE) homes.addAll(AVENUE);
 		if (k == ColourKingdom.YELLOW) homes.addAll(MARKET);
 		return List.copyOf(homes);
@@ -150,11 +186,15 @@ final class KingdomPopulation {
 		String dimension = level.dimension().identifier().toString();
 		if (progress.isComplete(dimension, home.id()) || !LoadedChunks.contains(level, home.feet())) return false;
 		// A house may be newer than the neighbouring street. Read only loaded, intact doorways.
-		if (home.workshop() != null) {
-			var door = home.workshop().door();
-			if (!LoadedChunks.contains(level, door) || !home.workshop().present(level.getBlockState(door.below()),
+		if (home.job() instanceof Station station) {
+			var marker = station.marker();
+			if (!LoadedChunks.contains(level, marker)
+					|| !station.present(level.getBlockState(marker), level.getBlockState(marker.above()))) return false;
+		} else if (home.job() instanceof Workshop shop) {
+			var door = shop.door();
+			if (!LoadedChunks.contains(level, door) || !shop.present(level.getBlockState(door.below()),
 					level.getBlockState(door), level.getBlockState(door.above()), level.getBlockState(door.above(2)))) return false;
-			if (home.workshop().market()) {
+			if (shop.market()) {
 				var ground = level.getBlockState(home.feet().below());
 				if (!ground.is(Blocks.ANDESITE) && !(home.id().equals(SCOUT.id())
 						&& (ground.is(Blocks.COBBLESTONE) || ground.is(Blocks.MOSSY_COBBLESTONE)))) return false;
@@ -166,6 +206,7 @@ final class KingdomPopulation {
 		var citizen = PowersEntities.KINGDOM_CITIZEN.create(level, EntitySpawnReason.STRUCTURE);
 		if (!KingdomDefenderPosts.place(level, pos, citizen)) return false;
 		citizen.settle(home.kingdom(), pos, home.eastWest());
+		if (home.job() instanceof Station) citizen.setHomeTo(pos, 5);
 		citizen.setYRot((home.eastWest() ? 90 : 0) + (home.cargo() % 2 == 0 ? 180 : 0));
 		var item = cargo(home);
 		if (item != Items.AIR) {
@@ -192,7 +233,7 @@ final class KingdomPopulation {
 	}
 
 	static Item cargo(Home home) {
-		if (home.workshop() != null) return home.workshop().goods();
+		if (home.job() != null) return home.job().goods();
 		return switch (home.cargo()) {
 			case 0, 1, 2 -> Items.AIR;
 			case 3 -> Items.BREAD;

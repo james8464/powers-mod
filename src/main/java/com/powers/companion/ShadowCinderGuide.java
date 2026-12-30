@@ -15,6 +15,10 @@ final class ShadowCinderGuide {
 			+"|(?:stop|disarm|defuse|disable|deal with) (?:the |this )?(?:stolen orange|(?:fake|false) crystal)"
 			+"|(?:show|give|prove) (?:the )?(?:assistant|guard) (?:my |the )?(?:real )?orange crystal)\\b");
 	private static final Pattern YELLOW=Pattern.compile("\\b(?:sunspire|yellow(?! (?:wool|dye|concrete|armou?r|stone|crystal|tulips?|sword)))\\b");
+	private static final Pattern FACE=Pattern.compile("\\b(?:stolen face|(?:sunspire|yellow|cinder|false|fake|disguised) (?:impost[eo]r|infiltrator|watchman)"
+			+"|(?:impost[eo]r|infiltrator) (?:in|under|at) (?:the )?(?:sunspire|yellow|cells|court of cinders)"
+			+"|(?:counter|prevent|block|stop|cancel|interrupt) (?:the )?(?:first )?vessel(?:'s| from)? (?:stealing|power theft|theft)"
+			+"|(?:spyglass|glass) (?:to stop|against) (?:the )?(?:first )?vessel)\\b");
 	private static final Pattern WATER=Pattern.compile("\\b(?:swim(?:ming)?|moat|river gate|water (?:entrance|route)|breach in the wall"
 			+"|(?:sneak|slip) in(?:to)?|(?:broken|breached) (?:wall|buttress)|(?:without|avoid(?:ing)?) (?:crossing |using )?(?:the )?(?:south )?bridge)\\b");
 	private static final Pattern FALL=Pattern.compile("\\b(?:fell|fallen|fall(?:ing)?|dropped|pool|swim|water|drowning|flooded)\\b");
@@ -26,7 +30,7 @@ final class ShadowCinderGuide {
 	}
 
 	static boolean matches(String q) {
-		if (!COURT.matcher(q).find() && !FORGERY.matcher(q).find()
+		if (!FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
 				+"swim faster|recipe|craft|(?:yellow|sunspire) (?:camp|keep|crystal|force ?field)|(?:fake|false) orange (?:tulips?|wool|dye))\\b.*");
@@ -61,6 +65,7 @@ final class ShadowCinderGuide {
 	}
 
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
+		if (FACE.matcher(q).find()) return com.powers.realm.StolenFace.guide(log);
 		boolean court=COURT.matcher(q).find();
 		if (court && FALL.matcher(q).find()) return rescue(middle?x:1161);
 		if (!court && WATER.matcher(q).find()) return moat(middle?x:0,z);

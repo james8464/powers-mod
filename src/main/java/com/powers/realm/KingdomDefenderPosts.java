@@ -6,6 +6,7 @@ import com.powers.entity.KingdomDefender;
 import com.powers.entity.KingdomMerchant;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -13,13 +14,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +49,8 @@ public final class KingdomDefenderPosts {
 	private static final List<BlockPos> FOLD = List.of(
 			new BlockPos(ColourKingdom.HUB_X-61,65,ColourKingdom.HUB_Z+21),
 			new BlockPos(ColourKingdom.HUB_X-63,65,ColourKingdom.HUB_Z+19));
+	static final BlockPos BIRCH_GATE = new BlockPos(ColourKingdom.HUB_X+75,65,ColourKingdom.HUB_Z-25);
+	private static final String WEST_PIG = "hearth_orange_pig_west", EAST_PIG = "hearth_orange_pig_east";
 
 	private KingdomDefenderPosts() {}
 
@@ -116,9 +122,45 @@ public final class KingdomDefenderPosts {
 				if (--budget==0) return;
 			}
 		}
+		if (level.isPositionEntityTicking(BIRCH_GATE)) {
+			budget -= pigs(level, progress, BIRCH_GATE, budget);
+			if (budget == 0) return;
+		}
 		for (var post : POSTS) {
 			if (settle(level, post, progress) && --budget == 0) return;
 		}
+	}
+
+	// The gate, trough, bedding and entire rail run fit in a single Hub chunk.
+	// Only a successfully placed pig earns a marker. A lost one stays lost.
+	static int pigs(ServerLevel level, RealmLandmarkSavedData progress, BlockPos gate, int budget) {
+		String dimension = level.dimension().identifier().toString();
+		if (budget < 1 || progress.isComplete(dimension, WEST_PIG) && progress.isComplete(dimension, EAST_PIG)
+				|| !LoadedChunks.contains(level, gate)) return 0;
+		var state = level.getBlockState(gate);
+		if (!state.is(Blocks.BIRCH_FENCE_GATE) || state.getValue(BlockStateProperties.OPEN)
+				|| state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis()!=Direction.Axis.Z
+				|| !LoadedChunks.insideWorld(level, new AABB(gate.offset(-3,-1,-5)).expandTowards(6,2,5).deflate(.01))
+				|| !level.getBlockState(gate.offset(0,-1,-4)).is(Blocks.WATER_CAULDRON)
+				|| !level.getBlockState(gate.offset(-1,-1,-4)).is(Blocks.HAY_BLOCK)) return 0;
+		for (int x=-3; x<=3; x++) for (int z=-5; z<=0; z++) {
+			if (Math.abs(x)<3 && z!=-5 && (z!=0 || x==0)) continue;
+			if (!level.getBlockState(gate.offset(x,0,z)).is(Blocks.BIRCH_FENCE)) return 0;
+		}
+		int added = 0;
+		for (int i=0; i<2 && added<budget; i++) {
+			var pos = gate.offset(i==0 ? -1 : 1, 0, i-3);
+			String id = i==0 ? WEST_PIG : EAST_PIG;
+			if (!vacant(level, progress, id, pos) || !level.getEntitiesOfClass(LivingEntity.class,
+					new AABB(pos), e -> e.isAlive() && !e.isSpectator()).isEmpty()) continue;
+			var pig = EntityTypes.PIG.create(level, EntitySpawnReason.STRUCTURE);
+			if (!place(level, pos, pig)) continue;
+			pig.setAge(0);
+			if (!level.addFreshEntity(pig)) continue;
+			progress.complete(dimension, id);
+			added++;
+		}
+		return added;
 	}
 
 	static boolean settle(ServerLevel level, Post post, RealmLandmarkSavedData progress) {

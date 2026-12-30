@@ -160,7 +160,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 			var action = cast.action;
 			boolean warned = target != null && target.getUUID().equals(cast.target);
 			boolean answered = warned && target instanceof ServerPlayer defender
-					&& com.powers.realm.KingdomAnswers.answer(level, this, defender, action.powerId());
+					&& (com.powers.realm.KingdomAnswers.answer(level, this, defender, action.powerId())
+					|| cast.stolen && FirstVesselSight.answer(level, this, defender, action.powerId()));
 			if (answered) CastingPoseService.clear(this);
 			if (answered || warned && FirstVesselCombat.cast(level, this, target, action, phase)) {
 				lastActionAt.put(action.powerId(), tickCount);
@@ -250,7 +251,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		if (decision.action().requiresSight() && !getSensing().hasLineOfSight(target)) return false;
 		if (!FirstVesselRules.ready(phase, tickCount - lastCastAt, sameExchange ? previousAction : "none",
 				decision.action().powerId(), CombatCombinations.chilled(target))) return false;
-		windup = FirstVesselWindup.aim(this, level, bossEvent, decision.action());
+		windup = FirstVesselWindup.aim(this, level, bossEvent, decision.action(), false);
 		return true;
 	}
 	private void beginTechniqueTelegraph(ServerLevel level, String technique) {
@@ -270,7 +271,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				lastActionAt, tickCount, hasLineOfSight(target));
 		if (action == null) return false;
 		FirstVesselDialogue.announce(this, level, "boss.powers.first_vessel.power_theft");
-		windup = FirstVesselWindup.aim(this, level, bossEvent, action);
+		windup = FirstVesselWindup.aim(this, level, bossEvent, action, true);
 		return true;
 	}
 

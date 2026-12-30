@@ -66,7 +66,7 @@ At **1170, 65, −2993**, go east down the stair. Follow the copper through the 
 
 ![The crossing before the throne](white-reach/span.jpg)
 
-Wear a full suit of gold armour. Use the bridge lodestone at **1160, 24, −3074** empty-handed. Keep the armour on. You have **35 seconds** to take either route.
+Wear a full suit of gold armour. Use the bridge lodestone at **1160, 24, −3074** empty-handed. Keep the armour on. You have **35 seconds** to take either route. Solve [the lens vault](red-meridian.md#seven-images) first for **45 seconds**. After saving the market you can investigate [the impostor](red-meridian.md#stolen-face).
 
 * **Persuade the assistant.** Go north to **1160, 25, −3101**. Within three blocks, hold the real Orange Crystal in your main hand and crouch for 1.5 seconds. Keep the stone.
 * **Cut the fuse.** Pass the assistant, climb the central stair and use a brush on the note block at **1160, 36, −3125**, in front of the throne.

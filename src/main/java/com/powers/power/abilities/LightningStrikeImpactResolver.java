@@ -94,6 +94,7 @@ final class LightningStrikeImpactResolver {
 		float damage = (float) (tribunal.baseDamage
 				* LightningStrikeRules.damageMultiplier(
 						beat, tribunal.empoweredImpact, medium));
+		if (beat == LightningStrikeRules.Beat.PRIMARY) damage = com.powers.realm.ExileRecord.lightningDamage(caster, damage);
 		DamageResult direct = damageTargets(level, caster, tribunal,
 				site, radius, damage, beat);
 		int affected = direct.affected();

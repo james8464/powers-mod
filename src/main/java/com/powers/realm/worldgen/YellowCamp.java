@@ -99,6 +99,7 @@ final class YellowCamp {
 		CampTents.pitch(field,high);
 		muster(field);
 		CampLockup.paint(lower);
+		ExileSeat.paint(lower);
 	}
 
 	private static void socket(KingdomLot p,int x,int z) {

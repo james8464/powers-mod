@@ -4,7 +4,9 @@ import com.powers.PowersEntities;
 import com.powers.PowersItems;
 import com.powers.animation.CastingPoseService;
 import com.powers.entity.FirstVessel;
+import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
+import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.power.ActivationCooldowns;
 import com.powers.power.crystals.CrystalPowerRegistry;
@@ -15,13 +17,16 @@ import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 import static com.powers.PowersItems.RAINBOW_CRYSTAL;
@@ -161,7 +166,95 @@ public final class RainbowRescueGameTests {
 			board.removePlayerTeam(rival);
 			board.removePlayerTeam(team);
 		}
+		spyglass(h,boss,target,near,windup,release,(java.util.Map<?,?>)ledger.get(boss));
 		h.succeed();
+	}
+
+	// The stolen ward makes failure observable without inflicting damage on the pilot.
+	private static void spyglass(GameTestHelper h, FirstVessel boss, ServerPlayer p, ServerPlayer other,
+			Method windup, Method release, java.util.Map<?,?> ledger) throws Exception {
+		var data=PlayerPowers.get(p);
+		data.setSlots(p,List.of("powers:forcefield","powers:flight","powers:fireball"));
+		var glass=Items.SPYGLASS.getDefaultInstance();
+		p.setItemInHand(MAIN_HAND,glass);
+		p.startUsingItem(MAIN_HAND);
+		var aim=boss.position().subtract(p.position());
+		float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
+		p.setYRot(yaw);
+		var messages=BossControlResponseGameTests.capture(p);
+		var witnesses=BossControlResponseGameTests.capture(other);
+		failedReading(h,boss,p,windup,release,"A player without the chamber lesson stopped theft");
+		data.discoverRealmMemory(StolenFace.COMPLETE);
+		p.setYRot(yaw+90);
+		failedReading(h,boss,p,windup,release,"A raised glass alone stopped theft");
+		p.setYRot(yaw);
+		var origin=p.position();
+		p.setPos(boss.position().subtract(aim.normalize().scale(24.1)));
+		failedReading(h,boss,p,windup,release,"The near edge of a distant hitbox extended the range");
+		p.setPos(origin);
+		var bystander=other.position();
+		other.setPos(origin.add(aim.scale(.5)));
+		failedReading(h,boss,p,windup,release,"Read through the wrong subject");
+		other.setPos(bystander);
+		p.setItemInHand(OFF_HAND,PowersItems.LIGHT_CRYSTAL.getDefaultInstance());
+		failedReading(h,boss,p,windup,release,"Crystal sight also answered theft");
+		p.setItemInHand(OFF_HAND,Items.AMETHYST_SHARD.getDefaultInstance());
+		failedReading(h,boss,p,windup,release,"Carried amethyst allowed the counter");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		var wall=MARK.south(3).above();
+		h.setBlock(wall,Blocks.STONE);
+		try {
+			failedReading(h,boss,p,windup,release,"Read the caster through a wall");
+		} finally {
+			h.setBlock(wall,Blocks.AIR);
+		}
+		var session=java.util.UUID.randomUUID();
+		h.assertTrue(MindSessionManager.acquire(session,MindSessionManager.Kind.POSSESSION,other.getUUID(),List.of(
+				new MindSessionManager.Participant(other.getUUID(),MindSessionManager.Role.OWNER),
+				new MindSessionManager.Participant(p.getUUID(),MindSessionManager.Role.HOST))).accepted(),"Busy pilot");
+		try {
+			failedReading(h,boss,p,windup,release,"Possession borrowed the victim's counter");
+		} finally {
+			MindSessionManager.release(session);
+		}
+		String claim="spyglass_claim";
+		h.assertTrue(PowerProtectionAdapters.register(claim,0,q -> q.action()!=ProtectionAction.OBSERVE
+				|| !q.position().equals(boss.blockPosition())),"Claim conflict");
+		try {
+			failedReading(h,boss,p,windup,release,"A protected caster was read");
+		} finally {
+			PowerProtectionAdapters.unregister(claim);
+		}
+		p.stopUsingItem();
+		boss.tickCount+=200;
+		messages.clear();
+		h.assertTrue((boolean)windup.invoke(boss,h.getLevel(),p),"No committed ward");
+		String cue="boss.powers.first_vessel.spyglass_cue";
+		h.assertTrue(messages.stream().anyMatch(packet->packet.overlay()
+				&& packet.content().getContents() instanceof TranslatableContents t && cue.equals(t.getKey()))
+				&& witnesses.stream().noneMatch(packet->packet.content().getContents() instanceof TranslatableContents t
+				&& cue.equals(t.getKey())),"Warning was absent or shared");
+		boss.tickCount+=29;
+		h.assertTrue(boss.telegraph()!=null && !p.getCooldowns().isOnCooldown(glass),"No time to raise the glass");
+		p.startUsingItem(MAIN_HAND);
+		boss.tickCount++;
+		release.invoke(boss,h.getLevel());
+		h.assertTrue(!boss.hasEffect(MobEffects.RESISTANCE) && p.getCooldowns().isOnCooldown(glass)
+				&& Integer.valueOf(boss.tickCount).equals(ledger.get("forcefield")),"Counter refunded or applied the ward");
+		p.startUsingItem(MAIN_HAND);
+		failedReading(h,boss,p,windup,release,"Reused a cooling glass");
+	}
+
+	private static void failedReading(GameTestHelper h,FirstVessel boss,ServerPlayer p,Method windup,Method release,
+			String failure) throws Exception {
+		boss.tickCount+=200;
+		h.assertTrue((boolean)windup.invoke(boss,h.getLevel(),p) && "forcefield".equals(boss.telegraph().power()),
+				"Ward unavailable");
+		boss.tickCount+=30;
+		release.invoke(boss,h.getLevel());
+		h.assertTrue(boss.hasEffect(MobEffects.RESISTANCE),failure);
+		boss.removeEffect(MobEffects.RESISTANCE);
+		boss.removeEffect(MobEffects.ABSORPTION);
 	}
 
 	private static boolean answer(FirstVessel boss,ServerPlayer player) {

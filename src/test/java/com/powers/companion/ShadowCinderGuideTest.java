@@ -30,6 +30,13 @@ class ShadowCinderGuideTest {
 	}
 
 	@Test
+	void onlyWitnessesKnowHowToCatchTheTheft() {
+		assertTrue(ask("How do I expose the infiltrator under Sunspire?",List.of()).contains("save the market"));
+		assertTrue(ask("Where is the Yellow impostor?",List.of(CinderCountermand.COMPLETE)).contains("breath"));
+		assertTrue(ask("Can I counter the First Vessel’s theft?",List.of(com.powers.realm.StolenFace.COMPLETE)).contains("24 blocks"));
+	}
+
+	@Test
 	void theSouthMoatHasASeparateWaterEntrance() {
 		for (var q:List.of("How do I swim into Yellow from outside?", "Where is Sunspire’s river gate?",
 				"Can I get into Yellow without crossing the bridge?")) {

@@ -78,6 +78,7 @@ final class PlayerPowerTicker {
 		if (cadence.fiveTick()) {
 			RealmSoundscape.tick(player);
 			com.powers.power.crystals.CrystalSight.tick(player);
+			com.powers.realm.StarSight.tick(player);
 			sync |= drainExhaustionEnergy(player, data);
 		}
 		if (cadence.second()) sync |= drainToggleEnergy(player, data);

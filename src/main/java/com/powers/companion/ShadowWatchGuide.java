@@ -2,8 +2,10 @@ package com.powers.companion;
 
 import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.ExileRecord;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.LarkspurSiege;
+import com.powers.realm.StarSight;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -30,9 +32,31 @@ final class ShadowWatchGuide {
 			+ "(?:lectern|classroom|reading room|archive|dome|library)(?: at the hub| in the (?:great )?library)|"
 			+ "(?:where|how do (?:i|we) (?:reach|find|get to)) (?:is |can i find )?(?:the )?library)\\b");
 
+	private static final Pattern LENS=Pattern.compile("\\b(?:(?:hidden |secret |underground )?(?:lens|hub) vault|vault (?:under(?:neath)?|below|beneath) (?:the )?(?:rainbow )?hub"
+			+"|(?:counterfeit|fake|false|forged|imitation) crystals?|(?:my|a|the|this|that) crystal(?:s)? (?:is |are )?(?:a )?(?:fake|real|genuine|counterfeit|forged)"
+			+"|(?:test|verify|authenticate|check) (?:the |my |this |a )?crystals? (?:for (?:fakes|authenticity)|(?:to see )?if .*real))\\b");
+	private static final Pattern EXILE=Pattern.compile("\\b(?:(?:exiled|banished|deposed|lost) (?:yellow )?king|king in exile|(?:yellow|sunspire)(?:'s)? exile"
+			+"|exile(?:'s)? (?:throne|roll|seat|lectern)|west watch (?:boots|roll|ledger))\\b");
+	private static final Pattern GOLD=Pattern.compile("\\bgold(?:en)? (?:armou?r|suit|boots|chestplate|helmet|leggings)\\b");
+	private static final Pattern ALPINE=Pattern.compile("\\b(?:(?:red(?: kingdom)?|emberwatch|alpine)(?:'s)? (?:mountain |hilltop |alpine )?"
+			+"(?:observatory|telescope|(?:flour |wind)?mill|market(?:place)?|manor|village|valley|pass)"
+			+"|(?:mill|market|manor|telescope|observatory) (?:of|at|in|above|beyond) (?:the )?(?:red|emberwatch)"
+			+"|star[ -]?sight|(?:brass |red )?observatory|(?:brass|great) telescope)\\b");
+
+	static boolean bareLandmark(String q) {
+		return ALPINE.matcher(q.replaceFirst("^the ","").replaceFirst("[?!. ]+$","")).matches();
+	}
+
 	static Topic landmarkAdvice(String q) {
 		if (LIBRARY.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.LIBRARY : Topic.NONE;
 		if (ShadowCinderGuide.matches(q)) return Topic.CINDERS;
+		boolean gold=GOLD.matcher(q).find() && q.matches(".*\\b(?:lightning|bolts?)\\b.*");
+		boolean lens=LENS.matcher(q).find(), exile=EXILE.matcher(q).find(), alpine=ALPINE.matcher(q).find();
+		if (gold || lens || exile || alpine) {
+			if (ShadowOrders.steps(q).size()!=1 || q.matches(".*\\b(?:craft|recipe|charge|recharge|cooldown|larkspur|lock[- ]?up|"
+					+"watch ?post|(?:blue|red|orange) (?:crystal )?vault|you (?:please )?(?:attack|lead|bring|take|use|cast|guard|strike|follow))\\b.*")) return Topic.NONE;
+			return lens ? Topic.LENS : gold || exile ? Topic.EXILE : Topic.ALPINE;
+		}
 		boolean camp=CAMP_SITE.matcher(q).find(),regent=REGENT.matcher(q).find(),lockup=LOCKUP_SITE.matcher(q).find();
 		if (!camp && !regent && !lockup && !q.contains("yellow")) return Topic.NONE;
 		if (ShadowOrders.steps(q).size()!=1 || q.matches(".*\\b(?:you (?:please )?(?:guard|attack|shield|protect|take|lead|bring|cast|free|flip|pull)"
@@ -48,6 +72,27 @@ final class ShadowWatchGuide {
 				|| beam && q.matches(".*\\byellow\\b(?! beam).*") && (help || q.contains("herald")))
 			return Topic.HERALD;
 		return Topic.NONE;
+	}
+
+	static String exile(String q,List<String> log) {
+		if (GOLD.matcher(q).find()) {
+			if (log.contains(ExileRecord.COMPLETE)) return ExileRecord.guide(log);
+			if (!log.contains(ExileRecord.READ))
+				return "Earn the west watch’s trust first. Full gold armour then adds 10% to your direct Lightning Strike damage. "+ExileRecord.guide(log);
+		}
+		if (q.matches(".*\\b(?:where|find|reach|directions|route|get to)\\b.*")) return ExileRecord.guide(List.of());
+		return ExileRecord.guide(log);
+	}
+
+	static String alpine(String q,List<String> log) {
+		String fork="From Ember Lodge go west. Turn north at -116, 88, -4521. Follow the pines to the fork at -231, 101, -4549. ";
+		if (q.contains("mill")) return fork+"Go south to the rose fountain. Follow the white road west and take the south branch to the mill at -305, 97, -4489.";
+		if (q.contains("market")) return fork+"Go north into the orchard. Turn west at -231, 107, -4611. The stalls begin beyond -269, 102, -4611.";
+		if (q.matches(".*\\b(?:manor|village|valley|pass)\\b.*") && !q.contains("observatory"))
+			return fork+"Stay north through the red orchard to the manor door at -231, 108, -4619.";
+		if (log.contains(StarSight.COMPLETE) && q.matches(".*\\bstar[ -]?sight\\b.*") && !q.contains("observatory"))
+			return "Raise a plain spyglass. Put away the Light or Dark crystal. I’ll mark the nearest invisible monster in clear sight within 24 blocks. Walls hide it. Players stay hidden.";
+		return fork+"Go south to the roses, then west over the high bridge. Stand at -397, 132, -4565. Aim a plain spyglass west and up through the blue eyepiece at the far window.";
 	}
 
 	static String keep(String question, List<String> log, boolean inside) {

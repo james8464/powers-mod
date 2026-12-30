@@ -24,6 +24,7 @@ final class HearthVillage {
 		}
 		timberline(c);
 		FerryLodges.paint(c);
+		orangeFold(c);
 		FerryYards.paint(c,colours);
 	}
 
@@ -243,6 +244,41 @@ final class HearthVillage {
 			c.box(-62,5,22,-55,5,28,Blocks.SPRUCE_SLAB);
 		}
 		}
+	// Kept on the level shoulder north of the Orange sail loft. Sink the
+	// trough and bedding so neither makes a step over the birch rails.
+	private static void orangeFold(KingdomCanvas c) {
+		if (!c.near(65,-30,78,-21)) return;
+		c.box(72,1,-30,78,2,-25,Blocks.AIR);
+		for (int x=72;x<=78;x++) for (int z=-30;z<=-25;z++) {
+			int seed=RealmLandscape.hash(x,z);
+			boolean end=x==72 || x==78,rail=z==-30 || z==-25;
+			c.put(x,0,z,end || rail ? Blocks.GRASS_BLOCK : seed%4==0 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT);
+			if (end || rail) c.state(x,1,z,Blocks.BIRCH_FENCE.defaultBlockState()
+					.setValue(BlockStateProperties.NORTH,end && z>-30)
+					.setValue(BlockStateProperties.SOUTH,end && z<-25)
+					.setValue(BlockStateProperties.WEST,rail && x>72)
+					.setValue(BlockStateProperties.EAST,rail && x<78));
+		}
+		c.state(75,1,-25,Blocks.BIRCH_FENCE_GATE.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
+		c.box(73,0,-29,74,0,-29,Blocks.HAY_BLOCK);
+		c.put(75,0,-29,Blocks.WATER_CAULDRON);
+		c.put(76,0,-27,Blocks.PACKED_MUD);
+		c.put(77,0,-27,Blocks.MUD);
+		for (int x:new int[]{72,78}) for (int z:new int[]{-30,-28})
+			c.box(x,2,z,x,3,z,Blocks.BIRCH_FENCE);
+		c.box(72,4,-30,78,4,-28,Blocks.SPRUCE_SLAB);
+		c.box(72,4,-30,78,4,-30,Blocks.SPRUCE_PLANKS);
+		c.box(74,4,-28,76,4,-28,Blocks.WOOL.orange());
+		c.put(74,2,-25,Blocks.LANTERN);
+		for (int x=65;x<=76;x++) for (int z=x<74?-22:-24;z<=-21;z++) {
+			c.put(x,1,z,Blocks.AIR);
+			c.put(x,0,z,RealmLandscape.hash(x,z)%5==0?Blocks.GRAVEL:Blocks.PACKED_MUD);
+		}
+		c.put(72,1,-24,Blocks.BARREL);
+		c.put(72,2,-24,Blocks.POTTED_ORANGE_TULIP);
+	}
+
 	private static void folds(KingdomCanvas c) {
 		if (c.near(12,50,28,63)) {
 			for (int x=13;x<=27;x++) for (int z=51;z<=62;z++) {
@@ -306,6 +342,7 @@ final class HearthVillage {
 			if (r<58 || seed%6==0 || !c.near(x-5,z-5,x+5,z+5)) continue;
 			if (r<67 && (Math.abs(x)<5 || Math.abs(z)<5 || Math.abs(Math.abs(x)-Math.abs(z))<4)) continue;
 			if (Math.min(Math.abs(x),Math.abs(z))<=28) continue;
+			if (x>=67 && z>=-35 && z<=-20) continue;
 			tree(new KingdomLot(c,x,z,0),seed,3+seed%3,seed%4!=0,forestHeight(x,z));
 		}
 		for (int n=0;n<4;n++) {

@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
 
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, HERALD, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, HERALD, CREATURE, NEAREST }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");
@@ -155,7 +155,7 @@ final class ShadowFieldGuide {
 		String q = normalize(line);
 		if (ShadowCinderGuide.fell(q)) return Topic.CINDERS;
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
-		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ")) {
+		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ") || ShadowWatchGuide.bareLandmark(q)) {
 			if (REACH.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.REACH : Topic.NONE;
 			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
 			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;
@@ -219,10 +219,7 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
-		if (topic == Topic.LIBRARY || topic == Topic.CINDERS || topic == Topic.CAMP || topic == Topic.LOCKUP || topic == Topic.TREASURY || topic == Topic.INFIRMARY || topic == Topic.TULIPS
-				|| topic == Topic.INDIGO || topic == Topic.REACH || topic == Topic.KEEP || topic == Topic.DECOY || topic == Topic.GLASS || topic == Topic.INQUIRY || topic == Topic.HUB
-				|| topic == Topic.STORM || topic == Topic.TEMPLE || topic == Topic.VAULT || topic == Topic.FARE
-				|| topic == Topic.THRONE || topic == Topic.WATCH || topic == Topic.LINKS) {
+		if (topic != Topic.VESSEL && topic != Topic.CREATURE && topic != Topic.NEAREST) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());
 		}
@@ -326,6 +323,9 @@ final class ShadowFieldGuide {
 
 	static String route(Topic topic, String question, List<String> log, boolean middle, double x, double z) {
 		if (topic == Topic.CINDERS) return ShadowCinderGuide.route(normalize(question),log,middle,x,z);
+		if (topic == Topic.LENS) return com.powers.realm.LensLesson.guide(log);
+		if (topic == Topic.EXILE) return ShadowWatchGuide.exile(normalize(question),log);
+		if (topic == Topic.ALPINE) return ShadowWatchGuide.alpine(normalize(question),log);
 		if (topic == Topic.LIBRARY) return com.powers.realm.GreatRegister.guide(log);
 		if (topic == Topic.LOCKUP) return Lockup.guide(log);
 		if (topic == Topic.CAMP) return ShadowWatchGuide.camp(middle,x,z);
