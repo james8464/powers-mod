@@ -5,6 +5,7 @@ import com.powers.power.crystals.RealmWaystep;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
+import com.powers.realm.worldgen.FallenCourt;
 import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.IrisfallMarket;
 import com.powers.realm.worldgen.PineRing;
@@ -33,6 +34,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		FALLEN_COURT(FallenCourt.RETURN,Blocks.LODESTONE,"The ruined Hub · Seven broken arches. The eighth still stands. Follow the rim east to the red weights at −5503, 92, −3021. Bring a bow. Touch this lodestone with an empty hand to return to the vault."),
+		VAULT(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE,"Great Library · The carving is cold again."),
 		READING_ROOM(GlassProof.LANDING,Blocks.CHISELED_COPPER.waxed().exposed(),"Great Library · Face west and touch the green copper on the inside of the door. Crouch and touch it empty-handed for the return trip."),
 		HIGH_STREET(GlassProof.STAMP,Blocks.CHISELED_COPPER.waxed().unaffected(),"Coppercross · The library path ends here, between the workshops."),
 		LAKE(StillwaterHollow.LANDING,Blocks.LODESTONE,"Stillwater Hollow. Walk north to the water. Follow the west shore to the split oak. Touch the black seat empty-handed. Crouch and touch it to escape to Emberwatch. Use this lodestone to return."),
@@ -97,6 +100,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private boolean intact() {
 		var level=player.level();
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
+		if (path==Path.FALLEN_COURT || path==Path.VAULT) return ScarPassage.intact(player,source,path);
 		if (path==Path.SHIP) return CopperWardVisit.board(player,source);
 		if (LastCrossing.path(path)) return LastCrossing.valid(player,source,path);
 		if (path==Path.PINES) return source.equals(BULLSEYE) && level.getBlockState(source).is(Blocks.TARGET)
@@ -135,7 +139,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case SEA -> -90;
+			case SEA, VAULT -> -90;
 			case MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;

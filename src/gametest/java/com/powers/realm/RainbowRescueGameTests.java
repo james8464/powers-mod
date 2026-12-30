@@ -385,6 +385,58 @@ public final class RainbowRescueGameTests {
 		cooldowns.removeCooldown(cooldowns.getCooldownGroup(RAINBOW_CRYSTAL.getDefaultInstance()));
 	}
 
+	@GameTest(padding=32)
+	public void returnShotBracesOnlyTheAimingVictimAndTheStolenWardStillLands(GameTestHelper h) throws Exception {
+		var boss=vessel(h);
+		var p=pilot(h,0);
+		var bystander=pilot(h,3);
+		var data=PlayerPowers.get(p);
+		data.setSlots(p,List.of("powers:forcefield","powers:flight","powers:fireball"));
+		var cast=FirstVessel.class.getDeclaredMethod("castStolenPower",ServerLevel.class,ServerPlayer.class);
+		var release=FirstVessel.class.getDeclaredMethod("customServerAiStep",ServerLevel.class);
+		cast.setAccessible(true);
+		release.setAccessible(true);
+		float yaw=(float)Math.toDegrees(Math.atan2(p.getX()-boss.getX(),boss.getZ()-p.getZ()));
+		for (var archer:List.of(p,bystander)) {
+			archer.setItemInHand(MAIN_HAND,Items.BOW.getDefaultInstance());
+			archer.setItemInHand(OFF_HAND,new net.minecraft.world.item.ItemStack(Items.ARROW,8));
+			archer.setShiftKeyDown(false);
+			archer.setYRot(yaw);
+			archer.setXRot(4);
+		}
+		PlayerPowers.get(bystander).discoverRealmMemory(ReturnShot.KEY);
+		bystander.startUsingItem(MAIN_HAND);
+		for (String test:List.of("untrained","short","back","amethyst","release","hit")) {
+			if (!test.equals("untrained")) data.discoverRealmMemory(ReturnShot.KEY);
+			p.setYRot(test.equals("back")?yaw+90:yaw);
+			boss.tickCount+=240;
+			boss.removeEffect(MobEffects.RESISTANCE);
+			boss.setTarget(p);
+			h.assertTrue((boolean)cast.invoke(boss,h.getLevel(),p),"Missing windup "+test);
+			p.startUsingItem(MAIN_HAND);
+			for (int i=0;i<(test.equals("short")?11:15);i++) {
+				p.doTick();
+				bystander.doTick();
+			}
+			if (test.equals("release")) p.stopUsingItem();
+			if (test.equals("amethyst")) p.setItemInHand(OFF_HAND,Items.AMETHYST_SHARD.getDefaultInstance());
+			data.transferEnergyBalance(20);
+			int before=data.energy();
+			boss.tickCount+=36;
+			release.invoke(boss,h.getLevel());
+			boolean learned=test.equals("hit");
+			h.assertTrue(p.hasEffect(MobEffects.RESISTANCE)==learned && data.energy()==before+(learned?25:0),
+					"Wrong return at "+test+" with "+p.getTicksUsingItem()+" ticks and "+data.energy()+" energy");
+			h.assertFalse(bystander.hasEffect(MobEffects.RESISTANCE),"Returned to someone else");
+			h.assertTrue(boss.hasEffect(MobEffects.RESISTANCE),"Stole back the Vessel's spell at "+test);
+			if (learned) h.assertTrue(p.isUsingItem() && p.getEffect(MobEffects.RESISTANCE).getAmplifier()==1,"Dropped bow or wrong resistance");
+			p.stopUsingItem();
+			p.setItemInHand(OFF_HAND,new net.minecraft.world.item.ItemStack(Items.ARROW,8));
+			com.powers.power.AmethystDampening.update(p);
+		}
+		h.succeed();
+	}
+
 	private static FirstVessel vessel(GameTestHelper h) {
 		var boss = h.spawn(PowersEntities.FIRST_VESSEL,THRONE);
 		boss.setNoAi(true);

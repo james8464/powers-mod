@@ -163,6 +163,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 					&& (com.powers.realm.KingdomAnswers.answer(level, this, defender, action.powerId())
 					|| cast.stolen && FirstVesselSight.answer(level, this, defender, action.powerId(), cast.takeoff));
 			if (answered) CastingPoseService.clear(this);
+			else if (warned && cast.stolen && target instanceof ServerPlayer archer)
+				FirstVesselSight.returnShot(level,this,archer,action.powerId());
 			if (answered || warned && FirstVesselCombat.cast(level, this, target, action, phase)) {
 				lastActionAt.put(action.powerId(), tickCount);
 				previousAction = action.powerId();

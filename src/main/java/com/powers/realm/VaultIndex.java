@@ -22,10 +22,12 @@ public final class VaultIndex {
 	private static final String LIGHT="Hold a torch in your off hand and touch the black carving at 23, 85, -3334 with your empty main hand.";
 	private static final String PROOF="Set the glass on solid gold. The first three blocks above it resist the spread of Darkness. Seal the corners. Its aura still passes through.";
 
+	private static final String SCAR="To see the ruined Hub, crouch and touch the carving again. Keep the torch in your off hand and your main hand empty.";
+
 	private VaultIndex() {}
 
 	public static String guide(List<String> log,boolean below) {
-		if (log.contains(KEY)) return PROOF;
+		if (log.contains(KEY)) return PROOF+" "+SCAR;
 		return below?LIGHT:DOWN+" "+LIGHT;
 	}
 
@@ -36,6 +38,10 @@ public final class VaultIndex {
 				|| !who.level().getBlockState(pos).is(Blocks.CHISELED_DEEPSLATE)) return false;
 		if (!(who instanceof ServerPlayer p)) return true;
 		if (!FerrymanGuard.present(p) || !TideKeeper.ready(p,pos)) return true;
+		if (ScarPassage.invoked(p)) {
+			RosePassage.start(p,pos,RosePassage.Path.FALLEN_COURT);
+			return true;
+		}
 		var powers=PlayerPowers.get(p);
 		if (!powers.realmMemories().contains(KEY)) {
 			if (!p.getOffhandItem().is(Items.TORCH)) {
@@ -48,7 +54,7 @@ public final class VaultIndex {
 				line(p,"The glazier’s tally · Three panes held. My brother slept against the fourth. By dawn his shadow stood up without him.");
 			}
 		}
-		line(p,PROOF);
+		line(p,PROOF+" "+SCAR);
 		return true;
 	}
 

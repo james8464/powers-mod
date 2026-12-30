@@ -1,10 +1,13 @@
 package com.powers.realm;
 
 import com.powers.realm.worldgen.CopperGarden;
+import com.powers.realm.worldgen.FallenCourt;
+import com.powers.realm.worldgen.LibraryVault;
 import com.powers.realm.worldgen.PineCatacombs;
 import com.powers.realm.worldgen.PineRing;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillwaterHollow;
+import com.powers.realm.worldgen.TakingHouse;
 import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -54,6 +57,18 @@ final class CrossingFixtures {
 		blocks.put(CopperGarden.BELL.below(),Blocks.STRIPPED_OAK_WOOD);
 		blocks.put(CopperGarden.BELL.offset(2,-1,0),Blocks.BED.orange());
 		blocks.put(CopperGarden.BELL.offset(2,-1,1),Blocks.BED.orange());
+		blocks.put(FallenCourt.RETURN,Blocks.LODESTONE);
+		blocks.put(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE);
+		blocks.put(LibraryVault.MARKER,Blocks.CHISELED_DEEPSLATE);
+		blocks.put(TakingHouse.TABLE,Blocks.LODESTONE);
+		blocks.put(TakingHouse.TARGET,Blocks.TARGET);
+		blocks.put(TakingHouse.HANDLE,Blocks.LEVER);
+		blocks.put(TakingHouse.HANDLE.west(),Blocks.POLISHED_ANDESITE);
+		blocks.put(TakingHouse.RETURN_LAMP,Blocks.REDSTONE_LAMP);
+		for (int i=1;i<=4;i++) {
+			blocks.put(TakingHouse.HANDLE.east(i),Blocks.REDSTONE_WIRE);
+			blocks.put(TakingHouse.HANDLE.east(i).below(),Blocks.IRON_BLOCK);
+		}
 		return Map.copyOf(blocks);
 	}
 

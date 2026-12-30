@@ -3,6 +3,7 @@ package com.powers.companion;
 import com.powers.realm.CinderCountermand;
 import com.powers.realm.GlassProof;
 import com.powers.realm.StolenFace;
+import com.powers.realm.ReturnShot;
 import com.powers.realm.VaultIndex;
 
 import java.util.List;
@@ -51,8 +52,11 @@ final class ShadowCinderGuide {
 		return DROP.matcher(q).find() && COURT.matcher(q).find() && ShadowOrders.steps(q).size()==1;
 	}
 
+	private static final Pattern SCAR=Pattern.compile("\\b(?:(?:ruined|broken|destroyed|fallen|burnt) (?:rainbow )?hub"
+			+"|hub (?:ruins|crater)|fallen court|return shot|taking house|red weights|(?:down|bottom of) (?:the )?crater)\\b");
+
 	static boolean matches(String q) {
-		if (!MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
+		if (!SCAR.matcher(q).find() && !MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
 				&& !LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
@@ -109,6 +113,7 @@ final class ShadowCinderGuide {
 	}
 
 	static boolean followUp(String q,double x,double y,double z,boolean next) {
+		if (next && inScar(x,z)) return true;
 		if ((next || INQUIRY.matcher(q).matches()) && (y>=78 && y<83 && street(x,z)
 				|| y>=94 && y<100 && door(x,z) || y>=83 && y<89 && vault(x,z))) return true;
 		return y>=65 && y<74 && lodge(x,z) && (next || PORCH.matcher(q).matches())
@@ -136,7 +141,27 @@ final class ShadowCinderGuide {
 				+"Jump empty-handed. Missed it? Wait four seconds and jump again. Aim at your suspect and hold crouch.";
 	}
 
+	private static boolean inScar(double x,double z) {
+		return Math.hypot(x+5583.5,z+3055.5)<130;
+	}
+
+	private static String scar(String q,List<String> log,boolean here,double x,double z) {
+		if (here && (EXIT.matcher(q).find() || q.contains("back to the library")))
+			return "South, beneath the white arch. Touch the lodestone at -5584, 92, -2978 empty-handed. Leave the torch in your pack.";
+		if (q.contains("crater") && (here || q.contains("down") || q.contains("bottom")))
+			return "Take the east cut at -5514, 93, -3056. Follow the stairs past the iron. Keep the drop on your left at the first turn.";
+		if (q.contains("return shot") && log.contains(ReturnShot.KEY)) return ReturnShot.LESSON;
+		if (!here) return "Bring a bow and arrows to the Great Library. "+VaultIndex.guide(List.of(),false)
+				+" Read the mark, then crouch and touch it again without moving the torch.";
+		if (Math.hypot(x+5500.5,z+3020.5)<16)
+			return "Light the lamp with the lever beside the opening. "+ReturnShot.DRAW;
+		return "Go round the east rim to -5503, 92, -3021. Three red weights. Duck under them. "
+				+"Touch the lodestone inside with an empty hand.";
+	}
+
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
+		boolean here=middle && inScar(x,z);
+		if (SCAR.matcher(q).find() || here && !matches(q)) return scar(q,log,here,x,z);
 		boolean workshop=middle && street(x,z), gate=middle && door(x,z), below=middle && vault(x,z);
 		if (VAULT.matcher(q).find() || below && !matches(q)) {
 			if (below && q.contains("lever")) return "West end. Left of the iron doors at 12, 85, -3337. From inside, walk on the plates.";

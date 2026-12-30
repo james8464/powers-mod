@@ -30,7 +30,10 @@ public abstract class WardArrowMixin {
 
 	@Inject(method = "onHitBlock", at = @At("TAIL"))
 	private void powers$lockupShot(net.minecraft.world.phys.BlockHitResult hit, CallbackInfo ci) {
-		if (!powers$spent) com.powers.realm.Lockup.struck((AbstractArrow) (Object) this, hit);
+		if (powers$spent) return;
+		var arrow=(AbstractArrow)(Object)this;
+		com.powers.realm.Lockup.struck(arrow,hit);
+		com.powers.realm.ReturnShot.struck(arrow,hit);
 	}
 
 	/** Spent shafts retain normal block collision and pickup while falling. */

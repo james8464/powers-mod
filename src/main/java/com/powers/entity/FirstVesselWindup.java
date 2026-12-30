@@ -48,7 +48,10 @@ final class FirstVesselWindup {
 		int takeoff = -1;
 		if (stolen && target instanceof ServerPlayer player) {
 			takeoff = FirstVesselSight.prepareStep(level, boss, player);
-			if (takeoff>=0 || FirstVesselSight.warn(level, boss, player)) ticks = Math.max(30, ticks);
+			if (FirstVesselSight.bowReady(level,boss,player)) {
+				player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Return Shot · Draw and hold on the Vessel.").withColor(0xFFBB83),true);
+				ticks=Math.max(36,ticks);
+			} else if (takeoff>=0 || FirstVesselSight.warn(level, boss, player)) ticks = Math.max(30, ticks);
 		}
 		CastingPoseService.start(boss, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, ticks);
 		var cast = new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0, stolen);

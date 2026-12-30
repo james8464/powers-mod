@@ -31,6 +31,16 @@ class ShadowCinderGuideTest {
 	}
 
 	@Test
+	void ruinedHubRoutesFollowThePlayerAndRespectOtherOrders() {
+		assertTrue(ask("How do I get to the ruined Rainbow Hub?",List.of()).contains("torch"));
+		assertTrue(ask("How do I use Return Shot?",List.of("scar_return_shot")).contains("Resistance II"));
+		assertTrue(route(CINDERS,"What next?",List.of(),true,-5501,-3021).contains("Face west"));
+		assertTrue(route(CINDERS,"How do I leave the ruined Hub?",List.of(),true,-5584,-3056).contains("-2978"));
+		assertTrue(route(CINDERS,"How do I get down the crater?",List.of(),true,-5584,-3056).contains("iron"));
+		assertFalse(ShadowCinderGuide.matches("find the ruined hub then strike with lightning"));
+	}
+
+	@Test
 	void makersAndGlaziersGetSeparateAnswers() {
 		for (var q:List.of("Who is the third maker?","Where is the copper compass?","How do I get the library key?"))
 			assertTrue(ask(q,List.of()).contains("848, 78, -4516"),q);

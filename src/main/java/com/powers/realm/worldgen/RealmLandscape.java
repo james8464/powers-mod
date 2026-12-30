@@ -55,20 +55,28 @@ public final class RealmLandscape {
 			BeaconLab.paint(this);
 			return;
 		}
+		if (ScarBasin.paint(this)) {
+			FallenCourt.paint(this);
+			LastEmbers.paint(this);
+			TakingHouse.paint(this);
+			return;
+		}
 		if (SeaTemple.paint(this) || PinkGlen.paint(this) || FurnaceReach.paint(this)
 				|| PineRing.paint(this) || StillwaterHollow.paint(this) || StillSea.paint(this)) return;
 		boolean wild = false;
 		for (int x = minX; x < minX + 16; x++) {
-			for (int z = minZ; z < minZ + 16; z++) {
-				boolean open = column(x, z);
-				reserved[index(x, z)] = !open;
-				wild |= open;
-			}
+			for (int z = minZ; z < minZ + 16; z++) wild |= naturalColumn(x, z);
 		}
 		if (wild) RealmWilds.plant(this);
 		if (realm == RealmAtlas.BETWEEN) Coastlines.reach(this);
 		if (realm != RealmAtlas.DARK) Daybreak.paint(this);
 		if (BellwakeRoad.intersects(minX, minZ)) new RuinCanvas(this, painter).paint(realm);
+	}
+
+	boolean naturalColumn(int x, int z) {
+		boolean open=column(x,z);
+		reserved[index(x,z)]=!open;
+		return open;
 	}
 
 	private int index(int x, int z) {
@@ -225,6 +233,7 @@ public final class RealmLandscape {
 	}
 
 	int clearance(int x, int z) {
+		if (realm==RealmAtlas.BETWEEN && ScarBasin.woodland(x,z)) return -1;
 		int dx = Math.abs(x - 8);
 		int dz = Math.abs(z - 8);
 		return Math.min(Math.min(Math.min(dx, dz) - 10, BellwakeRoad.distance(x,z)), Math.min(Math.max(dx, dz) - 48, edge(nearest(x, z), x, z) - 20));

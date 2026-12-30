@@ -1,6 +1,10 @@
 package com.powers.entity;
 
+import com.powers.PowerStatusEffects;
 import com.powers.PowersItems;
+import com.powers.network.PowersPackets;
+import com.powers.realm.ReturnShot;
+import net.minecraft.world.effect.MobEffects;
 import com.powers.boss.FirstVesselCombat;
 import com.powers.fx.PowerFx;
 import com.powers.mind.MindSessionManager;
@@ -24,6 +28,26 @@ final class FirstVesselSight {
 	private static final int RANGE = 24;
 
 	private FirstVesselSight() {}
+
+	static boolean bowReady(ServerLevel level,FirstVessel boss,ServerPlayer player) {
+		return player.getMainHandItem().is(Items.BOW) && !player.getCooldowns().isOnCooldown(player.getMainHandItem())
+				&& PlayerPowers.get(player).realmMemories().contains(ReturnShot.KEY) && exposed(level,boss,player);
+	}
+
+	// Deliberately leaves the enemy cast and the drawn arrow intact.
+	static void returnShot(ServerLevel level,FirstVessel boss,ServerPlayer player,String power) {
+		if (!player.isUsingItem() || player.getUseItem()!=player.getMainHandItem() || player.getTicksUsingItem()<12
+				|| !bowReady(level,boss,player) || !FirstVesselCombat.canReachWithGift(level,player,power)
+				|| PowerTargeting.findLivingTarget(player,RANGE)!=boss || !MagicUseGate.passes(player,false,"return_shot")) return;
+		var data=PlayerPowers.get(player);
+		int before=data.energy();
+		data.regenerateEnergy(25);
+		player.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE,60,1,true,true));
+		PowersPackets.syncTo(player);
+		PowerFx.sighting(player,boss.getEyePosition());
+		int gain=data.energy()-before;
+		player.sendSystemMessage(Component.literal("Return Shot · Brace for impact."+(gain>0?" +"+gain+" energy":"")).withColor(0xFFBB83),true);
+	}
 
 	static boolean warn(ServerLevel level, FirstVessel boss, ServerPlayer player) {
 		if (!player.getInventory().contains(stack -> ready(player, stack)) || !eligible(level, boss, player)) return false;
@@ -72,9 +96,12 @@ final class FirstVesselSight {
 	}
 
 	private static boolean eligible(ServerLevel level, FirstVessel boss, ServerPlayer player) {
+		return PlayerPowers.get(player).realmMemories().contains(StolenFace.COMPLETE) && exposed(level,boss,player);
+	}
+
+	private static boolean exposed(ServerLevel level, FirstVessel boss, ServerPlayer player) {
 		return boss.level() == level && boss.isAlive() && player.level() == level && boss.getTarget() == player
 				&& !player.isSpectator() && !player.isCreative() && player.distanceToSqr(boss) <= RANGE * RANGE
-				&& PlayerPowers.get(player).realmMemories().contains(StolenFace.COMPLETE)
 				&& !MindSessionManager.blocksOrdinaryMagic(player.getUUID()) && MagicUseGate.ongoingAllowed(player)
 				&& !AmethystDampening.blocksPowerImpact(player) && !AmethystDampening.blocksPowerImpact(boss)
 				&& !AmethystDampening.isDampenedAt(level, boss.blockPosition())
