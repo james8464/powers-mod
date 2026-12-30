@@ -214,6 +214,8 @@ final class ShadowFieldGuide {
 			String cargo = HarbourOrders.forCargo(log, owner.getMainHandItem(), question);
 			return "Coppercross, beyond the north bridge. " + (cargo.isEmpty() ? HarbourOrders.next(log) : cargo);
 		}
+		if (topic == Topic.CINDERS) return ShadowCinderGuide.route(normalize(question),PlayerPowers.get(owner).realmMemories(),
+				RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN,owner.getX(),owner.getY(),owner.getZ());
 		if (topic != Topic.VESSEL && topic != Topic.CREATURE && topic != Topic.NEAREST) {
 			return route(topic, question, PlayerPowers.get(owner).realmMemories(),
 					RealmAtlas.of(owner.level()) == RealmAtlas.BETWEEN, owner.getX(), owner.getZ());

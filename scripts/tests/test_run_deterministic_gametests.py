@@ -52,7 +52,12 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(716, len(registered))
+        self.assertEqual(721, len(registered))
+        self.assertIn("powers-gametest:last_retreat_game_tests_the_iron_road_tests_both_hands_and_the_rescue", registered)
+        self.assertIn("powers-gametest:last_retreat_game_tests_two_sides_of_the_verdict_belong_to_one_reader", registered)
+        self.assertIn("powers-gametest:shadow_diversion_game_tests_a_specific_order_leaves_the_closer_skeleton_alone", registered)
+        self.assertIn("powers-gametest:shadow_diversion_game_tests_diverts_only_current_visible_attackers", registered)
+        self.assertIn("powers-gametest:shadow_diversion_game_tests_hidden_suppressed_and_blocked_cannot_draw_or_pay", registered)
         self.assertIn("powers-gametest:meridian_game_tests_a_feather_catches_one_fall_without_spending_the_remaining_seconds", registered)
         self.assertIn("powers-gametest:meridian_game_tests_a_feather_takes_the_other_branch_of_the_pendulum", registered)
         self.assertIn("powers-gametest:meridian_game_tests_a_gifted_landing_needs_consent_and_can_be_smothered", registered)

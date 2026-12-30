@@ -58,7 +58,7 @@ record ShadowQuarry(String type, int count, String priority, boolean throughShad
 		return new ShadowQuarry(type, count, priority, other);
 	}
 
-	private static boolean pluralSpecies(String type) {
+	static boolean pluralSpecies(String type) {
 		if (type.contains(" and ")) {
 			String[] pair = type.split(" and ", 3);
 			return pair.length == 2 && pluralSpecies(pair[0]) && pluralSpecies(pair[1]);

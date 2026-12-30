@@ -66,6 +66,7 @@ public final class FallenCourt {
 		}
 		if (c.near(-12,76,12,89)) exit(c);
 		BrokenCauseway.paint(c);
+		FallenWatch.paint(c);
 	}
 
 	private static void dais(KingdomCanvas c) {

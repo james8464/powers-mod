@@ -215,4 +215,21 @@ class ShadowCinderGuideTest {
 			assertFalse(privateQuestion(parse(q)),q);
 		}
 	}
+	@Test
+	void courtSeparatesTheVerdictFromTheOrder() {
+		for (String q:List.of("Where is the Black Assize?", "How do I draw their fire?", "Where is the gallery rail?")) {
+			assertEquals(CINDERS,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertTrue(route(CINDERS,q,List.of(),true,-3200,933).contains("-3194"),q);
+		}
+		assertTrue(route(CINDERS,"Where is the Black Assize?",List.of(),true,0,0).contains("iron nugget"));
+		assertTrue(route(CINDERS,"How do I leave the Black Assize?",List.of(),true,-3200,958).contains("959"));
+		assertTrue(route(CINDERS,"What next at the Black Assize?",List.of("assize_rail"),true,-3200,938).contains("861"));
+		for (String q:List.of("draw their fire","get them off me","get all these mobs off my back","draw aggro","distract my attackers","take the heat off me","make them chase you instead")) {
+			assertEquals("divert",ShadowOrders.action(q,ShadowConversationMemory.empty()),q);
+			assertFalse(privateQuestion(parse(q)),q);
+		}
+		for (String q:List.of("draw a fireball","what is draw fire","can we attack my enemies","get them off John","get off me","get my pets off me","don't draw their fire"))
+			assertFalse("divert".equals(ShadowOrders.action(q,ShadowConversationMemory.empty())),q);
+	}
 }

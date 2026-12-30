@@ -134,6 +134,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The missing red](docs/quality/furnace-reach.md#the-missing-red)** · Carry a brush up the gallery steps in Coppercross at **819, 73, −4211**. Read the lectern, follow the trail into the public mine and come back for a second look. Binding the prisoner on Honey Hill earns Orange alongside the older delivery and investigation routes.
 
+**[The Black Assize](docs/quality/black-assize.md)** · Reveal Shadow and say **Shadow, draw their fire** to divert one visible mob attacking you, or **Shadow, get these zombies off me** to pick a species. After freeing the voice at Furnace Reach, put an iron nugget in your off hand. Crouch and touch **−3200, 65, 1018** with an empty main hand. Use the nugget on the gallery copper at **−3194, 27, 937**, then the carved stone at **−3200, 17, 861**. Shadow can now take five attackers for 200 energy, once every eight seconds. Return empty-handed at **−3200, 16, 959**.
+
 **[Furnace Reach](docs/quality/furnace-reach.md#the-voice-in-the-glass)** · Seven miners went down. Six came back. With Red claimed and Orange in your pack, crouch and touch the Red pedestal at **−81, 58, −4560** empty-handed. Find the voice and free it to double your quiet Teleport range.
 
 **[The Pine Ring](docs/quality/furnace-reach.md#five-strikes-in-the-pines)** · Touch the middle archery target at **83, 88, −4523** empty-handed. Follow the lamps north. Practise five Lightning Strikes in one minute with either sword or your own power. Only you see your marks. The south dock takes you back.

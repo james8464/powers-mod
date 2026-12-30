@@ -56,6 +56,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		WARD(CopperGarden.ARRIVAL,Blocks.LODESTONE,"Coppercross. Look east for a seat beneath the oak. Someone left you a stone."),
 		PINES(PineRing.LANDING,Blocks.LODESTONE,"Follow the lights up to the dome for lightning practice. The copper bench northeast of here leads to Stillwater Hollow. Touch this lodestone to return."),
 		RANGE(new BlockPos(ColourKingdom.RED.x()+75,86,ColourKingdom.RED.z()-300),Blocks.CUT_COPPER.waxed().exposed(),"The middle target will take you back to the pines."),
+		ASSIZE(FurnaceReach.CRYPT,Blocks.LODESTONE,LastRetreat.ARRIVAL),
 		FURNACE(FurnaceReach.LANDING,Blocks.LODESTONE,"Furnace Reach. Read the black button where the tunnel ends. Touch this lodestone to leave."),
 		CRYPT(ChamberGifts.RED.offset(0,-1,3),Blocks.SPRUCE_PLANKS,"Ember Lodge. The stairs are behind you."),
 		GLEN(PinkGlen.LANDING,Blocks.LODESTONE,""),
@@ -122,7 +123,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 				&& level.getBlockState(source.above()).is(Blocks.REDSTONE_LAMP);
 		if (path==Path.RANGE) return source.equals(PineRing.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE)
 				|| LastCrossing.escape(player,source);
-		if (path==Path.FURNACE) return EmberRescue.crypt(player,source);
+		if (path==Path.ASSIZE) return LastRetreat.intact(player,source,true);
+		if (path==Path.FURNACE) return source.equals(FurnaceReach.CRYPT)?LastRetreat.intact(player,source,false):EmberRescue.crypt(player,source);
 		if (path==Path.CRYPT) return source.equals(FurnaceReach.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
 		if (path==Path.SEA) return level.getBlockState(source).is(Blocks.LODESTONE);
 		var tile=PinkGlen.petal(source.getX(),source.getZ());

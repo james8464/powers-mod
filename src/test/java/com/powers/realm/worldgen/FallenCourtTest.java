@@ -11,6 +11,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -127,5 +128,63 @@ class FallenCourtTest {
 
 	@Test void clippingDoesNotCutOffTheDiagonalRibsOrBraces() {
 		assertTrue(court.equals(scan(-103)));
+	}
+
+	private static BlockState at(int x,int y,int z) {
+		return court.getOrDefault(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());
+	}
+
+	private static void walk(int x,int y,int z) {
+		var p=new BlockPos(x,y,z);
+		assertTrue(at(x,y,z).isSolidRender(),p::toString);
+		for (int i=1;i<=2;i++) assertTrue(at(x,y+i,z).isAir(),p.above(i)::toString);
+	}
+
+	@Test void theWestJambCanBeClimbedFromTheRingToTheLookoutAndBack() {
+		walk(-78,0,5);
+		for (int h=1;h<=17;h++) {
+			boolean first=h<=9;
+			int x=first?-79:-80,z=first?5:11;
+			Direction facing=first?Direction.EAST:Direction.NORTH;
+			var ladder=at(x,h,z);
+			assertTrue(ladder.is(Blocks.LADDER));
+			assertEquals(facing,ladder.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			assertTrue(at(x-facing.getStepX(),h,z-facing.getStepZ()).isSolidRender());
+		}
+		for (int i=1;i<=2;i++) {
+			assertTrue(at(-79,9+i,5).isAir());
+			assertTrue(at(-80,17+i,11).isAir());
+		}
+		for (int z=5;z<=10;z++) walk(-80,9,z);
+		walk(-80,17,12);
+		for (int z=9;z<=12;z++) walk(-79,17,z);
+		assertTrue(at(-79,10,15).is(Blocks.CARTOGRAPHY_TABLE));
+		assertTrue(at(-79,11,15).is(Blocks.LANTERN));
+		for (int z=8;z<=12;z++) assertTrue(at(-78,18,z).is(Blocks.SPRUCE_FENCE));
+	}
+
+	@Test void bothPocketsOfEmbersAreCoveredAndNoFireCanSpread() {
+		int count=0;
+		for (var e:court.entrySet()) {
+			var s=e.getValue();
+			assertFalse(s.is(Blocks.FIRE) || s.is(Blocks.SOUL_FIRE) || s.is(Blocks.LAVA));
+			if (!s.is(Blocks.CAMPFIRE) && !s.is(Blocks.SOUL_CAMPFIRE)) continue;
+			count++;
+			var p=e.getKey();
+			assertTrue(s.getValue(BlockStateProperties.LIT));
+			assertFalse(s.getValue(BlockStateProperties.SIGNAL_FIRE));
+			assertTrue(court.get(p.above()).is(Blocks.COPPER_GRATE.waxed().exposed()));
+			assertTrue(court.get(p.below()).is(Blocks.COBBLED_DEEPSLATE));
+			for (var d:Direction.Plane.HORIZONTAL)
+				assertTrue(court.get(p.relative(d)).is(Blocks.COBBLED_DEEPSLATE));
+			assertTrue(at(p.getX(),1,p.getZ()).isAir());
+		}
+		assertEquals(2,count);
+		assertTrue(at(-14,-1,-83).is(Blocks.SOUL_CAMPFIRE));
+		assertTrue(at(-18,-1,82).is(Blocks.CAMPFIRE));
+		assertTrue(at(16,1,80).is(Blocks.POPPY));
+		assertTrue(at(16,0,80).is(Blocks.GRASS_BLOCK));
+		assertTrue(at(18,1,81).is(Blocks.SPRUCE_STAIRS));
+		assertTrue(at(18,2,81).isAir() && at(18,3,81).isAir());
 	}
 }

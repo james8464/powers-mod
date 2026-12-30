@@ -29,6 +29,8 @@ public final class FurnaceReach {
 	public static final BlockPos LANDING=new BlockPos(X,65,Z+98);
 	public static final BlockPos SURVEY=new BlockPos(X-3,66,Z+48);
 	public static final BlockPos DOOR=new BlockPos(X,83,Z-30);
+	public static final BlockPos CRYPT=new BlockPos(X,16,Z+39);
+	public static final BlockPos BALCONY=new BlockPos(X+6,27,Z+17);
 	public static final BlockPos LAB=new BlockPos(X,82,Z-60);
 
 	private FurnaceReach() {}
@@ -48,6 +50,11 @@ public final class FurnaceReach {
 		if (i*i+j*j>128*128) return true;
 		// Keep absolute heights in the cave. Only the inner building uses a local floor.
 		var c=new KingdomCanvas(0,a,b,(x,y,z,state)->l.state(X+x,y,Z+z,state));
+		if (c.near(-34,-66,34,48)) {
+			var crypt=new KingdomCanvas(0,a,b,(x,y,z,state)->c.state(x,y+16,z,state));
+			BlackAssize.paint(crypt);
+			BlackPassage.paint(crypt);
+		}
 		FurnaceFalls.paint(c);
 		FurnaceCauseway.paint(c);
 		FurnaceFortress.paint(c);

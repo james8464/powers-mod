@@ -72,7 +72,7 @@ public final class SkillQuestTracker {
 		if (completed > current) SkillSystem.refresh(player);
 	}
 
-	private static boolean isBoss(LivingEntity victim) {
+	public static boolean isBoss(LivingEntity victim) {
 		String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getPath();
 		return type.equals("ender_dragon") || type.equals("wither") || type.equals("warden")
 				|| type.equals("elder_guardian") || type.equals("ravager")

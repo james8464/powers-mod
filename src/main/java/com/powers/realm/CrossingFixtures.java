@@ -117,6 +117,7 @@ final class CrossingFixtures {
 		blocks.put(CinderBank.LANDING,Blocks.LODESTONE);
 		HearthLine.protect(blocks);
 		HiddenSupper.protect(blocks);
+		LastRetreat.protect(blocks);
 		MeridianTrial.protect(blocks);
 		blocks.put(CinderYard.HORN,Blocks.BELL);
 		blocks.put(CinderYard.HORN.below(),Blocks.CHISELED_POLISHED_BLACKSTONE);

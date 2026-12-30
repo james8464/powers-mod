@@ -54,6 +54,7 @@ final class ShadowOrders {
 		s = s.replaceFirst("^(?:i want|i need|i'd like|let me|help me) (?:to )?(?:travel|go|get|return|head|make it) ", "take me ")
 				.replaceFirst("^(?:find|get|open|make) (?:me )?(?:a|the) (?:way|portal|path|passage) ", "take me ")
 				.replaceFirst(" (?:using|through|with|via) (?:the |your )?darkness$", "");
+		if (ShadowDiversion.matches(s)) return "divert";
 		if (WATCH.matcher(s).matches()) return "bells";
 		if (HUB.matcher(s).matches()) return "hub";
 		if (!direct.contains(" level ") && !HOME.matcher(direct).matches() && ShadowPassage.parse(direct) != null) return "move";
@@ -185,6 +186,10 @@ final class ShadowOrders {
 		if (ShadowMagicState.blockedNow(owner, session.body)) {
 			fail(owner, ShadowBattleMemory.suppression(owner));
 			return false;
+		}
+		if (tool.equals("divert")) {
+			ShadowDiversion.draw(owner, session.body, this, ShadowOrderLanguage.direct(part, memory));
+			return session.orders == this;
 		}
 		if (tool.equals("bells")) {
 			report(owner, session);
