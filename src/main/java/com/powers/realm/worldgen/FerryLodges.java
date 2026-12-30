@@ -71,11 +71,16 @@ final class FerryLodges {
 					f.box(s*2,y+1,0,s*2,y+4,0,BEAM);
 					f.corbel(post,y+4,1,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
 					f.corbel(2*s,y+4,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
-					if (y==0) f.put(post,1,1,Blocks.POLISHED_TUFF);
+					if (y==0) {
+						f.put(post,1,1,Blocks.POLISHED_TUFF);
+						f.put(post,2,1,Blocks.SPRUCE_LOG);
+						f.put(post,3,1,Blocks.SPRUCE_LOG);
+						f.put(post,5,1,BRASS);
+					}
 					for (int x=3;x<a;x++) {
 						f.across(x*s,y+2,0,Blocks.GLASS_PANE);
 						f.across(x*s,y+3,0,h.lens);
-						f.put(x*s,y+1,1,Blocks.SPRUCE_SLAB);
+						f.corbel(x*s,y+1,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
 						f.put(x*s,y+4,1,Blocks.DARK_OAK_SLAB);
 					}
 					if (turn!=0 || y!=0) {
@@ -92,9 +97,8 @@ final class FerryLodges {
 			p.box(2*s,1,d+2,2*s,3,d+2,Blocks.SPRUCE_LOG);
 			p.put(2*s,1,d+2,Blocks.POLISHED_TUFF);
 			p.corbel(s,3,d+2,Blocks.SPRUCE_STAIRS,s<0?Direction.WEST:Direction.EAST);
-			p.shutter(s*w,2,d+1,Blocks.SPRUCE_TRAPDOOR);
-			p.put(w*s,1,d+2,Blocks.AZALEA_LEAVES);
-			p.put(w*s,2,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
+			p.shutter(s*2,2,d+1,Blocks.SPRUCE_TRAPDOOR);
+			p.put(w*s,1,d+2,Blocks.POLISHED_TUFF_SLAB);
 		}
 		p.hanging(0,3,d+1);
 	}
@@ -123,8 +127,26 @@ final class FerryLodges {
 				}
 			}
 		}
+		// The deep gable ends are pegged into the roof truss. Keep the sign side
+		// clear on the short buildings with their own projecting machinery.
+		gable(p.at(0,-d,2),h);
+		if (trade==0 || trade==3 || trade==5) gable(p.at(0,d,0),h);
 		for (int s:SIDES) for (int z=-d;z<=d;z+=3)
 			p.corbel((w+1)*s,top-1,z,Blocks.SPRUCE_STAIRS,s<0?Direction.EAST:Direction.WEST);
+	}
+
+	private static void gable(KingdomLot p,House h) {
+		int y=h.eave;
+		p.box(-h.w,y,1,h.w,y,1,Blocks.STRIPPED_SPRUCE_WOOD);
+		for (int s:SIDES) {
+			int post=2*s;
+			p.box(post,y+1,1,post,y+h.heights[2]-1,1,BEAM);
+			p.put(post,y,1,BRASS);
+			p.corbel(s,y+h.heights[2]-1,1,Blocks.SPRUCE_STAIRS,s<0?Direction.WEST:Direction.EAST);
+			p.corbel(3*s,y+1,1,Blocks.DARK_OAK_STAIRS,s<0?Direction.WEST:Direction.EAST);
+		}
+		p.put(0,y+h.heights[2],1,BRASS);
+		if (h.heights[0]>h.heights[2]+1) p.box(0,y+h.heights[2]+1,1,0,y+h.heights[0]-1,1,BEAM);
 	}
 
 	private static void rooms(KingdomLot p,House h,int trade) {
@@ -143,9 +165,14 @@ final class FerryLodges {
 			if (i!=0) p.box(w-1,1,3-i,w-1,i,3-i,Blocks.BOOKSHELF);
 		}
 		p.box(w-2,6,0,w-2,6,3,Blocks.SPRUCE_PLANKS);
-		p.put(w-2,7,3,Blocks.LANTERN);
-		p.box(-2,6,d-1,1,6,d-1,Blocks.SPRUCE_PLANKS);
+		p.box(-2,6,d-1,trade==0?-1:1,6,d-1,Blocks.SPRUCE_PLANKS);
 		p.put(-2,7,d-1,Blocks.LANTERN);
+		// A low rail round the stairwell with a clear turn at the top.
+		var rail=p.at(w-2,1,1);
+		for (int x=-2;x<=1;x++) rail.across(x,7,0,Blocks.SPRUCE_FENCE);
+		p.put(w-2,6,-1,Blocks.STRIPPED_SPRUCE_LOG);
+		p.put(w-2,7,3,Blocks.SPRUCE_LOG);
+		p.put(w-2,8,3,Blocks.LANTERN);
 		p.box(-1,6,-2,0,6,2,h.runner);
 		p.box(-w+1,6,0,-w+1,7,d-2,Blocks.BOOKSHELF);
 		p.box(-w+1,10,0,w-1,10,0,BEAM);

@@ -53,6 +53,7 @@
 			"com.powers.realm.BlackcapGameTests",
 			"com.powers.realm.CinderPassageGameTests",
 			"com.powers.realm.CinderSignalGameTests",
+			"com.powers.realm.BorrowedSecondsGameTests",
 			"com.powers.realm.NightIndexGameTests",
 			"com.powers.realm.ScarPassageGameTests",
 			"com.powers.realm.WhiteRescueGameTests",

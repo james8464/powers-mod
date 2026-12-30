@@ -18,13 +18,13 @@ final class HearthVillage {
 			var q = new KingdomLot(c,0,0,n);
 			// Market stalls face the ring path. Keep both the wheel tracks and the diagonal lane open.
 			int axis = (4 + n*2) % 8;
-			stall(q.at(6,63,2),hue(axis-1),colours[hue(axis-1)]);
-			stall(q.at(-6,63,2),hue(axis),colours[hue(axis)]);
+			FerryTraders.stall(q.at(6,63,2),hue(axis-1),colours[hue(axis-1)]);
+			FerryTraders.stall(q.at(-6,63,2),hue(axis),colours[hue(axis)]);
 			if (n!=1) orchard(q.at(-19,56,2),n);
 		}
 		timberline(c);
 		FerryLodges.paint(c);
-		orangeFold(c);
+		FerryFold.paint(c);
 		FerryYards.paint(c,colours);
 	}
 
@@ -200,25 +200,6 @@ final class HearthVillage {
 		}
 	}
 
-	private static void stall(KingdomLot p, int colour, Block shade) {
-		if (!p.near(-2,-2,2,2)) return;
-		p.box(-2,0,-2,2,0,2,Blocks.SPRUCE_PLANKS);
-		p.box(-2,1,-2,2,3,2,Blocks.AIR);
-		for (int i=-2;i<=2;i+=4) {
-			p.box(i,1,-2,i,5,-2,Blocks.DARK_OAK_LOG);
-			p.box(i,1,2,i,4,2,Blocks.DARK_OAK_LOG);
-			p.put(i,2,1,Blocks.BARREL);
-			p.put(i,1,1,Blocks.BARREL);
-		}
-		for (int i=-2;i<=2;i++) {
-			Block stripe = i%2==0 ? shade : Blocks.WOOL.white();
-			p.box(i,5,-2,i,5,0,stripe);
-			p.box(i,4,1,i,4,2,stripe);
-			if (i%2==0) p.put(i,3,2,stripe);
-		}
-		FerryLodges.counter(p,colour);
-	}
-
 	private static void pen(KingdomCanvas c) {
 		if (c.near(-62,13,-49,28)) {
 			for (int x=-61;x<=-50;x++) for (int z=14;z<=27;z++) {
@@ -246,39 +227,6 @@ final class HearthVillage {
 		}
 	// Kept on the level shoulder north of the Orange sail loft. Sink the
 	// trough and bedding so neither makes a step over the birch rails.
-	private static void orangeFold(KingdomCanvas c) {
-		if (!c.near(65,-30,78,-21)) return;
-		c.box(72,1,-30,78,2,-25,Blocks.AIR);
-		for (int x=72;x<=78;x++) for (int z=-30;z<=-25;z++) {
-			int seed=RealmLandscape.hash(x,z);
-			boolean end=x==72 || x==78,rail=z==-30 || z==-25;
-			c.put(x,0,z,end || rail ? Blocks.GRASS_BLOCK : seed%4==0 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT);
-			if (end || rail) c.state(x,1,z,Blocks.BIRCH_FENCE.defaultBlockState()
-					.setValue(BlockStateProperties.NORTH,end && z>-30)
-					.setValue(BlockStateProperties.SOUTH,end && z<-25)
-					.setValue(BlockStateProperties.WEST,rail && x>72)
-					.setValue(BlockStateProperties.EAST,rail && x<78));
-		}
-		c.state(75,1,-25,Blocks.BIRCH_FENCE_GATE.defaultBlockState()
-				.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
-		c.box(73,0,-29,74,0,-29,Blocks.HAY_BLOCK);
-		c.put(75,0,-29,Blocks.WATER_CAULDRON);
-		c.put(76,0,-27,Blocks.PACKED_MUD);
-		c.put(77,0,-27,Blocks.MUD);
-		for (int x:new int[]{72,78}) for (int z:new int[]{-30,-28})
-			c.box(x,2,z,x,3,z,Blocks.BIRCH_FENCE);
-		c.box(72,4,-30,78,4,-28,Blocks.SPRUCE_SLAB);
-		c.box(72,4,-30,78,4,-30,Blocks.SPRUCE_PLANKS);
-		c.box(74,4,-28,76,4,-28,Blocks.WOOL.orange());
-		c.put(74,2,-25,Blocks.LANTERN);
-		for (int x=65;x<=76;x++) for (int z=x<74?-22:-24;z<=-21;z++) {
-			c.put(x,1,z,Blocks.AIR);
-			c.put(x,0,z,RealmLandscape.hash(x,z)%5==0?Blocks.GRAVEL:Blocks.PACKED_MUD);
-		}
-		c.put(72,1,-24,Blocks.BARREL);
-		c.put(72,2,-24,Blocks.POTTED_ORANGE_TULIP);
-	}
-
 	private static void folds(KingdomCanvas c) {
 		if (c.near(12,50,28,63)) {
 			for (int x=13;x<=27;x++) for (int z=51;z<=62;z++) {

@@ -122,6 +122,7 @@ final class CrossingFixtures {
 			blocks.put(rod,Blocks.LIGHTNING_ROD.waxed().unaffected());
 			blocks.put(rod.below(),Blocks.GOLD_BLOCK);
 		}
+		blocks.put(com.powers.realm.worldgen.FerryFold.DIAL,Blocks.LAPIS_BLOCK);
 		return Map.copyOf(blocks);
 	}
 

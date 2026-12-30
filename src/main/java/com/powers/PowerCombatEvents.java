@@ -52,6 +52,7 @@ final class PowerCombatEvents {
 				// Suppression prevents a forbidden impact from consuming shield integrity.
 				if (AmethystDampening.blocksPowerImpact(entity)) return false;
 			}
+			if (entity instanceof ServerPlayer patient && com.powers.realm.BorrowedSeconds.holds(patient,source)) return false;
 			if (ForcefieldAbility.absorbDamage(entity, source, wardAmount)) return false;
 			// Mindscape avatars keep their ordinary health while their proxy body is
 			// independently vulnerable; blanket realm immunity would neutralize realm mobs.
