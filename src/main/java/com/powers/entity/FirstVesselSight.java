@@ -10,10 +10,12 @@ import com.powers.power.MagicUseGate;
 import com.powers.power.PowerTargeting;
 import com.powers.protection.PowerProtection;
 import com.powers.realm.StolenFace;
+import com.powers.realm.WitnessLesson;
 import com.powers.testing.TestingOverrides;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -29,18 +31,37 @@ final class FirstVesselSight {
 		return true;
 	}
 
-	static boolean answer(ServerLevel level, FirstVessel boss, ServerPlayer player, String power) {
+	// Capture only a jump count on this cast. The player has to move after the
+	// warning, and the ordinary anti-theft checks still run at release.
+	static int prepareStep(ServerLevel level, FirstVessel boss, ServerPlayer player) {
+		if (!stepReady(boss,player) || !eligible(level,boss,player)) return -1;
+		player.sendSystemMessage(Component.translatable("boss.powers.first_vessel.step_cue").withColor(0xFFC46B), true);
+		return player.getStats().getValue(Stats.CUSTOM,Stats.JUMP);
+	}
+
+	private static boolean stepReady(FirstVessel boss,ServerPlayer player) {
+		return !player.getOffhandItem().is(PowersItems.DARK_CRYSTAL) && !player.getOffhandItem().is(PowersItems.LIGHT_CRYSTAL)
+				&& player.getMainHandItem().isEmpty() && !player.isUsingItem() && !player.isPassenger()
+				&& !player.getAbilities().flying && !player.isFallFlying() && player.distanceToSqr(boss)<=144
+				&& WitnessLesson.learned(PlayerPowers.get(player).realmMemories()) && ready(player,Items.SPYGLASS.getDefaultInstance());
+	}
+
+	static boolean answer(ServerLevel level, FirstVessel boss, ServerPlayer player, String power, int takeoff) {
 		var glass = player.getUseItem();
 		var lens = player.getOffhandItem();
-		if (!player.isUsingItem() || !ready(player, glass) || player.getItemInHand(player.getUsedItemHand()) != glass
-				|| lens.is(PowersItems.DARK_CRYSTAL) || lens.is(PowersItems.LIGHT_CRYSTAL)
+		boolean step = takeoff>=0 && !player.onGround() && player.getStats().getValue(Stats.CUSTOM,Stats.JUMP)>takeoff
+				&& stepReady(boss,player);
+		if (!step && (!player.isUsingItem() || !ready(player, glass) || player.getItemInHand(player.getUsedItemHand()) != glass))
+			return false;
+		if (lens.is(PowersItems.DARK_CRYSTAL) || lens.is(PowersItems.LIGHT_CRYSTAL)
 				|| !eligible(level, boss, player) || !FirstVesselCombat.canReachWithGift(level, player, power)
-				|| PowerTargeting.findLivingTarget(player, RANGE) != boss
+				|| PowerTargeting.findLivingTarget(player, step?12:RANGE) != boss
 				|| !MagicUseGate.passes(player, false, "stolen_face")) return false;
-		player.stopUsingItem();
-		if (!TestingOverrides.cooldownsDisabled(player.getUUID())) player.getCooldowns().addCooldown(glass, 200);
+		if (!step) player.stopUsingItem();
+		if (!TestingOverrides.cooldownsDisabled(player.getUUID()))
+			player.getCooldowns().addCooldown(step ? Items.SPYGLASS.getDefaultInstance() : glass, 200);
 		PowerFx.sighting(player, boss.getEyePosition());
-		player.sendSystemMessage(Component.translatable("boss.powers.first_vessel.spyglass_answer",
+		player.sendSystemMessage(Component.translatable(step ? "boss.powers.first_vessel.step_answer" : "boss.powers.first_vessel.spyglass_answer",
 				Component.translatable("power.powers." + power)).withColor(0xFFC46B), true);
 		return true;
 	}

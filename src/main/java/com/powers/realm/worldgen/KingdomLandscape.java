@@ -266,6 +266,7 @@ final class KingdomLandscape {
 		c.put(x,-29,z,BEDROCK);
 		c.box(x,-28,z,x,y-10,z,STONE);
 		for(int h=y-9;h<y;h++) c.put(x,h,z,Coastlines.bed(i,x,z,h,fault));
+		if (i==7 && z<=-90 && z>=-182 && LibraryHeath.cap(c,x,y,z)) return;
 		if (y>line) {
 			c.put(x,y,z,i==5 && y>48+fault ? SNOW_BLOCK : Coastlines.bed(i,x,z,y,fault));
 			return;

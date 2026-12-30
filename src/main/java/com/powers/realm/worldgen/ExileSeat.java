@@ -25,7 +25,7 @@ public final class ExileSeat {
 
 	/** On the lower camp canvas, one block west of the usual patrol circuit. */
 	static void paint(KingdomCanvas c) {
-		if (!c.near(-32,-17,-7,5)) return;
+		if (!c.near(-32,-17,-7,15)) return;
 		if (c.near(-32,-17,-20,2)) {
 			talus(c);
 			shoulders(c);
@@ -39,6 +39,7 @@ public final class ExileSeat {
 			seat(new KingdomLot(c,-13,-7,0));
 			supplies(new KingdomLot(c,-18,-4,3));
 		}
+		ExileRest.paint(c);
 	}
 
 	// Each column starts just beyond the western palisade. Two old rock ribs

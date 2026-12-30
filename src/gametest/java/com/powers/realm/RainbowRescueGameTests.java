@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -245,13 +246,127 @@ public final class RainbowRescueGameTests {
 		failedReading(h,boss,p,windup,release,"Reused a cooling glass");
 	}
 
+	@GameTest(padding=32)
+	public void jumpAnswersOnlyTheWarnedTheftAndSharesSpyglassRecovery(GameTestHelper h) throws Exception {
+		var boss=vessel(h);
+		var p=pilot(h,0);
+		var other=pilot(h,4);
+		var data=PlayerPowers.get(p);
+		data.setSlots(p,List.of("powers:forcefield","powers:flight","powers:fireball"));
+		data.discoverRealmMemory(StolenFace.COMPLETE);
+		data.discoverRealmMemory(WitnessLesson.LODGE);
+		boss.setTarget(p);
+		var windup=FirstVessel.class.getDeclaredMethod("castStolenPower",ServerLevel.class,ServerPlayer.class);
+		var release=FirstVessel.class.getDeclaredMethod("customServerAiStep",ServerLevel.class);
+		windup.setAccessible(true);
+		release.setAccessible(true);
+		var messages=BossControlResponseGameTests.capture(p);
+		var witnesses=BossControlResponseGameTests.capture(other);
+		var floor=h.absolutePos(MARK.below());
+		var previous=h.getLevel().getBlockState(floor);
+		h.setBlock(MARK.below(),Blocks.STONE);
+		h.runBeforeTestEnd(()->h.getLevel().setBlockAndUpdate(floor,previous));
+		var feet=p.position();
+		var aim=boss.position().subtract(feet).normalize();
+		float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
+		p.setYRot(yaw);
+		p.setXRot(5);
+		p.setShiftKeyDown(false);
+		p.setNoGravity(false);
+		p.setOnGround(true);
+		Runnable jump=()->{
+			p.jumpFromGround();
+			p.setPos(feet.add(0,.42,0));
+			p.setOnGround(false);
+		};
+		var glass=Items.SPYGLASS.getDefaultInstance();
+		var cooldowns=p.getCooldowns();
+		failedReading(h,boss,p,windup,release,"Skipped the crown lesson",jump);
+		data.discoverRealmMemory(WitnessLesson.CROWN);
+		failedReading(h,boss,p,windup,release,"Standing still answered theft");
+		failedReading(h,boss,p,windup,release,"A fall counted as a jump",()->p.setOnGround(false));
+		jump.run();
+		failedReading(h,boss,p,windup,release,"Jumped before the warning");
+		p.setPos(feet);
+		p.setDeltaMovement(Vec3.ZERO);
+		p.setOnGround(true);
+		failedReading(h,boss,p,windup,release,"Landed before release",jump,()->p.setOnGround(true));
+		failedReading(h,boss,p,windup,release,"Looked away at release",jump,()->p.setYRot(yaw+90));
+		p.setYRot(yaw);
+		failedReading(h,boss,p,windup,release,"Left the twelve-block circle",jump,
+				()->p.setPos(boss.position().subtract(aim.scale(12.1)).add(0,.42,0)));
+		failedReading(h,boss,p,windup,release,"Rearmed before release",jump,
+				()->p.setItemInHand(MAIN_HAND,Items.STICK.getDefaultInstance()));
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		failedReading(h,boss,p,windup,release,"Shield use still allowed the step",jump,()->{
+			p.setItemInHand(OFF_HAND,Items.SHIELD.getDefaultInstance());
+			p.startUsingItem(OFF_HAND);
+			h.assertTrue(p.isUsingItem(),"Pilot never raised the shield");
+		});
+		p.stopUsingItem();
+		for (var item:List.of(PowersItems.LIGHT_CRYSTAL,Items.AMETHYST_SHARD)) {
+			p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+			failedReading(h,boss,p,windup,release,"Ignored offhand "+item,jump,
+					()->p.setItemInHand(OFF_HAND,item.getDefaultInstance()));
+		}
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		String claim="vessel_step_test";
+		h.assertTrue(PowerProtectionAdapters.register(claim,0,q->q.action()!=ProtectionAction.OBSERVE
+				|| !q.position().equals(boss.blockPosition())),"Claim conflict");
+		try {
+			failedReading(h,boss,p,windup,release,"Jump read a protected caster",jump);
+		} finally {
+			PowerProtectionAdapters.unregister(claim);
+		}
+		h.assertFalse(cooldowns.isOnCooldown(glass) || stepMessage(messages,"answer"),"A miss spent recovery or reported success");
+		cooldowns.addCooldown(glass,200);
+		failedReading(h,boss,p,windup,release,"Jump bypassed glass recovery",jump);
+		cooldowns.removeCooldown(cooldowns.getCooldownGroup(glass));
+		messages.clear();
+		boss.tickCount+=200;
+		h.assertTrue((boolean)windup.invoke(boss,h.getLevel(),p) && "forcefield".equals(boss.telegraph().power())
+				&& stepMessage(messages,"cue"),"No empty-hand theft warning");
+		boss.tickCount+=29;
+		release.invoke(boss,h.getLevel());
+		h.assertTrue(boss.telegraph()!=null && !cooldowns.isOnCooldown(glass),"Released before the last tick");
+		jump.run();
+		boss.tickCount++;
+		release.invoke(boss,h.getLevel());
+		h.assertTrue(boss.telegraph()==null && !boss.hasEffect(MobEffects.RESISTANCE)
+				&& stepMessage(messages,"answer") && cooldowns.isOnCooldown(glass),"The jump failed to answer the ward");
+		h.assertFalse(stepMessage(witnesses,"cue") || stepMessage(witnesses,"answer"),"Bystander saw the private step");
+		p.setPos(feet);
+		p.setOnGround(true);
+		p.setItemInHand(MAIN_HAND,glass);
+		p.startUsingItem(MAIN_HAND);
+		failedReading(h,boss,p,windup,release,"A fresh spyglass bypassed jump recovery");
+		for (int i=0;i<199;i++) cooldowns.tick();
+		h.assertTrue(cooldowns.isOnCooldown(glass),"Recovery ended before ten seconds");
+		cooldowns.tick();
+		h.assertFalse(cooldowns.isOnCooldown(glass),"Recovery exceeded ten seconds");
+		h.succeed();
+	}
+
+	private static boolean stepMessage(List<ClientboundSystemChatPacket> packets,String suffix) {
+		return packets.stream().anyMatch(q->q.content().getContents() instanceof TranslatableContents t
+				&& ("boss.powers.first_vessel.step_"+suffix).equals(t.getKey()));
+	}
+
 	private static void failedReading(GameTestHelper h,FirstVessel boss,ServerPlayer p,Method windup,Method release,
-			String failure) throws Exception {
+			String failure,Runnable... atRelease) throws Exception {
+		var start=p.position();
 		boss.tickCount+=200;
 		h.assertTrue((boolean)windup.invoke(boss,h.getLevel(),p) && "forcefield".equals(boss.telegraph().power()),
 				"Ward unavailable");
-		boss.tickCount+=30;
+		boss.tickCount+=29;
+		for (var action:atRelease) action.run();
+		boss.tickCount++;
 		release.invoke(boss,h.getLevel());
+		if (atRelease.length>0) {
+			p.setPos(start);
+			p.setOnGround(true);
+			p.setDeltaMovement(Vec3.ZERO);
+		}
 		h.assertTrue(boss.hasEffect(MobEffects.RESISTANCE),failure);
 		boss.removeEffect(MobEffects.RESISTANCE);
 		boss.removeEffect(MobEffects.ABSORPTION);

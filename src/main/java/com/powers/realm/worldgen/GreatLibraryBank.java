@@ -18,7 +18,7 @@ final class GreatLibraryBank {
 	private static final Block PALE=Blocks.POLISHED_DIORITE, MARBLE=Blocks.SMOOTH_QUARTZ;
 	private static final Block BRASS=Blocks.CUT_COPPER.waxed().exposed();
 
-	private static int path(int north) {
+	static int path(int north) {
 		if (north<84) return -24;
 		if (north<98) return -24-(north-84)/6;
 		if (north<113) return -26+(north-98)/3;
@@ -45,7 +45,7 @@ final class GreatLibraryBank {
 		if (Math.abs(x)>126 || z< -365 || z> -81) return wild;
 		int yard=apron(x,z);
 		int track=Math.abs(x-path(-z));
-		if (yard<=2) return 5;
+		if (yard<=2) return LibraryHeath.slope(x,z,5);
 		if (z>=-160 && track<=4) return road(-z);
 		double gap=z>=-160 ? Math.min(yard,track-2) : yard;
 		double rough=noise(x+15,z,18)*5.2+noise(x,z,6)*1.65;
@@ -54,7 +54,7 @@ final class GreatLibraryBank {
 		double weight=ease((gap-13-rough)/44.);
 		// Both ends of the cut meet the surrounding hills at their original grade.
 		low*=ease((-z-81)/12.);
-		return low+(wild-low)*weight;
+		return LibraryHeath.slope(x,z,low+(wild-low)*weight);
 	}
 
 	// The chalk shelf is a separate pass over the hills. Lower its lip into the
@@ -69,6 +69,7 @@ final class GreatLibraryBank {
 		int[] lip=new int[256];
 		for (int x=c.minX;x<c.minX+16;x++) for (int z=c.minZ;z<c.minZ+16;z++) {
 			int d=Math.min(apron(x,z)-8,Math.abs(x-path(-z))-12);
+			d=Math.min(d,2*(5-LibraryHeath.margin(x,-z)));
 			double fault=5.4*noise(x+37,z,12)+2.6*noise(x,z-6,5);
 			double rise=(d+fault)*1.36+Math.max(0,d-25)*1.4;
 			lip[(x&15)*16+(z&15)]=d<=0 ? -30 : (int)Math.round(rise);
@@ -89,13 +90,13 @@ final class GreatLibraryBank {
 	}
 
 	static boolean reserved(int x,int z) {
-		return z< -80 && (apron(x,z)<=8 || z>=-160 && Math.abs(x-path(-z))<=10);
+		return z< -80 && (apron(x,z)<=8 || LibraryHeath.margin(x,-z)>=0 || z>=-160 && Math.abs(x-path(-z))<=10);
 	}
 
 	static void paint(KingdomCanvas hub) {
+		if (hub.near(-66,-188,60,-85)) LibraryHeath.paint(hub);
 		if (!hub.near(-55,-NORTH-55,55,-56)) return;
 		if (hub.near(-35,-155,17,-56)) approach(hub);
-		if (hub.near(-42,-147,17,-89)) groves(hub);
 		if (!hub.near(-55,-NORTH-55,55,91-NORTH)) return;
 		var c=new KingdomCanvas(hub.index,hub.minX,hub.minZ+NORTH,
 				(x,y,z,state)-> hub.state(x,y+RISE,z-NORTH,state));
@@ -105,42 +106,7 @@ final class GreatLibraryBank {
 		}
 		if (c.near(-17,55,17,91)) stair(c);
 		if (c.near(-51,-41,51,41)) GreatLibrary.paint(c);
-	}
-
-	private static void groves(KingdomCanvas c) {
-		// Paired crowns sit just inside the rock lip. Lean away from the trail
-		// so the arched windows stay in view as the reader rounds the corner.
-		tree(c,-16,-104,1,8);
-		tree(c,-12,-115,1,13);
-		tree(c,-4,-126,1,9);
-		tree(c,-34,-110,-1,9);
-		tree(c,-25,-118,-1,12);
-		tree(c,9,-141,1,8);
-	}
-
-	private static void tree(KingdomCanvas c,int x,int z,int lean,int height) {
-		if (!c.near(x-6,z-5,x+6,z+5)) return;
-		int base=(int)Math.round(grade(x,z,0));
-		Block leaves=height>10 ? Blocks.OAK_LEAVES : Blocks.BIRCH_LEAVES;
-		Block bark=height>10 ? Blocks.OAK_WOOD : Blocks.BIRCH_WOOD;
-		int top=base+height;
-		for (int branch=-1;branch<=1;branch++) {
-			int bx=x+(branch==0 ? 0 : 3*lean), bz=z+branch*2, by=top-Math.abs(branch)*2;
-			for (int u=-3;u<=3;u++) for (int v=-3;v<=3;v++) {
-				int r=u*u+v*v;
-				if (r>11-hash(x+u,z+v)%4) continue;
-				c.box(bx+u,by-1,bz+v,bx+u,by+(r<6 ? 2 : 0),bz+v,leaves);
-			}
-			c.line(x,top-5,z,bx,by,bz,bark);
-		}
-		c.put(x,base,z,Blocks.ROOTED_DIRT);
-		c.box(x,base+1,z,x,top,z,bark);
-		for (int s : CrownLandmarks.SIDES) {
-			c.put(x,base,z+s,Blocks.ROOTED_DIRT);
-			c.put(x+lean,base,z+s,Blocks.ROOTED_DIRT);
-			c.put(x,base+1,z+s,Blocks.AZALEA_LEAVES);
-			c.put(x+lean,base+1,z+s,Blocks.MOSS_BLOCK);
-		}
+		if (c.near(-20,34,10,47)) LibrarySentry.paint(c);
 	}
 
 	private static void approach(KingdomCanvas c) {
@@ -152,6 +118,10 @@ final class GreatLibraryBank {
 				int d=Math.abs(x-centre), grain=hash(x+23,z);
 				if (d>width+1 || d>width && grain%3!=0) continue;
 				c.box(x,h+1,z,x,h+3,z,Blocks.AIR);
+				if (n>=85) {
+					// The cartway sits on stone even where the track climbs a sand drift.
+					c.box(x,h-2,z,x,h-1,z,n<131 ? Blocks.GRANITE:Blocks.ANDESITE);
+				}
 				if (rise) {
 					c.stair(x,h,z,d<=1 ? Blocks.POLISHED_ANDESITE_STAIRS : Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
 				} else {
@@ -159,6 +129,12 @@ final class GreatLibraryBank {
 					Block cap=formal ? d==width ? PALE : d==4 ? Blocks.SMOOTH_STONE : Blocks.STONE_BRICKS
 							: d==0 && n%11==0 ? Blocks.SMOOTH_STONE : grain%6==0 ? Blocks.COBBLESTONE
 							: d<width && grain%3!=0 ? Blocks.PACKED_MUD : Blocks.GRAVEL;
+					if (n>=85 && !formal && d>=width-1) {
+						double bed=noise(x,z,6);
+						cap=d<width ? bed<-.18?Blocks.PACKED_MUD:Blocks.COARSE_DIRT
+								: n<131 ? bed<-.2?Blocks.TERRACOTTA:Blocks.GRANITE
+								: bed<0?Blocks.ANDESITE:Blocks.COBBLESTONE;
+					}
 					c.put(x,h,z,cap);
 				}
 			}

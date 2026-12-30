@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -18,6 +19,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
@@ -35,17 +38,24 @@ public final class StolenFace {
 	public static final String COMPLETE="bellwake_stolen_face";
 	private static final Map<ServerPlayer,StolenFace> ACTIVE=new IdentityHashMap<>();
 	private static final BlockPos WEST=DECOY.offset(-10,1,-4), EAST=DECOY.offset(10,1,-4);
-	private static final String LESSON="Look through a plain spyglass at both cells. One pane fogs with breath. "
-			+"Keep the other face in the glass and crouch to expose it.";
+	private static final int HOP=10, REST=80;
+	private static final String LESSON="Stand on the gold tile at the top of the stairs, seven blocks south. Face the throne and jump. "
+			+"The copy has to watch before he moves. Or check both cells with a plain spyglass. Only one pane fogs with breath. "
+			+"Aim at the impostor and hold crouch to accuse.";
 	private static final String COUNTER="When the First Vessel tries to steal your power, keep a plain spyglass aimed at him within 24 blocks until release. It takes 10 seconds to recover.";
 	private final int[] images=new int[2];
 	private final int copy;
 	private int age,seen,watching=-1,focus,accuse;
+	private int jumps,beat,nextJump;
+	private boolean answered;
 
-	private StolenFace(int copy) { this.copy=copy; }
+	private StolenFace(ServerPlayer p) {
+		copy=p.getRandom().nextInt(2);
+		jumps=p.getStats().getValue(Stats.CUSTOM,Stats.JUMP);
+	}
 
 	public static String guide(List<String> log) {
-		if (log.contains(COMPLETE)) return COUNTER;
+		if (log.contains(COMPLETE)) return COUNTER+" "+WitnessLesson.guide(log);
 		if (!log.contains(CinderCountermand.COMPLETE)) return "First, save the market. "+CinderCountermand.guide(log);
 		return "Below Sunspire, touch the cold note block at "+DECOY.toShortString()+" with an empty main hand. "+LESSON;
 	}
@@ -60,7 +70,7 @@ public final class StolenFace {
 	/** The note block callback already established a completed market rescue and checked the court. */
 	static void start(ServerPlayer p) {
 		if (PlayerPowers.get(p).realmMemories().contains(COMPLETE)) {
-			line(p,COUNTER);
+			line(p,guide(PlayerPowers.get(p).realmMemories()));
 			return;
 		}
 		if (ACTIVE.containsKey(p)) {
@@ -71,7 +81,7 @@ public final class StolenFace {
 			line(p,"The two cells are out of reach.");
 			return;
 		}
-		var scene=new StolenFace(p.getRandom().nextInt(2));
+		var scene=new StolenFace(p);
 		ACTIVE.put(p,scene);
 		for (int i=0;i<2;i++) {
 			var pos=feet(i);
@@ -88,14 +98,14 @@ public final class StolenFace {
 
 	private static boolean ready(ServerPlayer p) {
 		if (!OrangeInquiry.allowed(p,p.blockPosition()) || !LoadedChunks.contains(p.level(),DECOY)
-				|| !p.level().getBlockState(DECOY).is(Blocks.NOTE_BLOCK) || !OrangeInquiry.allowed(p,DECOY)) return false;
+				|| !p.level().getBlockState(DECOY).is(Blocks.NOTE_BLOCK) || !OrangeInquiry.siteAllowed(p,DECOY)) return false;
 		for (int i=0;i<2;i++) {
 			var pos=feet(i);
 			var pane=pos.above().south();
 			if (!LoadedChunks.contains(p.level(),pos) || !LoadedChunks.contains(p.level(),pane)
 					|| !p.level().getBlockState(pos).isAir() || !p.level().getBlockState(pos.above()).isAir()
 					|| !p.level().getBlockState(pane).is(i==0?Blocks.STAINED_GLASS.yellow():Blocks.TINTED_GLASS)
-					|| !OrangeInquiry.allowed(p,pos) || !OrangeInquiry.allowed(p,pane)) return false;
+					|| !OrangeInquiry.siteAllowed(p,pos) || !OrangeInquiry.siteAllowed(p,pane)) return false;
 		}
 		return true;
 	}
@@ -115,9 +125,63 @@ public final class StolenFace {
 		}
 	}
 
+	private static boolean bothInView(ServerPlayer p) {
+		var eye=p.getEyePosition();
+		var look=p.getLookAngle();
+		if (eye.z<=WEST.getZ()+2 || look.z>=0) return false;
+		for (int i=0;i<2;i++) {
+			var pane=feet(i).above().south();
+			var end=Vec3.atCenterOf(pane).add(0,0,.49);
+			if (end.subtract(eye).normalize().dot(look)<.54
+					|| !LoadedChunks.insideWorld(p.level(),new AABB(eye,end))) return false;
+			var hit=p.level().clip(new ClipContext(eye,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p));
+			if (!pane.equals(hit.getBlockPos())) return false;
+		}
+		return true;
+	}
+
+	private static boolean room(ServerPlayer p) {
+		for (int i=0;i<2;i++) {
+			var floor=feet(i).below();
+			var head=feet(i).above(2);
+			if (!p.level().getBlockState(head).isAir() || p.level().getBlockState(floor).isAir()
+					|| !OrangeInquiry.siteAllowed(p,head) || !OrangeInquiry.siteAllowed(p,floor)) return false;
+		}
+		return true;
+	}
+
+	private boolean challenge(ServerPlayer p) {
+		// A server-recorded takeoff survives a short key press between ticks. A fall never increments it.
+		int current=p.getStats().getValue(Stats.CUSTOM,Stats.JUMP);
+		boolean jumped=current>jumps;
+		jumps=current;
+		if (beat==0) {
+			if (!jumped || age<nextJump || p.onGround() || p.getAbilities().flying || p.isFallFlying()
+					|| p.isUsingItem() || !bothInView(p)) return false;
+			nextJump=age+REST;
+		}
+		if (!ready(p) || !room(p)) return true;
+		int image=beat<HOP ? 1-copy : copy;
+		int t=beat%HOP+1;
+		beat++;
+		// A 0.9-block hop leaves the watchman's head below the low press.
+		var at=Vec3.atBottomCenterOf(feet(image)).add(0,.036*t*(HOP-t),0);
+		p.connection.send(new ClientboundEntityPositionSyncPacket(images[image],PositionPath.of(at),0,0,0,t==HOP));
+		if (t==HOP) {
+			p.level().getBlockState(feet(image).below()).getSounds(p.level()).stepSound().ifPresent(sound->
+					p.connection.send(new ClientboundSoundPacket(sound,SoundSource.BLOCKS,at.x,at.y,at.z,
+							1.6F,image==copy?.85F:1.08F,p.getRandom().nextLong())));
+		}
+		if (beat==2*HOP) {
+			beat=0;
+			answered=true;
+			line(p,(copy==0?"The right cell landed first. The left followed.":"The left cell landed first. The right followed.")
+					+" The copy waited for the first landing. Aim at his window empty-handed and hold crouch.");
+		}
+		return false;
+	}
+
 	private static int sight(ServerPlayer p) {
-		if (!p.getUseItem().is(Items.SPYGLASS) || p.getOffhandItem().is(PowersItems.DARK_CRYSTAL)
-				|| p.getOffhandItem().is(PowersItems.LIGHT_CRYSTAL)) return -1;
 		var eye=p.getEyePosition();
 		var look=p.getLookAngle();
 		if (look.z>=0 || eye.z<=WEST.getZ()+2) return -1;
@@ -136,19 +200,23 @@ public final class StolenFace {
 	}
 
 	private boolean step(ServerPlayer p) {
-		int site=sight(p);
+		if (challenge(p)) return true;
+		boolean glass=p.getUseItem().is(Items.SPYGLASS) && !p.getOffhandItem().is(PowersItems.DARK_CRYSTAL)
+				&& !p.getOffhandItem().is(PowersItems.LIGHT_CRYSTAL);
+		boolean point=answered && p.isShiftKeyDown() && !p.isUsingItem() && p.getMainHandItem().isEmpty();
+		int site=glass || point ? sight(p) : -1;
 		if (watching!=site) {
 			watching=site;
 			focus=accuse=0;
 		}
 		if (site<0) return false;
-		if (++focus==10 || focus%40==0) {
+		if (glass && (++focus==10 || focus%40==0)) {
 			seen|=1<<site;
 			breath(p,site);
 			var text=site==copy?"Smoke inside. The glass stays clear.":"The glass mists with each breath.";
-			line(p,text+(seen==3?" Crouch while watching the impostor.":" Check the other cell."));
+			line(p,text+(seen==3 || answered?" Crouch while watching the impostor.":" Check the other cell."));
 		}
-		if (seen!=3 || !p.isShiftKeyDown()) {
+		if ((!answered && seen!=3) || !p.isShiftKeyDown()) {
 			accuse=0;
 			return false;
 		}
@@ -156,8 +224,8 @@ public final class StolenFace {
 		if (!ready(p)) return true;
 		if (site!=copy) line(p,"He draws another breath. The other man slips through the gate. Touch the note block to try again.");
 		else if (PlayerPowers.get(p).discoverRealmMemory(COMPLETE)) {
-			breath(p,site);
-			line(p,"The face slides off like wet paper. You saved the watchman. "+COUNTER);
+			if (glass) breath(p,site);
+			line(p,"The face slides off like wet paper. You saved the watchman. "+guide(PlayerPowers.get(p).realmMemories()));
 		}
 		return true;
 	}

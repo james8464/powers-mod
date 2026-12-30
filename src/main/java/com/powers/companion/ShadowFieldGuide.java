@@ -328,7 +328,11 @@ final class ShadowFieldGuide {
 		if (topic == Topic.LENS) return com.powers.realm.LensLesson.guide(log);
 		if (topic == Topic.EXILE) return ShadowWatchGuide.exile(normalize(question),log);
 		if (topic == Topic.ALPINE) return ShadowWatchGuide.alpine(normalize(question),log);
-		if (topic == Topic.LIBRARY) return com.powers.realm.GreatRegister.guide(log);
+		if (topic == Topic.LIBRARY) {
+			String q=normalize(question);
+			return q.matches(".*\\b(?:gate|door|riddle|window|secret page|hidden page)\\b.*")
+					? com.powers.realm.GreatRegister.door(q,log) : com.powers.realm.GreatRegister.guide(log);
+		}
 		if (topic == Topic.LOCKUP) return Lockup.guide(log);
 		if (topic == Topic.CAMP) return ShadowWatchGuide.camp(middle,x,z);
 		if (topic == Topic.TULIPS) return (log.contains(HarbourOrders.Job.FLOWERS.key()) ? "" : "The trader prefers discretion. So do I. ")

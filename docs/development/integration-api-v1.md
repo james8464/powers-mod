@@ -45,8 +45,8 @@ are removed so an integrated-server reload begins a clean epoch. Late registrati
 ## Compatibility example
 
 `src/exampleExtension` is a separate Gradle source set and Fabric test mod compiled only against main
-output and the public v1 types. It registers `example_resonant_field`, a deny-at-x=13 protection
-service, and a lifecycle hook. `ApiCompatibilityGameTests` discovers it through Fabric and proves
+output and the public v1 types. It registers `example_resonant_field`, a protection service
+that denies the column at X 13, Z 0, and a lifecycle hook. `ApiCompatibilityGameTests` discovers it through Fabric and proves
 actual STARTED delivery, forged/stale/synthetic actor rejection, location bounds, protection denial,
 energy/cooldown/work budgets, and accepted physical-field registration/removal on a dedicated server.
 

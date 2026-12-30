@@ -62,7 +62,7 @@ final class HubPortalWake {
 	// Called by terrain workers. Never read live entities, chunks or camera state here.
 	private static final class Veil extends WrapperBlockStateModel {
 		private static final QuadTransform HAZE = quad -> {
-			for (int i=0; i<4; i++) quad.color(i, (quad.color(i) & 0xffffff) | 0x0d000000);
+			for (int i=0; i<4; i++) quad.color(i, (quad.color(i) & 0xffffff) | 0x64000000);
 			return true;
 		};
 

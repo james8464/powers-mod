@@ -24,6 +24,7 @@ final class FirstVesselWindup {
 	final int releaseTick;
 	final boolean stolen;
 	private int seals;
+	int takeoff=-1;
 
 	private FirstVesselWindup(FirstVesselPowerAction action, UUID target, String technique, int releaseTick, int seals,
 			boolean stolen) {
@@ -44,11 +45,15 @@ final class FirstVesselWindup {
 		bar.setName(colour == null ? Component.translatable("boss.powers.first_vessel.casting",gift)
 				: Component.translatable("boss.powers.first_vessel.echo",colour.colourName(),gift).withColor(colour.colour()));
 		if (action.requiresSight()) FirstVesselDialogue.announce(boss, level, "boss.powers.first_vessel.windup");
-		if (stolen && target instanceof ServerPlayer player && FirstVesselSight.warn(level, boss, player)) {
-			ticks = Math.max(30, ticks);
+		int takeoff = -1;
+		if (stolen && target instanceof ServerPlayer player) {
+			takeoff = FirstVesselSight.prepareStep(level, boss, player);
+			if (takeoff>=0 || FirstVesselSight.warn(level, boss, player)) ticks = Math.max(30, ticks);
 		}
 		CastingPoseService.start(boss, CastingPose.CHANNEL, CastingStyle.FIRST_VESSEL, CastingHand.BOTH, ticks);
-		return new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0, stolen);
+		var cast = new FirstVesselWindup(action, target == null ? null : target.getUUID(), null, boss.tickCount + ticks, 0, stolen);
+		cast.takeoff = takeoff;
+		return cast;
 	}
 
 	static FirstVesselWindup technique(FirstVessel boss, ServerLevel level, ServerBossEvent bar, String id) {

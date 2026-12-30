@@ -49,8 +49,17 @@ final class CinderApparatus {
 		c.box(x,-24,-66,x,-24,-65,GRATE);
 		for (int edge:SIDES) {
 			int jamb=x+2*edge;
-			c.box(jamb,-27,-64,jamb,-26,-64,Blocks.REDSTONE_LAMP);
-			c.put(jamb,-25,-64,LIGHT);
+			// An observer on the central stair sees across the inside corner.
+			// Raise its indicator above the glass. Keep the outer bank at eye level.
+			if (Math.abs(jamb)==8) {
+				c.box(jamb,-27,-64,jamb,-25,-64,glass);
+				c.put(jamb,-24,-64,Blocks.REDSTONE_LAMP);
+				c.put(jamb,-23,-64,LIGHT);
+				c.put(jamb,-22,-64,LIP);
+			} else {
+				c.box(jamb,-27,-64,jamb,-26,-64,Blocks.REDSTONE_LAMP);
+				c.put(jamb,-25,-64,LIGHT);
+			}
 			c.put(jamb,-25,-65,STUD);
 			c.box(jamb,-27,-66,jamb,-25,-66,glass);
 			// Matched stationary bases and heads. No power source or moving block entities.

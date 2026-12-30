@@ -1,6 +1,7 @@
 package com.powers.companion;
 
 import com.powers.realm.CinderCountermand;
+import com.powers.realm.StolenFace;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -33,7 +34,63 @@ class ShadowCinderGuideTest {
 	void onlyWitnessesKnowHowToCatchTheTheft() {
 		assertTrue(ask("How do I expose the infiltrator under Sunspire?",List.of()).contains("save the market"));
 		assertTrue(ask("Where is the Yellow impostor?",List.of(CinderCountermand.COMPLETE)).contains("breath"));
-		assertTrue(ask("Can I counter the First Vessel’s theft?",List.of(com.powers.realm.StolenFace.COMPLETE)).contains("24 blocks"));
+		assertTrue(ask("Can I counter the First Vessel’s theft?",List.of(StolenFace.COMPLETE)).contains("24 blocks"));
+	}
+
+	@Test
+	void hintsFollowTheOwnersProgressAndNeverChooseAPane() {
+		var ready=List.of(CinderCountermand.COMPLETE);
+		var clear=List.of(CinderCountermand.COMPLETE,StolenFace.COMPLETE);
+		for (String q:List.of("Which watchman is the fake?", "What do I do about the two guys behind glass?",
+				"Which cell moved second?", "How do I tell the two watchmen apart?", "Which watchman’s the copy?")) {
+			assertTrue(ask(q,List.of()).contains("save the market"),q);
+			assertEquals(StolenFace.guide(ready),ask(q,ready));
+			String close=route(CINDERS,q,ready,true,1160.5,-3117.5);
+			assertTrue(close.contains("four seconds") && close.contains("crouch"),close);
+			assertFalse(close.contains("left") || close.contains("right") || close.contains("tinted"),close);
+		}
+		for (String q:List.of("How do I stop the Vessel taking my powers?", "How do we keep the First Vessel from stealing our magic?",
+				"Why is the First Vessel taking my abilities?")) {
+			assertFalse(ask(q,ready).contains("24 blocks"),q);
+			assertEquals(StolenFace.guide(clear),ask(q,clear));
+		}
+		assertEquals(ShadowFieldGuide.Topic.VESSEL,topic("How do I interrupt the First Vessel’s attack?"));
+	}
+
+	@Test
+	void theCopyistsDirectionsAndLocalFollowUpsStaySeparate() {
+		for (String q:List.of("Where’s the copyist’s house?", "How do I get to Violet Lodge?", "Where is the scriptorium at the Hub?")) {
+			String hint=ask(q,List.of());
+			assertTrue(hint.contains("Violet and Red") && hint.contains("-4, 70, -3126") && hint.contains("empty main hand"),hint);
+			assertFalse(hint.contains("spyglass"),hint);
+		}
+		for (String q:List.of("Which lantern?", "What do I do with this copper?", "What did the copyist mean?")) {
+			assertEquals(CINDERS,ShadowJourneyGuide.nearby(q,-6,70,-3127),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,-6,80,-3127),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,1160,37,-3118),q);
+		}
+		for (String q:List.of("Which one?", "Who jumped second?", "Where should I stand?", "Do I need a spyglass?")) {
+			assertEquals(CINDERS,ShadowJourneyGuide.nearby(q,1160,37,-3118),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,1160,65,-3118),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,-6,70,-3127),q);
+		}
+		var ready=List.of(CinderCountermand.COMPLETE);
+		assertTrue(route(CINDERS,"Do I need a spyglass?",ready,true,1160,-3118).contains("breath"));
+		assertTrue(route(CINDERS,"What did he mean?",ready,true,-6,-3127).contains("next step"));
+	}
+
+	@Test
+	void ordinaryJumpsAndOrdersStayOutOfTheLesson() {
+		for (String q:List.of("Jump!", "Jump after me", "Can you jump?", "What does jump boost do?",
+				"How do I jump higher?", "Take me to Violet Lodge", "Attack the fake watchman", "Can you guard the copyist’s house?",
+				"Which cell moved second, then follow me?", "Where is Violet Lodge, then attack the guard?")) {
+			assertEquals(NONE,topic(q),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,1160,37,-3118),q);
+			assertEquals(NONE,ShadowJourneyGuide.nearby(q,-6,70,-3127),q);
+			assertFalse(privateQuestion(parse(q)),q);
+		}
+		assertEquals(ShadowRequest.Kind.ATTACK,parse("Kill the fake watchman").kind());
+		assertEquals(ShadowRequest.Kind.GUARD,parse("Guard the copyist’s house").kind());
 	}
 
 	@Test
@@ -96,6 +153,11 @@ class ShadowCinderGuideTest {
 			assertEquals(LIBRARY,topic(q),q);
 			assertTrue(privateQuestion(parse(q)),q);
 			assertEquals(com.powers.realm.GreatRegister.guide(List.of()),route(LIBRARY,q,List.of(),true,8,-3064));
+		}
+		for (String q:List.of("What does the library door want?", "How do I solve the library riddle?", "Where is the Great Library window?")) {
+			assertEquals(LIBRARY,topic(q),q);
+			assertTrue(privateQuestion(parse(q)),q);
+			assertEquals(com.powers.realm.GreatRegister.door(q,List.of()),route(LIBRARY,q,List.of(),true,8,-3064));
 		}
 		for (String q:List.of("Attack the guard at the Great Library", "Where is the library, then follow me",
 				"Take me to the Great Library", "Where is my librarian?", "Can you guard the Great Library?")) {

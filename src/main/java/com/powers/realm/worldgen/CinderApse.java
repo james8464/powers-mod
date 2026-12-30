@@ -188,5 +188,13 @@ final class CinderApse {
 		c.box(-1,-29,-62,1,-29,-60,LIGHT);
 		c.box(-1,-28,-62,1,-28,-60,GLASS);
 		c.put(0,-28,-61,Blocks.NOTE_BLOCK);
+		// The witness stands just inside the stair head. Two lines return to the cells.
+		for (int s:SIDES) {
+			c.put(s,-28,-55,BRASS);
+			c.put(2*s,-28,-55,PALE);
+			c.put(s,-28,-56,PALE);
+			c.put(2*s,-28,-57,BRASS);
+		}
+		c.put(0,-28,-54,GOLD);
 	}
 }

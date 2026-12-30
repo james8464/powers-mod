@@ -30,8 +30,14 @@ class FerryArchesTest {
 				else blocks.put(p,s);
 			}));
 		for (int turn=0;turn<4;turn++) {
-			var front=rotate(0,25,-44,turn);
-			var corner=rotate(31,25,-32,turn);
+			var front=rotate(0,23,-51,turn);
+			for (int y=1;y<=21;y++) assertNull(blocks.get(rotate(0,y,-51,turn)));
+			for (int y=20;y<=26;y++) assertNull(blocks.get(rotate(0,y,-44,turn)));
+			for (int side:new int[]{-1,1}) {
+				assertSame(blocks.get(front).getBlock(),blocks.get(rotate(side*6,5,-51,turn)).getBlock());
+				assertTrue(blocks.get(rotate(side*6,1,-51,turn)).is(Blocks.POLISHED_TUFF));
+			}
+			var corner=rotate(36,23,-37,turn);
 			for (int side:new int[]{-1,1}) {
 				checkJewel(rotate(10*side,10,-40,turn),front);
 				checkJewel(rotate(side<0?18:37,10,side<0?-37:-18,turn),corner);

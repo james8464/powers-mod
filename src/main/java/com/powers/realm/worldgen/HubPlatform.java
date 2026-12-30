@@ -6,7 +6,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 
 /** The ferry landing. Seven copper receipts can be read. The eighth spoke points home. */
@@ -19,15 +18,13 @@ final class HubPlatform {
 	private static final Block[] GLASS={Blocks.STAINED_GLASS.red(),Blocks.STAINED_GLASS.orange(),
 			Blocks.STAINED_GLASS.yellow(),Blocks.STAINED_GLASS.lime(),Blocks.STAINED_GLASS.lightBlue(),
 			Blocks.STAINED_GLASS.blue(),Blocks.STAINED_GLASS.magenta(),Blocks.GLASS};
-	private static final Block[] FLOWERS={Blocks.POPPY,Blocks.ORANGE_TULIP,Blocks.DANDELION,Blocks.LILY_OF_THE_VALLEY,
-			Blocks.BLUE_ORCHID,Blocks.CORNFLOWER,Blocks.ALLIUM,Blocks.OXEYE_DAISY};
 	private static final int[] SIDES={-1,1};
 	private HubPlatform() {}
 
 	static void paint(KingdomCanvas c) {
 		compass(c);
 		FerryStand.paint(c);
-		if (!c.near(-8,-8,8,8)) return;
+		if (!c.near(-9,-9,9,9)) return;
 		landing(c);
 		canopy(c);
 	}
@@ -41,7 +38,7 @@ final class HubPlatform {
 			int sector=(int)Math.round(Math.atan2(x,-z)*4/Math.PI);
 			int hue=HearthVillage.hue(sector);
 			double edge=(sector&1)==0?b:(a-b)*.7071;
-			if (a>=12 && a<=19 && b>=5 && b<=10 && flowerbed(c,x,z,a,b,hue)) continue;
+			if (HubVerge.paint(c,x,z,a,b,r,hue)) continue;
 			double ring=Math.abs(r-22);
 			double leaf=Math.abs(r-14)+edge*1.6;
 			Block ink=null;
@@ -118,34 +115,6 @@ final class HubPlatform {
 		}
 	}
 
-	// The raised oak follows the turf out to the copper ring. Its inner nose lies
-	// flush so the old sunken boards never lead straight into a block-high step.
-	private static final String[] BEDS={"OO    ","O.O   ","O..O  ","O...O ","O...O ","O....O","O..OO ","OOO   "};
-
-	private static boolean flowerbed(KingdomCanvas c,int x,int z,int a,int b,int hue) {
-		char cell=BEDS[a-12].charAt(b-5);
-		if (cell==' ') return false;
-		if (cell=='O') {
-			if (a==12 || a==19) c.state(x,0,z,Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(
-					BlockStateProperties.AXIS,Math.abs(x)==a?Direction.Axis.Z:Direction.Axis.X));
-			else c.put(x,0,z,Blocks.OAK_PLANKS);
-			c.put(x,1,z,a==12?Blocks.AIR:Blocks.OAK_SLAB);
-			c.put(x,2,z,Blocks.AIR);
-		} else {
-			int seed=RealmLandscape.hash(x,z);
-			c.put(x,0,z,seed%3==1?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
-			if (a==14 && b==6 || seed%7==2) {
-				c.put(x,1,z,Blocks.TALL_GRASS);
-				c.state(x,2,z,Blocks.TALL_GRASS.defaultBlockState().setValue(
-						BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
-			} else {
-				c.put(x,1,z,seed%3==0?Blocks.SHORT_GRASS:seed%5==0?Blocks.OXEYE_DAISY:FLOWERS[hue]);
-				c.put(x,2,z,Blocks.AIR);
-			}
-		}
-		return true;
-	}
-
 	private static void landing(KingdomCanvas c) {
 		// The oak sill meets the court in one half step. Only the nine arrival stones rise to Y67.
 		for (int x=-7;x<=7;x++) for (int z=-7;z<=7;z++) {
@@ -168,6 +137,35 @@ final class HubPlatform {
 			if (a==b) tread=tread.setValue(StairBlock.SHAPE,x*z>0?StairsShape.OUTER_LEFT:StairsShape.OUTER_RIGHT);
 			c.state(x,5-a,z,tread);
 		}
+	}
+
+	// The old oak rafters show through below the new dark fascia. Copper shoes
+	// take the rain at each hip. One scarf on the east face still has a fresh plate.
+	private static void eaves(KingdomLot p,int side) {
+		var iron=Blocks.DARK_OAK_WOOD;
+		for (int u=-6;u<=6;u++) {
+			int a=Math.abs(u);
+			p.put(u,8,8,a==6 ? Blocks.CUT_COPPER_SLAB.waxed().exposed() : Blocks.DARK_OAK_SLAB);
+			p.put(u,8,7,a==4 ? iron : a==6 ? BRASS : Blocks.STRIPPED_OAK_WOOD);
+			if (a==4 || a==0) {
+				p.box(u,8,5,u,8,6,iron);
+				p.put(u,8,8,side==3 && u==4 ? BRASS : iron);
+				p.shutter(u,8,9,Blocks.SPRUCE_TRAPDOOR);
+				if (a==4) p.corbel(u,7,5,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+			} else if (a==3 || a==5) p.corbel(u,7,7,Blocks.DARK_OAK_STAIRS,(u>0)==(a==3) ? Direction.EAST : Direction.WEST);
+			else if (a==1) p.corbel(u,7,6,Blocks.OAK_STAIRS,u>0 ? Direction.WEST : Direction.EAST);
+			if (a<=2) {
+				p.put(u,9,6,a==2 ? Blocks.DARK_OAK_SLAB : Blocks.OAK_SLAB);
+				p.put(u,9,5,a==2 ? iron : Blocks.OAK_PLANKS);
+			}
+		}
+		p.corbel(0,7,7,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+		p.put(0,8,7,Blocks.CHISELED_COPPER.waxed().exposed());
+		p.put(7,8,7,iron);
+		p.put(7,9,7,Blocks.CUT_COPPER_SLAB.waxed().weathered());
+		p.put(6,9,6,Blocks.CUT_COPPER_SLAB.waxed().exposed());
+		p.put(5,9,5,BRASS);
+		p.put(4,10,4,Blocks.DARK_OAK_SLAB);
 	}
 
 	private static void canopy(KingdomCanvas c) {
@@ -196,6 +194,7 @@ final class HubPlatform {
 			if ((a&1)==0) c.put(x,y,z,Blocks.SPRUCE_SLAB);
 			else c.put(x,y,z,b==a || a==3 || a==7 && b==4 ? BEAM : Blocks.SPRUCE_PLANKS);
 		}
+		for (int n=0;n<4;n++) eaves(new KingdomLot(c,0,0,n),n);
 		var ring=new KingdomLot(c,0,0,0);
 		for (int x:SIDES) for (int z:SIDES) {
 			int post=3*x, end=2*z;

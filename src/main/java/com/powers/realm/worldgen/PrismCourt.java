@@ -30,7 +30,7 @@ final class PrismCourt {
 		HearthVillage.paint(c, BAND);
 		gallery(c);
 		FerryArches.jewels(c,BAND,LENS);
-		if (c.near(-29,-29,29,29)) HubPlatform.paint(c);
+		if (c.near(-37,-37,37,37)) HubPlatform.paint(c);
 		CrystalTreasury.paint(c);
 		for (var k : ColourKingdom.ALL) landing(c,k.gateX(),k.gateZ(),BAND[k.ordinal()]);
 		landing(c,0,52,BAND[7]);
@@ -74,7 +74,7 @@ final class PrismCourt {
 				portal(c,x,z,hue,Math.abs(x)>Math.abs(z)?Direction.Axis.Z:Direction.Axis.X,spring-2,u==8);
 			}
 			PrismRelief.carve(c,x,z,offset,d,spring,hue,BAND[hue],LENS[hue]);
-			FerryArches.face(c,x,z,angle,d,hue,BAND[hue]);
+			FerryArches.face(c,x,z,u,d,spring-2,BAND[hue]);
 		}
 	}
 

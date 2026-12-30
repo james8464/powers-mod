@@ -1,6 +1,8 @@
 package com.powers.realm;
 
+import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
+import com.powers.util.LoadedChunks;
 import com.powers.protection.PowerProtection;
 import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.core.BlockPos;
@@ -13,7 +15,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.LecternBlock;
 
 import java.util.List;
@@ -25,7 +29,50 @@ public final class GreatRegister {
 	public static final BlockPos DESK=new BlockPos(8,96,-3309);
 	private static final Map<ServerPlayer,Integer> NEXT_PAGE=new WeakHashMap<>();
 
+	static final BlockPos GATE=new BlockPos(13,96,-3265);
+	static final String RIVER="library_river";
+	private static final String RIDDLE="A thousand mouths drink from me. I have banks, but no gold. I run from the hills to the sea. "
+			+"Bring me a bucket of what I carry.";
+	private static final String PRIVATE="Crouch at the empty lectern at "+DESK.toShortString()+" and touch it empty-handed to read the page I kept.";
+
 	private GreatRegister() {}
+
+	public static String door(String question,List<String> log) {
+		if (question.contains("window")) return "He left a hole in the red window. Walk north from -6, 95, -3266. Mind the vines.";
+		if (log.contains(RIVER)) return PRIVATE;
+		if (question.contains("answer") || question.contains("solve"))
+			return "A river. Take a water bucket to the green copper under the lantern at "+GATE.toShortString()+". The gate will leave it full.";
+		return "At the Great Library, touch the green copper under the right lantern at "+GATE.toShortString()+" with an empty hand. Listen to the wood.";
+	}
+
+	static boolean gate(Player who,BlockPos pos) {
+		if (!GATE.equals(pos) || !who.isAlive() || who.isSpectator() || !who.isWithinBlockInteractionRange(pos,0)
+				|| RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN) return false;
+		var held=who.getMainHandItem();
+		boolean water=held.is(Items.WATER_BUCKET);
+		if (!held.isEmpty() && !water && !held.is(Items.PUFFERFISH)) return false;
+		if (!who.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)
+				|| !who.level().getBlockState(pos).is(Blocks.CHISELED_COPPER.waxed().weathered())) return false;
+		if (!(who instanceof ServerPlayer p)) return true;
+		var l=p.level();
+		if (!LoadedChunks.contains(l,pos) || !l.getBlockState(pos.above()).is(Blocks.LANTERN)
+				|| !l.getBlockState(pos.below()).is(Blocks.CHISELED_STONE_BRICKS)
+				|| !FerrymanGuard.present(p) || !TideKeeper.ready(p,pos)
+				|| !OrangeInquiry.siteAllowed(p,pos.above()) || !OrangeInquiry.siteAllowed(p,pos.below())) return true;
+		var data=PlayerPowers.get(p);
+		boolean first=water && data.discoverRealmMemory(RIVER);
+		if (first) PowersPackets.syncTo(p);
+		int now=l.getServer().getTickCount();
+		if (!first && now<NEXT_PAGE.getOrDefault(p,0)) return true;
+		NEXT_PAGE.put(p,now+14);
+		String words=held.is(Items.PUFFERFISH)?"The last visitor tried that too. Keep your fish."
+				: first?"A river. You can have your water back. "+PRIVATE
+				: data.realmMemories().contains(RIVER)?PRIVATE:RIDDLE;
+		BeaconRescue.sound(p,Vec3.atCenterOf(pos),first?SoundEvents.BUCKET_FILL:SoundEvents.WOODEN_DOOR_OPEN,first?.92F:.58F);
+		p.sendSystemMessage(Component.literal("The oak gate · ").withColor(0xFFCD85)
+				.append(Component.literal(words).withColor(0xF2E5CE)));
+		return true;
+	}
 
 	public static String guide(List<String> log) {
 		return "Walk north from the Hub to the Great Library. Use the vacant lectern at "+DESK.toShortString()
@@ -87,6 +134,9 @@ public final class GreatRegister {
 		var log=PlayerPowers.get(p).realmMemories();
 		String page=colour==null ? entry(log)+"\nUse a colour crystal here for directions."
 				: colour.capital()+" · "+route(colour,log);
+		if (colour==null && p.isShiftKeyDown() && log.contains(RIVER))
+			page="A red reader signed away his own name to wear another. He borrowed a king’s face, but the crown gave him no power. "
+					+"A copy inherits the weakness of the face it steals.\n"+WitnessLesson.guide(log);
 		p.sendSystemMessage(Component.literal("Great Library · ").withColor(0xFFCF7D)
 				.append(Component.literal(page).withColor(0xF4E9CD)));
 		p.connection.send(new ClientboundSoundPacket(SoundEvents.BOOK_PAGE_TURN,SoundSource.BLOCKS,

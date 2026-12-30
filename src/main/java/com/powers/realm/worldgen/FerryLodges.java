@@ -39,6 +39,10 @@ final class FerryLodges {
 			House h=LODGES[i];
 			KingdomLot p=new KingdomLot(c,h.x,h.z,h.turn);
 			if (!p.near(-h.w-3,-h.d-2,h.w+3,h.d+7)) continue;
+			if (i==6) {
+				VioletLodge.paint(c,h.x,h.z);
+				continue;
+			}
 			frame(p,h);
 			roof(p,h,i);
 			rooms(p,h,i);

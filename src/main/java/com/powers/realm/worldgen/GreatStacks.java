@@ -23,6 +23,7 @@ final class GreatStacks {
 		for (int x=Math.max(-35,c.minX);x<=Math.min(c.minX+15,35);x++)
 			for (int z=Math.max(-35,c.minZ);z<=Math.min(c.minZ+15,35);z++) floor(c,x,z);
 		ReadingBays.paint(c);
+		LibraryRepairs.paint(c);
 		if (c.near(-12,-5,12,27)) classroom(c);
 		if (c.near(-10,-33,10,-6)) {
 			imperial(c);

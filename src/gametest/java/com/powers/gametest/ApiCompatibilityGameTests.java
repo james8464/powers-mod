@@ -87,6 +87,9 @@ public final class ApiCompatibilityGameTests {
 		helper.assertTrue(!PowerProtectionAdapters.allows(new ProtectionQuery(
 				ProtectionAction.RITUAL, helper.getLevel(), denied, null, null)),
 				"Example protection service did not reach the fail-closed production chain");
+		helper.assertTrue(PowerProtectionAdapters.allows(new ProtectionQuery(
+				ProtectionAction.RITUAL, helper.getLevel(), denied.south(), null, null)),
+				"The sample claim spilled beyond its column");
 		Vec3 originalPosition = actor.position();
 		actor.snapTo(13.5, 64, 0.5);
 		helper.assertTrue(rejected(() -> PowersApiRuntime.global().api().registerPresence(initialContext,

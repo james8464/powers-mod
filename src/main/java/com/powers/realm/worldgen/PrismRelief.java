@@ -34,7 +34,7 @@ final class PrismRelief {
 		// Behind the bow, trace just the obsidian edge. Stop before the two portal slices.
 		if (u<=8 && (d==3 || d==4)) {
 			int top=spring-2;
-			Block trim=d==4?stone:glass;
+			Block trim=stone;
 			if (u==8) c.box(x,1,z,x,top,z,trim);
 			// Couple successive levels of the stepped vault at the outside of each rise.
 			int rise=(u>1 && u%2==1?1:0)+(u>3?1:0)+(u>6?1:0);

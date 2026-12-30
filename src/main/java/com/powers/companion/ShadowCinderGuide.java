@@ -1,6 +1,8 @@
 package com.powers.companion;
 
 import com.powers.realm.CinderCountermand;
+import com.powers.realm.StolenFace;
+
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -15,10 +17,23 @@ final class ShadowCinderGuide {
 			+"|(?:stop|disarm|defuse|disable|deal with) (?:the |this )?(?:stolen orange|(?:fake|false) crystal)"
 			+"|(?:show|give|prove) (?:the )?(?:assistant|guard) (?:my |the )?(?:real )?orange crystal)\\b");
 	private static final Pattern YELLOW=Pattern.compile("\\b(?:sunspire|yellow(?! (?:wool|dye|concrete|armou?r|stone|crystal|tulips?|sword)))\\b");
+	private static final Pattern LODGE=Pattern.compile("\\b(?:(?:violet|purple)(?:'s)? (?:lodge|copyist|balcony|scriptorium)"
+			+"|copyist(?:'?s)? (?:house|home|workshop|lodge|balcony|lantern|lesson|test)"
+			+"|(?:copyist|scriptorium) (?:at|in|near) (?:the )?(?:rainbow )?hub|where(?: is|'s) (?:the )?copyist(?=[?!. ]*$))\\b");
 	private static final Pattern FACE=Pattern.compile("\\b(?:stolen face|(?:sunspire|yellow|cinder|false|fake|disguised) (?:impost[eo]r|infiltrator|watchman)"
 			+"|(?:impost[eo]r|infiltrator) (?:in|under|at) (?:the )?(?:sunspire|yellow|cells|court of cinders)"
-			+"|(?:counter|prevent|block|stop|cancel|interrupt) (?:the )?(?:first )?vessel(?:'s| from)? (?:stealing|power theft|theft)"
+			+"|(?:two|both|identical|twin) watchmen|(?:men|guys|guards|watchmen|figures) behind (?:the )?(?:tinted |yellow )?glass"
+			+"|(?:watchman|guard)(?: is| was|'s) (?:(?:a|the) )?(?:real(?: one)?|fake|impost[eo]r|copy|double)"
+			+"|which (?:cell|watchman|pane) (?:moved|jumped|hopped|landed|fogged|misted)|cold note block"
+			+"|(?:counter|prevent|block|stop|cancel|interrupt|keep) (?:the )?(?:first )?vessel(?:'s| from)? (?:stealing|(?:taking|copying) (?:my|our|a|the) (?:powers?|abilities|magic)|power theft|theft)"
+			+"|(?:first )?vessel (?:keeps |is )?(?:steal(?:s|ing)?|tak(?:es?|ing)) (?:my|our) (?:power|powers|abilities|magic)"
 			+"|(?:spyglass|glass) (?:to stop|against) (?:the )?(?:first )?vessel)\\b");
+	private static final Pattern CELLS=Pattern.compile("(?:(?:which one|who)(?:(?:'s| is| was) (?:the )?(?:fake|real|copy|impost[eo]r))?"
+			+"|(?:which one|who) (?:moved|jumped|landed|hopped) (?:first|second|last|late)|which (?:pane|cell|side|window)"
+			+"|where (?:do|should|can) (?:i|we) (?:stand|jump|point|aim)|how (?:do|can) (?:i|we) (?:accuse|tell them apart|try again)"
+			+"|why (?:didn't|won't) they (?:move|jump)|do i need (?:a |the )?spyglass)[?!. ]*");
+	private static final Pattern PORCH=Pattern.compile("(?:(?:which|what) (?:lantern|hand|post|block|balcony)|where(?:'s| is) (?:the )?(?:balcony|stairs|copper|lantern)"
+			+"|what (?:do|should) (?:i|we) do with (?:the|this) (?:copper|lantern|post)|what did (?:the copyist|he) mean)[?!. ]*");
 	private static final Pattern WATER=Pattern.compile("\\b(?:swim(?:ming)?|moat|river gate|water (?:entrance|route)|breach in the wall"
 			+"|(?:sneak|slip) in(?:to)?|(?:broken|breached) (?:wall|buttress)|(?:without|avoid(?:ing)?) (?:crossing |using )?(?:the )?(?:south )?bridge)\\b");
 	private static final Pattern FALL=Pattern.compile("\\b(?:fell|fallen|fall(?:ing)?|dropped|pool|swim|water|drowning|flooded)\\b");
@@ -30,7 +45,7 @@ final class ShadowCinderGuide {
 	}
 
 	static boolean matches(String q) {
-		if (!FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
+		if (!LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
 				+"swim faster|recipe|craft|(?:yellow|sunspire) (?:camp|keep|crystal|force ?field)|(?:fake|false) orange (?:tulips?|wool|dye))\\b.*");
@@ -64,8 +79,45 @@ final class ShadowCinderGuide {
 				+"For the wall walk, turn east at Z -2844.";
 	}
 
+	private static boolean lodge(double x,double z) {
+		return x>=-12 && x<0 && z>=-3140 && z< -3124;
+	}
+
+	private static boolean cells(double x,double z) {
+		return Math.hypot(x-CinderCountermand.DECOY.getX()-.5,z-CinderCountermand.DECOY.getZ()-.5)<=12;
+	}
+
+	// Short questions like "which one?" are private only at the encounter.
+	static boolean followUp(String q,double x,double y,double z,boolean next) {
+		return y>=65 && y<74 && lodge(x,z) && (next || PORCH.matcher(q).matches())
+				|| y>=35 && y<41 && cells(x,z) && (next || CELLS.matcher(q).matches());
+	}
+
+	private static String copyist(String q,boolean here) {
+		if (here && q.contains("mean"))
+			return "I could wear a man’s face tomorrow. To borrow his next step, I’d have to wait for him to take it. Remember that under Sunspire.";
+		return (here?"":"In the Rainbow Hub, follow the path between Violet and Red. Go under the balcony at -6, 65, -3130. ")
+				+"Take the east stairs in Violet Lodge. Step onto the south balcony. Touch the copper under the lantern at -4, 70, -3126 with an empty main hand.";
+	}
+
+	private static String watchmen(String q,List<String> log,boolean here) {
+		if (!here || !log.contains(CinderCountermand.COMPLETE) || log.contains(StolenFace.COMPLETE))
+			return StolenFace.guide(log);
+		if (q.contains("spyglass") || q.contains("pane") || q.contains("fog") || q.contains("mist"))
+			return "A plain spyglass works. Put away any Light or Dark crystal in your other hand. Check both panes for breath. "
+					+"Keep the suspect in your sights and hold crouch.";
+		if (q.contains("accuse") || q.contains("aim") || q.contains("point"))
+			return "After both men land, empty your main hand. Aim at the suspect’s window and hold crouch for a second.";
+		if (q.contains("vessel") || q.contains("note block") || q.startsWith("what") && !q.contains("behind"))
+			return StolenFace.guide(log);
+		return "Even a perfect thief needs a moment to watch. From the gold tile seven blocks south of the note block, face both windows. "
+				+"Jump empty-handed. Missed it? Wait four seconds and jump again. Aim at your suspect and hold crouch.";
+	}
+
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
-		if (FACE.matcher(q).find()) return com.powers.realm.StolenFace.guide(log);
+		boolean porch=middle && lodge(x,z), courtCells=middle && cells(x,z);
+		if (LODGE.matcher(q).find() || porch && !matches(q)) return copyist(q,porch);
+		if (FACE.matcher(q).find() || courtCells && !matches(q)) return watchmen(q,log,courtCells);
 		boolean court=COURT.matcher(q).find();
 		if (court && FALL.matcher(q).find()) return rescue(middle?x:1161);
 		if (!court && WATER.matcher(q).find()) return moat(middle?x:0,z);

@@ -46,6 +46,11 @@ class GreatLibraryTest {
 			assertTrue(at(x,0,z).isFaceSturdy(EmptyBlockGetter.INSTANCE,floor,Direction.UP),floor::toString);
 			for (int y=1;y<=8;y++) if (!at(x,y,z).isAir()) fail("Door blocked at "+floor.above(y));
 		}
+		for (int x=-3;x<=3;x++) for (int z=23;z<=35;z++) for (int y=1;y<4;y++)
+			assertTrue(at(x,y,z).isAir(),"A fitting blocked the entrance");
+		assertTrue(at(0,5,28).is(Blocks.OCHRE_FROGLIGHT) && at(2,5,28).is(Blocks.LANTERN));
+		assertTrue(at(-15,1,30).is(Blocks.WATER_CAULDRON) && at(-15,9,30).is(Blocks.CAVE_VINES));
+		assertTrue(at(14,3,25).is(Blocks.STAINED_GLASS_PANE.yellow()) && at(15,2,28).is(Blocks.GRINDSTONE));
 		var shades=new Block[]{Blocks.STAINED_GLASS.red(),Blocks.STAINED_GLASS.orange(),Blocks.STAINED_GLASS.yellow(),
 				Blocks.STAINED_GLASS.lime(),Blocks.STAINED_GLASS.lightBlue(),Blocks.STAINED_GLASS.blue(),
 				Blocks.STAINED_GLASS.purple(),Blocks.STAINED_GLASS.black()};

@@ -24,7 +24,8 @@ public final class ExamplePowersExtension implements PowersExtension {
 				Set.of(ActionAspect.FORCE, ActionAspect.LIGHT), ActionDelivery.FIELD,
 				ActionIntent.SUPPORT, 7, 6.0, 40, 10, 20, 40, 12, 0x66CCFF));
 		api.registerProtectionService(new ProtectionService("powers.example", 100,
-				request -> request.position() == null || request.position().getX() != 13));
+				request -> request.position() == null || request.position().getX() != 13
+						|| request.position().getZ() != 0));
 		api.registerLifecycleHook(event -> started = event == ApiLifecycleEvent.SERVER_STARTED);
 	}
 

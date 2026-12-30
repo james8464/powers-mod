@@ -1,0 +1,196 @@
+# The Late Step
+
+*A king left his crown behind. Someone else took his face. The first thing the copy could never do was lead.*
+
+Start on the **Rainbow Hub** platform in Middleworld. Bring a brush, a water bucket and a full suit of gold armour. The signs at the lodge and in the camp work in either order. Read them before or after the rescue. Every player gets their own story, including the timing of the two guards.
+
+![Grass, copper patches and stone around the central landing](the-late-step/daylight.jpg)
+
+![Timber landing and its beam](the-late-step/harbour.jpg)
+
+![Looking through the opening in the roof at the clock](the-late-step/up.jpg)
+
+![The path between the columns stays open](the-late-step/beam.jpg)
+
+![Eight routes through the green](the-late-step/plan.jpg)
+
+![Where worn copper crosses the square](the-late-step/lane.jpg)
+
+![Moss on the quieter edge](the-late-step/left.jpg)
+
+## The balcony between Red and Violet
+
+From the beam turn north. Walk under the pale balcony and take the staircase beside the bookcases. Upstairs, step onto the balcony and tap the copper under the lantern at **−4, 70, −3126** with an empty hand. The copyist left a timing clue. Ask Shadow *Where is the copyist’s house?* or *What did he mean?*
+
+![Violet Lodge from the north road](the-late-step/path.jpg)
+
+![Passage beneath the study](the-late-step/inn.jpg)
+
+![Stone chimney and a flowering branch](the-late-step/diagonal.jpg)
+
+![Timber eaves above the lane](the-late-step/cottage.jpg)
+
+![The copyist’s desk](the-late-step/book.jpg)
+
+![Stairs beside the ink pot](the-late-step/steps.jpg)
+
+![A bed by the long window](the-late-step/loft.jpg)
+
+![Out onto the balcony](the-late-step/landing.jpg)
+
+![Use this speckled copper block](the-late-step/top.jpg)
+
+![The copyist answers only the reader](the-late-step/memory.jpg)
+
+## A river at the door
+
+Continue past the lodge. Follow the cart track through the ochre banks and turn towards the white staircase. Face the Library and touch the green copper beneath the **right** lantern at **13, 96, −3265** with an empty hand. The voice comes from the timber above you.
+
+![Four broad crowns in the valley](the-late-step/landscape.jpg)
+
+![The cut through the stone](the-late-step/switchback.jpg)
+
+![Looking down the hill towards the Hub](the-late-step/avenue.jpg)
+
+![The stained windows above the stair](the-late-step/hill.jpg)
+
+![At the foot of the stair](the-late-step/approach.jpg)
+
+![The sentry at the threshold](the-late-step/portrait.jpg)
+
+![White eyes in the oak](the-late-step/eye.jpg)
+
+![The jaw over the arch](the-late-step/iron.jpg)
+
+![Copper under the right lamp](the-late-step/keeper.jpg)
+
+<details>
+<summary>Answer the gate and find its page</summary>
+
+Touch the same block with a **water bucket** in your main hand. You keep the water. Try a pufferfish for another reply. The hall is open to everyone, including players who came for the normal class roll. To use the other entrance, go to **−6, 95, −3266**, face north, climb through the break in the ruby pane and walk down the timber steps.
+
+At the empty lectern at **8, 96, −3309**, crouch and use an empty hand for the page about the curse. Stand to read the ordinary register. Carry a crystal in your main hand for a kingdom route. Let a second pass between pages.
+
+![The water stays in the bucket](the-late-step/river.jpg)
+
+![Broken pane and stone sill](the-late-step/window.jpg)
+
+![A pair of oak treads inside](the-late-step/broken.jpg)
+
+![Catch basins under the leak](the-late-step/pot.jpg)
+
+![Vines across the gallery](the-late-step/moss.jpg)
+
+![The glazier on the dry side](the-late-step/craft.jpg)
+
+![Leaded glass waiting for repair](the-late-step/grind.jpg)
+
+![The aisle below the copper pendants](the-late-step/welcome.jpg)
+
+![Each arm carries a lantern](the-late-step/crown.jpg)
+
+![Desks and gallery clock](the-late-step/door.jpg)
+
+![The lectern at the head of the class](the-late-step/lectern.jpg)
+
+![Reading the hidden page](the-late-step/roll.jpg)
+
+![Looking back from the upper landing](the-late-step/head.jpg)
+
+![Shelves beside the clock](the-late-step/age.jpg)
+
+![Looking past the desk to the porch](the-late-step/lamps.jpg)
+
+![The east wall and terrace](the-late-step/dusk.jpg)
+
+![After dark](the-late-step/sight.jpg)
+
+![Canopies over the road home](the-late-step/branch.jpg)
+
+</details>
+
+## The crown under the tents
+
+Return to the Hub. Take the woodland path to Yellow’s camp at **834, 86, −3147**. Between the tents, turn west past the logs and go down both flights. At the lower bend, **807, 74, −3137**, turn south into the gap beside the chiseled stone. Step west a block as the crack turns, then descend to the amber seam. Touch the carved sandstone under the orange tulip at **813, 72, −3124** with your hand empty.
+
+![The tents from above](the-late-step/camp.jpg)
+
+![Enter from the courtyard](the-late-step/west.jpg)
+
+![Turn west between the tents](the-late-step/passage.jpg)
+
+![The public seat beneath the shelves](the-late-step/throne.jpg)
+
+![The narrow opening on the lower level](the-late-step/cave.jpg)
+
+![Amber in the back wall](the-late-step/amber.jpg)
+
+![The empty place below the crown](the-late-step/throneprint.jpg)
+
+![A seam of warm stone](the-late-step/split.jpg)
+
+![A small sleeping alcove](the-late-step/bed.jpg)
+
+![Touch the inscription below the pot](the-late-step/name.jpg)
+
+![The exile’s account](the-late-step/key.jpg)
+
+## The ferry to Sunspire
+
+At the Hub follow the yellow inlay, then walk straight up to the curtain. Watch the hills through the colour before the portal fills. Lightning underfoot signals departure. In a group, every traveller has to approach.
+
+![Green](the-late-step/green.jpg)
+
+![Blue](the-late-step/aqua.jpg)
+
+![Indigo](the-late-step/deep.jpg)
+
+![Violet](the-late-step/irisnight.jpg)
+
+![Red](the-late-step/red.jpg)
+
+![Orange](the-late-step/orange.jpg)
+
+![White](the-late-step/south.jpg)
+
+![Yellow](the-late-step/gold.jpg)
+
+![Approach in Survival](the-late-step/begin.jpg)
+
+![Through the two feet](the-late-step/rush.jpg)
+
+![The curtain fills with gold](the-late-step/last.jpg)
+
+![Arrival at Sunspire](the-late-step/delivered.jpg)
+
+## Two guards, one breath
+
+Take the east stair at **1170, 65, −2993** in Sunspire. Wear all four pieces of gold armour and use the bridge lodestone at **1160, 24, −3074** empty-handed. Before time expires, brush the note block at **1160, 36, −3125**. The [original market rescue](red-meridian.md) also works.
+
+Touch the cold note block again with your hand empty. Stand on the gold tile **1160, 37, −3118**. Face the throne with both cells in sight. Jump once. One guard waits for the other to land. Aim at the **late** guard’s window with your hand empty and hold crouch for a second. The order appears in chat. Guess wrong and you can touch the block again. Never assume the same side twice.
+
+![At the bridge](the-late-step/gate.jpg)
+
+![The court from the landing](the-late-step/gatehouse.jpg)
+
+![The gold mark](the-late-step/marks.jpg)
+
+![Both cells in view](the-late-step/two.jpg)
+
+![One guard in the air](the-late-step/first.jpg)
+
+![The other follows](the-late-step/next.jpg)
+
+![The private call](the-late-step/order.jpg)
+
+![Aiming through the pane that moved last](the-late-step/match.jpg)
+
+![Saving the watchman](the-late-step/solved.jpg)
+
+You can also inspect both cells through a plain spyglass. Look for smoke behind dry glass. Hold crouch while watching that cell. Put away any Dark or Light crystal in the offhand.
+
+## When the First Vessel steals
+
+Saving the watchman teaches a ranged counter. As the target of a theft, keep a plain spyglass trained on the boss until release, within **24 blocks**. Both notes and the rescue teach a second way. Keep your main hand empty before the warning, keep the boss in your sights within **12 blocks**, then jump after the warning so you are airborne at release. Do not use an item. The two counters share **ten seconds** of recovery. A wall, an intervening target or dampening can spoil either attempt.
+
+[Scene notes and limits](series-notes.md) · [Back to the guide](../../README.md)

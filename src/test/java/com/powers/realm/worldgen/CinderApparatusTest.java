@@ -49,9 +49,14 @@ class CinderApparatusTest {
 			}
 			for (int d:CinderCourt.SIDES) {
 				int jamb=x+2*d;
-				assertTrue(at(jamb,39,-64).is(CinderCourt.LIGHT));
+				boolean inner=d!=s;
+				if (inner) {
+					assertTrue(at(jamb,40,-64).is(Blocks.REDSTONE_LAMP));
+					assertTrue(at(jamb,41,-64).is(CinderCourt.LIGHT));
+				}
+				assertTrue(at(jamb,39,-64).is(inner?glass:CinderCourt.LIGHT));
 				for (int y=37;y<=38;y++) {
-					assertTrue(at(jamb,y,-64).is(Blocks.REDSTONE_LAMP));
+					assertTrue(at(jamb,y,-64).is(inner?glass:Blocks.REDSTONE_LAMP));
 					var base=at(jamb,y,-65);
 					var head=at(x+d,y,-65);
 					assertTrue(base.is(Blocks.PISTON) && base.getValue(EXTENDED));

@@ -187,6 +187,7 @@ final class ShadowJourneyGuide {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
+		if (ShadowCinderGuide.followUp(q,x,y,z,next)) return Topic.CINDERS;
 		var passage=ShadowCrossingGuide.nearby(q,x,y,z,next);
 		if (passage!=Topic.NONE) return passage;
 		if (y>=64 && y<=71 && x>=-4 && x<6 && z>=-3043 && z< -3026

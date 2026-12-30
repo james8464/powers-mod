@@ -7,17 +7,31 @@ import net.minecraft.world.level.block.Blocks;
 final class FerryArches {
 	private FerryArches() {}
 
-	// A freestanding enamel bow. A second course closes pinholes at oblique gates
-	// without a backing wall. The crown and the two tethered lights share a colour.
-	static void face(KingdomCanvas c,int x,int z,double offset,int d,int hue,Block enamel) {
-		if (d< -5 || d> -4 || Math.abs(offset)>11) return;
-		double a=Math.abs(offset);
-		for (int y=3;y<=26;y++) {
-			double u=a/(10-.27*Math.max(0,9-y));
-			double v=Math.max(0,y-14)/11.;
-			double r=u*u+v*v;
-			if (r>.856 && r<1.15) c.put(x,y,z,enamel);
+	// Follow the real portal instead of putting a second, taller bow ten blocks
+	// in front of it. The shoulders roll in, leaving a level six-wide threshold.
+	private static final int[] SILL={0,0,0,1,2,3,5,7,10};
+	private static final int[] CROWN={23,23,23,22,21,20,18,16,13};
+
+	static void face(KingdomCanvas c,int x,int z,int u,int d,int top,Block enamel) {
+		if (d<1 || d>4 || u>8) return;
+		if (u>=3) {
+			int foot=SILL[u],lip=SILL[u-1]+1;
+			if (u==8) lip=1;
+			if (d>=2) c.box(x,lip,z,x,foot,z,enamel);
+			if (u>=5 && d<=2) {
+				int height=foot-(d==1 ? 2:1);
+				if (height>0) {
+					c.box(x,1,z,x,height,z,Blocks.STONE_BRICKS);
+					c.put(x,1,z,Blocks.POLISHED_TUFF);
+					c.put(x,height,z,d==1 ? Blocks.STONE_BRICK_SLAB : Blocks.POLISHED_ANDESITE);
+				}
+			}
 		}
+		if (d==1) return;
+		// At 45 degrees a one-block radial slice can miss a whole upright.
+		if (u>=7) c.box(x,u==8?8:7,z,x,top,z,enamel);
+		int apex=CROWN[Math.max(0,u-1)];
+		if (d<=3) c.box(x,d==3 ? top-1 : Math.min(CROWN[u],top),z,x,apex,z,enamel);
 	}
 
 	// Sit just beyond the traders' roofs. These are separate octahedra so that

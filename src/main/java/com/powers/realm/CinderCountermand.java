@@ -209,7 +209,7 @@ public final class CinderCountermand {
 		sound(p,SoundEvents.FIRE_EXTINGUISH,1.2F);
 		p.addEffect(PowerStatusEffects.hidden(MobEffects.RESISTANCE,1200,0,true,true));
 		line(p,(persuaded?"The assistant recognises the real stone and cuts the fuse. ":"Your brush lifts the fuse out of its wax bed. ")
-				+"The market opens at dawn. Resistance I for one minute. Bring a spyglass. Touch the cold note block empty-handed to question the watch.");
+				+"The market opens at dawn. Resistance I for one minute. Touch the cold note block empty-handed to question the watch. Watch their feet or bring a spyglass.");
 	}
 
 	private static int show(ServerPlayer p,BlockPos at,boolean boss) {

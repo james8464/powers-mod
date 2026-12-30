@@ -29,7 +29,7 @@ final class ShadowWatchGuide {
 	private static final Pattern RESCUER = Pattern.compile("\\b(?:friends?|all(?:y|ies)|team[ -]?mates?|partner|another player|"
 			+ "someone else|for (?:him|her|them)|yellow|intercept|rescue|(?:protect|save|guard|shield) (?!m(?:e|yself)\\b))\\b");
 
-	private static final Pattern LIBRARY = Pattern.compile("\\b(?:great (?:library|register)|(?:hub|rainbow|crystal) library|"
+	private static final Pattern LIBRARY = Pattern.compile("\\b(?:great (?:library|register)|library (?:door|riddle|window|gate)|(?:oak|talking) gate|(?:hub|rainbow|crystal) library|"
 			+ "(?:lectern|classroom|reading room|archive|dome|library)(?: at the hub| in the (?:great )?library)|"
 			+ "(?:where|how do (?:i|we) (?:reach|find|get to)) (?:is |can i find )?(?:the )?library)\\b");
 
