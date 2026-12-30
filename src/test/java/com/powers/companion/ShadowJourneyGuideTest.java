@@ -116,10 +116,46 @@ class ShadowJourneyGuideTest {
 		assertEquals(Topic.NONE,nearby("Which way down?",1165,65,-2813));
 	}
 
+	@Test void theMeadowClueChangesFromTheLandingToTheTable() {
+		assertTrue(ask(Topic.MEADOW,"How do I get to Ash Meadow?",List.of()).contains("Indigo"));
+		assertTrue(ask(Topic.MEADOW,"Where is the cyan guide?",List.of()).contains("8, 74, 1994"));
+		assertTrue(ask(Topic.MEADOW,"How do I dismiss the meadow allay?",List.of()).contains("Crouch"));
+		assertTrue(ask(Topic.MEADOW,"Where are the snow steps?",List.of()).contains("8, 94, 2097"));
+		assertTrue(ask(Topic.MEADOW,"Who’s the guest at the table?",List.of()).contains("white flower"));
+		assertTrue(route(Topic.MEADOW,"What now?",List.of(),true,8,1992).contains("allay"));
+		assertTrue(route(Topic.MEADOW,"Where is the guest?",List.of(),true,8,1992).contains("white flower"));
+		assertTrue(route(Topic.MEADOW,"Which way?",List.of(),true,8,2040).contains("packed ice"));
+		assertTrue(route(Topic.MEADOW,"Which way?",List.of(),true,8,2097).contains("8, 169, 2208"));
+		assertTrue(route(Topic.MEADOW,"What next?",List.of(),true,8,2208).contains("chair"));
+		assertTrue(route(Topic.MEADOW,"What next?",List.of(),false,8,2208).contains("Indigo"));
+		assertEquals(Topic.MEADOW,nearby("What is the lapis for?",8,75,1994));
+		assertEquals(Topic.MEADOW,nearby("Where did she go?",8,95,2097));
+		assertEquals(Topic.MEADOW,nearby("Which seat?",8,169,2208));
+		assertEquals(Topic.NONE,nearby("Which seat?",92,169,2208));
+		assertEquals(Topic.NONE,nearby("What now?",8,120,1994));
+		assertEquals(Topic.NONE,topic("Where is the allay?"));
+		assertEquals(Topic.NONE,topic("What do I do with lapis?"));
+	}
+
+	@Test void theLastBearingFollowsTheVisitorAndKnowsTheWayOutOfTheWater() {
+		assertEquals(Topic.MEADOW,topic("How do I use Second Breath?"));
+		assertEquals(Topic.MEADOW,nearby("What next?",20,126,2229));
+		assertTrue(ShadowJourneyGuide.stranded(20,126,2229));
+		assertTrue(!ShadowJourneyGuide.stranded(20,169,2211));
+		var west=List.of("bellwake_summit_host");
+		assertTrue(route(Topic.MEADOW,"What next?",west,true,5,2208).contains("east bench"));
+		var both=List.of("bellwake_summit_host","bellwake_summit_guest");
+		assertTrue(route(Topic.MEADOW,"What now?",both,true,18,2201).contains("lodestone"));
+		var below=List.of(com.powers.realm.SummitTable.BEARING);
+		assertTrue(route(Topic.MEADOW,"Which way?",below,true,6,2217).contains("balcony"));
+		assertTrue(ask(Topic.MEADOW,"Second Breath",List.of(com.powers.realm.SnowReturn.KEY)).contains("ten blocks"));
+	}
+
 	@Test void ordersStillReachTheCompanion() {
 		for (String q:List.of("Kill the guard with the golden sword", "Attack the runaway pig", "Guard Sun Hall",
 				"Find the wool carrier", "Use lightning on the third pig", "Where is the orange council, then follow me",
-				"Could you attack the piglet?", "Attack the flower seller", "Cast lightning on the seven prisms")) {
+				"Could you attack the piglet?", "Attack the flower seller", "Cast lightning on the seven prisms",
+				"Kill the cyan guide", "Guard the snow steps", "Where is Ash Meadow, then follow me")) {
 			assertEquals(Topic.NONE,topic(q),q);
 			assertFalse(privateQuestion(parse(q)),q);
 		}

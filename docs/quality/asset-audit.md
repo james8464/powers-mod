@@ -6,17 +6,19 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 |---|---|---|---|---|
 | `blockstates/amethyst_ward.json` | blockstates | `4c823ebbcfa9` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/arcane_crucible.json` | blockstates | `29dec835b131` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/ash_grass.json` | blockstates | `67fe84729670` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/darkness.json` | blockstates | `b8c1070c5746` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/kingdom_portal.json` | blockstates | `15bfedf58445` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/memory_fragment.json` | blockstates | `afc6f3d78bbf` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/still_mirror.json` | blockstates | `45dad1d90dd3` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
-| `lang/en_us.json` | lang | `c398240f78ac` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `lang/en_us.json` | lang | `29273548083a` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward.json` | models | `ec18f4c15589` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/amethyst_ward_powered.json` | models | `e82316d2c639` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible.json` | models | `7590e3936646` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/arcane_crucible_active.json` | models | `5474925830ba` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/ash_grass.json` | models | `5addaa0da37f` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/darkness.json` | models | `9ac7f87cddf9` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/dormant_darkness.json` | models | `774f885757aa` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/kingdom_portal.json` | models | `8719fcd90b36` | integrity | JSON decoded; references are covered by strict resource validation. |

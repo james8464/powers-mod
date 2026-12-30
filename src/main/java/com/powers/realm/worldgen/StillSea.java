@@ -39,7 +39,7 @@ public final class StillSea {
 	/** Crossfade on the way out to the sea, leaving the islands and kingdom skies alone. */
 	public static double openWater(double x, double z) {
 		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
-		return t * t * (3 - 2 * t);
+		return t * t * (3 - 2 * t) * (1 - BeyondMeadow.weight(x,z));
 	}
 
 	static boolean paint(RealmLandscape land) {
@@ -54,7 +54,7 @@ public final class StillSea {
 		return true;
 	}
 
-	private static void column(RealmLandscape land, int x, int z, int shore) {
+	static void column(RealmLandscape land, int x, int z, int shore) {
 		// Continue existing hills into a ragged strand, then leave an uninterrupted horizon.
 		// The axial processional paths meet the glass without so much as a step.
 		int cross = Math.min(Math.abs(x - 8), Math.abs(z - 8));

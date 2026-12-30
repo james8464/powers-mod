@@ -63,6 +63,7 @@ binding,violet_crystal/soul_link,src/main/java/com/powers/power/crystals/Crystal
 binding,yellow_crystal/size_shift,src/main/java/com/powers/power/crystals/CrystalAbilityCatalog.java,,Implemented but partially verified (source),,Select mode and verify the cast consumes the correct resources.
 block,amethyst_ward,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
 block,arcane_crucible,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
+block,ash_grass,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
 block,darkness,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
 block,kingdom_portal,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
 block,memory_fragment,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
@@ -70,6 +71,7 @@ block,pure_light,src/main/java/com/powers/PowersBlocks.java,,Implemented but par
 block,still_mirror,src/main/java/com/powers/PowersBlocks.java,,Implemented but partially verified (source),,"Check placement, interaction and save persistence in its realm."
 creation_blueprints,desert_shelter,src/main/resources/data/powers/creation_blueprints/desert_shelter.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.
 creation_blueprints,orange_chamber,src/main/resources/data/powers/creation_blueprints/orange_chamber.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.
+creation_blueprints,orange_redoubt,src/main/resources/data/powers/creation_blueprints/orange_redoubt.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.
 creation_blueprints,pilgrims_crossing,src/main/resources/data/powers/creation_blueprints/pilgrims_crossing.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.
 creation_blueprints,plains_shelter,src/main/resources/data/powers/creation_blueprints/plains_shelter.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.
 creation_blueprints,scriptorium,src/main/resources/data/powers/creation_blueprints/scriptorium.json,,Implemented but partially verified (source),,Exercise in a fresh world and verify consequences.

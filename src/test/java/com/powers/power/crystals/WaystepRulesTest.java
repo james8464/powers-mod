@@ -42,9 +42,9 @@ class WaystepRulesTest {
 	}
 
 	@Test
-	void middleworldFacesEachDistrictThenVisitsTheHubAndTheStillSeaBeforeGoingHome() {
+	void middleworldVisitsTheHubSeaAndMeadowAfterDistrictsAndBeforeHome() {
 		var atlas = RealmAtlas.BETWEEN;
-		assertEquals(atlas.districts().size() + 3, WaystepRules.count(atlas));
+		assertEquals(atlas.districts().size() + 4, WaystepRules.count(atlas));
 		WaystepRules.Preview selected = null;
 		int now = 0;
 		for (var district : atlas.districts()) {
@@ -62,6 +62,9 @@ class WaystepRulesTest {
 		assertEquals(KingdomPassage.HUB, selected.stop());
 		selected = WaystepRules.select(selected, atlas, now += 10);
 		assertEquals(new WaystepRules.Stop("Still Sea", 8, 928, 0), selected.stop());
+		selected = WaystepRules.select(selected, atlas, now += 10);
+		assertEquals(new WaystepRules.Stop("Ash Meadow", 8, 1992, 0, 74), selected.stop());
+		assertSame(WaystepRules.MEADOW, selected.stop());
 		selected = WaystepRules.select(selected, atlas, now += 10);
 		assertEquals(KingdomPassage.HOME, selected.stop());
 		assertEquals(0, WaystepRules.select(selected, atlas, now + 10).index());

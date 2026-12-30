@@ -32,6 +32,7 @@ Waystep shows the roads in this order, followed by Heartway at X 8, Z 8. Feet ar
 | Middleworld | The Suspended Font | −326, 8 | West |
 | Middleworld | Rainbow Hub | 8, −3064 | Arrive at Y 68 on the central platform |
 | Middleworld | Still Sea | 8, 928 | South toward the horizon |
+| Middleworld | [Ash Meadow](../quality/ash-meadow.md) | 8, 1992 | Arrive at Y 75 facing the lapis and the snow steps |
 
 ### Crossing the Hub
 

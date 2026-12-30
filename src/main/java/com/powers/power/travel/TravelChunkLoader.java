@@ -174,6 +174,12 @@ public final class TravelChunkLoader {
 	}
 
 	/** Includes the follow-up lease used during realm body creation. */
+	public static boolean owns(UUID owner, String reason) {
+		var load = PENDING.get(owner);
+		var lease = READY_LEASES.get(owner);
+		return load != null && reason.equals(load.reason) || lease != null && reason.equals(lease.reason());
+	}
+
 	public static boolean busy(UUID owner) {
 		return PENDING.containsKey(owner) || READY_LEASES.containsKey(owner);
 	}
@@ -266,6 +272,15 @@ public final class TravelChunkLoader {
 	}
 
 	private static void removeTicket(MinecraftServer server, ResourceKey<Level> dimension, ChunkPos chunk) {
+		// Minecraft coalesces equal type/radius tickets. A member of a party can
+		// leave early while somebody else is still waiting for that same chunk.
+		// Both bounded maps already exclude the request being released.
+		for (Lease other : READY_LEASES.values()) {
+			if (other.dimension().equals(dimension) && other.chunk().equals(chunk)) return;
+		}
+		for (Pending other : PENDING.values()) {
+			if (other.dimension.equals(dimension) && other.chunk.equals(chunk)) return;
+		}
 		ServerLevel level = server.getLevel(dimension);
 		if (level != null) level.getChunkSource().removeTicketWithRadius(
 				TicketHolder.TRAVEL, chunk, TICKET_RADIUS);

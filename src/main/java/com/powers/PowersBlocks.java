@@ -79,6 +79,10 @@ public final class PowersBlocks {
 					.noLootTable().lightLevel(state -> 13)));
 
 	// Terrain-only. These contain neither items nor inventories and never need a ticker.
+	public static final ResourceKey<Block> ASH_GRASS_KEY = key("ash_grass");
+	public static final Block ASH_GRASS = Registry.register(BuiltInRegistries.BLOCK, ASH_GRASS_KEY,
+			new AshGrassBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SHORT_GRASS)
+					.setId(ASH_GRASS_KEY).noLootTable()));
 	public static final ResourceKey<Block> STILL_MIRROR_KEY = key("still_mirror");
 	public static final Block STILL_MIRROR = Registry.register(BuiltInRegistries.BLOCK, STILL_MIRROR_KEY,
 			new StillMirrorBlock(memoryProperties(STILL_MIRROR_KEY)));

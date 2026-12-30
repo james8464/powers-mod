@@ -2,6 +2,7 @@ package com.powers.item;
 
 import com.powers.power.crystals.CrystalPowerRegistry;
 import com.powers.power.crystals.RealmWaystep;
+import com.powers.power.crystals.SecondBreath;
 import com.powers.util.PowerMessages;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,9 @@ public class CrystalItem extends Item {
 		if (!level.isClientSide() && user instanceof ServerPlayer serverPlayer) {
 			if (CrystalPowerRegistry.get(this) == null) {
 				PowerMessages.send(serverPlayer, "crystal.powers.dormant", 3);
+				return InteractionResult.SUCCESS;
+			}
+			if (this == com.powers.PowersItems.BLUE_CRYSTAL && SecondBreath.use(serverPlayer, hand)) {
 				return InteractionResult.SUCCESS;
 			}
 			if (this == com.powers.PowersItems.YELLOW_CRYSTAL && serverPlayer.isShiftKeyDown()) {

@@ -3,7 +3,10 @@ package com.powers.companion;
 import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.CouncilFavours;
+import com.powers.realm.SnowReturn;
+import com.powers.realm.SummitTable;
 import com.powers.realm.SwordWatch;
+import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -15,7 +18,7 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 /** Questions about the owner's route. A short follow-up needs a nearby landmark in Middleworld. */
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
-			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms)[?!. ]*");
+			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return)[?!. ]*");
 	private static final Pattern SWORD=Pattern.compile("\\b(?:sword watch|last bell|sun hall|hall of the sun"
 			+"|(?:yellow|sunspire)(?:'s)? (?:parliament|south bridge|bridge bell|golden sword|buried hall)"
 			+"|(?:bell|fireballs?|golden sword|two gates|both gates) (?:at|on|by|in|of) (?:the )?(?:south bridge|sunspire|yellow)"
@@ -31,6 +34,13 @@ final class ShadowJourneyGuide {
 	private static final Pattern PRISMS=Pattern.compile("\\b(?:second colou?r|(?:seven|7|top red|light blue|reflected|still sea) prisms?"
 			+"|(?:blue|prism) reflection|first bearer|reverse (?:my |the |a )?gift"
 			+"|(?:red(?: crystal)? against (?:his |the vessel's |the )?ice|blue(?: crystal)? against (?:his |the vessel's |the )?fireballs?))\\b");
+	private static final Pattern MEADOW=Pattern.compile("\\b(?:ash meadow|(?:cyan|blue|meadow|lapis) (?:guide|allay)|(?:grey|gray|ashen|colourless|colorless) meadow"
+			+"|(?:snow|snowy) (?:steps|stairs|staircase)|(?:lapis|allay|guide) (?:in|at|of) (?:the )?meadow"
+			+"|white bench(?:es)?|summit table|last bearing|snow return|second breath|balcony step|ice pool"
+			+"|guest (?:at|by) (?:the )?table|(?:white flower|white seats?) (?:at|on|by) (?:the )?table)\\b");
+	private static final Pattern FIELD=Pattern.compile("(?:where(?:'s| is) (?:the )?(?:guest|table|allay|lapis|guide|white flower)"
+			+"|where did (?:the (?:guide|allay)|she|it) go|what (?:is the lapis for|do i do with (?:the|this) lapis)"
+			+"|how do i (?:talk to the guest|ask a question|wake the guide)|which (?:seat|chair))[?!. ]*");
 	private static final Pattern NEXT=Pattern.compile("(?:what(?:'s| is)? (?:next|now)|which way(?: now| next)?"
 			+"|(?:what|where) (?:do|should|can) (?:i|we) (?:do|go|touch|click)(?: here| now| next| first)?)[?!. ]*");
 	private static final Pattern BRIDGE=Pattern.compile("(?:(?:which|what) (?:gate|side|threshold)(?: now| next| first| (?:is )?left| is missing)?"
@@ -46,7 +56,8 @@ final class ShadowJourneyGuide {
 	static Topic topic(String q,boolean asking) {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
-				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS : Topic.NONE;
+				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
+				: MEADOW.matcher(q).find() ? Topic.MEADOW : Topic.NONE;
 		if (t==Topic.SWORD_WATCH && ShadowCinderGuide.matches(q)) return Topic.NONE;
 		return t!=Topic.NONE && ShadowOrders.steps(q).size()==1 ? t : Topic.NONE;
 	}
@@ -62,6 +73,11 @@ final class ShadowJourneyGuide {
 		if (x>=1139 && x<1182 && z>=-2835 && z< -2799 && y>=64 && y<=70 && (next || BRIDGE.matcher(q).matches()))
 			return Topic.SWORD_WATCH;
 		if (hall(x,y,z) && (next || BELOW.matcher(q).matches() || OUT.matcher(q).matches())) return Topic.SWORD_WATCH;
+		if (onSummit(x,y,z) && (next || FIELD.matcher(q).matches() || OUT.matcher(q).matches())) return Topic.MEADOW;
+		if (Math.abs(x-8.5)<9 && z>=1984 && z<2218 && (next || FIELD.matcher(q).matches())) {
+			if (z<2098 && Math.abs(y-BeyondMeadow.walkHeight((int)z))<6) return Topic.MEADOW;
+			if (z>=2098 && y>=94 && y<=177) return Topic.MEADOW;
+		}
 		if (!next) return Topic.NONE;
 		if (y>=89 && y<=112 && (Math.hypot(x-838,z+4461)<20 || Math.hypot(x-784,z+4440)<15)) return Topic.FAVOURS;
 		if (y>=64 && y<=69 && (Math.hypot(x-83,z+3089)<6 || Math.hypot(x-1160,z+4080)<6)) return Topic.PIG_TRAIL;
@@ -83,6 +99,9 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.MEADOW && middle && stranded(x,y,z)
+				&& (NEXT.matcher(normalize(question)).matches() || OUT.matcher(normalize(question)).matches()))
+			return rescue();
 		if (t==Topic.SWORD_WATCH && middle) {
 			String live=SwordWatch.liveGuide(owner);
 			if (!live.isEmpty()) return live;
@@ -93,6 +112,44 @@ final class ShadowJourneyGuide {
 			}
 		}
 		return ShadowFieldGuide.route(t,question,PlayerPowers.get(owner).realmMemories(),middle,x,z);
+	}
+
+	private static boolean onSummit(double x,double y,double z) {
+		return Math.abs(x-8.5)<20 && z>=2190 && z<2251 && y>=118 && y<178;
+	}
+
+	static boolean stranded(double x,double y,double z) {
+		return onSummit(x,y,z) && y<159 && (z>=2225 || x>=18 && z>=2210);
+	}
+
+	private static String rescue() {
+		return "Still breathing? Take the lit tunnel on the east bank. Follow X 20 north to the ladder at Z 2211. Climb and step north into the house.";
+	}
+
+	static String meadow(String question,List<String> log,boolean middle,double x,double z) {
+		String q=normalize(question);
+		boolean here=middle && Math.abs(x-8.5)<32 && z>=1970 && z<2251;
+		if (q.contains("ice pool")) return rescue();
+		if (q.contains("second breath") && log.contains(SnowReturn.KEY))
+			return "Blue in your main hand. Crouch and use it on a teammate below half health, within ten blocks and in sight. If neither of you has a team, they must crouch too.";
+		if (q.contains("second breath") || q.contains("snow return") || q.contains("last bearing")
+				|| q.contains("balcony step") || q.contains("white bench") || here && z>=2190 && (NEXT.matcher(q).matches() || OUT.matcher(q).matches()))
+			return (here?"":"For Second Breath, climb from Ash Meadow to the summit house at 8, 169, 2208. ")
+					+SummitTable.guide(log);
+		boolean guest=q.contains("guest") || q.contains("table") || q.contains("seat") || q.contains("chair")
+				|| q.contains("flower") || q.contains("ask a question");
+		if (q.contains("lapis") || q.contains("guide") || q.contains("allay") || here && z<1999 && !guest && !q.contains("snow")) {
+			if (q.contains("dismiss") || q.contains("cancel") || q.contains("stop"))
+				return "Crouch and touch the lapis at 8, 74, 1994 with an empty hand. She’ll go quiet.";
+			return (here?"":"In Middleworld, take Indigo’s Ash Meadow road. ")
+					+"Touch the lapis at 8, 74, 1994 with an empty hand. Follow the allay south. She’ll wait for you.";
+		}
+		if (guest || here && z>=2198)
+			return "The table is at 8, 169, 2208, above Ash Meadow’s snow steps. Touch the white flower with an empty hand. Take an empty white chair before you ask.";
+		if (here || q.contains("snow"))
+			return here && z>=2094 ? "Up the snow steps. Keep south to the table at 8, 169, 2208."
+					: "Follow the pale path south along X 8. The packed ice at 8, 94, 2097 marks the foot of the snow steps.";
+		return "In Middleworld, crouch and use Indigo until Ash Meadow appears. Look straight up, use it again while crouching and hold still. Touch the lapis two blocks south with an empty hand.";
 	}
 
 	static String ascent(double x,double y) {

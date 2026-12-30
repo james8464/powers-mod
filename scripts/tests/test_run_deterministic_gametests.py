@@ -49,10 +49,15 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_616_server_tests(self):
+    def test_repository_inventory_matches_the_registered_625_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(616, len(registered))
+        self.assertEqual(625, len(registered))
+        self.assertIn("powers-gametest:kingdom_passage_game_tests_ash_meadow_waystep_honours_the_marker_and_claims", registered)
+        self.assertIn("powers-gametest:meadow_guide_game_tests_one_field_two_visitors", registered)
+        self.assertIn("powers-gametest:second_breath_game_tests_breathe_once_across_areal_rejoin", registered)
+        self.assertIn("powers-gametest:snow_return_game_tests_claims_suppression_withdrawal_and_replacement_during_the_jump", registered)
+        self.assertIn("powers-gametest:summit_table_game_tests_two_questions_at_the_empty_place", registered)
         self.assertIn("powers-gametest:shadow_watch_game_tests_a_whisper_never_gives_shadow_away", registered)
         self.assertIn("powers-gametest:council_favours_game_tests_four_small_favours", registered)
         self.assertIn("powers-gametest:last_bell_game_tests_fireball_rescue_honours_consent_walls_and_suppression", registered)

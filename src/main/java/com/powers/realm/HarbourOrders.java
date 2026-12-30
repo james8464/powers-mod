@@ -154,6 +154,7 @@ public final class HarbourOrders {
 					|| com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
 					|| GreatRegister.use(player,hand,pos) || ExileRecord.use(player,hand,pos)
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)
+					|| MeadowGuide.use(player,pos) || SummitTable.use(player,pos) || SnowReturn.use(player,hand,pos)
 					|| LensLesson.use(player,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
 					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos)
 					|| com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;

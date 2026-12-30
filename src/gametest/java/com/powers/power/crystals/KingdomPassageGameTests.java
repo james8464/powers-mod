@@ -13,9 +13,13 @@ import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.player.SkillSystem;
 import com.powers.power.travel.TravelChunkLoader;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
+import com.powers.realm.worldgen.StillSea;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -497,6 +501,95 @@ public final class KingdomPassageGameTests {
 				h.succeed();
 			});
 		});
+	}
+
+	@GameTest(maxTicks = 400)
+	public void ashMeadowWaystepHonoursTheMarkerAndClaims(GameTestHelper h) {
+		var server = h.getLevel().getServer();
+		var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
+		h.assertTrue(level != null, "Missing Middleworld");
+		var marker = BeyondMeadow.WAYSTEP;
+		var feet = marker.above();
+		int x = marker.getX() >> 4, z = marker.getZ() >> 4;
+		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));
+		level.getChunkAt(marker);
+		// Begin beyond the Witness's circle. Holding Indigo in that circle can answer the guard.
+		var shore = StillSea.WITNESS_RETURN.south(18).above();
+		int sx = shore.getX() >> 4, sz = shore.getZ() >> 4;
+		if (level.setChunkForced(sx,sz,true)) h.runBeforeTestEnd(() -> level.setChunkForced(sx,sz,false));
+		level.getChunkAt(shore);
+		var player = RiteTestPilot.survival(h);
+		var id = player.getUUID();
+		h.runBeforeTestEnd(() -> {
+			TravelChunkLoader.cancel(server,id);
+			RealmWaystep.clear(id);
+		});
+		move(h,player,level,shore);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		player.setItemInHand(InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL.getDefaultInstance());
+
+		whenTicking(h,level,List.of(shore,marker),() -> {
+			checkMeadowPad(h,player,level,marker);
+			int choices = RealmAtlas.BETWEEN.districts().size() + 3;
+			for (int i = 0; i < choices; i++) h.runAfterDelay(5 + 10*i, () -> {
+				player.setShiftKeyDown(true);
+				player.setXRot(0);
+				h.assertTrue(RealmWaystep.handle(player,InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL),
+						"Indigo did not advance the road preview");
+			});
+			int confirm = 5 + choices*10;
+			h.runAfterDelay(confirm, () -> {
+				player.setShiftKeyDown(true);
+				player.setXRot(-60);
+				RealmWaystep.handle(player,InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL);
+				player.setShiftKeyDown(false);
+				h.assertTrue(RealmWaystep.channeling(id), "The meadow crossing did not start");
+			});
+			h.runAfterDelay(confirm + WaystepRules.CHANNEL + 15, () ->
+					h.assertTrue(player.blockPosition().equals(feet) && player.getYRot() == 0 && !RealmWaystep.channeling(id),
+							"Meadow crossing missed the south-facing pad at " + feet + " for " + player.position()));
+			h.runAfterDelay(confirm + WaystepRules.CHANNEL + TravelChunkLoader.MAX_FOLLOWUP_TICKS + 10, () -> {
+				h.assertFalse(TravelChunkLoader.busy(id), "Meadow crossing leaked a travel ticket");
+				h.succeed();
+			});
+		});
+	}
+
+	private static void checkMeadowPad(GameTestHelper h, ServerPlayer player, ServerLevel level, BlockPos marker) {
+		var stop = WaystepRules.MEADOW;
+		var floor = level.getBlockState(marker);
+		var feet = marker.above();
+		h.assertTrue(floor.is(Blocks.CHISELED_STONE_BRICKS)
+				&& Vec3.atBottomCenterOf(feet).equals(RealmWaystep.landing(player,stop)), "Missing meadow marker");
+		var claim = "meadow_waystep_test";
+		h.assertTrue(PowerProtectionAdapters.register(claim,0,q -> q.action()!=ProtectionAction.PORTAL
+				|| q.level()!=level || !player.getUUID().equals(q.actor()) || !feet.equals(q.position())), "Claim conflict");
+		try {
+			h.assertTrue(RealmWaystep.landing(player,stop)==null, "A denied centre spilled onto a neighbour");
+		} finally {
+			PowerProtectionAdapters.unregister(claim);
+		}
+		var ceiling = feet.above();
+		for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))
+			h.assertTrue(level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isAir(),
+					"Obstructed meadow pad at " + pos);
+		try {
+			// Another sturdy floor would pass a generic landing check in a pre-meadow chunk.
+			level.setBlock(marker,Blocks.STONE.defaultBlockState(),3);
+			h.assertTrue(RealmWaystep.landing(player,stop)==null, "Missing marker fell through to an ordinary landing");
+			level.setBlock(marker,floor,3);
+			level.setBlock(ceiling,Blocks.STONE.defaultBlockState(),3);
+			var other = RealmWaystep.landing(player,stop);
+			h.assertTrue(other != null && !BlockPos.containing(other).equals(feet)
+					&& BlockPos.containing(other).distSqr(feet) <= 2, "No adjacent meadow landing");
+			for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))
+				level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
+			h.assertTrue(RealmWaystep.landing(player,stop)==null, "A blocked pad spilled into the field");
+		} finally {
+			level.setBlock(marker,floor,3);
+			for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))
+				level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+		}
 	}
 
 	// A forced chunk can expose its blocks before the server starts tracking its entities.

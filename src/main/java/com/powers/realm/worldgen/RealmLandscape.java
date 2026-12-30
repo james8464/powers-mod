@@ -50,7 +50,7 @@ public final class RealmLandscape {
 	}
 
 	void paint() {
-		if (KingdomLandscape.paint(this) || StillSea.paint(this)) return;
+		if (KingdomLandscape.paint(this) || BeyondMeadow.paint(this) || StillSea.paint(this)) return;
 		boolean wild = false;
 		for (int x = minX; x < minX + 16; x++) {
 			for (int z = minZ; z < minZ + 16; z++) {

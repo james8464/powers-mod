@@ -33,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
@@ -233,6 +234,10 @@ public final class RealmWaystep {
 		return new Vec3(stop.x() + 0.5, stop.floorY() + 1, stop.z() + 0.5);
 	}
 
+	public static Vec3 hubLanding(ServerPlayer player) {
+		return landing(player, KingdomPassage.HUB);
+	}
+
 	static Vec3 landing(ServerPlayer player, Stop stop) {
 		ServerLevel level = player.level();
 		Vec3 road = road(stop);
@@ -240,6 +245,13 @@ public final class RealmWaystep {
 		if (!KingdomPassage.intact(level, stop)) return null;
 		if (stop.equals(KingdomPassage.HUB)) return platform(player, road, 4);
 		if (stop.equals(KingdomPassage.LEGACY_HUB)) return platform(player, road, 1);
+		if (stop.equals(WaystepRules.MEADOW)) {
+			// In older chunks this was open sea. Never fall through to the legacy heightmap.
+			var marker = BlockPos.containing(road).below();
+			if (RealmAtlas.of(level) != RealmAtlas.BETWEEN || !LoadedChunks.contains(level, marker)
+					|| !level.getBlockState(marker).is(Blocks.CHISELED_STONE_BRICKS)) return null;
+			return platform(player, road, 1);
+		}
 		var result = SafeDestinationResolver.validate(player, level, road, TravelKind.CRYSTAL);
 		if (result.allowed()) return clearHeadroom(level, road)
 				? com.powers.realm.worldgen.ResonantGate.openLanding(player, road) : null;
@@ -253,23 +265,32 @@ public final class RealmWaystep {
 				&& clearHeadroom(level, surface) ? surface : null;
 	}
 
-	/** Both platforms fit in their own chunk. A denied centre seals the whole pad.
+	/** Each platform fits in one chunk. A denied centre seals the whole pad.
 	 * Occupants and physical obstructions only take their own spaces out of use. */
 	private static Vec3 platform(ServerPlayer player, Vec3 center, int radius) {
 		ServerLevel level = player.level();
 		if (!SafeDestinationResolver.validateExact(player, level, center, TravelKind.CRYSTAL).allowed()) return null;
 		var bounds = player.getBoundingBox().move(center.subtract(player.position()));
+		var zone = bounds.inflate(radius, 0, radius);
 		var nearby = BoundedEntityCandidates.collectBatch(level, EntityTypeTest.forClass(LivingEntity.class),
-				bounds.inflate(radius, 0, radius), MAX_PLATFORM_BODIES,
-				body -> body != player && body.isAlive() && !body.isSpectator());
+				zone, MAX_PLATFORM_BODIES, body -> !(body instanceof ServerPlayer) && body.isAlive() && !body.isSpectator());
 		// A truncated crowd could conceal a traveller already on the tile.
 		if (nearby.inspected() >= MAX_PLATFORM_BODIES) return null;
+		// The section index can lag a second traveller by a tick on a cold
+		// platform. Player positions change immediately, even before tracking starts.
+		var occupants = new ArrayList<>(nearby.candidates());
+		for (var other : level.players()) {
+			if (other != player && other.isAlive() && !other.isSpectator() && zone.intersects(other.getBoundingBox())) {
+				occupants.add(other);
+				if (occupants.size() >= MAX_PLATFORM_BODIES) return null;
+			}
+		}
 		for (var offset : MindscapeArrivalRules.horizontalOffsets()) {
 			if (Math.max(Math.abs(offset.x()), Math.abs(offset.z())) > radius) break;
 			var point = center.add(offset.x(), 0, offset.z());
 			if (!clearHeadroom(level, point)) continue;
 			var box = bounds.move(offset.x(), 0, offset.z());
-			if (nearby.candidates().stream().anyMatch(body -> box.intersects(body.getBoundingBox()))) continue;
+			if (occupants.stream().anyMatch(body -> box.intersects(body.getBoundingBox()))) continue;
 			if (SafeDestinationResolver.validate(player, level, point, TravelKind.CRYSTAL).allowed()) return point;
 		}
 		return null;
@@ -345,6 +366,8 @@ public final class RealmWaystep {
 			PowerFx.sound(level, target, PowersSounds.RIFT_CLOSE, 0.75F, pitch(channel.realm()));
 		}
 		message(player, "arrival", channel.stop().name());
+		if (channel.stop().equals(WaystepRules.MEADOW))
+			player.sendSystemMessage(Component.literal("A bell rings under the grass. Touch the lapis two blocks south with an empty hand.").withColor(0x92E6EE));
 	}
 
 	private static void point(ServerPlayer player, RealmAtlas realm, Stop stop, int index) {

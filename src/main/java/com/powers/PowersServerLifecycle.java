@@ -136,6 +136,7 @@ final class PowersServerLifecycle {
 		SpellCastingManager.clear(oldPlayer);
 		ArtifactInventoryRuntime.forget(oldPlayer);
 		CrucibleWeaponRuntime.forget(oldPlayer.getUUID());
+		com.powers.realm.SnowReturn.clear(oldPlayer.getUUID());
 		TravelChunkLoader.cancel(newPlayer.level().getServer(), oldPlayer.getUUID());
 		PowersPackets.forget(oldPlayer);
 		BodyProxyManager.discardOnDeath(newPlayer);
@@ -173,6 +174,7 @@ final class PowersServerLifecycle {
 		PrivateCompanionManager.forget(player);
 		KnowledgeRemoteProviderRuntime.forget(player.getUUID());
 		com.powers.player.PlayerEnergyHistory.forget(player);
+		com.powers.realm.SnowReturn.clear(player.getUUID());
 		TravelChunkLoader.cancel(server, player.getUUID());
 		ConcordCastManager.forget(player.getUUID());
 		RealmEventManager.forget(player.getUUID());
@@ -191,6 +193,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.LensLesson.clear(server);
 		com.powers.realm.StolenFace.clear(server);
 		com.powers.realm.PigTrail.clear(server);
+		com.powers.realm.MeadowGuide.clear(server);
 		com.powers.realm.SwordWatch.clear(server);
 		com.powers.realm.LarkspurSiege.clear(server);
 		com.powers.testing.network.PacketFaultController.clear(server);
@@ -223,6 +226,7 @@ final class PowersServerLifecycle {
 		com.powers.network.VesselControlPackets.clearSequences();
 		CompanionPackets.clearBudgets();
 		MagicFxPackets.clear();
+		com.powers.realm.SnowReturn.clearAll();
 		TravelChunkLoader.clear(server);
 		MindscapeMobReturnTracker.clear();
 		NamedLivingTargetIndex.clearAll();
@@ -273,6 +277,8 @@ final class PowersServerLifecycle {
 		com.powers.realm.LensLesson.tick(server);
 		com.powers.realm.StolenFace.tick(server);
 		com.powers.realm.PigTrail.tick(server);
+		com.powers.realm.SnowReturn.tick(server);
+		com.powers.realm.MeadowGuide.tick(server);
 		com.powers.realm.SwordWatch.tick(server);
 		com.powers.realm.LarkspurSiege.tick(server);
 		com.powers.realm.worldgen.ResonantGate.tick(server);
