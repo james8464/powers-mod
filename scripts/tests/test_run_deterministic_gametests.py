@@ -52,7 +52,11 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(704, len(registered))
+        self.assertEqual(708, len(registered))
+        self.assertIn("powers-gametest:hearth_line_game_tests_crouched_rod_finds_the_ash_and_empty_hands_return_to_the_bank", registered)
+        self.assertIn("powers-gametest:hearth_line_game_tests_the_three_furnaces_remember_distinct_mouths_in_any_order", registered)
+        self.assertIn("powers-gametest:lifeline_game_tests_an_empty_cast_catches_only_the_falling_angler", registered)
+        self.assertIn("powers-gametest:lifeline_game_tests_the_hearth_line_finds_only_awilling_friend_through_open_air", registered)
         self.assertIn("powers-gametest:borrowed_seconds_game_tests_healthy_partners_can_borrow_time_but_not_armour", registered)
         self.assertIn("powers-gametest:borrowed_seconds_game_tests_the_self_clock_expires_before_its_spring_can_rewind", registered)
         self.assertIn("powers-gametest:borrowed_seconds_game_tests_a_claim_or_shard_cannot_spend_the_spring", registered)

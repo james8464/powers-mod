@@ -22,7 +22,7 @@ class FerryGladeTest {
 	}
 
 	@Test
-	void openSkyGroundedTreesAndSplitTreadsAtTheFerries() {
+	void clearVaultsGroundedTreesAndSplitTreadsBelowTheWaterway() {
 		Map<BlockPos,BlockState> cells=new HashMap<>();
 		for (int x=-64;x<64;x+=16) for (int z=-64;z<64;z+=16) {
 			PrismCourt.paint(new KingdomCanvas(2,x,z,(a,y,b,s)->{
@@ -45,7 +45,12 @@ class FerryGladeTest {
 			for (int r=44;r<=57;r++) {
 				int x=(int)Math.round(Math.sin(angle)*r),z=-(int)Math.round(Math.cos(angle)*r);
 				for (int y=28;y<=34;y++) {
-					assertTrue(cells.getOrDefault(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState()).isAir());
+					var cell=cells.getOrDefault(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState());
+					double radius=Math.hypot(x,z);
+					if (radius<47 || radius>=55) assertTrue(cell.isAir());
+					else if (y==32) assertTrue(cell.is(Blocks.SMOOTH_STONE));
+					else if (y>=33 && radius>=49.5 && radius<52.5) assertTrue(cell.is(Blocks.WATER));
+					else if (y==31) assertTrue(!cell.isAir());
 				}
 			}
 		}

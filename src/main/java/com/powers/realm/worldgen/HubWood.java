@@ -8,7 +8,7 @@ import static net.minecraft.world.level.block.Blocks.BIRCH_LEAVES;
 import static net.minecraft.world.level.block.Blocks.OAK_LEAVES;
 import static net.minecraft.world.level.block.Blocks.OAK_WOOD;
 
-/** Grounded coppices fill the former wall footprint. Leave the eight paths between gates open. */
+/** Small copses root in the dry bank outside the channel. Leave the side arches open. */
 final class HubWood {
 	private HubWood() {}
 
@@ -25,8 +25,8 @@ final class HubWood {
 			int j=sector*4+i;
 			int seed=RealmLandscape.hash(sector*79+13,i*43-7);
 			boolean tall=(i&1)==0;
-			double theta=(sector+hand*(tall?.351:.302))*Math.PI/4;
-			double r=tall?51:55;
+			double theta=(sector+hand*(tall?.346:.253))*Math.PI/4;
+			double r=tall?56.9:56.2;
 			int x=(int)Math.round(Math.sin(theta)*r),z=(int)Math.round(-Math.cos(theta)*r);
 			int h=tall?16+seed%6:8+seed%5;
 			int dx=(int)Math.round(3*Math.cos(theta)*hand);
@@ -62,7 +62,7 @@ final class HubWood {
 			int y=i==0?h+2:i==1?h-2:h;
 			int r=i==0?4:3;
 			for (int a=-r;a<=r;a++) for (int b=-r;b<=r;b++) {
-				if (v+b>2) continue;
+				if (v+b>2 || (a+u)*side>2) continue;
 				int d=r*r-a*a-b*b;
 				if (d<0) continue;
 				int thick=d>8?2:d>=2?1:0;
@@ -99,7 +99,7 @@ final class HubWood {
 				int dy=(int)Math.round(Math.sqrt(d)*h);
 				// Keep the floral faces, portal planes and the outside village intact.
 				int radius=a*a+b*b;
-				if (radius<49*49 || radius>=59*59) continue;
+				if (radius<55*55 || radius>=59*59) continue;
 				double spoke=Math.atan2(a,-b)*4/Math.PI;
 				if (Math.abs(spoke-Math.rint(spoke))*41.6<9.5) continue;
 				int bottom=Math.max(5,y-dy-(seed%7==0?1:0));
@@ -122,8 +122,8 @@ final class HubWood {
 		}
 		c.line(x,y,z,x+t.dx,y+2,z+t.dz,OAK_WOOD);
 		c.line(x,y,z,x-t.dx/2,y,z-t.dz/2,OAK_WOOD);
-		c.line(x,y,z,x+t.dz/2,y+1,z-t.dx/2,OAK_WOOD);
-		c.line(x,y+1,z,x-t.dz/2,y+4,z+t.dx/2,OAK_WOOD);
+		if (Math.hypot(x+t.dz/2,z-t.dx/2)>=55) c.line(x,y,z,x+t.dz/2,y+1,z-t.dx/2,OAK_WOOD);
+		if (Math.hypot(x-t.dz/2,z+t.dx/2)>=55) c.line(x,y+1,z,x-t.dz/2,y+4,z+t.dx/2,OAK_WOOD);
 		c.line(x,y+1,z,x+t.dx/3,y+5,z+t.dz/3,OAK_WOOD);
 	}
 }

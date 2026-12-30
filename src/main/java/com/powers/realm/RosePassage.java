@@ -36,6 +36,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		ASHEN(com.powers.realm.worldgen.AshenGlass.LANDING,Blocks.LODESTONE,HearthLine.ARRIVAL),
+		BANK(CinderBank.LANDING,Blocks.LODESTONE,CinderPassage.ARRIVAL),
 		CINDER(CinderBank.LANDING,Blocks.LODESTONE,CinderPassage.ARRIVAL),
 		BEND(RiverWorks.LANDING,Blocks.LODESTONE,"Blackcap Bend · "+Blackcap.TRAIL+" Touch this lodestone empty-handed for the ruined Hub. "+CinderPassage.OUT),
 		RIM(FallenCourt.RETURN,Blocks.LODESTONE,"The white arch · Touch the lodestone empty-handed for the vault. Crouch with the spyglass in your off hand for Blackcap Bend. "+CinderPassage.OUT),
@@ -106,7 +108,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private boolean intact() {
 		var level=player.level();
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
-		if (path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
+		if (path==Path.ASHEN || path==Path.BANK || path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
 			return CinderPassage.intact(player,source,path);
 		if (path==Path.BEND || path==Path.ARCHIVE) return Blackcap.intact(player,source,path);
 		if (path==Path.FALLEN_COURT || path==Path.VAULT) return ScarPassage.intact(player,source,path);

@@ -80,6 +80,7 @@ public enum RealmAtmosphere {
 			ColourKingdom.LAUNCH_FLOOR_Y, ColourKingdom.LAUNCH_Z);
 	private static final BlockPos WICK = new BlockPos(ColourKingdom.WICK_X,
 			ColourKingdom.WICK_FLOOR_Y, ColourKingdom.WICK_Z);
+	private static final Vector3fc ASH_SKY = ARGB.vector3fFromRGB24(0x090E17);
 	private static final Vector3fc REACH_SKY = ARGB.vector3fFromRGB24(0x8cbcf0);
 
 	// The ferry sits above the landing, so a beacon block here could never see sky.
@@ -112,6 +113,23 @@ public enum RealmAtmosphere {
 		var eye = camera.pos;
 		if (eye.y >= 98 && camera.fogType == FogType.NONE) {
 			dropMist(frame, eye);
+			return;
+		}
+		double ash=com.powers.realm.worldgen.AshenGlass.weight(eye.x,eye.z);
+		if (ash>0 && eye.y>=StillSea.PLANE && camera.fogType==FogType.NONE) {
+			var mist=camera.fogData;
+			if (mist==null || mist.shouldCreateBossFog || mist.environmentalEnd<60) return;
+			float t=(float)(ash*Math.min(1,(98-eye.y)/17)*FxAccessibility.effectScale(Minecraft.getInstance()));
+			if (t<=0) return;
+			var sky=frame.skyRenderState;
+			if (sky.skyColor!=null) sky.skyColor=t==1?ASH_SKY:ARGB.srgbLerp(t,sky.skyColor,ASH_SKY);
+			// Keep the nearest hearth in view. Do not lift blindness, boss or fluid fog.
+			mist.environmentalStart=Math.min(mist.environmentalStart,118-98*t);
+			mist.environmentalEnd=Math.min(mist.environmentalEnd,288-216*t);
+			mist.color.x+=(.032f-mist.color.x)*t;
+			mist.color.y+=(.05f-mist.color.y)*t;
+			mist.color.z+=(.075f-mist.color.z)*t;
+			sky.starBrightness*=1-t;
 			return;
 		}
 		double light = WhiteReach.light(eye.x, eye.z);
@@ -160,7 +178,8 @@ public enum RealmAtmosphere {
 			if (scale <= 0) return;
 			double sea = StillSea.openWater(eye.x, eye.z);
 			if (sea > 0) {
-				double opacity = scale * sea * Math.clamp((98 - eye.y) / 20, 0, 1);
+				double opacity = scale * sea * Math.clamp((98 - eye.y) / 20, 0, 1)
+						* (1 - com.powers.realm.worldgen.AshenGlass.weight(eye.x,eye.z));
 				if (opacity > .01) {
 					float light = (float) WhiteReach.light(eye.x, eye.z);
 					silvering(out, eye, opacity, scale >= .5 ? 32 : 16, light);

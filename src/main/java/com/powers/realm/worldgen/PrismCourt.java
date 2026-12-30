@@ -29,6 +29,7 @@ final class PrismCourt {
 		if (!c.near(-80,-80,80,80)) return;
 		HearthVillage.paint(c, BAND);
 		gallery(c);
+		FerryArcade.paint(c);
 		FerryArches.jewels(c,BAND,LENS);
 		if (c.near(-37,-37,37,37)) HubPlatform.paint(c);
 		CrystalTreasury.paint(c);
@@ -39,6 +40,8 @@ final class PrismCourt {
 		LensVault.paint(c);
 		LightBench.paint(c);
 		PrismBench.paint(c);
+		FerryLift.paint(c);
+		FerryAqueduct.paint(c);
 	}
 
 	private static void landing(KingdomCanvas c,int x,int z,Block colour) {

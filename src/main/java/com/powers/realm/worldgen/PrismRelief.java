@@ -40,15 +40,17 @@ final class PrismRelief {
 			int rise=(u>1 && u%2==1?1:0)+(u>3?1:0)+(u>6?1:0);
 			c.box(x,top,z,x,top+rise,z,trim);
 		}
+		if (u<=11 && d>=-2 && d<=4) FerryArches.masonry(c,x,z,offset,d,hue,PETALS[hue],glass);
 		if (u>=7 && u<=11 && d>=-8 && d<=1) shoe(c,x,z,u,d);
-		if (u>=4 && u<=8 && d>=-10 && d<=-2) treads(c,x,z,u,d,stone);
+		if (u>=4 && u<=8 && d>=-10 && d<=-2) treads(c,x,z,offset,d,hue,stone);
 		if (u>=9 && u<=16 && d>=-8 && d<=0) garden(c,x,z,offset,d,hue,stone,glass);
 		if (u>=12 && u<=16 && d>=0 && d<=6) meadow(c,x,z);
 	}
 
 	// Two low steps reach a seat in the arch foot. A recessed strip of planted
 	// earth separates the bench from the road, even on diagonal approaches.
-	private static void treads(KingdomCanvas c,int x,int z,int u,int d,Block stone) {
+	private static void treads(KingdomCanvas c,int x,int z,int offset,int d,int hue,Block stone) {
+		int u=Math.abs(offset);
 		int dx=Integer.signum(x),dz=Integer.signum(z);
 		boolean alongX=Math.abs(x)>Math.abs(z);
 		Direction up=alongX?(dx>0?Direction.EAST:Direction.WEST):(dz>0?Direction.SOUTH:Direction.NORTH);
@@ -56,7 +58,9 @@ final class PrismRelief {
 		if (u==4) {
 			if (rise==1) return;
 			c.put(x,0,z,MOSS_BLOCK);
-			c.put(x,1,z,rise==2 ? OXEYE_DAISY:rise==4 ? AZALEA_LEAVES : SHORT_GRASS);
+			int bloom=offset<0?-8+hue%2:-5-hue%3;
+			c.put(x,1,z,d==bloom || d==bloom+1 ? Blocks.DANDELION :
+					d==-9 && bloom> -7 ? OXEYE_DAISY : rise==4 ? AZALEA_LEAVES : SHORT_GRASS);
 			return;
 		}
 		c.put(x,0,z,POLISHED_TUFF);
@@ -78,9 +82,11 @@ final class PrismRelief {
 		if (distance>=3 ? width!=spread : width>1) return;
 		int top=Math.min(7-distance, u==8?3:u==9?5:7);
 		if (top<1) return;
-		for (int y=1;y<=top;y++) c.put(x,y,z,y==top?POLISHED_ANDESITE:
-				y==1?TUFF_BRICKS:y==3 && u==9?CHISELED_STONE_BRICKS:stonework(x,y,z));
+		for (int y=1;y<=top;y++) c.put(x,y,z,y==top ? POLISHED_ANDESITE :
+				y==1 ? TUFF_BRICKS : y==3 && u==9 ? CHISELED_STONE_BRICKS :
+				y==4 && u==10 ? Blocks.SMOOTH_STONE : stonework(x,y,z));
 		if (distance>1) c.put(x,top+1,z,STONE_BRICK_SLAB);
+		else if (u==10 && d==-4) c.put(x,top+1,z,Blocks.MOSS_CARPET);
 	}
 
 	private static void meadow(KingdomCanvas c,int x,int z) {
@@ -97,7 +103,8 @@ final class PrismRelief {
 
 	private static Block stonework(int x,int y,int z) {
 		double moss=RealmLandscape.noise(x+y/3,z-y,5)+.2*RealmLandscape.noise(x,z+y,2);
-		return moss>.28?MOSSY_COBBLESTONE:moss<-.26?POLISHED_TUFF:STONE_BRICKS;
+		return moss>.43 ? MOSSY_COBBLESTONE : moss>.12 ? Blocks.MOSSY_STONE_BRICKS :
+				y>=4 ? POLISHED_ANDESITE : moss<-.26 ? POLISHED_TUFF : STONE_BRICKS;
 	}
 
 	// A different piece of leaded glass above each gate garden. The front layer carries
@@ -132,8 +139,14 @@ final class PrismRelief {
 		if(d < -5) {
 			if (u<12) return;
 			c.put(x,0,z,MOSS_BLOCK);
-			c.put(x,1,z,d==-6 ? AZALEA_LEAVES : seed%4==0 ? OXEYE_DAISY : SHORT_GRASS);
-			if(d==-6 && u!=16) c.put(x,2,z,seed%6==0 ? FLOWERING_AZALEA_LEAVES : OAK_LEAVES);
+			int heart=offset<0?12+FORK[hue]%3:14+HEIGHT[hue]%2;
+			boolean flower=Math.abs(u-heart)+(d==-8?1:0)<=1;
+			if (d==-6 && u<15) {
+				c.put(x,1,z,AZALEA_LEAVES);
+				if (u==heart || u==13) c.put(x,2,z,seed%3==0 ? FLOWERING_AZALEA_LEAVES : OAK_LEAVES);
+			} else if (flower) c.put(x,1,z,Blocks.DANDELION);
+			else if (u==12 || d==-7) c.put(x,1,z,Blocks.FERN);
+			else c.put(x,1,z,seed%4==0 ? OXEYE_DAISY : SHORT_GRASS);
 			return;
 		}
 		if (d==0 || d== -1) return;

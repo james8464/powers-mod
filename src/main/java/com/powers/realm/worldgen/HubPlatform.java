@@ -50,7 +50,7 @@ final class HubPlatform {
 			if (ink!=null) c.put(x,0,z,ink);
 			else if (r<14 || edge<4.6) c.put(x,0,z,r<19?Blocks.STONE_BRICKS:paver(x,z,r,edge));
 		}
-		if (c.near(-17,-18,15,15)) for (var repair:REPAIRS) repair.lay(c);
+		for (var repair:REPAIRS) repair.lay(c);
 		for (var k:ColourKingdom.ALL) c.put(k.markerX(),0,k.markerZ(),BRASS);
 	}
 
@@ -81,29 +81,63 @@ final class HubPlatform {
 			new Repair(3,-15, " m","mM","cm","cc","u","cc"," k"),
 			new Repair(13,-12," k","cMm","cc"," k"),
 			new Repair(-15,8, "  mk"," mm","Mcc"," c"),
-			new Repair(10,13, " c","mcc","Mm")
+			new Repair(10,13, " c","mcc","Mm"),
+
+			// Sunspire. The ends of two gold borders turn in towards the arch.
+			// The bed of the older street shows through behind the southern one.
+			new Repair(29,-3,"mMPkyyya","   aFayF","     c F"),
+			new Repair(28,1, "  ck   a"," cagc ayF","agGmkyyya"),
+			// Red and Heartway. Broken flagstones along the stand and a broad
+			// fan of washed gravel under the bank opposite the prism bench.
+			new Repair(-3,-36," Pa","Ggcak","kgc"," c"),
+			new Repair(1,-32," am"," cP","cgG"," a"),
+			new Repair(-3,32," k","kg"," agc","  k"),
+			new Repair(1,29, "  P"," Mg","cgg"," aG"," cm"),
+			// A cart rut skirts the fallen oak. Short runs of new ashlar
+			// continue across the old cobbles on the opposite side.
+			new Repair(-33,1, "     k","  kgga","mPcgc"),
+			new Repair(-36,-3," a","FFac"," FF"),
+			// Each oblique road has its own patches. Leave the brass chevrons
+			// intact and keep the missing flagstones outside both tracks.
+			new Repair(22,-24,"aF","cga"," gc"),
+			new Repair(22,-21,"  cm"," cgG","mPm"),
+			new Repair(19,21,"  k"," cgg","mGa","P"),
+			new Repair(25,20,"mP"," ac"," gc","  g"),
+			new Repair(-26,18,"   a","  ag","  gc"," ag","mM"),
+			new Repair(-25,24,"  Fa","  gga","   am"),
+			new Repair(-24,-27,"  m"," cG"," agk","gac"),
+			new Repair(-26,-21," Pmc"," mcg","  M")
 	};
 
 	private record Repair(int x,int z,String... rows) {
 		void lay(KingdomCanvas c) {
+			if (x>=c.minX+16 || z>=c.minZ+16 || z+rows.length<=c.minZ) return;
 			for (int j=0;j<rows.length;j++) {
 				int v=z+j;
 				if (v<c.minZ || v>=c.minZ+16) continue;
-				for (int i=0;i<rows[j].length();i++) {
+				int end=Math.min(rows[j].length(),c.minX+16-x);
+				for (int i=Math.max(0,c.minX-x);i<end;i++) {
 					char tile=rows[j].charAt(i);
 					int u=x+i;
-					if (tile==' ' || u<c.minX || u>=c.minX+16) continue;
+					if (tile==' ') continue;
 					if (tile=='-' || tile=='|') {
 						c.state(u,0,v,Blocks.DARK_OAK_LOG.defaultBlockState().setValue(
 								BlockStateProperties.AXIS,tile=='-'?Direction.Axis.X:Direction.Axis.Z));
 						continue;
 					}
 					if (tile=='#') c.put(u,-1,v,Blocks.POLISHED_BLACKSTONE);
+					if (tile=='g') c.put(u,-1,v,Blocks.ANDESITE);
 					c.put(u,0,v,switch (tile) {
 						case 'm' -> Blocks.MOSSY_STONE_BRICKS;
 						case 'M' -> Blocks.MOSSY_COBBLESTONE;
 						case 'c' -> Blocks.COBBLESTONE;
 						case 'k' -> Blocks.CRACKED_STONE_BRICKS;
+						case 'a' -> Blocks.ANDESITE;
+						case 'F' -> Blocks.POLISHED_ANDESITE;
+						case 'g' -> Blocks.GRAVEL;
+						case 'G' -> Blocks.STONE_BRICK_SLAB;
+						case 'P' -> Blocks.PALE_MOSS_BLOCK;
+						case 'y' -> Blocks.WOOL.yellow();
 						case 'u' -> Blocks.COBBLESTONE_SLAB;
 						case 'o' -> Blocks.OAK_SLAB;
 						case 's' -> Blocks.SPRUCE_SLAB;

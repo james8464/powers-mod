@@ -28,32 +28,34 @@ final class HubVerge {
 	};
 
 	// From four blocks off the road. Short runs of oak follow the bend of
-	// each verge. The gaps on the north side give onto the stand and the vault.
+	// each verge. Short crosspieces (=) pin the sawn ends (+) into the turf.
+	// Pale moss (~) creeps out from under the less travelled sides of the sills.
+	// The gaps on the north side give onto the stand and the vault.
 	private static final String[][] TRACKS={
-			{"  mg"," +-tg"," -ttpp","-gtppg","-ggtg","+-tffg"," m-ttk","  +kt"," -gg",
-					" -g","-gt","-tt"," mg",""},
-			{" -g","-tgg","-ppgt","-ppgtf"," +-tf","  +fg"," -kgf","-kkg","-kgt",
-					"m-tt"," -tg"," -gt","-ttfp","mgtpp"},
+			{"  mg"," +-tg"," -ttpp","-gtppg","-ggtg","+-tffg"," m-ttk"," +=kt"," +~~",
+					" -~","-gt","-tt","+m~",""},
+			{" -g","-tgg","-ppgt","-ppgtf"," +=tf"," =+f~"," -k~f","-kkg","-kgt",
+					"m-tt","+-tg","=+~t","-ttfp","mgtpp"},
 			{},
-			{"  +g"," -f*"," -t@*","-tgpp","-gppgt","m-ggtt"," -tg","-tkk","m-gk",
-					" ++g","  -g"," -tg","-tgfd","-fdd"},
+			{"  +g"," -f*"," -t@*","-tgpp","-gppgt","m-~~tt"," -t~","-tkk","m-gk",
+					" ++~"," +=~","+-tg","-tgfd","-fdd"},
 			{},
-			{"  -f"," -gg","-dggt","-dttkf","-gtkkt"," +-*f","  -L*g"," -fL"," -t@",
-					"-ggp","-tpp","m-pt","  -gt","  mg"},
-			{" -g","-kgf","-kkgt","m-ttgp"," -tppg","m","","","","",""," mg"," -ggt","-ttfg"},
-			{"","","","","","","","+gtg","-ttg","-fgt"," ++g","  -f"," -tg","-ppt","-gppg"}
+			{"  -f"," -gg","-dggt","-dttkf","-gtkkt"," +-*f"," +=L*g"," -fL"," -t@",
+					"-ggp","-tpp","m-pt"," +=~t","  m~"},
+			{" -g","-kgf","-kkgt","m-ttgp"," -tppg","m","","","","",""," m~","+-~~t","-ttfg"},
+			{"","","","","","","","+gtg","-ttg","-fgt"," ++~"," +=f"," -tg","-ppt","-gppg"}
 	};
 
 	// On the diagonal paths a row advances one block along each axis.
 	// Start six blocks back from the centre line and read towards the woodland.
 	private static final String[][] FORKS={
 			{"m","-g","-ttg"," ++gt","  -gkk"," -tkkg","-ttgf","mtgf","-gddt"," ++gtg","  -gt","   g"},
-			{""," +"," -gt","-gppg","-tppgt"," +-gft","  -ttg"," -gtt","-kkgf","-tkggf"," ++tfg","  -t"},
+			{""," +"," -gt","-gppg","-tppgt"," +-gft"," +=ttg"," -gtt","-kk~f","-tk~~f"," ++tfg","  -t"},
 			{"","","+"," +g"," -gt","-gttg","-gppgg","m-tpp","  ++tf","   -ggtt","  -gttf","  +f"},
-			{"","-g","-gt","m-tt","  +fk"," -kkgt","-fggtt","-gtppg"," -gppft","  -ttgg","   +tg","    m"},
+			{"","-g","-gt","m-tt","  +fk"," -kkgt","-f~~tt","-~tppg"," -gppft","  -ttgg","   +tg","    m"},
 			{"m","+g"," -gt"," -gtf","-ttfp","-gfppg"," +-tp*","  -t*@"," -tkkt","-ggktfg","-gttf","  m"},
-			{"","+g","-tff","-tkk"," +-kg","  +ft"," -ggtd","-ttddg","m-tggt","  -fgg","  -tppg","   g"},
-			{""," -"," -gg","-ttgp","-gtppg","m-ggt","  -tff"," -gtt","-gktgf","-tkkgg"," ++gtt","  mg"},
+			{"","+g","-tff","-tkk"," +-kg"," +=ft"," -~~td","-ttddg","m-tggt","  -fgg","  -tppg","   g"},
+			{""," -"," -gg","-ttgp","-gtppg","m-~~t"," +=tff"," -gtt","-gktgf","-tkkgg"," ++gtt","  mg"},
 			{"","-g","-gt"," ++tg","  -gt"," -kkt","-gkgt","-gtpp","m-tppgt"," -ggtt","  -tfg","   g"}
 	};
 
@@ -80,8 +82,9 @@ final class HubVerge {
 				c.put(x,1,z,a==12?Blocks.AIR:Blocks.OAK_SLAB);
 				c.put(x,2,z,Blocks.AIR);
 			}
-			case '-', '+', 'm' -> {
+			case '-', '=', '+', 'm' -> {
 				if (mark=='-') timber(c,x,z,grain);
+				else if (mark=='=') timber(c,x,z,alongX?Direction.Axis.Z:Direction.Axis.X);
 				else c.put(x,0,z,mark=='+'?Blocks.OAK_PLANKS:Blocks.MOSSY_COBBLESTONE);
 				c.put(x,1,z,Blocks.AIR);
 			}
@@ -108,6 +111,7 @@ final class HubVerge {
 			return;
 		}
 		Block plant=switch (mark) {
+			case '~' -> Blocks.PALE_MOSS_CARPET;
 			case 'f' -> Blocks.FERN;
 			case 't' -> Blocks.TALL_GRASS;
 			case 'p' -> Blocks.POPPY;
@@ -117,7 +121,8 @@ final class HubVerge {
 			case '*' -> Blocks.AZALEA_LEAVES;
 			default -> throw new IllegalArgumentException("Unknown meadow mark "+mark);
 		};
-		c.put(x,0,z,mark=='f' || mark=='*'?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
+		Block soil=mark=='~'?Blocks.PALE_MOSS_BLOCK:mark=='f' || mark=='*'?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK;
+		c.put(x,0,z,soil);
 		c.put(x,1,z,plant);
 		if (plant==Blocks.TALL_GRASS) c.state(x,2,z,plant.defaultBlockState()
 				.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));

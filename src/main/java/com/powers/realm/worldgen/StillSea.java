@@ -86,7 +86,7 @@ public final class StillSea {
 			return;
 		}
 		if (WhiteReach.inlay(land, x, z) || PinkGlen.inlay(land,x,z)) return;
-		if (SeaDesk.column(land,x,z)) return;
+		if (AshenGlass.column(land,x,z) || SeaDesk.column(land,x,z)) return;
 		land.state(x, FLOOR, z, StillMirrorBlock.surface());
 		if (x >= 70 && x <= 74) SevenPrisms.column(land, x, z);
 		if (!quiet && shore >= SHORE) fragment(land, x, z);

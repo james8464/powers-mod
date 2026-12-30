@@ -52,6 +52,8 @@
 			"com.powers.realm.RefugeBellGameTests",
 			"com.powers.realm.BlackcapGameTests",
 			"com.powers.realm.CinderPassageGameTests",
+			"com.powers.realm.HearthLineGameTests",
+			"com.powers.realm.LifelineGameTests",
 			"com.powers.realm.CinderSignalGameTests",
 			"com.powers.realm.BorrowedSecondsGameTests",
 			"com.powers.realm.NightIndexGameTests",
