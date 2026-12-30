@@ -7,6 +7,9 @@ import com.powers.realm.worldgen.PineCatacombs;
 import com.powers.realm.worldgen.PineRing;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillwaterHollow;
+import com.powers.realm.worldgen.Sunrefuge;
+import com.powers.realm.worldgen.SunrefugeCourt;
+import com.powers.realm.worldgen.SunrefugeWatch;
 import com.powers.realm.worldgen.TakingHouse;
 import com.powers.testing.TestingOverrides;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -69,6 +72,11 @@ final class CrossingFixtures {
 			blocks.put(TakingHouse.HANDLE.east(i),Blocks.REDSTONE_WIRE);
 			blocks.put(TakingHouse.HANDLE.east(i).below(),Blocks.IRON_BLOCK);
 		}
+		blocks.put(Sunrefuge.LANDING,Blocks.LODESTONE);
+		blocks.put(SunrefugeWatch.BELL,Blocks.BELL);
+		blocks.put(SunrefugeWatch.BELL.below(),Blocks.CHISELED_STONE_BRICKS);
+		blocks.put(SunrefugeWatch.LEDGER,Blocks.LECTERN);
+		blocks.put(SunrefugeCourt.THRONE,Blocks.GOLD_BLOCK);
 		return Map.copyOf(blocks);
 	}
 

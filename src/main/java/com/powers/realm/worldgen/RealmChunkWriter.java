@@ -70,7 +70,7 @@ final class RealmChunkWriter implements RealmLandscape.Painter, AutoCloseable {
 		tag.putInt("x", x);
 		tag.putInt("y", y);
 		tag.putInt("z", z);
-		tag.putString("id", "DUMMY");
+		if (!SunrefugeSigns.inscribe(tag,state,x,y,z)) tag.putString("id", "DUMMY");
 		chunk.setBlockEntityNbt(tag);
 	}
 

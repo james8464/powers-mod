@@ -3,6 +3,7 @@ package com.powers.companion;
 import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.ExileRecord;
+import com.powers.realm.RefugeBell;
 import com.powers.realm.KeepersEscape;
 import com.powers.realm.LarkspurSiege;
 import com.powers.realm.StarSight;
@@ -48,7 +49,10 @@ final class ShadowWatchGuide {
 		return ALPINE.matcher(q.replaceFirst("^the ","").replaceFirst("[?!. ]+$","")).matches();
 	}
 
+	private static final Pattern REFUGE=Pattern.compile("\\b(?:sun ?refuge|(?:use|ring|unlock|learn) (?:the )?refuge bell|shelter bell|yellow (?:refuge|market|outpost|clock tower)|night roll)\\b");
+
 	static Topic landmarkAdvice(String q) {
+		if (REFUGE.matcher(q).find() && ShadowOrders.steps(q).size()==1) return Topic.EXILE;
 		if (ShadowCinderGuide.matches(q)) return Topic.CINDERS;
 		if (LIBRARY.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.LIBRARY : Topic.NONE;
 		boolean gold=GOLD.matcher(q).find() && q.matches(".*\\b(?:lightning|bolts?)\\b.*");
@@ -76,6 +80,7 @@ final class ShadowWatchGuide {
 	}
 
 	static String exile(String q,List<String> log) {
+		if (REFUGE.matcher(q).find()) return RefugeBell.guide(log,q.contains("where") || q.contains("reach"));
 		if (GOLD.matcher(q).find()) {
 			if (log.contains(ExileRecord.COMPLETE)) return ExileRecord.guide(log);
 			if (!log.contains(ExileRecord.READ))

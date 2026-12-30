@@ -17,6 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowLandmarkGuideTest {
+	@Test void separateTheNightWatchFromTheKeepersEscape() {
+		assertTrue(ask(Topic.EXILE,"Where is Sunrefuge?",List.of()).contains("720, 71, -3147"));
+		assertTrue(ask(Topic.EXILE,"What do I do with the night roll next?",List.of("refuge_night_roll")).contains("686, 97"));
+		assertTrue(ask(Topic.EXILE,"How do I use the Refuge Bell?",List.of("refuge_two_places")).contains("12 blocks"));
+	}
+
 	static {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();

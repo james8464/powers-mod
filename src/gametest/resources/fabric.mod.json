@@ -49,6 +49,7 @@
 			"com.powers.realm.LastCrossingGameTests",
 			"com.powers.realm.FerryMendingGameTests",
 			"com.powers.realm.GlassProofGameTests",
+			"com.powers.realm.RefugeBellGameTests",
 			"com.powers.realm.ScarPassageGameTests",
 			"com.powers.realm.WhiteRescueGameTests",
 			"com.powers.realm.WitnessLessonGameTests",
