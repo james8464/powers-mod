@@ -31,6 +31,7 @@ final class GreatStacks {
 			LibraryVault.mouth(c);
 		}
 		for (int s:SIDES) if (c.near(s*30-3,-19,s*30+3,-4)) upper(c,s);
+		LibraryCatalogue.paint(c);
 	}
 
 	private static void floor(KingdomCanvas c,int x,int z) {
@@ -41,6 +42,11 @@ final class GreatStacks {
 		if (d==34 || d==17 && a>3 && b>3) marble=Blocks.POLISHED_ANDESITE;
 		if (d==33 || d==18 && a>3 && b>3) marble=WALNUT;
 		if (z>=3 && a==3) marble=z%5==0 ? GOLD : PALE;
+		if (z>=3 && z<=27 && a==2) marble=z%5==0?Blocks.CHISELED_QUARTZ_BLOCK:Blocks.SMOOTH_QUARTZ;
+		if (z>=-6 && z<=2 && a>=9 && a<=11)
+			marble=a==10?Blocks.POLISHED_DIORITE:Blocks.SMOOTH_QUARTZ;
+		if (z==-6 && a>=4 && a<=10)
+			marble=a==4 || a==10?Blocks.CUT_COPPER.waxed().exposed():Blocks.BIRCH_PLANKS;
 		c.put(x,0,z,marble);
 		if (d<19) return;
 		boolean stair=a<=5 && z>=-23 && z<=-19;
@@ -86,6 +92,19 @@ final class GreatStacks {
 		c.put(s*(z%2==0 ? 11 : 4),2,z,Blocks.LANTERN);
 		if (z==15 && s>0) c.put(11,2,z,Blocks.FLOWER_POT);
 		if (z==10 && s<0) c.put(-4,2,z,Blocks.POTTED_AZURE_BLUET);
+		// Left-open exercises, a row of swatches and one empty ink pot.
+		if (s<0 && z==5) {
+			c.put(-6,2,z,Blocks.CARPET.white());
+			c.put(-7,2,z,Blocks.CARPET.white());
+			c.put(-8,2,z,Blocks.FLOWER_POT);
+		} else if (s>0 && z==10) {
+			c.put(6,2,z,Blocks.CARPET.yellow());
+			c.put(7,2,z,Blocks.CARPET.orange());
+			c.put(8,2,z,Blocks.CARPET.red());
+		} else if (s<0 && z==20) {
+			c.put(-9,2,z,Blocks.CARPET.lightBlue());
+			c.put(-10,2,z,Blocks.CARPET.white());
+		}
 		for (int seat:new int[]{5,7,9}) {
 			int x=seat*s;
 			c.stair(x,1,z+2,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
@@ -105,7 +124,12 @@ final class GreatStacks {
 				stringer(c,4*s,y,z,i==0,Direction.NORTH);
 				stringer(c,10*s,y,z,i==0,Direction.NORTH);
 			}
+			// Braced outer cheeks carry recessed books below the return.
 			c.box(10*s,1,-16,10*s,6,-13,WALNUT);
+			c.box(10*s,1,-15,10*s,4,-14,BOOKS);
+			c.box(10*s,4,-15,10*s,4,-14,Blocks.STRIPPED_OAK_WOOD);
+			c.put(s*10,5,-13,Blocks.CHISELED_COPPER.waxed().unaffected());
+			c.put(s*10,5,-16,Blocks.CHISELED_COPPER.waxed().unaffected());
 			c.box(5*s,1,-16,5*s,5,-13,BOOKS);
 			for (int x=5;x<=10;x++) rail(c,s*x,6,-16,x==10,true);
 			for (int z=-15;z<=-13;z++) rail(c,s*10,6,z,z==-13,false);
@@ -120,15 +144,18 @@ final class GreatStacks {
 	}
 
 	private static void stringer(KingdomCanvas c,int x,int y,int z,boolean post,Direction up) {
-		c.put(x,y,z,WALNUT);
+		boolean main=up==Direction.NORTH;
+		c.put(x,y,z,main?Blocks.STRIPPED_BIRCH_WOOD:WALNUT);
 		if (post) lantern(c,x,y,z);
-		else c.stair(x,y+1,z,Blocks.DARK_OAK_STAIRS,up);
+		else c.stair(x,y+1,z,main?Blocks.BIRCH_STAIRS:Blocks.DARK_OAK_STAIRS,up);
+		if (main && y>1) c.put(x,y-1,z,y==4 || y==9 || y==13?
+				Blocks.CHISELED_COPPER.waxed().unaffected():PALE);
 	}
 
 	private static void rail(KingdomCanvas c,int x,int y,int z,boolean post,boolean across) {
 		c.put(x,y,z,WALNUT);
 		if (post) lantern(c,x,y,z);
-		else new KingdomLot(c,x,z,across?0:1).across(0,y+1,0,Blocks.DARK_OAK_FENCE);
+		else new KingdomLot(c,x,z,across?0:1).across(0,y+1,0,y==25?Blocks.DARK_OAK_FENCE:Blocks.BIRCH_FENCE);
 	}
 
 	private static void lantern(KingdomCanvas c,int x,int y,int z) {
@@ -149,6 +176,11 @@ final class GreatStacks {
 			c.put(s,2,-12,Blocks.CHISELED_BOOKSHELF);
 			c.put(2*s,3,-11,Blocks.LANTERN);
 			c.put(2*s,2,-11,DARK);
+			c.put(2*s,1,-11,Blocks.STRIPPED_DARK_OAK_LOG);
+			c.put(2*s,4,-12,Blocks.CHISELED_COPPER.waxed().unaffected());
+			c.put(s,4,-12,Blocks.STRIPPED_BIRCH_WOOD);
+			c.box(3*s,1,-12,3*s,4,-12,WALNUT);
+			c.put(3*s,2,-12,Blocks.STRIPPED_OAK_WOOD);
 			for (int z:new int[]{-15,-21,-28,-31}) c.box(3*s,1,z,3*s,5,z,WALNUT);
 			for (int z:new int[]{-17,-25,-30}) {
 				var barrel=Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING,

@@ -2,6 +2,7 @@ package com.powers.companion;
 
 import com.powers.realm.Blackcap;
 import com.powers.realm.CinderCountermand;
+import com.powers.realm.IndexOfNight;
 import com.powers.realm.GlassProof;
 import com.powers.realm.StolenFace;
 import com.powers.realm.ReturnShot;
@@ -53,12 +54,13 @@ final class ShadowCinderGuide {
 		return DROP.matcher(q).find() && COURT.matcher(q).find() && ShadowOrders.steps(q).size()==1;
 	}
 
+	private static final Pattern INDEX=Pattern.compile("\\b(?:index of night|the west clerk|sixth pane|night index|long sight|indigo (?:chair|pane|lesson)|still sea (?:board|chairs?|lesson))\\b");
 	private static final Pattern BEND=Pattern.compile("\\b(?:black ?cap(?: bend)?|river (?:works|yard)|earth the line|ground (?:an? |the )?energy drain|lookout oak)\\b");
 	private static final Pattern SCAR=Pattern.compile("\\b(?:(?:ruined|broken|destroyed|fallen|burnt) (?:rainbow )?hub"
 			+"|hub (?:ruins|crater)|fallen court|return shot|taking house|red weights|(?:down|bottom of) (?:the )?crater)\\b");
 
 	static boolean matches(String q) {
-		if (!BEND.matcher(q).find() && !SCAR.matcher(q).find() && !MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
+		if (!INDEX.matcher(q).find() && !BEND.matcher(q).find() && !SCAR.matcher(q).find() && !MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
 				&& !LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
@@ -162,6 +164,7 @@ final class ShadowCinderGuide {
 	}
 
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
+		if (INDEX.matcher(q).find()) return IndexOfNight.guide(log,q.contains("chair") || q.contains("lesson") || q.contains("board"),q.contains("long sight"));
 		if (BEND.matcher(q).find()) return Blackcap.guide(log,middle && Math.hypot(x+6504,z+3072)<252,EXIT.matcher(q).find());
 		boolean here=middle && inScar(x,z);
 		if (SCAR.matcher(q).find() || here && !matches(q)) return scar(q,log,here,x,z);

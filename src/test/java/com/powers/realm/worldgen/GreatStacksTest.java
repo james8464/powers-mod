@@ -123,6 +123,51 @@ class GreatStacksTest {
 	}
 
 	@Test
+	void twoDifferentDesksLeadToTheNorthCabinet() {
+		assertEquals(new BlockPos(2,96,-3310),LibraryCatalogue.DESK);
+		assertEquals(new BlockPos(8,109,-3339),LibraryCatalogue.CABINET);
+		for (int x=-6;x<=-2;x++) walk(x,1,-1);
+		walk(-6,1,-2);
+		assertTrue(at(-6,2,-3).is(Blocks.LECTERN));
+		assertEquals(Direction.SOUTH,at(-6,2,-3).getValue(BlockStateProperties.HORIZONTAL_FACING));
+		assertTrue(at(-6,1,-3).is(Blocks.CUT_COPPER.waxed().oxidized()));
+		assertTrue(at(-7,2,-3).is(Blocks.POTTED_WHITE_TULIP));
+		for (int z=-24;z>=-31;z--) walk(0,13,z);
+		assertTrue(at(0,15,-32).is(Blocks.CHISELED_BOOKSHELF));
+		assertEquals(Direction.SOUTH,at(0,15,-32).getValue(BlockStateProperties.HORIZONTAL_FACING));
+		assertTrue(at(0,14,-32).is(Blocks.STRIPPED_BIRCH_WOOD));
+		assertTrue(at(0,17,-32).is(Blocks.GOLD_BLOCK));
+	}
+
+	@Test
+	void theThresholdColoursMatchTheFramedPanelAndRetainFullFooting() {
+		var palette=new net.minecraft.world.level.block.Block[]{Blocks.STAINED_GLASS.red(),Blocks.STAINED_GLASS.orange(),
+				Blocks.STAINED_GLASS.yellow(),Blocks.STAINED_GLASS.lime(),Blocks.STAINED_GLASS.lightBlue(),
+				Blocks.STAINED_GLASS.blue(),Blocks.STAINED_GLASS.purple()};
+		for (int n=0;n<7;n++) {
+			walk(n-3,6,-16);
+			assertTrue(at(n-3,6,-16).is(palette[n]));
+			assertTrue(at(-7,22-n,-33).is(palette[n]));
+			assertTrue(at(7,22-n,-33).is(n%2==0?Blocks.STAINED_GLASS.black():Blocks.STAINED_GLASS.white()));
+		}
+		for (int x:new int[]{-5,5}) for (int i=0;i<6;i++)
+			assertTrue(at(x,8+i,-17-i).is(Blocks.BIRCH_STAIRS));
+	}
+
+	@Test
+	void bothEnchantmentBaysHaveSixteenShelvesAndNoChairBetweenBookAndTable() {
+		for (int side:GreatStacks.SIDES) {
+			int y=side<0?26:14,z=33*side;
+			assertTrue(at(27,y,z).is(Blocks.ENCHANTING_TABLE));
+			for (int dx:new int[]{-1,1}) for (int h=y;h<=y+1;h++) {
+				for (int i=-1;i<=1;i++) clear(27+dx,h,z+i);
+				for (int i=-1;i<=2;i++) assertTrue(at(27+dx*2,h,z-side*i).is(Blocks.BOOKSHELF));
+			}
+			walk(27,y-1,z-side);
+		}
+	}
+
+	@Test
 	void theStacksAndStudyRoomsSurviveDifferentChunkCuts() {
 		assertArrayEquals(FLOOR,build(-35,-35));
 		for (int y:new int[]{5,18,30}) assertTrue(at(21,y,14).is(Blocks.BOOKSHELF));

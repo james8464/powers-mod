@@ -11,17 +11,23 @@ import com.powers.power.MagicUseGate;
 import com.powers.protection.PowerProtection;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.util.BoundedEntityCandidates;
+import com.powers.util.LoadedChunks;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 /** Follow the old brass meridian. A learned sighting belongs to one glass,
  * never to the target or to anyone else watching the same patch of sky. */
@@ -30,6 +36,8 @@ public final class StarSight {
 	static final BlockPos STATION=new BlockPos(-397,131,-4565);
 	private static final BlockPos LENS=new BlockPos(-401,135,-4565);
 	private static final BlockPos WINDOW=new BlockPos(-437,152,-4565);
+	private static final int NEAR=24, FAR=40, WIDTH=3, CAP=32;
+	private static final EntityTypeTest<Entity,Mob> MOBS=EntityTypeTest.forClass(Mob.class);
 	private static final String[] COMPASS={"north","northeast","east","southeast","south","southwest","west","northwest"};
 	private StarSight() {}
 
@@ -60,7 +68,8 @@ public final class StarSight {
 		var threat=nearest(p);
 		if (threat==null) return;
 		PowerFx.sighting(p,threat.position().add(0,threat.getBbHeight()*.70,0));
-		PowerMessages.overlay(p,Component.literal("Star sight · "+bearing(threat.position().subtract(p.position()))));
+		String name=p.distanceToSqr(threat)>NEAR*NEAR?"Long sight":"Star sight";
+		PowerMessages.overlay(p,Component.literal(name+" · "+bearing(threat.position().subtract(p.position()))));
 	}
 
 	// Test both planes. The player may stand anywhere on the stone, including
@@ -89,16 +98,44 @@ public final class StarSight {
 		return true;
 	}
 
+	private static boolean hidden(Mob m) {
+		return m instanceof Enemy && !PlayerLikeTarget.isCompatible(m) && m.isAlive() && m.isPickable()
+				&& (m.isInvisible() || m.hasEffect(MobEffects.INVISIBILITY));
+	}
+
 	static Mob nearest(ServerPlayer p) {
+		// Preserve the near scan's full inspection budget and priority. Only an
+		// unanswered sighting can spend what remains along the glass's axis.
+		var close=BoundedEntityCandidates.collectBatch(p.level(),MOBS,p.getBoundingBox().inflate(NEAR),CAP,StarSight::hidden);
+		var mob=pick(p,close.candidates(),null);
+		int left=CAP-close.inspected();
+		if (mob!=null || left<=0 || !IndexOfNight.isCopy(p.getOffhandItem())) return mob;
+		var eye=p.getEyePosition();
+		var look=p.getLookAngle();
+		var strip=new AABB(eye.add(look.scale(NEAR-WIDTH)),eye.add(look.scale(FAR))).inflate(WIDTH+.01);
+		return pick(p,BoundedEntityCandidates.collect(p.level(),MOBS,strip,left,StarSight::hidden),look);
+	}
+
+	// Range uses the same feet-to-feet measurement as the bearing. Aim uses
+	// the two sets of eyes, including when the player looks straight up.
+	static boolean focused(double distanceSq,Vec3 offset,Vec3 look) {
+		if (!(distanceSq>NEAR*NEAR && distanceSq<=FAR*FAR)) return false;
+		double forward=offset.dot(look);
+		return forward>0 && forward*forward>=(offset.lengthSqr()-WIDTH*WIDTH)*look.lengthSqr();
+	}
+
+	private static Mob pick(ServerPlayer p,List<Mob> candidates,Vec3 look) {
 		Mob result=null;
-		double limit=24*24;
-		for (Mob mob : BoundedEntityCandidates.ofClass(p.level(),Mob.class,p.getBoundingBox().inflate(24),32,
-				m->m instanceof Enemy && !(m instanceof PlayerLikeTarget) && m.isAlive() && m.isPickable()
-						&& (m.isInvisible() || m.hasEffect(MobEffects.INVISIBILITY)))) {
+		double limit=look==null?NEAR*NEAR:FAR*FAR;
+		var eye=p.getEyePosition();
+		for (Mob mob:candidates) {
 			double d=p.distanceToSqr(mob);
-			if (d>limit || p.isAlliedTo(mob) || BodyProxyManager.isProxy(mob) || !p.hasLineOfSight(mob)
-					|| AmethystDampening.blocksPowerImpact(mob)
-					|| !PowerProtection.mayContinueLocate(p,mob,null)) continue;
+			if (d>limit || p.isAlliedTo(mob) || BodyProxyManager.isProxy(mob)
+					|| AmethystDampening.blocksPowerImpact(mob)) continue;
+			var at=mob.getEyePosition();
+			if (look!=null && !focused(d,at.subtract(eye),look)) continue;
+			if (!LoadedChunks.insideWorld(p.level(),new AABB(eye,at).inflate(.01))
+					|| !p.hasLineOfSight(mob) || !PowerProtection.mayContinueLocate(p,mob,null)) continue;
 			result=mob;
 			limit=d;
 		}

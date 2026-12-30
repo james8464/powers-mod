@@ -108,6 +108,7 @@ final class GreatLibraryBank {
 		if (c.near(-51,-41,51,41)) GreatLibrary.paint(c);
 		LibraryVault.paint(c);
 		if (c.near(-20,34,10,47)) LibrarySentry.paint(c);
+		if (c.near(-36,41,36,88)) LibraryThreshold.paint(c);
 	}
 
 	private static void approach(KingdomCanvas c) {

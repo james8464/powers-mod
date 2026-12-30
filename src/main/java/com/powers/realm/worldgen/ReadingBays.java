@@ -100,7 +100,15 @@ final class ReadingBays {
 					side.corbel(u,ceiling-2,2,CARVED,Direction.NORTH);
 				}
 				side.box(0,y+4,1,0,ceiling-3,1,Blocks.STRIPPED_BIRCH_WOOD);
-				side.put(0,ceiling-2,1,STRAP);
+				// A pale flute under the carved springing. Recess the light
+				// behind the little fan in the cap instead of lighting the shaft.
+				side.put(0,ceiling-2,1,HONEY);
+				side.shutter(0,ceiling-2,2,Blocks.BIRCH_TRAPDOOR);
+				side.put(0,ceiling-3,2,STRAP);
+				for (int s:SIDES) {
+					side.corbel(s,ceiling-3,2,Blocks.BIRCH_STAIRS,Direction.NORTH);
+					side.shutter(s,y+3,2,Blocks.SPRUCE_TRAPDOOR);
+				}
 			}
 			p.box(-1,y+3,-1,1,y+3,1,WALNUT);
 			p.box(-2,ceiling-1,-2,2,ceiling,2,WALNUT);
@@ -154,6 +162,23 @@ final class ReadingBays {
 			p.put(u,y+1,1,MOULDING);
 			p.put(u,y+1,-1,MOULDING);
 		}
+		for (int sign:SIDES) {
+			int u=5*sign;
+			p.box(u,y+1,-1,u,y+5,-1,PALE);
+			p.put(u,y+2,-1,STUD);
+			p.put(u,y+5,-1,WALNUT);
+			p.box(u,y+1,1,u,y+4,1,PALE);
+			p.put(u,y+4,1,STUD);
+			if (!portal) {
+				// Task lights set in the tall inner bay. The glass is a
+				// narrow slot between the continuous rows of books.
+				p.put(sign*2,y+6,0,HONEY);
+				p.put(sign*2,y+7,0,HONEY);
+				p.box(sign*2,y+6,-1,sign*2,y+7,-1,Blocks.STAINED_GLASS.white());
+				p.box(sign*3,y+4,-1,sign*4,y+4,-1,Blocks.SPRUCE_SLAB);
+				p.box(sign*2,y+5,1,sign*4,y+5,1,Blocks.DARK_OAK_SLAB);
+			}
+		}
 		if (!portal) {
 			p.box(-1,y+4,-1,1,y+4,-1,WALNUT);
 			p.put(0,y+5,-1,Blocks.LANTERN);
@@ -197,6 +222,7 @@ final class ReadingBays {
 		// Each room has a long view from the gallery and a low seat under the
 		// window. Book spines and lights end at the jambs, leaving the glass clear.
 		for (int y:LEVELS) {
+			int use=(corner+(y==0 ? 0 : y==13 ? 1 : 3))%6;
 			for (int d:SIDES) {
 				p.box(5*d,y+1,-3,5*d,y+7,2,BOOKS);
 				p.box(5*d,y+1,3,5*d,y+9,3,PALE);
@@ -205,11 +231,18 @@ final class ReadingBays {
 				p.box(5*d,y+6,-3,5*d,y+6,2,DARK);
 				p.put(3*d,y+2,-2,Blocks.LANTERN);
 				p.put(3*d,y+1,-2,WALNUT);
-				p.stair(d,y+1,-3,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+				if (use!=4) p.stair(d,y+1,-3,Blocks.SPRUCE_STAIRS,Direction.NORTH);
 			}
 			p.box(-4,y+8,3,4,y+9,3,WALNUT);
-			p.box(-2,y+1,-1,2,y+1,1,Blocks.CARPET.brown());
-			furniture(p,y,(corner+(y==0 ? 0 : y==13 ? 1 : 3))%6);
+			Block rug=switch (use) {
+				case 0 -> Blocks.CARPET.cyan();
+				case 1 -> Blocks.CARPET.red();
+				case 2 -> Blocks.CARPET.green();
+				case 4 -> Blocks.CARPET.blue();
+				default -> Blocks.CARPET.brown();
+			};
+			p.box(-2,y+1,-1,2,y+1,1,rug);
+			furniture(p,y,use);
 		}
 	}
 
@@ -221,6 +254,10 @@ final class ReadingBays {
 				p.put(0,y+1,0,Blocks.CARTOGRAPHY_TABLE);
 				p.put(-2,y+2,0,Blocks.LANTERN);
 				p.put(2,y+2,0,Blocks.POTTED_FERN);
+				p.put(-1,y+2,0,Blocks.CARPET.lightBlue());
+				p.put(1,y+2,0,Blocks.CARPET.white());
+				p.workstation(3,y+1,0,Blocks.BARREL);
+				p.put(3,y+2,0,Blocks.CANDLE);
 				p.stair(0,y+1,1,CARVED,Direction.SOUTH);
 			}
 			case 1 -> {
@@ -229,27 +266,47 @@ final class ReadingBays {
 				p.put(-2,y+1,0,Blocks.CRAFTING_TABLE);
 				p.put(3,y+2,0,Blocks.FLOWER_POT);
 				p.put(-3,y+2,0,Blocks.POTTED_RED_TULIP);
+				p.put(1,y+2,0,Blocks.CARPET.red());
+				p.put(2,y+2,0,Blocks.CARPET.orange());
+				p.box(-2,y+7,3,2,y+7,3,PALE);
+				var swatches=p.at(0,3,2);
+				swatches.workstation(-1,y+7,1,Blocks.WALL_BANNER.red());
+				swatches.workstation(0,y+7,1,Blocks.WALL_BANNER.orange());
+				swatches.workstation(1,y+7,1,Blocks.WALL_BANNER.yellow());
 			}
 			case 2 -> {
 				p.box(-2,y+1,-1,2,y+1,0,BOOKS);
 				p.box(-2,y+2,-1,2,y+2,0,MOULDING);
 				p.put(-3,y+1,0,Blocks.JUKEBOX);
 				p.put(3,y+1,0,Blocks.JUKEBOX);
+				p.put(-3,y+1,1,Blocks.NOTE_BLOCK);
+				p.put(3,y+1,1,Blocks.NOTE_BLOCK);
+				p.stair(0,y+1,2,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
 			}
 			case 3 -> {
 				p.box(-3,y+1,0,3,y+1,0,DARK);
 				p.put(-2,y+2,0,Blocks.CAKE);
+				p.put(-1,y+2,0,Blocks.FLOWER_POT);
+				p.put(1,y+2,0,Blocks.CANDLE);
 				p.put(2,y+2,0,Blocks.POTTED_CORNFLOWER);
 				for (int d:SIDES) p.stair(3*d,y+1,1,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
 			}
 			case 4 -> {
-				p.box(-3,y+1,-3,3,y+1,-3,OAK);
+				// The book alcove works at full strength. Leave both heights
+				// of the one-block ring clear beside the enchanting table.
 				p.put(0,y+1,-3,Blocks.ENCHANTING_TABLE);
-				for (int d:SIDES) p.box(d*2,y+1,0,d*2,y+2,2,BOOKS);
+				for (int d:SIDES) {
+					p.box(d*2,y+1,-4,d*2,y+2,-1,BOOKS);
+					p.box(d*2,y+3,-4,d*2,y+3,-1,MOULDING);
+					p.stair(d*2,y+1,1,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
+				}
 			}
 			default -> {
 				p.put(3,y+1,0,Blocks.ENDER_CHEST);
 				p.put(-3,y+1,0,Blocks.BREWING_STAND);
+				p.put(-3,y+1,1,Blocks.CAULDRON);
+				p.put(-3,y+1,-1,Blocks.BARREL);
+				p.put(-3,y+2,-1,Blocks.POTTED_BROWN_MUSHROOM);
 				for (int d:SIDES) p.box(d*2,y+1,-2,d*2,y+3,-1,BOOKS);
 				p.put(0,y+1,0,Blocks.COPPER_GRATE.waxed().exposed());
 			}

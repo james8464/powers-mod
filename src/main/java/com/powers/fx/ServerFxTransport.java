@@ -67,7 +67,10 @@ final class ServerFxTransport {
 		int count = budget(level).claim(tick, viewer.getUUID(), viewer.getId(), 5, distance);
 		if (count <= 0) return;
 		ServerRuntimeMetrics.recordParticles(level.getServer(), tick, count);
-		level.sendParticles(viewer, PowerFx.dust(CastPalette.INK, 1.35F), false, false,
+		// Vanilla culls from the centre of the viewer's block on the server
+		// and the camera on the client. Keep this a budgeted, private mark.
+		boolean distant = distance >= 32 * 32 || !viewer.blockPosition().closerToCenterThan(at, 32);
+		level.sendParticles(viewer, PowerFx.dust(CastPalette.INK, 1.35F), distant, false,
 				at.x, at.y, at.z, count, .07, .09, .07, 0);
 	}
 

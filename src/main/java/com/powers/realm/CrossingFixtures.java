@@ -3,6 +3,8 @@ package com.powers.realm;
 import com.powers.realm.worldgen.CopperGarden;
 import com.powers.realm.worldgen.FallenCourt;
 import com.powers.realm.worldgen.LibraryVault;
+import com.powers.realm.worldgen.LibraryCatalogue;
+import com.powers.realm.worldgen.SeaDesk;
 import com.powers.realm.worldgen.PineCatacombs;
 import com.powers.realm.worldgen.PineRing;
 import com.powers.realm.worldgen.RealmAtlas;
@@ -101,6 +103,14 @@ final class CrossingFixtures {
 				blocks.put(wire.below(),Blocks.GOLD_BLOCK);
 			}
 		}
+		blocks.put(SeaDesk.LEFT,Blocks.POLISHED_ANDESITE_STAIRS);
+		blocks.put(SeaDesk.RIGHT,Blocks.POLISHED_ANDESITE_STAIRS);
+		blocks.put(SeaDesk.BOARD,Blocks.OAK_PLANKS);
+		blocks.put(LibraryCatalogue.DESK,Blocks.LECTERN);
+		blocks.put(LibraryCatalogue.DESK.below(),Blocks.CUT_COPPER.waxed().oxidized());
+		blocks.put(LibraryCatalogue.CABINET,Blocks.CHISELED_BOOKSHELF);
+		blocks.put(LibraryCatalogue.CABINET.above(2),Blocks.GOLD_BLOCK);
+		blocks.put(IndexOfNight.INDIGO,Blocks.STAINED_GLASS.blue());
 		return Map.copyOf(blocks);
 	}
 

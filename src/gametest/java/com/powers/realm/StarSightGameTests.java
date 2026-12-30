@@ -113,6 +113,65 @@ public final class StarSightGameTests {
 				&& packet.content().getString().contains("4 blocks south")),"No private bearing");
 		h.assertTrue(other.stream().noneMatch(packet->packet.content().getString().contains("Star sight"))
 				&& near.isInvisible() && far.isInvisible(),"Sighting exposed a target to other viewers");
+		// Aim up above the test enclosure. The entire 40-block beam stays
+		// in one loaded column, independent of surrounding tests and walls.
+		var sky=start.above(32);
+		var shutter=sky.above(16);
+		var saved=h.getLevel().getBlockState(shutter);
+		var nearStart=near.position();
+		var farStart=far.position();
+		stand(observer,h.getLevel(),sky,0,-90);
+		stand(friend,h.getLevel(),sky.east(),0,-90);
+		raise(observer);
+		raise(friend);
+		try {
+			far.setPos(observer.position().add(0,40,0));
+			h.assertTrue(StarSight.nearest(observer)==null,"Ordinary sight reached beyond 24");
+			observer.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.WRITTEN_BOOK));
+			h.assertTrue(StarSight.nearest(observer)==null,"An unrelated book worked as an Index");
+			var loan=IndexOfNight.copy();
+			friend.setItemInHand(InteractionHand.OFF_HAND,loan);
+			other.clear();
+			StarSight.tick(friend);
+			h.assertTrue(!learned(friend) && other.isEmpty(),"The Index skipped the observatory lesson");
+			friend.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+			observer.setItemInHand(InteractionHand.OFF_HAND,loan);
+			h.assertTrue(StarSight.nearest(observer)==far,"A borrowed Index failed at the 40-block limit");
+
+			near.setPos(observer.position().add(0,0,6));
+			h.assertTrue(StarSight.nearest(observer)==near,"Long sight displaced an off-axis near monster");
+			near.setPos(nearStart);
+			far.setPos(observer.position().add(0,40.1,0));
+			h.assertTrue(StarSight.nearest(observer)==null,"Beyond the long range limit");
+			far.setPos(observer.position().add(4,32,0));
+			h.assertTrue(StarSight.nearest(observer)==null,"Long sight scanned beside the ray");
+			far.setPos(observer.position().add(0,36,0));
+			h.getLevel().setBlockAndUpdate(shutter,Blocks.STONE.defaultBlockState());
+			h.assertTrue(StarSight.nearest(observer)==null,"Long sight worked through stone");
+			h.getLevel().setBlockAndUpdate(shutter,saved);
+
+			readings.clear();
+			observer.getInventory().setItem(7,new ItemStack(Items.AMETHYST_SHARD));
+			StarSight.tick(observer);
+			h.assertTrue(readings.isEmpty(),"The Index bypassed amethyst");
+			observer.getInventory().setItem(7,ItemStack.EMPTY);
+			AmethystDampening.update(observer);
+			StarSight.tick(observer);
+			h.assertTrue(readings.stream().filter(packet->packet.overlay()
+					&& packet.content().getString().contains("Long sight · 36 blocks above")).count()==1,
+					"Expected one precise private long bearing");
+			h.assertTrue(other.stream().noneMatch(packet->packet.content().getString().contains("Long sight"))
+					&& far.isInvisible() && IndexOfNight.isCopy(observer.getOffhandItem()),"Exposed or consumed the loan");
+		} finally {
+			observer.getInventory().setItem(7,ItemStack.EMPTY);
+			observer.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+			friend.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+			h.getLevel().setBlockAndUpdate(shutter,saved);
+			near.setPos(nearStart);
+			far.setPos(farStart);
+			stand(observer,h.getLevel(),start,0,0);
+			stand(friend,h.getLevel(),start.south(),0,0);
+		}
 		h.succeed();
 	}
 
