@@ -64,12 +64,13 @@ public final class LightningStrikeAbility extends Ability {
 
 	@Override
 	public boolean isSelectionAction(ServerPlayer player) {
-		return com.powers.realm.PineLesson.inRing(player);
+		return com.powers.realm.PineLesson.inRing(player) || com.powers.realm.CinderSignal.inCourt(player);
 	}
 
 	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
-		if (isSelectionAction(player)) return com.powers.realm.PineLesson.aim(player);
+		if (com.powers.realm.PineLesson.inRing(player)) return com.powers.realm.PineLesson.aim(player);
+		if (com.powers.realm.CinderSignal.inCourt(player)) return com.powers.realm.CinderSignal.aim(player);
 		return activateFrom(player, POWER_ID);
 	}
 

@@ -50,6 +50,8 @@ final class GlassFigures {
 	void piece(Vec3 at,Block block,float width,float height,float depth) {
 		var tag=new CompoundTag();
 		tag.put(Display.BlockDisplay.TAG_BLOCK_STATE,NbtUtils.writeBlockState(block.defaultBlockState()));
+		// The bounding point can be across a courtyard from the closest visible edge.
+		if (Math.max(width,height)>5) tag.putFloat("view_range",3.0F);
 		tag.store("transformation",Transformation.EXTENDED_CODEC,
 				new Transformation(null,null,new Vector3f(width,height,depth),null));
 		var image=new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY,reader.level());

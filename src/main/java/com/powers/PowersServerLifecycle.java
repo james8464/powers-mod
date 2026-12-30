@@ -197,6 +197,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.GlassProof.clear(server);
 		com.powers.realm.Blackcap.clear(server);
 		com.powers.realm.IndexOfNight.clear(server);
+		com.powers.realm.CinderSignal.clear(server);
 		com.powers.realm.PigTrail.clear(server);
 		com.powers.realm.BeaconRescue.clear(server);
 		com.powers.realm.LightBenchRite.clear(server);
@@ -292,6 +293,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.GlassProof.tick(server);
 		com.powers.realm.Blackcap.tick(server);
 		com.powers.realm.IndexOfNight.tick(server);
+		com.powers.realm.CinderSignal.tick(server);
 		com.powers.realm.PigTrail.tick(server);
 		com.powers.realm.BeaconRescue.tick(server);
 		com.powers.realm.LightBenchRite.tick(server);

@@ -51,6 +51,8 @@
 			"com.powers.realm.GlassProofGameTests",
 			"com.powers.realm.RefugeBellGameTests",
 			"com.powers.realm.BlackcapGameTests",
+			"com.powers.realm.CinderPassageGameTests",
+			"com.powers.realm.CinderSignalGameTests",
 			"com.powers.realm.NightIndexGameTests",
 			"com.powers.realm.ScarPassageGameTests",
 			"com.powers.realm.WhiteRescueGameTests",

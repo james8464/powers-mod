@@ -55,7 +55,7 @@ public final class RealmLandscape {
 			BeaconLab.paint(this);
 			return;
 		}
-		if (RiverWorks.paint(this)) return;
+		if (RiverWorks.paint(this) || CinderBank.paint(this)) return;
 		if (ScarBasin.paint(this)) {
 			FallenCourt.paint(this);
 			LastEmbers.paint(this);
@@ -234,7 +234,7 @@ public final class RealmLandscape {
 	}
 
 	int clearance(int x, int z) {
-		if (realm==RealmAtlas.BETWEEN && (ScarBasin.woodland(x,z) || RiverWorks.woodland(x,z))) return -1;
+		if (realm==RealmAtlas.BETWEEN && (ScarBasin.woodland(x,z) || RiverWorks.woodland(x,z) || CinderBank.woodland(x,z))) return -1;
 		int dx = Math.abs(x - 8);
 		int dz = Math.abs(z - 8);
 		return Math.min(Math.min(Math.min(dx, dz) - 10, BellwakeRoad.distance(x,z)), Math.min(Math.max(dx, dz) - 48, edge(nearest(x, z), x, z) - 20));

@@ -1,5 +1,8 @@
 package com.powers.realm;
 
+import com.powers.realm.worldgen.CinderBank;
+import com.powers.realm.worldgen.CinderBreach;
+import com.powers.realm.worldgen.CinderYard;
 import com.powers.realm.worldgen.CopperGarden;
 import com.powers.realm.worldgen.FallenCourt;
 import com.powers.realm.worldgen.LibraryVault;
@@ -111,6 +114,14 @@ final class CrossingFixtures {
 		blocks.put(LibraryCatalogue.CABINET,Blocks.CHISELED_BOOKSHELF);
 		blocks.put(LibraryCatalogue.CABINET.above(2),Blocks.GOLD_BLOCK);
 		blocks.put(IndexOfNight.INDIGO,Blocks.STAINED_GLASS.blue());
+		blocks.put(CinderBank.LANDING,Blocks.LODESTONE);
+		blocks.put(CinderYard.HORN,Blocks.BELL);
+		blocks.put(CinderYard.HORN.below(),Blocks.CHISELED_POLISHED_BLACKSTONE);
+		blocks.put(CinderBreach.CORE,Blocks.SEA_LANTERN);
+		for (var rod:new BlockPos[]{CinderBreach.WEST,CinderBreach.CENTRE,CinderBreach.EAST}) {
+			blocks.put(rod,Blocks.LIGHTNING_ROD.waxed().unaffected());
+			blocks.put(rod.below(),Blocks.GOLD_BLOCK);
+		}
 		return Map.copyOf(blocks);
 	}
 

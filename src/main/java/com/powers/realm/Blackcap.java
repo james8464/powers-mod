@@ -26,7 +26,6 @@ import static com.powers.realm.worldgen.RiverArch.ALTAR;
 import static com.powers.realm.worldgen.RiverArch.EAST_KEY;
 import static com.powers.realm.worldgen.RiverArch.WEST_KEY;
 import static com.powers.realm.worldgen.RiverWorks.COVER;
-import static com.powers.realm.worldgen.RiverWorks.LANDING;
 import static com.powers.realm.worldgen.RiverYard.BUTTON;
 
 /** The operators are gone. The observer on the hill recorded how they shut the gate. */
@@ -51,9 +50,9 @@ public final class Blackcap {
 	}
 
 	public static String guide(List<String> log,boolean here,boolean exit) {
-		if (here && exit) return "Head south. Touch the lodestone at -6496, 94, -2930 empty-handed. It leads to the ruined Hub.";
+		if (here && exit) return "Head south. Touch the lodestone at -6496, 94, -2930 empty-handed. It leads to the ruined Hub. "+CinderPassage.OUT;
 		if (!here) return log.contains(EARTHED)?GROUND+" "+OUT:OUT;
-		if (log.contains(EARTHED)) return GROUND;
+		if (log.contains(EARTHED)) return GROUND+" "+CinderPassage.OUT;
 		return log.contains(SIGNAL)?SWITCH:log.contains(SEEN)?WIRE:TRAIL;
 	}
 
@@ -62,22 +61,18 @@ public final class Blackcap {
 				&& (PlayerPowers.get(p).realmMemories().contains(EARTHED) || TestingOverrides.unrestricted(p.getUUID()))
 				&& p.level().getBlockState(from).is(Blocks.CHISELED_QUARTZ_BLOCK) && connected(p);
 		if (!p.level().getBlockState(from).is(Blocks.LODESTONE)) return false;
-		if (route==RosePassage.Path.RIM) return from.equals(LANDING);
 		return route==RosePassage.Path.BEND && from.equals(FallenCourt.RETURN) && p.isShiftKeyDown() && p.getOffhandItem().is(Items.SPYGLASS);
 	}
 
 	static boolean use(Player who,BlockPos pos) {
-		boolean yard=BUTTON.equals(pos), home=LANDING.equals(pos), altar=ALTAR.equals(pos);
-		if ((!yard && !home && !altar && !COVER.equals(pos)) || who.isSpectator() || !who.isAlive()
+		if (CinderPassage.use(who,pos)) return true;
+		boolean yard=BUTTON.equals(pos), altar=ALTAR.equals(pos);
+		if ((!yard && !altar && !COVER.equals(pos)) || who.isSpectator() || !who.isAlive()
 				|| !who.getMainHandItem().isEmpty() || RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN
 				|| !who.isWithinBlockInteractionRange(pos,0) || !who.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)) return false;
 		var state=who.level().getBlockState(pos);
-		if (!state.is(yard?Blocks.POLISHED_BLACKSTONE_BUTTON:home?Blocks.LODESTONE:altar?Blocks.CHISELED_QUARTZ_BLOCK:Blocks.MOSSY_STONE_BRICKS)) return false;
+		if (!state.is(yard?Blocks.POLISHED_BLACKSTONE_BUTTON:altar?Blocks.CHISELED_QUARTZ_BLOCK:Blocks.MOSSY_STONE_BRICKS)) return false;
 		if (!(who instanceof ServerPlayer p)) return !yard;
-		if (home) {
-			RosePassage.start(p,pos,RosePassage.Path.RIM);
-			return true;
-		}
 		if (ACTIVE.containsKey(p) || !FerrymanGuard.present(p) || !TideKeeper.ready(p,pos)) return !yard;
 		var data=PlayerPowers.get(p);
 		var memories=data.realmMemories();

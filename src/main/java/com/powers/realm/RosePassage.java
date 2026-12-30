@@ -5,6 +5,7 @@ import com.powers.power.crystals.RealmWaystep;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
+import com.powers.realm.worldgen.CinderBank;
 import com.powers.realm.worldgen.FallenCourt;
 import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.IrisfallMarket;
@@ -35,8 +36,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
-		BEND(RiverWorks.LANDING,Blocks.LODESTONE,"Blackcap Bend · "+Blackcap.TRAIL+" Touch this lodestone for the ruined Hub."),
-		RIM(FallenCourt.RETURN,Blocks.LODESTONE,"The white arch · Touch the lodestone empty-handed for the vault. Crouch with the spyglass in your off hand for Blackcap Bend."),
+		CINDER(CinderBank.LANDING,Blocks.LODESTONE,CinderPassage.ARRIVAL),
+		BEND(RiverWorks.LANDING,Blocks.LODESTONE,"Blackcap Bend · "+Blackcap.TRAIL+" Touch this lodestone empty-handed for the ruined Hub. "+CinderPassage.OUT),
+		RIM(FallenCourt.RETURN,Blocks.LODESTONE,"The white arch · Touch the lodestone empty-handed for the vault. Crouch with the spyglass in your off hand for Blackcap Bend. "+CinderPassage.OUT),
 		ARCHIVE(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE,"Great Library · The brass is cold. The tower lamps are a world away."),
 		FALLEN_COURT(FallenCourt.RETURN,Blocks.LODESTONE,"The ruined Hub · Seven broken arches. The eighth still stands. Follow the rim east to the red weights at −5503, 92, −3021. Bring a bow. Touch this lodestone with an empty hand to return to the vault. "+Blackcap.OUT),
 		VAULT(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE,"Great Library · The carving is cold again."),
@@ -104,7 +106,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private boolean intact() {
 		var level=player.level();
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
-		if (path==Path.BEND || path==Path.RIM || path==Path.ARCHIVE) return Blackcap.intact(player,source,path);
+		if (path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
+			return CinderPassage.intact(player,source,path);
+		if (path==Path.BEND || path==Path.ARCHIVE) return Blackcap.intact(player,source,path);
 		if (path==Path.FALLEN_COURT || path==Path.VAULT) return ScarPassage.intact(player,source,path);
 		if (path==Path.SHIP) return CopperWardVisit.board(player,source);
 		if (LastCrossing.path(path)) return LastCrossing.valid(player,source,path);
