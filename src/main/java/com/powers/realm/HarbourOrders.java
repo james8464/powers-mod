@@ -148,9 +148,10 @@ public final class HarbourOrders {
 	// Claim the same gestures on both sides, and award goods only on the server.
 	public static void initialize() {
 		FerrymanLamp.initialize();
+		GlenFlock.initialize();
 		UseBlockCallback.EVENT.register((player,level,hand,hit) -> {
 			var pos=hit.getBlockPos();
-			if (LightBenchRite.use(player,hand,pos)) return InteractionResult.SUCCESS;
+			if (LightBenchRite.use(player,hand,pos) || PrismFusion.use(player,hand,pos)) return InteractionResult.SUCCESS;
 			if (hand!=InteractionHand.MAIN_HAND) return BeaconRescue.switchAt(player,pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			if (OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
 					|| com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
@@ -158,7 +159,7 @@ public final class HarbourOrders {
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)
 					|| BeaconRescue.use(player,pos) || BeaconSalmon.use(player,pos) || FerrymanLamp.use(player,pos)
 					|| MeadowGuide.use(player,pos) || SummitTable.use(player,pos) || SnowReturn.use(player,hand,pos)
-					|| CanopyPassage.use(player,hand,pos) || TideKeeper.use(player,pos)
+					|| CanopyPassage.use(player,hand,pos) || TideKeeper.use(player,pos) || RosePassage.use(player,pos) || IrisfallPromise.use(player,pos)
 					|| LensLesson.use(player,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
 					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos)
 					|| com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;

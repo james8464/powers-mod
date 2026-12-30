@@ -107,6 +107,13 @@ class AcceptanceClientScriptTest {
 	}
 
 	@Test
+	void aTossDropsOneSelectedItemWithoutHoldingTheKey() {
+		assertEquals(1, AcceptanceClientScript.parse(List.of("20\ttoss\tmain")).size());
+		assertThrows(IllegalArgumentException.class,
+				() -> AcceptanceClientScript.parse(List.of("20\ttoss\tstack")));
+	}
+
+	@Test
 	void acceptsTheVanillaAdvancementsKeyForLiveScreenEvidence() {
 		var steps = AcceptanceClientScript.parse(List.of(
 				"20\tkey\tadvancements on",

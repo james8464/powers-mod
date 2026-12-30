@@ -180,6 +180,12 @@ public final class TravelChunkLoader {
 		return load != null && reason.equals(load.reason) || lease != null && reason.equals(lease.reason());
 	}
 
+	/** A second step on the same route may replace its own arrival ticket, never a pending journey. */
+	public static boolean canContinue(UUID owner,String reason) {
+		var lease=READY_LEASES.get(owner);
+		return !PENDING.containsKey(owner) && (lease==null || lease.reason().equals(reason));
+	}
+
 	public static boolean busy(UUID owner) {
 		return PENDING.containsKey(owner) || READY_LEASES.containsKey(owner);
 	}

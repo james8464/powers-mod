@@ -40,7 +40,7 @@ public final class StillSea {
 	public static double openWater(double x, double z) {
 		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
 		return t * t * (3 - 2 * t) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z))
-				* (1 - SeaTemple.weight(x,z));
+				* (1 - SeaTemple.weight(x,z)) * (1 - PinkGlen.weight(x,z));
 	}
 
 	static boolean paint(RealmLandscape land) {
@@ -84,7 +84,7 @@ public final class StillSea {
 			land.put(x, FLOOR, z, LODESTONE);
 			return;
 		}
-		if (WhiteReach.inlay(land, x, z)) return;
+		if (WhiteReach.inlay(land, x, z) || PinkGlen.inlay(land,x,z)) return;
 		land.state(x, FLOOR, z, StillMirrorBlock.surface());
 		if (x >= 70 && x <= 74) SevenPrisms.column(land, x, z);
 		if (!quiet && shore >= SHORE) fragment(land, x, z);

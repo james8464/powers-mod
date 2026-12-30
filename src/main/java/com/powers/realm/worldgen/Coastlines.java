@@ -46,9 +46,21 @@ final class Coastlines {
 		Stone(Block... beds) { this.beds=beds; }
 	}
 
+	// Sample the same stone face over a shorter vertical run beside a road.
+	// Clipping the first eleven columns left a ruler-straight wall beside the moat.
+	private static int bank(int x,int z,int full,boolean town) {
+		if (!town) return full;
+		int u=Math.min(Math.abs(x),Math.abs(z));
+		if (u<12) return 0;
+		if (u>=44) return full;
+		double span=25+5*noise(x,z,21)+2*noise(x,z,7);
+		double t=Math.clamp((u-11)/span,0,1);
+		return (int)Math.round(full*t*t*(3-2*t));
+	}
+
 	// Site centre, half span, half depth, height, yaw, wind shear, exposed half and rock type.
 	private record Outcrop(int x,int z,int w,int d,int h,int yaw,int lean,int cut,Stone stone) {
-		void paint(KingdomCanvas c) {
+		void paint(KingdomCanvas c,boolean town) {
 			int reach=w+d+Math.abs(lean);
 			if (!c.near(x-reach,z-reach,x+reach,z+reach)) return;
 			double angle=Math.toRadians(yaw), cs=Math.cos(angle), sn=Math.sin(angle);
@@ -60,9 +72,11 @@ final class Coastlines {
 				if(depth<0 || depth>48) continue;
 				double fissure=noise(a,b,8)*2.4+noise(a,b,4);
 				int shelf=(int)Math.round(fissure*2);
+				int rise=bank(a,b,h,town);
+				if (rise==0) continue;
 				int last=-1;
-				for(int dy=h;dy>=0;dy--) {
-					double f=(double)dy/h;
+				for(int dy=rise;dy>=0;dy--) {
+					double f=(double)dy/rise;
 					double across=u-lean*f/w;
 					if(cut!=0) across= cut*(.50+.54*across);
 					int col=(int)Math.round(40+across*40+fissure);
@@ -75,7 +89,7 @@ final class Coastlines {
 					int bed=StoneAtlas.tone(a,(int)(f*82)+shelf,b);
 					boolean ledge=last<0 && dy>10 && (stone==Stone.SNOW || stone==Stone.ASH || fissure>-.44);
 					c.put(a,y,b,stone.beds[ledge?7:Math.min(6,bed)]);
-					if (ledge && stone!=Stone.SNOW && stone!=Stone.ASH && fissure>.95 && dy<h*.85) {
+					if (ledge && stone!=Stone.SNOW && stone!=Stone.ASH && fissure>.95 && dy<rise*.85) {
 						c.put(a,y+1,b,dy%4==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
 					}
 					last=dy;
@@ -102,7 +116,7 @@ final class Coastlines {
 	// Each lower shelf meets a different shoulder of the old spires. Some show
 	// the weathered back, others the splayed front and the hollow under the lip.
 	private record Shelf(int x,int z,int angle,int width,int depth,int height,int cant,Stone stone) {
-		void build(KingdomCanvas c) {
+		void build(KingdomCanvas c,boolean town) {
 			int reach=width+depth;
 			if (!c.near(x-reach,z-reach,x+reach,z+reach)) return;
 			double co=Math.cos(Math.toRadians(angle)), si=Math.sin(Math.toRadians(angle));
@@ -115,9 +129,11 @@ final class Coastlines {
 				int v=(int)Math.round(19+face*19+fault*.63);
 				if(u<0 || u>110 || v<0 || v>38) continue;
 				int base=(int)Math.round(side*cant+fault*1.4)-7;
+				int rise=bank(i,k,height,town);
+				if (rise==0) continue;
 				boolean top=true;
-				for(int y=height;y>=0;y--) {
-					int h=y*52/height;
+				for(int y=rise;y>=0;y--) {
+					int h=y*52/rise;
 					if(!StoneAtlas.shelf(u,h,v)) {
 						top=true;
 						continue;
@@ -165,13 +181,11 @@ final class Coastlines {
 			if(Math.max(Math.abs(x),Math.abs(z))<radius) return;
 			if(!hub && c.index==3 && CanopyRiver.reserved(x,z)) return;
 			if(!hub && Math.max(Math.abs(x),Math.abs(z))>=380 && OuterWards.grade(x,z)==0) return;
-			// Leave the bridge deck, the four carriageways and the central valley clear.
-			if(!hub && Math.min(Math.abs(x),Math.abs(z))<12 && y<31) return;
 			if(!hub && Math.max(Math.abs(x),Math.abs(z))<273 && y<0) return;
 			c.state(x,y,z,s);
 		});
-		for(Shelf shelf:SHELVES[hub?7:c.index]) shelf.build(edge);
-		for(Outcrop outcrop:CITIES[hub?7:c.index]) outcrop.paint(edge);
+		for(Shelf shelf:SHELVES[hub?7:c.index]) shelf.build(edge,!hub);
+		for(Outcrop outcrop:CITIES[hub?7:c.index]) outcrop.paint(edge,!hub);
 	}
 
 	static void reach(RealmLandscape land) {
@@ -183,6 +197,6 @@ final class Coastlines {
 			if (clearance[i]==0) clearance[i]=(byte)(land.clearance(x,z)>2 ? 1 : -1);
 			if(clearance[i]>0 && y>-10) land.state(x,y+64,z,state);
 		});
-		for(Outcrop outcrop:REACHES) outcrop.paint(edge);
+		for(Outcrop outcrop:REACHES) outcrop.paint(edge,false);
 	}
 }

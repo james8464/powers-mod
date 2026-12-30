@@ -9,7 +9,7 @@ import java.util.Locale;
 /** Strict, deterministic instruction format for development multiplayer acceptance clients. */
 public final class AcceptanceClientScript {
 	public enum Operation {
-		COMMAND, CHAT, ACTIVATE, SELECT, USE, ATTACK, GRIMOIRE, CRYSTAL, BIND, ARTIFACT,
+		COMMAND, CHAT, ACTIVATE, SELECT, USE, TOSS, ATTACK, GRIMOIRE, CRYSTAL, BIND, ARTIFACT,
 		ARTIFACT_TELEPORT, TELEPORT, RESPAWN, CLOSE, LOCATOR, KEY, LOOK, SETTING, CLEAN,
 		AUDIO_EMIT, AUDIO_COMFORT, AUDIO_ASSERT, AUDIO_RELOAD, SCREENSHOT
 	}
@@ -76,7 +76,7 @@ public final class AcceptanceClientScript {
 			case RESPAWN -> {
 				if (!argument.equals("now")) throw malformed(lineNumber, "respawn argument must be now");
 			}
-			case USE -> {
+			case USE, TOSS -> {
 				if (!argument.equals("main")) throw malformed(lineNumber, "use argument must be main");
 			}
 			case ATTACK -> validateIdentifier(argument, lineNumber, "target");

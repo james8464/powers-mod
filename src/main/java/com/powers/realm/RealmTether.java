@@ -4,11 +4,15 @@ import com.powers.mind.BodyProxyKind;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
+import com.powers.power.travel.SafeDestinationResolver;
+import com.powers.power.travel.TravelKind;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -29,6 +33,37 @@ record RealmTether(UUID session,UUID body) {
 		var point=shape.bounds().getCenter().add(pos.getX(),pos.getY(),pos.getZ());
 		return LoadedChunks.insideWorld(l,new AABB(eye,point).inflate(.01))
 				&& l.clip(new ClipContext(eye,point,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getBlockPos().equals(pos);
+	}
+
+	static Vec3 landing(ServerPlayer player,BlockPos center,Block marker) {
+		var level=player.level();
+		if (!LoadedChunks.contains(level,center)
+				|| !level.getBlockState(center).is(marker)
+				|| !OrangeInquiry.siteAllowed(player,center)) return null;
+		// Only step aside for a companion. An obstructed or warded marker closes the route.
+		for (int dx:new int[]{0,-1,1}) {
+			var feet=center.offset(dx,1,0);
+			var at=Vec3.atBottomCenterOf(feet);
+			if (!LoadedChunks.contains(level,feet) || !OrangeInquiry.siteAllowed(player,feet)
+					|| !OrangeInquiry.siteAllowed(player,feet.below())
+					|| !SafeDestinationResolver.validate(player,level,at,TravelKind.CRYSTAL).allowed()) {
+				if (dx==0) return null;
+				continue;
+			}
+			var box=player.getBoundingBox().move(at.subtract(player.position())).inflate(.08);
+			// A second arrival can resolve on the same tick, before the first player's
+			// section is visible to a chunk entity query.
+			boolean occupied=false;
+			for (var other:level.getServer().getPlayerList().getPlayers()) {
+				if (other!=player && other.level()==level && other.isAlive() && !other.isSpectator()
+						&& other.getBoundingBox().intersects(box)) {
+					occupied=true;
+					break;
+				}
+			}
+			if (!occupied && level.getEntities(player,box,e->e.isAlive() && !e.isSpectator() && e.isPickable()).isEmpty()) return at;
+		}
+		return null;
 	}
 
 	boolean matches(ServerPlayer player) {

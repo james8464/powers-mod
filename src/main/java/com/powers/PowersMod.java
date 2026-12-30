@@ -37,6 +37,7 @@ public final class PowersMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PowersBootstrap.initialize();
+		com.powers.player.RosePassageSync.initialize();
 		com.powers.power.rites.CombatCue.initialize();
 		com.powers.power.rites.RitePulse.initialize();
 		com.powers.power.rites.OrbitCue.initialize();

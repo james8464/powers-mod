@@ -543,6 +543,9 @@ public final class KingdomPassageGameTests {
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		player.setItemInHand(InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL.getDefaultInstance());
 
+		// Forced chunks still need their neighbours before they can tick entities. Give
+		// generation workers real time during warmup, before starting the timed crossing.
+		GameTestClock.atNormalServerRate(h, h.getTick()+1,60);
 		whenTicking(h,level,coast ? List.of(shore) : List.of(shore,marker),() -> {
 			if (!coast) checkRoadPad(h,player,level,marker,stop);
 			int choices = RealmAtlas.BETWEEN.districts().size() + pastDistricts;

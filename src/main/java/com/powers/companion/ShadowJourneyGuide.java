@@ -24,7 +24,10 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
-			+"|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+			+"|pink sheep|pink glen|rose gate|violet market|fusion bench|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+	private static final Pattern GLEN=Pattern.compile("\\b(?:pink (?:sheep|glen|dye|arch|gate)|rose gate|irisfall (?:market|promise|lectern|garden)"
+			+"|violet(?:'s)? (?:market|oath|promise|garden|meeting house)|(?:get|find|earn|claim|obtain) (?:the )?violet crystal)\\b");
+	private static final Pattern FUSION=Pattern.compile("\\b(?:fusion bench|seven (?:chests|sockets)|(?:fuse|combine|merge) (?:all |the |my )*(?:seven |colour )*crystals)\\b");
 	private static final Pattern TIDE=Pattern.compile("\\b(?:sea temple|tide keeper|reef landing|drowned (?:vault|court)|diver'?s charm"
 			+"|keeper'?s chest|(?:library|green) (?:switch|lever)|coral (?:dive|landing)|green crystal (?:keeper|gift|shrine|temple))\\b");
 	private static final Pattern RIVER=Pattern.compile("\\b(?:(?:green|elderbough)(?:'s)? (?:river|boat|jetty|court|library|docks?|watchtower|treetop|landing|crossing)"
@@ -87,6 +90,31 @@ final class ShadowJourneyGuide {
 		return Math.abs(x-3160.5)<=192 && Math.abs(z-8.5)<=192;
 	}
 
+	private static boolean atGlen(double x,double z) {
+		return Math.abs(x+1899.5)<105 && Math.abs(z-920.5)<105;
+	}
+
+	private static boolean atIrisfall(double x,double z) {
+		return x>=-1192 && x<=-1054 && z>=-3973 && z<=-3840;
+	}
+
+	static String glen(String question,List<String> log,boolean middle,double x,double z) {
+		String q=normalize(question);
+		if (middle && atGlen(x,z)) {
+			if (q.matches(".*\\b(?:out|home|back|leave|exit|return)\\b.*"))
+				return "You want out? Touch the lodestone at -1900, 78, 952 empty-handed.";
+			if (log.contains(com.powers.realm.GlenFlock.OFFERING))
+				return "She took your bribe. Walk north under the great wool face and through the veil.";
+			return "No chasing. Craft pink dye from a tulip. Drop it by the pink sheep, step three blocks back and keep her in sight.";
+		}
+		if (middle && atIrisfall(x,z)) {
+			if (q.contains("market") || q.contains("counter") || q.contains("food"))
+				return "West of the south bridge at -1171, 65, -3957. Press the black buttons empty-handed. I’d avoid the pufferfish.";
+			return com.powers.realm.IrisfallPromise.guide(log);
+		}
+		return "In the Still Sea, walk east from the landing. Touch the pink flower in the floor at 43, 64, 928 with an empty hand.";
+	}
+
 	static String tide(String question,List<String> log,boolean middle,double x,double y,double z) {
 		String q=normalize(question);
 		if (!middle || !inReef(x,z))
@@ -123,6 +151,8 @@ final class ShadowJourneyGuide {
 		if (topic == Topic.SWORD_WATCH) return sword(question,log);
 		if (topic == Topic.FAVOURS) return favours(question,log);
 		if (topic == Topic.BORROWED_LIGHT) return com.powers.realm.FerrymanLamp.guide(log);
+		if (topic == Topic.GLEN) return glen(question,log,middle,x,z);
+		if (topic == Topic.FUSION) return com.powers.realm.PrismFusion.guide(null);
 		if (topic == Topic.TIDE) return tide(question,log,middle,x,0,z);
 		if (topic == Topic.RIVER) return river(question,middle,x,0,z);
 		if (topic == Topic.BEACON) return beacon(question,log,middle,x,z);
@@ -136,6 +166,8 @@ final class ShadowJourneyGuide {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
 				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
+				: GLEN.matcher(q).find() ? Topic.GLEN
+				: FUSION.matcher(q).find() ? Topic.FUSION
 				: TIDE.matcher(q).find() ? Topic.TIDE
 				: RIVER.matcher(q).find() ? Topic.RIVER
 				: LAMP.matcher(q).find() ? Topic.BORROWED_LIGHT
@@ -152,6 +184,11 @@ final class ShadowJourneyGuide {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
+		if (y>=64 && y<=71 && x>=-4 && x<6 && z>=-3043 && z< -3026
+				&& (next || q.matches("(?:which (?:chest|colour|one|stone|crystal)|what am i missing|how many left)[?!. ]*"))) return Topic.FUSION;
+		if ((atGlen(x,z) || atIrisfall(x,z)) && (next || OUT.matcher(q).matches()
+				|| q.matches("(?:what do i (?:drop|give her|feed her)|where (?:is|are) (?:she|the (?:market|garden|sheep|lectern))|how do i get back)[?!. ]*")))
+			return Topic.GLEN;
 		if (inReef(x,z) && (next || q.matches("(?:which (?:name|bell|lamp|way|chest|stairs)|how do (?:i|we) (?:get (?:out|back|up|home)|leave)"
 				+"|where (?:is|are) (?:the )?(?:stairs|cave|bell|button|chest|keeper|emerald|ladder)|why (?:is|won't) (?:the )?chest (?:open|empty))[?!. ]*")))
 			return Topic.TIDE;
@@ -192,6 +229,8 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.FUSION) return com.powers.realm.PrismFusion.guide(owner);
+		if (t==Topic.GLEN) return glen(question,PlayerPowers.get(owner).realmMemories(),middle,x,z);
 		if (t==Topic.TIDE) return tide(question,PlayerPowers.get(owner).realmMemories(),middle,x,y,z);
 		if (t==Topic.RIVER) return river(question,middle,x,y,z);
 		if (t==Topic.BORROWED_LIGHT) return com.powers.realm.LightBenchRite.liveGuide(owner);

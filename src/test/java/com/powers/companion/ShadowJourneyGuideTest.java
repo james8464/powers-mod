@@ -39,6 +39,20 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void irisfallRemembersTheGiverAndNeverSwallowsCommands() {
+		assertTrue(ask(Topic.GLEN,"Where is the pink sheep?",List.of()).contains("43, 64, 928"));
+		assertTrue(ask(Topic.FUSION,"How do I fuse all seven crystals?",List.of()).contains("Nether Star"));
+		assertEquals(Topic.FUSION,nearby("Which one?",1,65,-3034));
+		assertEquals(Topic.GLEN,nearby("What do I give her?",-1900,79,922));
+		assertEquals(Topic.GLEN,nearby("What next?",-1171,65,-3957));
+		assertEquals(Topic.NONE,topic("Kill the pink sheep"));
+		assertEquals(Topic.NONE,topic("Take me to the fusion bench"));
+		assertEquals(Topic.NONE,nearby("Which one?",400,78,100));
+		assertTrue(ShadowJourneyGuide.glen("What now?",List.of(),true,-1900,921).contains("dye"));
+		assertTrue(ShadowJourneyGuide.glen("What now?",List.of("irisfall_pink_dye"),true,-1900,921).contains("veil"));
+		assertTrue(ShadowJourneyGuide.glen("What now?",List.of("irisfall_lectern"),true,-1084,-3884).contains("quartz"));
+	}
+
 	@Test void theKeeperNeedsOneNameAndAPlaceToSendUs() {
 		assertTrue(ask(Topic.TIDE,"How do I reach the sea temple?",List.of()).contains("1428"));
 		assertTrue(ask(Topic.TIDE,"Where is the tide keeper?",List.of()).contains("lever"));

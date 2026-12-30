@@ -276,6 +276,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.TempleFlight.tick(server);
 		com.powers.realm.SunspireDecoy.tick(server);
 		com.powers.realm.StillSeaTrial.tick(server);
+		com.powers.realm.GlenFlock.tick(server);
 		com.powers.realm.WhiteWitness.tick(server);
 		com.powers.realm.CinderCountermand.tick(server);
 		com.powers.realm.LensLesson.tick(server);

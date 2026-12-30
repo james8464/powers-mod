@@ -27,7 +27,7 @@ record TidePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	static boolean start(ServerPlayer p,BlockPos pos,boolean green) {
 		var id=p.getUUID();
-		if (TravelChunkLoader.busy(id) || RealmWaystep.channeling(id)) return true;
+		if (!TravelChunkLoader.canContinue(id,ROUTE) || RealmWaystep.channeling(id)) return true;
 		var trip=new TidePassage(p,pos.immutable(),p.position(),RealmTether.capture(p),green);
 		var feet=trip.destination().above();
 		if (!trip.valid() || !SafeDestinationResolver.validatePreload(p,p.level(),
@@ -61,35 +61,7 @@ record TidePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	Vec3 landing() {
-		var level=player.level();
-		var center=destination();
-		if (!LoadedChunks.contains(level,center)
-				|| !level.getBlockState(center).is(outward() ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.OAK_PLANKS)
-				|| !OrangeInquiry.siteAllowed(player,center)) return null;
-		// Only step aside for a companion. An obstructed or warded marker closes the route.
-		for (int dx:new int[]{0,-1,1}) {
-			var feet=center.offset(dx,1,0);
-			var at=Vec3.atBottomCenterOf(feet);
-			if (!LoadedChunks.contains(level,feet) || !OrangeInquiry.siteAllowed(player,feet)
-					|| !OrangeInquiry.siteAllowed(player,feet.below())
-					|| !SafeDestinationResolver.validate(player,level,at,TravelKind.CRYSTAL).allowed()) {
-				if (dx==0) return null;
-				continue;
-			}
-			var box=player.getBoundingBox().move(at.subtract(player.position())).inflate(.08);
-			// A second arrival can resolve on the same tick, before the first player's
-			// section is visible to a chunk entity query.
-			boolean occupied=false;
-			for (var other:level.getServer().getPlayerList().getPlayers()) {
-				if (other!=player && other.level()==level && other.isAlive() && !other.isSpectator()
-						&& other.getBoundingBox().intersects(box)) {
-					occupied=true;
-					break;
-				}
-			}
-			if (!occupied && level.getEntities(player,box,e->e.isAlive() && !e.isSpectator() && e.isPickable()).isEmpty()) return at;
-		}
-		return null;
+		return RealmTether.landing(player,destination(),outward() ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.OAK_PLANKS);
 	}
 
 	private void ready(MinecraftServer server,UUID id) {

@@ -111,6 +111,8 @@ public final class KingdomDefenderPosts {
 		var progress = server.overworld().getDataStorage().computeIfAbsent(RealmLandmarkSavedData.TYPE);
 		KingdomPopulation.tick(level, progress);
 		int budget = 4 - RefugeResidents.found(level, progress);
+		budget-=IrisfallPromise.settle(level,progress,budget);
+		if (budget<=0) return;
 		for (var envoy : ENVOYS) {
 			if (settle(level,envoy,progress) && --budget==0) return;
 		}

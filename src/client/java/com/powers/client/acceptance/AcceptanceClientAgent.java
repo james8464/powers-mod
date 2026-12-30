@@ -130,6 +130,10 @@ public final class AcceptanceClientAgent {
 					client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
 				}
 			}
+			case TOSS -> {
+				if (client.gameMode!=null && client.player!=null && !client.player.isSpectator() && client.gui.screen()==null)
+					client.gameMode.dropItem(client.player,false);
+			}
 			case ATTACK -> attackNamed(client, step.argument());
 			case GRIMOIRE -> {
 				String[] values = step.argument().split(" ");

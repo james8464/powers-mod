@@ -49,6 +49,8 @@ Walk or sprint along a colour until the gate strikes lightning at your feet. A s
 
 [The Drowned Court](../quality/drowned-court.md) starts at the lever below the royal library in Green. On foot, sneak and use **1428, 105, −1639** with an empty main hand. Hold still. Each player travels separately. The return control is the emerald at **3160, 94, 8**. Touch it with an empty main hand or a Green Crystal. The exit works even before the gift. You arrive at **1496, 68, −1584** or one block either side of it. A full jetty, an obstructed middle landing or a protected site stops the trip. The same rules protect the coral landing.
 
+[Pink Glen](../quality/pink-glen.md) begins on the Still Sea at **43, 64, 928**. Touch the pink flower with an empty hand. The lodestone at **−1900, 78, 952** takes you back. To reach Irisfall, drop pink dye in front of the pink sheep, step back three blocks and watch. Each visitor makes a separate offering. Walk north through the open arch. Three landing spaces serve the quay at **−1171, 65, −3957**. Amethyst, an obstructed landing or a protected site can stop the crossing.
+
 ### Operator viewpoints
 
 Use Spectator for elevated viewpoints and Creative or Survival to exercise crossings. The new terrain appears in fresh chunks. No construction or repair job runs when a player arrives.

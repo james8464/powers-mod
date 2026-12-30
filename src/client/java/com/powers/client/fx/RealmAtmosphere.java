@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.powers.realm.ColourKingdom;
 import com.powers.realm.worldgen.BeaconIsland;
 import com.powers.realm.worldgen.BeyondMeadow;
+import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.SeaTemple;
 import com.powers.realm.worldgen.StillSea;
 import com.powers.realm.worldgen.WhiteReach;
@@ -55,6 +56,7 @@ public enum RealmAtmosphere {
 			var eye = context.levelState().cameraRenderState.pos;
 			if (realm == LIGHT) LampDial.submit(context.levelState(),context.submitNodeCollector(),eye);
 			if (realm == BETWEEN) {
+				RoseVeil.submit(mc,context.submitNodeCollector(),eye,time,scale);
 				LarkspurDome.submit(mc.level,context.submitNodeCollector(),eye,time,scale);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LANDING, 0xffffcf48);
 				arrivalBeam(mc.level, context.submitNodeCollector(), eye, time, scale, LAUNCH, 0xffff8220);
@@ -167,7 +169,7 @@ public enum RealmAtmosphere {
 			}
 			if (sea < 1) {
 				scale *= (1 - Math.max(BeyondMeadow.weight(eye.x, eye.z),BeaconIsland.weight(eye.x, eye.z)))
-						* (1 - SeaTemple.weight(eye.x, eye.z));
+						* (1 - SeaTemple.weight(eye.x, eye.z)) * (1 - PinkGlen.weight(eye.x,eye.z));
 				if (scale < .01) return;
 			}
 		}
