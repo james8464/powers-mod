@@ -47,7 +47,7 @@ final class GlassFigures {
 		residents[i]=show(figure,Vec3.atBottomCenterOf(pos),-90+(i-1)*36);
 	}
 
-	private void piece(Vec3 at,Block block,float width,float height,float depth) {
+	void piece(Vec3 at,Block block,float width,float height,float depth) {
 		var tag=new CompoundTag();
 		tag.put(Display.BlockDisplay.TAG_BLOCK_STATE,NbtUtils.writeBlockState(block.defaultBlockState()));
 		tag.store("transformation",Transformation.EXTENDED_CODEC,

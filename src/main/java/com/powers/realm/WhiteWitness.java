@@ -39,6 +39,7 @@ public final class WhiteWitness {
 	// From the return stone, a ground-level third shade would disappear behind the witness.
 	private static final List<Vec3> BREACH=List.of(WITNESS.add(-3.5,0,3),WITNESS.add(0,3.3,5),WITNESS.add(3.5,0,3));
 	private static final String EXIT="Use the lodestone at 8, 64, 1256 with an empty main hand to return.";
+	private static final String RESCUE="Stand on west gold at 6, 64, 1256 and brush it to bring the guard home. Tap it empty-handed for help.";
 	private static final String OFFER="Crouch here for one second. Empty hand to keep watch, or hold a colour crystal to lend its light. You keep the stone.";
 	private final int[] shades=new int[3];
 	private int sentinel,age,held;
@@ -62,7 +63,7 @@ public final class WhiteWitness {
 		var log=PlayerPowers.get(p).realmMemories();
 		if (!log.contains(StillSeaTrial.COMPLETE)) return;
 		if (log.contains(KEEP) || log.contains(LEND)) {
-			line(p,guide(log)+"\n"+EXIT);
+			line(p,guide(log)+"\n"+RESCUE+"\n"+EXIT);
 			return;
 		}
 		ACTIVE.put(p,new WhiteWitness());
@@ -146,7 +147,7 @@ public final class WhiteWitness {
 			boolean lend=next.equals(LEND);
 			p.addEffect(PowerStatusEffects.hidden(lend?MobEffects.REGENERATION:MobEffects.RESISTANCE,lend?600:1200,0,true,true));
 			sound(p,SoundEvents.AMETHYST_BLOCK_CHIME,lend?1.4F:.94F);
-			line(p,guide(data.realmMemories())+"\n"+(lend?"Regeneration I for 30 seconds. ":"Resistance I for one minute. ")+EXIT);
+			line(p,guide(data.realmMemories())+"\n"+(lend?"Regeneration I for 30 seconds. ":"Resistance I for one minute. ")+EXIT+"\n"+RESCUE);
 		}
 		return true;
 	}

@@ -23,7 +23,7 @@ import static net.minecraft.world.level.block.Blocks.RED_NETHER_BRICKS;
 import static net.minecraft.world.level.block.Blocks.SHROOMLIGHT;
 import static net.minecraft.world.level.block.Blocks.STAINED_GLASS;
 
-/** An unbroken plain and a single seat. Its crossing is the original Bellwake survey point.
+/** A single seat on the plain. Its crossing is the original Bellwake survey point.
  * The three inscriptions now lie flush in the transepts instead of occupying separate ruins. */
 final class SovereignCourt {
 	static final int X=BellwakeRoad.X, Z=BellwakeRoad.Z;
@@ -45,8 +45,10 @@ final class SovereignCourt {
 
 	static void paint(RealmLandscape l, net.minecraft.world.level.block.state.BlockState floor) {
 		boolean dark=l.realm==RealmAtlas.DARK;
+		boolean basin=dark && DarkBasin.intersects(l);
 		for (int x=l.minX;x<l.minX+16;x++) for (int z=l.minZ;z<l.minZ+16;z++) {
-			for(int y=53;y<=64;y++) l.state(x,y,z,floor);
+			int top=basin ? DarkBasin.surface(x,z) : RealmLandscape.FLOOR;
+			for(int y=53;y<=top;y++) l.state(x,y,z,floor);
 			int dx=x-X, dz=z-Z, u=Math.abs(dx), v=Math.abs(dz);
 			if(u>224 || v>264) continue;
 			if(dark) fortress(new CourtStone(l,x,z),dx,dz,u,v);
@@ -72,6 +74,7 @@ final class SovereignCourt {
 			}
 		}
 		CourtSeats.place(l,dark);
+		if (dark) VeilWalk.paint(l);
 		if (!dark && l.minX<=X+145 && l.minX+15>=X-145 && l.minZ<=Z+260 && l.minZ+15>=Z+100) {
 			new Sunbird(new KingdomCanvas(2,l.minX-X,l.minZ-Z-194,
 					(x,y,z,b)->l.state(x+X,64+y,z+Z+194,b))).build();

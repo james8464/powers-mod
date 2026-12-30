@@ -57,6 +57,19 @@ class ShadowReachGuideTest {
 	}
 
 	@Test
+	void rescueUsesTheWitnessChoiceAndNeverReplacesTheExit() {
+		String request="How do I bring the guard home from the White Reach?";
+		assertTrue(ask(request,List.of()).contains("Indigo"));
+		for (var choice:List.of(WhiteWitness.KEEP,WhiteWitness.LEND)) {
+			var log=List.of(StillSeaTrial.COMPLETE,choice);
+			assertTrue(ask(request,log).contains("8, 65, 1262"));
+			assertTrue(ask("Where does my helper stand at White Reach?",log).contains("10, 64, 1256"));
+			assertTrue(ask("How do I leave the White Reach rescue?",log).contains("8, 64, 1256"));
+		}
+		assertFalse(privateQuestion(parse("Bring the guard home from White Reach")));
+	}
+
+	@Test
 	void ordersAndUnrelatedWitnessesStayWithTheirOwnHandlers() {
 		for (String q:List.of("Take me to White Reach", "Can you guard the White Reach?",
 				"Cast lightning on the witness on the Still Sea", "Where is White Reach, then follow me?",

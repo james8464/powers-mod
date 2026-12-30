@@ -156,7 +156,7 @@ public final class HarbourOrders {
 			if (hand!=InteractionHand.MAIN_HAND) return BeaconRescue.switchAt(player,pos) || LastCrossing.switchAt(player,pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 			if (GlassProof.use(player,pos) || VaultIndex.use(player,pos) || WitnessLesson.use(player,pos)
 					|| OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
-					|| com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
+					|| WhiteRescue.use(player,pos) || com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
 					|| GreatRegister.gate(player,pos) || GreatRegister.use(player,hand,pos) || ExileRecord.use(player,hand,pos)
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)
 					|| BeaconRescue.use(player,pos) || BeaconSalmon.use(player,pos)

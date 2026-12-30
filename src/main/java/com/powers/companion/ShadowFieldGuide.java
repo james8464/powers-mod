@@ -17,7 +17,6 @@ import com.powers.realm.StillSeaTrial;
 import com.powers.realm.SunspireDecoy;
 import com.powers.realm.TempleRite;
 import com.powers.realm.WatchPost;
-import com.powers.realm.WhiteWitness;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillSea;
 import com.powers.util.BoundedEntityCandidates;
@@ -75,12 +74,6 @@ final class ShadowFieldGuide {
 	private static final Pattern ORIGIN = Pattern.compile("\\b(?:from|spread|enter(?:ed)?|arrive[ds]?|start(?:ed)?|begin|began|reach(?:ed)?|get into)\\b");
 	private static final Pattern WITNESS = Pattern.compile("(?:who (?:else )?(?:saw|witnessed) (?:it|that)"
 			+ "|what (?:was stolen|went missing)|who(?:'s| is) (?:my |the )?next witness|which door next)[?!. ]*");
-	private static final Pattern REACH = Pattern.compile("\\b(?:white (?:reach|horizon)|still sea(?:'s)? witness"
-			+ "|(?<!aureate )witness (?:on|in|of|at|from|by) (?:the )?still sea"
-			+ "|(?:seven|7)(?: (?:rulers|shades|figures|shadows))? (?:(?:take|took) (?:(?:their |the )?crystals back|back (?:their |the )?crystals)"
-			+ "|(?:reclaim(?:ed)?|withdraw|withdrew) (?:their |the )?crystals))\\b");
-	private static final Pattern EXIT_REACH = Pattern.compile("\\b(?:exit|way out|way back|return (?:stone|path|trip)|"
-			+ "(?:i|we|to) (?:leave|escape|return (?:home|to the still sea|from)|(?:go|get|walk|head) (?:out|back|home)))\\b(?! to (?:the )?white)");
 	private static final Pattern BASIN = Pattern.compile("\\b(?:glass ?woods?|gold(?:en)? (?:basin|pit|sill)"
 			+ "|(?:gold(?: and |-and-))?glass (?:prison|enclosure|pit|quarantine)|(?:quarantine|containment) (?:glass|house|pit|basin)"
 			+ "|glass (?:on|above|over) (?:a )?gold|gold (?:under|beneath) (?:the )?glass)\\b");
@@ -156,7 +149,7 @@ final class ShadowFieldGuide {
 		if (ShadowCinderGuide.fell(q)) return Topic.CINDERS;
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
 		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ") || ShadowWatchGuide.bareLandmark(q)) {
-			if (REACH.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.REACH : Topic.NONE;
+			if (ShadowReachGuide.matches(q)) return ShadowOrders.steps(q).size()==1 ? Topic.REACH : Topic.NONE;
 			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
 			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;
 			if (TULIP_TRAIL.matcher(q).find() && !DELIVERY.matcher(q).find()) return Topic.TULIPS;
@@ -343,16 +336,7 @@ final class ShadowFieldGuide {
 		String journey=ShadowJourneyGuide.route(topic,question,log,middle,x,z);
 		if (journey!=null) return journey;
 		if (topic == Topic.CHAMBER) return chamber(question,k->ChamberGifts.guide(k,log));
-		if (topic == Topic.REACH) {
-			String q=normalize(question);
-			if (EXIT_REACH.matcher(q).find())
-				return "Use the lodestone at "+StillSea.WITNESS_RETURN.toShortString()+" with an empty main hand. It takes you back to the Still Sea.";
-			String advice=WhiteWitness.guide(log);
-			if (!log.contains(StillSeaTrial.COMPLETE) || (log.contains(WhiteWitness.KEEP) || log.contains(WhiteWitness.LEND))
-					&& q.matches(".*\\b(?:where|directions|return to|(?:go|get|walk|head)(?: back)? to|find|enter|visit)\\b.*"))
-				return advice+" Brush the gold-marked stone at "+StillSea.WITNESS_STONE.toShortString()+", south of the landing.";
-			return advice;
-		}
+		if (topic == Topic.REACH) return ShadowReachGuide.answer(normalize(question),log);
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);
 			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home|upper|gallery|beam)\\b.*"))

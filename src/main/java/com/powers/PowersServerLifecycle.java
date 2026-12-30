@@ -189,6 +189,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.SunspireDecoy.clear(server);
 		com.powers.realm.StillSeaTrial.clear(server);
 		com.powers.realm.WhiteWitness.clear(server);
+		com.powers.realm.WhiteRescue.clear(server);
 		com.powers.realm.CinderCountermand.clear(server);
 		com.powers.realm.LensLesson.clear(server);
 		com.powers.realm.PineLesson.clear(server);
@@ -281,6 +282,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.StillSeaTrial.tick(server);
 		com.powers.realm.GlenFlock.tick(server);
 		com.powers.realm.WhiteWitness.tick(server);
+		com.powers.realm.WhiteRescue.tick(server);
 		com.powers.realm.CinderCountermand.tick(server);
 		com.powers.realm.LensLesson.tick(server);
 		com.powers.realm.PineLesson.tick(server);
