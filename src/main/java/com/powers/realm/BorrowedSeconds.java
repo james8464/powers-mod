@@ -34,7 +34,7 @@ public final class BorrowedSeconds {
 	private static final String USE="Crouch and use a clock on a teammate. Unteamed friends must both crouch. For yourself, crouch and use the clock in your off hand with the other empty.";
 	private static final Map<ServerPlayer,Stay> ACTIVE=new IdentityHashMap<>();
 	private static final int WINDOW=200;
-	private record Stay(ServerLevel level,RealmTether tether,long until) {
+	private record Stay(ServerLevel level,RealmTether tether,long until,boolean seconds,boolean chime) {
 		boolean valid(ServerPlayer p) {
 			return level.getGameTime()<until && p.level()==level && present(p) && tether.matches(p)
 					&& MagicUseGate.ongoingAllowed(p) && OrangeInquiry.allowed(p,p.blockPosition());
@@ -72,8 +72,9 @@ public final class BorrowedSeconds {
 		});
 		// A clock in the main hand still finds the Ferryman in the Light Realm.
 		UseItemCallback.EVENT.register((who,level,hand)->{
-			if (hand!=InteractionHand.OFF_HAND || !who.isShiftKeyDown() || !who.getMainHandItem().isEmpty()
-					|| !who.getOffhandItem().is(Items.CLOCK) || who.isSpectator()) return InteractionResult.PASS;
+			if (!who.isShiftKeyDown() || !who.getOffhandItem().is(Items.CLOCK) || who.isSpectator()) return InteractionResult.PASS;
+			if (hand==InteractionHand.OFF_HAND && !who.getMainHandItem().isEmpty()
+					|| hand==InteractionHand.MAIN_HAND && !who.getMainHandItem().is(Items.FEATHER)) return InteractionResult.PASS;
 			if (who instanceof ServerPlayer p) lend(p,p);
 			return InteractionResult.SUCCESS;
 		});
@@ -88,7 +89,12 @@ public final class BorrowedSeconds {
 				|| p!=ally && (!KingdomAnswers.acceptsRescue(p,ally) || !p.isWithinEntityInteractionRange(ally,0)
 				|| !p.hasLineOfSight(ally))) return false;
 		var data=PlayerPowers.get(p);
-		if (!data.realmMemories().contains(LEARNED) && !TestingOverrides.unrestricted(p.getUUID())) return tell(p,LESSON);
+		boolean free=TestingOverrides.unrestricted(p.getUUID());
+		boolean seconds=free || data.realmMemories().contains(LEARNED);
+		boolean feather=(p==ally?p.getMainHandItem():p.getOffhandItem()).is(Items.FEATHER);
+		boolean chime=feather && (free || data.realmMemories().contains(MeridianTrial.LEARNED));
+		if (feather && !chime) return tell(p,"Read the four clocks in the House of Hours before trusting the feather.");
+		if (!chime && !seconds) return tell(p,LESSON);
 		if (!MagicUseGate.passes(p,false,READY) || !OrangeInquiry.allowed(p,p.blockPosition())
 				|| !RealmTether.capture(p).matches(p) || !PowerProtection.mayRitual(p,p.level(),ally.blockPosition())) return false;
 		long now=p.level().getGameTime();
@@ -98,14 +104,14 @@ public final class BorrowedSeconds {
 		var old=ACTIVE.get(ally);
 		if (old!=null && old.valid(ally)) return tell(p,"The hands have already stopped.");
 		if (!(p.level() instanceof ServerLevel level)) return false;
-		var stay=new Stay(level,RealmTether.capture(ally),now+WINDOW);
+		var stay=new Stay(level,RealmTether.capture(ally),now+WINDOW,seconds,chime);
 		if (!stay.valid(ally)) return false;
 		ACTIVE.put(ally,stay);
 		HiddenSupper.share(p,ally);
 		if (timed) data.setCooldown(READY,now+1200);
 		PowersPackets.syncTo(p);
 		BeaconRescue.sound(ally,ally.position(),SoundEvents.BELL_RESONATE,1.6F);
-		tell(ally,"Ten seconds. Get clear. Fresh blows still hurt.");
+		tell(ally,chime?"Last Chime · One landing. Ten seconds.":"Ten seconds. Get clear. Fresh blows still hurt.");
 		if (p!=ally) tell(p,ally.getName().getString()+" has ten seconds.");
 		return true;
 	}
@@ -115,15 +121,25 @@ public final class BorrowedSeconds {
 		return false;
 	}
 
-	/** Reject only ongoing environmental loss. Touching lava, taking a hit or receiving a command still works. */
+	/** Last Chime spends exactly one fall. Keep any time left on the environmental ward. */
 	public static boolean holds(ServerPlayer p,DamageSource source) {
 		if (ACTIVE.isEmpty() || source.getEntity()!=null || source.getDirectEntity()!=null) return false;
 		var stay=ACTIVE.get(p);
-		if (stay==null || !(source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.WITHER)
-				|| source.is(DamageTypes.FREEZE) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.STARVE))) return false;
-		if (stay.valid(p)) return true;
-		ACTIVE.remove(p);
-		return false;
+		if (stay==null) return false;
+		boolean landing=stay.chime && source.is(DamageTypes.FALL);
+		if (!landing && !(stay.seconds && (source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.WITHER)
+				|| source.is(DamageTypes.FREEZE) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.STARVE)))) return false;
+		if (!stay.valid(p)) {
+			ACTIVE.remove(p);
+			return false;
+		}
+		if (landing) {
+			if (stay.seconds) ACTIVE.put(p,new Stay(stay.level,stay.tether,stay.until,true,false));
+			else ACTIVE.remove(p);
+			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,.76F);
+			tell(p,"The ground rang like a bell. The next fall is yours.");
+		}
+		return true;
 	}
 
 	public static void tick(MinecraftServer server) {

@@ -36,6 +36,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		MERIDIAN(com.powers.realm.worldgen.Meridian.LANDING,Blocks.LODESTONE,MeridianTrial.ARRIVAL),
 		SHELTER(com.powers.realm.worldgen.BuriedHub.LANDING,Blocks.LODESTONE,HiddenSupper.ARRIVAL),
 		CLOCK(HiddenSupper.RETURN,Blocks.CHISELED_TUFF_BRICKS,"Clockmaker’s workshop · The hands are moving again."),
 		ASHEN(com.powers.realm.worldgen.AshenGlass.LANDING,Blocks.LODESTONE,HearthLine.ARRIVAL),
@@ -109,7 +110,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
-		if (path==Path.SHELTER || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
+		if (path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
 		if (path==Path.ASHEN || path==Path.BANK || path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
 			return CinderPassage.intact(player,source,path);
@@ -171,7 +172,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		}
 		var at=valid() ? RealmTether.landing(p,path.destination,marker) : null;
 		if (at==null || p.teleport(new TeleportTransition(p.level(),at,Vec3.ZERO,
-				facing(),path==Path.SHELTER?-25:path==Path.READING_ROOM?-25:path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
+				facing(),path==Path.MERIDIAN?-29:path==Path.SHELTER?-25:path==Path.READING_ROOM?-25:path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
 			failed(server,id);
 			return;
 		}

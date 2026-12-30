@@ -10,6 +10,7 @@ import com.powers.realm.worldgen.StillwaterHollow;
 import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.SeaTemple;
 import com.powers.realm.worldgen.StillSea;
+import com.powers.realm.worldgen.Meridian;
 import com.powers.realm.worldgen.WhiteReach;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -81,6 +82,7 @@ public enum RealmAtmosphere {
 	private static final BlockPos WICK = new BlockPos(ColourKingdom.WICK_X,
 			ColourKingdom.WICK_FLOOR_Y, ColourKingdom.WICK_Z);
 	private static final Vector3fc ASH_SKY = ARGB.vector3fFromRGB24(0x090E17);
+	private static final Vector3fc CLOCK_SKY = ARGB.vector3fFromRGB24(0xfff1dc);
 	private static final Vector3fc REACH_SKY = ARGB.vector3fFromRGB24(0x8cbcf0);
 
 	// The ferry sits above the landing, so a beacon block here could never see sky.
@@ -111,6 +113,22 @@ public enum RealmAtmosphere {
 	static void whiteHorizon(LevelRenderState frame) {
 		var camera = frame.cameraRenderState;
 		var eye = camera.pos;
+		double dial=Meridian.reach(eye.x,eye.z);
+		if (dial>0 && eye.y>=StillSea.PLANE && camera.fogType==FogType.NONE) {
+			var haze=camera.fogData;
+			if (haze==null || haze.shouldCreateBossFog || haze.environmentalEnd<100) return;
+			float blend=(float)(dial*FxAccessibility.effectScale(Minecraft.getInstance()));
+			if (blend<=0) return;
+			var sky=frame.skyRenderState;
+			if (sky.skyColor!=null) sky.skyColor=blend==1?CLOCK_SKY:ARGB.srgbLerp(blend,sky.skyColor,CLOCK_SKY);
+			sky.starBrightness*=1-blend;
+			haze.environmentalStart=Math.min(haze.environmentalStart,288-188*blend);
+			haze.environmentalEnd=Math.min(haze.environmentalEnd,384-172*blend);
+			haze.color.x+=(1-haze.color.x)*blend;
+			haze.color.y+=(.96f-haze.color.y)*blend;
+			haze.color.z+=(.90f-haze.color.z)*blend;
+			return;
+		}
 		if (eye.y >= 98 && camera.fogType == FogType.NONE) {
 			dropMist(frame, eye);
 			return;
@@ -171,6 +189,7 @@ public enum RealmAtmosphere {
 		// The drifting lines belong to the sky above the cities. Fade them out under their streets.
 		if (this == BETWEEN) {
 			scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
+			scale *= 1-Meridian.reach(eye.x,eye.z);
 			var refuge=com.powers.realm.worldgen.BuriedHub.CENTRE;
 			double dx=eye.x-refuge.getX(),dz=eye.z-refuge.getZ();
 			if (Math.abs(dx)<142 && Math.abs(dz)<142 && eye.y<196) {

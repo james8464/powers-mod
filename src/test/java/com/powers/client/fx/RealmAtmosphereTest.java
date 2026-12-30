@@ -64,6 +64,13 @@ class RealmAtmosphereTest {
 		assertEquals(0,sample(realm,glass,0,0).count);
 	}
 
+	@Test void theClockHouseKeepsTheSkyClearUpToTheRoof() {
+		var clock=com.powers.realm.worldgen.Meridian.CENTRE;
+		for (int h:new int[]{2,40,96,129}) for (int x:new int[]{-120,0,92})
+			assertEquals(0,sample(RealmAtmosphere.BETWEEN,Vec3.atCenterOf(clock.offset(x,h,0)),30,1).count);
+		assertTrue(sample(RealmAtmosphere.BETWEEN,Vec3.atCenterOf(clock.east(207)),30,1).count>0);
+	}
+
 	@Test void noSkyRibbonsBelowTheCrystalCeiling() {
 		var hub=com.powers.realm.worldgen.BuriedHub.CENTRE;
 		var sea=RealmAtmosphere.BETWEEN;

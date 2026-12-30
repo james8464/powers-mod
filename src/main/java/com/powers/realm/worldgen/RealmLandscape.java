@@ -62,7 +62,7 @@ public final class RealmLandscape {
 			TakingHouse.paint(this);
 			return;
 		}
-		if (SeaTemple.paint(this) || PinkGlen.paint(this) || FurnaceReach.paint(this)
+		if (Meridian.paint(this) || SeaTemple.paint(this) || PinkGlen.paint(this) || FurnaceReach.paint(this)
 				|| PineRing.paint(this) || StillwaterHollow.paint(this) || StillSea.paint(this)) return;
 		boolean wild = false;
 		for (int x = minX; x < minX + 16; x++) {

@@ -54,6 +54,7 @@
 			"com.powers.realm.CinderPassageGameTests",
 			"com.powers.realm.RefugeRailGameTests",
 			"com.powers.realm.HiddenSupperGameTests",
+			"com.powers.realm.MeridianGameTests",
 			"com.powers.realm.HearthLineGameTests",
 			"com.powers.realm.LifelineGameTests",
 			"com.powers.realm.CinderSignalGameTests",

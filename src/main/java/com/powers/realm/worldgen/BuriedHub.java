@@ -43,6 +43,7 @@ public final class BuriedHub {
 			c.box(x,-62,z,x,h-4,z,Blocks.STONE);
 			c.box(x,h-3,z,x,h-1,z,Blocks.DIRT);
 			c.put(x,h,z,Blocks.GRASS_BLOCK);
+			RefugeBanks.paint(c,x,z,r);
 		}
 		if (wild) RealmWilds.plant(land);
 		BuriedVault.paint(c);

@@ -4,6 +4,7 @@ import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.worldgen.BuriedHub;
 import com.powers.realm.worldgen.FoldCellar;
+import com.powers.realm.worldgen.Meridian;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RefugeTable;
 import com.powers.realm.worldgen.WatchmakerCottage;
@@ -55,7 +56,7 @@ public final class HiddenSupper {
 	static boolean touch(Player who,BlockPos pos) {
 		boolean lectern=FoldCellar.LECTERN.equals(pos),stove=RefugeTable.SMOKER.equals(pos);
 		boolean dial=WatchmakerCottage.DIAL.equals(pos);
-		if ((!lectern && !stove && !dial && !BuriedHub.LANDING.equals(pos)) || !who.isAlive() || who.isSpectator()
+		if ((!lectern && !stove && !dial && !BuriedHub.LANDING.equals(pos) && !Meridian.LANDING.equals(pos)) || !who.isAlive() || who.isSpectator()
 				|| !(stove?who.getMainHandItem().is(Items.BREAD):who.getMainHandItem().isEmpty())
 				|| RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN || !who.isWithinBlockInteractionRange(pos,0)
 				|| !who.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)
@@ -64,9 +65,10 @@ public final class HiddenSupper {
 			if (lectern || stove) {
 				if (p.onGround() && TideKeeper.ready(p,pos) && RealmTether.capture(p).matches(p)) lesson(p,lectern);
 			} else {
-				var path=dial?RosePassage.Path.SHELTER:RosePassage.Path.CLOCK;
+				var path=!dial?RosePassage.Path.CLOCK:p.getOffhandItem().is(Items.FEATHER)
+						?RosePassage.Path.MERIDIAN:RosePassage.Path.SHELTER;
 				if (intact(p,pos,path)) RosePassage.start(p,pos,path);
-				else RosePassage.hint(p,dial?CLOCK:BACK);
+				else RosePassage.hint(p,dial?CLOCK+" A feather instead opens the House of Hours.":pos.equals(Meridian.LANDING)?MeridianTrial.BACK:BACK);
 			}
 		}
 		return true;
@@ -74,16 +76,17 @@ public final class HiddenSupper {
 
 	static boolean intact(ServerPlayer p,BlockPos pos,RosePassage.Path path) {
 		if (path==RosePassage.Path.CLOCK)
-			return pos.equals(BuriedHub.LANDING) && p.getOffhandItem().isEmpty() && p.level().getBlockState(pos).is(Blocks.LODESTONE);
-		return path==RosePassage.Path.SHELTER && pos.equals(WatchmakerCottage.DIAL)
-				&& p.isShiftKeyDown() && p.getOffhandItem().is(Items.CLOCK)
+			return (pos.equals(BuriedHub.LANDING) || pos.equals(Meridian.LANDING)) && p.getOffhandItem().isEmpty() && p.level().getBlockState(pos).is(Blocks.LODESTONE);
+		return pos.equals(WatchmakerCottage.DIAL) && p.isShiftKeyDown()
+				&& (path==RosePassage.Path.SHELTER && p.getOffhandItem().is(Items.CLOCK)
+					|| path==RosePassage.Path.MERIDIAN && p.getOffhandItem().is(Items.FEATHER))
 				&& p.level().getBlockState(pos).is(seal()) && p.level().getBlockState(pos.below()).is(Blocks.IRON_CHAIN)
 				&& p.level().getBlockState(pos.below(2)).is(Blocks.GOLD_BLOCK);
 	}
 
 	private static void lesson(ServerPlayer p,boolean lectern) {
 		if (lectern) {
-			say(p,"The last name on the list is a pig’s. Beneath it, a note in the clockmaker’s hand. "+CLOCK);
+			say(p,"The last name on the list is a pig’s. Beneath it, a note in the clockmaker’s hand. "+CLOCK+" To find his study, bring a feather instead.");
 			return;
 		}
 		var data=PlayerPowers.get(p);

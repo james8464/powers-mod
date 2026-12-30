@@ -30,6 +30,18 @@ class ShadowCinderGuideTest {
 		return route(CINDERS,q,log,true,1160,-3074);
 	}
 
+	@Test void theClockHintStopsAtTheNextUnheardBell() {
+		assertTrue(ask("How do I reach the House of Hours?",List.of()).contains("feather"));
+		assertTrue(ask("Where is the time realm?",List.of()).contains("-3155"));
+		var query="Which of the four bells do I ring?";
+		assertEquals(CINDERS,topic(query));
+		assertTrue(route(CINDERS,query,List.of(),true,992,2056).contains("south"));
+		assertTrue(route(CINDERS,query,List.of("meridian_ten"),true,992,2056).contains("west"));
+		assertTrue(route(CINDERS,"How does the clock lift work?",List.of(),true,992,2056).contains("amber"));
+		assertTrue(route(CINDERS,"How do I use Last Chime?",List.of("bellwake_last_chime"),false,0,0).contains("landing"));
+		assertEquals(NONE,topic("Attack the guard at the House of Hours"));
+	}
+
 	@Test
 	void aSupperAnswerFollowsTheVisitorFromTheLoftToTheStove() {
 		assertTrue(ask("How do I find the underground Hub?",List.of()).contains("-3155"));
