@@ -49,8 +49,8 @@ final class ShadowWatchGuide {
 	}
 
 	static Topic landmarkAdvice(String q) {
-		if (LIBRARY.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.LIBRARY : Topic.NONE;
 		if (ShadowCinderGuide.matches(q)) return Topic.CINDERS;
+		if (LIBRARY.matcher(q).find()) return ShadowOrders.steps(q).size()==1 ? Topic.LIBRARY : Topic.NONE;
 		boolean gold=GOLD.matcher(q).find() && q.matches(".*\\b(?:lightning|bolts?)\\b.*");
 		boolean lens=LENS.matcher(q).find(), exile=EXILE.matcher(q).find(), alpine=ALPINE.matcher(q).find();
 		if (gold || lens || exile || alpine) {

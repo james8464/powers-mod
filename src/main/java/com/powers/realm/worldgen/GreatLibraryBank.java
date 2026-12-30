@@ -106,6 +106,7 @@ final class GreatLibraryBank {
 		}
 		if (c.near(-17,55,17,91)) stair(c);
 		if (c.near(-51,-41,51,41)) GreatLibrary.paint(c);
+		LibraryVault.paint(c);
 		if (c.near(-20,34,10,47)) LibrarySentry.paint(c);
 	}
 

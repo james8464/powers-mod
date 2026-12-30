@@ -28,6 +28,7 @@ final class GreatStacks {
 		if (c.near(-10,-33,10,-6)) {
 			imperial(c);
 			store(c);
+			LibraryVault.mouth(c);
 		}
 		for (int s:SIDES) if (c.near(s*30-3,-19,s*30+3,-4)) upper(c,s);
 	}

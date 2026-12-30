@@ -52,7 +52,12 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(679, len(registered))
+        self.assertEqual(684, len(registered))
+        self.assertIn("powers-gametest:glass_proof_game_tests_only_the_accuser_gets_the_key", registered)
+        self.assertIn("powers-gametest:glass_proof_game_tests_barriers_and_claims_end_the_hearing", registered)
+        self.assertIn("powers-gametest:glass_proof_game_tests_the_door_remembers_its_own_witness", registered)
+        self.assertIn("powers-gametest:glass_proof_game_tests_the_carving_needs_torchlight", registered)
+        self.assertIn("powers-gametest:glass_proof_game_tests_a_test_visit_leaves_no_key", registered)
         self.assertIn("powers-gametest:rainbow_rescue_game_tests_jump_answers_only_the_warned_theft_and_shares_spyglass_recovery", registered)
         self.assertIn("powers-gametest:stolen_face_game_tests_a_jump_needs_open_sight_and_live_permission", registered)
         self.assertIn("powers-gametest:stolen_face_game_tests_only_the_copy_waits_for_the_first_landing", registered)

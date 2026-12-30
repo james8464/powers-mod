@@ -110,6 +110,40 @@ class OrangeAvenueTest {
 		}
 	}
 
+	@Test
+	void upperCrossingIsLevelWithAFreeVolumeAboveTheCompass() {
+		for (int u=312;u<=320;u++) for (int d=296;d<=304;d++) {
+			var floor=street(u,14,d);
+			assertTrue(at(floor).isSolidRender(),"Uneven paving at "+floor);
+			for (int j=1;j<=8;j++) assertTrue(at(floor.above(j)).isAir(),"Covered crossing at "+floor.above(j));
+		}
+		assertTrue(at(new BlockPos(848,78,-4516)).is(Blocks.CHISELED_COPPER.waxed().unaffected()));
+		assertTrue(at(new BlockPos(844,78,-4516)).is(Blocks.POLISHED_ANDESITE));
+		for (int u=315;u<=317;u++) for (int d=291;d<=309;d++) walk(street(u,14,d));
+		for (int u:new int[]{267,301,333}) for (int d:new int[]{295,305}) walk(street(u,u==267?12:14,d));
+		for (int u=295;u<=305;u++) for (int d=308;d<=309;d++)
+			for (int y=17;y<=22;y++) assertTrue(at(street(u,y,d)).isAir(),"Crowded eaves at "+street(u,y,d));
+	}
+
+	@Test
+	void threeWideStairsReconnectTheBankBenchToBothLandings() {
+		for (int row=0;row<2;row++) for (int u=227+row*7;u<=229+row*7;u++) {
+			int y=row==0?8:10;
+			for (int d=298;d>=290;d--) {
+				var floor=street(u,y,d);
+				ground(floor);
+				if (at(floor.above()).getBlock() instanceof StairBlock) {
+					tread(floor.above(),Direction.SOUTH);
+					y++;
+				} else walk(floor);
+			}
+			assertEquals(13,y);
+		}
+		for (int u=227;u<=236;u++) for (int d=287;d<=289;d++) walk(street(u,13,d));
+		assertTrue(at(street(233,15,290)).is(Blocks.LANTERN));
+		assertTrue(at(street(296,16,294)).is(Blocks.POTTED_FERN));
+	}
+
 	private boolean lit(BlockPos sill,Direction inward) {
 		for (int i=2;i<=10;i++) for (int x=-8;x<=8;x++) for (int y=1;y<=5;y++)
 			if (at(sill.relative(inward,i).offset(x,y,0)).getLightEmission()>=10) return true;
@@ -144,7 +178,6 @@ class OrangeAvenueTest {
 	@Test
 	void workshopsLeaveBothServiceLanesAndEachCrossStreetWalkable() {
 		for (int u:new int[]{253,280,316,346}) for (int d=277;d<=325;d++) {
-			if (Math.abs(d-300)==5) continue; // Raised kerbs
 			walk(street(u,u<283?12:u<346?14:15,d));
 		}
 		for (int d:new int[]{277,325}) {

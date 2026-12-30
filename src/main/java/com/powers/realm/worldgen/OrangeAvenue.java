@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Rotation;
 import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static com.powers.realm.worldgen.RealmLandscape.noise;
 
-/** The white road west of the tulip bridge. Survey distances u and d run west and north. */
+/** The old cartway west of the tulip bridge. Survey distances u and d run west and north. */
 final class OrangeAvenue {
 	private OrangeAvenue() {}
 
@@ -16,8 +16,16 @@ final class OrangeAvenue {
 		return x<=-197 && x>=-411 && z<=-257 && z>=-360;
 	}
 
+	// The rise comes in short flights as the road passes two buttresses and
+	// the old grass bank. Both branch landings sit entirely between risers.
 	private static int road(int u) {
-		if (u<=245) return 5+Math.clamp((u-210)/5,0,7);
+		if (u<216) return 5;
+		if (u<218) return 6;
+		if (u<225) return 7;
+		if (u<231) return 8;
+		if (u<232) return 9;
+		if (u<238) return 10;
+		if (u<244) return 11;
 		return u<=282?12:u<292?13:u<346?14:15;
 	}
 
@@ -79,26 +87,48 @@ final class OrangeAvenue {
 		int y=(int)Math.round(ground+(hill-ground)*bank);
 		boolean garden=u<250 && d<295 || u>348 && (d<282 || d>318);
 		if (garden) y+=(int)Math.round((wind*1.4+roll)*ease((edge-5)/6.)*(1-bank));
+		if (u>=220 && u<=244 && d>=281 && d<=296) {
+			int step=bankWalk(u,d);
+			if (step>0) {
+				KingdomLandscape.hillside(c,1,x,z,step,seed,false);
+				boolean climb=bankWalk(u,d-1)>step;
+				c.put(x,step-1,z,Blocks.COBBLESTONE);
+				c.put(x,step,z,climb || d==289?Blocks.STONE_BRICKS:wind>-.22?Blocks.ANDESITE:Blocks.COBBLESTONE);
+				if (climb) c.stair(x,step+1,z,wind<-.2?Blocks.COBBLESTONE_STAIRS:
+						Blocks.STONE_BRICK_STAIRS,Direction.SOUTH);
+				return true;
+			}
+			if (d<296) y=bankHeight(u,d,y,wind,roll);
+		}
 		y=AmberCavern.rim(x,z,y);
 		KingdomLandscape.hillside(c,1,x,z,y,seed,false);
 		if (bank>.68 && y>19) return true;
 
 		boolean walk=u>=253 && u<=346 && (d==277 || d==325);
-		boolean alley=lane(u) && d>=277 && d<=325;
+		boolean alley=lane(u) && d>=277 && d<=325 || Math.abs(u-316)<=1 && edge<=9;
 		boolean crossing=drive(u) && edge<=9;
 		int kerb=u<224?3:u<243?4:5;
 		boolean street=u<=347 && edge<kerb;
 		if (street || walk || alley || crossing) {
-			Block paving=street?paving(u,d,seed):walk || alley?wind<-.18?Blocks.GRAVEL:Blocks.ANDESITE
+			Block cap=street?paving(u,d,kerb):walk || alley?sideRoad(u,d,wind)
 					:edge==9?Blocks.SMOOTH_STONE:wind>.28?Blocks.POLISHED_DIORITE:Blocks.DIORITE;
-			boolean step=(street && road(u+1)>y || walk && level(u+1,d)>y);
-			c.put(x,y,z,step?Blocks.STONE_BRICKS:paving);
-			if (step) c.stair(x,y+1,z,Blocks.STONE_BRICK_STAIRS,Direction.WEST);
+			boolean step=street && road(u+1)>y || walk && level(u+1,d)>y;
+			c.put(x,y-1,z,Blocks.COBBLESTONE);
+			c.put(x,y,z,step?Blocks.STONE_BRICKS:cap);
+			if (step) {
+				Block stair=edge==kerb-1?Blocks.POLISHED_ANDESITE_STAIRS:
+						edge<2 && wind<-.22?Blocks.COBBLESTONE_STAIRS:Blocks.STONE_BRICK_STAIRS;
+				c.stair(x,y+1,z,stair,Direction.WEST);
+			}
 			return true;
 		}
 		if (edge==kerb && u>=212 && u<=347) {
-			c.put(x,y,z,Blocks.STONE_BRICKS);
-			if (road(u+1)==y && road(u-1)==y) c.put(x,y+1,z,Blocks.STONE_BRICK_SLAB);
+			c.put(x,y,z,wind<-.48?Blocks.CRACKED_STONE_BRICKS:Blocks.STONE_BRICKS);
+			if (road(u+1)==y && road(u-1)==y) {
+				Block stone=roll<-.45 && wind<0?Blocks.MOSSY_STONE_BRICK_SLAB:
+						wind>.38?Blocks.ANDESITE_SLAB:Blocks.STONE_BRICK_SLAB;
+				c.put(x,y+1,z,stone);
+			}
 			return true;
 		}
 		if (lot(u,d)) {
@@ -106,28 +136,85 @@ final class OrangeAvenue {
 			return true;
 		}
 		// Low turf swells between the gates. Keep the sightline and all three drives open.
-		if (u>=255 && u<=343 && edge>=5 && edge<=8 && wind+roll*.5>.28) y++;
+		if (u>=255 && u<=343 && edge>=6 && edge<=8 && wind+roll*.5>.28) y++;
+		if (u>=220 && u<=242 && d>=284 && d<=295) {
+			boolean outcrop=wind+.44*roll<-.3 && d<294;
+			c.put(x,y-2,z,outcrop?Blocks.TUFF:Blocks.GRANITE);
+			c.put(x,y-1,z,outcrop?Blocks.MOSSY_COBBLESTONE:Blocks.ROOTED_DIRT);
+		}
 		c.put(x,y,z,wind<-.56 ? Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
-		if (seed%5<3 && u>=212 && (u>=252 || d<297)) {
-			Block flower=wind>.23?Blocks.OXEYE_DAISY:roll<-.18?Blocks.POPPY:Blocks.AZURE_BLUET;
+		if (seed%5<2 && u>=212 && (u>=252 || d<297)) {
+			Block flower=wind>.23?Blocks.OXEYE_DAISY:roll<-.18?Blocks.ORANGE_TULIP:Blocks.AZURE_BLUET;
 			c.put(x,y+1,z,seed%11<(wind>.22 || roll<-.21 ? 4:1)?flower:Blocks.SHORT_GRASS);
 		}
 		return true;
 	}
 
-	private static Block paving(int u,int d,int seed) {
-		double wear=noise(u,d,4)+noise(u+13,d,2)*.42;
-		if (wear<-.62) return seed%3==0?Blocks.DIRT_PATH:Blocks.COBBLESTONE;
-		if (wear<-.27) return Blocks.ANDESITE;
-		if (wear>.45) return seed%4==0?Blocks.POLISHED_DIORITE:Blocks.DIORITE;
-		return Math.abs(d-300)==1?Blocks.SMOOTH_STONE:Blocks.STONE;
+	// From the lower cartway, up the south bank and back down two courses
+	// higher on the same street. The turn at the top is three blocks wide.
+	private static final int[] EAST={8,8,9,10,10,11,12,13};
+	private static final int[] WEST={10,10,10,11,11,12,13,13};
+
+	private static int bankWalk(int u,int d) {
+		if (d>=287 && d<=289 && u>=227 && u<=236) return 13;
+		if (d<290 || d>296) return 0;
+		return u>=227 && u<=229?EAST[296-d]:u>=234 && u<=236?WEST[296-d]:0;
+	}
+
+	private static int bankHeight(int u,int d,int previous,double wind,double roll) {
+		double width=7.8+1.5*wind;
+		double depth=6.7+roll;
+		double crest=ease((d-281)/6.)*ease((297-d)/7.);
+		double side=ease((width-Math.abs(u-231-.28*(d-289)))/5.);
+		double descent=ease((296-d)/depth)*ease((d-280)/8.);
+		double shoulder=road(u)+(13-road(u))*descent+(wind+roll)*crest;
+		double weight=side*ease((d-281)/4.);
+		return (int)Math.round(previous+(shoulder-previous)*weight);
+	}
+
+	// A worn wheel track bends around the rain channel and straightens at
+	// each doorway. Repairs follow the same seam across adjacent stones.
+	private static Block paving(int u,int d,int kerb) {
+		int side=d-300,edge=Math.abs(side);
+		if (Math.abs(u-316)<=4 && edge<=4) return crossing(u-316,side);
+		if (drive(u) || lane(u)) return edge==kerb-1 ? Blocks.POLISHED_ANDESITE:
+				edge<=1?Blocks.STONE_BRICKS:Blocks.ANDESITE;
+		int drift=u>=224 && u<238 || u>=271 && u<279 || u>=303 && u<311?1:
+				u>=249 && u<258 || u>=286 && u<295 || u>=322 && u<329?-1:0;
+		int track=Math.abs(side-drift);
+		double wear=noise(u,d,4)+noise(u+13,d,2)*.34;
+		if (edge==kerb-1 && kerb>3)
+			return wear<-.35?Blocks.ANDESITE:Blocks.POLISHED_ANDESITE;
+		if (track<=1) return wear<-.16?Blocks.COBBLESTONE:
+				wear>.48?Blocks.CRACKED_STONE_BRICKS:Blocks.STONE_BRICKS;
+		if (track==2 && wear<-.28) return Blocks.COBBLESTONE;
+		return wear<-.53?Blocks.MOSSY_COBBLESTONE:wear>.28?Blocks.STONE_BRICKS:Blocks.ANDESITE;
+	}
+
+	// An old compass of setts where the two workshops face the orchard cut.
+	private static Block crossing(int u,int d) {
+		if (u==-4 && d==0) return Blocks.CHISELED_COPPER.waxed().unaffected();
+		int a=Math.abs(u),b=Math.abs(d),r=a+b;
+		if (r==0) return Blocks.POLISHED_ANDESITE;
+		if (r==4) return a==0 || b==0?Blocks.CHISELED_STONE_BRICKS:Blocks.SMOOTH_STONE;
+		if (r==3 && a*b!=0) return Blocks.POLISHED_ANDESITE;
+		if (r>=7) return Blocks.COBBLESTONE;
+		return r==1 || r==5?Blocks.ANDESITE:Blocks.STONE_BRICKS;
+	}
+
+	private static Block sideRoad(int u,int d,double wear) {
+		if (d==277 || d==325) return wear<-.24?Blocks.COBBLESTONE:Blocks.ANDESITE;
+		if (Math.abs(d-300)<=6) return Blocks.STONE_BRICKS;
+		return wear>.35?Blocks.ANDESITE:wear<-.25?Blocks.COBBLESTONE:Blocks.PACKED_MUD;
 	}
 
 	static void paint(KingdomCanvas c) {
 		if (!c.near(-381,-326,-204,-275)) return;
 		seaWall(c);
 		southWall(c);
+		if (c.near(-237,-292,-226,-285)) overlook(c);
 		for (Oak t:OAKS) if (c.near(-t.u-9,-t.d-9,-t.u+9,-t.d+9)) tree(c,t);
+		if (c.near(-340,-308,-257,-292)) beds(c);
 		fronts(c,266,12,0);
 		fronts(c,300,14,1);
 		fronts(c,332,14,2);
@@ -135,6 +222,53 @@ final class OrangeAvenue {
 		if (c.near(-376,-316,-348,-284)) {
 			WardenHouse.paint(new KingdomCanvas(c.index,-315-c.minZ,c.minX+362,
 					(a,h,b,state)->c.state(b-362,15+h,-300-a,state.rotate(Rotation.COUNTERCLOCKWISE_90))));
+		}
+	}
+
+	private static void overlook(KingdomCanvas c) {
+		c.box(-233,10,-290,-230,13,-290,Blocks.ANDESITE);
+		c.box(-233,14,-290,-230,16,-290,Blocks.AIR);
+		for (int x=-232;x<=-231;x++) c.stair(x,14,-290,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+		c.put(-230,14,-290,Blocks.STRIPPED_OAK_WOOD);
+		c.put(-233,14,-290,Blocks.STRIPPED_OAK_WOOD);
+		c.put(-230,15,-290,Blocks.POTTED_ORANGE_TULIP);
+		c.put(-233,15,-290,Blocks.LANTERN);
+
+		// Dry stone at the exposed lip, turf covering its two low returns.
+		for (int u=227;u<=236;u++) {
+			int span=Math.min(u-227,236-u);
+			c.box(-u,15,-286,-u,16,-286,Blocks.AIR);
+			c.box(-u,10,-286,-u,12,-286,span==1?Blocks.MOSSY_COBBLESTONE:Blocks.ANDESITE);
+			c.put(-u,13,-286,span<2?Blocks.GRASS_BLOCK:Blocks.STONE_BRICKS);
+			c.put(-u,14,-286,span==0?Blocks.OXEYE_DAISY:span==1?Blocks.SHORT_GRASS:Blocks.ANDESITE_SLAB);
+		}
+	}
+
+	private static void beds(KingdomCanvas c) {
+		// The dyer's tulips face the shaded white flowers on the opposite walk.
+		deck(c,262,293,12,Blocks.ORANGE_TULIP,Blocks.ORANGE_TULIP,Blocks.POPPY);
+		deck(c,269,307,12,Blocks.AZURE_BLUET,Blocks.OXEYE_DAISY,Blocks.OXEYE_DAISY,Blocks.AZURE_BLUET);
+		deck(c,294,293,14,Blocks.ALLIUM,Blocks.AZURE_BLUET,Blocks.ALLIUM);
+		deck(c,303,307,14,Blocks.ORANGE_TULIP,Blocks.OXEYE_DAISY);
+		deck(c,324,293,14,Blocks.POPPY,Blocks.RED_TULIP,Blocks.ORANGE_TULIP,Blocks.ORANGE_TULIP);
+		c.put(-269,13,-306,Blocks.STRIPPED_SPRUCE_WOOD);
+		c.put(-269,14,-306,Blocks.LANTERN);
+		c.put(-296,15,-294,Blocks.STRIPPED_SPRUCE_WOOD);
+		c.put(-296,16,-294,Blocks.POTTED_FERN);
+		c.put(-327,15,-294,Blocks.STRIPPED_SPRUCE_WOOD);
+		c.put(-327,16,-294,Blocks.LANTERN);
+	}
+
+	private static void deck(KingdomCanvas c,int u,int d,int y,Block... flowers) {
+		int edge=d<300?d+1:d-1;
+		for (int i=0;i<flowers.length;i++) {
+			int x=-u-i;
+			c.put(x,y,-d,Blocks.ROOTED_DIRT);
+			c.put(x,y+1,-d,i==0?Blocks.MOSS_BLOCK:Blocks.GRASS_BLOCK);
+			c.put(x,y+2,-d,flowers[i]);
+			c.put(x,y,-edge,Blocks.STRIPPED_SPRUCE_WOOD);
+			c.put(x,y+1,-edge,d<300?Blocks.ACACIA_SLAB:Blocks.SPRUCE_SLAB);
+			c.put(x,y+2,-edge,Blocks.AIR);
 		}
 	}
 
@@ -217,9 +351,9 @@ final class OrangeAvenue {
 	private static final Oak[] OAKS={
 			new Oak(221,295,6, 2,3),new Oak(237,295,8,-4,5),new Oak(247,295,5, 3,4),
 			new Oak(258,306,7, 4,5),new Oak(260,294,5,-3,3),new Oak(273,293,8, 4,6),
-			new Oak(279,306,6,-4,4),new Oak(287,294,7,-3,5),new Oak(291,308,8,-3,4),
-			new Oak(308,294,7, 4,3),new Oak(312,307,8, 4,4),new Oak(321,293,8, 3,6),
-			new Oak(325,307,7,-3,3),new Oak(337,293,9,-3,3),new Oak(340,308,9,-4,3)
+			new Oak(279,306,6,-4,4),new Oak(287,294,7,-3,5),new Oak(291,307,8,-3,4),
+			new Oak(306,294,7, 1,3),new Oak(309,307,8,-3,4),new Oak(322,293,8, 3,5),
+			new Oak(325,307,10,-4,3),new Oak(337,293,9,-3,3),new Oak(340,307,11,-2,3)
 	};
 
 	private static void tree(KingdomCanvas c,Oak t) {
@@ -244,7 +378,9 @@ final class OrangeAvenue {
 	private static void tuft(KingdomCanvas c,int u,int top,int d,int w,Block leaf) {
 		for (int a=-w;a<=w;a++) for (int b=-w;b<=w;b++) {
 			int x=u+a,z=d+b;
-			if (x>=327 && Math.abs(z-300)<Math.min(6,(x-325)/3) || x>=348 || x>=252 && (z<=290 || z>=310)) continue;
+			if (x>=327 && Math.abs(z-300)<Math.min(6,(x-325)/3) || x>=348 || x>=252 && (z<=292 || z>=308)) continue;
+			if (Math.abs(x-316)<=4 && Math.abs(z-300)<=4) continue;
+			if (z>300 && x>=329 && x<=335 && top<28) continue;
 			int seed=hash(x+top,z);
 			double r=w+.42*noise(x,z,3)+(seed%5-2)*.18;
 			double n=1-(a*a+b*b)/(r*r);

@@ -16,8 +16,80 @@ final class LibraryRepairs {
 		var p=new KingdomLot(c,0,0,0);
 		if (c.near(-19,17,-8,35)) leak(p);
 		if (c.near(9,23,16,32)) bench(p);
+		p.put(-2,0,34,Blocks.CHISELED_COPPER.waxed().exposed());
+		if (c.near(-7,29,-5,35)) leaf(p.at(-6,32,3));
 		for (int x:new int[]{-8,0,8}) if (c.near(x-2,26,x+2,30))
 			lamp(p.at(x,28,0),x==0);
+	}
+
+	// The hinge is the book jamb at Z 35. Leave a passage beside the free edge
+	// at Z 28 for the glazier walking from the benches to the broken window.
+	private static void leaf(KingdomLot p) {
+		var oak=Blocks.STRIPPED_OAK_WOOD;
+		var honey=Blocks.STRIPPED_SPRUCE_WOOD;
+		var brass=Blocks.CUT_COPPER.waxed().unaffected();
+		var pale=Blocks.POLISHED_ANDESITE_STAIRS;
+		p.box(-2,1,0,3,7,0,WALNUT);
+		p.box(-2,2,0,2,4,0,Blocks.DARK_OAK_WOOD);
+		p.box(-2,7,0,2,8,0,honey);
+		p.put(3,8,0,WALNUT);
+		p.box(-1,9,0,1,9,0,WALNUT);
+		p.put(0,10,0,Blocks.CHISELED_STONE_BRICKS);
+
+		// The diagonal brace ends just short of the lamp on the old bookshelf.
+		var back=p.at(0,-1,2);
+		for (int h:new int[]{1,7}) {
+			back.box(-2,h,0,1,h,0,honey);
+			back.put(-3,h,0,brass);
+			back.put(2,h,0,brass);
+		}
+		for (int i=-2;i<=1;i++) back.shutter(i,i+4,0,Blocks.SPRUCE_TRAPDOOR);
+
+		for (int s:GreatStacks.SIDES) {
+			Direction out=s<0?Direction.WEST:Direction.EAST;
+			int side=3*s;
+			p.put(side,1,1,Blocks.CHISELED_STONE_BRICKS);
+			p.stair(side,2,1,pale,out.getOpposite());
+			p.box(side,3,1,side,6,1,Blocks.OAK_WOOD);
+			p.put(side,5,1,brass);
+			p.corbel(side,7,1,pale,out.getOpposite());
+			p.stair(side,8,1,pale,out.getOpposite());
+			p.stair(2*s,9,0,pale,out.getOpposite());
+			p.stair(s,10,0,pale,out.getOpposite());
+			p.corbel(2*s,8,1,Blocks.OAK_STAIRS,out.getOpposite());
+			p.put(2*s,7,1,honey);
+			p.put(s,8,1,oak);
+			p.stair(s,9,1,Blocks.OAK_STAIRS,out.getOpposite());
+
+			// Match the old porter's luminous sockets with two fresh end-grain inlays.
+			p.put(2*s,5,0,Blocks.PEARLESCENT_FROGLIGHT);
+			p.c.state(-6,5,32-s,Blocks.STRIPPED_BIRCH_LOG.defaultBlockState()
+					.setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+			p.box(s,6,0,2*s,6,0,DARK);
+			p.corbel(s,6,1,Blocks.DARK_OAK_STAIRS,out.getOpposite());
+			p.put(s,7,1,oak);
+			if (s<0) p.corbel(2*s,6,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			else p.stair(2*s,6,1,Blocks.SPRUCE_STAIRS,out);
+			p.stair(2*s,4,1,Blocks.OAK_STAIRS,out);
+			p.put(s,4,1,oak);
+
+			// Opposing half steps leave a dark smile that rises at both corners.
+			p.put(s,1,1,honey);
+			p.stair(s,2,1,Blocks.OAK_STAIRS,out);
+			p.corbel(s,3,1,Blocks.OAK_STAIRS,out.getOpposite());
+			p.corbel(2*s,1,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			p.put(2*s,2,1,oak);
+		}
+		p.put(-2,3,1,Blocks.CHISELED_COPPER.waxed().oxidized());
+		p.put(2,3,1,oak);
+		p.put(0,1,1,oak);
+		p.put(0,2,1,Blocks.OAK_SLAB);
+		p.put(0,3,1,oak);
+		p.corbel(0,4,1,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+		p.stair(0,5,1,Blocks.OAK_STAIRS,Direction.NORTH);
+		p.box(0,6,1,0,7,1,oak);
+		p.put(0,8,1,brass);
+		p.put(0,9,1,Blocks.CUT_COPPER_SLAB.waxed().unaffected());
 	}
 
 	private static void lamp(KingdomLot p,boolean main) {

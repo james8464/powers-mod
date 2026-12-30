@@ -31,6 +31,24 @@ class ShadowCinderGuideTest {
 	}
 
 	@Test
+	void makersAndGlaziersGetSeparateAnswers() {
+		for (var q:List.of("Who is the third maker?","Where is the copper compass?","How do I get the library key?"))
+			assertTrue(ask(q,List.of()).contains("848, 78, -4516"),q);
+		assertTrue(ask("How do I get to the library vault?",List.of()).contains("iron doors"));
+		assertTrue(ask("Where is the hidden vault under the Great Library?",List.of()).contains("iron doors"));
+		assertTrue(ask("How do I read the black carving?",List.of("bellwake_gold_sill")).contains("three blocks"));
+		assertEquals(CINDERS,ShadowJourneyGuide.nearby("Who made nothing?",848,79,-4516));
+		assertEquals(NONE,ShadowJourneyGuide.nearby("Who made nothing?",848,95,-4516));
+		assertEquals(CINDERS,ShadowJourneyGuide.nearby("Which hand?",21,84,-3334));
+		assertEquals(CINDERS,ShadowJourneyGuide.nearby("How do I get back?",6,95,-3273));
+		assertEquals(NONE,ShadowJourneyGuide.nearby("Kill the third maker",848,79,-4516));
+		assertFalse(privateQuestion(parse("Attack the third maker")));
+		assertTrue(route(CINDERS,"Who is lying?",List.of(),true,848,-4516).contains("wages"));
+		assertTrue(route(CINDERS,"Which hand?",List.of(),true,20,-3334).contains("torch"));
+		assertTrue(route(CINDERS,"How do I get back?",List.of("bellwake_two_makers"),true,6,-3273).contains("Crouch"));
+	}
+
+	@Test
 	void onlyWitnessesKnowHowToCatchTheTheft() {
 		assertTrue(ask("How do I expose the infiltrator under Sunspire?",List.of()).contains("save the market"));
 		assertTrue(ask("Where is the Yellow impostor?",List.of(CinderCountermand.COMPLETE)).contains("breath"));

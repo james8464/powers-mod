@@ -1,7 +1,9 @@
 package com.powers.companion;
 
 import com.powers.realm.CinderCountermand;
+import com.powers.realm.GlassProof;
 import com.powers.realm.StolenFace;
+import com.powers.realm.VaultIndex;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -10,6 +12,11 @@ import java.util.regex.Pattern;
 final class ShadowCinderGuide {
 	private ShadowCinderGuide() {}
 
+	private static final Pattern MAKERS=Pattern.compile("\\b(?:third maker|glass proof|copper compass|library (?:key|repair|shortcut)"
+			+"|second gate|orange (?:makers?|impost[eo]r|applicants?)|two makers)\\b");
+	private static final Pattern VAULT=Pattern.compile("\\b(?:(?:library|archive) vault|vault (?:in|under|of) (?:the )?(?:great )?library|glazier's tally|black carving)\\b");
+	private static final Pattern INQUIRY=Pattern.compile("(?:who (?:made nothing|is lying)|which (?:one|maker|hand)|how do i (?:accuse|get back)"
+			+"|how do i read (?:it|this)|what (?:do i hold|about the torch)|where is the lever)[?!. ]*");
 	private static final Pattern COURT=Pattern.compile("\\b(?:court of cinders|cinders? (?:court|stairs?|staircase|bridge|throne|crossing)"
 			+"|gold(?:en)? (?:disguise|patrol)|(?:yellow|sunspire)(?:'s)? (?:undercover|(?:secret|hidden) (?:stairs?|staircase|throne|court|entrance)|throne bridge)"
 			+"|(?:secret|hidden) (?:stairs?|staircase|throne(?: room)?|court) (?:at|in|under|beneath) (?:the )?(?:yellow|sunspire))\\b");
@@ -45,7 +52,8 @@ final class ShadowCinderGuide {
 	}
 
 	static boolean matches(String q) {
-		if (!LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
+		if (!MAKERS.matcher(q).find() && !VAULT.matcher(q).find()
+				&& !LODGE.matcher(q).find() && !FACE.matcher(q).find() && !COURT.matcher(q).find() && !FORGERY.matcher(q).find()
 				&& !(YELLOW.matcher(q).find() && WATER.matcher(q).find())) return false;
 		return ShadowOrders.steps(q).size()==1 && !q.matches(".*\\b(?:larkspur|draw ?bridge|water breathing|swim speed|"
 				+"swim faster|recipe|craft|(?:yellow|sunspire) (?:camp|keep|crystal|force ?field)|(?:fake|false) orange (?:tulips?|wool|dye))\\b.*");
@@ -88,7 +96,21 @@ final class ShadowCinderGuide {
 	}
 
 	// Short questions like "which one?" are private only at the encounter.
+	private static boolean street(double x,double z) {
+		return Math.hypot(x-848.5,z+4515.5)<7;
+	}
+
+	private static boolean door(double x,double z) {
+		return Math.hypot(x-3.5,z+3272.5)<6;
+	}
+
+	private static boolean vault(double x,double z) {
+		return x>=8 && x<24 && z>=-3341 && z< -3328;
+	}
+
 	static boolean followUp(String q,double x,double y,double z,boolean next) {
+		if ((next || INQUIRY.matcher(q).matches()) && (y>=78 && y<83 && street(x,z)
+				|| y>=94 && y<100 && door(x,z) || y>=83 && y<89 && vault(x,z))) return true;
 		return y>=65 && y<74 && lodge(x,z) && (next || PORCH.matcher(q).matches())
 				|| y>=35 && y<41 && cells(x,z) && (next || CELLS.matcher(q).matches());
 	}
@@ -115,6 +137,16 @@ final class ShadowCinderGuide {
 	}
 
 	static String route(String q,List<String> log,boolean middle,double x,double z) {
+		boolean workshop=middle && street(x,z), gate=middle && door(x,z), below=middle && vault(x,z);
+		if (VAULT.matcher(q).find() || below && !matches(q)) {
+			if (below && q.contains("lever")) return "West end. Left of the iron doors at 12, 85, -3337. From inside, walk on the plates.";
+			return VaultIndex.guide(log,below);
+		}
+		if (MAKERS.matcher(q).find() || (workshop || gate) && !matches(q)) {
+			if (gate && !q.contains("back") && !MAKERS.matcher(q).find()) return VaultIndex.guide(log,false);
+			return (workshop && q.startsWith("who")?"A thief can borrow a face. Make him earn his wages. ":"")
+					+GlassProof.guide(log,workshop);
+		}
 		boolean porch=middle && lodge(x,z), courtCells=middle && cells(x,z);
 		if (LODGE.matcher(q).find() || porch && !matches(q)) return copyist(q,porch);
 		if (FACE.matcher(q).find() || courtCells && !matches(q)) return watchmen(q,log,courtCells);

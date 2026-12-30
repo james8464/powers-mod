@@ -33,6 +33,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		READING_ROOM(GlassProof.LANDING,Blocks.CHISELED_COPPER.waxed().exposed(),"Great Library · Face west and touch the green copper on the inside of the door. Crouch and touch it empty-handed for the return trip."),
+		HIGH_STREET(GlassProof.STAMP,Blocks.CHISELED_COPPER.waxed().unaffected(),"Coppercross · The library path ends here, between the workshops."),
 		LAKE(StillwaterHollow.LANDING,Blocks.LODESTONE,"Stillwater Hollow. Walk north to the water. Follow the west shore to the split oak. Touch the black seat empty-handed. Crouch and touch it to escape to Emberwatch. Use this lodestone to return."),
 		JETTY(PineRing.LANDING,Blocks.LODESTONE,"Pine Ring. The copper bench on the east bank returns you to the lake."),
 		MAZE(PineCatacombs.ARRIVAL,Blocks.CHISELED_COPPER.waxed().exposed(),"I walked out of this room once. Keep the wall on your right. Count the torches in pairs. Crouch and touch the copper floor to get back."),
@@ -94,6 +96,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
+		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
 		if (path==Path.SHIP) return CopperWardVisit.board(player,source);
 		if (LastCrossing.path(path)) return LastCrossing.valid(player,source,path);
 		if (path==Path.PINES) return source.equals(BULLSEYE) && level.getBlockState(source).is(Blocks.TARGET)
@@ -133,7 +136,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private float facing() {
 		return switch (path) {
 			case SEA -> -90;
-			case MAZE -> 90;
+			case MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;
 			default -> 180;
@@ -150,7 +153,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		}
 		var at=valid() ? RealmTether.landing(p,path.destination,marker) : null;
 		if (at==null || p.teleport(new TeleportTransition(p.level(),at,Vec3.ZERO,
-				facing(),path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
+				facing(),path==Path.READING_ROOM?-25:path==Path.GLEN?-7:-4,TeleportTransition.DO_NOTHING))==null || p.distanceToSqr(at)>.01) {
 			failed(server,id);
 			return;
 		}

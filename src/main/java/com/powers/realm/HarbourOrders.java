@@ -154,7 +154,8 @@ public final class HarbourOrders {
 			var pos=hit.getBlockPos();
 			if (PineLesson.use(player,hand,pos) || LightBenchRite.use(player,hand,pos) || PrismFusion.use(player,hand,pos)) return InteractionResult.SUCCESS;
 			if (hand!=InteractionHand.MAIN_HAND) return BeaconRescue.switchAt(player,pos) || LastCrossing.switchAt(player,pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-			if (WitnessLesson.use(player,pos) || OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
+			if (GlassProof.use(player,pos) || VaultIndex.use(player,pos) || WitnessLesson.use(player,pos)
+					|| OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
 					|| com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
 					|| GreatRegister.gate(player,pos) || GreatRegister.use(player,hand,pos) || ExileRecord.use(player,hand,pos)
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)

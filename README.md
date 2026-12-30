@@ -138,6 +138,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The Pine Ring](docs/quality/furnace-reach.md#five-strikes-in-the-pines)** · Touch the middle archery target at **83, 88, −4523** empty-handed. Follow the lamps north. Practise five Lightning Strikes in one minute with either sword or your own power. Only you see your marks. The south dock takes you back.
 
+**[The Third Maker](docs/quality/the-third-maker.md)** · Between Coppercross’s six workshops, stand on the copper at **848, 78, −4516** and use it empty-handed. Face west, study all three workers and hold crouch on the one who made nothing. Your key links that copper to the inner Library gate at **3, 97, −3273**. Crouch and use either end empty-handed. For the glazier’s secret, take a torch down the stairs at **9, 95, −3325**. Open the iron doors with the lever. Put the torch in your off hand and touch the black carving at **23, 85, −3334**.
+
 **[The Late Step](docs/quality/the-late-step.md)** · In Middleworld, touch the copper beneath the balcony lamp at Violet Lodge **−4, 70, −3126**. Find the room below Yellow’s camp and touch the carved stone beside the orange tulip at **813, 72, −3124**. Both notes are private. Take a full water bucket to the oak sentry at **13, 96, −3265** and answer his riddle to read the curse at the Great Library lectern. Crouch for the hidden page.
 
 **[Stillwater Hollow](docs/quality/stillwater-hollow.md)** · On the Pine Ring jetty, tap the copper bench at **−4341, 80, −550** empty-handed. Walk north and follow the west shore to the split oak. Touch the black seat. Return to the lodestone and use it standing to enter the catacombs. Keep right. Find the torch without a partner, throw the lever and touch the copper tile.

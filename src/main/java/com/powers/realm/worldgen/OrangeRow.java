@@ -87,46 +87,21 @@ final class OrangeRow {
 		p.put(x+1,y+1,z,Blocks.LANTERN);
 	}
 
-	// Projecting brick verge, copper ridge ends and a lighter band of fired tile toward the crown.
-	private static void gable(KingdomLot p,int centre,int radius,int front,int eaves) {
-		for (int u=-radius-1;u<=radius+1;u++) {
-			int x=centre+u,top=eaves+radius+2-Math.abs(u);
-			if (Math.abs(u)<=radius) for (int z:new int[]{-11,front}) {
-				p.box(x,eaves+1,z,x,top-1,z,PLASTER);
-				p.put(x,top-1,z,RED);
-			}
-			for (int z=-12;z<=front+1;z++) {
-				boolean rim=z==-12 || z==front+1;
-				p.put(x,top-1,z,rim?OAK:RED);
-				if (u==0) {
-					p.put(x,top,z,rim?CAP:Blocks.BRICKS);
-					p.put(x,top+1,z,Blocks.BRICK_SLAB);
-				} else {
-					Block tile=rim || Math.abs(u)>radius ? Blocks.BRICK_STAIRS :
-							Math.abs(u)==radius ? Blocks.ACACIA_STAIRS : Blocks.SMOOTH_RED_SANDSTONE_STAIRS;
-					p.stair(x,top,z,tile,u<0?Direction.EAST:Direction.WEST);
-				}
-			}
-		}
-	}
-
 	private static void orangery(KingdomLot p) {
 		room(p,-5,5,-11,-1,5);
-		gable(p,0,5,-1,5);
+		OrangeShopfronts.gable(p,0,5,-1,5);
 		for (int s:SIDES) {
-			window(p.at(3*s,-1,0),2,Blocks.STAINED_GLASS_PANE.yellow());
-			p.put(2*s,1,0,Blocks.CUT_RED_SANDSTONE);
-			p.put(s,4,0,Blocks.SMOOTH_RED_SANDSTONE_SLAB);
-			p.box(s*5,1,0,s*5,4,0,Blocks.QUARTZ_PILLAR);
-			p.corbel(s*5,5,0,Blocks.SMOOTH_QUARTZ_STAIRS,Direction.NORTH);
 			p.box(s*5,1,-7,s*5,3,-5,Blocks.AIR);
 			p.box(s*5,4,-7,s*5,4,-5,RED);
 			sideWing(p,s);
 		}
 		threshold(p,CLAY,Blocks.DARK_OAK_DOOR);
-		p.put(0,4,0,CLAY);
-		p.box(-5,5,0,5,5,0,PLASTER);
+		OrangeShopfronts.citrus(p);
 		p.box(-4,5,-6,4,5,-6,OAK);
+		for (int x:new int[]{-4,4}) {
+			p.corbel(x,4,-6,Blocks.DARK_OAK_STAIRS,x<0?Direction.WEST:Direction.EAST);
+			p.box(x,5,-10,x,5,-2,OAK);
+		}
 		light(p,0,5,-6);
 		for (int z:new int[]{-1,-11}) {
 			for (int x=-3;x<=3;x++) {
@@ -170,6 +145,17 @@ final class OrangeRow {
 		p.box(-8,1,-7,-7,1,-6,Blocks.CARPET.white());
 		p.box(-8,1,-3,-6,2,-3,Blocks.BOOKSHELF);
 		p.put(-7,3,-3,Blocks.POTTED_CORNFLOWER);
+		p.put(-6,4,-3,Blocks.IRON_CHAIN);
+		p.hanging(-6,3,-3);
+		p.box(-6,5,-3,-6,6,-3,RED);
+		p.put(7,1,-3,Blocks.ACACIA_PLANKS);
+		p.put(6,2,-3,Blocks.POTTED_AZALEA);
+		p.put(7,2,-3,Blocks.FLOWER_POT);
+		p.at(6,-3,2).workstation(0,1,0,Blocks.BARREL);
+		p.put(0,4,-10,OAK);
+		p.corbel(-1,4,-10,Blocks.SPRUCE_STAIRS,Direction.EAST);
+		p.corbel(1,4,-10,Blocks.SPRUCE_STAIRS,Direction.WEST);
+		p.workstation(0,3,-10,Blocks.SPRUCE_SHELF);
 	}
 
 	// The west wing is roofed in acacia. To the east the same rafters hold glass.
@@ -228,7 +214,7 @@ final class OrangeRow {
 		p.box(0,7,-3,0,11,-1,Blocks.QUARTZ_PILLAR);
 		p.box(1,7,-3,9,10,-3,PLASTER);
 		p.box(0,11,-3,9,11,-3,RED);
-		gable(p,-5,4,-1,11);
+		OrangeShopfronts.gable(p,-5,4,-1,11);
 		// The eastern roof turns through ninety degrees and stops short of the balcony.
 		for (int z=-12;z<=-2;z++) {
 			int y=14-Math.abs(z+7)/2;
@@ -240,26 +226,21 @@ final class OrangeRow {
 		}
 		p.box(-1,11,-11,-1,12,-3,PLASTER);
 		p.box(-1,13,-11,-1,13,-3,RED);
-		for (int h:new int[]{2,8}) {
-			for (int x=-7;x<=-3;x++) {
-				if (x==-5) p.box(x,h,-1,x,h+2,-1,Blocks.QUARTZ_PILLAR);
-				else for (int y=h;y<h+3;y++) p.across(x,y,-1,y==h?Blocks.GLASS_PANE:MINT);
-				p.put(x,h-1,0,Blocks.SMOOTH_QUARTZ_SLAB);
-			}
-			for (int x:new int[]{-8,-2}) {
-				p.box(x,h-1,0,x,h+2,0,RED);
-				p.corbel(x,h+3,0,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
-			}
-		}
-		p.box(-6,12,-1,-4,13,-1,Blocks.STAINED_GLASS.lime());
-		p.put(-5,13,-1,Blocks.VERDANT_FROGLIGHT);
-		p.put(-5,14,-1,Blocks.STAINED_GLASS.lime());
-		p.box(-7,11,0,-3,11,0,OAK);
-		window(p.at(5,-1,0),2,MINT);
+		OrangeShopfronts.dispensary(p);
 		readingPorch(p);
 
 		// A herb counter under the front window and small drawers beneath the stair.
-		p.box(-8,1,-2,-3,1,-2,Blocks.SPRUCE_PLANKS);
+		for (int x:new int[]{-8,-2,6}) p.box(x,5,-10,x,5,-2,OAK);
+		p.box(-8,5,-6,-2,5,-6,RED);
+		for (int x:new int[]{-8,-2}) {
+			p.box(x,2,-2,x,4,-2,OAK);
+			p.corbel(x,4,-3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		}
+		p.box(-6,4,-6,-5,4,-6,Blocks.SPRUCE_SLAB);
+		for (int x:new int[]{-7,-4}) p.put(x,4,-6,Blocks.SPRUCE_PLANKS);
+		p.put(-7,3,-6,Blocks.HANGING_ROOTS);
+		p.put(-4,3,-6,Blocks.HANGING_ROOTS);
+		p.box(-8,1,-2,-2,1,-2,Blocks.SPRUCE_PLANKS);
 		p.put(-7,2,-2,Blocks.POTTED_RED_MUSHROOM);
 		p.put(-5,2,-2,Blocks.POTTED_FERN);
 		p.put(-4,2,-2,Blocks.POTTED_BROWN_MUSHROOM);
@@ -283,6 +264,11 @@ final class OrangeRow {
 		p.box(-8,1,-4,-7,1,-4,Blocks.CARPET.lime());
 		p.box(8,1,-9,8,2,-7,Blocks.BOOKSHELF);
 		p.put(8,3,-8,Blocks.POTTED_RED_TULIP);
+		p.at(8,-9,1).workstation(0,2,0,Blocks.BIRCH_SHELF);
+		p.box(8,4,-9,8,4,-7,Blocks.ACACIA_SLAB);
+		p.box(-7,11,-8,-1,11,-8,OAK);
+		p.box(-5,11,-10,-5,11,-2,OAK);
+		p.box(-5,12,-5,-5,15,-5,RED);
 		p.box(3,1,-2,6,1,-2,Blocks.SPRUCE_PLANKS);
 		p.put(3,2,-2,Blocks.POTTED_DANDELION);
 		p.put(6,2,-2,Blocks.POTTED_WHITE_TULIP);
@@ -330,7 +316,6 @@ final class OrangeRow {
 			p.box(x,1,0,x,5,0,Blocks.QUARTZ_PILLAR);
 			p.corbel(x,5,-1,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
 			p.put(x,7,0,CAP);
-			p.put(x,8,0,x==1?Blocks.LANTERN:Blocks.POTTED_FERN);
 			for (int z=-2;z<=-1;z++) p.at(x,z,1).across(0,7,0,Blocks.DARK_OAK_FENCE);
 		}
 		for (int x=2;x<=8;x++) p.across(x,7,0,Blocks.DARK_OAK_FENCE);
@@ -344,6 +329,7 @@ final class OrangeRow {
 		p.put(8,7,-2,Blocks.BOOKSHELF);
 		p.put(8,8,-2,Blocks.POTTED_FERN);
 		p.put(6,7,-1,Blocks.OAK_SLAB);
+		OrangeShopfronts.canopy(p);
 	}
 
 	// The ovens and dining room have separate roofs. Dough can be carried across the
@@ -356,8 +342,8 @@ final class OrangeRow {
 		for (int s:SIDES) {
 			int centre=s*6,inner=s*3,front=s<0?-1:-2;
 			room(p,centre-3,centre+3,-11,front,5);
-			gable(p,centre,3,front,5);
-			window(p.at(centre,front,0),2,Blocks.STAINED_GLASS_PANE.yellow());
+			OrangeShopfronts.gable(p,centre,3,front,5);
+			OrangeShopfronts.bay(p,centre,front,Blocks.STAINED_GLASS_PANE.yellow());
 			window(p.at(centre,-11,2),2,Blocks.STAINED_GLASS_PANE.orange());
 			window(p.at(9*s,-6,s>0?3:1),2,Blocks.STAINED_GLASS_PANE.orange());
 			for (int z:new int[]{-11,front}) {
@@ -411,14 +397,13 @@ final class OrangeRow {
 		for (int x:new int[]{-8,-5}) {
 			p.workstation(x,1,-10,x==-8?Blocks.FURNACE:Blocks.SMOKER);
 			p.box(x,4,-10,x,x==-8?10:12,-10,Blocks.BRICKS);
-			p.put(x,x==-8?11:13,-10,Blocks.BRICK_SLAB);
 		}
 		p.workstation(-7,1,-10,Blocks.BARREL);
 		for (int x=-8;x<=-5;x++) p.corbel(x,3,-9,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
 		p.put(-7,4,-9,Blocks.FLOWER_POT);
 		p.put(-6,4,-9,Blocks.POTTED_RED_MUSHROOM);
-		p.at(-8,-9,3).workstation(0,1,0,Blocks.BARREL);
-		p.put(-8,2,-9,Blocks.CARPET.white());
+		p.at(-8,-5,3).workstation(0,1,0,Blocks.BARREL);
+		p.put(-8,2,-5,Blocks.CARPET.white());
 		p.box(-8,1,-3,-8,2,-2,Blocks.HAY_BLOCK);
 		p.put(-8,1,-4,Blocks.WATER_CAULDRON);
 		p.box(-6,1,-5,-6,1,-3,Blocks.BIRCH_PLANKS);
@@ -439,7 +424,23 @@ final class OrangeRow {
 		berth(p,7,1,-10,Blocks.BED.orange());
 		p.box(5,1,-9,6,1,-8,Blocks.CARPET.orange());
 		p.box(7,3,-10,8,3,-10,Blocks.OAK_SLAB);
-		p.box(4,1,0,8,1,0,Blocks.MOSS_BLOCK);
-		for (int x:new int[]{4,6,8}) p.put(x,2,0,x==6?Blocks.ORANGE_TULIP:Blocks.AZURE_BLUET);
+		OrangeShopfronts.bakery(p);
+		p.box(-8,0,-9,-4,0,-7,Blocks.POLISHED_ANDESITE);
+		p.box(-7,0,-8,-5,0,-7,Blocks.SMOOTH_STONE);
+		for (int x:new int[]{-8,-5}) {
+			p.put(x,2,-10,Blocks.CHISELED_TUFF_BRICKS);
+			p.corbel(x,4,-9,Blocks.BRICK_STAIRS,Direction.NORTH);
+			p.box(x,5,-9,x,6,-9,Blocks.BRICKS);
+		}
+		p.box(-7,2,-10,-6,2,-10,Blocks.MUD_BRICKS);
+		p.workstation(-6,1,-10,Blocks.SMOKER);
+		p.box(4,4,-10,8,4,-10,Blocks.SPRUCE_PLANKS);
+		p.box(4,4,-9,4,4,-7,Blocks.DARK_OAK_SLAB);
+		p.box(8,4,-9,8,4,-7,Blocks.DARK_OAK_SLAB);
+		p.box(5,1,-3,7,1,-3,Blocks.SPRUCE_PLANKS);
+		p.put(5,2,-3,Blocks.POTTED_WHITE_TULIP);
+		p.put(6,2,-3,Blocks.CARPET.orange());
+		p.at(7,-3,2).workstation(0,1,0,Blocks.BARREL);
+		p.put(7,2,-3,Blocks.FLOWER_POT);
 	}
 }
