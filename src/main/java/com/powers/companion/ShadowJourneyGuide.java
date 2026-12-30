@@ -24,7 +24,9 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
-			+"|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+			+"|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+	private static final Pattern TIDE=Pattern.compile("\\b(?:sea temple|tide keeper|reef landing|drowned (?:vault|court)|diver'?s charm"
+			+"|keeper'?s chest|(?:library|green) (?:switch|lever)|coral (?:dive|landing)|green crystal (?:keeper|gift|shrine|temple))\\b");
 	private static final Pattern RIVER=Pattern.compile("\\b(?:(?:green|elderbough)(?:'s)? (?:river|boat|jetty|court|library|docks?|watchtower|treetop|landing|crossing)"
 			+"|(?:boat|river|crossing|sail|row|paddle|boat ride) (?:from yellow )?(?:to|into|for) (?:the )?(?:green|elderbough)"
 			+"|birch (?:hollow|canal)|(?:canopy|river) (?:court|landing|passage)|yellow (?:boat|canal)|treetop library)\\b");
@@ -81,12 +83,31 @@ final class ShadowJourneyGuide {
 				&& (z<=-1584 || Math.abs(x-1496.5)<17);
 	}
 
+	private static boolean inReef(double x,double z) {
+		return Math.abs(x-3160.5)<=192 && Math.abs(z-8.5)<=192;
+	}
+
+	static String tide(String question,List<String> log,boolean middle,double x,double y,double z) {
+		String q=normalize(question);
+		if (!middle || !inReef(x,z))
+			return "Green’s library. Behind the west shelves, climb down at 1428, 109, -1642. Sneak and use the lever empty-handed.";
+		boolean home=q.matches(".*\\b(?:back|out|exit|home|leave|jetty|return)\\b.*");
+		if (y>=142) return "Down the east or west ladder at 3199 or 3121, Y 142, Z 7. The emerald is under the chest below.";
+		if (z>=143 && x<3145 && !home) return "West through the black cave. Touch the button at 3092, 68, 173 empty-handed. Swim north before the charm wears off.";
+		if ((z>67 || y<89 && y>0) && !home)
+			return "Take the south stairs at 3160, 65, 136. Or swim straight up the falls. The air pocket behind them might save you.";
+		if (home || log.contains(com.powers.realm.TideKeeper.GIFT))
+			return "Back to the jetty? Touch the emerald at 3160, 94, 8 with Green or an empty hand. It won’t take the crystal.";
+		if (com.powers.realm.TideKeeper.heard(log)) return "You have your name. Take Green from the chest at 3160, 96, 8 with an empty hand.";
+		return "The keeper collects names. Touch the southwest bell at 3132, 92, 37 empty-handed. Then try the central chest.";
+	}
+
 	static String river(String question,boolean middle,double x,double y,double z) {
 		String q=normalize(question);
 		boolean court=q.contains("court") || q.contains("treetop") || q.contains("library");
 		if (middle && x>=1425 && x<1519 && z>=-1654 && z<=-1480) {
 			if (x<1450 && y>=103 && z< -1624)
-				return y<108 ? "The little switch by the shelves is yours. The ladder out is on the north wall."
+				return y<108 ? "Sneak and touch that lever empty-handed for the sea temple. The ladder out is on the north wall."
 						: "A respectable library. So naturally they hid a ladder behind the western shelves. Try 1428, 109, -1642.";
 			if (z> -1583 && !court) return "North, down the long channel. Aim between the two green roofs. Leave the boat beside the timber jetty.";
 			if (z< -1624 && y>=106) return "Cross west. The bridge dips, then climbs to two oak doors. The books hide more than royal gossip.";
@@ -98,10 +119,24 @@ final class ShadowJourneyGuide {
 		return "Bring a plain boat to 834, 81, -3184 in Middleworld. Down the birch steps, north under the lamp. Each rider taps it empty-handed. Stay seated.";
 	}
 
+	static String route(Topic topic,String question,List<String> log,boolean middle,double x,double z) {
+		if (topic == Topic.SWORD_WATCH) return sword(question,log);
+		if (topic == Topic.FAVOURS) return favours(question,log);
+		if (topic == Topic.BORROWED_LIGHT) return com.powers.realm.FerrymanLamp.guide(log);
+		if (topic == Topic.TIDE) return tide(question,log,middle,x,0,z);
+		if (topic == Topic.RIVER) return river(question,middle,x,0,z);
+		if (topic == Topic.BEACON) return beacon(question,log,middle,x,z);
+		if (topic == Topic.MEADOW) return meadow(question,log,middle,x,z);
+		if (topic == Topic.PIG_TRAIL) return com.powers.realm.PigTrail.guide(log);
+		if (topic == Topic.PRISMS) return com.powers.realm.SecondColour.guide(log);
+		return null;
+	}
+
 	static Topic topic(String q,boolean asking) {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
 				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
+				: TIDE.matcher(q).find() ? Topic.TIDE
 				: RIVER.matcher(q).find() ? Topic.RIVER
 				: LAMP.matcher(q).find() ? Topic.BORROWED_LIGHT
 				: MEADOW.matcher(q).find() ? Topic.MEADOW : BEACON.matcher(q).find() ? Topic.BEACON : Topic.NONE;
@@ -117,6 +152,9 @@ final class ShadowJourneyGuide {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
+		if (inReef(x,z) && (next || q.matches("(?:which (?:name|bell|lamp|way|chest|stairs)|how do (?:i|we) (?:get (?:out|back|up|home)|leave)"
+				+"|where (?:is|are) (?:the )?(?:stairs|cave|bell|button|chest|keeper|emerald|ladder)|why (?:is|won't) (?:the )?chest (?:open|empty))[?!. ]*")))
+			return Topic.TIDE;
 		if (onRiver(x,y,z) && (next || q.matches("(?:why (?:won't|wont|doesnt|doesn't) (?:it|this|the boat) (?:go|move|work)"
 				+"|which (?:way|light|boat|tree)|where (?:is|are) the (?:stairs|ladder|books|shelves|docks?|library|lever))[?!. ]*")))
 			return Topic.RIVER;
@@ -154,6 +192,7 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.TIDE) return tide(question,PlayerPowers.get(owner).realmMemories(),middle,x,y,z);
 		if (t==Topic.RIVER) return river(question,middle,x,y,z);
 		if (t==Topic.BORROWED_LIGHT) return com.powers.realm.LightBenchRite.liveGuide(owner);
 		if (t==Topic.BEACON && middle && inLab(x,z) && y>=85 && y<108) {

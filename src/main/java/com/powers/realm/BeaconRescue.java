@@ -9,7 +9,6 @@ import com.powers.protection.PowerProtection;
 import com.powers.realm.worldgen.BeaconSewer;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.time.TemporalClocks;
-import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,9 +21,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.IdentityHashMap;
@@ -88,7 +85,7 @@ public final class BeaconRescue {
 		if (!(player instanceof ServerPlayer p)) return true;
 		if (!p.getMainHandItem().isEmpty()) return hint(p,"Use an empty hand.");
 		var visit=ACTIVE.get(p);
-		if (!ready(p) || !visible(p,pos) || !OrangeInquiry.allowed(p,pos) || !PowerProtection.mayRitual(p,p.level(),p.blockPosition())) return true;
+		if (!ready(p) || !RealmTether.visible(p,pos) || !OrangeInquiry.allowed(p,pos) || !PowerProtection.mayRitual(p,p.level(),p.blockPosition())) return true;
 		if (visit!=null && visit.last.distanceToSqr(p.position())>25) {
 			visit.end(p);
 			return hint(p,"You left the trail. Start again at the sewer stairs.");
@@ -111,16 +108,6 @@ public final class BeaconRescue {
 			return true;
 		}
 		return visit.pull(p,pos);
-	}
-
-	private static boolean visible(ServerPlayer p,BlockPos pos) {
-		var l=p.level();
-		var eye=p.getEyePosition();
-		var shape=l.getBlockState(pos).getShape(l,pos);
-		if (shape.isEmpty()) return false;
-		var point=shape.bounds().getCenter().add(pos.getX(),pos.getY(),pos.getZ());
-		return LoadedChunks.insideWorld(l,new AABB(eye,point).inflate(.01))
-				&& l.clip(new ClipContext(eye,point,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getBlockPos().equals(pos);
 	}
 
 	private boolean pull(ServerPlayer p,BlockPos pos) {

@@ -7,7 +7,11 @@ import static net.minecraft.core.Direction.EAST;
 import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.WEST;
 import static net.minecraft.world.level.block.Blocks.AIR;
-import static net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ_STAIRS;
+import static net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE_STAIRS;
+import static net.minecraft.world.level.block.Blocks.ANDESITE_STAIRS;
+import static net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICK_SLAB;
+import static net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICK_STAIRS;
+import static net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS;
 import static net.minecraft.world.level.block.Blocks.STONE_BRICK_WALL;
 import static net.minecraft.world.level.block.Blocks.OAK_FENCE;
 import static net.minecraft.world.level.block.Blocks.ANDESITE;
@@ -107,12 +111,24 @@ final class RiverSteps {
 			for (int a=5;a<=11;a++) for (int z=315;z<=328;z++) {
 				if (a>=7 && z<327) continue;
 				int x=336+s*a;
-				boolean pier=(z==317 || z==322 || z==328) && a==6 || z==327 && a==11;
-				if (pier) c.box(x,-6,z,x,2,z,MOSSY_COBBLESTONE);
-				c.put(x,3,z,z==328 || a==5?COBBLESTONE:ANDESITE);
-				if (z==315) c.stair(x,4,z,SMOOTH_QUARTZ_STAIRS,NORTH);
-				else if (z==328 && a==11) c.put(x,4,z,STONE_BRICK_WALL);
+				// Chamfer the outside ends. The knees sit on oak piles, with wet
+				// masonry beneath the boat-side flags and a timber rubbing strip.
+				if (z==328 && (a==11 || a==5)) continue;
+				boolean pier=a==5 && (z==317 || z==322 || z==327)
+						|| z==328 && (a==6 || a==10) || z==327 && a==11;
+				c.put(x,2,z,z==328 || a==5?MOSSY_COBBLESTONE:STONE_BRICKS);
+				c.put(x,3,z,z==328?STRIPPED_SPRUCE_WOOD:a==5?COBBLESTONE:ANDESITE);
+				if (pier) {
+					c.box(x,-7,z,x,3,z,DARK_OAK_LOG);
+					c.put(x,2,z,DARK_OAK_WOOD);
+				}
+				if (z==315) c.stair(x,4,z,SMOOTH_SANDSTONE_STAIRS,NORTH);
+				else if (z==327 && a==11) c.put(x,4,z,STONE_BRICK_WALL);
 				else if (z==328 && a==6) c.put(x,4,z,OAK_FENCE);
+				else if (z==328 && a==10) {
+					c.put(x,4,z,STRIPPED_OAK_WOOD);
+					c.put(x,5,z,LANTERN);
+				}
 			}
 		}
 	}
@@ -123,16 +139,16 @@ final class RiverSteps {
 			for (int x=335;x<=337;x++) {
 				c.box(x,y+1,z,x,y+4,z,AIR);
 				c.put(x,y-1,z,MOSSY_COBBLESTONE);
-				if (y>CanopyRiver.stair(z+1)) c.stair(x,y,z,
-						x==335 && (z==306 || z==305 || z==293)?MOSSY_COBBLESTONE_STAIRS:COBBLESTONE_STAIRS,NORTH);
-				else c.put(x,y,z,x==336?DIRT_PATH:x==335?ANDESITE:COBBLESTONE);
+				if (y>CanopyRiver.stair(z+1)) c.stair(x,y,z,tread(x,z),NORTH);
+				else c.put(x,y,z,x==336?z==300 || z==289?DIRT_PATH:ANDESITE:x==335?COBBLESTONE:STONE_BRICKS);
 			}
 			for (int s:new int[]{-1,1}) {
 				int x = 336+s*2;
 				boolean high=z==310 || z==300 || z==290;
 				c.box(x,Math.max(-4,y-7),z,x,y,z,COBBLESTONE);
 				c.put(x,y,z,high?OAK_LOG:MOSSY_COBBLESTONE);
-				c.put(x,y+1,z,high?STRIPPED_OAK_WOOD:COBBLESTONE_SLAB);
+				c.put(x,y+1,z,high?STRIPPED_OAK_WOOD:
+						s<0 && z>=303 || s>0 && z<=297?MOSSY_STONE_BRICK_SLAB:COBBLESTONE_SLAB);
 				if (high) c.put(x,y+2,z,LANTERN);
 				if (z==309 || z==308 || z==304 || z==298 || z==292 || z==291) {
 					int b=x+s;
@@ -142,6 +158,14 @@ final class RiverSteps {
 				}
 			}
 		}
+	}
+
+	// Smooth centre from foot traffic. The two stone repairs overlap for a single tread.
+	private static Block tread(int x,int z) {
+		if (x==336) return z==299 || z==302 || z==310?COBBLESTONE_STAIRS:ANDESITE_STAIRS;
+		if (x==335 && z>=305 || x==337 && z<=295) return MOSSY_COBBLESTONE_STAIRS;
+		if (x==335 && z>=298 || x==337 && z<=298) return z==298?MOSSY_STONE_BRICK_STAIRS:STONE_BRICK_STAIRS;
+		return COBBLESTONE_STAIRS;
 	}
 
 	private static void lowRoad(KingdomCanvas c) {

@@ -97,6 +97,49 @@ class CanopyRiverTest {
 		assertTrue(at(1469,83,-1632).is(Blocks.WATER_CAULDRON));
 	}
 
+	@Test void reedsHaveWaterAndTheBoatCanStillPassOnEitherSide() {
+		for (int z=334;z<=390;z++) for (int x=332;x<=340;x++) {
+			water(1160+x,66,z-1912);
+			clear(1160+x,67,z-1912);
+			clear(1160+x,68,z-1912);
+		}
+		for (int side:new int[]{-1,1}) {
+			for (int a=3;a<=4;a++) for (int z=318;z<=331;z++) {
+				int x=1496+side*a;
+				water(x,66,z-1912);
+				for (int y=67;y<=69;y++) clear(x,y,z-1912);
+			}
+			int z=(side<0?347:367)-1912;
+			int x=side<0?1490:1503;
+			assertTrue(at(x,66,z).is(Blocks.GRASS_BLOCK) && at(x,67,z).is(Blocks.SUGAR_CANE));
+			water(x-side,66,z);
+			assertTrue(at(x-side,67,z).is(Blocks.LILY_PAD));
+			assertTrue(at(1496+side*10,66,328-1912).is(Blocks.DARK_OAK_WOOD));
+			assertTrue(at(1496+side*10,69,328-1912).is(Blocks.LANTERN));
+		}
+	}
+
+	@Test void courtsLeaveRoomForTheBoatmenAndPotters() {
+		for (int x=330;x<=342;x++) for (int z=312;z<=314;z++) walk(1160+x,68,z-1912);
+		for (int z=288;z>=282;z--) for (int x=335;x<=337;x++) walk(1160+x,84,z-1912);
+		for (int z=274;z<=278;z++) walk(1481,84,z-1912);
+		for (int z=278;z<=282;z++) walk(1480,84,z-1912);
+		for (int x=321;x<=324;x++) walk(1160+x,84,282-1912);
+		for (int x=295;x<=298;x++) walk(1160+x,80,277-1912);
+		assertTrue(at(1455,82,278-1912).is(Blocks.POTTED_OAK_SAPLING));
+		assertTrue(at(1496,73,305-1912).is(Blocks.ANDESITE_STAIRS));
+		assertTrue(at(1495,78,298-1912).is(Blocks.MOSSY_STONE_BRICK_STAIRS));
+		assertTrue(at(1506,85,281-1912).is(Blocks.LILY_PAD));
+		water(1506,84,281-1912);
+		for (int x=342;x<=350;x++) for (int z=280;z<=286;z++) {
+			int a=1160+x,b=z-1912;
+			if (at(a,84,b).getFluidState().isEmpty()) continue;
+			assertTrue(at(a,83,b).is(Blocks.CLAY));
+			for (var dir:net.minecraft.core.Direction.Plane.HORIZONTAL)
+				assertTrue(!at(a+dir.getStepX(),84,b+dir.getStepZ()).isAir(),"Leaking lily pool");
+		}
+	}
+
 	@Test void theOldMoatRunsThroughTheRootVault() {
 		for (int t=239;t<=258;t++) {
 			water(1160+258,62,-1912+t);

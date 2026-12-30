@@ -47,13 +47,18 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 /** Real server pilots have no input client. Feed the hull positions that client would own after launch. */
 public final class CanopyPassageGameTests {
-	@GameTest
+	@GameTest(maxTicks=300)
 	public void twoBoatsTakeSeparateDropsAndKeepTheirOwnCrews(GameTestHelper h) {
 		var level=channel(h);
-		// The dimension has no resident players. Allow its entity sections to become visible first.
+		// Entity ticking needs a two-chunk apron at both ends. A headless server can
+		// spend its entire tick budget before the generation workers finish those neighbours.
+		for (var pos:List.of(LAMP,SPLASH)) {
+			for (int i=-2;i<=2;i++) for (int j=-2;j<=2;j++)
+				level.getChunk((pos.getX()>>4)+i,(pos.getZ()>>4)+j);
+		}
 		h.startSequence()
 				.thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(LAMP) && level.isPositionEntityTicking(SPLASH),
-						"Waiting for the boat and its landing chunk"))
+						"Mooring ticking="+level.isPositionEntityTicking(LAMP)+", pool ticking="+level.isPositionEntityTicking(SPLASH)))
 				.thenExecute(()->crossTogether(h,level))
 				.thenSucceed();
 	}

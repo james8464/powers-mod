@@ -43,6 +43,7 @@
 			"com.powers.realm.BeaconRescueGameTests",
 			"com.powers.realm.LightBenchRiteGameTests",
 			"com.powers.realm.FerrymanLampGameTests",
+			"com.powers.realm.TideKeeperGameTests",
 			"com.powers.realm.CanopyPassageGameTests",
 			"com.powers.realm.BeaconSalmonGameTests",
 			"com.powers.realm.MeadowGuideGameTests",

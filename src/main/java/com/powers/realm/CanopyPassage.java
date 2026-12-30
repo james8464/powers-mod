@@ -1,10 +1,6 @@
 package com.powers.realm;
 
 import com.powers.fx.PowerFx;
-import com.powers.mind.BodyProxyKind;
-import com.powers.mind.BodyProxyManager;
-import com.powers.mind.MindSessionManager;
-import com.powers.player.PlayerPowers;
 import com.powers.power.MagicUseGate;
 import com.powers.power.crystals.RealmWaystep;
 import com.powers.power.state.EntityFreezeController;
@@ -39,7 +35,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 import static com.powers.realm.worldgen.BirchHollow.ANCHOR;
@@ -272,15 +267,15 @@ public final class CanopyPassage {
 
 	private static final class Rider {
 		final ServerPlayer p;
-		final UUID id,session,body;
+		final UUID id;
+		final RealmTether tether;
 		final Vec3 origin;
 		boolean agreed,finished;
 
 		Rider(ServerPlayer player) {
 			p=player;
 			id=p.getUUID();
-			session=MindSessionManager.activeFor(id).map(MindSessionManager.Session::id).orElse(null);
-			body=BodyProxyManager.bodyIdForOwner(id);
+			tether=RealmTether.capture(p);
 			origin=p.position();
 		}
 
@@ -290,12 +285,7 @@ public final class CanopyPassage {
 					|| p.getVehicle()!=route.boat || p.isVehicle() || !MagicUseGate.ongoingAllowed(p)
 					|| p.distanceToSqr(origin)>1.44 || p.distanceToSqr(route.boat)>4
 					|| RealmWaystep.channeling(id) || TravelChunkLoader.busy(id) && !(loading && TravelChunkLoader.owns(id,ROUTE))) return false;
-			var current=MindSessionManager.activeFor(id).orElse(null);
-			var saved=PlayerPowers.get(p).mindBody();
-			if (!Objects.equals(body,BodyProxyManager.bodyIdForOwner(id))) return false;
-			return session==null ? current==null && body==null && saved==null
-					: current!=null && session.equals(current.id()) && current.kind()==MindSessionManager.Kind.REALM
-					&& body!=null && saved!=null && saved.proxyKind()==BodyProxyKind.REALM;
+			return tether.matches(p);
 		}
 
 		boolean open(Boat boat) {

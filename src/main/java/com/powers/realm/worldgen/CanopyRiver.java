@@ -14,6 +14,7 @@ import static net.minecraft.world.level.block.Blocks.FERN;
 import static net.minecraft.world.level.block.Blocks.GRAVEL;
 import static net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE;
 import static net.minecraft.world.level.block.Blocks.MOSS_CARPET;
+import static net.minecraft.world.level.block.Blocks.MOSS_BLOCK;
 import static net.minecraft.world.level.block.Blocks.MUD;
 import static net.minecraft.world.level.block.Blocks.SHORT_GRASS;
 import static net.minecraft.world.level.block.Blocks.WATER;
@@ -70,8 +71,15 @@ public final class CanopyRiver {
 		} else if (top<=5 && wet(x,z)) {
 			double sand=noise(x,z,5);
 			Block cap=sand>.52?COARSE_DIRT:sand>-.25?GRAVEL:seed%9==0?MOSSY_COBBLESTONE:ANDESITE;
-			if (top==3 || sand>.13) c.put(x,top,z,cap);
-			if (top==3 && sand>.38 && seed%11==0) c.put(x,top+1,z,MOSS_CARPET);
+			if (top==3 && !built(x,z)) {
+				// The flood line exposes mud and roots between gravel bars.
+				double damp=noise(x+14,z+49,4);
+				if (damp<.25) cap=damp<-.42?MUD:damp<-.15?MOSSY_COBBLESTONE:MOSS_BLOCK;
+				c.put(x,top,z,cap);
+				c.put(x,top-1,z,damp>.18?ANDESITE:MUD);
+				if (seed%5==0 && damp<-.15) c.put(x,top+1,z,MOSS_CARPET);
+				else if (seed%3==0 && cap==MOSS_BLOCK) c.put(x,top+1,z,FERN);
+			} else if (top==3 || sand>.13) c.put(x,top,z,cap);
 		} else if (!built(x,z) && top>=4 && seed%7==0) {
 			c.put(x,top+1,z,seed%19==0?AZURE_BLUET:seed%5==1?FERN:SHORT_GRASS);
 		}
@@ -142,6 +150,7 @@ public final class CanopyRiver {
 
 	static void paint(KingdomCanvas c) {
 		if (!c.near(208,185,440,498)) return;
+		RiverGarden.paint(c);
 		CanopyWood.paint(c);
 		RiverSteps.paint(c);
 		RiverWatch.paint(c);

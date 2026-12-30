@@ -1,9 +1,6 @@
 package com.powers.realm;
 
 import com.powers.PowersItems;
-import com.powers.mind.BodyProxyKind;
-import com.powers.mind.BodyProxyManager;
-import com.powers.mind.MindSessionManager;
 import com.powers.player.PlayerPowers;
 import com.powers.power.MagicUseGate;
 import com.powers.power.crystals.RealmWaystep;
@@ -36,7 +33,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 
 /** A southward step off the balcony, with the real pool underneath if the crossing fails. */
@@ -48,15 +44,14 @@ public final class SnowReturn {
 	private static final Map<UUID,SnowReturn> ACTIVE = new HashMap<>();
 
 	private final ServerPlayer player;
-	private final UUID session, body;
+	private final RealmTether tether;
 	private int readyAt = -1;
 	private boolean stepped, airborne;
 	private double lastY;
 
 	private SnowReturn(ServerPlayer p) {
 		player = p;
-		session = MindSessionManager.activeFor(p.getUUID()).map(MindSessionManager.Session::id).orElse(null);
-		body = BodyProxyManager.bodyIdForOwner(p.getUUID());
+		tether = RealmTether.capture(p);
 	}
 
 	/** Claim the gesture on both sides so the Blue crystal never casts a second action. */
@@ -119,14 +114,7 @@ public final class SnowReturn {
 		if (p.hasDisconnected() || p.isSpectator() || p.isSleeping() || p.isPassenger() || p.isVehicle()
 				|| p.getAbilities().flying || p.isFallFlying() || p.hurtTime > 0 || !MagicUseGate.ongoingAllowed(p)
 				|| RealmAtlas.of(p.level()) != RealmAtlas.BETWEEN || RealmWaystep.channeling(id)) return false;
-		// A command visitor has no tether. A crystal visitor must retain the
-		// same live session and physical body for the whole crossing.
-		var active = MindSessionManager.activeFor(id).orElse(null);
-		var saved = PlayerPowers.get(p).mindBody();
-		if (!Objects.equals(body,BodyProxyManager.bodyIdForOwner(id))) return false;
-		if (session == null) return active == null && body == null && saved == null;
-		return active != null && session.equals(active.id()) && active.kind() == MindSessionManager.Kind.REALM
-				&& body != null && saved != null && saved.proxyKind() == BodyProxyKind.REALM;
+		return tether.matches(p);
 	}
 
 	private boolean allowed() {

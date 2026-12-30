@@ -39,7 +39,8 @@ public final class StillSea {
 	/** Crossfade on the way out to the sea, leaving the islands and kingdom skies alone. */
 	public static double openWater(double x, double z) {
 		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
-		return t * t * (3 - 2 * t) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z));
+		return t * t * (3 - 2 * t) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z))
+				* (1 - SeaTemple.weight(x,z));
 	}
 
 	static boolean paint(RealmLandscape land) {

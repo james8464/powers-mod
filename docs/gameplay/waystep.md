@@ -47,6 +47,8 @@ Walk or sprint along a colour until the gate strikes lightning at your feet. A s
 
 [Birch Hollow](../quality/green-river.md) is a one-way water route in Middleworld. Row north from the cave dock at **834, 59, −3229**. Stop beneath **834, 63, −3260**. Aim up and use an empty main hand. A second passenger must agree from their own seat. A chest boat, other creature, tow line or blocked pool cancels the crossing. The two landing lanes can admit separate crews. The boat and riders arrive together above **1496, 66, −1496**.
 
+[The Drowned Court](../quality/drowned-court.md) starts at the lever below the royal library in Green. On foot, sneak and use **1428, 105, −1639** with an empty main hand. Hold still. Each player travels separately. The return control is the emerald at **3160, 94, 8**. Touch it with an empty main hand or a Green Crystal. The exit works even before the gift. You arrive at **1496, 68, −1584** or one block either side of it. A full jetty, an obstructed middle landing or a protected site stops the trip. The same rules protect the coral landing.
+
 ### Operator viewpoints
 
 Use Spectator for elevated viewpoints and Creative or Survival to exercise crossings. The new terrain appears in fresh chunks. No construction or repair job runs when a player arrives.

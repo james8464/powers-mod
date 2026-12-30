@@ -39,6 +39,20 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void theKeeperNeedsOneNameAndAPlaceToSendUs() {
+		assertTrue(ask(Topic.TIDE,"How do I reach the sea temple?",List.of()).contains("1428"));
+		assertTrue(ask(Topic.TIDE,"Where is the tide keeper?",List.of()).contains("lever"));
+		assertEquals(Topic.TIDE,nearby("Which name?",3160,94,11));
+		assertEquals(Topic.TIDE,nearby("How do I get back?",3160,94,10));
+		assertEquals(Topic.NONE,nearby("Which name?",10,64,12));
+		assertEquals(Topic.NONE,topic("Attack the tide keeper"));
+		assertTrue(ShadowJourneyGuide.tide("What now?",List.of(),true,3098,67,173).contains("button"));
+		assertTrue(ShadowJourneyGuide.tide("Which name?",List.of(),true,3160,94,11).contains("bell"));
+		assertTrue(ShadowJourneyGuide.tide("Now?",List.of("tide_chart"),true,3160,94,11).contains("3160, 96"));
+		assertTrue(ShadowJourneyGuide.tide("Next?",List.of("bellwake_chamber_green"),true,3160,94,11).contains("jetty"));
+		assertTrue(ShadowJourneyGuide.tide("Home?",List.of(),true,3160,193,45).contains("ladder"));
+	}
+
 	@Test void boatAdviceFollowsBothSeatsAndBothWaysUpTheTree() {
 		assertTrue(ask(Topic.RIVER,"Where do I get the boat to Green?",List.of()).contains("834, 81, -3184"));
 		assertTrue(ask(Topic.RIVER,"How do I reach the treetop library?",List.of()).contains("watch tree"));
