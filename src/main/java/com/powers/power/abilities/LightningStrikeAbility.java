@@ -63,7 +63,13 @@ public final class LightningStrikeAbility extends Ability {
 	}
 
 	@Override
+	public boolean isSelectionAction(ServerPlayer player) {
+		return com.powers.realm.PineLesson.inRing(player);
+	}
+
+	@Override
 	public boolean activate(ServerPlayer player, PlayerPowers.PlayerPowersData data) {
+		if (isSelectionAction(player)) return com.powers.realm.PineLesson.aim(player);
 		return activateFrom(player, POWER_ID);
 	}
 

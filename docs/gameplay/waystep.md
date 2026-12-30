@@ -9,6 +9,12 @@ Take the Light Crystal to the Light Realm, the Dark Crystal to the Dark Realm, o
 
 Moving more than a block, taking damage, mounting, changing hands or losing magic breaks the weave. The road checks both ends for travel restrictions. Wards, unsafe footing and blocked headroom can prevent arrival. A previous crossing may hold the crystal for a few seconds while your body settles.
 
+## Journeys from Emberwatch
+
+[Touch the archery target](../quality/furnace-reach.md#five-strikes-in-the-pines) at **83, 88, −4523** with an empty main hand. The return stone is on the jetty at **−4352, 77, −517**.
+
+After claiming Red, [crouch at its pedestal](../quality/furnace-reach.md#the-voice-in-the-glass) at **−81, 58, −4560** and use an empty main hand. Take Orange. The refuge at **−3200, 65, 1018** has the return stone. Rescue the voice to extend Red’s quiet self Teleport from 24 to 48 blocks within your dimension. The crystal must stay in your offhand.
+
 ## Multiplayer checks
 
 - Enter with a partner and wait for the entry effects to finish. Preview different gates, then step together. Each traveller should reach their own gate with their original body intact. Return one at a time and check the other player can still travel.

@@ -114,7 +114,7 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **Crossing.** Keep anyone you want to bring within two blocks and ask others to step away. Crystal travel, Teleport, Miniportals and artifact gates can take **up to 16 living travellers including the caster**, automatically. The consent command for hostile displacement does not change this.
 
-**Quiet Teleport.** Keep a Red Crystal in your off hand. Cast Teleport (`time_shift`) on yourself and enter coordinates in this dimension within 24 blocks. This works with the innate and the artifact. A red ring gives the destination away, but the party crosses without the storm or portal sound. Keep the stone equipped and stay in range through the crossing. The delay, energy, protections, exact landing and passenger rules still apply.
+**Quiet Teleport.** Keep a Red Crystal in your off hand. Cast Teleport (`time_shift`) on yourself and enter coordinates in this dimension within 24 blocks, or **48** after freeing the voice in Furnace Reach. This works with the innate and the artifact. A red ring gives the destination away, but the party crosses without the storm or portal sound. Keep the stone equipped and stay in range through the crossing. The delay, energy, protections, exact landing and passenger rules still apply.
 
 **Returning.** Realm crystals leave each player a vulnerable body. Use the matching crystal again, sneak-use looking down past 45°, or use `/powers return`. Travellers can return separately. A crystal used without a body in its home realm returns you near Overworld spawn. Ordinary portals and death obey different rules. Leaving Darkness that way requires Darkness rank 5 and the infection. Light requires rank 5 in either path. Enter Middleworld by crystal.
 
@@ -131,6 +131,14 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 **[Green River](docs/quality/green-river.md)** · Bring a plain boat to **834, 81, −3184** in Middleworld. Follow the birch steps north. Stop under the hanging sea lantern. Every rider touches it with an empty hand within six seconds. Stay seated through the drop and row north to the trident guards. The watch stair crosses to the royal library above the river. The lower road leads to the potting shed and the stairs inside the great oak. Ask Shadow “Where is the boat to Green?” or “Which way now?” on the route.
 
 **[The Drowned Court](docs/quality/drowned-court.md)** · Behind Green’s library shelves, climb down at **1428, 109, −1642**. Sneak and use the lever with an empty hand. Dive north from the coral or walk west to the black cave for a diver’s charm. Climb beside the falls or swim up them. With an empty hand touch the chart table, bell, full basin or copper boat lantern. Claim your Green Crystal from the central chest. Touch the emerald below it with Green or an empty hand to return. Ask Shadow “Where is the sea temple?” or “Which name?”
+
+**[The missing red](docs/quality/furnace-reach.md#the-missing-red)** · Carry a brush up the gallery steps in Coppercross at **819, 73, −4211**. Read the lectern, follow the trail into the public mine and come back for a second look. Binding the prisoner on Honey Hill earns Orange alongside the older delivery and investigation routes.
+
+**[Furnace Reach](docs/quality/furnace-reach.md#the-voice-in-the-glass)** · Seven miners went down. Six came back. With Red claimed and Orange in your pack, crouch and touch the Red pedestal at **−81, 58, −4560** empty-handed. Find the voice and free it to double your quiet Teleport range.
+
+**[The Pine Ring](docs/quality/furnace-reach.md#five-strikes-in-the-pines)** · Touch the middle archery target at **83, 88, −4523** empty-handed. Follow the lamps north. Practise five Lightning Strikes in one minute with either sword or your own power. Only you see your marks. The south dock takes you back.
+
+**[The Ferryman’s guard](docs/quality/furnace-reach.md#the-ferrymans-guard)** · After the lantern answers at noon, crouch and use Light on it at **21, 66, −3026**. The caller and up to seven allies on the Hub platform receive a ten-point ward for up to eight seconds. Guests without a team can crouch to opt in. The lamp rests for thirty seconds.
 
 **[Pink Glen and Irisfall](docs/quality/pink-glen.md)** · Touch the pink flower at **43, 64, 928** on the Still Sea empty-handed. In the glen, drop pink dye in front of the pink sheep. Back up three blocks and face her. When she takes it, walk north through the arch. Try the five market buttons empty-handed. Follow the south road to **Z −3853**, then take the lamps uphill to the lectern. Read it empty-handed. Make the promise in the garden to earn Violet. Each visitor earns their own passage and gift.
 

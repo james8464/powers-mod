@@ -5,7 +5,9 @@ import com.powers.power.crystals.RealmWaystep;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
+import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.IrisfallMarket;
+import com.powers.realm.worldgen.PineRing;
 import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RoseGate;
@@ -24,9 +26,14 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether tether,Path path) {
+	private static final BlockPos BULLSEYE=Path.RANGE.destination.offset(0,2,-7);
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		PINES(PineRing.LANDING,Blocks.LODESTONE,"Follow the lights up to the dome. Use the stone button on the floor to practise lightning. Touch this lodestone to return."),
+		RANGE(new BlockPos(ColourKingdom.RED.x()+75,86,ColourKingdom.RED.z()-300),Blocks.CUT_COPPER.waxed().exposed(),"The middle target will take you back to the pines."),
+		FURNACE(FurnaceReach.LANDING,Blocks.LODESTONE,"Furnace Reach. Read the black button where the tunnel ends. Touch this lodestone to leave."),
+		CRYPT(ChamberGifts.RED.offset(0,-1,3),Blocks.SPRUCE_PLANKS,"Ember Lodge. The stairs are behind you."),
 		GLEN(PinkGlen.LANDING,Blocks.LODESTONE,""),
 		SEA(PinkGlen.FLOWER,Blocks.PURPUR_PILLAR,"The gold beam is twenty blocks east. The blue one is west."),
 		MARKET(IrisfallMarket.CENTRE,Blocks.PURPUR_PILLAR,"Irisfall. Follow the smell of warm biscuits.");
@@ -42,6 +49,11 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	static boolean use(Player player,BlockPos pos) {
+		if ((BULLSEYE.equals(pos) || PineRing.LANDING.equals(pos)) && player.getMainHandItem().isEmpty()
+				&& RealmAtlas.of(player.level())==RealmAtlas.BETWEEN && !player.isSpectator()) {
+			if (player instanceof ServerPlayer p) start(p,pos,BULLSEYE.equals(pos)?Path.PINES:Path.RANGE);
+			return true;
+		}
 		var tile=pos.getY()==PinkGlen.FLOWER.getY()?PinkGlen.petal(pos.getX(),pos.getZ()):null;
 		boolean glen=tile!=null;
 		if (!glen && !PinkGlen.LANDING.equals(pos) || !player.getMainHandItem().isEmpty() || player.isSpectator()
@@ -74,6 +86,11 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
+		if (path==Path.PINES) return source.equals(BULLSEYE) && level.getBlockState(source).is(Blocks.TARGET)
+				&& level.getBlockState(source.above()).is(Blocks.REDSTONE_LAMP);
+		if (path==Path.RANGE) return source.equals(PineRing.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
+		if (path==Path.FURNACE) return EmberRescue.crypt(player,source);
+		if (path==Path.CRYPT) return source.equals(FurnaceReach.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
 		if (path==Path.SEA) return level.getBlockState(source).is(Blocks.LODESTONE);
 		var tile=PinkGlen.petal(source.getX(),source.getZ());
 		return tile!=null && level.getBlockState(source).is(tile)

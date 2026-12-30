@@ -403,7 +403,14 @@ public final class KingdomPassageGameTests {
 		load(h,middle,white);
 		load(h,middle,HUB);
 		if (middle.setChunkForced(0,0,true)) h.runBeforeTestEnd(() -> middle.setChunkForced(0,0,false));
-		middle.getChunkAt(home);
+		// The accelerated server can spend all 1,500 ticks waiting for the last
+		// neighbours of the four pads to reach FULL on a busy worldgen worker.
+		// Warm the entity-ticking neighbourhood before the pilots arrive.
+		for (var pad : List.of(white, home, HUB, launch)) {
+			for (int dx=-2;dx<=2;dx++) for (int dz=-2;dz<=2;dz++) {
+				middle.getChunkAt(pad.offset(dx*16,0,dz*16));
+			}
+		}
 		var pair = List.of(RiteTestPilot.survival(h), RiteTestPilot.survival(h));
 		for (int i=0; i<pair.size(); i++) {
 			var player = pair.get(i);

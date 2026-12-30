@@ -42,7 +42,8 @@ final class TeleportDelayedState {
 			AsyncAbilityTransaction transaction, boolean quiet, boolean bodyStarted, UUID tether) {
 		static boolean mayCrossQuietly(UUID owner, LivingEntity subject, ResourceKey<Level> dimension, Vec3 point) {
 			return DelayedTravelRules.quiet(owner.equals(subject.getUUID()), subject.level().dimension().equals(dimension),
-					subject.getOffhandItem().is(PowersItems.RED_CRYSTAL), subject.distanceToSqr(point));
+					subject.getOffhandItem().is(PowersItems.RED_CRYSTAL), subject.distanceToSqr(point),
+					subject instanceof ServerPlayer player && com.powers.realm.EmberRescue.extended(player));
 		}
 
 		void openCrossing(ServerLevel from, LivingEntity subject, ServerLevel to) {

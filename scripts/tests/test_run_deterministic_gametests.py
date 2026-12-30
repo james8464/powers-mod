@@ -52,7 +52,16 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(660, len(registered))
+        self.assertEqual(669, len(registered))
+        self.assertIn("powers-gametest:ferryman_guard_game_tests_one_call_buys_two_bolts_or_eight_seconds", registered)
+        self.assertIn("powers-gametest:ferryman_guard_game_tests_locked_blocked_or_unpaid_calls_do_not_spend_or_cast", registered)
+        self.assertIn("powers-gametest:ferryman_guard_game_tests_the_caller_cannot_replace_an_existing_ward_or_ignore_consent_or_proxy_claims", registered)
+        self.assertIn("powers-gametest:ember_rescue_game_tests_red_pedestal_opens_only_for_the_witness_and_returns_to_the_raft", registered)
+        self.assertIn("powers-gametest:ember_rescue_game_tests_no_rescue_through_glass_and_no_stolen_crystal", registered)
+        self.assertIn("powers-gametest:pine_lesson_game_tests_two_students_share_the_court_but_never_the_thunder", registered)
+        self.assertIn("powers-gametest:pine_lesson_game_tests_wards_timeout_and_departure_erase_the_ink", registered)
+        self.assertIn("powers-gametest:hillside_game_tests_bullseye_and_mooring_leave_both_students_an_exit", registered)
+        self.assertIn("powers-gametest:hillside_game_tests_a_brush_and_three_locks_open_orange_for_only_one_visitor", registered)
         self.assertIn("powers-gametest:canopy_passage_game_tests_both_passengers_must_be_free_to_travel_at_launch", registered)
         self.assertIn("powers-gametest:canopy_passage_game_tests_consent_belongs_to_these_seats_and_this_mooring", registered)
         self.assertIn("powers-gametest:canopy_passage_game_tests_dismount_protection_ends_with_the_original_descent", registered)

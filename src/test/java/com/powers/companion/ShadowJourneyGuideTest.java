@@ -39,6 +39,21 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void rescueAndStudioFollowProgressAndKeepCombatOrdersFree() {
+		assertTrue(ask(Topic.FURNACE,"Where is Furnace Reach?",List.of()).contains("Ember Lodge"));
+		assertTrue(ask(Topic.PRACTICE,"How do I practise lightning?",List.of()).contains("83, 88, -4523"));
+		assertTrue(ask(Topic.GUARDIAN,"How do I summon the Ferryman?",List.of("bellwake_lamp_at_noon")).contains("eight seconds"));
+		assertTrue(ask(Topic.HUNT,"Where's the public mine?",List.of("copper_under_rose")).contains("gravel"));
+		assertTrue(route(Topic.FURNACE,"How do I get out?",List.of(),true,-3200,910).contains("lodestone"));
+		assertTrue(route(Topic.PRACTICE,"What next?",List.of(),true,-4352,-617).contains("south dock"));
+		assertEquals(Topic.FURNACE,nearby("Which hand?",-3200,93,855));
+		assertEquals(Topic.PRACTICE,nearby("What next?",-4352,88,-614));
+		assertEquals(Topic.HUNT,nearby("Where is the rose?",1071,58,-3898));
+		assertEquals(Topic.HUNT,nearby("Which lever?",1491,94,-4274));
+		assertEquals(Topic.NONE,topic("Strike him at the training ring"));
+		assertEquals(Topic.NONE,topic("Take me to Furnace Reach"));
+	}
+
 	@Test void irisfallRemembersTheGiverAndNeverSwallowsCommands() {
 		assertTrue(ask(Topic.GLEN,"Where is the pink sheep?",List.of()).contains("43, 64, 928"));
 		assertTrue(ask(Topic.FUSION,"How do I fuse all seven crystals?",List.of()).contains("Nether Star"));

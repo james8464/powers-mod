@@ -6,7 +6,12 @@ public final class DelayedTravelRules {
 
 	/** Only a deliberate local self-cast can suppress the storm. */
 	public static boolean quiet(boolean self, boolean sameDimension, boolean redOffhand, double distanceSquared) {
-		return self && sameDimension && redOffhand && distanceSquared > 0 && distanceSquared <= QUIET_RANGE * QUIET_RANGE;
+		return quiet(self,sameDimension,redOffhand,distanceSquared,false);
+	}
+
+	static boolean quiet(boolean self, boolean sameDimension, boolean redOffhand, double distanceSquared, boolean rescued) {
+		int limit=rescued ? 2*QUIET_RANGE : QUIET_RANGE;
+		return self && sameDimension && redOffhand && distanceSquared>0 && distanceSquared<=limit*limit;
 	}
 
 	private DelayedTravelRules() {

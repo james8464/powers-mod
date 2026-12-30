@@ -41,9 +41,9 @@ public final class ChamberGifts {
 
 	private static String missing(ColourKingdom k,List<String> log,ServerPlayer player) {
 		if (k==ColourKingdom.ORANGE) {
-			if (log.contains(OrangeInquiry.COMPLETE)) return "";
+			if (log.contains(OrangeInquiry.COMPLETE) || log.contains(CopperHunt.COMPLETE)) return "";
 			for (var job:HarbourOrders.Job.values()) if (!log.contains(job.key()))
-				return "The shipwright trusts whoever solved the Missing Seal or finished all six harbour deliveries. "
+				return "The shipwright trusts whoever solved the Missing Seal, bound the beast at Honey Hill or finished all six harbour deliveries. "
 						+(OrangeInquiry.started(log) ? OrangeInquiry.guide(log) : HarbourOrders.next(log));
 		} else {
 			for (var city:ColourKingdom.ALL) if (city!=ColourKingdom.RED && !log.contains(SevenFares.key(city))) {
@@ -81,7 +81,7 @@ public final class ChamberGifts {
 	private static String lesson(ColourKingdom k) {
 		return k==ColourKingdom.ORANGE
 				? "Sneak-use the Orange Crystal to switch between Clone Swarm and Creativity Manifestation."
-				: "The Red Crystal casts Inferno. Keep it in your offhand for a quiet Teleport on yourself within 24 blocks.";
+				: "Red casts Inferno. Keep it in your offhand for quiet Teleports up to 24 blocks. Crouch and touch the pedestal with an empty hand to find Furnace Reach.";
 	}
 
 	/** HarbourOrders accepts main-hand clicks only. The orange stone sits flush with the floor. */
