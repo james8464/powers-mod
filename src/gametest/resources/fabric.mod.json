@@ -40,6 +40,8 @@
 			"com.powers.realm.CouncilFavoursGameTests",
 			"com.powers.realm.SecondColourGameTests",
 			"com.powers.realm.PigTrailGameTests",
+			"com.powers.realm.BeaconRescueGameTests",
+			"com.powers.realm.BeaconSalmonGameTests",
 			"com.powers.realm.MeadowGuideGameTests",
 			"com.powers.realm.SummitTableGameTests",
 			"com.powers.realm.SnowReturnGameTests",

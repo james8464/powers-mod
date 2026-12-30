@@ -3,18 +3,22 @@ package com.powers.gametest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /** Paces the shared test server at at most 20 TPS while asynchronous generation is exercised. */
-final class GameTestClock {
+public final class GameTestClock {
 	private static final long TICK_NANOS = 50_000_000L;
 	private long previousTick = System.nanoTime();
 
 	private GameTestClock() { }
 
 	static void atNormalServerRate(GameTestHelper helper, int ticks) {
+		atNormalServerRate(helper, 0, ticks);
+	}
+
+	public static void atNormalServerRate(GameTestHelper helper, long firstTick, int ticks) {
 		GameTestClock clock = new GameTestClock();
 		for (int tick = 0; tick < ticks; tick++) {
 			// GameTestInfo keys scheduled work by Runnable identity. A stateless
 			// lambda can be reused by the JVM and silently collapse this schedule.
-			helper.runAtTickTime(tick, new Runnable() {
+			helper.runAtTickTime(firstTick + tick, new Runnable() {
 				@Override
 				public void run() {
 					clock.waitForNextTick();

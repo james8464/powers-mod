@@ -2,6 +2,7 @@ package com.powers.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.worldgen.BeaconIsland;
 import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.StillSea;
 import com.powers.realm.worldgen.WhiteReach;
@@ -135,7 +136,7 @@ public enum RealmAtmosphere {
 				if (scale < .01) return;
 			}
 			if (sea < 1) {
-				scale *= 1 - BeyondMeadow.weight(eye.x, eye.z);
+				scale *= 1 - Math.max(BeyondMeadow.weight(eye.x, eye.z),BeaconIsland.weight(eye.x, eye.z));
 				if (scale < .01) return;
 			}
 		}

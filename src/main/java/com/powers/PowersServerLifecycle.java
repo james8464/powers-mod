@@ -193,6 +193,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.LensLesson.clear(server);
 		com.powers.realm.StolenFace.clear(server);
 		com.powers.realm.PigTrail.clear(server);
+		com.powers.realm.BeaconRescue.clear(server);
 		com.powers.realm.MeadowGuide.clear(server);
 		com.powers.realm.SwordWatch.clear(server);
 		com.powers.realm.LarkspurSiege.clear(server);
@@ -277,6 +278,7 @@ final class PowersServerLifecycle {
 		com.powers.realm.LensLesson.tick(server);
 		com.powers.realm.StolenFace.tick(server);
 		com.powers.realm.PigTrail.tick(server);
+		com.powers.realm.BeaconRescue.tick(server);
 		com.powers.realm.SnowReturn.tick(server);
 		com.powers.realm.MeadowGuide.tick(server);
 		com.powers.realm.SwordWatch.tick(server);

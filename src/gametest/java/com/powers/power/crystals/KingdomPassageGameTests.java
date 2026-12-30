@@ -7,6 +7,7 @@ import com.powers.PowersWeapons;
 import com.powers.companion.PrivateCompanionManager;
 import com.powers.fx.VisualLightning;
 import com.powers.gametest.BossControlResponseGameTests;
+import com.powers.gametest.GameTestClock;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
@@ -16,10 +17,12 @@ import com.powers.power.travel.TravelChunkLoader;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionAction;
 import com.powers.realm.ColourKingdom;
+import com.powers.realm.worldgen.BeaconCoast;
 import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RealmGenerator;
 import com.powers.realm.worldgen.StillSea;
+import com.powers.util.LoadedChunks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -505,16 +508,28 @@ public final class KingdomPassageGameTests {
 
 	@GameTest(maxTicks = 400)
 	public void ashMeadowWaystepHonoursTheMarkerAndClaims(GameTestHelper h) {
+		visitRoad(h, BeyondMeadow.WAYSTEP, WaystepRules.MEADOW, 3);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void beaconCoastWaystepReachesThePierAcrossChunks(GameTestHelper h) {
+		visitRoad(h, BeaconCoast.BEACH, WaystepRules.COAST, 4);
+	}
+
+	private static void visitRoad(GameTestHelper h, BlockPos marker, WaystepRules.Stop stop, int pastDistricts) {
 		var server = h.getLevel().getServer();
 		var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, PowersMod.id("middleworld")));
 		h.assertTrue(level != null, "Missing Middleworld");
-		var marker = BeyondMeadow.WAYSTEP;
+		boolean coast = stop == WaystepRules.COAST;
 		var feet = marker.above();
-		int x = marker.getX() >> 4, z = marker.getZ() >> 4;
-		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));
-		level.getChunkAt(marker);
+		// Keep the old warm crossing. On a fresh coast let the travel ticket load the destination.
+		if (!coast) {
+			int x = marker.getX() >> 4, z = marker.getZ() >> 4;
+			if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(() -> level.setChunkForced(x,z,false));
+			level.getChunkAt(marker);
+		}
 		// Begin beyond the Witness's circle. Holding Indigo in that circle can answer the guard.
-		var shore = StillSea.WITNESS_RETURN.south(18).above();
+		var shore = StillSea.WITNESS_RETURN.south(coast ? 40 : 18).above();
 		int sx = shore.getX() >> 4, sz = shore.getZ() >> 4;
 		if (level.setChunkForced(sx,sz,true)) h.runBeforeTestEnd(() -> level.setChunkForced(sx,sz,false));
 		level.getChunkAt(shore);
@@ -528,9 +543,9 @@ public final class KingdomPassageGameTests {
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		player.setItemInHand(InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL.getDefaultInstance());
 
-		whenTicking(h,level,List.of(shore,marker),() -> {
-			checkMeadowPad(h,player,level,marker);
-			int choices = RealmAtlas.BETWEEN.districts().size() + 3;
+		whenTicking(h,level,coast ? List.of(shore) : List.of(shore,marker),() -> {
+			if (!coast) checkRoadPad(h,player,level,marker,stop);
+			int choices = RealmAtlas.BETWEEN.districts().size() + pastDistricts;
 			for (int i = 0; i < choices; i++) h.runAfterDelay(5 + 10*i, () -> {
 				player.setShiftKeyDown(true);
 				player.setXRot(0);
@@ -543,25 +558,47 @@ public final class KingdomPassageGameTests {
 				player.setXRot(-60);
 				RealmWaystep.handle(player,InteractionHand.MAIN_HAND,PowersItems.INDIGO_CRYSTAL);
 				player.setShiftKeyDown(false);
-				h.assertTrue(RealmWaystep.channeling(id), "The meadow crossing did not start");
+				h.assertTrue(RealmWaystep.channeling(id), stop.name() + " crossing did not start");
 			});
-			h.runAfterDelay(confirm + WaystepRules.CHANNEL + 15, () ->
-					h.assertTrue(player.blockPosition().equals(feet) && player.getYRot() == 0 && !RealmWaystep.channeling(id),
-							"Meadow crossing missed the south-facing pad at " + feet + " for " + player.position()));
-			h.runAfterDelay(confirm + WaystepRules.CHANNEL + TravelChunkLoader.MAX_FOLLOWUP_TICKS + 10, () -> {
-				h.assertFalse(TravelChunkLoader.busy(id), "Meadow crossing leaked a travel ticket");
+			int loading = confirm + WaystepRules.CHANNEL;
+			if (coast) {
+				// The dedicated test server can run 80 game ticks in milliseconds.
+				// Give the generation worker the same four seconds it has in play.
+				GameTestClock.atNormalServerRate(h, h.getTick()+loading-1, TravelChunkLoader.DEFAULT_BUDGET.waitTicks()+3);
+				h.runAfterDelay(loading+2, () -> h.assertTrue(TravelChunkLoader.owns(id,"waystep"),
+						"Missing destination ticket. " + TravelChunkLoader.diagnostics()));
+			}
+			int ready = loading + (coast ? TravelChunkLoader.DEFAULT_BUDGET.waitTicks()+5 : 15);
+			h.runAfterDelay(ready, () -> {
+				if (!player.blockPosition().equals(feet) || player.getYRot()!=0 || RealmWaystep.channeling(id)) {
+					String terrain = LoadedChunks.contains(level,marker)
+							? level.getBlockState(marker)+" below "+level.getBlockState(feet)+" and "+level.getBlockState(feet.above())
+							: "destination chunk unloaded";
+					h.fail(stop.name() + " missed the south-facing pad at " + feet + " for " + player.position()
+							+ ", yaw " + player.getYRot() + ", channeling " + RealmWaystep.channeling(id)
+							+ ", " + terrain + ", " + TravelChunkLoader.diagnostics());
+				}
+				if (coast) {
+					player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+					level.getChunkAt(marker.west());
+					move(h,player,level,shore);
+					checkRoadPad(h,player,level,marker,stop);
+				}
+			});
+			h.runAfterDelay(ready + TravelChunkLoader.MAX_FOLLOWUP_TICKS + 10, () -> {
+				h.assertFalse(TravelChunkLoader.busy(id), stop.name() + " leaked a travel ticket");
 				h.succeed();
 			});
 		});
 	}
 
-	private static void checkMeadowPad(GameTestHelper h, ServerPlayer player, ServerLevel level, BlockPos marker) {
-		var stop = WaystepRules.MEADOW;
+	private static void checkRoadPad(GameTestHelper h, ServerPlayer player, ServerLevel level, BlockPos marker, WaystepRules.Stop stop) {
+		boolean coast = stop == WaystepRules.COAST;
 		var floor = level.getBlockState(marker);
 		var feet = marker.above();
-		h.assertTrue(floor.is(Blocks.CHISELED_STONE_BRICKS)
-				&& Vec3.atBottomCenterOf(feet).equals(RealmWaystep.landing(player,stop)), "Missing meadow marker");
-		var claim = "meadow_waystep_test";
+		h.assertTrue(floor.is(coast ? Blocks.PACKED_MUD : Blocks.CHISELED_STONE_BRICKS)
+				&& Vec3.atBottomCenterOf(feet).equals(RealmWaystep.landing(player,stop)), "Missing marker at " + stop.name());
+		var claim = coast ? "coast_waystep_test" : "meadow_waystep_test";
 		h.assertTrue(PowerProtectionAdapters.register(claim,0,q -> q.action()!=ProtectionAction.PORTAL
 				|| q.level()!=level || !player.getUUID().equals(q.actor()) || !feet.equals(q.position())), "Claim conflict");
 		try {
@@ -571,20 +608,27 @@ public final class KingdomPassageGameTests {
 		}
 		var ceiling = feet.above();
 		for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))
-			h.assertTrue(level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isAir(),
-					"Obstructed meadow pad at " + pos);
+			h.assertTrue(level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isAir()
+					&& (!coast || level.getBlockState(pos.below(2)).is(Blocks.PACKED_MUD)),
+					"Unsafe " + stop.name() + " pad at " + pos);
 		try {
-			// Another sturdy floor would pass a generic landing check in a pre-meadow chunk.
+			// Another sturdy floor would pass a generic landing check in an old chunk.
 			level.setBlock(marker,Blocks.STONE.defaultBlockState(),3);
 			h.assertTrue(RealmWaystep.landing(player,stop)==null, "Missing marker fell through to an ordinary landing");
 			level.setBlock(marker,floor,3);
 			level.setBlock(ceiling,Blocks.STONE.defaultBlockState(),3);
 			var other = RealmWaystep.landing(player,stop);
 			h.assertTrue(other != null && !BlockPos.containing(other).equals(feet)
-					&& BlockPos.containing(other).distSqr(feet) <= 2, "No adjacent meadow landing");
+					&& BlockPos.containing(other).distSqr(feet) <= 2, "No adjacent landing");
 			for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))
 				level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
-			h.assertTrue(RealmWaystep.landing(player,stop)==null, "A blocked pad spilled into the field");
+			h.assertTrue(RealmWaystep.landing(player,stop)==null, "A blocked pad spilled beyond its edges");
+			if (coast) {
+				h.assertTrue((marker.getX() >> 4) != (marker.west().getX() >> 4), "Expected a cross-chunk fallback");
+				level.setBlock(ceiling.west(),Blocks.AIR.defaultBlockState(),3);
+				h.assertTrue(Vec3.atBottomCenterOf(feet.west()).equals(RealmWaystep.landing(player,stop)),
+						"West beach tile was the only open landing");
+			}
 		} finally {
 			level.setBlock(marker,floor,3);
 			for (var pos : BlockPos.betweenClosed(ceiling.offset(-1,0,-1),ceiling.offset(1,0,1)))

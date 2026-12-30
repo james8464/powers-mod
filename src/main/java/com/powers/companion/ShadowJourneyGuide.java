@@ -2,10 +2,15 @@ package com.powers.companion;
 
 import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.player.PlayerPowers;
+import com.powers.realm.BeaconRescue;
 import com.powers.realm.CouncilFavours;
 import com.powers.realm.SnowReturn;
 import com.powers.realm.SummitTable;
 import com.powers.realm.SwordWatch;
+import com.powers.realm.worldgen.BeaconCoast;
+import com.powers.realm.worldgen.BeaconIsland;
+import com.powers.realm.worldgen.BeaconSewer;
+import com.powers.realm.worldgen.BeaconShelter;
 import com.powers.realm.worldgen.BeyondMeadow;
 import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +23,8 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 /** Questions about the owner's route. A short follow-up needs a nearby landmark in Middleworld. */
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
-			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return)[?!. ]*");
+			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
+			+"|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
 	private static final Pattern SWORD=Pattern.compile("\\b(?:sword watch|last bell|sun hall|hall of the sun"
 			+"|(?:yellow|sunspire)(?:'s)? (?:parliament|south bridge|bridge bell|golden sword|buried hall)"
 			+"|(?:bell|fireballs?|golden sword|two gates|both gates) (?:at|on|by|in|of) (?:the )?(?:south bridge|sunspire|yellow)"
@@ -41,6 +47,17 @@ final class ShadowJourneyGuide {
 	private static final Pattern FIELD=Pattern.compile("(?:where(?:'s| is) (?:the )?(?:guest|table|allay|lapis|guide|white flower)"
 			+"|where did (?:the (?:guide|allay)|she|it) go|what (?:is the lapis for|do i do with (?:the|this) lapis)"
 			+"|how do i (?:talk to the guest|ask a question|wake the guide)|which (?:seat|chair))[?!. ]*");
+	private static final Pattern BEACON=Pattern.compile("\\b(?:quiet exit|beacon (?:coast|island|pier|sewer|lab(?:oratory)?|shelter)"
+			+"|(?:island|coastal) (?:rescue|lab(?:oratory)?|sewer|intake|prison|sentries|patrol)"
+			+"|(?:lab|laboratory) (?:sentries|patrol|levers?|sewer|alarm)|orange (?:prisoners?|captives?|captain|hostages?)"
+			+"|(?:rescue|save|free) (?:the )?two oranges?|lucky fish|fish's copper eye)\\b");
+	private static final Pattern COAST=Pattern.compile("(?:(?:where(?:'s| is| are)|which way to|how do (?:i|we) (?:get to|reach)) (?:the )?"
+			+"(?:island|pier|lab|laboratory|sewer|drain|intake|carved stone|shelter|fish|beach|north gate|sewer stairs)"
+			+"|(?:can|how do) (?:i|we) (?:walk (?:there|to the island)|go on foot|get across|swim across|cross the water))[?!. ]*");
+	private static final Pattern LAB=Pattern.compile("(?:(?:which|what) (?:lever|handle|switch|cell|door)(?: (?:now|next|is it|is next|do (?:i|we) (?:pull|open|use)))?"
+			+"|where(?:'s| is| are) (?:the )?(?:captain|machine|prisoners?|cell block|other one|second one|second prisoner)"
+			+"|how (?:do|can) (?:i|we) (?:hide|lose them|stop the alarm|get past (?:the )?(?:patrol|guards|sentries))"
+			+"|can they see me|how long (?:do|should) (?:i|we) hide)[?!. ]*");
 	private static final Pattern NEXT=Pattern.compile("(?:what(?:'s| is)? (?:next|now)|which way(?: now| next)?"
 			+"|(?:what|where) (?:do|should|can) (?:i|we) (?:do|go|touch|click)(?: here| now| next| first)?)[?!. ]*");
 	private static final Pattern BRIDGE=Pattern.compile("(?:(?:which|what) (?:gate|side|threshold)(?: now| next| first| (?:is )?left| is missing)?"
@@ -57,7 +74,7 @@ final class ShadowJourneyGuide {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
 				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
-				: MEADOW.matcher(q).find() ? Topic.MEADOW : Topic.NONE;
+				: MEADOW.matcher(q).find() ? Topic.MEADOW : BEACON.matcher(q).find() ? Topic.BEACON : Topic.NONE;
 		if (t==Topic.SWORD_WATCH && ShadowCinderGuide.matches(q)) return Topic.NONE;
 		return t!=Topic.NONE && ShadowOrders.steps(q).size()==1 ? t : Topic.NONE;
 	}
@@ -78,6 +95,8 @@ final class ShadowJourneyGuide {
 			if (z<2098 && Math.abs(y-BeyondMeadow.walkHeight((int)z))<6) return Topic.MEADOW;
 			if (z>=2098 && y>=94 && y<=177) return Topic.MEADOW;
 		}
+		if (onIsland(x,y,z) && (next || COAST.matcher(q).matches()
+				|| inLab(x,z) && (LAB.matcher(q).matches() || OUT.matcher(q).matches()))) return Topic.BEACON;
 		if (!next) return Topic.NONE;
 		if (y>=89 && y<=112 && (Math.hypot(x-838,z+4461)<20 || Math.hypot(x-784,z+4440)<15)) return Topic.FAVOURS;
 		if (y>=64 && y<=69 && (Math.hypot(x-83,z+3089)<6 || Math.hypot(x-1160,z+4080)<6)) return Topic.PIG_TRAIL;
@@ -99,6 +118,13 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.BEACON && middle && inLab(x,z) && y>=85 && y<108) {
+			String q=normalize(question);
+			if (!COAST.matcher(q).matches() && !travel(q) && !stealth(q) && !q.contains("fish")) {
+				String live=BeaconRescue.liveGuide(owner);
+				if (!live.equals(BeaconRescue.guide(PlayerPowers.get(owner).realmMemories()))) return live;
+			}
+		}
 		if (t==Topic.MEADOW && middle && stranded(x,y,z)
 				&& (NEXT.matcher(normalize(question)).matches() || OUT.matcher(normalize(question)).matches()))
 			return rescue();
@@ -112,6 +138,69 @@ final class ShadowJourneyGuide {
 			}
 		}
 		return ShadowFieldGuide.route(t,question,PlayerPowers.get(owner).realmMemories(),middle,x,z);
+	}
+
+	private static boolean inLab(double x,double z) {
+		return x>=1558 && x<1654 && z>=BeaconIsland.GATE.getZ() && z<49;
+	}
+
+	private static boolean onIsland(double x,double y,double z) {
+		if (y<57 || y>=108 || x<1524 || x>1797 || z< -458 || z>119) return false;
+		if (z< -310) return y<86 && x<1628;
+		if (z<BeaconIsland.DOCK.getZ()) return y<=73 && Math.abs(x-BeaconIsland.DOCK.getX())<18;
+		if (z<BeaconIsland.GATE.getZ()) {
+			var step=BeaconIsland.trail((int)Math.floor(z));
+			return Math.abs(x-step.getX())<10 && Math.abs(y-step.getY())<7;
+		}
+		return inLab(x,z) && y>=85 || x>=1645 && z>=24 && z<=47 && y<=90
+				|| x>=1630 && z>=49 && y<96;
+	}
+
+	private static boolean travel(String q) {
+		return q.contains("walk") || q.contains("on foot") || q.contains("pier") || q.contains("sewer")
+				|| q.contains("intake") || q.contains("beacon coast") || q.contains("beach") || q.contains("shelter");
+	}
+
+	private static boolean stealth(String q) {
+		return q.contains("patrol") || q.contains("sentries") || q.contains("guards") || q.contains("alarm")
+				|| q.contains("hide") || q.contains("lose them") || q.contains("can they see me");
+	}
+
+	static String beacon(String question,List<String> log,boolean middle,double x,double z) {
+		String q=normalize(question);
+		boolean done=log.contains(BeaconRescue.COMPLETE);
+		boolean foot=q.contains("walk") || q.contains("on foot") || q.contains("north gate") || q.contains("without indigo") || q.contains("without a crystal");
+		boolean drain=q.contains("sewer") || q.contains("intake") || q.contains("drain");
+		if (stealth(q))
+			return "They watch the lamplight. A low wall hides you if you crouch. Sprint and they’ll hear you. If the alarm sounds, crouch still out of sight for two seconds.";
+		if (done && q.contains("quiet exit") && !foot && !drain) return BeaconRescue.guide(log);
+		if (done && (q.contains("fish") || q.contains("shelter") || NEXT.matcher(q).matches())) {
+			return "Back on the mainland, the cave opens at "+BeaconCoast.SHELTER.toShortString()
+					+". There’s a lucky fish inside. Touch its copper eye at "+BeaconShelter.EYE.toShortString()+".";
+		}
+		if (middle && inLab(x,z)) {
+			if (z< -26) return "Through the north arch. Turn east at Z -26, then south at X 1630. At Z 42 turn east for the sewer stairs.";
+			String step="Touch the carved stone at "+BeaconRescue.ENTRY.toShortString()+" empty-handed.";
+			if (Math.hypot(x-BeaconRescue.ENTRY.getX(),z-BeaconRescue.ENTRY.getZ())<6) return step;
+			return "Follow "+(x<1580?"the cell passage south at X 1572":"the east aisle south at X 1630")+". Turn east at Z 42. "+step;
+		}
+		if (middle && x>=1654 && x<1783 && z>=24 && z<49) {
+			String up="Climb west to the carved stone at "+BeaconSewer.EXIT.toShortString()+".";
+			if (x<1679 && z>=40) return up;
+			return "Take the north ledge west to X 1678. Turn south to Z 42. "+up;
+		}
+		if (drain || middle && x>=1783 && x<=1797 && z>=24 && z<49)
+			return "On the east shore, dive west at "+BeaconSewer.MOUTH.toShortString()+". Two blocks under stone, then air. Take the north ledge.";
+		if (middle && x>=1570 && x<1630 && z>=BeaconIsland.DOCK.getZ() && z<BeaconIsland.GATE.getZ())
+			return "Follow the winding road uphill to the north gate at "+BeaconIsland.GATE.toShortString()+". Inside, turn east at Z -26 for the aisle at X 1630.";
+		if (foot || q.contains("pier") || middle && x>=1524 && x<1630 && z>=-458 && z<BeaconIsland.DOCK.getZ())
+			return "At "+BeaconCoast.BEACH.toShortString()+" on Middleworld’s Beacon Coast, take a boat or swim due south to the pier at "
+					+BeaconIsland.DOCK.toShortString()+". Follow the road uphill to the north gate.";
+		if (middle && x>=1630 && x<1797 && z>=49 && z<119)
+			return "Follow the lower path west to "+BeaconIsland.HINGE.toShortString()+". Go north through the sluice, then east at Z 42.";
+		if (q.contains("carved stone") || middle && x>=1545 && x<=1748 && z>=-175 && z<119)
+			return BeaconRescue.guide(log);
+		return "In Middleworld, crouch-use Indigo until Beacon Coast appears. Look straight up, use it again while crouching and hold still. The pier is due south across the water.";
 	}
 
 	private static boolean onSummit(double x,double y,double z) {

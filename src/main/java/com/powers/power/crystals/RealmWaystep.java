@@ -245,11 +245,12 @@ public final class RealmWaystep {
 		if (!KingdomPassage.intact(level, stop)) return null;
 		if (stop.equals(KingdomPassage.HUB)) return platform(player, road, 4);
 		if (stop.equals(KingdomPassage.LEGACY_HUB)) return platform(player, road, 1);
-		if (stop.equals(WaystepRules.MEADOW)) {
-			// In older chunks this was open sea. Never fall through to the legacy heightmap.
+		if (stop.equals(WaystepRules.MEADOW) || stop.equals(WaystepRules.COAST)) {
+			// In older chunks these were open sea. Never fall through to the legacy heightmap.
 			var marker = BlockPos.containing(road).below();
+			var expected = stop.equals(WaystepRules.COAST) ? Blocks.PACKED_MUD : Blocks.CHISELED_STONE_BRICKS;
 			if (RealmAtlas.of(level) != RealmAtlas.BETWEEN || !LoadedChunks.contains(level, marker)
-					|| !level.getBlockState(marker).is(Blocks.CHISELED_STONE_BRICKS)) return null;
+					|| !level.getBlockState(marker).is(expected)) return null;
 			return platform(player, road, 1);
 		}
 		var result = SafeDestinationResolver.validate(player, level, road, TravelKind.CRYSTAL);
@@ -265,7 +266,7 @@ public final class RealmWaystep {
 				&& clearHeadroom(level, surface) ? surface : null;
 	}
 
-	/** Each platform fits in one chunk. A denied centre seals the whole pad.
+	/** A denied centre seals the whole pad.
 	 * Occupants and physical obstructions only take their own spaces out of use. */
 	private static Vec3 platform(ServerPlayer player, Vec3 center, int radius) {
 		ServerLevel level = player.level();
@@ -299,7 +300,8 @@ public final class RealmWaystep {
 	// A crouching player must be able to stand up. Fire and portals have no solid collision.
 	private static boolean clearHeadroom(ServerLevel level, Vec3 destination) {
 		BlockPos feet = BlockPos.containing(destination);
-		return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
+		// Beacon Coast straddles two chunks. Never synchronously load a fallback tile.
+		return LoadedChunks.contains(level, feet) && level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
 	}
 
 	private static void arrive(MinecraftServer server, UUID owner) {
@@ -368,6 +370,8 @@ public final class RealmWaystep {
 		message(player, "arrival", channel.stop().name());
 		if (channel.stop().equals(WaystepRules.MEADOW))
 			player.sendSystemMessage(Component.literal("A bell rings under the grass. Touch the lapis two blocks south with an empty hand.").withColor(0x92E6EE));
+		else if (channel.stop().equals(WaystepRules.COAST))
+			player.sendSystemMessage(Component.literal("Across the bay, lanterns mark the pier. A drain runs beneath the island’s eastern bank.").withColor(0x92E6EE));
 	}
 
 	private static void point(ServerPlayer player, RealmAtlas realm, Stop stop, int index) {

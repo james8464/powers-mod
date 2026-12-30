@@ -1,6 +1,7 @@
 package com.powers.companion;
 
 import com.powers.companion.ShadowFieldGuide.Topic;
+import com.powers.realm.BeaconRescue;
 import com.powers.realm.CouncilFavours;
 import com.powers.realm.PigTrail;
 import com.powers.realm.SecondColour;
@@ -151,11 +152,53 @@ class ShadowJourneyGuideTest {
 		assertTrue(ask(Topic.MEADOW,"Second Breath",List.of(com.powers.realm.SnowReturn.KEY)).contains("ten blocks"));
 	}
 
+	@Test void theIslandRouteStopsAtTheCurrentLandmark() {
+		for (String q:List.of("The Quiet Exit","Where is Beacon Coast?","How do I reach the island lab?",
+				"How do I free the Orange prisoners?","Where is the lucky fish?")) {
+			String answer=ask(Topic.BEACON,q,List.of());
+			assertTrue(answer.contains("Indigo") && answer.contains("Beacon Coast"),q);
+			assertFalse(answer.contains("lever") || answer.contains("captain") || answer.contains("copper eye"),q);
+		}
+		assertTrue(ask(Topic.BEACON,"Can I walk to the island laboratory?",List.of()).contains("1584, 65, -177"));
+		assertTrue(ask(Topic.BEACON,"Where is the island sewer?",List.of()).contains("1784, 62, 32"));
+		assertTrue(ask(Topic.BEACON,"How do we avoid the lab sentries?",List.of()).contains("two seconds"));
+		assertTrue(route(Topic.BEACON,"What next?",List.of(),true,1584,-326).contains("due south"));
+		assertTrue(route(Topic.BEACON,"Which way?",List.of(),true,1584,-177).contains("1608, 86, -45"));
+		assertTrue(route(Topic.BEACON,"Which way?",List.of(),true,1608,-45).contains("1630"));
+		assertTrue(route(Topic.BEACON,"What now?",List.of(),true,1704,29).contains("1678"));
+		assertTrue(route(Topic.BEACON,"Which way?",List.of(),true,1664,42).startsWith("Climb west"));
+		assertTrue(route(Topic.BEACON,"What now?",List.of(),true,1645,42).contains("1646, 86, 42"));
+		assertTrue(route(Topic.BEACON,"Where is the island lab?",List.of(),false,1645,42).contains("Indigo"));
+		var escaped=List.of(BeaconRescue.COMPLETE);
+		assertEquals(BeaconRescue.guide(escaped),ask(Topic.BEACON,"Quiet Exit",escaped));
+		assertTrue(ask(Topic.BEACON,"Where is the lucky fish?",escaped).contains("1540, 71, -444"));
+		assertTrue(route(Topic.BEACON,"What now?",escaped,true,1645,42).contains("1542, 68, -424"));
+	}
+
+	@Test void shortIslandQuestionsRequireALocalLandmark() {
+		assertEquals(Topic.BEACON,nearby("What now?",1584,66,-326));
+		assertEquals(Topic.BEACON,nearby("How do I get across?",1584,66,-326));
+		assertEquals(Topic.BEACON,nearby("Which way now?",1608.5,87,-44.5));
+		assertEquals(Topic.BEACON,nearby("Where is the sewer?",1584,66,-177));
+		assertEquals(Topic.BEACON,nearby("Which lever do I pull?",1608,87,-8));
+		assertEquals(Topic.BEACON,nearby("How do I stop the alarm?",1608,87,-8));
+		assertEquals(Topic.BEACON,nearby("Which cell?",1572,87,1));
+		assertEquals(Topic.BEACON,nearby("Where’s the captain?",1572,87,1));
+		assertEquals(Topic.NONE,nearby("Which lever?",1584,66,-326));
+		assertEquals(Topic.NONE,nearby("Which cell?",1608,160,-8));
+		assertEquals(Topic.NONE,nearby("How do I hide?",8,66,-3064));
+		assertEquals(Topic.NONE,nearby("Which lever? Then guard me",1608,87,-8));
+		assertEquals(Topic.NONE,topic("How do I craft a beacon?"));
+		assertEquals(Topic.LOCKUP,topic("Where is the Sunspire prison?"));
+	}
+
 	@Test void ordersStillReachTheCompanion() {
 		for (String q:List.of("Kill the guard with the golden sword", "Attack the runaway pig", "Guard Sun Hall",
 				"Find the wool carrier", "Use lightning on the third pig", "Where is the orange council, then follow me",
 				"Could you attack the piglet?", "Attack the flower seller", "Cast lightning on the seven prisms",
-				"Kill the cyan guide", "Guard the snow steps", "Where is Ash Meadow, then follow me")) {
+				"Kill the cyan guide", "Guard the snow steps", "Where is Ash Meadow, then follow me",
+				"Attack the island patrol", "Find the Orange captain", "Use lightning on the island lab",
+				"Guard Beacon Coast", "Could you attack the lab sentries?", "Where is Beacon Coast, then follow me")) {
 			assertEquals(Topic.NONE,topic(q),q);
 			assertFalse(privateQuestion(parse(q)),q);
 		}

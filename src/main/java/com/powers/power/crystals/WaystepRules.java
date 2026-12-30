@@ -7,6 +7,7 @@ import com.powers.realm.worldgen.RealmAtlas;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.powers.realm.worldgen.BeaconCoast.BEACH;
 import static com.powers.realm.worldgen.BeyondMeadow.WAYSTEP;
 
 /** The last stop in each realm is always the home road. */
@@ -14,6 +15,7 @@ final class WaystepRules {
 	static final int CHANNEL = 30;
 	static final int COOLDOWN = 120;
 	static final Stop MEADOW = new Stop("Ash Meadow", WAYSTEP.getX(), WAYSTEP.getZ(), 0, WAYSTEP.getY());
+	static final Stop COAST = new Stop("Beacon Coast", BEACH.getX(), BEACH.getZ(), 0, BEACH.getY());
 
 	record Stop(String name, int x, int z, float yaw, int floorY) {
 		Stop(String name, int x, int z, float yaw) { this(name, x, z, yaw, 64); }
@@ -32,6 +34,7 @@ final class WaystepRules {
 		roads.add(KingdomPassage.HUB);
 		roads.add(new Stop("Still Sea", 8, 928, 0));
 		roads.add(MEADOW);
+		roads.add(COAST);
 		roads.add(KingdomPassage.HOME);
 		return List.copyOf(roads);
 	}
