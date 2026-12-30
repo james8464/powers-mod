@@ -49,9 +49,9 @@ final class SunrefugeCellar {
 			p.box(-4,-1-i,z,-3,-1-i,z,STONE);
 			p.box(-4,-i,z,-3,3-i,z,Blocks.AIR);
 			for (int x=-4;x<=-3;x++) p.stair(x,-i,z,STEP,NORTH);
-			if (i>=5) p.box(-4,4-i,z,-3,4-i,z,i==6?PILLAR:STONE);
+			if (i>=4) p.box(-4,4-i,z,-3,4-i,z,i==6?PILLAR:STONE);
 			int out=4+i;
-			if (i<=3) p.box(6,-4+i,out,7,-4+i,out,i==2?PILLAR:STONE);
+			if (i<=4) p.box(6,-4+i,out,7,-4+i,out,i==2?PILLAR:STONE);
 			p.box(6,-9+i,out,7,-9+i,out,STONE);
 			p.box(6,-8+i,out,7,-5+i,out,Blocks.AIR);
 			for (int x=6;x<=7;x++) p.stair(x,-8+i,out,STEP,SOUTH);

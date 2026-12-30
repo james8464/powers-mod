@@ -26,17 +26,22 @@ import com.powers.spell.ChannelRules;
 import com.powers.spell.ChannelState;
 import com.powers.spell.ChannelStatus;
 import com.powers.spell.SpellFieldManager;
+import com.powers.testing.TestingOverrides;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -52,6 +57,7 @@ public class EnergyDrainAbility extends Ability {
 	// The hard range bound lets either participant escape the channel.
 	private static final double MAX_RANGE_SQ = 48.0 * 48.0;
 	private static final Map<UUID, Ritual> RITUALS = new HashMap<>();
+	private static final Set<Item> RODS = Set.copyOf(Items.LIGHTNING_ROD.asList());
 
 	private record Ritual(UUID casterId, UUID targetId, ResourceKey<Level> dimension,
 			CastSource castSource, ChannelState state,
@@ -135,10 +141,22 @@ public class EnergyDrainAbility extends Ability {
 		PowerFx.sound((ServerLevel) caster.level(), target.position(),
 				com.powers.PowersSounds.SIPHON, .92F, .91F);
 		if (target instanceof ServerPlayer targetPlayer) {
-			PowerMessages.overlay(targetPlayer, Component.translatable(
-					"ability.powers.energy_drain.resist", EnergyDrainRules.RESISTANCE_TICKS));
+			int ticks = EnergyDrainRules.RESISTANCE_TICKS;
+			if (targetPlayer.isShiftKeyDown() && earthed(targetPlayer)) ticks /= 2;
+			PowerMessages.overlay(targetPlayer, Component.translatable("ability.powers.energy_drain.resist", ticks));
 		}
 		return true;
+	}
+
+	// Called only during hostile resistance. Delay the memory read until the
+	// victim has both a vanilla rod and a solid footing on this tick.
+	private static boolean earthed(ServerPlayer player) {
+		if (!RODS.contains(player.getOffhandItem().getItem()) || !player.onGround()
+				|| player.isPassenger() || player.getAbilities().flying || player.isFallFlying()) return false;
+		var floor = player.getOnPos();
+		return player.level().getBlockState(floor).isFaceSturdy(player.level(), floor, Direction.UP)
+				&& (TestingOverrides.unrestricted(player.getUUID())
+						|| PlayerPowers.get(player).realmMemories().contains(EnergyDrainRules.EARTHED));
 	}
 
 	/** Runs every server tick; drains a fraction of the target's energy while the ritual holds. */
@@ -181,23 +199,26 @@ public class EnergyDrainAbility extends Ability {
 				continue;
 			}
 			if (target instanceof ServerPlayer targetPlayer) {
-				int resistance = EnergyDrainRules.resistanceProgress(ritual.resistanceProgress(),
-						targetPlayer.isShiftKeyDown());
+				boolean crouching = targetPlayer.isShiftKeyDown();
+				boolean grounded = crouching && earthed(targetPlayer);
+				int resistance = EnergyDrainRules.resistanceProgress(ritual.resistanceProgress(), crouching, grounded);
 				if (resistance != ritual.resistanceProgress()) {
 					ritual = ritual.withResistanceProgress(resistance);
 					entry.setValue(ritual);
 				}
-				if (resistance > 0) PowerMessages.overlay(targetPlayer, Component.translatable(
-						"ability.powers.energy_drain.resisting", resistance,
-						EnergyDrainRules.RESISTANCE_TICKS));
 				if (EnergyDrainRules.countered(resistance)) {
 					it.remove();
 					PowerFx.clash((ServerLevel) target.level(), target.getEyePosition(), caster.getEyePosition(),
 							0xD8D8D8, CastPalette.DARK);
-					PowerMessages.overlay(targetPlayer, Component.translatable(
-							"ability.powers.energy_drain.resisted"));
+					var reply = Component.translatable("ability.powers.energy_drain.resisted");
+					PowerMessages.overlay(targetPlayer, grounded ? reply.append(" · Grounded") : reply);
 					PowerMessages.overlay(caster, Component.translatable("spell.powers.countered"));
 					continue;
+				}
+				if (resistance > 0) {
+					var progress = Component.translatable("ability.powers.energy_drain.resisting", resistance,
+							EnergyDrainRules.RESISTANCE_TICKS);
+					PowerMessages.overlay(targetPlayer, grounded ? progress.append(" · Grounded") : progress);
 				}
 			}
 			ServerLevel level = (ServerLevel) caster.level();

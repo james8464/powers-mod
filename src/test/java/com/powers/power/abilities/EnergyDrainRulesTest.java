@@ -45,6 +45,31 @@ class EnergyDrainRulesTest {
 	}
 
 	@Test
+	void fourGroundedTicksBreakTheTetherWithoutChangingTheOrdinaryThreshold() {
+		int progress = 0;
+		for (int tick = 1; tick <= 4; tick++) {
+			progress = EnergyDrainRules.resistanceProgress(progress, true, true);
+			assertEquals(2 * tick, progress);
+			assertEquals(tick == 4, EnergyDrainRules.countered(progress));
+			assertFalse(EnergyDrainRules.countered(tick));
+		}
+		assertEquals(0, EnergyDrainRules.resistanceProgress(6, false, true));
+		assertEquals(8, EnergyDrainRules.resistanceProgress(7, true, true));
+		assertEquals(8, EnergyDrainRules.resistanceProgress(Integer.MAX_VALUE, true, false));
+	}
+
+	@Test
+	void liftingTheRodOrLosingFootingOnlyChangesFutureWork() {
+		int progress = EnergyDrainRules.resistanceProgress(3, true, true);
+		assertEquals(5, progress);
+		progress = EnergyDrainRules.resistanceProgress(progress, true, false);
+		assertEquals(6, progress);
+		assertFalse(EnergyDrainRules.countered(progress));
+		assertTrue(EnergyDrainRules.countered(EnergyDrainRules.resistanceProgress(progress, true, true)));
+		assertEquals(0, EnergyDrainRules.resistanceProgress(progress, false, false));
+	}
+
+	@Test
 	void resistanceBrightensTheBlackTetherWithoutIntroducingColor() {
 		int previous = EnergyDrainRules.tetherStressColor(0);
 		assertEquals(CastPalette.DARK, previous);

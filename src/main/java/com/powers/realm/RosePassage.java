@@ -15,6 +15,7 @@ import com.powers.realm.worldgen.StillwaterHollow;
 import com.powers.realm.worldgen.PinkGlen;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.RoseGate;
+import com.powers.realm.worldgen.RiverWorks;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -34,7 +35,10 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
-		FALLEN_COURT(FallenCourt.RETURN,Blocks.LODESTONE,"The ruined Hub · Seven broken arches. The eighth still stands. Follow the rim east to the red weights at −5503, 92, −3021. Bring a bow. Touch this lodestone with an empty hand to return to the vault."),
+		BEND(RiverWorks.LANDING,Blocks.LODESTONE,"Blackcap Bend · "+Blackcap.TRAIL+" Touch this lodestone for the ruined Hub."),
+		RIM(FallenCourt.RETURN,Blocks.LODESTONE,"The white arch · Touch the lodestone empty-handed for the vault. Crouch with the spyglass in your off hand for Blackcap Bend."),
+		ARCHIVE(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE,"Great Library · The brass is cold. The tower lamps are a world away."),
+		FALLEN_COURT(FallenCourt.RETURN,Blocks.LODESTONE,"The ruined Hub · Seven broken arches. The eighth still stands. Follow the rim east to the red weights at −5503, 92, −3021. Bring a bow. Touch this lodestone with an empty hand to return to the vault. "+Blackcap.OUT),
 		VAULT(ScarPassage.VAULT,Blocks.POLISHED_DEEPSLATE,"Great Library · The carving is cold again."),
 		READING_ROOM(GlassProof.LANDING,Blocks.CHISELED_COPPER.waxed().exposed(),"Great Library · Face west and touch the green copper on the inside of the door. Crouch and touch it empty-handed for the return trip."),
 		HIGH_STREET(GlassProof.STAMP,Blocks.CHISELED_COPPER.waxed().unaffected(),"Coppercross · The library path ends here, between the workshops."),
@@ -100,6 +104,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private boolean intact() {
 		var level=player.level();
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
+		if (path==Path.BEND || path==Path.RIM || path==Path.ARCHIVE) return Blackcap.intact(player,source,path);
 		if (path==Path.FALLEN_COURT || path==Path.VAULT) return ScarPassage.intact(player,source,path);
 		if (path==Path.SHIP) return CopperWardVisit.board(player,source);
 		if (LastCrossing.path(path)) return LastCrossing.valid(player,source,path);
@@ -139,7 +144,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case SEA, VAULT -> -90;
+			case SEA, VAULT, ARCHIVE -> -90;
 			case MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;

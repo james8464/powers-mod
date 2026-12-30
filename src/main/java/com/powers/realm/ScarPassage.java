@@ -35,7 +35,8 @@ final class ScarPassage {
 				|| !who.isAlive() || RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN
 				|| !who.isWithinBlockInteractionRange(pos,0) || !who.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)
 				|| !who.level().getBlockState(pos).is(Blocks.LODESTONE)) return false;
-		if (who instanceof ServerPlayer p) RosePassage.start(p,pos,RosePassage.Path.VAULT);
+		if (who instanceof ServerPlayer p) RosePassage.start(p,pos,who.isShiftKeyDown() && who.getOffhandItem().is(Items.SPYGLASS)
+				?RosePassage.Path.BEND:RosePassage.Path.VAULT);
 		return true;
 	}
 }

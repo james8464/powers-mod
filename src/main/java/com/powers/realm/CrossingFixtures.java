@@ -7,6 +7,9 @@ import com.powers.realm.worldgen.PineCatacombs;
 import com.powers.realm.worldgen.PineRing;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.StillwaterHollow;
+import com.powers.realm.worldgen.RiverArch;
+import com.powers.realm.worldgen.RiverWorks;
+import com.powers.realm.worldgen.RiverYard;
 import com.powers.realm.worldgen.Sunrefuge;
 import com.powers.realm.worldgen.SunrefugeCourt;
 import com.powers.realm.worldgen.SunrefugeWatch;
@@ -77,6 +80,27 @@ final class CrossingFixtures {
 		blocks.put(SunrefugeWatch.BELL.below(),Blocks.CHISELED_STONE_BRICKS);
 		blocks.put(SunrefugeWatch.LEDGER,Blocks.LECTERN);
 		blocks.put(SunrefugeCourt.THRONE,Blocks.GOLD_BLOCK);
+		blocks.put(RiverWorks.LANDING,Blocks.LODESTONE);
+		blocks.put(RiverWorks.COVER,Blocks.MOSSY_STONE_BRICKS);
+		blocks.put(RiverArch.ALTAR,Blocks.CHISELED_QUARTZ_BLOCK);
+		blocks.put(RiverArch.ALTAR.south().below(),Blocks.IRON_BLOCK);
+		blocks.put(RiverYard.BUTTON,Blocks.POLISHED_BLACKSTONE_BUTTON);
+		blocks.put(Blackcap.LAMP,Blocks.REDSTONE_LAMP);
+		for (int i=0;i<7;i++) {
+			var wire=RiverYard.BUTTON.offset(i+1,1+i/2,0);
+			blocks.put(wire,Blocks.REDSTONE_WIRE);
+			blocks.put(wire.below(),i==0?Blocks.CHISELED_COPPER.waxed().exposed():Blocks.GOLD_BLOCK);
+		}
+		for (var key:new BlockPos[]{RiverArch.WEST_KEY,RiverArch.EAST_KEY}) {
+			blocks.put(key,Blocks.LEVER);
+			blocks.put(key.north(),Blocks.GOLD_BLOCK);
+			blocks.put(key.offset(0,10,-13),Blocks.REDSTONE_LAMP);
+			for (int i=0;i<11;i++) {
+				var wire=key.offset(0,i,-2-i);
+				blocks.put(wire,Blocks.REDSTONE_WIRE);
+				blocks.put(wire.below(),Blocks.GOLD_BLOCK);
+			}
+		}
 		return Map.copyOf(blocks);
 	}
 

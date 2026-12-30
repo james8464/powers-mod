@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowLandmarkGuideTest {
+	@Test void findTheBendAndRememberTheGroundingLesson() {
+		assertTrue(ask(Topic.CINDERS,"Where is Blackcap Bend?",List.of()).contains("spyglass"));
+		assertTrue(ask(Topic.CINDERS,"How can I ground an energy drain?",List.of("blackcap_earthed")).contains("four ticks"));
+	}
+
 	@Test void separateTheNightWatchFromTheKeepersEscape() {
 		assertTrue(ask(Topic.EXILE,"Where is Sunrefuge?",List.of()).contains("720, 71, -3147"));
 		assertTrue(ask(Topic.EXILE,"What do I do with the night roll next?",List.of("refuge_night_roll")).contains("686, 97"));

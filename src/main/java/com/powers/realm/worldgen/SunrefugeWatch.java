@@ -117,6 +117,7 @@ public final class SunrefugeWatch {
 		p.box(4,1,-2,4,1,1,Blocks.BARREL);
 		p.put(4,2,-1,Blocks.POTTED_DANDELION);
 		p.put(4,2,1,Blocks.LANTERN);
+		works(p);
 		p.put(1,9,-3,Blocks.CARTOGRAPHY_TABLE);
 		p.put(0,9,-3,Blocks.BOOKSHELF);
 		p.put(0,10,-3,Blocks.LANTERN);
@@ -126,6 +127,33 @@ public final class SunrefugeWatch {
 			p.put(2,h,-5,SPAR);
 			p.c.state(2,h,-21,Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,SOUTH));
 		}
+	}
+
+	private static void works(KingdomLot p) {
+		// A common drive shaft runs below the gallery. The weights hang clear of the ladder.
+		p.box(-3,14,0,3,14,0,LINTEL);
+		p.box(0,14,-3,0,14,3,LINTEL);
+		p.box(0,13,0,0,16,0,GOLD);
+		p.put(0,12,0,BOLT);
+		for (int i=0;i<4;i++) {
+			var dial=p.at(0,0,i);
+			dial.put(0,14,3,BOLT);
+			dial.box(0,11,3,0,13,3,Blocks.IRON_CHAIN);
+			dial.put(0,10,3,GOLD);
+			for (int side:SIDES) {
+				dial.put(side,12,3,BOLT);
+				dial.put(side,13,3,Blocks.DARK_OAK_SLAB);
+				dial.corbel(side,11,3,STEP,side<0?EAST:WEST);
+				dial.box(3*side,9,3,3*side,16,3,SPAR);
+				dial.put(3*side,10,3,BOLT);
+				dial.put(3*side,15,3,BOLT);
+			}
+		}
+		p.box(-3,9,-2,-3,9,0,Blocks.BOOKSHELF);
+		p.put(-3,10,-2,Blocks.LANTERN);
+		p.put(-3,10,0,Blocks.POTTED_FERN);
+		p.box(3,9,1,3,9,2,Blocks.BARREL);
+		p.workstation(3,10,1,Blocks.GRINDSTONE);
 	}
 
 	private static void bellRoom(KingdomLot p) {

@@ -2330,7 +2330,28 @@ public final class PowersGameTests {
 			helper.assertFalse(EnergyDrainAbility.isChanneling(caster.getUUID()),
 					"Eight consecutive crouch ticks did not break the live soul tether");
 			EnergyDrainAbility.clear(caster.getUUID());
-			helper.succeed();
+
+			// Repeat the same hostile channel after learning the grounding technique.
+			var rod = Items.LIGHTNING_ROD.waxed().oxidized();
+			target.setItemInHand(InteractionHand.OFF_HAND, rod.getDefaultInstance());
+			com.powers.player.PlayerPowers.get(target).discoverRealmMemory(EnergyDrainRules.EARTHED);
+			caster.snapTo(origin, 0.0F, 6.0F);
+			target.snapTo(origin.add(0.0, 0.0, 4.0), 180.0F, 0.0F);
+			helper.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
+			target.getAbilities().flying = false;
+			target.setOnGround(true);
+			target.setShiftKeyDown(true);
+			helper.assertTrue(new EnergyDrainAbility().activate(caster,
+					com.powers.player.PlayerPowers.get(caster)), "Could not start the grounded contest");
+			helper.runAfterDelay(2, () -> helper.assertTrue(EnergyDrainAbility.isChanneling(caster.getUUID()),
+					"An offhand rod cancelled the tether immediately"));
+			helper.runAfterDelay(5, () -> {
+				helper.assertFalse(EnergyDrainAbility.isChanneling(caster.getUUID()),
+						"The grounded target did not break free in four ticks");
+				helper.assertTrue(target.getOffhandItem().is(rod), "The contest consumed the rod");
+				EnergyDrainAbility.clear(caster.getUUID());
+				helper.succeed();
+			});
 		});
 	}
 
