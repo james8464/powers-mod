@@ -150,6 +150,11 @@ public abstract class AbstractPlayerLikeMob extends Monster {
 		return false;
 	}
 
+	/** Interrupt only this creature's second shot. Never discard an unrelated projectile. */
+	protected final void interruptVolley() {
+		volleyTarget = null;
+	}
+
 	/** Boss subclasses own a complete tactical catalogue instead of this simple pair. */
 	protected boolean usesSharedRangedCombat() {
 		return true;

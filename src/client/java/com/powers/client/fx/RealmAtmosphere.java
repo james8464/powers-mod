@@ -104,6 +104,10 @@ public enum RealmAtmosphere {
 	static void whiteHorizon(LevelRenderState frame) {
 		var camera = frame.cameraRenderState;
 		var eye = camera.pos;
+		if (eye.y >= 98 && camera.fogType == FogType.NONE) {
+			dropMist(frame, eye);
+			return;
+		}
 		double light = WhiteReach.light(eye.x, eye.z);
 		if (light == 0 || eye.y < StillSea.PLANE || eye.y >= 98 || camera.fogType != FogType.NONE) return;
 		var fog = camera.fogData;
@@ -120,11 +124,34 @@ public enum RealmAtmosphere {
 		fog.color.z += (.94f - fog.color.z) * t;
 	}
 
+	// A short fall through the cloud bank gives a fresh client time to stream the river.
+	// Only a boat high over the plunge pool sees it. Never replace fluid or boss fog.
+	private static void dropMist(LevelRenderState frame, Vec3 eye) {
+		var lake = com.powers.realm.worldgen.CanopyRiver.SPLASH;
+		if (Math.abs(eye.x - lake.getX()) > 16 || Math.abs(eye.z - lake.getZ()) > 16 || eye.y > 154) return;
+		var mc = Minecraft.getInstance();
+		var fog = frame.cameraRenderState.fogData;
+		if (mc.player == null || mc.getCameraEntity() != mc.player
+				|| !(mc.player.getVehicle() instanceof net.minecraft.world.entity.vehicle.boat.Boat)
+				|| fog == null || fog.shouldCreateBossFog || fog.environmentalEnd < 76) return;
+		float t = (float) (Math.clamp((eye.y - 98) / 36, 0, 1) * FxAccessibility.effectScale(mc));
+		float opacity = t * t * (3 - 2 * t);
+		fog.environmentalStart *= 1 - opacity;
+		fog.environmentalEnd += (10 - fog.environmentalEnd) * opacity;
+		fog.color.x += (.77f - fog.color.x) * opacity;
+		fog.color.y += (.91f - fog.color.y) * opacity;
+		fog.color.z += (.94f - fog.color.z) * opacity;
+	}
+
 	void draw(VertexConsumer out, Vec3 eye, double time, double scale) {
 		// The drifting lines belong to the sky above the cities. Fade them out under their streets.
 		if (this == BETWEEN) scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
 		if (scale <= 0) return;
 		if (this == BETWEEN && eye.y >= StillSea.PLANE) {
+			var lake = com.powers.realm.worldgen.CanopyRiver.SPLASH;
+			double edge = Math.max(Math.abs(eye.x - lake.getX() + 25) - 93, Math.abs(eye.z - lake.getZ() + 68) - 115);
+			scale *= Math.clamp(edge / 25, 0, 1);
+			if (scale <= 0) return;
 			double sea = StillSea.openWater(eye.x, eye.z);
 			if (sea > 0) {
 				double opacity = scale * sea * Math.clamp((98 - eye.y) / 20, 0, 1);

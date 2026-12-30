@@ -24,7 +24,10 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
-			+"|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+			+"|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+	private static final Pattern RIVER=Pattern.compile("\\b(?:(?:green|elderbough)(?:'s)? (?:river|boat|jetty|court|library|docks?|watchtower|treetop|landing|crossing)"
+			+"|(?:boat|river|crossing|sail|row|paddle|boat ride) (?:from yellow )?(?:to|into|for) (?:the )?(?:green|elderbough)"
+			+"|birch (?:hollow|canal)|(?:canopy|river) (?:court|landing|passage)|yellow (?:boat|canal)|treetop library)\\b");
 	private static final Pattern SWORD=Pattern.compile("\\b(?:sword watch|last bell|sun hall|hall of the sun"
 			+"|(?:yellow|sunspire)(?:'s)? (?:parliament|south bridge|bridge bell|golden sword|buried hall)"
 			+"|(?:bell|fireballs?|golden sword|two gates|both gates) (?:at|on|by|in|of) (?:the )?(?:south bridge|sunspire|yellow)"
@@ -72,10 +75,34 @@ final class ShadowJourneyGuide {
 
 	private ShadowJourneyGuide() {}
 
+	private static boolean onRiver(double x,double y,double z) {
+		return Math.abs(x-834.5)<10 && z>-3266 && z< -3180 && y>=57 && y<=85
+				|| x>=1425 && x<1519 && z>=-1654 && z<=-1480 && y>53 && y<=150
+				&& (z<=-1584 || Math.abs(x-1496.5)<17);
+	}
+
+	static String river(String question,boolean middle,double x,double y,double z) {
+		String q=normalize(question);
+		boolean court=q.contains("court") || q.contains("treetop") || q.contains("library");
+		if (middle && x>=1425 && x<1519 && z>=-1654 && z<=-1480) {
+			if (x<1450 && y>=103 && z< -1624)
+				return y<108 ? "The little switch by the shelves is yours. The ladder out is on the north wall."
+						: "A respectable library. So naturally they hid a ladder behind the western shelves. Try 1428, 109, -1642.";
+			if (z> -1583 && !court) return "North, down the long channel. Aim between the two green roofs. Leave the boat beside the timber jetty.";
+			if (z< -1624 && y>=106) return "Cross west. The bridge dips, then climbs to two oak doors. The books hide more than royal gossip.";
+			return "Up the stone steps into the watch tree. Take the outside stair, then cross west to the library. The lower path goes through the roots.";
+		}
+		if (court) return "Green’s library sits over the river. Start at the jetty, 1496, 68, -1584. Up the watch tree and west across the high bridge.";
+		if (middle && Math.abs(x-834.5)<10 && z< -3225 && z> -3266)
+			return "A plain boat. No chest, no lead. Stop beneath the hanging light. Each rider must touch it with an empty hand, even you.";
+		return "Bring a plain boat to 834, 81, -3184 in Middleworld. Down the birch steps, north under the lamp. Each rider taps it empty-handed. Stay seated.";
+	}
+
 	static Topic topic(String q,boolean asking) {
 		if (!asking && !q.startsWith("should i ") && !q.startsWith("should we ") && !BARE.matcher(q).matches()) return Topic.NONE;
 		Topic t=SWORD.matcher(q).find() ? Topic.SWORD_WATCH : FAVOURS.matcher(q).find() ? Topic.FAVOURS
 				: PIG.matcher(q).find() ? Topic.PIG_TRAIL : PRISMS.matcher(q).find() ? Topic.PRISMS
+				: RIVER.matcher(q).find() ? Topic.RIVER
 				: LAMP.matcher(q).find() ? Topic.BORROWED_LIGHT
 				: MEADOW.matcher(q).find() ? Topic.MEADOW : BEACON.matcher(q).find() ? Topic.BEACON : Topic.NONE;
 		if (t==Topic.SWORD_WATCH && ShadowCinderGuide.matches(q)) return Topic.NONE;
@@ -90,6 +117,9 @@ final class ShadowJourneyGuide {
 		if (question==null || question.length()>ShadowRequest.MAX_MESSAGE_LENGTH) return Topic.NONE;
 		String q=normalize(question);
 		boolean next=NEXT.matcher(q).matches();
+		if (onRiver(x,y,z) && (next || q.matches("(?:why (?:won't|wont|doesnt|doesn't) (?:it|this|the boat) (?:go|move|work)"
+				+"|which (?:way|light|boat|tree)|where (?:is|are) the (?:stairs|ladder|books|shelves|docks?|library|lever))[?!. ]*")))
+			return Topic.RIVER;
 		if (y>=64 && y<70 && (Math.hypot(x-.5,z+3094.5)<5 || Math.hypot(x-21.5,z+3025.5)<5)
 				&& (next || q.matches("(?:which (?:crystal|colour|glass|switch)|what (?:goes|fits) (?:here|there)|what now)[?!. ]*")))
 			return Topic.BORROWED_LIGHT;
@@ -124,6 +154,7 @@ final class ShadowJourneyGuide {
 			t=nearby(question,x,y,z);
 			if (t==Topic.NONE) return ShadowCinderGuide.nearby(question,x,y,z);
 		}
+		if (t==Topic.RIVER) return river(question,middle,x,y,z);
 		if (t==Topic.BORROWED_LIGHT) return com.powers.realm.LightBenchRite.liveGuide(owner);
 		if (t==Topic.BEACON && middle && inLab(x,z) && y>=85 && y<108) {
 			String q=normalize(question);

@@ -43,6 +43,10 @@ The Hub receives groups on separate tiles at the central golden beam. Look north
 
 Walk or sprint along a colour until the gate strikes lightning at your feet. A sprint jump counts. Keep within six blocks of its lodestone while the destination loads. Walk out of that radius and approach again to return. An injured traveller, a passenger, a rider carrying passengers or a suppressed traveller may need to step away and try again. The white portal goes to Heartway.
 
+### The boat to Green
+
+[Birch Hollow](../quality/green-river.md) is a one-way water route in Middleworld. Row north from the cave dock at **834, 59, −3229**. Stop beneath **834, 63, −3260**. Aim up and use an empty main hand. A second passenger must agree from their own seat. A chest boat, other creature, tow line or blocked pool cancels the crossing. The two landing lanes can admit separate crews. The boat and riders arrive together above **1496, 66, −1496**.
+
 ### Operator viewpoints
 
 Use Spectator for elevated viewpoints and Creative or Survival to exercise crossings. The new terrain appears in fresh chunks. No construction or repair job runs when a player arrives.

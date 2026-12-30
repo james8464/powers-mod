@@ -103,7 +103,7 @@ class KingdomPopulationTest {
 			assertTrue(crossStreets.getMin() < crossStreets.getMax(), city.id() + " inner streets are flat");
 			assertTrue(outerWards.getMin() < outerWards.getMax(), city.id() + " outer wards are flat");
 		}
-		assertEquals(7 * 208 + 8 + 10 + 5, addresses.size());
+		assertEquals(7 * 208 + 8 + 10 + 5 + 3, addresses.size());
 		for (var post : KingdomDefenderPosts.posts()) {
 			assertNull(addresses.put(post.feet(), post.id()), post.id());
 		}
@@ -138,7 +138,7 @@ class KingdomPopulationTest {
 				assertTrue(Math.abs(x) > 8 || Math.abs(z - ColourKingdom.RETURN_Z) > 12, home.id());
 				cargo.add(KingdomPopulation.cargo(home));
 				if (home.job() instanceof KingdomPopulation.Station) {
-					assertTrue(k == ColourKingdom.RED || k == ColourKingdom.ORANGE, home.id());
+					assertTrue(k == ColourKingdom.RED || k == ColourKingdom.ORANGE || k == ColourKingdom.GREEN, home.id());
 					assertFalse(home.terrace(), home.id());
 					workshops++;
 				} else if (home.workshop() != null) {
@@ -174,6 +174,7 @@ class KingdomPopulationTest {
 			case RED -> 8;
 			case ORANGE -> 10;
 			case YELLOW -> 5;
+			case GREEN -> 3;
 			default -> 0;
 		};
 	}
@@ -271,6 +272,23 @@ class KingdomPopulationTest {
 	}
 
 	@Test
+	void theRiverTradesLineUpWithRealDoorsAndTheirStandingRoom() {
+		var goods = new HashSet<>(java.util.List.of(Items.OAK_BOAT, Items.FISHING_ROD, Items.WRITABLE_BOOK));
+		for (var home : KingdomPopulation.streets(ColourKingdom.GREEN)) {
+			if (!(home.job() instanceof KingdomPopulation.Station station)) continue;
+			assertTrue(goods.remove(KingdomPopulation.cargo(home)), home.id());
+			var marker = station.marker();
+			var made = KingdomPopulationTerrain.doorway(marker);
+			assertTrue(station.present(made[1], made[2]), () -> home.id() + " missing " + marker + " found " + made[1]);
+			assertFalse(station.present(Blocks.AIR.defaultBlockState(), made[2]));
+			var floor = KingdomPopulationTerrain.doorway(home.feet());
+			assertTrue(floor[0].isSolidRender() && floor[1].isAir() && floor[2].isAir(),
+					() -> home.id() + " " + java.util.Arrays.toString(floor));
+		}
+		assertTrue(goods.isEmpty());
+	}
+
+	@Test
 	void keepAndBorderSentriesRequireTheirCopperFootings() {
 		var sockets = new HashSet<BlockPos>();
 		for (int side : new int[]{-1, 1}) {
@@ -281,11 +299,13 @@ class KingdomPopulationTest {
 		sockets.add(new BlockPos(831, 86, -3106));
 		sockets.add(new BlockPos(837, 86, -3106));
 		sockets.add(new BlockPos(832, 86, -3141));
+		sockets.add(new BlockPos(1492, 69, -1599));
+		sockets.add(new BlockPos(1500, 69, -1599));
 		var posts = KingdomDefenderPosts.posts();
 		assertEquals(16 * ColourKingdom.ALL.size() + sockets.size(), posts.size());
 		for (var post : posts) {
 			if (!post.sentry()) continue;
-			assertSame(ColourKingdom.YELLOW, post.kingdom());
+			assertSame(post.feet().getZ()==-1599 ? ColourKingdom.GREEN : ColourKingdom.YELLOW, post.kingdom());
 			assertTrue(post.guard() && sockets.remove(post.feet()), post.id());
 			assertTrue(KingdomDistress.covers(post.kingdom(), post.feet()), post.id());
 			var column = KingdomPopulationTerrain.doorway(post.feet().below());

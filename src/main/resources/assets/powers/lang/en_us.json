@@ -580,7 +580,7 @@
 	"ability.powers.clone_swarm.description": "Summon echoes of yourself to fight nearby threats.",
 	"ability.powers.creativity_manifestation.description": "Raise the selected building on a clear, permitted site.",
 	"ability.powers.size_shift.description": "Shrink for speed and jumping or grow for strength and resistance.",
-	"ability.powers.life_bloom.description": "Heal nearby allies. Without Darkness, interrupt unfinished infusions on yourself or visible teammates and crouching allies.",
+	"ability.powers.life_bloom.description": "Heal nearby allies. Aim at wild Darkness to root it, break its volley and slow nearby spread. Without Darkness, interrupt unfinished infusions on yourself or visible teammates and crouching allies.",
 	"ability.powers.dreamwalking.description": "Steer a willing host and use their weapons and powers. Darkness harms your abandoned body. Use /powers return to leave.",
 	"ability.powers.middleworld.description": "Travel to Middleworld with nearby companions. Use again to return.",
 	"ability.powers.soul_link.description": "Bind nearby enemies. Wounding one spreads damage to the others.",

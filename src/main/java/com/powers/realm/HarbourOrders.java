@@ -158,6 +158,7 @@ public final class HarbourOrders {
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)
 					|| BeaconRescue.use(player,pos) || BeaconSalmon.use(player,pos) || FerrymanLamp.use(player,pos)
 					|| MeadowGuide.use(player,pos) || SummitTable.use(player,pos) || SnowReturn.use(player,hand,pos)
+					|| CanopyPassage.use(player,hand,pos)
 					|| LensLesson.use(player,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)
 					|| LarkspurSiege.use(player,pos) || LarkspurGuardhouse.use(player,pos)
 					|| com.powers.realm.worldgen.LarkspurBridge.use(player,pos)) return InteractionResult.SUCCESS;

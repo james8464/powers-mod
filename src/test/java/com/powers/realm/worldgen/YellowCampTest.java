@@ -174,4 +174,36 @@ class YellowCampTest {
 		fixture(13,1,42,Blocks.POPPY);
 		fixture(-6,1,41,Blocks.DANDELION);
 	}
+
+	@Test
+	void theDormerIsAccessibleAndBothFrontagesRemainUsable() {
+		// A player can leave the top rung, walk to the pane and see the lane.
+		walk(CAMP.offset(-8,4,38));
+		clear(CAMP.offset(-9,6,38));
+		clear(CAMP.offset(-6,6,38));
+		fixture(-7,6,38,Blocks.GLASS_PANE);
+		fixture(-7,7,38,Blocks.STAINED_GLASS_PANE.yellow());
+		fixture(-6,8,38,Blocks.STRIPPED_SPRUCE_LOG);
+		for (int y=5;y<=6;y++) fixture(-11,y,43,Blocks.IRON_CHAIN);
+		for (int x=-12;x<=-10;x++) fixture(x,4,43,Blocks.STRIPPED_OAK_WOOD);
+		for (int z:new int[]{35,37,39}) {
+			walk(CAMP.offset(-13,0,z));
+			clear(CAMP.offset(-14,2,z));
+		}
+		// The hatch and its eyebrow sit on opposite sides of the eave.
+		clear(CAMP.offset(7,2,37));
+		fixture(5,3,37,Blocks.WOOL_STAIRS.yellow());
+		fixture(7,5,37,Blocks.GLASS_PANE);
+		fixture(7,5,38,Blocks.STAINED_GLASS_PANE.yellow());
+		clear(CAMP.offset(6,5,38));
+		clear(CAMP.offset(8,5,38));
+		fixture(13,8,37,Blocks.CAMPFIRE);
+		fixture(13,9,37,Blocks.COPPER_GRATE.waxed().exposed());
+		clear(CAMP.offset(13,10,37));
+		for (int z=37;z<=39;z++) clear(CAMP.offset(12,2,z));
+		clear(CAMP.offset(12,1,37));
+		fixture(15,1,40,Blocks.ANDESITE_SLAB);
+		clear(CAMP.offset(15,2,40));
+		clear(CAMP.offset(15,3,40));
+	}
 }

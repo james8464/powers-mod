@@ -39,6 +39,20 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test void boatAdviceFollowsBothSeatsAndBothWaysUpTheTree() {
+		assertTrue(ask(Topic.RIVER,"Where do I get the boat to Green?",List.of()).contains("834, 81, -3184"));
+		assertTrue(ask(Topic.RIVER,"How do I reach the treetop library?",List.of()).contains("watch tree"));
+		assertEquals(Topic.RIVER,ShadowJourneyGuide.nearby("Which light?",834,59,-3259));
+		assertEquals(Topic.NONE,ShadowJourneyGuide.nearby("Which light?",834,94,-3259));
+		assertEquals(Topic.RIVER,ShadowJourneyGuide.nearby("Which way now?",1496,67,-1555));
+		assertEquals(Topic.NONE,ShadowJourneyGuide.topic("attack the green boat",false));
+		assertTrue(ShadowJourneyGuide.river("Which light?",true,834,59,-3259).contains("Each rider"));
+		assertTrue(ShadowJourneyGuide.river("Which way?",true,1496,67,-1555).contains("North"));
+		assertTrue(ShadowJourneyGuide.river("Which way?",true,1497,106,-1639).contains("Cross west"));
+		assertTrue(ShadowJourneyGuide.river("Where are the books?",true,1432,109,-1640).contains("1428"));
+		assertTrue(ShadowJourneyGuide.river("Which way?",true,1428,104,-1640).contains("north wall"));
+	}
+
 	@Test void theLampFollowsTheOwnerAcrossTwoJourneysAndIntoTheLight() {
 		var ash=List.of(com.powers.realm.SnowReturn.KEY);
 		var both=List.of(ash.getFirst(),BeaconRescue.COMPLETE);

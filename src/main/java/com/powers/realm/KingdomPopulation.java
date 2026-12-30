@@ -92,6 +92,10 @@ final class KingdomPopulation {
 			station("miller", -375,97,-4483, Direction.NORTH, 3,0,2, Blocks.LECTERN, Items.WHEAT),
 			station("dyer", -235,107,-4593, Direction.EAST, -5,1,0, Blocks.SPRUCE_DOOR, Items.WOOL.red()),
 			station("baker", -224,108,-4589, Direction.WEST, 2,0,-1, Blocks.DARK_OAK_DOOR, Items.BREAD));
+	private static final List<Home> RIVER = List.of(
+			station(ColourKingdom.GREEN, "fisher", new BlockPos(1480,69,-1594), Direction.SOUTH, 0,0,-2, Blocks.SPRUCE_DOOR, Items.FISHING_ROD),
+			station(ColourKingdom.GREEN, "boatwright", new BlockPos(1506,69,-1598), Direction.WEST, 2,0,-1, Blocks.SPRUCE_DOOR, Items.OAK_BOAT),
+			station(ColourKingdom.GREEN, "archivist", new BlockPos(1435,109,-1642), Direction.EAST, -1,0,1, Blocks.LECTERN, Items.WRITABLE_BOOK));
 	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
 
 	private KingdomPopulation() {}
@@ -147,6 +151,7 @@ final class KingdomPopulation {
 				add(homes, k, side, -x, 155, true);
 			}
 		}
+		if (k == ColourKingdom.GREEN) homes.addAll(RIVER);
 		if (k == ColourKingdom.RED) homes.addAll(VALLEY);
 		if (k == ColourKingdom.ORANGE) {
 			homes.addAll(AVENUE);

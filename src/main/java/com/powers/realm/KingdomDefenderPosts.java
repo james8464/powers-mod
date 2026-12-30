@@ -86,6 +86,8 @@ public final class KingdomDefenderPosts {
 				true, "yellow_border_east", true));
 		posts.add(new Post(ColourKingdom.YELLOW, new BlockPos(832, 86, -3141),
 				true, "yellow_border_map", true));
+		posts.add(new Post(ColourKingdom.GREEN, new BlockPos(1492,69,-1599), true, "canopy_float_west", true));
+		posts.add(new Post(ColourKingdom.GREEN, new BlockPos(1500,69,-1599), true, "canopy_float_east", true));
 		return List.copyOf(posts);
 	}
 
@@ -179,7 +181,7 @@ public final class KingdomDefenderPosts {
 				guard.setYRot(0);
 				guard.setYBodyRot(0);
 				guard.setYHeadRot(0);
-				guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+				guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(post.kingdom() == ColourKingdom.GREEN ? Items.TRIDENT : Items.GOLDEN_SWORD));
 				guard.setDropChance(EquipmentSlot.MAINHAND, 0);
 			}
 		} else if (resident instanceof KingdomMerchant trader) {

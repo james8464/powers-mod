@@ -49,10 +49,19 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
                 "powers-gametest:alpha_game_tests_zebra_case",
             ], RUNNER.discover_test_ids(root))
 
-    def test_repository_inventory_matches_the_registered_629_server_tests(self):
+    def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(635, len(registered))
+        self.assertEqual(644, len(registered))
+        self.assertIn("powers-gametest:canopy_passage_game_tests_both_passengers_must_be_free_to_travel_at_launch", registered)
+        self.assertIn("powers-gametest:canopy_passage_game_tests_consent_belongs_to_these_seats_and_this_mooring", registered)
+        self.assertIn("powers-gametest:canopy_passage_game_tests_dismount_protection_ends_with_the_original_descent", registered)
+        self.assertIn("powers-gametest:canopy_passage_game_tests_the_current_cannot_take_cargo_or_an_unwilling_creature", registered)
+        self.assertIn("powers-gametest:canopy_passage_game_tests_the_sky_stays_closed_to_an_unsafe_pool_or_astolen_ticket", registered)
+        self.assertIn("powers-gametest:canopy_passage_game_tests_two_boats_take_separate_drops_and_keep_their_own_crews", registered)
+        self.assertIn("powers-gametest:life_bloom_roots_game_tests_green_breaks_one_volley_and_leaves_arecovery_window", registered)
+        self.assertIn("powers-gametest:life_bloom_roots_game_tests_obstruction_protection_and_ownership_leave_the_blessing_intact", registered)
+        self.assertIn("powers-gametest:life_bloom_roots_game_tests_pauses_local_growth_but_never_owns_the_ground", registered)
         self.assertIn("powers-gametest:ferryman_lamp_game_tests_borrowed_clock_reads_only_in_light", registered)
         self.assertIn("powers-gametest:ferryman_lamp_game_tests_no_reading_through_stone_or_across_aclaim", registered)
         self.assertIn("powers-gametest:ferryman_lamp_game_tests_only_the_reader_gets_the_bearing", registered)

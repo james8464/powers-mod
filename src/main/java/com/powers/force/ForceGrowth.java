@@ -60,6 +60,10 @@ public final class ForceGrowth {
 			PowersMod.id("force_growth"), builder -> builder.persistent(Imprint.CODEC.listOf(0, PER_CHUNK)
 					.xmap(ForceGrowth::index, map -> List.copyOf(map.values()))));
 
+	// A passing spell, not persistent terrain. No clock or chunk ticket to maintain.
+	private static final AttachmentType<Map<Integer, Long>> BLOOM = AttachmentRegistry.create(
+			PowersMod.id("bloom_rest"), builder -> builder.initializer(HashMap::new));
+
 	private ForceGrowth() {}
 
 	static void initialize() {
@@ -88,6 +92,8 @@ public final class ForceGrowth {
 	static void forget(ServerLevel level, BlockPos pos) {
 		LevelChunk chunk = loaded(level, pos);
 		if (chunk == null) return;
+		var rests = chunk.getAttached(BLOOM);
+		if (rests != null) rests.remove(cell(pos));
 		var records = chunk.getAttached(ROOTS);
 		if (records == null || !records.containsKey(cell(pos))) return;
 		if (records.size() == 1) chunk.removeAttached(ROOTS);
@@ -98,18 +104,51 @@ public final class ForceGrowth {
 		}
 	}
 
-	/** An unloaded parent suspends growth. Missing parents restore one cell with no drops. */
-	static int depthOrRetreat(ServerLevel level, BlockPos pos, LivingForceKind kind) {
-		Imprint entry = get(level, pos);
-		if (entry == null || entry.kind() != kind || entry.towardSource.isEmpty()) return 0;
-		BlockPos parent = pos.relative(entry.towardSource.get());
-		if (!LoadedChunks.contains(level, parent)) return -1;
-		if (LivingForceKind.from(level.getBlockState(parent)) == kind) {
-			Imprint earlier = get(level, parent);
-			if (earlier == null || earlier.depth < entry.depth) return entry.depth;
+	/** Only existing, active Darkness within three blocks of the caught creature goes quiet. */
+	public static void stillDarkness(ServerPlayer caster, BlockPos center, int ticks) {
+		ServerLevel level = caster.level();
+		long now = level.getGameTime();
+		for (var offset : ForceContainmentRules.sphere()) {
+			if (offset.distanceSquared() > 9) break;
+			BlockPos pos = center.offset(offset.x(), offset.y(), offset.z());
+			LevelChunk chunk = loaded(level, pos);
+			if (chunk == null || LivingForceKind.from(chunk.getBlockState(pos)) != LivingForceKind.DARKNESS
+					|| !PowerProtection.mayAffectBlock(caster, level, pos) || AmethystDampening.isDampenedAt(level, pos)) continue;
+			var rests = chunk.getAttachedOrCreate(BLOOM);
+			if (rests.size() >= PER_CHUNK) {
+				rests.values().removeIf(until -> until <= now);
+				if (rests.size() >= PER_CHUNK && !rests.containsKey(cell(pos))) continue;
+			}
+			rests.merge(cell(pos), now + ticks, Math::max);
 		}
-		restore(level, pos, entry, null);
-		return -1;
+	}
+
+	/** An unloaded parent suspends growth. A broken branch still retreats during Life Bloom. */
+	static int depthOrRetreat(ServerLevel level, BlockPos pos, LivingForceKind kind) {
+		LevelChunk chunk = loaded(level, pos);
+		if (chunk == null) return -1;
+		int id = cell(pos);
+		Imprint entry = chunk.getAttachedOrElse(ROOTS, Map.of()).get(id);
+		int depth = 0;
+		if (entry != null && entry.kind() == kind && entry.towardSource.isPresent()) {
+			BlockPos parent = pos.relative(entry.towardSource.get());
+			if (!LoadedChunks.contains(level, parent)) return -1;
+			Imprint earlier = get(level, parent);
+			if (LivingForceKind.from(level.getBlockState(parent)) != kind || earlier != null && earlier.depth >= entry.depth) {
+				restore(level, pos, entry, null);
+				return -1;
+			}
+			depth = entry.depth;
+		}
+		if (kind == LivingForceKind.DARKNESS) {
+			var rests = chunk.getAttached(BLOOM);
+			Long until = rests == null ? null : rests.get(id);
+			if (until != null) {
+				if (until > level.getGameTime()) return -1;
+				rests.remove(id);
+			}
+		}
+		return depth;
 	}
 
 	/** Roots seeded by spells, artifacts and invasions remember the terrain they replace. */

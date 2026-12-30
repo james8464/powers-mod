@@ -36,7 +36,7 @@ public final class KingdomPostChecks {
 			com.powers.realm.worldgen.KingdomRoadChecks.check(h, post.feet(), post.kingdom(), post.guard());
 			h.assertTrue(ids.add(post.id()) && occupied.add(post.feet()), "Duplicate post " + post.id());
 		}
-		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size() + 9, "Missing town or sentry posts");
+		h.assertTrue(ids.size() == 16 * ColourKingdom.ALL.size() + 11, "Missing town or sentry posts");
 		h.assertTrue(ids.contains("yellow_border_west") && ids.contains("yellow_border_east")
 				&& ids.contains("yellow_border_map"), "Missing Yellow border watch");
 		var level = h.getLevel();
@@ -76,6 +76,16 @@ public final class KingdomPostChecks {
 		h.assertFalse(KingdomPopulation.settle(level, home, progress), "Founded the same household twice");
 		h.assertTrue(progress.completedCount() == 3, "Missing population markers");
 		larkspur(h, progress, corner);
+		h.assertTrue(ids.contains("canopy_float_west") && ids.contains("canopy_float_east"), "Missing river watch");
+		var quay = new KingdomDefenderPosts.Post(ColourKingdom.GREEN, corner, true, "quay_test", true);
+		h.assertTrue(KingdomDefenderPosts.settle(level, quay, progress), "A vacant copper socket rejected the river watch");
+		var sentry = level.getEntitiesOfClass(KingdomDefender.class, new AABB(corner)).getFirst();
+		h.assertTrue(sentry.kingdom() == ColourKingdom.GREEN && sentry.getHomePosition().equals(corner)
+				&& sentry.getHomeRadius() == 6 && sentry.isPersistenceRequired()
+				&& sentry.getMainHandItem().is(Items.TRIDENT)
+				&& sentry.getDropChances().byEquipment(EquipmentSlot.MAINHAND) == 0, "Incorrect river watch");
+		sentry.discard();
+		h.assertFalse(KingdomDefenderPosts.settle(level, quay, progress), "Quay sentry duplicated");
 	}
 
 	private static void birchFold(GameTestHelper h) {
