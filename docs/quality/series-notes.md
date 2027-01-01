@@ -10,6 +10,8 @@ Of the 284 available caption tracks, six were too garbled to use. For those six 
 
 See the [Bookbinder watch routes](bookbinder.md) for the seven outposts. Start with the [Crossing gallery](crossing.md) for the features in the game. Read the main tables for related events across episodes, then [the additional observations](#additional-observations) for individual details in the other videos.
 
+Episode 234 (#231) played from the opening through the credits at double speed with the sound muted. The observations below use the caption track and selected frames across the episode.
+
 ## What the camera shows
 
 | Footage | Building detail |
@@ -266,6 +268,9 @@ See the [Bookbinder watch routes](bookbinder.md) for the seven outposts. Start w
 | [#228, episode 231 2:09](https://www.youtube.com/watch?v=JwIxTK3LpEk&t=129s) · [2:16](https://www.youtube.com/watch?v=JwIxTK3LpEk&t=136s) | Figures in a lit room are visible from the lane above a row of red roses. Low iron rails run between stone posts. | In [Emberwatch](the-late-step.md#two-houses-on-the-south-roads), a gap between two rose bushes gives a view through the workshop window over an iron rail. |
 | [#229, episode 232 6:09](https://www.youtube.com/watch?v=Y0v-RH0HtwY&t=369s) | Grey steps alternate with patches of rough pale paving. From the bend, the tower tops appear well before the entrance. | At [Rose Hall](the-late-step.md#rose-hall), follow the pilot light up the rock face and climb the gate towers from inside the hall. |
 | [#230, episode 233 4:22](https://www.youtube.com/watch?v=wdSMy1R4PK8&t=262s) · [4:45](https://www.youtube.com/watch?v=wdSMy1R4PK8&t=285s) | An orange frame stands above a partial pale wall. Further on, a chest sits beside the stepped foot of a stone pier. Through tall posts below the shuttered windows you can see the water. | The [fish exchange](crossings.md#orange--the-harbour) keeps a five-block slip between the posts under the auction floor. Follow it straight out onto the pier. |
+| [#231, episode 234 1:24](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=84s) · [2:07](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=127s) · [2:15](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=135s) | From the bank you can see under the long timber bridge. From the farm path, the dark steps frame a white pavilion. The travellers leave the sleeping household behind before calling lightning. | In [Coppercross](the-late-step.md#the-island-crossing), low timber rails keep the pavilion visible. The lamps at water level mark the opening for boats. |
+| [#231 6:21](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=381s) · [6:39](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=399s) · [6:59](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=419s) | The threat hangs above the road. Help comes from the trees beside it. A promise that seemed like a debt gets Sabre out of the clearing, into a room with a suspended rack over the workbench. | The [Signal School](the-late-step.md#the-ward-indicator) has a suspended rack and a clear route from its machine to the stair. |
+| [#231 8:37](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=517s) · [9:10](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=550s) · [9:38](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=578s) · [10:08](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=608s) | Bright red dust runs along the floor. A bolt strikes over the workbench. Later the line is dark. Another flash follows the warning. | The school uses real dust and floor lamps to show when the ward extends to the stairs. |
 
 | Footage | Building detail |
 | --- | --- |

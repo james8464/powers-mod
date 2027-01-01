@@ -90,6 +90,36 @@ Compare the [earlier hill road](crossings/towers.jpg) with the new approach. The
 
 The harbour route test starts in the pass and follows the generated floors and stairs to both landings. It checks headroom and lantern supports, including across chunk boundaries.
 
+## The island crossing
+
+![The island, the cutter and Rose Hall from the western bank](the-late-step/tide-bend.jpg)
+
+Follow the Coppercross harbour road west. At **1055, 70, −4519**, two cart ruts run north between the ice cart and the hay. Follow them under the auction floor to reach the water. The stairs on the left go to the auction.
+
+![The fish lane and handcart](the-late-step/tide-wharf.jpg)
+
+Keep going west along the main road to X 959. The bridge leads north to the white pavilion and the tulip court. From the water, steer east or west between the low lanterns at **Z −4531**. Five blocks of open channel and three blocks of headroom run through the middle of the span.
+
+| At the footings | After dark |
+| --- | --- |
+| ![Timber knees over the stone shoes](the-late-step/tide-foot.jpg) | ![Lamps at the waterline](the-late-step/tide-night.jpg) |
+
+In the server check, an empty oak boat launched west from X 965.5 reached X 950.7 under its own momentum. Both positions were on Z −4530.5.
+
+![The boat outside the west rail after clearing the span](the-late-step/tide-passage.jpg)
+
+## The ward indicator
+
+At Emberwatch’s [Signal School](bookbinder.md#red--the-signal-school), climb to the room below the roof. Find the brewing stand under the hanging rack. A strip of redstone runs from the aisle to the plate between the red glass panels.
+
+Stand on **66, 111, −4530** in Survival. The two floor lamps light while the ward reaches the west stair. Step off and wait for the plate to release. The lamps go dark. The machine still suppresses magic within six blocks, so test recovery from **56, 111, −4533**. The three switches on the opposite bench run independent circuits.
+
+| Standing on the plate | After stepping away |
+| --- | --- |
+| ![Powered dust and both lamps lit](the-late-step/tide-active.jpg) | ![Both lamps dark after release](the-late-step/tide-leave.jpg) |
+
+Use fresh chunks to see these changes. The mod leaves existing buildings intact.
+
 ## Tea on Credit
 
 The clerk counted passengers. The tea keeper counted cups. Take the Violet gate to Irisfall to hear what happened to the survey party. This stop is optional.

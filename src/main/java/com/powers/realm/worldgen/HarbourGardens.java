@@ -31,11 +31,11 @@ final class HarbourGardens {
 			oak(c,-96,5,-302,-1);
 			oak(c,-116,5,-292,1);
 			oak(c,-125,5,-284,1);
-			c.box(-104,6,-304,-102,6,-303,Blocks.HAY_BLOCK);
-			c.box(-104,7,-303,-103,7,-303,Blocks.HAY_BLOCK);
-			c.put(-101,6,-304,Blocks.BARREL);
-			c.put(-101,7,-304,Blocks.LANTERN);
-			c.box(-104,5,-304,-101,5,-303,Blocks.COARSE_DIRT);
+			c.box(-111,6,-307,-109,6,-306,Blocks.HAY_BLOCK);
+			c.box(-111,7,-306,-110,7,-306,Blocks.HAY_BLOCK);
+			c.put(-108,6,-307,Blocks.BARREL);
+			c.put(-108,7,-307,Blocks.LANTERN);
+			c.box(-111,5,-307,-108,5,-306,Blocks.COARSE_DIRT);
 		}
 		if (c.near(-60,-306,-30,-277)) {
 			oak(c,-40,11,-295,1);

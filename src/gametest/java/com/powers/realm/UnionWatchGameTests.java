@@ -137,12 +137,12 @@ public final class UnionWatchGameTests {
 					level.getBlockState(plate).entityInside(level,plate,reader,InsideBlockEffectApplier.NOOP,false);
 					h.assertTrue(level.getBlockState(plate).getValue(BlockStateProperties.POWERED),"Inactive plate");
 					h.assertTrue(AmethystDampening.findPoweredWard(level,stair).filter(plate.below()::equals).isPresent(),"No power on stairs");
-					for (var lamp:java.util.List.of(plate.north(),plate.south()))
+					for (var lamp:java.util.List.of(plate.north(),plate.south(),plate.west(2).below(),plate.west(4).below()))
 						h.assertTrue(level.getBlockState(lamp).getValue(BlockStateProperties.LIT),"Dark lamp");
 					stand(reader,level,stair,90);
 				}).thenExecuteAfter(36,()->{
 					h.assertFalse(AmethystDampening.isDampenedAt(level,stair),"Leaving the plate did not clear the field");
-					for (var lamp:java.util.List.of(plate.north(),plate.south()))
+					for (var lamp:java.util.List.of(plate.north(),plate.south(),plate.west(2).below(),plate.west(4).below()))
 						h.assertFalse(level.getBlockState(lamp).getValue(BlockStateProperties.LIT),"Lamp stayed on");
 					h.succeed();
 				});

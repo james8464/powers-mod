@@ -38,6 +38,11 @@ class NorthPassTest {
 		assertTrue(walk.contains(new BlockPos(57,46,-314)),"No way out of the ward");
 		assertTrue(at(58,47,-314).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
 		assertTrue(open(new BlockPos(58,48,-314)));
+		for (int x=54;x<=57;x++) {
+			assertTrue(at(x,47,-314).is(Blocks.REDSTONE_WIRE));
+			assertTrue(walk.contains(new BlockPos(x,46,-314)),"Blocked indicator at "+x);
+		}
+		for (int x:new int[]{54,56}) assertTrue(at(x,46,-314).is(Blocks.REDSTONE_LAMP));
 		for(int x=53;x<=57;x+=2) {
 			assertTrue(walk.contains(new BlockPos(x,46,-318)),"Bench "+x);
 			assertTrue(at(x,48,-319).is(Blocks.LEVER));

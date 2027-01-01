@@ -81,6 +81,16 @@ class HarbourTest {
 				()->assertTrue(at(-169,4,-334).is(Blocks.WATER)),
 				()->assertTrue(at(-105,4,-333).is(Blocks.WATER)),
 				()->assertTrue(at(-201,4,-315).is(Blocks.WATER)));
+		// Follow the water through both fascia boards. A clear centre alone
+		// would miss an overhanging brace at either end of the crossing.
+		for (int x=-209;x<=-193;x++) for (int z=-317;z<=-313;z++) {
+			var surface=new BlockPos(x,4,z);
+			assertTrue(at(surface).is(Blocks.WATER),()->"Dry channel at "+surface);
+			for (int h=1;h<=3;h++) assertTrue(at(surface.above(h)).isAir(),
+					()->"Obstruction above "+surface);
+		}
+		for (int x=-107;x<=-103;x++) for (int z=-318;z<=-300;z++)
+			assertTrue(seen.contains(new BlockPos(x,5,z)),"Blocked fish lane at "+x+" "+z);
 		for (var job: HarbourOrders.Job.values()) {
 			if(job==HarbourOrders.Job.HONEY) continue;
 			var p=job.pos.offset(-k.x(),-64,-k.z());

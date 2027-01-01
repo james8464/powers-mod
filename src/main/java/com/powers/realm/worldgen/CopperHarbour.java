@@ -107,6 +107,7 @@ final class CopperHarbour {
 		}
 		int edge=Math.abs(d-axis);
 		boolean branch=(Math.abs(u-51)<=2 && d>=axis && d<=306)
+				|| (Math.abs(u-105)<=2 && d>=axis && d<=318)
 				|| (Math.abs(u-114)<=2 && d>=axis && d<=314)
 				|| (Math.abs(u-136)<=2 && d>=axis && d<=295)
 				|| (Math.abs(u-151)<=2 && d>=axis && d<=302)
@@ -115,6 +116,11 @@ final class CopperHarbour {
 			double wear=noise(u,d,3);
 			c.put(x,y,z,wear<-.32 ? Blocks.COBBLESTONE : wear>.25 ? Blocks.STONE_BRICKS :
 					!branch && edge==2 ? Blocks.POLISHED_ANDESITE : Blocks.STONE);
+			if (d>axis+2 && d<=318 && Math.abs(u-105)<=2) {
+				int rut=Math.abs(u-105);
+				c.put(x,y,z,rut==2 ? Blocks.TUFF_BRICKS : rut==1 && wear<.32 ?
+						Blocks.GRAVEL : Blocks.ANDESITE);
+			}
 			if (street(u+1)>y) c.stair(x,y+1,z,Blocks.STONE_BRICK_STAIRS,Direction.WEST);
 			if (street(u-1)>y) c.stair(x,y+1,z,Blocks.STONE_BRICK_STAIRS,Direction.EAST);
 		} else {
@@ -190,6 +196,7 @@ final class CopperHarbour {
 		for (int d:new int[]{298,310,324}) light(c,-27,climb(d),-d);
 		CarpentersTower.paint(site(c,-51,11,-316));
 		HarbourHall.paint(site(c,-105,QUAY,-324));
+		if (c.near(-102,-314,-98,-306)) handcart(new KingdomLot(c,-100,-311,0));
 		QuayBakehouse.paint(site(c,-136,QUAY,-302));
 		CoppercrossCutter.paint(site(c,-161,QUAY,-335));
 		TulipGazebo.paint(site(c,-201,QUAY,-341));
@@ -200,6 +207,27 @@ final class CopperHarbour {
 		for (int u:new int[]{10,31,43,57,72,88,108,124,143,158,181,196}) {
 			int d=bend(u)+(u==10 || u==43 || u==88 || u==158 ? 4 : -4);
 			light(c,-u,street(u),-d);
+		}
+	}
+
+	// A load of ice waits off the east rut. The shafts point down to the high road.
+	private static void handcart(KingdomLot p) {
+		p.box(-1,6,-2,1,6,1,Blocks.SPRUCE_PLANKS);
+		p.box(-1,7,-2,1,7,-2,Blocks.BARREL);
+		p.box(0,7,-1,1,7,0,Blocks.PACKED_ICE);
+		p.put(1,8,-1,Blocks.PACKED_ICE);
+		p.put(-1,7,-1,Blocks.BARREL);
+		p.put(-1,8,-2,Blocks.LANTERN);
+		for (int s:new int[]{-1,1}) {
+			p.put(2*s,6,0,Blocks.DARK_OAK_WOOD);
+			p.put(2*s,7,0,Blocks.CHISELED_COPPER.waxed().unaffected());
+			p.put(2*s,8,0,Blocks.DARK_OAK_SLAB);
+			for (int z:new int[]{-1,1}) {
+				p.stair(2*s,6,z,Blocks.DARK_OAK_STAIRS,z>0 ? Direction.NORTH : Direction.SOUTH);
+				p.corbel(2*s,7,z,Blocks.DARK_OAK_STAIRS,z>0 ? Direction.NORTH : Direction.SOUTH);
+			}
+			p.box(s,6,2,s,6,4,Blocks.SPRUCE_SLAB);
+			p.put(s,7,1,Blocks.SPRUCE_SLAB);
 		}
 	}
 
@@ -237,27 +265,63 @@ final class CopperHarbour {
 
 	private static void span(KingdomCanvas c) {
 		if (!c.near(-6,-16,6,16)) return;
+		var p=new KingdomLot(c,0,0,0);
+		var rail=p.at(0,0,1);
 		for (int z=-15;z<=15;z++) {
-			int run=15-Math.abs(z),y=Math.clamp(run-3,0,3);
+			int distance=Math.abs(z),y=Math.clamp(12-distance,0,3);
 			c.box(-2,y,z,2,y,z,Blocks.OAK_PLANKS);
 			c.box(-2,y+1,z,2,y+1,z,Blocks.AIR);
-			if (run>=3 && run<6)
-				for (int x=-2;x<=2;x++) c.stair(x,y+1,z,Blocks.OAK_STAIRS,z>0 ? Direction.NORTH : Direction.SOUTH);
+			if (distance>=10 && distance<=12) {
+				for (int x=-2;x<=2;x++) c.stair(x,y+1,z,
+						Math.abs(x)==2 ? Blocks.SPRUCE_STAIRS : Blocks.OAK_STAIRS,
+						z>0 ? Direction.NORTH : Direction.SOUTH);
+			}
+			if (distance==9 || distance==5 || distance==0)
+				c.box(-2,y,z,2,y,z,Blocks.STRIPPED_SPRUCE_WOOD);
 			for (int x:new int[]{-3,3}) {
-				c.box(x,y-1,z,x,y,z,Blocks.STRIPPED_SPRUCE_WOOD);
-				if (x>0 || z<13) c.put(x,y+1,z,Blocks.SPRUCE_SLAB);
-				if (run==3 || run==6) c.box(x,-10,z,x,y,z,Blocks.DARK_OAK_WOOD);
-				if (run>6 && run<11) {
-					int drop=11-run;
-					c.box(x,y-1-drop,z,x,y-1,z,Blocks.STRIPPED_SPRUCE_WOOD);
-					c.stair(x,y-2-drop,z,Blocks.SPRUCE_STAIRS,z>0 ? Direction.SOUTH : Direction.NORTH);
-				}
-				if (run==3) {
-					c.box(x,-10,z,x,0,z,Blocks.DARK_OAK_LOG);
-					light(c,x,0,z);
-				}
+				c.put(x,y,z,Blocks.DARK_OAK_WOOD);
+				if (distance>=10) {
+					c.put(x,y-1,z,Blocks.STRIPPED_SPRUCE_WOOD);
+					if (x>0 || z<13) c.put(x,y+1,z,Blocks.SPRUCE_SLAB);
+					if (distance==12) {
+						c.box(x,-10,z,x,0,z,Blocks.DARK_OAK_LOG);
+						light(c,x,0,z);
+					}
+				} else if (distance==9 || distance==5 || distance==0) {
+					c.put(x,4,z,Blocks.STRIPPED_SPRUCE_WOOD);
+					c.put(x,5,z,distance==5 ? Blocks.LANTERN : Blocks.DARK_OAK_SLAB);
+				} else rail.across(z,4,-x,Blocks.SPRUCE_FENCE);
 			}
 		}
+		for (int turn:new int[]{0,2}) trestle(p.at(0,0,turn));
+	}
+
+	// The stone shoes stand outside the tideway. Three full blocks of air
+	// above the central channel let a mounted boat pass at either rail.
+	private static void trestle(KingdomLot p) {
+		for (int s:new int[]{-1,1}) {
+			int x=3*s;
+			p.box(x,-10,9,x,3,9,Blocks.DARK_OAK_LOG);
+			p.box(x,-9,8,x,-1,10,Blocks.TUFF_BRICKS);
+			p.box(x,-8,8,4*s,-1,9,Blocks.TUFF_BRICKS);
+			p.box(x,-1,8,4*s,-1,9,Blocks.POLISHED_TUFF);
+			p.put(4*s,0,9,Blocks.CHISELED_STONE_BRICKS);
+			p.stair(4*s,0,8,Blocks.STONE_BRICK_STAIRS,Direction.SOUTH);
+			p.put(x,0,9,Blocks.CHISELED_COPPER.waxed().weathered());
+			p.put(x,2,9,Blocks.CHISELED_COPPER.waxed().exposed());
+			for (int i=0;i<3;i++) {
+				p.put(x,i,8-i,Blocks.STRIPPED_SPRUCE_WOOD);
+				p.corbel(x,i,7-i,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
+			}
+			p.box(x,2,7,x,2,8,Blocks.SPRUCE_PLANKS);
+			p.put(x,1,8,Blocks.SPRUCE_PLANKS);
+			p.corbel(x,2,4,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+			p.topSlab(x,2,5,Blocks.DARK_OAK_SLAB);
+			p.put(4*s,2,9,Blocks.DARK_OAK_WOOD);
+			p.hanging(4*s,1,9);
+		}
+		p.box(-2,2,9,2,2,9,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.box(-2,2,5,2,2,5,Blocks.DARK_OAK_WOOD);
 	}
 
 	private static void outpost(KingdomCanvas c) {
