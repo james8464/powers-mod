@@ -10,7 +10,7 @@ Of the 284 available caption tracks, six were too garbled to use. For those six 
 
 See the [Bookbinder watch routes](bookbinder.md) for the seven outposts. Start with the [Crossing gallery](crossing.md) for the features in the game. Read the main tables for related events across episodes, then [the additional observations](#additional-observations) for individual details in the other videos.
 
-Episode 234 (#231) played from the opening through the credits at double speed with the sound muted. The observations below use the caption track and selected frames across the episode.
+Episodes 234 and 235 (#231 and #232) played from the opening through the credits at double speed with the sound muted. The observations below use the caption track and selected frames across both episodes.
 
 ## What the camera shows
 
@@ -271,6 +271,8 @@ Episode 234 (#231) played from the opening through the credits at double speed w
 | [#231, episode 234 1:24](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=84s) · [2:07](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=127s) · [2:15](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=135s) | From the bank you can see under the long timber bridge. From the farm path, the dark steps frame a white pavilion. The travellers leave the sleeping household behind before calling lightning. | In [Coppercross](the-late-step.md#the-island-crossing), low timber rails keep the pavilion visible. The lamps at water level mark the opening for boats. |
 | [#231 6:21](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=381s) · [6:39](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=399s) · [6:59](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=419s) | The threat hangs above the road. Help comes from the trees beside it. A promise that seemed like a debt gets Sabre out of the clearing, into a room with a suspended rack over the workbench. | The [Signal School](the-late-step.md#the-ward-indicator) has a suspended rack and a clear route from its machine to the stair. |
 | [#231 8:37](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=517s) · [9:10](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=550s) · [9:38](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=578s) · [10:08](https://www.youtube.com/watch?v=CcKiKJmWIFE&t=608s) | Bright red dust runs along the floor. A bolt strikes over the workbench. Later the line is dark. Another flash follows the warning. | The school uses real dust and floor lamps to show when the ward extends to the stairs. |
+| [#232, episode 235 1:32](https://www.youtube.com/watch?v=QWc6XafT7aA&t=92s) · [1:59](https://www.youtube.com/watch?v=QWc6XafT7aA&t=119s) · [3:18](https://www.youtube.com/watch?v=QWc6XafT7aA&t=198s) | The group escorts the injured leader up pale stairs to a separate machine. A bright alcove surrounds him and a lever sits to one side. Extending life by redstone has cost his people their normal recovery. | [The recovery loft](the-late-step.md#the-recovery-loft) separates treatment from suppression. Another player can help, but the patient decides whether to accept it. |
+| [#232 4:32](https://www.youtube.com/watch?v=QWc6XafT7aA&t=272s) · [7:32](https://www.youtube.com/watch?v=QWc6XafT7aA&t=452s) · [8:45](https://www.youtube.com/watch?v=QWc6XafT7aA&t=525s) | The visitors wait in a home among warm boards, books, red cloth and potted flowers. The discussion links longevity to keeping knowledge alive. Outside, trees screen the cottage from the path. | A reading nook with a lectern overlooks the east end of the loft, above the library. |
 
 | Footage | Building detail |
 | --- | --- |

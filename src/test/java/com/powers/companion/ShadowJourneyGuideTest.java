@@ -39,6 +39,15 @@ class ShadowJourneyGuideTest {
 		return route(subject,q,log,true,8,-3064);
 	}
 
+	@Test
+	void recoveryAdviceBelongsToTheUpperRoom() {
+		assertEquals(Topic.RECOVERY,topic("Where is the recovery loft?"));
+		assertEquals(Topic.RECOVERY,nearby("How can I heal my friend?",77,119,-4534));
+		assertFalse(nearby("How can I heal my friend?",66,111,-4530)==Topic.RECOVERY);
+		assertTrue(ShadowCrossingGuide.answer(Topic.RECOVERY,"What now?",List.of(),true,77,119,-4534).contains("Crouch"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RECOVERY,"What now?",List.of(),false,77,119,-4534).contains("Emberwatch"));
+	}
+
 	@Test void returnFromStillwaterDistinguishesThreeFloorsAndTheVisit() {
 		var none=List.<String>of();
 		var heard=List.of("stillwater_return_wake","ferry_unpaired_lamp");

@@ -35,6 +35,10 @@ class NorthPassTest {
 		assertTrue(walk.contains(new BlockPos(72,22,-318)),"Reading tables");
 		assertTrue(walk.contains(new BlockPos(67,30,-318)),"Stacks gallery");
 		assertTrue(walk.contains(new BlockPos(61,54,-318)),"Relay walk");
+		assertTrue(walk.contains(new BlockPos(71,54,-318)),"Treatment plate");
+		assertTrue(walk.contains(new BlockPos(69,54,-318)),"Assistant");
+		assertTrue(at(71,55,-318).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
+		assertTrue(at(69,55,-320).is(Blocks.CHISELED_COPPER.waxed().unaffected()));
 		assertTrue(walk.contains(new BlockPos(57,46,-314)),"No way out of the ward");
 		assertTrue(at(58,47,-314).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
 		assertTrue(open(new BlockPos(58,48,-314)));

@@ -30,7 +30,7 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 /** On-demand advice from the owner's journal and visible mobs. Never submits an order. */
 final class ShadowFieldGuide {
-	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, SWORD_WATCH, FAVOURS, PIG_TRAIL, PRISMS, MEADOW, BEACON, RIVER, TIDE, GLEN, FUSION, FURNACE, PRACTICE, HUNT, GUARDIAN, CROSSING, SHIP, WARD, BORROWED_LIGHT, HERALD, CREATURE, NEAREST }
+	enum Topic { NONE, VESSEL, FARE, THRONE, WATCH, LINKS, HARBOUR, VAULT, TEMPLE, STORM, HUB, INQUIRY, GLASS, DECOY, KEEP, INDIGO, REACH, CHAMBER, TULIPS, INFIRMARY, TREASURY, CAMP, LOCKUP, CINDERS, LIBRARY, LENS, EXILE, ALPINE, SWORD_WATCH, FAVOURS, PIG_TRAIL, PRISMS, MEADOW, BEACON, RIVER, TIDE, GLEN, FUSION, FURNACE, PRACTICE, HUNT, GUARDIAN, CROSSING, SHIP, WARD, BORROWED_LIGHT, HERALD, CREATURE, NEAREST, RECOVERY }
 
 	private static final Pattern QUESTION = Pattern.compile("^(?:what|where|which|who|how|why|can|could|is|are|"
 			+ "tell me|show me|point me|directions|read|check|next|any|status|nearest|closest|nearby|boss|vessel|throne|creature|mob)\\b");

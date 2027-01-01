@@ -120,6 +120,29 @@ Stand on **66, 111, −4530** in Survival. The two floor lamps light while the w
 
 Use fresh chunks to see these changes. The mod leaves existing buildings intact.
 
+## The recovery loft
+
+In a fresh Middleworld, climb the Signal School in Emberwatch. Pass the ward and the three switches. From the roof, follow the red stripe east into the room above the library. The glass booth below suppresses powers. The upper room treats one person at a time.
+
+![The recovery loft above the library](the-late-step/loft-sky.jpg)
+
+**Alone** · Stand on the black plate at **79, 119, −4534** until the lamps light. Turn northwest and use redstone dust from your main hand on the carved copper block at **77, 119, −4536**, beside the brewing stand. One dust restores up to four hearts. A full health bar costs nothing.
+
+**With a friend** · The patient crouches on the plate to accept help. The helper stands on the aisle at **77, 119, −4534** and uses the dust on the same console. Only the helper pays. Keep the sightline clear and leave amethyst outside. If the ward downstairs is powered, step off its plate before treating anyone.
+
+| From the roof walk | From the patient’s plate |
+| --- | --- |
+| ![A clear path to the treatment plate](the-late-step/loft-machine.jpg) | ![The operating console seen from the plate](the-late-step/loft-on.jpg) |
+
+Behind the machine, use the empty lectern at **82, 119, −4536** with both hands empty to read the night register. A book placed there takes precedence. Ask Shadow “Where is the recovery loft?” or, once inside, “How can I heal my friend?”
+
+For a quick test with commands enabled, use a Survival player below full health.
+
+```mcfunction
+/execute in powers:middleworld run tp @s 77.5 119 -4533.5 -90 10
+/give @s minecraft:redstone 2
+```
+
 ## Tea on Credit
 
 The clerk counted passengers. The tea keeper counted cups. Take the Violet gate to Irisfall to hear what happened to the survey party. This stop is optional.

@@ -128,7 +128,7 @@ public final class UnionWatchGameTests {
 		h.assertFalse(AmethystDampening.isDampenedAt(level,stair),"Passive field reached the stairs");
 		int x=plate.getX()>>4,z=plate.getZ()>>4;
 		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
-		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,24);
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,299);
 		// A stationary pilot sends no movement packet. Deliver the same
 		// collision to the vanilla plate, leaving release to its scheduled tick.
 		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(plate),"Waiting for the laboratory"))

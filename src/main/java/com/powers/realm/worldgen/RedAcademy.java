@@ -55,6 +55,7 @@ final class RedAcademy {
 		}
 		if (p.near(8,-11,34,12)) library(p);
 		if (p.near(11,10,31,19)) range(p);
+		if (p.near(8,-7,25,7)) RecoveryLoft.build(p);
 	}
 
 	// The old gun yard is a practice range. Targets power the lamp on their own
