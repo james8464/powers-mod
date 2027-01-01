@@ -2,6 +2,8 @@ package com.powers.companion;
 
 import com.mojang.authlib.GameProfile;
 import com.powers.PowersWeapons;
+import com.powers.PowersEntities;
+import com.powers.entity.TestActorPowerState;
 import com.powers.companion.combat.ShadowCombatController;
 import com.powers.companion.combat.ShadowRequestRange;
 import com.powers.gametest.BossControlResponseGameTests;
@@ -50,6 +52,33 @@ public final class ShadowWatchGameTests {
 			helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
 		owner.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
 		body.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 5))));
+	}
+
+	@GameTest(padding = 48)
+	public void huntDrainsOnceThenHitsTheSpentTarget(GameTestHelper h) {
+		var owner=setup(h);
+		var enemy=h.spawn(PowersEntities.POWER_TEST_ACTOR,new BlockPos(9,1,5));
+		try {
+			var body=PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(h,owner,body);
+			int tick=owner.level().getServer().getTickCount();
+			TestActorPowerState.setEnergy(enemy.getUUID(),160);
+			float health=enemy.getHealth();
+			body.setEnergy(100);
+			body.orderAttack(enemy);
+			var first=ShadowCombatController.tick(owner.level(),body,owner,tick,tick,ShadowRequestRange.AUTO,"");
+			h.assertTrue(first.acted() && first.decision().action().id().equals("energy_drain")
+					&& enemy.getHealth()==health && TestActorPowerState.energy(enemy.getUUID())==0
+					&& body.energy()==230,"Did not recover the available reserve: "+first.decision());
+			var next=ShadowCombatController.tick(owner.level(),body,owner,tick+20,tick,ShadowRequestRange.AUTO,"");
+			h.assertTrue(next.acted() && !next.decision().action().id().equals("energy_drain")
+					&& enemy.getHealth()<health,"Wasted the opening after draining the target: "+next.decision());
+		} finally {
+			TestActorPowerState.clear(enemy.getUUID());
+			enemy.discard();
+			PrivateCompanionManager.dismiss(owner);
+		}
+		h.succeed();
 	}
 
 	@GameTest(padding = 48)

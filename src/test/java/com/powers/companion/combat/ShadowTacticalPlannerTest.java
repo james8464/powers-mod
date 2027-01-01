@@ -18,18 +18,38 @@ class ShadowTacticalPlannerTest {
 		var learner = new ShadowLearningState();
 		java.util.function.Function<ShadowDuel.State,String> cast = state ->
 				ShadowDuel.choose(choices, state, learner, "far:boss", "boss").action().id();
-		assertEquals("ice_manipulation", cast.apply(new ShadowDuel.State(190, 190, 0, false, false, true, false, true, 100, "")));
-		assertEquals("energy_beam", cast.apply(new ShadowDuel.State(124, 190, 0, false, true, true, false, true, 78, "")));
-		assertEquals("void_beam", cast.apply(new ShadowDuel.State(190, 190, 50, false, false, true, false, false, 100, "")));
-		assertEquals("lightning_strike", cast.apply(new ShadowDuel.State(20, 20, 0, true, false, false, false, false, 100, "")));
-		assertEquals("energy_drain", cast.apply(new ShadowDuel.State(20, 20, 0, false, false, true, true, false, 100, "")));
-		assertTrue(!cast.apply(new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 100, "void_beam")).equals("void_beam"));
-		assertNull(ShadowDuel.choose(choices, new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 0, ""), learner, "", ""));
+		assertEquals("ice_manipulation", cast.apply(new ShadowDuel.State(190, 190, 0, false, false, true, false, true, 100, ShadowDuel.NO_ENERGY_POOL, "")));
+		assertEquals("energy_beam", cast.apply(new ShadowDuel.State(124, 190, 0, false, true, true, false, true, 78, ShadowDuel.NO_ENERGY_POOL, "")));
+		assertEquals("void_beam", cast.apply(new ShadowDuel.State(190, 190, 50, false, false, true, false, false, 100, ShadowDuel.NO_ENERGY_POOL, "")));
+		assertEquals("lightning_strike", cast.apply(new ShadowDuel.State(20, 20, 0, true, false, false, false, false, 100, ShadowDuel.NO_ENERGY_POOL, "")));
+		assertEquals("energy_drain", cast.apply(new ShadowDuel.State(20, 20, 0, false, false, true, true, false, 100, ShadowDuel.NO_ENERGY_POOL, "")));
+		assertTrue(!cast.apply(new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 100, ShadowDuel.NO_ENERGY_POOL, "void_beam")).equals("void_beam"));
+		assertNull(ShadowDuel.choose(choices, new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 0, ShadowDuel.NO_ENERGY_POOL, ""), learner, "", ""));
 		assertNull(ShadowDuel.choose(List.of(ShadowPowerCatalogue.find("fireball")),
-				new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 999, ""), learner, "", ""));
+				new ShadowDuel.State(20, 20, 0, false, false, true, false, false, 999, ShadowDuel.NO_ENERGY_POOL, ""), learner, "", ""));
 	}
 
-	@BeforeAll static void initialize() { PowerRegistry.initialize(); }
+	@BeforeAll static void initialize() {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+		PowerRegistry.initialize();
+	}
+
+	@Test
+	void drainingAPlayerMustPayForItselfAndDoesNotCountAsALethalHit() {
+		var drain = ShadowPowerCatalogue.find("energy_drain");
+		var bolt = ShadowPowerCatalogue.find("lightning_strike");
+		var learner = new ShadowLearningState();
+		java.util.function.IntFunction<ShadowDuel.State> opponent = reserve ->
+				new ShadowDuel.State(1,20,0,false,false,true,true,false,100,reserve,"");
+		for (int reserve : new int[]{0,1,drain.cost()-1,drain.cost()})
+			assertNull(ShadowDuel.choose(List.of(drain),opponent.apply(reserve),learner,"",""));
+		var barely = opponent.apply(drain.cost()+1);
+		assertNotNull(ShadowDuel.choose(List.of(drain),barely,learner,"",""));
+		assertEquals(bolt,ShadowDuel.choose(List.of(drain,bolt),barely,learner,"","").action());
+		assertEquals(ShadowDuel.choose(List.of(drain),opponent.apply(160),learner,"","").score(),
+				ShadowDuel.choose(List.of(drain),opponent.apply(1850),learner,"","").score());
+	}
 
 	@Test
 	void defenceNeedsAnActiveThreatAndWaitsForItsOwnRecovery() {

@@ -762,6 +762,8 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, which gate is left?` · `Shadow, which way down?` · `Shadow, how do I get out of here?` | Get directions for the gate you still need or your current gallery in the sun hall. |
 | `Shadow, reveal yourself` · `Shadow, hide yourself` · `Shadow, dismiss` | Make him physically present, return him to your mind or end the manifestation. |
 
+**Energy Drain.** Against a player, Shadow can steal up to 160 energy for a cost of 30. When choosing his own attacks he skips the drain if it would cost as much as he could take. Watch for a damaging follow-up when the target runs dry. Against ordinary mobs, the drain still draws on health.
+
 **What counts as visible.** The server checks your facing direction and line of sight within 32 blocks. It can select up to 12 visible mobs. A group order excludes players, owned pets and allies. When borrowing his sight you use Shadow’s viewpoint. He can reposition for a clear shot, change tactics when attacks fail or report losing the trail. Server PvP rules, range, amethyst, energy and protected targets still apply.
 
 **Hidden** · Only you see your dark reflection. It ignores physical attacks, collisions, mob targeting and Event Horizon. **Revealed** · Other players see the same body and hear ordinary replies. He has ten hearts, 20 armour, 12 toughness, 80% knockback resistance and 40% reduction against damage that respects resistance. Darkness accepts him. He regenerates one heart every five ticks unless Pure Light or amethyst interferes. Death ends active tasks. Recall him after five seconds at one-quarter energy. Memory survives.

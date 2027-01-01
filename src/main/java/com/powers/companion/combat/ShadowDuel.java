@@ -4,8 +4,10 @@ import java.util.List;
 
 /** Two-cast lookahead for a marked opponent. Replan after each real hit, never reserve the second cast. */
 final class ShadowDuel {
+	static final int NO_ENERGY_POOL = -1;
+
 	record State(double health, double maxHealth, double ward, boolean airborne, boolean chilled,
-			boolean freezable, boolean recovering, boolean imminent, int energy, String resisted) {}
+			boolean freezable, boolean recovering, boolean imminent, int energy, int targetEnergy, String resisted) {}
 
 	record Plan(ShadowPowerAction action, String reason, double score) {}
 
@@ -25,14 +27,22 @@ final class ShadowDuel {
 		double value = Double.NEGATIVE_INFINITY;
 		for (var first : legal) {
 			if (!focused(first.id()) || first.cost() > state.energy()) continue;
+			boolean drain = first.id().equals("energy_drain");
+			if (drain && !state.recovering()) continue;
+			boolean siphon = drain && state.targetEnergy() != NO_ENERGY_POOL;
+			int gain = siphon
+					? Math.min(ShadowPowerExecutor.DRAIN_LIMIT, state.targetEnergy()) - first.cost() : 0;
+			if (siphon && gain <= 0) continue;
 			double pressure = pressure(first.id(), state);
 			double left = Math.max(0, state.ward() + state.health() - pressure);
 			double score = Math.min(state.health() + state.ward(), pressure) - first.cost() * .12;
 			if (left == 0) score += 100;
 			else {
+				int remaining = state.energy() + (siphon ? gain : -first.cost());
 				double second = 0;
 				for (var next : legal) {
-					if (!focused(next.id()) || first.cost() + next.cost() > state.energy()) continue;
+					if (!focused(next.id()) || next.cost() > remaining) continue;
+					if (next.id().equals("energy_drain")) continue;
 					double nextHit = pressure(next.id(), state);
 					double follow = Math.min(left, nextHit) + (nextHit >= left ? 30 : 0);
 					if (first.id().equals("ice_manipulation") && next.id().equals("energy_beam")
@@ -44,10 +54,9 @@ final class ShadowDuel {
 			}
 			if (state.chilled() && first.id().equals("energy_beam")) score += 36;
 			if (state.airborne() && first.id().equals("lightning_strike")) score += 35;
-			if (state.recovering() && first.id().equals("energy_drain")) score += 150;
+			if (drain) score += siphon ? gain : 150;
 			if (state.ward() > 0 && first.id().equals("void_beam")) score += 35;
 			if (first.id().equals("void_beam") && !state.airborne()) score += 4;
-			if (first.id().equals("energy_drain") && !state.recovering()) continue;
 			if (first.id().equals(state.resisted())) score -= 300;
 			score += 22 * experience.modifier(context, type, first.id());
 			if (score > value) {
@@ -70,6 +79,7 @@ final class ShadowDuel {
 	}
 
 	private static double pressure(String id, State state) {
+		if (id.equals("energy_drain") && state.targetEnergy() >= 0) return 0;
 		return ShadowPowerExecutor.directDamage(id, state.maxHealth());
 	}
 }

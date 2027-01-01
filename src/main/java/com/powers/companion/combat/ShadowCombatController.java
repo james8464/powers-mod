@@ -6,6 +6,7 @@ import com.powers.ai.PerceptionSnapshotService;
 import com.powers.companion.ShadowCompanionEntity;
 import com.powers.companion.ShadowCompanionStore;
 import com.powers.companion.ShadowStance;
+import com.powers.magic.participant.MagicParticipants;
 import com.powers.player.SkillSystem;
 import com.powers.protection.PowerProtection;
 import com.powers.spell.SpellFieldManager;
@@ -115,6 +116,8 @@ public final class ShadowCombatController {
 		boolean unsafeFiringLane = !visible || allyInLane(level, owner, shadow, target);
 		ShadowCombatFacts facts = facts(owner, shadow, target, preference, unsafeFiringLane);
 		List<ShadowPowerAction> legal = new ArrayList<>(ShadowPowerCatalogue.actions().size());
+		// Ordinary mobs pay in health. A participant can only give up its actual reserve.
+		int reserve = ShadowDuel.NO_ENERGY_POOL;
 		boolean ownerWarded = MagicShieldManager.global().active(owner.getUUID(), serverTick);
 		for (ShadowPowerAction action : ShadowPowerCatalogue.actions()) {
 			// A single-target bolt lands from above and has no splash. It may
@@ -126,8 +129,15 @@ public final class ShadowCombatController {
 			if (action.toggle() && ShadowPowerRuntime.active(owner.getUUID(), action.id())) continue;
 			if (ownerWarded && facts.ownerHealthRatio() < .3
 					&& action.intent() == ShadowPowerAction.Intent.DEFENSE) continue;
-			if (action.cost() <= shadow.energy()
-					&& ShadowPowerRuntime.canReserve(action.workClass(), serverTick)
+			if (action.cost() > shadow.energy()) continue;
+			if (action.id().equals("energy_drain")) {
+				var victim = MagicParticipants.resolve(target);
+				if (victim.isPresent()) {
+					reserve = victim.get().energy();
+					if (reserve <= action.cost()) continue;
+				}
+			}
+			if (ShadowPowerRuntime.canReserve(action.workClass(), serverTick)
 					&& !(unsafeFiringLane && !overhead && action.range() == ShadowPowerAction.RangeMode.FAR
 					&& action.intent() == ShadowPowerAction.Intent.OFFENSE)) legal.add(action);
 		}
@@ -147,7 +157,7 @@ public final class ShadowCombatController {
 						com.powers.entity.CombatCombinations.wardIntegrity(level, target),
 						target.getY() > shadow.getEyeY() + 1 && !target.onGround(), chilled,
 						target.canFreeze() && !target.isOnFire(), facts.energyRatio() < .22 || facts.shadowHealthRatio() < .4,
-						closing || facts.ownerThreatened(), shadow.energy(),
+						closing || facts.ownerThreatened(), shadow.energy(), reserve,
 						target.getUUID().equals(state.resistedBy) ? state.resisted : "");
 				plan = ShadowDuel.choose(legal, position, state.learning, facts.contextKey(decision.mode()),
 						facts.archetype().name().toLowerCase(java.util.Locale.ROOT));

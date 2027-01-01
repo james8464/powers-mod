@@ -291,6 +291,8 @@ public final class ShadowPowerExecutor {
 		return true;
 	}
 
+	static final int DRAIN_LIMIT = 160;
+
 	private static boolean recovery(ServerLevel level, ShadowCompanionEntity shadow,
 			LivingEntity target, String id, ServerPlayer caster) {
 		if (id.equals("plant_healing_acceleration")) {
@@ -302,7 +304,7 @@ public final class ShadowPowerExecutor {
 				|| ShadowGuard.intercept(caster, target, ShadowGuard.Threat.DRAIN)) return false;
 		int drained = MagicParticipants.resolve(target).map(participant -> {
 			int before = participant.energy();
-			participant.consume(Math.min(160, before));
+			participant.consume(Math.min(DRAIN_LIMIT, before));
 			return before - participant.energy();
 		}).orElseGet(() -> harm(level, shadow, target,
 				directDamage(id, target.getMaxHealth())) ? 80 : 0);
