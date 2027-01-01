@@ -50,7 +50,10 @@ Aim at one of the three carved tiles. Keep crouching until you arrive.
 
 ## The drowned watch
 
-From the landing at **−6524, 34, −3052**, cross north. The western bell hangs over a broken walk. Stay on the central causeway.
+From the landing at **−6524, 34, −3052**, cross north. The western bell hangs over a broken walk. Stay on the central causeway. The blue fires mark the ruined crossings. Follow the gold lamps to reach the dial.
+
+![Eastern watch fire](missing-street/beacon.jpg) | ![Bell house and clock court](missing-street/west.jpg) | ![Clock from the gate](missing-street/gate.jpg)
+:---: | :---: | :---:
 
 ![span](missing-street/span.jpg) | ![side](missing-street/side.jpg) | ![arch](missing-street/arch.jpg)
 :---: | :---: | :---:
@@ -59,7 +62,7 @@ From the landing at **−6524, 34, −3052**, cross north. The western bell hang
 
 Use a clock in your main hand on the copper block at **−6524, 39, −3094**. [Borrowed Seconds](borrowed-seconds.md) now protects you or your ally for fifteen seconds when you cast it. The Hub lesson is still required. Last Chime and the one-minute cooldown stay unchanged. Return south and use the landing stone with both hands empty. Anyone can leave, even without a clock.
 
-![clock](missing-street/clock.jpg) | ![dial](missing-street/dial.jpg) | ![back](missing-street/back.jpg)
+![clock](missing-street/clock.jpg) | ![dial](missing-street/dial.jpg) | ![back](missing-street/lake.jpg)
 :---: | :---: | :---:
 
 ![The exposed copper block below the clock face](missing-street/hand.jpg)

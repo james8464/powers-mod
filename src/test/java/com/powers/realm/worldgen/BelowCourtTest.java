@@ -27,17 +27,22 @@ class BelowCourtTest {
 	@Test
 	void lakeStopsBelowTheRoadAndLeavesStoneAboveTheCeiling() {
 		for (int shift:new int[]{0,7}) {
-			int[] lava={0};
+			int[] lava={0},fires={0};
 			for(int i=-120+shift;i<80;i+=16) for(int j=-120+shift;j<100;j+=16) {
 				int a=i,b=j;
 				BelowReach.paint(new KingdomCanvas(5,i,j,(x,y,z,state)->{
 					if (((x-a|z-b)>>>4)!=0 || y<16 || y>=70) throw new AssertionError(new BlockPos(x,y,z));
+					if (state.is(Blocks.SOUL_FIRE)) {
+						fires[0]++;
+						assertTrue(x==16 && y==39 && z==3 || x==-43 && y==41 && z==50);
+					}
 					if (state.is(Blocks.LAVA)) {
 						lava[0]++;
 						if (x==-20 && z<=20 && z>=-22 && y>=34) throw new AssertionError("Lava on causeway");
 					}
 				}));
 			}
+			assertEquals(2,fires[0]);
 			assertTrue(lava[0]>10000);
 		}
 	}
