@@ -498,9 +498,18 @@ public final class ShadowWatchGameTests {
 			session.watch.tick(owner, session, tick + 60);
 			helper.assertTrue(replies.stream().anyMatch(packet -> packet.content().getString().contains("Finch is back in sight")),
 					"Escort failed to resume when sight returned");
+			replies.clear();
+			for (int y = 1; y <= 4; y++) helper.setBlock(new BlockPos(8, y, 6), Blocks.STONE);
+			session.watch.tick(owner, session, tick + 80);
+			helper.assertTrue(replies.isEmpty(), "Brief second obstruction repeated the warning");
+			seen.setPos(center.add(-5, 0, 0));
+			session.watch.tick(owner, session, tick + 100);
+			session.watch.tick(owner, session, tick + 160);
+			helper.assertTrue(replies.stream().filter(packet -> packet.content().getString().contains("Finch moved. 5 blocks west")).count() == 1,
+					"Brief cover swallowed the change of direction");
 			PlayerPowers.get(seen).setConsent(ConsentKind.COMPANION, false);
 			idle.setTarget(seen);
-			session.watch.tick(owner, session, tick + 80);
+			session.watch.tick(owner, session, tick + 180);
 			helper.assertTrue(session.watch == null && idle.getHealth() == idle.getMaxHealth(),
 					"Revoked escort continued to fight");
 			helper.assertTrue(other.stream().noneMatch(packet -> packet.content().getString().contains("Finch")),

@@ -750,7 +750,7 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 | `Shadow, sense players` · `Shadow, sense diamond` | Scan entities within 32 blocks or loaded ore within six blocks of Shadow. Results stay private. |
 | `Shadow, remember this place as camp` · `Shadow, list places` | Store up to 16 private points. Remove one with `Shadow, forget place camp`. |
 | `Shadow, go to camp then scan for danger and guard there` | Same dimension, loaded destination, up to 128 blocks away. Guard lasts up to five minutes. |
-| `Shadow, track Finch and tell me when they move` · `Shadow, report in` | Monitor a consenting player for up to 90 seconds. Say `Shadow, end your watch` to stop. |
+| `Shadow, track Finch and tell me when they move` · `Shadow, report in` | Monitor a consenting player for up to 90 seconds. Cover pauses the reports. Once the player comes back into view, Shadow can report a change of course. Five seconds out of sight ends the pursuit. Say `Shadow, end your watch` to stop. |
 | `Shadow, escort Finch` · `Shadow, end your escort` | For up to 90 seconds he follows a visible player and fights mobs targeting them. The player must be within 32 blocks of Shadow and 64 of you. By default use `/powers consent locator allow` and `/powers consent companion allow` as the escorted player. Losing sight pauses pursuit for up to five seconds. Revoking consent ends it. |
 | `Shadow, who’s coming for me?` · `Shadow, report in` | Check current threats or an active assignment. He can explain what blocked his view. |
 | `Shadow, retrieve the arrows` · `Shadow, conjure 12 dirt` | Retrieve drops or make permitted supplies. Conjuration cannot produce admin items, spawn eggs or mythic weapons. |

@@ -218,10 +218,13 @@ final class ShadowWatch {
 		}
 		if (lostAt >= 0) {
 			lostAt = -1;
-			lastReport = player.position();
-			nextReport = now + 100;
-			if (warned) ShadowCompanionMessaging.replyPrivate(owner,
-					name + " is back in sight. " + ShadowSenses.bearing(shadow, lastReport));
+			// A silent, brief obstruction must not erase movement since the last actual report.
+			if (warned) {
+				lastReport = player.position();
+				nextReport = now + 100;
+				ShadowCompanionMessaging.replyPrivate(owner,
+						name + " is back in sight. " + ShadowSenses.bearing(shadow, lastReport));
+			}
 		}
 		if (shadow.distanceToSqr(player) > 6 * 6) {
 			if (!shadow.getNavigation().moveTo(player, 1.15)) {
