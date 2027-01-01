@@ -36,6 +36,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		SCARLET(com.powers.realm.worldgen.ScarletWood.LANDING,Blocks.LODESTONE,"Scarlet Wood · North to the red windows. West to the ruined study. "+HiddenSupper.WOOD_BACK),
+		GRAIN(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE,UnionWatch.LEAVE),
 		UNION(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE,UnionWatch.ARRIVE),
 		MERIDIAN(com.powers.realm.worldgen.Meridian.LANDING,Blocks.LODESTONE,MeridianTrial.ARRIVAL),
 		SHELTER(com.powers.realm.worldgen.BuriedHub.LANDING,Blocks.LODESTONE,HiddenSupper.ARRIVAL),
@@ -112,7 +114,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
-		if (path==Path.UNION || path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
+		if (path==Path.SCARLET || path==Path.GRAIN || path==Path.UNION || path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
 		if (path==Path.ASHEN || path==Path.BANK || path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
 			return CinderPassage.intact(player,source,path);

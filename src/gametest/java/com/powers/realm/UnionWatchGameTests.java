@@ -1,6 +1,10 @@
 package com.powers.realm;
 
 import com.powers.PowersMod;
+import com.powers.realm.worldgen.ScarletWood;
+import com.powers.realm.worldgen.ScarletStudy;
+import com.powers.realm.worldgen.ScarletLodge;
+import com.powers.realm.worldgen.UnionBunker;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.player.PlayerPowers;
 import com.powers.power.travel.TravelChunkLoader;
@@ -64,8 +68,63 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest
+	public void poppyCrossingChecksBothHandsAndTheReturnStone(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		level.getChunkAt(ScarletWood.LANDING);
+		stand(p,level,LANDING.above(),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.POPPY));
+		stay(h,p,LANDING,"Missing crouch");
+		p.setShiftKeyDown(true);
+		var trip=new RosePassage(p,LANDING,p.position(),RealmTether.capture(p),RosePassage.Path.SCARLET);
+		h.assertTrue(trip.valid(),"Poppy refused");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		h.assertFalse(trip.valid(),"Lost poppy in transit");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.POPPY));
+		cross(h,p,LANDING,ScarletWood.LANDING);
+		stay(h,p,ScarletWood.LANDING,"Poppy returned");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		cross(h,p,ScarletWood.LANDING,LANDING);
+		h.succeed();
+	}
+
+	@GameTest
+	public void onlyTheReaderCanFinishTheFifthNote(GameTestHelper h) {
+		var p=RiteTestPilot.survival(h);
+		var other=RiteTestPilot.survival(h);
+		var log=PlayerPowers.get(p);
+		var bell=UnionBunker.BELL;
+		paper(h,p,bell,bell.south(2).below());
+		h.assertFalse(log.realmMemories().contains(UnionWatch.SEAL),"Skipped the study");
+		paper(h,p,ScarletStudy.RECORD,ScarletStudy.RECORD.east(2));
+		paper(h,p,ScarletLodge.NOTE,ScarletLodge.NOTE.south(2));
+		paper(h,p,UnionBunker.TABLE,UnionBunker.TABLE.south(2));
+		paper(h,other,bell,bell.south(2).below());
+		h.assertFalse(PlayerPowers.get(other).realmMemories().contains(UnionWatch.SEAL),"Shared unlock");
+		paper(h,p,bell,bell.south(2).below());
+		h.assertTrue(log.realmMemories().contains(UnionWatch.SEAL),"Missing fifth note "+log.realmMemories());
+		h.succeed();
+	}
+
+	@GameTest
+	public void openCellSuppressesMagicWithoutTrappingTheWatch(GameTestHelper h) {
+		var level=middleworld(h);
+		var cell=UnionBunker.CELL;
+		for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) level.getChunkAt(cell.offset(x*16,0,z*16));
+		h.assertTrue(com.powers.power.AmethystDampening.isDampenedAt(level,cell),"Missing suppression");
+		for (var safe: java.util.List.of(cell.south(8),UnionBunker.TABLE,UnionBunker.BELL)) {
+			level.getChunkAt(safe);
+			h.assertFalse(com.powers.power.AmethystDampening.isDampenedAt(level,safe),"Dampening escaped cell "+safe);
+		}
+		h.succeed();
+	}
+
 	private static void paper(GameTestHelper h,ServerPlayer p,BlockPos marker,BlockPos feet) {
 		stand(p,middleworld(h),feet,180);
+		p.level().getChunkAt(marker);
 		p.setItemInHand(MAIN_HAND,new ItemStack(Items.PAPER));
 		h.assertTrue(tap(p,marker,MAIN_HAND,Direction.SOUTH),"Missed "+marker);
 	}

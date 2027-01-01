@@ -55,7 +55,9 @@ final class ShadowCinderGuide {
 	}
 
 	private static final Pattern INDEX=Pattern.compile("\\b(?:index of night|the west clerk|sixth pane|night index|long sight|indigo (?:chair|pane|lesson)|still sea (?:board|chairs?|lesson))\\b");
-	static final Pattern UNION=Pattern.compile("\\b(?:union (?:city|watch|gate|camp|palace|council|tower|sewer|sluice|conservatory|archery|treasury|vault)|palace treasury|watch tower drill|guard training tower|rally bell|festival archery|city (?:sewer|sluice))\\b");
+private static final String WOOD_NAMES="scarlet (?:wood|lodge|study|seal)|union bunker|ruined study|bunker bell|fifth note";
+	private static final Pattern WOOD=Pattern.compile("\\b(?:"+WOOD_NAMES+")\\b");
+	static final Pattern UNION=Pattern.compile("\\b(?:"+WOOD_NAMES+"|union (?:city|watch|gate|camp|palace|council|tower|sewer|sluice|conservatory|archery|treasury|vault)|palace treasury|watch tower drill|guard training tower|rally bell|festival archery|city (?:sewer|sluice))\\b");
 	private static final Pattern ASSIZE=Pattern.compile("\\b(?:(?:black |the )?assize|draw (?:their )?fire|furnace (?:crypt|throne|tribunal)|last retreat|gallery rail)\\b");
 	private static final Pattern HOURS=Pattern.compile("\\b(?:house of hours|last (?:chime|orchard)|four (?:clock[s]?|bells)|meridian (?:lift|clock|bells?|trial)|clock (?:lift|gallery|chamber|palace|puzzle)|time realm)\\b");
 	private static final Pattern SHELTER=Pattern.compile("\\b(?:(?:buried|underground|hidden) (?:rainbow )?hub|last loaf|shelter kitchen|pig (?:pen )?cellar|clockmaker[’']?s? (?:house|workshop|clock|dial)|feed (?:a |my )?(?:hungry )?(?:friend|ally))\\b");
@@ -175,6 +177,8 @@ final class ShadowCinderGuide {
 	}
 
 	static String route(String q,List<String> log,boolean middle,double x,double y,double z) {
+		if (WOOD.matcher(q).find()) return com.powers.realm.UnionWatch.trail(log,middle && Math.hypot(x-2304,z-2112)<348,
+				middle && Math.hypot(x+2304,z-2112)<338,EXIT.matcher(q).find());
 		if (UNION.matcher(q).find()) return com.powers.realm.UnionWatch.guide(log,middle && Math.hypot(x+2304,z-2112)<338,EXIT.matcher(q).find(),q);
 		if (ASSIZE.matcher(q).find()) return com.powers.realm.LastRetreat.guide(log,middle && y>=14 && y<53 && Math.abs(x+3200)<51 && z>=838 && z<983,
 				EXIT.matcher(q).find(),q.contains("fire"));

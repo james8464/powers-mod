@@ -4,6 +4,9 @@ import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.UnionCamp;
+import com.powers.realm.worldgen.UnionBunker;
+import com.powers.realm.worldgen.ScarletStudy;
+import com.powers.realm.worldgen.ScarletLodge;
 import com.powers.realm.worldgen.UnionGardens;
 import com.powers.realm.worldgen.UnionKeep;
 import com.powers.realm.worldgen.UnionSluice;
@@ -28,12 +31,27 @@ public final class UnionWatch {
 	static final String PASS="union_watch", HIGH="union_signal", LOW="union_sluice", OATH="union_oath";
 	static final String ARRIVE="Union City · The road is full. The blue and indigo families have nowhere to sleep. Take your paper to the guard’s copper seal on the right at -2297, 86, 2277.";
 	static final String ENTRY="Take paper to the Hub clock at 5, 77, -3155. Crouch and touch the dial with your main hand empty and paper in your off hand.";
-	static final String LEAVE="Through the south gate. Empty both hands and touch the lodestone at -2304, 84, 2333.";
+	static final String LEAVE="Through the south gate. Empty both hands and touch the lodestone at -2304, 84, 2333 for the clock. Crouch there with only a poppy in your offhand for Scarlet Wood.";
 	static final String ROUTES="Choose a patrol. Use your paper on the bell at -2392, 102, 2069 over the west camp, or the lever under the east wall.";
 	static final String COUNCIL="Take the paper north to the council. Touch the copper seal at -2304, 88, 2032.";
 	static final String BELOW="Take the ladder at -2224, 85, 2298 outside the wall. Follow the water north. Paper on the lever at -2224, 74, 2216. The west ladder comes up inside.";
 	static final String DRILL="Climb the yellow ladder in the west camp. Jump west, north twice, climb again, then east three times. Use paper on the bell. Dive from the blue board.";
 	static final String CALL="Crouch and use paper in the air with a bell in your off hand. Speed and two gold hearts for your group. Stay within twelve blocks.";
+
+	static final String RECORD="scarlet_record", TUNE="scarlet_tune", PLAN="scarlet_map", SEAL="scarlet_seal";
+	static final String STUDY="Follow the trail west. Touch paper to the lectern at 2204, 94, 2166.";
+	static final String LODGE="Take the paper to the note block at 2299, 85, 2094 inside the lodge.";
+	static final String MAP="Descend the ladder at -2373, 84, 2072 in the west camp. Use paper on the map table at -2394, 64, 2053.";
+	static final String RING="Use the paper on the bunker bell at -2394, 65, 2040.";
+	static final String CHAIN="Crouch with an iron chain in your offhand. Use paper in the air while looking at your opponent within twelve blocks. Six seconds without magical escape.";
+
+	public static String trail(List<String> log,boolean wood,boolean city,boolean leaving) {
+		if (wood && leaving) return HiddenSupper.WOOD_BACK;
+		if (log.contains(SEAL)) return CHAIN;
+		if (wood) return log.contains(TUNE)?HiddenSupper.WOOD_BACK+" "+MAP:log.contains(RECORD)?LODGE:STUDY;
+		if (!city) return ENTRY;
+		return log.contains(PLAN)?RING:log.contains(TUNE)?MAP:LEAVE;
+	}
 
 	private UnionWatch() {}
 
@@ -54,6 +72,10 @@ public final class UnionWatch {
 	}
 
 	private static Block required(BlockPos pos) {
+		if (pos.equals(ScarletStudy.RECORD)) return Blocks.LECTERN;
+		if (pos.equals(ScarletLodge.NOTE)) return Blocks.NOTE_BLOCK;
+		if (pos.equals(UnionBunker.TABLE)) return Blocks.CARTOGRAPHY_TABLE;
+		if (pos.equals(UnionBunker.BELL)) return Blocks.BELL;
 		if (pos.equals(UnionWall.MARKER)) return Blocks.CHISELED_COPPER.waxed().exposed();
 		if (pos.equals(UnionCamp.BOOK)) return Blocks.CARTOGRAPHY_TABLE;
 		if (pos.equals(UnionCamp.BELL)) return Blocks.BELL;
@@ -65,10 +87,11 @@ public final class UnionWatch {
 	}
 
 	static void protect(Map<BlockPos,Block> blocks) {
-		for (var pos:List.of(UnionWall.MARKER,UnionCamp.BOOK,UnionCamp.BELL,UnionSluice.SWITCH,UnionGardens.FLOWER,
+		for (var pos:List.of(ScarletStudy.RECORD,ScarletLodge.NOTE,UnionBunker.TABLE,UnionBunker.BELL,UnionWall.MARKER,UnionCamp.BOOK,UnionCamp.BELL,UnionSluice.SWITCH,UnionGardens.FLOWER,
 				UnionKeep.COUNCIL,UnionKeep.TERRACE)) blocks.put(pos,required(pos));
 		blocks.put(UnionCamp.BELL.below(),Blocks.CHISELED_POLISHED_BLACKSTONE);
 		blocks.put(UnionSluice.SWITCH.north(),Blocks.CHISELED_COPPER.waxed().weathered());
+		blocks.put(com.powers.realm.worldgen.ScarletWood.LANDING,Blocks.LODESTONE);
 		blocks.put(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE);
 	}
 
@@ -85,7 +108,20 @@ public final class UnionWatch {
 	private static void read(ServerPlayer p,BlockPos pos) {
 		var data=PlayerPowers.get(p);
 		var log=data.realmMemories();
-		if (pos.equals(UnionCamp.BOOK)) {
+		if (pos.equals(ScarletStudy.RECORD)) {
+			record(p,RECORD,"The last page is music. Four notes, then a chain drawn through the fifth. "+LODGE);
+		} else if (pos.equals(ScarletLodge.NOTE)) {
+			if (!log.contains(RECORD)) { say(p,STUDY); return; }
+			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,.72F);
+			record(p,TUNE,"The missing note comes from under the city. "+HiddenSupper.WOOD_BACK+" "+MAP);
+		} else if (pos.equals(UnionBunker.TABLE)) {
+			if (!log.contains(TUNE)) { say(p,LEAVE); return; }
+			record(p,PLAN,"The pins mark the places the prisoner vanished. Connect them and the line ends here. "+RING);
+		} else if (pos.equals(UnionBunker.BELL)) {
+			if (!log.contains(PLAN)) { say(p,MAP); return; }
+			if (Blocks.BELL instanceof BellBlock bell && bell.attemptToRing(p,p.level(),pos,Direction.NORTH))
+				record(p,SEAL,"The fifth note holds the prisoner in place. "+CHAIN);
+		} else if (pos.equals(UnionCamp.BOOK)) {
 			say(p,"The first watch wore its own colours. None would leave their own gate. Now they wear grey. "+DRILL);
 		} else if (pos.equals(UnionGardens.FLOWER)) {
 			say(p,"One tulip left from the day the court fell. Every black rose here grew from the earth they brought with it.");
@@ -108,7 +144,7 @@ public final class UnionWatch {
 		} else if (!log.contains(HIGH) && !log.contains(LOW)) say(p,ROUTES);
 		else {
 			if (!log.contains(OATH)) BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,.82F);
-			record(p,OATH,"The petition passes. The mill opens its loft. The inn gives up its hall. "+CALL);
+			record(p,OATH,"The petition passes. The mill opens its loft. The inn gives up its hall. "+CALL+" "+LEAVE);
 		}
 	}
 

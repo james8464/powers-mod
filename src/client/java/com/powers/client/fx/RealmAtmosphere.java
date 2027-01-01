@@ -190,6 +190,7 @@ public enum RealmAtmosphere {
 		if (this == BETWEEN) {
 			scale *= Math.clamp((eye.y - 52) / 12., 0, 1);
 			scale *= 1-Meridian.reach(eye.x,eye.z);
+			scale *= 1-com.powers.realm.worldgen.ScarletWood.weight(eye.x,eye.z);
 			scale *= 1-com.powers.realm.worldgen.UnionCity.weight(eye.x,eye.z);
 			var refuge=com.powers.realm.worldgen.BuriedHub.CENTRE;
 			double dx=eye.x-refuge.getX(),dz=eye.z-refuge.getZ();

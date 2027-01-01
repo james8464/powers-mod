@@ -150,6 +150,7 @@ public final class HarbourOrders {
 		FerrymanLamp.initialize();
 		BorrowedSeconds.initialize();
 		RallyBell.initialize();
+		UnionSeal.initialize();
 		HearthLine.initialize();
 		GlenFlock.initialize();
 		CrossingFixtures.initialize();

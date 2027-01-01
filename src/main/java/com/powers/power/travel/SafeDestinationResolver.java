@@ -9,6 +9,7 @@ import com.powers.power.abilities.DimensionalAnchorAbility;
 import com.powers.protection.PowerProtection;
 import com.powers.protection.CrossSystemPrecedence;
 import com.powers.realm.RealmConfinementRules;
+import com.powers.realm.UnionSeal;
 import com.powers.spell.SpellFieldManager;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
@@ -118,6 +119,7 @@ public final class SafeDestinationResolver {
 					player.level().dimension().identifier().toString(), target.dimension().identifier().toString(), kind,
 					SkillSystem.hasDarknessTag(player), data.skillLevel(), data.darknessLevel());
 			if (realm != DestinationFailure.NONE) return new Result(realm, requested);
+			if (UnionSeal.blocks(player, kind)) return new Result(DestinationFailure.ANTI_PORTAL, requested);
 		}
 		if (!(subject instanceof ShadowCompanionEntity) && !recovery(kind)
 				&& !PowerProtection.mayPortal(subject, target,

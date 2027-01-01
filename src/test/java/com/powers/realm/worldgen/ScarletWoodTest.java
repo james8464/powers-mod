@@ -1,0 +1,21 @@
+package com.powers.realm.worldgen;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ScarletWoodTest {
+	@Test void walkingRoutesAndShore() {
+		assertEquals(83,ScarletWood.grade(0,54));
+		int last=83;
+		for (int x=0;x>=-58;x--) {
+			int z=54+(int)Math.round(4*Math.sin(Math.PI*x/29));
+			int y=ScarletWood.grade(x,z);
+			assertTrue(y>=last && y<=last+1);
+			last=y;
+		}
+		assertEquals(93,last);
+		for(int z=18;z<=54;z++) assertEquals(83,ScarletWood.grade((int)Math.round(3*Math.sin(Math.PI*(z-18)/36)),z));
+		for (int x=-136;x<=136;x++) for(int z=-136;z<=136;z++)
+			if (Math.abs(Math.hypot(x,z)-135)<=1) assertTrue(ScarletWood.grade(x+24,z+132)>=78);
+	}
+}

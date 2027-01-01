@@ -43,6 +43,7 @@ public final class UnionCity {
 		UnionSluice.paint(c);
 		UnionCamp.paint(c);
 		UnionWall.paint(c);
+		UnionBunker.paint(c);
 		return true;
 	}
 

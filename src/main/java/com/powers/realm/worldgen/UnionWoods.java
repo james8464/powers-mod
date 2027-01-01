@@ -33,7 +33,7 @@ final class UnionWoods {
 		return true;
 	}
 
-	private static void spruce(KingdomCanvas c,int x,int y,int z,int h) {
+	static void spruce(KingdomCanvas c,int x,int y,int z,int h) {
 		int top=y+h;
 		for (int dy=0;dy<=h-5;dy++) {
 			int width=dy==0?0:dy==1?1:Math.min(4,1+dy/4)-(dy%3==0?1:0);
