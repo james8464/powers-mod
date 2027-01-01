@@ -120,6 +120,7 @@ final class CrossingFixtures {
 		UnionWatch.protect(blocks);
 		WatchSignal.protect(blocks);
 		ScarletRestart.protect(blocks);
+		blocks.put(com.powers.realm.worldgen.ExchangeRoad.DIAL,Blocks.LODESTONE);
 		Vanished.protect(blocks);
 		LastRetreat.protect(blocks);
 		MeridianTrial.protect(blocks);

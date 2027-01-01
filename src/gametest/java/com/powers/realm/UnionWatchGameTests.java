@@ -1,5 +1,9 @@
 package com.powers.realm;
 
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.phys.EntityHitResult;
 import com.powers.PowersMod;
 import com.powers.PowersBlocks;
 import com.powers.power.AmethystDampening;
@@ -49,6 +53,52 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest
+	public void roseExchangeSharesTwelveShotsAndKeepsPlayerArrows(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var q=RiteTestPilot.survival(h);
+		var dial=com.powers.realm.worldgen.ExchangeRoad.DIAL;
+		stand(p,level,dial.above(),180);
+		stand(q,level,dial.east(2).above(),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+		var data=PlayerPowers.get(p);
+		data.discoverRealmMemory(WatchSignal.MEMORY);
+		data.discoverRealmMemory(ScarletRestart.ONLINE);
+		stay(h,p,dial,"Relay moved player");
+		h.assertTrue(!data.realmMemories().contains(ScarletScreen.MEMORY),"Tuned without reading visor");
+		data.discoverRealmMemory(ScarletRestart.ECHO);
+		stay(h,p,dial,"Relay moved player");
+		h.assertTrue(data.realmMemories().contains(ScarletScreen.MEMORY),"No tuning");
+		var mob=EntityTypes.SKELETON.create(level,EntitySpawnReason.COMMAND);
+		mob.setPos(p.position().add(0,0,2));
+		h.assertTrue(level.addFreshEntity(mob),"Missing archer");
+		try {
+			var hit=new EntityHitResult(q);
+			var friendly=new Arrow(EntityTypes.ARROW,level);
+			friendly.setOwner(p);
+			h.assertTrue(!ScarletScreen.intercept(friendly,hit) && friendly.isAlive(),"Blocked player shot");
+			for(int i=0;i<12;i++) {
+				var target=i%2==0?q:p;
+				var shot=new Arrow(EntityTypes.ARROW,level) {
+					void strike() { hitTargetOrDeflectSelf(new EntityHitResult(target)); }
+				};
+				shot.setPos(target.getEyePosition());
+				shot.setOwner(mob);
+				shot.setDeltaMovement(0,0,-2);
+				float health=target.getHealth();
+				shot.strike();
+				h.assertTrue(shot.isRemoved() && health==target.getHealth(),"Missed hostile shot "+i);
+			}
+			stay(h,p,dial,"Reload moved player");
+			var last=new Arrow(EntityTypes.ARROW,level);
+			last.setOwner(mob);
+			h.assertTrue(!ScarletScreen.intercept(last,hit),"Immediate reload or extra charge");
+		} finally { mob.discard(); }
+		h.succeed();
+	}
+
 	@GameTest
 	public void mireNeedsPowerAndCompassButReturnIsFree(GameTestHelper h) {
 		var level=middleworld(h);

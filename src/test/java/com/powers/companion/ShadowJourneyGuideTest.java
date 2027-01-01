@@ -41,6 +41,9 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.EXCHANGE,topic("How do I retune the watches?"));
+		assertEquals(Topic.EXCHANGE,nearby("How do I use this dial?",2196,94,2100));
+		assertTrue(ShadowCrossingGuide.answer(Topic.EXCHANGE,"What now?",List.of("scarlet_four_watches","scarlet_sun_online"),true,2196,94,2100).contains("visor"));
 		assertEquals(Topic.RED_SUN,topic("How do I restart the core?"));
 		assertEquals(Topic.RED_SUN,nearby("Which button?",2296,15,2024));
 		assertTrue(ShadowCrossingGuide.answer(Topic.RED_SUN,"Which one?",List.of("scarlet_four_watches"),true,2296,15,2024).contains("copper"));

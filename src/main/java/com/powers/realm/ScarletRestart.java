@@ -76,7 +76,7 @@ final class ScarletRestart {
 			PowersPackets.syncTo(p);
 			BeaconRescue.sound(p,p.position(),SoundEvents.WARDEN_HEARTBEAT,.6F);
 		}
-		say(p,"There’s no jailer inside. Hundreds of pulses behind one visor. Your rescue compass can now tell whose pulse is failing.");
+		say(p,"There’s no jailer inside. Hundreds of pulses behind one visor. Your compass can hear a failing pulse. Take redstone dust to the rose court west of the lodge.");
 	}
 
 	static boolean touch(Player who,BlockPos pos) {

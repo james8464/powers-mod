@@ -33,4 +33,24 @@ class ScarletWoodTest {
 		}
 		assertEquals(71,previous);
 	}
+	@Test void exchangeRoadMeetsTheCourtWithoutCliffs() {
+		int previous=83;
+		for(int x=-25;x>=-81;x--) {
+			int z=ExchangeRoad.lane(x),y=ScarletWood.grade(x,z);
+			assertTrue(Math.abs(previous-y)<=1,"step at "+x);
+			for(int a=-3;a<=3;a++) assertEquals(y,ScarletWood.grade(x,z+a));
+			previous=y;
+		}
+		assertEquals(93,previous);
+		for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++)
+			assertEquals(92,ScarletWood.grade(x-65,z+5));
+	}
+	@Test void shotCoverageStopsAtTheLastWatchAndExcludesTheLab() {
+		var centre=ScarletWood.CENTRE;
+		assertTrue(com.powers.realm.ScarletScreen.inside(centre.east(144)));
+		assertFalse(com.powers.realm.ScarletScreen.inside(centre.east(145)));
+		assertFalse(com.powers.realm.ScarletScreen.inside(centre.below(6)));
+		assertTrue(com.powers.realm.ScarletScreen.inside(ExchangeRoad.DIAL));
+		for(var post:WoodWatch.values()) assertTrue(com.powers.realm.ScarletScreen.inside(post.lever));
+	}
 }

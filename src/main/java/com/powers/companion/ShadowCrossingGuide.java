@@ -30,10 +30,12 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("rose exchange") || q.contains("rose court") || q.contains("retune the watches")
+				|| q.contains("defend scarlet wood") || q.contains("relay hall")) return Topic.EXCHANGE;
 		if (q.contains("the hush") || q.contains("prison tree") || q.contains("mire visor") || q.contains("red sun") || q.contains("scarlet lift") || q.contains("scarlet core")
 				|| q.contains("restart the core") || q.contains("reactor scanner")) return Topic.RED_SUN;
 		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
@@ -51,6 +53,8 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (Math.abs(x-2196)<28 && z>2054 && z<2116 && y>=92 && y<168
+				&& (next || q.contains("dial") || q.contains("how do i use"))) return Topic.EXCHANGE;
 		if ((next || q.matches("(which button|which one|left or right|where is the scanner|how do (i|we) get out)[?!. ]*"))
 				&& Math.abs(x-2304)<15 && z>=2014 && z<=2087 && y>=13 && (y<=22 || z>=2074 && y<89)) return Topic.RED_SUN;
 		if ((inVault(x,y,z) || inLab(x,y,z) || atHearth(x,y,z)) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
@@ -107,6 +111,13 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.EXCHANGE) {
+			if (!log.contains("scarlet_four_watches")) return "The Rose Exchange needs four signatures. Wake the four rooftop watches in Scarlet Wood.";
+			if (!log.contains("scarlet_sun_online")) return "Go behind the lodge. Restart the Red Sun below the lift before you touch that dial.";
+			if (!log.contains("mire_voices")) return "The watches would shoot the prisoners. Take a compass offhand to the charging bench and read the visor in the Hush first.";
+			if (log.contains("scarlet_exchange") && question.contains("shot")) return "Twelve hostile shots shared between everyone. Two minutes at most. The dial tells you what’s left.";
+			return "West of the lodge, beneath the great dish. Empty hand on the rose at 2196, 93, 2100. Redstone dust offhand. Save it for a volley.";
+		}
 		if (topic==Topic.RED_SUN) {
 			if (middle && Math.abs(x-3200)<256 && Math.abs(z-2112)<256)
 				return ShadowFieldGuide.normalize(question).matches(".*(leave|return|get out).*")

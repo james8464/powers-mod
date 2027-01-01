@@ -139,3 +139,21 @@ The island generates in new Middle World chunks. If your world already generated
 - Travel with a compass offhand, then put it away and return. The free crossing must leave the normal Miniportal recharge intact.
 - At the visor, try without the compass before reading it. Only the compass should unlock the pulse reading.
 - For a two-player check, use a volunteer with 20 maximum health. Compare readings at 20, 6 and 5 health. Ask them to stop signalling and put away the dust. A healthy player should disappear from the reading.
+
+## Rose Exchange
+
+The apprentice heard a voice in chains beneath the sea long before he built the Red Sun. The visor supplies the missing half of his recording. Once the watches distinguish captor from captive, the same aerial that found the prisoners can defend the valley.
+
+At the top of the lift, take the stone steps west past the fountain. The clock above the garden marks the exchange. The control is **outside**, in the centre of the paving rose at **2196, 93, 2100**.
+
+1. One operator must have linked the four watches, restarted the Red Sun and read the visor in the Hush. Ask Shadow how to retune the watches for a hint about the missing step.
+2. Hold redstone dust offhand and use the lodestone with your main hand empty. Keep the dust. Touch the dial again to check the remaining time and charges.
+3. Everyone within 144 blocks horizontally of **2304, 2112**, from Y78 through Y166, shares twelve interceptions for up to two minutes. The coil can restart three minutes after activation. A server restart clears the temporary defense.
+4. Test with two players and a skeleton. Alternate targets and check the counter. On the twelfth impact the watches fall silent. The thirteenth can hurt. Try again with a player-fired arrow, a melee hit and an explosion on the ground. All three should bypass the relay.
+5. Amethyst, protected areas and immunity to projectile control still apply. The screen catches direct hits from enemy-owned projectiles. It leaves held shots to telekinesis and only checks them again on a new impact.
+
+![The rose walk and clock](scarlet-wood/exchange.jpg)
+![Receiver and switchboards](scarlet-wood/receiver.jpg)
+![The aerial above the roof](scarlet-wood/aerial.jpg)
+![The forecourt dial](scarlet-wood/dial.jpg)
+![The fountain on the climb west](scarlet-wood/fountain.jpg)

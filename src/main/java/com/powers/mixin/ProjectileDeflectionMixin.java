@@ -36,7 +36,8 @@ public abstract class ProjectileDeflectionMixin implements com.powers.power.stat
 
 	@Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
 	private void powers$interceptShard(HitResult hit, CallbackInfoReturnable<ProjectileDeflection> cir) {
-		if (hit instanceof EntityHitResult contact && WardProjectileCollision.shard((Projectile) (Object) this, contact)) {
+		if (hit instanceof EntityHitResult contact && (com.powers.realm.ScarletScreen.intercept((Projectile) (Object) this,contact)
+				|| WardProjectileCollision.shard((Projectile) (Object) this, contact))) {
 			cir.setReturnValue(ProjectileDeflection.NONE);
 		}
 	}

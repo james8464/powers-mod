@@ -37,7 +37,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	enum Path {
 		MIRE(com.powers.realm.worldgen.Mire.LANDING,Blocks.LODESTONE,"The Hush · Follow the pale stones north. Read the visor with your compass offhand. Touch this stone empty-handed to return."),
-		COIL(ScarletRestart.BENCH,Blocks.LODESTONE,"The Red Sun · South to the lift."),
+		COIL(ScarletRestart.BENCH,Blocks.LODESTONE,"The Red Sun · South to the lift. The Rose Exchange stands west of the lodge at 2196, 93, 2100."),
 		UNDERCROFT(ScarletRestart.BOTTOM,Blocks.LODESTONE,"Scarlet Wood · Follow the bridge north to the containment doors."),
 		HEADHOUSE(ScarletRestart.TOP,Blocks.LODESTONE,"Scarlet Wood · The air smells of pine."),
 		DOWN(Vanished.COURT,Blocks.LODESTONE,Vanished.BELOW),
