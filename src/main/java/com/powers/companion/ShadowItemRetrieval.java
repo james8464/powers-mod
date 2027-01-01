@@ -22,23 +22,32 @@ public final class ShadowItemRetrieval {
 	private ShadowItemRetrieval() {
 	}
 
+	public interface Pickup {
+		boolean powers$mayRetrieve(UUID requester);
+	}
+
+	private static boolean available(ItemEntity drop, UUID requester) {
+		return drop.isAlive() && !drop.hasPickUpDelay() && !drop.getItem().isEmpty()
+				&& drop instanceof Pickup pickup && pickup.powers$mayRetrieve(requester);
+	}
+
 	public static Optional<ItemEntity> find(ServerLevel level, Vec3 origin, Item item,
 			int count, UUID requester) {
 		AABB bounds = AABB.ofSize(origin, RADIUS * 2.0, RADIUS * 2.0, RADIUS * 2.0);
 		return BoundedEntityCandidates.ofClass(level, ItemEntity.class, bounds, MAX_CANDIDATES,
-				candidate -> candidate.isAlive() && candidate.getItem().is(item)
-						&& candidate.getItem().getCount() >= Math.max(1, count)
-						&& (candidate.getOwner() == null
-						|| !candidate.getOwner().getUUID().equals(requester))).stream()
+				candidate -> candidate.getItem().is(item) && candidate.getItem().getCount() >= Math.max(1, count)
+						&& candidate.distanceToSqr(origin) <= RADIUS * RADIUS && available(candidate, requester)).stream()
 				.min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(origin)));
 	}
 
 	public static boolean deliver(ServerPlayer owner, ItemEntity source, int requested) {
+		if (owner.level()!=source.level() || !available(source, owner.getUUID())) return false;
 		int count = Math.min(Math.max(1, requested), source.getItem().getCount());
 		ItemStack delivery = source.getItem().copyWithCount(count);
 		if (!owner.addItem(delivery) && !delivery.isEmpty()) owner.drop(delivery, false, net.minecraft.util.Prediction.SERVER_ONLY);
-		source.getItem().shrink(count);
-		if (source.getItem().isEmpty()) source.discard();
+		int remaining = source.getItem().getCount()-count;
+		if (remaining==0) source.discard();
+		else source.setItem(source.getItem().copyWithCount(remaining));
 		return true;
 	}
 }

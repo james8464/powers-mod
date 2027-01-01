@@ -53,6 +53,7 @@ public final class StillSea {
 				column(land, x, z, (int) Math.floor(shore(x + .5, z + .5)));
 			}
 		}
+		RoseLanding.paint(land);
 		return true;
 	}
 
@@ -93,6 +94,7 @@ public final class StillSea {
 	}
 
 	private static void fragment(RealmLandscape land, int x, int z) {
+		if (RoseLanding.clear(x,z)) return;
 		// A two-by-two cell owns each bed, including clearance and elevation.
 		// The other columns sample independently, so regular rows never form.
 		int a = x & ~1, b = z & ~1;

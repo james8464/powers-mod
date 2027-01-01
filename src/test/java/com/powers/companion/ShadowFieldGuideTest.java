@@ -522,6 +522,17 @@ class ShadowFieldGuideTest {
 	}
 
 	@Test
+	void roseLandingDistinguishesDirectionsFromOrdersAndTheSeaTrial() {
+		String q="Where is the pink house above the Still Sea?";
+		assertEquals(INDIGO,topic(q));
+		assertTrue(route(INDIGO,q,List.of(),true,8,928).contains("-112"));
+		assertEquals(INDIGO,topic("Who lived at Rose Landing?"));
+		assertTrue(route(INDIGO,"Who lived at Rose Landing?",List.of(),true,-112,890).contains("desks"));
+		assertTrue(route(INDIGO,"How do I leave Rose Landing?",List.of(),true,-112,890).contains("east"));
+		assertEquals(NONE,topic("guard Rose Landing"));
+	}
+
+	@Test
 	void theSeaRemembersRestraintWithoutSwallowingOrders() {
 		assertEquals(INDIGO,topic("Where is the Rain Stair?"));
 		assertEquals(INDIGO,topic("How can I leave the Still Sea?"));

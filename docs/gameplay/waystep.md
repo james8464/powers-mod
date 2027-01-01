@@ -77,6 +77,7 @@ Use Spectator for elevated viewpoints and Creative or Survival to exercise cross
 | Sunbird | `/execute in powers:light_realm run tp @s 280.5 65 -1.5 180 -30` |
 | Garden launch | `/execute in powers:middleworld run tp @s 13.5 65 52.5 -90 -8` |
 | Rainbow Hub | `/execute in powers:middleworld run tp @s 8.5 68 -3063.5 180 -6` |
+| Rose Landing | `/execute in powers:middleworld run tp @s -111.5 65 925.5 180 -27` |
 | Still Sea | `/execute in powers:middleworld run tp @s 8.5 65 928.5 0 -8` |
 
 
@@ -99,3 +100,20 @@ Use a new world or an unvisited stretch of the Still Sea. In Creative, run the S
 Reflected feet should meet real feet. Walk backwards and watch the bodies fade between 12 and 16 blocks. A second player can test crouching, invisibility and Spectator. The local camera must be above mirror glass too. Other supported adult models include skeletons, zombies, creepers, spiders and villagers. Armour, held items, drops, player construction and the sky are outside the reflection pass.
 
 Clean up the two test mobs with `/kill @e[tag=powers_mirror_test,distance=..40]` near the landing. No extra entities exist below the surface.
+
+## Rose Landing
+
+Use a fresh Middleworld or unexplored chunks. From the Still Sea arrival, head north to the pale beam at Z 920. Stay beside the beam to avoid travelling. Walk west past the desks to X −112. Turn north at the foot of the pink stairs.
+
+![Stairs over the Still Sea](rose-landing/ascent.jpg)
+
+![Rose Landing seen from the garden](rose-landing/front.jpg)
+
+- **At the foot** look down through the floor. The inverted stairs stop one block short of the lowest step to keep the mirror walkable. The reflection is built during terrain generation. Opening a door or changing the house won’t update it.
+- **In the garden** follow the dirt path past the cherry to the covered workbench. Look for the split logs under the awning and the raised flower beds across the yard.
+- **Inside** climb the bookshelves to the west. Compare the chart makers’ desks under the two gable windows. The pink daybed is wool, so it won’t change your spawn.
+- **With Shadow** ask `Where is Rose Landing?` at the Still Sea arrival, `Who lived at Rose Landing?` upstairs and `How do I leave Rose Landing?` on the porch. Return down the south stairs and walk east to X 8.
+
+![The loft between the two windows](rose-landing/loft.jpg)
+
+![The kitchen yard](rose-landing/yard.jpg)

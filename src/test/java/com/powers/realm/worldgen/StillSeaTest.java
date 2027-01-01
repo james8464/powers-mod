@@ -1,5 +1,6 @@
 package com.powers.realm.worldgen;
 
+import com.powers.StillMirrorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -171,6 +172,37 @@ class StillSeaTest {
 			assertTrue(tiles.get(new BlockPos(70,y+1,935)).is(Blocks.SEA_LANTERN));
 		}
 		assertEquals(7,stones.size());
+	}
+
+	@Test
+	void roseLandingHasTwoClearFlightsAndOneUnbrokenMirrorAcrossSeams() {
+		var area=new HashMap<BlockPos,BlockState>();
+		for (int x=-144;x< -80;x+=16) for (int z=864;z<944;z+=16) area.putAll(chunk(x,z));
+		for (int x=-127;x< -95;x+=16) for (int z=875;z<923;z+=16) {
+			for (var entry:chunk(x,z).entrySet()) assertEquals(entry.getValue(),area.get(entry.getKey()));
+		}
+		var door=new BlockPos(-112,81,893);
+		assertTrue(area.get(door).is(Blocks.DARK_OAK_DOOR));
+		assertTrue(area.get(door.above()).is(Blocks.DARK_OAK_DOOR));
+		for (int x=-113;x<=-111;x++) {
+			int steps=0;
+			for (int z=920;z>=894;z--) {
+				boolean stair=z>=903 && z!=912 && z!=911;
+				if (stair) steps++;
+				var surface=new BlockPos(x,64+steps,z);
+				assertNotNull(area.get(surface),surface::toString);
+				assertNull(area.get(surface.above()));
+				assertNull(area.get(surface.above(2)));
+				assertEquals(StillMirrorBlock.surface(),area.get(new BlockPos(x,64,z)));
+				if (!stair) continue;
+				assertTrue(area.get(surface).is(x==-112?Blocks.BIRCH_STAIRS:Blocks.CHERRY_STAIRS));
+				assertEquals(net.minecraft.core.Direction.NORTH,area.get(surface).getValue(
+						net.minecraft.world.level.block.StairBlock.FACING));
+				if (steps>1) assertEquals(net.minecraft.world.level.block.state.properties.Half.TOP,
+						area.get(new BlockPos(x,65-steps,z)).getValue(net.minecraft.world.level.block.StairBlock.HALF));
+			}
+			assertEquals(16,steps);
+		}
 	}
 
 	private Map<BlockPos, BlockState> chunk(int x, int z) {

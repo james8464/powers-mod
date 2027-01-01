@@ -1,5 +1,10 @@
 package com.powers.mixin;
 
+import com.powers.companion.ShadowItemRetrieval;
+import java.util.UUID;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
+import org.spongepowered.asm.mixin.Shadow;
 import com.powers.item.ProtectedMagicDropRules;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,7 +20,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * (the item property handles fire), take no damage and survive /kill
  */
 @Mixin(ItemEntity.class)
-public abstract class ItemEntityMixin {
+public abstract class ItemEntityMixin implements ShadowItemRetrieval.Pickup {
+	@Shadow private UUID target;
+	@Shadow private EntityReference<Entity> thrower;
+
+	@Override
+	public boolean powers$mayRetrieve(UUID requester) {
+		// A specific recipient takes precedence over the thrower. An unloaded thrower
+		// still owns an untargeted drop, so compare references without loading them.
+		return target!=null ? target.equals(requester) : thrower==null || thrower.getUUID().equals(requester);
+	}
+
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void powers$keepCrystalAlive(CallbackInfo ci) {
 		ItemEntity self = (ItemEntity) (Object) this;

@@ -345,8 +345,9 @@ final class ShadowCommandRuntime {
 			finishTask(owner, session, false, "item_not_found_within_32_blocks");
 			return;
 		}
-		ShadowItemRetrieval.deliver(owner, found.get(), request.count());
-		finishTask(owner, session, true, "item_retrieved");
+		if (ShadowItemRetrieval.deliver(owner, found.get(), request.count()))
+			finishTask(owner, session, true, "item_retrieved");
+		else finishTask(owner, session, false, "item_not_found_within_32_blocks");
 	}
 
 	private static void finishTask(ServerPlayer owner, PrivateCompanionSession session,

@@ -26,6 +26,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,6 +55,41 @@ public final class ShadowWatchGameTests {
 			helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
 		owner.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 2))));
 		body.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 5))));
+	}
+
+	@GameTest(padding = 48)
+	@SuppressWarnings("removal")
+	public void retrievalHonoursReservationsAndPickupDelay(GameTestHelper h) {
+		var level=h.getLevel();
+		var player=h.makeMockServerPlayerInLevel();
+		var other=h.makeMockServerPlayerInLevel();
+		var at=Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3,1,3)));
+		var drop=new ItemEntity(level,at.x,at.y,at.z,new ItemStack(Items.ARROW,5),0,0,0);
+		level.addFreshEntity(drop);
+		try {
+			java.util.function.Supplier<Boolean> found=()->ShadowItemRetrieval.find(level,at,Items.ARROW,2,
+					player.getUUID()).orElse(null)==drop;
+			drop.setNeverPickUp();
+			h.assertTrue(!found.get(),"Display item became loot");
+			drop.setNoPickUpDelay();
+			h.assertTrue(found.get(),"Public drop was missed");
+			drop.setThrower(other);
+			h.assertTrue(!found.get(),"Took another player's arrows");
+			drop.setTarget(player.getUUID());
+			h.assertTrue(found.get(),"Ignored intended recipient");
+			drop.setThrower(player);
+			drop.setTarget(other.getUUID());
+			h.assertTrue(!found.get() && !ShadowItemRetrieval.deliver(player,drop,2),"Bypassed a changed reservation");
+			drop.setTarget(null);
+			h.assertTrue(found.get(),"Could not retrieve own drop");
+			h.assertTrue(ShadowItemRetrieval.find(level,at.add(24,0,24),Items.ARROW,2,
+					player.getUUID()).isEmpty(),"Reached outside 32-block radius");
+			h.assertTrue(ShadowItemRetrieval.deliver(player,drop,2) && drop.getItem().getCount()==3
+					&& player.getInventory().countItem(Items.ARROW)==2,"Partial transfer changed the total");
+		} finally {
+			drop.discard();
+		}
+		h.succeed();
 	}
 
 	@GameTest(padding = 48)
