@@ -403,7 +403,7 @@ final class HouseKeeperRoofs {
 		for(int x=-4;x<=4;x+=2) {
 			p.put(x,10,8,Blocks.CHERRY_SLAB);
 			p.put(x,9,8,Blocks.PEARLESCENT_FROGLIGHT);
-			p.put(x,8,8,Blocks.CHERRY_SLAB);
+			p.topSlab(x,8,8,Blocks.CHERRY_SLAB);
 		}
 		p.box(-6,6,9,-3,6,9,Blocks.CHERRY_LEAVES);
 		p.box(-6,4,9,-6,5,9,Blocks.CHERRY_LEAVES);

@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** A turned building plot. Positive local Z points towards its street frontage. */
 final class KingdomLot {
@@ -93,6 +94,10 @@ final class KingdomLot {
 		if ((rotation&1)==0) state=state.setValue(BlockStateProperties.EAST,true).setValue(BlockStateProperties.WEST,true);
 		else state=state.setValue(BlockStateProperties.NORTH,true).setValue(BlockStateProperties.SOUTH,true);
 		c.state(x(u,v),y,z(u,v),state);
+	}
+
+	void topSlab(int u,int y,int v,Block slab) {
+		state(u,y,v,slab.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP));
 	}
 
 	void shutter(int u, int y, int v, Block trapdoor) {

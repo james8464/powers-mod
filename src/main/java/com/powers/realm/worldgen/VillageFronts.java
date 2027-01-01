@@ -3,6 +3,8 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Shop and cottage plots on the last stretch before the castle. Front doors face the wagon tracks. */
 final class VillageFronts {
@@ -103,6 +105,14 @@ final class VillageFronts {
 		int sign=seed%2==0 ? 1 : -1;
 		int edge=x-7;
 		KingdomLot forecourt=p.at(0,edge,0);
+		if (side==0 && q.c.index==0 && s<0 && z==192) {
+			roseCourt(forecourt);
+			return;
+		}
+		if (side==0 && q.c.index==6 && s>0 && z==175) {
+			dyerCourt(forecourt);
+			return;
+		}
 		if (shop) workshop(forecourt,sign,w,d-edge,seed);
 		else {
 			forecourt.stair(2*sign,1,0,Blocks.SPRUCE_STAIRS,Direction.NORTH);
@@ -110,6 +120,53 @@ final class VillageFronts {
 			forecourt.put(4*sign,1,0,Blocks.SPRUCE_SLAB);
 		}
 		planter(forecourt,-sign,w,seed);
+	}
+
+	// A break between the roses gives a view of the lit forge over the low rail.
+	private static void roseCourt(KingdomLot p) {
+		p.box(-5,0,0,-2,0,0,Blocks.GRASS_BLOCK);
+		p.put(-5,1,0,Blocks.AZALEA_LEAVES);
+		p.put(-3,1,0,Blocks.POPPY);
+		for (int x:new int[]{-4,-2}) {
+			p.put(x,1,0,Blocks.ROSE_BUSH);
+			p.state(x,2,0,Blocks.ROSE_BUSH.defaultBlockState()
+					.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,DoubleBlockHalf.UPPER));
+		}
+		p.box(-5,0,1,-2,0,1,Blocks.TUFF_BRICKS);
+		p.put(-5,1,1,Blocks.CHISELED_TUFF_BRICKS);
+		p.put(-5,2,1,Blocks.LANTERN);
+		p.across(-4,1,1,Blocks.IRON_BARS);
+		p.across(-3,1,1,Blocks.IRON_BARS);
+		p.put(-2,1,1,Blocks.POLISHED_TUFF);
+		// Split logs at the other end, stacked with their cut faces to the lane.
+		var log=Blocks.SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Z);
+		p.state(3,1,0,log);
+		p.state(4,1,0,log);
+		p.state(4,2,0,log);
+		p.put(2,1,0,Blocks.STRIPPED_OAK_LOG);
+		p.put(2,2,0,Blocks.POTTED_POPPY);
+		p.put(5,1,0,Blocks.POLISHED_TUFF_WALL);
+	}
+
+	// Folded cloth and a wash tub beside the window. A low bench faces the blossom bed.
+	private static void dyerCourt(KingdomLot p) {
+		p.box(-4,0,0,-2,0,1,Blocks.MOSS_BLOCK);
+		p.put(-4,1,0,Blocks.FLOWERING_AZALEA_LEAVES);
+		p.put(-3,1,0,Blocks.ALLIUM);
+		p.put(-2,1,0,Blocks.PINK_TULIP);
+		p.put(-4,1,1,Blocks.CHERRY_LEAVES);
+		p.put(-3,1,1,Blocks.WHITE_TULIP);
+		p.put(-2,1,1,Blocks.CHERRY_SLAB);
+		p.put(-4,1,2,Blocks.POLISHED_ANDESITE);
+		p.put(-4,2,2,Blocks.LANTERN);
+		p.stair(-3,1,2,Blocks.CHERRY_STAIRS,Direction.NORTH);
+		p.stair(-2,1,2,Blocks.CHERRY_STAIRS,Direction.NORTH);
+		p.box(2,0,0,4,0,1,Blocks.SMOOTH_STONE);
+		p.state(2,1,0,Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,3));
+		p.workstation(3,1,0,Blocks.BARREL);
+		p.put(3,2,0,Blocks.CARPET.magenta());
+		p.workstation(4,1,0,Blocks.LOOM);
+		p.put(4,2,0,Blocks.CARPET.white());
 	}
 
 	private static void planter(KingdomLot p, int s, int w, int seed) {

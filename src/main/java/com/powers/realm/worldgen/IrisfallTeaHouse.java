@@ -4,7 +4,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.SlabType;
 
 /** Irisfall’s tea rooms face the printers across the south road. */
 final class IrisfallTeaHouse {
@@ -49,7 +48,7 @@ final class IrisfallTeaHouse {
 			p.put(-2,2,z,Blocks.FLOWER_POT);
 			p.box(-4,5,z,2,5,z,m.post());
 			p.put(-3,4,z,Blocks.PEARLESCENT_FROGLIGHT);
-			lampBase(p,-3,3,z);
+			p.topSlab(-3,3,z,Blocks.CHERRY_SLAB);
 			p.put(1,4,z,Blocks.IRON_CHAIN);
 			p.hanging(1,3,z);
 		}
@@ -75,7 +74,7 @@ final class IrisfallTeaHouse {
 				p.corbel(4*x,10,z,m.stair(),x<0 ? Direction.WEST : Direction.EAST);
 			int x=z<0 ? 2 : -3;
 			p.put(x,10,z,Blocks.PEARLESCENT_FROGLIGHT);
-			lampBase(p,x,9,z);
+			p.topSlab(x,9,z,Blocks.CHERRY_SLAB);
 		}
 
 		// The keeper reads the ledger from the foot of the bed.
@@ -107,9 +106,6 @@ final class IrisfallTeaHouse {
 		p.put(2,9,3,Blocks.HANGING_ROOTS);
 	}
 
-	private static void lampBase(KingdomLot p,int x,int y,int z) {
-		p.state(x,y,z,Blocks.CHERRY_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP));
-	}
 
 	static void frontage(KingdomLot p,HouseStyle m) {
 		p.put(3,2,7,Blocks.POTTED_BAMBOO);
@@ -118,7 +114,7 @@ final class IrisfallTeaHouse {
 			p.box(s*5,1,9,s*5,7,9,m.post());
 			p.box(s*5,5,7,s*5,5,9,m.post());
 			p.box(s*3,4,9,s*3,5,9,Blocks.PEARLESCENT_FROGLIGHT);
-			lampBase(p,s*3,3,9);
+			p.topSlab(s*3,3,9,Blocks.CHERRY_SLAB);
 			p.box(s*4,7,7,s*4,11,7,m.post());
 			p.box(s,8,7,s*3,10,7,Blocks.STAINED_GLASS.white());
 		}
@@ -135,7 +131,7 @@ final class IrisfallTeaHouse {
 			p.box(5*s,7,8,5*s,10,8,m.post());
 			p.box(5*s,10,8,5*s,10,9,m.post());
 			p.put(s*5,9,9,Blocks.OCHRE_FROGLIGHT);
-			lampBase(p,s*5,8,9);
+			p.topSlab(s*5,8,9,Blocks.CHERRY_SLAB);
 			p.box(2*s,11,7,5*s,11,8,Blocks.STRIPPED_MANGROVE_WOOD);
 		}
 	}

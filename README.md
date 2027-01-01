@@ -232,6 +232,8 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
+**[South road gardens](docs/quality/the-late-step.md#two-houses-on-the-south-roads)** · Look west for the roses in Emberwatch at Z −4024 and east for the dyer’s yard in Irisfall at Z −4041.
+
 **[Tea on Credit](docs/quality/the-late-step.md#tea-on-credit)** · In Irisfall, turn east off the south road at Z −4108. Look for cake in the window and a bamboo aisle. Use the smoker and brewing stand downstairs. Take the stairs on the right to read the keeper’s ledger at **−1124, 71, −4110**.
 
 **From the platform to the outer wards**

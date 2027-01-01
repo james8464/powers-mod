@@ -117,7 +117,9 @@ final class HouseRoof {
 			}
 			for(int x:new int[]{left+1,right-1}) {
 				p.put(x,y-1,front+1,Blocks.OCHRE_FROGLIGHT);
-				p.put(x,y-2,front+1,Blocks.CHERRY_SLAB);
+				// A short gable may share its foot with the porch lantern hook.
+				if (y==6 && Math.abs(x)<=2) p.put(x,y-2,front+1,Blocks.CHERRY_PLANKS);
+				else p.topSlab(x,y-2,front+1,Blocks.CHERRY_SLAB);
 			}
 		}
 		int apex=(right-left)/2;

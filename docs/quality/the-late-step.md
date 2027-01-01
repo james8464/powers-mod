@@ -54,6 +54,20 @@ From the Hub beam walk north towards the pale balcony. Inside the lodge, take th
 
 ![The copyist answers only the reader](the-late-step/memory.jpg)
 
+## Two houses on the south roads
+
+In Emberwatch, turn west at **8, 65, −4024**. The woodpile and the rose garden flank the workshop door. Stand beside the low rail to see the workbench between the two bushes.
+
+| Through the roses | Towards the south gate |
+| --- | --- |
+| ![Roses and ironwork beneath a brick canopy](the-late-step/court-rose.jpg) | ![The workshop next to Emberwatch’s gate](the-late-step/court-walk.jpg) |
+
+In Irisfall, face east at **−1144, 65, −4041**. The dyer keeps a loom, a barrel and a full wash tub by the entrance. Follow the road north past the blossom trees to find the tea house.
+
+| Outside the dyer’s house | Looking back towards the gate |
+| --- | --- |
+| ![The loom beneath the pink eaves](the-late-step/court-wash.jpg) | ![The garden beside the south road](the-late-step/court-path.jpg) |
+
 ## Tea on Credit
 
 The clerk counted passengers. The tea keeper counted cups. Take the Violet gate to Irisfall to hear what happened to the survey party. This stop is optional.

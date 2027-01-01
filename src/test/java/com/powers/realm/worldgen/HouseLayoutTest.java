@@ -5,6 +5,8 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -82,6 +84,26 @@ class HouseLayoutTest {
 				for(int z=-3;z<=d-2;z++) lot.clear(0,12,z);
 			}
 		}
+	}
+
+	@Test
+	void southRoadGardensFrameTheWindowsAndKeepTheEntriesOpen() {
+		Volume bank=new Volume(-24,24,85,216);
+		checkBank(bank,0,0,-1);
+		for (int z:new int[]{194,196}) {
+			assertTrue(bank.block(-7,1,z).is(Blocks.ROSE_BUSH));
+			assertEquals(DoubleBlockHalf.UPPER,bank.block(-7,2,z).getValue(BlockStateProperties.DOUBLE_BLOCK_HALF));
+		}
+		assertTrue(bank.block(-6,1,195).is(Blocks.IRON_BARS));
+		bank.clear(-7,1,195);
+		assertEquals(Direction.Axis.X,bank.block(-7,1,188).getValue(BlockStateProperties.AXIS));
+		for(int x=-8;x<=-3;x++) bank.clear(x,0,192);
+
+		checkBank(bank,6,0,1);
+		assertTrue(bank.block(7,1,179).is(Blocks.LOOM));
+		assertEquals(3,bank.block(7,1,177).getValue(BlockStateProperties.LEVEL_CAULDRON));
+		assertTrue(bank.block(5,1,172).is(Blocks.CHERRY_STAIRS));
+		for(int x=3;x<=8;x++) bank.clear(x,0,175);
 	}
 
 	@Test

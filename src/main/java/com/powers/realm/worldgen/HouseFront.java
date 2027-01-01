@@ -298,7 +298,7 @@ final class HouseFront {
 			p.box(-2,5,1,2,5,1,m.post());
 			p.box(-2,5,2,2,5,2,m.slab());
 			for (int s=-1; s<=1; s+=2) p.corbel(s*2,4,2,m.stair(),Direction.NORTH);
-			if (p.c.index==6) p.box(-1,4,2,1,4,2,Blocks.CHERRY_SLAB);
+			if (p.c.index==6) for (int x=-1;x<=1;x++) p.topSlab(x,4,2,Blocks.CHERRY_SLAB);
 			else if (p.c.index==3) p.box(-1,5,2,1,5,2,Blocks.OAK_LEAVES);
 			// The eaves can replace the top block with a corbel. Give this lantern its own bracket.
 			int hook=seed%2==0 ? -1 : 1;
