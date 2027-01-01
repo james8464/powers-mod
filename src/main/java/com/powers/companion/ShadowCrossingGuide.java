@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("west mill") || q.contains("clock drive") || q.contains("repair the automaton") || q.contains("copper socket")) return Topic.WEST_MILL;
 		if (q.contains("fourth signal") || q.contains("scarlet market") || q.contains("false arrival") || q.contains("stop the shutdown")) return Topic.FOURTH_SIGNAL;
 		if (q.contains("fetter basin") || q.contains("frozen apprentice") || q.contains("inside the armour") || q.contains("inside the armor")) return Topic.FETTER;
 		if (q.contains("glass keep") || q.contains("twin veil") || q.contains("silent crossing")
@@ -57,6 +58,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (next && x>=858 && x<=918 && z>=2032 && z<=2080 && y>=64 && y<105) return Topic.WEST_MILL;
 		if (next && x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122) return Topic.FOURTH_SIGNAL;
 		if ((next || OUT.matcher(q).matches()) && Math.hypot(x-4016,z-2112)<210) return Topic.FETTER;
 		if (next && Math.abs(x-2328)<52 && z>=1929 && z<=2065 && y>=83) return Topic.GLASS_KEEP;
@@ -118,6 +120,14 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.WEST_MILL) {
+			if (!log.contains("scarlet_fourth_signal")) return "Stop the shutdown in Scarlet Wood first. Ask me about the fourth signal.";
+			if (middle && Math.abs(x-888)<=30 && Math.abs(z-2056)<=24)
+				return log.contains("scarlet_clock_rescue")?"Use the landing at 900, 64, 2056 empty-handed to return to the core."
+						:"Crouch with redstone dust in hand at the copper socket at 880, 65, 2053. One pinch will do.";
+			if (log.contains("scarlet_clock_rescue")) return "Tune the Rose Exchange. Down in the core, a monster’s blow costs the same charge as an arrow.";
+			return "Clock offhand, main hand empty. Touch the Red Sun bench at 2314, 16, 2024. Bring redstone dust.";
+		}
 		if (topic==Topic.FOURTH_SIGNAL) {
 			if (log.contains("scarlet_fourth_signal")) return "Tune the Rose Exchange with redstone dust. Its twelve charges cover you at the market and in the core too.";
 			if (!log.contains("fetter_apprentice")) return "Free the frozen apprentice inside the armour first.";

@@ -34,8 +34,12 @@ final class ScarletAlarm {
 		if (ScarletScreen.inside(at)) return true;
 		if (!PlayerPowers.get(p).realmMemories().contains(MEMORY)) return false;
 		int x=at.getX(),y=at.getY(),z=at.getZ();
-		return x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122
-				|| x>=2284 && x<=2324 && z>=1994 && z<=2084 && y>=10 && y<=46;
+		return x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122 || core(at);
+	}
+
+	static boolean core(BlockPos at) {
+		int x=at.getX(),y=at.getY(),z=at.getZ();
+		return x>=2284 && x<=2324 && z>=1994 && z<=2084 && y>=10 && y<=46;
 	}
 
 	private static ScarletAlarm active(ServerPlayer p) {
@@ -92,7 +96,7 @@ final class ScarletAlarm {
 			RUNS.remove(p);
 			if (data.discoverRealmMemory(MEMORY)) PowersPackets.syncTo(p);
 			BeaconRescue.sound(p,p.position(),SoundEvents.CONDUIT_AMBIENT_SHORT,.62F);
-			hint(p,"Shutdown averted. A live Rose Exchange now protects you in the market and core too.");
+			hint(p,"Shutdown averted. The watch covers the market and core. Put a clock offhand at the east bench to reach West Mill.");
 		} else {
 			long seconds=(run.deadline-p.level().getGameTime()+19)/20;
 			hint(p,(TestingOverrides.unrestricted(p.getUUID())?"":seconds+"s. ")+(!run.distracted?"Fourth signal detected. Compass offhand on the scales west of the roses at 2132, 93, 2100."

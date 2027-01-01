@@ -64,13 +64,14 @@ public final class Meridian {
 					c.put(x,2,z,Blocks.LANTERN);
 				}
 			} else c.state(x,0,z,StillMirrorBlock.surface());
-			if (r>68) dust(c,x,z,r,seed);
+			if (r>68 && !WestMill.inside(x,z)) dust(c,x,z,r,seed);
 		}
 		MeridianAtrium.paint(c);
 		MeridianBelfries.paint(c);
 		MeridianEngine.paint(c);
 		MeridianOffice.paint(c);
 		LastOrchard.paint(c);
+		WestMill.paint(c);
 		for (var side:Dial.values()) side.build(c);
 		return true;
 	}

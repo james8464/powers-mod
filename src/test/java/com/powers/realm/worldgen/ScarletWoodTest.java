@@ -40,6 +40,26 @@ class ScarletWoodTest {
 		}
 		assertTrue(blocked.isEmpty(),"blocked market aisle "+blocked);
 	}
+	@Test void westMillAisleConnectsTheSocketToTheClock() {
+		var cells=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+		for(int a=-128;a<=-48;a+=16) {
+			// Meridian starts at Z 2056, eight blocks into its chunk.
+			WestMill.paint(new KingdomCanvas(1,a,-8,(x,y,z,s)->{
+				if(y>=0 && y<=3 && (z==0 || x==-112 && z>=-3 && z<0))
+					cells.put(new net.minecraft.core.BlockPos(x,y,z),s);
+			}));
+		}
+		for(int x=-112;x<=-39;x++) {
+			var floor=new net.minecraft.core.BlockPos(x,0,0);
+			assertNotNull(cells.get(floor),"missing deck "+x);
+			for(int y=1;y<=3;y++) {
+				var head=cells.get(floor.above(y));
+				assertTrue(head==null || head.isAir(),"blocked at "+floor.above(y));
+			}
+		}
+		assertTrue(cells.get(WestMill.SOCKET.subtract(Meridian.CENTRE)).is(net.minecraft.world.level.block.Blocks.CHISELED_COPPER.waxed().exposed()));
+		assertTrue(cells.get(WestMill.LANDING.subtract(Meridian.CENTRE)).is(net.minecraft.world.level.block.Blocks.LODESTONE));
+	}
 	@Test void walkingRoutesAndShore() {
 		assertEquals(83,ScarletWood.grade(0,54));
 		int last=83;

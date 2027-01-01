@@ -41,6 +41,8 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.WEST_MILL,topic("How do I repair the automaton?"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.WEST_MILL,"What now?",List.of("scarlet_fourth_signal"),true,900,65,2056).contains("880"));
 		assertEquals(Topic.FOURTH_SIGNAL,topic("How do I stop the shutdown?"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.FOURTH_SIGNAL,"What now?",List.of("fetter_apprentice"),true,2296,15,2026).contains("2294"));
 		assertEquals(Topic.FETTER,topic("Where is the frozen apprentice?"));

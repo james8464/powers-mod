@@ -164,6 +164,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The fourth signal](docs/quality/scarlet-wood.md#the-fourth-signal)** · After the rescue, crouch at the rose dial with a compass offhand. You have five minutes to send a false arrival from the Scarlet Market scales, ride the lift down and use the southern breaker. This extends the active watch shield to cover you inside the market and the core.
 
+**[West Mill](docs/quality/house-of-hours.md#west-mill)** · After the fourth signal, use a clock offhand and an empty main hand at the Red Sun bench. Repair the drive with one redstone dust. In the underground core, an active Rose Exchange can now spend one of its twelve charges to block a direct monster strike and push the attacker back.
+
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
 **The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.

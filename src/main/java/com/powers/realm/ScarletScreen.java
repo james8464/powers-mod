@@ -21,6 +21,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 
+import com.powers.protection.PowerProtection;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Mob;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -74,9 +78,9 @@ public final class ScarletScreen {
 			PowersPackets.syncTo(p);
 			say(p,"An old log matches the pulse. Before he built the sun, the apprentice heard that same voice in chains beneath the sea. Take a spyglass to Glass Keep, up the orchard steps northeast of the lift.");
 		}
-		for (var q:level.players()) if (inside(q.blockPosition())) {
+		for (var q:level.players()) if (ScarletAlarm.covered(q)) {
 			BeaconRescue.sound(q,q.position(),SoundEvents.BELL_RESONATE,.86F);
-			say(q,"The watches will catch twelve hostile shots over Scarlet Wood. Two minutes. Stay above ground.");
+			say(q,"Twelve shared charges for two minutes. "+(PlayerPowers.get(q).realmMemories().contains(ScarletAlarm.MEMORY)?"Market and core linked.":"Stay above ground."));
 		}
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK,ExchangeRoad.DIAL.getX()+.5,ExchangeRoad.DIAL.getY()+1.2,ExchangeRoad.DIAL.getZ()+.5,24,1,.3,1,.04);
 	}
@@ -90,6 +94,22 @@ public final class ScarletScreen {
 
 	private boolean online(long now) { return left>0 && now<start+2400; }
 
+	/** A repaired drive can spend the same fuse as a projectile on a direct monster strike. */
+	public static boolean repel(ServerPlayer p,DamageSource hit) {
+		if (ACTIVE.isEmpty() || !ScarletAlarm.core(p.blockPosition()) || !hit.is(DamageTypes.MOB_ATTACK)
+				|| !(hit.getDirectEntity() instanceof Mob mob) || !(mob instanceof Enemy) || hit.getEntity()!=mob
+				|| mob.level()!=p.level() || !mob.isAlive() || mob.distanceToSqr(p)>25) return false;
+		var screen=ACTIVE.get(p.level());
+		if (screen==null || !screen.online(p.level().getGameTime()) || !p.isAlive() || p.isSpectator()
+				|| !PlayerPowers.get(p).realmMemories().contains(ClockRescue.MEMORY)
+				|| !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.siteAllowed(p,p.blockPosition())
+				|| !PowerProtection.mayForceMove(p,mob)) return false;
+		var direction=mob.position().subtract(p.position()).multiply(1,0,1).normalize();
+		mob.push(direction.x*.68,.17,direction.z*.68);
+		screen.spend(p);
+		return true;
+	}
+
 	/** Resolve only direct impacts. The shooter's identity is checked after any player deflection. */
 	public static boolean intercept(Projectile shot,EntityHitResult contact) {
 		if (!(contact.getEntity() instanceof ServerPlayer p) || ACTIVE.isEmpty()) return false;
@@ -101,12 +121,16 @@ public final class ScarletScreen {
 				|| !OrangeInquiry.siteAllowed(p,p.blockPosition())) return false;
 		var at=contact.getLocation();
 		shot.discard();
-		screen.left--;
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK,at.x,at.y,at.z,10,.2,.2,.2,.04);
-		BeaconRescue.sound(p,at,SoundEvents.SHIELD_BLOCK.value(),.65F+screen.left*.05F);
-		if (screen.left==0) {
-			for (var q:level.players()) if (inside(q.blockPosition())) say(q,"The last fuse went. Take cover.");
-		} else p.sendSystemMessage(Component.literal("Watch charges · "+screen.left),true);
+		screen.spend(p);
 		return true;
+	}
+
+	private void spend(ServerPlayer p) {
+		left--;
+		BeaconRescue.sound(p,p.position(),SoundEvents.SHIELD_BLOCK.value(),.65F+left*.05F);
+		if (left==0) {
+			for (var q:p.level().players()) if (ScarletAlarm.covered(q)) say(q,"The last fuse went. Take cover.");
+		} else p.sendSystemMessage(Component.literal("Watch charges · "+left),true);
 	}
 }

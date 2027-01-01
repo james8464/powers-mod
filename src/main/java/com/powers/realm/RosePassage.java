@@ -36,6 +36,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		MILL(com.powers.realm.worldgen.WestMill.LANDING,Blocks.LODESTONE,"West Mill · Walk west. Fit redstone dust in the copper socket beside the broken machine. Touch the landing empty-handed to return."),
+		SLIP(ScarletRestart.BENCH,Blocks.LODESTONE,"Red Sun · Back beneath the lodge."),
 		BASIN(com.powers.realm.worldgen.FetterBasin.LANDING,Blocks.LODESTONE,"Fetter Basin · Follow the red seam north. Crouch at the stopped clock to trade one echo shard for the apprentice. Touch this stone empty-handed to leave."),
 		VISOR(ScarletRestart.ALTAR,Blocks.LODESTONE,"The Hush · South down the stairs to the marsh."),
 		ESCAPE(com.powers.realm.worldgen.LensHill.EYE,Blocks.LODESTONE,"Glass Keep · Two sets of footprints lead down the stairs."),
@@ -126,6 +128,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.MILL || path==Path.SLIP) return ClockRescue.intact(player,source,path);
 		if (path==Path.BASIN || path==Path.VISOR || path==Path.ESCAPE) return FetterRescue.intact(player,source,path);
 		if (path==Path.QUIET || path==Path.KEEP) return QuietCrossing.intact(player,source,path);
 		if (path==Path.MIRE || path==Path.COIL || path==Path.UNDERCROFT || path==Path.HEADHOUSE) return ScarletRestart.intact(player,source,path);
@@ -176,9 +179,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
+			case SLIP, ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
 			case UP, SEA, VAULT, ARCHIVE -> -90;
-			case CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
+			case MILL, CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;
 			default -> 180;
@@ -202,7 +205,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		p.resetFallDistance();
 		if (path==Path.UNDERCROFT) ScarletAlarm.descend(p);
 		if (path==Path.QUIET || path==Path.KEEP) QuietCrossing.arrive(p,path==Path.QUIET);
-		else BeaconRescue.sound(p,at,SoundEvents.AMETHYST_BLOCK_CHIME,.73F);
+		else if (path!=Path.MILL && path!=Path.SLIP) BeaconRescue.sound(p,at,SoundEvents.AMETHYST_BLOCK_CHIME,.73F);
 		var line=path==Path.GLEN ? GlenFlock.guide(PlayerPowers.get(p).realmMemories()) : path.arrival;
 		p.sendSystemMessage(Component.literal(line).withColor(0xFFC2DC));
 	}

@@ -53,6 +53,59 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest(maxTicks=400)
+	public void repairedMillSharesTheLastFuseWithTheCore(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var dock=com.powers.realm.worldgen.WestMill.LANDING;
+		var socket=com.powers.realm.worldgen.WestMill.SOCKET;
+		var bench=ScarletRestart.BENCH;
+		var data=PlayerPowers.get(p);
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		stand(p,level,bench.above(),180);
+		level.getChunkAt(dock);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.CLOCK));
+		stay(h,p,bench,"Bypassed the alarm");
+		data.discoverRealmMemory(ScarletAlarm.MEMORY);
+		cross(h,p,bench,dock);
+		stand(p,level,socket.south(2),180);
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.REDSTONE,2));
+		tap(p,socket,MAIN_HAND,Direction.SOUTH);
+		h.assertTrue(!data.realmMemories().contains(ClockRescue.MEMORY),"Spent dust without crouching");
+		p.setShiftKeyDown(true);
+		for(int i=0;i<2;i++) h.assertTrue(tap(p,socket,MAIN_HAND,Direction.SOUTH),"Socket unavailable");
+		h.assertTrue(data.realmMemories().contains(ClockRescue.MEMORY) && p.getMainHandItem().getCount()==1,"Repair cost");
+		stand(p,level,dock.above(),90);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		cross(h,p,dock,bench);
+		var dial=com.powers.realm.worldgen.ExchangeRoad.DIAL;
+		stand(p,level,dial.above(),90);
+		for(var key:java.util.List.of(WatchSignal.MEMORY,ScarletRestart.ONLINE,ScarletRestart.ECHO)) data.discoverRealmMemory(key);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+		stay(h,p,dial,"Unexpected travel");
+		stand(p,level,ScarletRestart.BOTTOM.above(),180);
+		var mob=EntityTypes.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
+		mob.setPos(p.position().add(0,0,-1));
+		h.assertTrue(level.addFreshEntity(mob),"Missing attacker");
+		try {
+			var contact=new EntityHitResult(p);
+			for(int i=0;i<11;i++) {
+				var arrow=new Arrow(EntityTypes.ARROW,level);
+				arrow.setOwner(mob);
+				h.assertTrue(ScarletScreen.intercept(arrow,contact),"Lost charge "+i);
+			}
+			var health=p.getHealth();
+			p.hurtServer(level,level.damageSources().mobAttack(mob),3);
+			h.assertTrue(p.getHealth()==health && mob.getDeltaMovement().z<0,"Melee was not repelled");
+			var last=new Arrow(EntityTypes.ARROW,level);
+			last.setOwner(mob);
+			h.assertTrue(!ScarletScreen.intercept(last,contact),"Extra charge after melee");
+		} finally { mob.discard(); }
+		h.succeed();
+	}
+
 	@GameTest(maxTicks=300)
 	public void fourthSignalRequiresDiversionAndLiftPerPlayer(GameTestHelper h) {
 		var level=middleworld(h);
