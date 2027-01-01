@@ -34,7 +34,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
+		if (q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
 		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
 		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
@@ -48,7 +48,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
-		if (inVault(x,y,z) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
+		if ((inVault(x,y,z) || inLab(x,y,z)) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
 			return Topic.RETURN_BENCH;
 		if (inTwine(x,y,z) && (next || q.matches("(?:how do (?:i|we) (?:get out|regroup|find (?:you|each other))|where is the (?:exit|loom|lodestone)|what is (?:that|this) glow)[?!. ]*")))
 			return Topic.TWINE;
@@ -80,6 +80,11 @@ final class ShadowCrossingGuide {
 		return x>=76 && x<90 && y>=86 && y<91 && z>=-4551 && z< -4544;
 	}
 
+	private static boolean inLab(double x,double y,double z) {
+		return y>=67 && y<83 && z>=-4539 && z< -4524
+				&& (x>=94 && x<108 || x>=90 && x<94 && y<74 && z>=-4536 && z< -4534);
+	}
+
 	private static boolean inVault(double x,double y,double z) {
 		return x>=73 && x<94 && y>=74 && y<83 && z>=-4539 && z< -4523;
 	}
@@ -95,6 +100,15 @@ final class ShadowCrossingGuide {
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
 		if (topic==Topic.RETURN_BENCH) {
 			String q=ShadowFieldGuide.normalize(question);
+			if (middle && inLab(x,y,z)) {
+				if (q.contains("lever") || q.contains("get out") || q.contains("door"))
+					return "West wall. Pull the lever beside the red glass at 94, 68, -4535. Climb the ladder and open the hatch. If someone locks you in, use the lever inside.";
+				if (q.contains("charg") || q.contains("wind"))
+					return "The winding bench is upstairs. Take the oak stair back to the blue windows and touch the lodestone with your Miniportal and a redstone block.";
+				return "Count the chains. Four sockets, three still holding. Someone thought they could loosen just one. Look where the loose end points.";
+			}
+			if (q.contains("chain lab") || q.contains("counterweight"))
+				return "Below the Emberwatch range. Descend at 94, 86, -4512. Past the iron door, look east of the cartographer’s desk for the oak stair.";
 			if (!middle || !inVault(x,y,z))
 				return "A shard restores two trips to a spent Miniportal. For ten, bring a redstone block to Emberwatch. Descend beside the archery range at 94, 86, -4512.";
 			if (x<83 || q.contains("lever") || q.contains("door") || q.contains("get out"))

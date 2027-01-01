@@ -40,6 +40,15 @@ class ShadowJourneyGuideTest {
 	}
 
 	@Test
+	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.RETURN_BENCH,topic("Where is the chain lab?"));
+		assertEquals(Topic.RETURN_BENCH,nearby("Which lever?",101,67,-4534));
+		assertFalse(nearby("Which lever?",101,86,-4534)==Topic.RETURN_BENCH);
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"How do I get out?",List.of(),true,96,67,-4536).contains("ladder"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"What next?",List.of(),true,96,67,-4536).contains("Four sockets"));
+	}
+
+	@Test
 	void returnBenchExplainsBothRefillsAndTheExitOnlyBelowTheRange() {
 		assertEquals(Topic.RETURN_BENCH,topic("Where can I recharge my Miniportal?"));
 		assertEquals(Topic.NONE,topic("Bring me a Miniportal"));

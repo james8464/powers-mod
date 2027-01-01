@@ -94,6 +94,8 @@ final class NorthPass {
 			RedAcademy.build(school);
 			RelayVault.build(school);
 			RelayStair.build(school);
+			ChainLab.build(school);
+			RangeOak.build(school.at(36,24,0));
 			if (c.near(60,-340,87,-328)) SignalMeadow.build(local(c,78,22,-331));
 		} else {
 			Millstead.build(c);

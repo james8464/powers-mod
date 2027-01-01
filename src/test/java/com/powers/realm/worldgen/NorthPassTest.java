@@ -30,6 +30,42 @@ class NorthPassTest {
 	private final Map<BlockPos,BlockState> cells=new HashMap<>();
 
 	@Test
+	void rangeOakKeepsTheEntranceAndLastTargetClear() {
+		visit(WatchPost.ACADEMY);
+		assertTrue(at(89,23,-294).is(Blocks.OAK_LOG));
+		assertTrue(at(89,22,-294).is(Blocks.MOSS_BLOCK));
+		assertTrue(at(85,31,-293).is(Blocks.RED_POPLAR_LEAVES));
+		for(int z=-296;z<=-293;z++) for(int x=85;x<=87;x++) {
+			assertTrue(at(x,23,z)==null || at(x,23,z).is(Blocks.POPPY) || at(x,23,z).is(Blocks.FERN));
+			assertNull(at(x,24,z));
+		}
+		assertTrue(at(81,24,-307).is(Blocks.TARGET));
+	}
+
+	@Test
+	void chainLabHasTwoExitsAndOneBrokenChain() {
+		visit(WatchPost.ACADEMY);
+		for(int x=85;x<=88;x++) for(int z=-312;z<=-311;z++) {
+			assertNull(at(x,11,z));
+			assertNull(at(x,12,z));
+		}
+		for(int i=0;i<8;i++) {
+			for(int z=-312;z<=-311;z++) {
+				var stair=at(89+i,10-i,z);
+				assertTrue(stair.is(Blocks.DARK_OAK_STAIRS));
+				assertEquals(Direction.WEST,stair.getValue(BlockStateProperties.HORIZONTAL_FACING));
+				for(int h=1;h<=3;h++) assertNull(at(89+i,10-i+h,z));
+			}
+			assertTrue(at(83,3+i,-320).is(Blocks.LADDER));
+		}
+		assertTrue(at(83,11,-320).is(Blocks.DARK_OAK_TRAPDOOR));
+		assertTrue(at(85,3,-320).is(Blocks.IRON_DOOR));
+		assertNull(at(91,5,-318));
+		for(int[] offset:new int[][]{{2,0},{0,2},{0,-2}})
+			assertTrue(at(93+offset[0],5,-318+offset[1]).is(Blocks.IRON_CHAIN));
+	}
+
+	@Test
 	void returnStairDescendsUnderTheRangeWithoutClosingAnyLane() {
 		visit(WatchPost.ACADEMY);
 		for (int i=0;i<6;i++) {

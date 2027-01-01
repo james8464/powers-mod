@@ -236,6 +236,8 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 
 **[The return bench](docs/quality/two-schools.md#the-return-bench)** · At Emberwatch’s archery range, take the stairs at **94, 86, −4512**. Follow the red stripe past the shattered wheel. Use the lever beside the iron door. Hold a Miniportal with at most two charges and put a redstone block in your off hand. Touch the lodestone at **87, 75, −4534** to store ten crossings. The device travels to a Lodestone relic you have already bound in the same dimension.
 
+**[The chain lab](docs/quality/two-schools.md#the-chain-lab)** · Follow the oak stairs east of the desk to the counterweight. The loose chain points to a service passage back to the ten blue windows. Ask Shadow “Which lever?” downstairs.
+
 **[The recovery loft](docs/quality/the-late-step.md#the-recovery-loft)** · Follow the red stripe east from the Signal School roof. Stand on the black plate at **79, 119, −4534**. Use one redstone dust on the copper beside the brewing stand to recover up to four hearts, or crouch to let a friend treat you. With both hands empty, use the lectern behind the machine at **82, 119, −4536** to read the archivist’s night register in private chat.
 
 **[The island crossing](docs/quality/the-late-step.md#the-island-crossing)** · Take a boat beneath the Coppercross bridge at Z −4531. In Emberwatch, the [Signal School’s floor lamps](docs/quality/the-late-step.md#the-ward-indicator) show when the ward reaches the stairs.

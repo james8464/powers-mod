@@ -47,6 +47,19 @@ public final class SignalRecoveryGameTests {
 		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(core),"Waiting for vault"))
 				.thenExecute(()->{
 					var player=visitor(h,level,core.west(2));
+					var service=core.offset(6,-8,-2);
+					for(var side:List.of(Direction.EAST,Direction.WEST)) {
+						var handle=service.above().south().relative(side);
+						for(boolean open:new boolean[]{true,false}) {
+							level.getBlockState(handle).useWithoutItem(level,player,
+									new BlockHitResult(Vec3.atCenterOf(handle),side,handle,false));
+							h.assertTrue(level.getBlockState(service).getValue(BlockStateProperties.OPEN)==open
+									&& level.getBlockState(service.above()).getValue(BlockStateProperties.OPEN)==open,
+									"Counterweight service door jammed at "+handle);
+							if(open) h.assertTrue(level.getBlockState(service.above().south(2))
+									.getValue(BlockStateProperties.LIT),"Service lamp failed");
+						}
+					}
 					var door=core.west(4);
 					for (var lever:List.of(door.above().south().west(),door.above().south().east())) {
 						for (boolean open:new boolean[]{true,false}) {

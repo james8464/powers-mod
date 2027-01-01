@@ -66,6 +66,24 @@ For a quick check with cheats enabled, use a fresh test world.
 /give @s minecraft:redstone_block 2
 ```
 
+### The chain lab
+
+The night the flywheel broke, the cartographer heard a link hit the tiles below her desk. The dial stopped. Everyone who went down the stairs came back through the hatch.
+
+From the return bench, walk around the east end of the cartographer’s desk. The oak landing at **95, 75, −4528** overlooks the machine. Follow the stairs down eight blocks. Look up at the copper frame and count how many chains still reach the floor.
+
+| From the lower landing | The suspended weight |
+| --- | --- |
+| ![The oak stair and the broken chain](two-schools/chain-stairs.jpg) | ![Redstone between the three gauges](two-schools/chain-weight.jpg) |
+
+Follow the loose link west. The dial above the iron door marks a service passage. Pull the lever at **94, 68, −4535**. The lamp behind red glass should light and both halves of the door should open. Let a friend close it behind you and use the second lever inside to reopen it. Switch both off to reset the door.
+
+Climb the ladder at **91, 67, −4536** and open the wooden hatch. You should emerge next to the ten blue windows. Close it after you climb out. Ask Shadow “Which lever?” below the landing for a hint.
+
+| Service passage | The exit beside the blue windows |
+| --- | --- |
+| ![Lever set beside the red indicator](two-schools/chain-switch.jpg) | ![Hatch in the upper floor](two-schools/chain-hatch.jpg) |
+
 ### Signal Meadow
 
 Before the school had a tower, two students ran a wire through the poppies. One kept moving the lamps farther apart. The other put a note block behind each one so they could test the line in fog.
