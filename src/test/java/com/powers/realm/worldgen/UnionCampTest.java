@@ -9,6 +9,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -79,6 +80,35 @@ class UnionCampTest {
 		assertTrue(at(UnionCamp.BELL).is(Blocks.BELL));
 		assertTrue(at(UnionCamp.BELL.below()).is(Blocks.CHISELED_POLISHED_BLACKSTONE));
 		assertEquals(1,camp.values().stream().filter(s->s.is(Blocks.BELL)).count());
+	}
+
+	@Test void rotatedFieldHospitalHasMatchedBedsAndAnOpenAisle() {
+		for (int z:new int[]{-21,-25}) {
+			var foot=CITY.offset(-104,1,z);
+			var head=foot.west();
+			assertTrue(at(foot).is(Blocks.BED.green()));
+			assertTrue(at(head).is(Blocks.BED.green()));
+			assertEquals(BedPart.FOOT,at(foot).getValue(BlockStateProperties.BED_PART));
+			assertEquals(BedPart.HEAD,at(head).getValue(BlockStateProperties.BED_PART));
+			for (var end:new BlockPos[]{foot,head}) {
+				assertEquals(Direction.WEST,at(end).getValue(BlockStateProperties.HORIZONTAL_FACING));
+				assertTrue(at(end.above()).isAir());
+			}
+		}
+		for (int x=-106;x<=-98;x++) for (int y=2;y<=3;y++) assertTrue(at(CITY.offset(x,y,-23)).isAir());
+		assertTrue(at(CITY.offset(-104,1,-23)).isAir());
+		assertTrue(at(CITY.offset(-104,0,-23)).is(Blocks.SPRUCE_PLANKS));
+		assertTrue(at(CITY.offset(-108,1,-58)).is(Blocks.BLAST_FURNACE));
+	}
+
+	@Test void allThreeFiringLanesAreClearAndSignalIndependently() {
+		for (int lane=-1;lane<=1;lane++) {
+			var target=CITY.offset(-88+5*lane,lane==0?3:2,-68);
+			assertTrue(at(target).is(Blocks.TARGET));
+			assertTrue(at(target.above()).is(Blocks.REDSTONE_LAMP));
+			assertTrue(!at(target.above()).getValue(BlockStateProperties.LIT));
+			for (int step=1;step<=5;step++) assertTrue(at(target.south(step)).isAir());
+		}
 	}
 
 	@Test void sixSingleGapJumpsBetweenThreeProtectedLadders() {

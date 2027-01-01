@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** A field school between the old wall and the west road. */
 public final class UnionCamp {
@@ -40,11 +42,12 @@ public final class UnionCamp {
 			fletcher.workstation(-1,1,-3,Blocks.FLETCHING_TABLE);
 			fletcher.workstation(0,1,-3,Blocks.CRAFTING_TABLE);
 			fletcher.put(2,2,-3,Blocks.LANTERN);
-			fletcher.put(-2,2,-3,Blocks.FLOWER_POT);
+			fletcher.put(-2,2,-3,Blocks.POTTED_RED_TULIP);
 			fletcher.box(-3,1,-1,-3,2,1,Blocks.HAY_BLOCK);
 			fletcher.workstation(2,1,0,Blocks.GRINDSTONE);
 			fletcher.put(3,1,1,Blocks.BARREL);
 			fletcher.put(3,2,1,Blocks.TARGET);
+			bowyer(fletcher);
 		}
 		var quarter=lot.at(-105,-57,3);
 		if (quarter.near(-5,-5,5,7)) {
@@ -57,22 +60,16 @@ public final class UnionCamp {
 			quarter.workstation(2,1,-2,Blocks.GRINDSTONE);
 			quarter.put(-3,1,1,Blocks.WATER_CAULDRON);
 			quarter.put(2,1,3,Blocks.ANVIL);
+			smithy(quarter);
 		}
 		var sick=lot.at(-104,-23,3);
 		if (sick.near(-5,-5,5,7)) {
 			tent(sick,4,4,Blocks.WOOL.green());
-			for (int s:SIDES) {
-				sick.box(2*s,1,-1,2*s,2,1,WHITE);
-				sick.box(2*s,1,-1,2*s,1,1,PLANK);
-				sick.box(2*s,2,0,2*s,2,1,Blocks.WOOL.lime());
-				sick.put(2*s,1,-2,Blocks.BARREL);
-				sick.put(2*s,2,-2,s<0 ? Blocks.POTTED_FERN : Blocks.LANTERN);
-			}
-			sick.put(0,1,-3,Blocks.WATER_CAULDRON);
-			sick.put(1,1,-3,Blocks.CRAFTING_TABLE);
+			infirmary(sick);
 		}
 		range(lot.at(-88,-68,0));
 		apparatus(lot);
+		verges(lot);
 		grove(lot);
 		UnionCampClimb.paint(lot.at(-88,-43,0));
 	}
@@ -141,7 +138,95 @@ public final class UnionCamp {
 		p.hanging(0,r,0);
 	}
 
+	// The open stretcher end faces the parade ground. Keep the central aisle
+	// free for two players and recess the linen press into the rear canvas.
+	private static void infirmary(KingdomLot p) {
+		var cot=Blocks.BED.green().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH);
+		for (int s:SIDES) {
+			int x=2*s;
+			p.state(x,1,-1,cot.setValue(BlockStateProperties.BED_PART,BedPart.HEAD));
+			p.state(x,1,0,cot.setValue(BlockStateProperties.BED_PART,BedPart.FOOT));
+			p.put(x,1,-2,Blocks.BARREL);
+			p.put(x,2,-2,s<0 ? Blocks.POTTED_FERN : Blocks.LANTERN);
+			p.box(x,1,-4,x,4,-4,POST);
+			p.box(x,4,-3,x,4,1,Blocks.SPRUCE_SLAB);
+			p.put(x,3,1,Blocks.IRON_CHAIN);
+			p.hanging(x,2,1);
+			p.box(s*3,2,-1,s*3,3,0,Blocks.WOOL.green());
+			p.put(s*3,2,1,Blocks.SPRUCE_TRAPDOOR);
+			p.put(s*3,1,1,Blocks.BARREL);
+		}
+		p.box(-1,1,-3,1,1,-3,PLANK);
+		p.put(-1,2,-3,Blocks.BREWING_STAND);
+		p.put(0,1,-3,Blocks.WATER_CAULDRON);
+		p.put(1,2,-3,Blocks.POTTED_OXEYE_DAISY);
+		p.box(-1,3,-4,1,3,-4,Blocks.WOOL.green());
+		p.box(0,2,-4,0,4,-4,Blocks.WOOL.green());
+		p.box(-1,3,-3,1,3,-3,Blocks.DARK_OAK_SLAB);
+		p.box(-1,1,2,1,1,3,Blocks.CARPET.green());
+		p.box(-1,6,5,1,6,5,Blocks.WOOL.green());
+		p.box(0,5,5,0,7,5,Blocks.WOOL.green());
+		p.box(-4,1,5,-3,1,5,Blocks.BARREL);
+		p.put(-4,2,5,Blocks.POTTED_FERN);
+		p.put(-3,2,5,Blocks.POTTED_AZURE_BLUET);
+		p.put(3,1,5,Blocks.WATER_CAULDRON);
+	}
+
+	private static void bowyer(KingdomLot p) {
+		for (int s:SIDES) {
+			p.box(s*2,1,-4,s*2,4,-4,POST);
+			p.box(s*3,1,-4,s*3,2,-3,Blocks.BARREL);
+			p.put(s*2,4,-3,BRASS);
+			p.put(s*2,1,6,Blocks.HAY_BLOCK);
+			p.put(s*3,1,6,Blocks.HAY_BLOCK);
+		}
+		p.box(-2,4,-4,2,4,-4,PLANK);
+		p.box(-1,1,-5,1,3,-5,Blocks.WOOL.red());
+		p.put(0,3,-4,Blocks.TARGET);
+		p.put(0,4,-4,Blocks.REDSTONE_LAMP);
+		p.box(-1,2,-4,1,2,-4,Blocks.SPRUCE_SLAB);
+		p.box(1,1,2,3,1,2,PLANK);
+		p.put(2,1,2,Blocks.FLETCHING_TABLE);
+		p.put(3,2,2,Blocks.LANTERN);
+		p.put(-3,2,6,Blocks.TARGET);
+		p.put(3,2,6,Blocks.LANTERN);
+		p.box(-3,4,1,-3,4,4,Blocks.SPRUCE_SLAB);
+		p.box(-3,1,3,-3,2,3,Blocks.BARREL);
+	}
+
+	private static void smithy(KingdomLot p) {
+		// A lined flue and a cold forge. No campfire ticks inside wool.
+		p.box(0,1,-4,2,4,-4,Blocks.TUFF_BRICKS);
+		p.box(1,5,-4,1,8,-4,Blocks.STONE_BRICKS);
+		p.put(1,9,-4,Blocks.STONE_BRICK_WALL);
+		p.put(1,10,-4,Blocks.STONE_BRICK_SLAB);
+		p.box(0,1,-3,2,1,-3,Blocks.POLISHED_TUFF);
+		p.workstation(1,1,-3,Blocks.BLAST_FURNACE);
+		p.box(0,2,-3,2,2,-3,Blocks.IRON_BARS);
+		for (int x=0;x<=2;x++) p.stair(x,3,-3,Blocks.TUFF_BRICK_STAIRS,Direction.NORTH);
+		p.put(1,4,-3,Blocks.CHISELED_TUFF_BRICKS);
+		p.box(-3,3,-3,-1,3,-3,PLANK);
+		p.put(-2,4,-3,Blocks.LANTERN);
+		p.box(-3,1,2,-3,2,2,Blocks.BARREL);
+		p.box(1,1,5,4,1,5,Blocks.POLISHED_TUFF_SLAB);
+		p.put(4,1,5,Blocks.SMITHING_TABLE);
+		p.put(4,2,5,Blocks.LANTERN);
+		p.put(-3,1,5,Blocks.CAULDRON);
+		p.put(-3,1,4,Blocks.BARREL);
+	}
+
 	private static void mapRoom(KingdomLot p) {
+		for (int s:SIDES) {
+			p.box(4*s,1,-5,4*s,4,-5,POST);
+			p.box(2*s,4,-5,4*s,4,-5,PLANK);
+			p.corbel(4*s,4,-4,Blocks.DARK_OAK_STAIRS,Direction.NORTH);
+			p.put(2*s,5,-5,BRASS);
+		}
+		p.box(-1,1,-6,1,5,-6,Blocks.WOOL.yellow());
+		p.box(0,2,-6,0,4,-6,Blocks.STAINED_GLASS.yellow());
+		p.box(-2,5,-5,2,5,-5,PLANK);
+		p.box(-1,0,0,1,0,4,Blocks.WOOL.brown());
+		p.box(0,0,0,0,0,4,Blocks.WOOL.yellow());
 		p.box(-3,1,-2,3,1,-2,PLANK);
 		p.workstation(0,1,-2,Blocks.CARTOGRAPHY_TABLE);
 		p.workstation(-2,1,-2,Blocks.LECTERN);
@@ -152,7 +237,7 @@ public final class UnionCamp {
 		p.box(2,1,-5,3,2,-5,Blocks.BOOKSHELF);
 		p.put(3,3,-5,Blocks.LANTERN);
 		p.box(-4,1,0,-4,1,2,Blocks.BARREL);
-		p.put(-4,2,2,Blocks.FLOWER_POT);
+		p.put(-4,2,2,Blocks.POTTED_POPPY);
 		p.put(4,1,-1,Blocks.CRAFTING_TABLE);
 		p.box(4,1,0,4,1,2,Blocks.SPRUCE_SLAB);
 		p.put(4,1,3,Blocks.BARREL);
@@ -174,7 +259,14 @@ public final class UnionCamp {
 		for (int i=-1;i<=1;i++) {
 			int x=i*5;
 			p.box(x,1,0,x,2,0,POLE);
-			p.put(x,i==0 ? 3 : 2,0,Blocks.TARGET);
+			int y=i==0 ? 3 : 2;
+			p.put(x,y,0,Blocks.TARGET);
+			p.put(x,y+1,0,Blocks.REDSTONE_LAMP);
+			p.put(x,y+2,0,Blocks.DARK_OAK_SLAB);
+			for (int s:SIDES) {
+				p.put(x+s,y,-1,Blocks.WOOL.red());
+				p.put(x+s,y+1,-1,WHITE);
+			}
 			p.put(x,0,5,BRASS);
 		}
 		p.put(-8,1,1,Blocks.BARREL);
@@ -225,6 +317,58 @@ public final class UnionCamp {
 		p.box(-4,2,-1,4,2,-1,POST);
 		p.put(0,1,0,Blocks.BARREL);
 		p.workstation(0,2,0,Blocks.GRINDSTONE);
+	}
+
+	// Low banks on the outside of the worn paths. The long sightlines to
+	// the ladder, the archery butts and the table stay open.
+	private static void verges(KingdomLot p) {
+		if (p.near(-99,-32,-92,-26)) {
+			// Infirmary herb bed, edged with the same spruce as the cots.
+			p.box(-97,1,-30,-94,1,-29,Blocks.GRASS_BLOCK);
+			p.box(-98,1,-30,-98,1,-29,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.box(-93,1,-30,-93,1,-29,Blocks.STRIPPED_SPRUCE_WOOD);
+			for (int x=-97;x<=-94;x++) {
+				p.stair(x,1,-28,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+				p.stair(x,1,-31,Blocks.SPRUCE_STAIRS,Direction.SOUTH);
+				p.put(x,2,-30,x==-97?Blocks.POPPY:Blocks.FERN);
+				p.put(x,2,-29,x==-95?Blocks.AZURE_BLUET:Blocks.OXEYE_DAISY);
+			}
+			p.put(-98,2,-29,Blocks.LANTERN);
+			p.put(-93,2,-30,Blocks.POTTED_FERN);
+			p.put(-94,1,-27,Blocks.SHORT_GRASS);
+		}
+		if (p.near(-83,-32,-77,-26)) {
+			// A place to take off heavy boots before the dive.
+			p.box(-82,1,-28,-79,1,-28,Blocks.TUFF_BRICKS);
+			p.box(-81,1,-29,-78,1,-29,Blocks.GRASS_BLOCK);
+			p.box(-81,2,-29,-79,2,-29,Blocks.OAK_LEAVES);
+			p.put(-78,2,-29,Blocks.OXEYE_DAISY);
+			p.put(-82,2,-28,Blocks.LANTERN);
+			p.put(-79,2,-28,Blocks.POTTED_CORNFLOWER);
+			p.stair(-81,1,-27,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			p.stair(-80,1,-27,Blocks.SPRUCE_STAIRS,Direction.NORTH);
+			p.put(-79,1,-27,Blocks.BARREL);
+			p.put(-78,1,-28,Blocks.TUFF_BRICK_SLAB);
+		}
+		// Long grass catches on the leeward side of the canvas.
+		bank(p.at(-61,-21,0),6);
+		bank(p.at(-74,-48,1),7);
+		bank(p.at(-111,-28,1),9);
+		bank(p.at(-72,-70,0),12);
+		bank(p.at(-95,-15,0),4);
+	}
+
+	private static void bank(KingdomLot p,int length) {
+		if (!p.near(-1,-1,length,2)) return;
+		for (int x=0;x<length;x++) {
+			int z=(x<2 || x==length-1)?0:1;
+			p.put(x,0,z,Blocks.GRASS_BLOCK);
+			p.put(x,1,z,x==1?Blocks.FERN:x==length-2?Blocks.AZURE_BLUET:Blocks.SHORT_GRASS);
+			if (x>1 && x<length-1) {
+				p.put(x,1,z-1,x==2?Blocks.AZALEA_LEAVES:Blocks.OAK_LEAVES);
+				if (x==3) p.put(x,2,z-1,Blocks.FLOWERING_AZALEA_LEAVES);
+			}
+		}
 	}
 
 	private static void grove(KingdomLot p) {

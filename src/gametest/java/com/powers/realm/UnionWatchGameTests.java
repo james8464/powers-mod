@@ -1,6 +1,10 @@
 package com.powers.realm;
 
 import com.powers.PowersMod;
+import com.powers.PowersBlocks;
+import com.powers.power.AmethystDampening;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.powers.realm.worldgen.ScarletWood;
 import com.powers.realm.worldgen.ScarletStudy;
 import com.powers.realm.worldgen.ScarletLodge;
@@ -20,6 +24,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -109,15 +114,49 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks=300)
+	public void pressurePlateInTheSignalSchoolReleasesTheWiderWard(GameTestHelper h) {
+		var level=middleworld(h);
+		var plate=new BlockPos(66,111,-4530);
+		var stair=new BlockPos(56,111,-4533);
+		var reader=RiteTestPilot.survival(h);
+		stand(reader,level,stair,-90);
+		level.getChunkAt(plate);
+		h.assertTrue(level.getBlockState(plate.below()).is(PowersBlocks.AMETHYST_WARD),"Wrong ward");
+		h.assertTrue(level.getBlockState(plate).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE),"Missing switch");
+		h.assertTrue(AmethystDampening.isDampenedAt(level,plate),"No passive field");
+		h.assertFalse(AmethystDampening.isDampenedAt(level,stair),"Passive field reached the stairs");
+		int x=plate.getX()>>4,z=plate.getZ()>>4;
+		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,24);
+		// A stationary pilot sends no movement packet. Deliver the same
+		// collision to the vanilla plate, leaving release to its scheduled tick.
+		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(plate),"Waiting for the laboratory"))
+				.thenExecute(()->{
+					stand(reader,level,plate,90);
+					level.getBlockState(plate).entityInside(level,plate,reader,InsideBlockEffectApplier.NOOP,false);
+					h.assertTrue(level.getBlockState(plate).getValue(BlockStateProperties.POWERED),"Inactive plate");
+					h.assertTrue(AmethystDampening.findPoweredWard(level,stair).filter(plate.below()::equals).isPresent(),"No power on stairs");
+					for (var lamp:java.util.List.of(plate.north(),plate.south()))
+						h.assertTrue(level.getBlockState(lamp).getValue(BlockStateProperties.LIT),"Dark lamp");
+					stand(reader,level,stair,90);
+				}).thenExecuteAfter(36,()->{
+					h.assertFalse(AmethystDampening.isDampenedAt(level,stair),"Leaving the plate did not clear the field");
+					for (var lamp:java.util.List.of(plate.north(),plate.south()))
+						h.assertFalse(level.getBlockState(lamp).getValue(BlockStateProperties.LIT),"Lamp stayed on");
+					h.succeed();
+				});
+	}
+
 	@GameTest
 	public void openCellSuppressesMagicWithoutTrappingTheWatch(GameTestHelper h) {
 		var level=middleworld(h);
 		var cell=UnionBunker.CELL;
 		for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) level.getChunkAt(cell.offset(x*16,0,z*16));
-		h.assertTrue(com.powers.power.AmethystDampening.isDampenedAt(level,cell),"Missing suppression");
+		h.assertTrue(AmethystDampening.isDampenedAt(level,cell),"Missing suppression");
 		for (var safe: java.util.List.of(cell.south(8),UnionBunker.TABLE,UnionBunker.BELL)) {
 			level.getChunkAt(safe);
-			h.assertFalse(com.powers.power.AmethystDampening.isDampenedAt(level,safe),"Dampening escaped cell "+safe);
+			h.assertFalse(AmethystDampening.isDampenedAt(level,safe),"Dampening escaped cell "+safe);
 		}
 		h.succeed();
 	}

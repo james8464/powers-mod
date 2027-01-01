@@ -52,7 +52,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(736, len(registered))
+        self.assertEqual(737, len(registered))
         self.assertIn("powers-gametest:union_people_game_tests_a_stall_can_have_both_aseller_and_acustomer", registered)
         self.assertIn("powers-gametest:blackcap_game_tests_vanished_clock_requires_the_wick_and_has_afree_exit", registered)
         self.assertIn("powers-gametest:blackcap_game_tests_vanished_street_keeps_both_readers_and_both_returns_separate", registered)
@@ -64,6 +64,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         self.assertIn("powers-gametest:union_watch_game_tests_only_the_reader_can_finish_the_fifth_note", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_open_cell_suppresses_magic_without_trapping_the_watch", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_poppy_crossing_checks_both_hands_and_the_return_stone", registered)
+        self.assertIn("powers-gametest:union_watch_game_tests_pressure_plate_in_the_signal_school_releases_the_wider_ward", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_strangers_opt_in_and_the_bell_does_not_override_an_existing_ward", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_the_bell_speaks_only_for_the_reader_on_the_tower", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_the_letter_shares_the_clock_without_stealing_the_other_journeys", registered)

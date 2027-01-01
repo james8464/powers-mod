@@ -8,6 +8,8 @@ Use fresh Middleworld chunks. Existing terrain and player builds stay in place. 
 
 ## The watch
 
+[Visit the four tents and test the practice range](two-schools.md#union-city) beside the diving tower.
+
 Put the paper in your main hand. Walk north and use it on the copper at **−2297, 86, 2277** on your right. Choose either route. Each player signs separately.
 
 ![High street from the south](union-city/highstreet.jpg)

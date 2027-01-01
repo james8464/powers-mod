@@ -35,10 +35,15 @@ class NorthPassTest {
 		assertTrue(walk.contains(new BlockPos(72,22,-318)),"Reading tables");
 		assertTrue(walk.contains(new BlockPos(67,30,-318)),"Stacks gallery");
 		assertTrue(walk.contains(new BlockPos(61,54,-318)),"Relay walk");
+		assertTrue(walk.contains(new BlockPos(57,46,-314)),"No way out of the ward");
+		assertTrue(at(58,47,-314).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
+		assertTrue(open(new BlockPos(58,48,-314)));
 		for(int x=53;x<=57;x+=2) {
 			assertTrue(walk.contains(new BlockPos(x,46,-318)),"Bench "+x);
 			assertTrue(at(x,48,-319).is(Blocks.LEVER));
 			assertTrue(at(x,48,-320).is(Blocks.REDSTONE_LAMP));
+			assertTrue(at(x,48,-321).is(Blocks.REPEATER));
+			assertTrue(at(x,48,-322).is(Blocks.REDSTONE_LAMP));
 		}
 	}
 

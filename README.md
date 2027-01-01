@@ -144,7 +144,7 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[High Water and Ashen Glass](docs/quality/ashen-glass.md)** · Ride the Hub lifts at **28, 65, −3110** and **−12, 65, −3018**. At Cinder Bank, crouch and touch the lodestone with an empty main hand and a fishing rod in your off hand. Across the glass, put the rod in your main hand and a torch in the other. Touch all three low furnaces by the blue fires. To use **Hearth Line**, crouch and cast at a crouching friend within 24 blocks or into open sky as you fall. Eight seconds of Slow Falling, 30 seconds to recharge.
 
-**[Union City](docs/quality/union-city.md)** · Crouch at the Hub dial at **5, 77, −3155** with paper in your off hand and your main hand empty. Carry the paper through the south gate. Either patrol earns a hearing at the palace. The council teaches **Rally Bell**, which grants Speed and two absorption hearts for twelve seconds to you and up to six nearby allies.
+**[Union City](docs/quality/union-city.md)** · Crouch at the Hub dial at **5, 77, −3155** with paper in your off hand and your main hand empty. Carry the paper through the south gate. Either patrol earns a hearing at the palace. The [field school](docs/quality/two-schools.md#union-city) has a working archery range, infirmary and forge. The council teaches **Rally Bell**, which grants Speed and two absorption hearts for twelve seconds to you and up to six nearby allies.
 
 **[Scarlet Wood and the Fifth Note](docs/quality/scarlet-wood.md)** · Bring a poppy, paper and an iron chain. Crouch at the Union City arrival stone with the poppy in your off hand and your main hand empty. Follow the western trail to the ruined study. Recover the music, find the missing note under the west camp and earn **Union Seal**, which can prevent a player’s magical escape for up to six seconds. Use fresh Middleworld chunks for the new buildings.
 
@@ -254,7 +254,7 @@ Inside a kingdom, take the north road from the arrival gate to the throne. The w
 
 | Kingdom | Turn on the north road | Copper X, Y, Z | What to look for |
 | --- | --- | --- | --- |
-| Red | East at Z −4510 | `61 86 -4528` | The Signal School. Hit the three targets with arrows, then climb to the lamp bench and relay roof. |
+| Red | East at Z −4510 | `61 86 -4528` | [The Signal School](docs/quality/two-schools.md#emberwatch). Shoot the targets, trace the three repeater circuits and try the pressure plate. The ward temporarily suppresses nearby players too. |
 | Orange | East at Z −4501 | `1187 79 -4513` | The Bee Yard. Five smoking hives start full. Bring bottles or shears. Follow the grain uphill to the millstones and hoist. |
 | Yellow | East at Z −3355 | `1221 86 -3380` | The Sun Battery. Follow the cooling pools to the amber cell under the copper dome. |
 | Green | West at Z −2200 | `1096 81 -2224` | The Oak Ward. West of the main stair is the infirmary. The oven, serving hatch and stores are east. |
