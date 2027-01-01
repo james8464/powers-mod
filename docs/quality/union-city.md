@@ -27,7 +27,17 @@ Put the paper in your main hand. Walk north and use it on the copper at **−229
 
 Use the paper on the copper seal at **−2304, 88, 2032**. The mill offers its loft and the inn opens its hall. Each banner behind the seal belongs to a different household.
 
-![Seven council banners](union-city/throne.jpg)
+![Seven council banners under the rose window](union-city/throne.jpg)
+
+Follow each band of carpet from the seal to the matching seat. The two clerks sit behind the red and pink paths. The shelves curve behind the chairs.
+
+![The coloured paths seen from above](union-city/rug.jpg) | ![The seat beside the orange banner](union-city/orange.jpg)
+:---: | :---:
+
+After [the Fifth Note](scarlet-wood.md), show the volunteers paper in your main hand. Each guard puts away their shield and takes off their helmet. Another player can still hear the account independently.
+
+![The lantern bearer](union-city/guard.jpg) | ![The bunker map keeper](union-city/map.jpg)
+:---: | :---:
 
 **Rally Bell** · Crouch with paper in your main hand and a bell in your off hand. Use the paper in the air. You and up to six allies in sight within twelve blocks receive Speed and two absorption hearts for twelve seconds. Teammates qualify automatically. Two unteamed players must both crouch. Recent attackers are excluded. Existing effects keep their durations. The one-minute cooldown starts when someone benefits. Amethyst suppression applies.
 

@@ -22,7 +22,7 @@ final class UnionColours {
 
 	static boolean sew(CompoundTag tag,BlockState state,int x,int y,int z) {
 		if (!(state.getBlock() instanceof WallBannerBlock) || y!=UnionCity.CENTRE.getY()+6
-				|| Math.abs(x-UnionCity.CENTRE.getX())>6 || z<2026 || z>2029) return false;
+				|| Math.abs(x-UnionCity.CENTRE.getX())>9 || z<2023 || z>2030) return false;
 		for (int i=0;i<FLAGS.length;i++) if (state.is(FLAGS[i])) {
 			var layers=new ListTag();
 			layers.add(layer("gradient_up",i==2?"orange":"black"));

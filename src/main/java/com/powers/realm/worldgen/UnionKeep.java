@@ -41,7 +41,7 @@ public final class UnionKeep {
 			for (int z:new int[]{-50,-62,-74,-90}) if (c.near(-14,z-2,14,z+2)) arch(p,z);
 			for (int s:SIDES) if (p.near(14*s,-94,20*s,-42)) triforium(p,s);
 			if (c.near(-13,-108,13,-94)) rose(p);
-			if (c.near(-10,-96,10,-72)) council(p);
+			if (c.near(-12,-96,12,-72)) council(p);
 			if (c.near(-8,-63,8,-49)) chandelier(p.at(0,-56,0));
 		}
 		if (c.near(-25,-46,25,-25)) UnionKeepPorch.paint(c);
@@ -205,10 +205,10 @@ public final class UnionKeep {
 	private static void council(KingdomLot p) {
 		for (int step=1;step<=3;step++) {
 			int z=-71-step;
-			for (int x=-9;x<=9;x++) {
+			for (int x=-12;x<=12;x++) {
 				int a=Math.abs(x);
-				if (a>7 && step==3) continue;
-				p.box(x,step,-92+a/2,x,step,z-(a>5?2:0),a>5?STONE:WHITE);
+				if (a>13-step) continue;
+				p.box(x,step,-94+a/2,x,step,z-(a>5?2:0),a>5?STONE:WHITE);
 				if (a<=5) p.stair(x,step,z,KNEE,NORTH);
 				else p.stair(x,step,z-2,KNEE,NORTH);
 			}
@@ -224,46 +224,73 @@ public final class UnionKeep {
 		}
 		library(p);
 		rug(p);
-		for (int i=3;i>=1;i--) for (int s:SIDES) {
-			int turn=i==3?s:0;
-			chair(p.at(2*i*s,-87+i*i/2,turn),i*s);
+		chair(p.at(0,-90,0),0);
+		for (int side:SIDES) {
+			chair(p.at(4*side,-89,0),side);
+			chair(p.at(7*side,-86,0),2*side);
+			chair(p.at(10*side,-82,side),3*side);
+			// Benches for the two clerks, just outside the paths to the seats.
+			p.box(7*side,4,-79,9*side,4,-79,Blocks.DARK_OAK_PLANKS);
+			p.put(8*side,4,-79,Blocks.CARTOGRAPHY_TABLE);
+			p.put(7*side,5,-79,Blocks.LANTERN);
+			p.put(9*side,5,-79,side<0?Blocks.POTTED_RED_TULIP:Blocks.POTTED_PINK_TULIP);
+			p.stair(8*side,4,-78,Blocks.SPRUCE_STAIRS,SOUTH);
 		}
-		chair(p.at(0,-87,0),0);
 		p.put(0,4,-80,STUD);
 	}
 
 	private static void chair(KingdomLot p,int i) {
-		int height=i==0?9:Math.abs(i)==1?8:7;
-		p.box(0,4,0,0,height,0,HEWN);
+		int height=i==0?8:7;
+		p.box(0,4,0,0,height,0,Blocks.DARK_OAK_PLANKS);
 		p.stair(0,4,1,Blocks.DARK_OAK_STAIRS,NORTH);
 		p.put(0,5,0,COLOURS[i+3]);
-		p.put(0,6,0,Blocks.STRIPPED_OAK_LOG);
+		p.put(0,6,0,COLOURS[i+3]);
 		p.state(0,6,1,UnionColours.flag(i+3).defaultBlockState()
 				.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,SOUTH));
-		p.put(0,height,0,i==0?STUD:BEAM);
-		p.stair(0,height+1,0,Blocks.SPRUCE_STAIRS,NORTH);
+		p.put(0,height,0,i==0?STUD:Blocks.DARK_OAK_PLANKS);
+		p.put(0,height+1,0,Blocks.DARK_OAK_SLAB);
 		for (int s:SIDES) {
-			p.box(s,4,0,s,height-1,0,BEAM);
-			p.put(s,4,1,HEWN);
+			p.box(s,4,0,s,height-1,0,Blocks.DARK_OAK_PLANKS);
+			p.put(s,4,0,BEAM);
+			p.put(s,6,0,BEAM);
+			p.put(s,4,1,Blocks.DARK_OAK_PLANKS);
 			p.put(s,5,1,Blocks.DARK_OAK_SLAB);
 			p.stair(s,height,0,Blocks.DARK_OAK_STAIRS,s<0?EAST:WEST);
 		}
 	}
 
+	// North to south. Each lane widens at its chair. The blank centre and
+	// the flush southern edge leave visitors room to use the copper seal.
+	private static final String[] WEAVE={
+			".......GGG.......",
+			"...YYY.GGG.BBB...",
+			"...YYY.GGG.BBB...",
+			"....YYY.G.BBB....",
+			"OOO..YY.G.BB..III",
+			"OOOO..Y.G.B..IIII",
+			"RR.OOO.....III.PP",
+			"RRR.OOO...III.PPP",
+			"RRRRRR.....PPPPPP",
+			"..RRRRR...PPPPP..",
+			".....RR...PP....."
+	};
+
 	private static void rug(KingdomLot p) {
-		// The weavers' seven blades radiate from the pin at the foot of the dais.
-		for (int x=-4;x<=4;x++) for (int z=-4;z<=4;z++) {
-			int d=x*x+z*z;
-			if (d>18) continue;
-			int spoke=Math.floorMod(3+(int)Math.round(Math.atan2(x,-z)*7/(Math.PI*2)),7);
-			if (z>2) {
-				// Sink the hem flush into the aisle where visitors stand to reach the seal.
-				p.put(x,3,z-82,d>=16?Blocks.WOOL.brown():COLOURS[spoke]);
-				continue;
-			}
-			p.put(x,3,z-82,d==0?LAMP:Blocks.OAK_PLANKS);
-			p.put(x,4,z-82,d==0?Blocks.CARPET.white():d>=16?Blocks.CARPET.brown():THREADS[spoke]);
+		for (int row=0;row<WEAVE.length;row++) for (int x=-8;x<=8;x++) {
+			int z=row-88;
+			int colour="ROYGBIP".indexOf(WEAVE[row].charAt(x+8));
+			if (colour<0 && z> -79) continue;
+			p.put(x,3,z,colour<0?WHITE:COLOURS[colour]);
+			if (colour>=0 && z<=-80) p.put(x,4,z,THREADS[colour]);
 		}
+		for (int side:SIDES) {
+			p.put(6*side,4,-82,Blocks.CARPET.white());
+			p.put(5*side,4,-81,Blocks.CARPET.white());
+			p.put(2*side,3,-82,LAMP);
+			p.put(2*side,4,-82,Blocks.CARPET.white());
+		}
+		p.put(0,3,-82,LAMP);
+		p.put(0,4,-82,Blocks.CARPET.white());
 	}
 
 	private static void library(KingdomLot p) {

@@ -150,7 +150,7 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
-**The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. Helmets come off for the whole world. Each reader gets their own account.
+**The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.
 
 **[House of Hours](docs/quality/house-of-hours.md)** · Crouch at the same dial with a **feather** in your off hand and an empty main hand. Ride the water clock. Read the four long hands. Ring the bells in ascending minutes with a feather, then touch it to the mossy stone at **1058 67 2056**. **Last Chime** catches one damaging fall in ten seconds. Crouch and use a feather with a clock in your off hand. Reverse hands to use the clock on a friend. Shares the recovery with Borrowed Seconds. Both hands empty on the south pier lodestone to return.
 

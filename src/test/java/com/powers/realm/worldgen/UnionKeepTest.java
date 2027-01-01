@@ -52,11 +52,16 @@ class UnionKeepTest {
 
 	@Test void sevenIndependentSealsSurviveTheChunkWriter() {
 		var colours=new java.util.HashSet<net.minecraft.world.level.block.Block>();
-		for(int x=-6;x<=6;x++) for(int z=-87;z<=-82;z++) {
+		for(int x=-9;x<=9;x++) for(int z=-90;z<=-82;z++) {
 			var flag=at(x,6,z);
 			if (!(flag.getBlock() instanceof net.minecraft.world.level.block.WallBannerBlock)) continue;
 			var pin=new BlockPos(x,6,z).relative(flag.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
 			assertTrue(at(pin.getX(),6,pin.getZ()).isSolidRender());
+			var left=flag.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise();
+			for (var side:new Direction[]{left,left.getOpposite()}) {
+				var edge=new BlockPos(x,6,z).relative(side);
+				assertTrue(at(edge.getX(),6,edge.getZ()).isAir(),"Banner obscured at "+edge);
+			}
 			var tag=new net.minecraft.nbt.CompoundTag();
 			assertTrue(UnionColours.sew(tag,flag,-2304+x,90,2112+z));
 			assertFalse(UnionColours.sew(tag,flag,-2304+x,92,2112+z));
@@ -90,7 +95,11 @@ class UnionKeepTest {
 			for (int z=-25;z>=-71;z--) walk(x,0,z);
 			for (int y=1;y<=3;y++) step(x,y,-71-y,Direction.NORTH);
 			for (int z=-75;z>=-79;z--) walk(x,3,z);
-			assertTrue(at(2*x,5,-87+x*x/2).is(UnionKeep.COLOURS[x+3]));
+			int col=new int[]{-10,-7,-4,0,4,7,10}[x+3];
+			int back=new int[]{-82,-86,-89,-90,-89,-86,-82}[x+3];
+			assertTrue(at(col,5,back).is(UnionKeep.COLOURS[x+3]));
+			int aisle=Math.abs(x)==3?col-2*Integer.signum(x):col;
+			assertTrue(at(aisle,3,Math.abs(x)==3?back:back+2).is(UnionKeep.COLOURS[x+3]));
 			for (int s:new int[]{-1,1}) {
 				assertTrue(at(s*9,3+2*(x+3),-28).is(UnionKeep.COLOURS[x+3]));
 				assertTrue(at(s*9,4+2*(x+3),-27).is(UnionKeep.GLASS[x+3]));
@@ -110,12 +119,12 @@ class UnionKeepTest {
 			assertTrue(at(5*s,5,-30).is(Blocks.DARK_OAK_LOG));
 			assertTrue(at(5*s,8,-25).is(UnionKeep.STUD));
 			assertTrue(at(8*s,6,-88).is(Blocks.BOOKSHELF));
-			assertTrue(at(5*s,4,-83).is(Blocks.DARK_OAK_STAIRS));
-			assertEquals(s<0?Direction.WEST:Direction.EAST,at(5*s,4,-83).getValue(StairBlock.FACING));
+			assertTrue(at(9*s,4,-82).is(Blocks.DARK_OAK_STAIRS));
+			assertEquals(s<0?Direction.WEST:Direction.EAST,at(9*s,4,-82).getValue(StairBlock.FACING));
 		}
 		assertTrue(at(0,6,-95).is(Blocks.BOOKSHELF));
 		assertTrue(at(0,4,-82).is(Blocks.CARPET.white()));
-		assertTrue(at(0,4,-84).is(Blocks.CARPET.lime()));
+		assertTrue(at(0,4,-83).is(Blocks.CARPET.lime()));
 		assertTrue(at(0,53,-29).is(Blocks.GLASS));
 	}
 

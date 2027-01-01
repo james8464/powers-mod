@@ -101,11 +101,12 @@ public final class UnionVolunteers {
 		guard.setItemSlot(EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
 		guard.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.IRON_LEGGINGS));
 		guard.setItemSlot(EquipmentSlot.FEET,new ItemStack(Items.IRON_BOOTS));
-		for (var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.MAINHAND))
+		for (var slot:List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND))
 			guard.setDropChance(slot,0);
 		if (history.isComplete(level.dimension().identifier().toString(),post.memory())) uncover(guard);
 		else {
 			guard.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+			guard.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
 			guard.setCustomName(Component.literal("Union watch"));
 		}
 		level.addFreshEntity(guard);
@@ -113,6 +114,7 @@ public final class UnionVolunteers {
 
 	private static void uncover(KingdomCitizen guard) {
 		guard.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+		if (guard.getOffhandItem().is(Items.SHIELD)) guard.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
 		guard.setCustomName(Component.literal(switch (guard.kingdom()) {
 			case RED -> "Red map keeper";
 			case INDIGO -> "Indigo scribe";

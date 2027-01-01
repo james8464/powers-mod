@@ -53,7 +53,7 @@ public final class UnionVolunteersGameTests {
 			var guard=resident(h,level,post);
 			var helmet=guard.getItemBySlot(EquipmentSlot.HEAD);
 			if (!history.isComplete(level.dimension().identifier().toString(),post.memory()))
-				h.assertTrue(helmet.is(Items.IRON_HELMET),"Helmet missing at "+post.feet());
+				h.assertTrue(helmet.is(Items.IRON_HELMET) && guard.getOffhandItem().is(Items.SHIELD),"Armour missing at "+post.feet());
 			stand(second,level,post);
 			second.interactOn(guard,MAIN_HAND,Vec3.ZERO);
 			h.assertFalse(b.realmMemories().contains(post.memory()),"Skipped the fifth note");
@@ -67,12 +67,12 @@ public final class UnionVolunteersGameTests {
 			first.setItemInHand(MAIN_HAND,new ItemStack(Items.PAPER));
 			first.interactOn(guard,MAIN_HAND,Vec3.ZERO);
 			first.interactOn(guard,MAIN_HAND,Vec3.ZERO);
-			h.assertTrue(guard.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && first.getMainHandItem().is(Items.PAPER)
+			h.assertTrue(guard.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && guard.getOffhandItem().isEmpty() && first.getMainHandItem().is(Items.PAPER)
 					&& a.realmMemories().stream().filter(post.memory()::equals).count()==1,"Bad reading at "+post.feet());
 			guard.discard();
 			UnionVolunteers.muster(level,history);
 			var relief=resident(h,level,post);
-			h.assertTrue(relief!=guard && relief.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),"Watch forgot its choice");
+			h.assertTrue(relief!=guard && relief.getOffhandItem().isEmpty() && relief.getItemBySlot(EquipmentSlot.HEAD).isEmpty(),"Watch forgot its choice");
 		}
 		h.assertTrue(UnionVolunteers.complete(a.realmMemories()) && !UnionVolunteers.complete(b.realmMemories()),
 				"Readers shared progress");
@@ -90,7 +90,7 @@ public final class UnionVolunteersGameTests {
 		h.assertTrue(found.size()==1,"Expected one volunteer at "+post.feet()+" got "+found.size());
 		var guard=found.getFirst();
 		h.assertTrue(guard.kingdom()==post.colour() && guard.isPersistenceRequired(),"Wrong volunteer");
-		for (var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))
+		for (var slot:List.of(EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND,EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET))
 			h.assertTrue(guard.getDropChances().byEquipment(slot)==0,"Equipment drop "+slot);
 		return guard;
 	}
