@@ -40,6 +40,16 @@ class ShadowJourneyGuideTest {
 	}
 
 	@Test
+	void returnBenchExplainsBothRefillsAndTheExitOnlyBelowTheRange() {
+		assertEquals(Topic.RETURN_BENCH,topic("Where can I recharge my Miniportal?"));
+		assertEquals(Topic.NONE,topic("Bring me a Miniportal"));
+		assertEquals(Topic.RETURN_BENCH,nearby("Which lever?",82,75,-4534));
+		assertFalse(nearby("Which lever?",82,87,-4534)==Topic.RETURN_BENCH);
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"What does this cost?",List.of(),true,85,75,-4534).contains("redstone block"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"How do I get out?",List.of(),true,85,75,-4534).contains("south post"));
+	}
+
+	@Test
 	void directionsDependOnWhichSideOfTheHollowYouAreOn() {
 		assertEquals(Topic.TWINE,topic("Where is Twine Hollow?"));
 		assertEquals(Topic.TWINE,nearby("How do we regroup?",801,87,-4565));

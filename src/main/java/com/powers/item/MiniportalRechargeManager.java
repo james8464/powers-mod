@@ -21,17 +21,22 @@ public final class MiniportalRechargeManager {
 				|| Math.floorMod(device.getId(), PULSE_TICKS)
 						!= Math.floorMod(device.tickCount, PULSE_TICKS)
 				|| !isMiniportal(device)
-				|| MiniportalRules.charges(device.getItem().get(PowersDataComponents.MINIPORTAL_CHARGES))
+				|| MiniportalRules.remaining(device.getItem())
 						>= MiniportalRules.MAX_CHARGES) return;
 		for (ItemEntity candidate : BoundedEntityCandidates.ofClass(level, ItemEntity.class,
 				device.getBoundingBox().inflate(0.35), MAX_NEARBY_ITEMS,
 				entity -> entity != device && entity.isAlive()
 						&& entity.getItem().is(Items.AMETHYST_SHARD))) {
-		int charges = MiniportalRules.afterRecharge();
-		device.getItem().set(PowersDataComponents.MINIPORTAL_CHARGES, charges);
-		MiniportalRules.applyVisual(device.getItem(), charges);
-			candidate.getItem().shrink(1);
-			if (candidate.getItem().isEmpty()) candidate.discard();
+			int charges = MiniportalRules.afterRecharge();
+			// Replacing the tracked stack publishes the new model to nearby clients.
+			var charged=device.getItem().copy();
+			charged.remove(PowersDataComponents.RELAY_WINDING);
+			charged.set(PowersDataComponents.MINIPORTAL_CHARGES, charges);
+			MiniportalRules.applyVisual(charged, charges);
+			device.setItem(charged);
+			int left=candidate.getItem().getCount()-1;
+			if (left==0) candidate.discard();
+			else candidate.setItem(candidate.getItem().copyWithCount(left));
 			PowerFx.rune(level, device.position().add(0.0, 0.2, 0.0), 0.8,
 					0xC99CFF, 18, level.getGameTime() * 0.08);
 			PowerFx.sound(level, device.position(), SoundEvents.AMETHYST_BLOCK_RESONATE,

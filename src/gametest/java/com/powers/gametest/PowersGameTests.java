@@ -4423,6 +4423,18 @@ public final class PowersGameTests {
 				"Amethyst did not restore both Miniportal charges");
 		helper.assertTrue(shard.isRemoved() || shard.getItem().isEmpty(),
 				"Miniportal recharge did not consume exactly one shard");
+		var spare=new net.minecraft.world.entity.item.ItemEntity(level,
+				position.x,position.y,position.z,new ItemStack(Items.AMETHYST_SHARD,2));
+		level.addFreshEntity(spare);
+		com.powers.item.MiniportalRules.wind(portal.getItem());
+		com.powers.item.MiniportalRechargeManager.tick(portal);
+		helper.assertTrue(com.powers.item.MiniportalRules.remaining(portal.getItem())==10
+				&& spare.getItem().getCount()==2,"Shard drained a wound device");
+		portal.getItem().set(PowersDataComponents.MINIPORTAL_CHARGES,0);
+		com.powers.item.MiniportalRechargeManager.tick(portal);
+		helper.assertTrue(com.powers.item.MiniportalRules.capacity(portal.getItem())==2
+				&& com.powers.item.MiniportalRules.remaining(portal.getItem())==2
+				&& spare.getItem().getCount()==1,"Shard failed to restore the ordinary winding");
 		helper.succeed();
 	}
 

@@ -191,7 +191,7 @@ This generated table names every registered gameplay item family, including hidd
 | `powers:imported_book_grimoire_wild` | The Verdant Canticle | Grimoire | Selects and channels the documented spells of one school | Stronghold library/corridor discovery |
 | `powers:imported_book_page_written` | Written Grimoire Page | Lore | Archaeological grimoire fragment interpreted by Shadow | Stronghold discovery |
 | `powers:imported_book_tattered` | Tattered Grimoire | Lore | Archaeological grimoire fragment interpreted by Shadow | Stronghold discovery |
-| `powers:imported_device_miniportal` | Miniportal | Travel relic | Two safe same-dimension trips; dropped amethyst restores both charges | Guaranteed First Vessel drop and rare ruined-portal salvage |
+| `powers:imported_device_miniportal` | Miniportal | Travel relic | Two local trips with a shard refill or ten at the Signal School return bench | Guaranteed First Vessel drop and rare ruined-portal salvage |
 | `powers:imported_device_miniportal_active` | Active Miniportal | Compatibility asset alias | Hidden; retained only for old saves and model composition | Deferred/hidden |
 | `powers:imported_food_apple_green` | Green Apple | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |
 | `powers:imported_food_apple_wormy` | Worm-Eaten Apple | Provision | Edible food; cooked and smoked forms restore more hunger | Themed mob/block loot and village provision salvage; processed variants may also be cooked |

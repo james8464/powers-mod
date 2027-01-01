@@ -37,6 +37,78 @@ public final class SignalRecoveryGameTests {
 	private static final BlockPos AISLE=PLATE.west(2);
 
 	@GameTest(maxTicks=300)
+	public void returnBenchOpensBothWaysAndSpendsOneBlockPerWinding(GameTestHelper h) {
+		var level=school(h);
+		var core=RelayWinding.CORE;
+		level.getChunkAt(core);
+		int cx=core.getX()>>4,cz=core.getZ()>>4;
+		if (level.setChunkForced(cx,cz,true)) h.runBeforeTestEnd(()->level.setChunkForced(cx,cz,false));
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,299);
+		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(core),"Waiting for vault"))
+				.thenExecute(()->{
+					var player=visitor(h,level,core.west(2));
+					var door=core.west(4);
+					for (var lever:List.of(door.above().south().west(),door.above().south().east())) {
+						for (boolean open:new boolean[]{true,false}) {
+							level.getBlockState(lever).useWithoutItem(level,player,
+									new BlockHitResult(Vec3.atCenterOf(lever),Direction.UP,lever,false));
+							h.assertTrue(level.getBlockState(door).getValue(BlockStateProperties.OPEN)==open
+									&& level.getBlockState(door.above()).getValue(BlockStateProperties.OPEN)==open,
+									"Return door jammed at "+lever+" expected "+open);
+						}
+					}
+					var device=com.powers.ImportedPackItems.item("imported_device_miniportal").getDefaultInstance();
+					player.setItemInHand(MAIN_HAND,device);
+					player.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK,2));
+					Runnable wind=()->h.assertTrue(UseBlockCallback.EVENT.invoker().interact(player,level,MAIN_HAND,
+							new BlockHitResult(Vec3.atCenterOf(core),Direction.WEST,core,false))==InteractionResult.SUCCESS,
+							"Bench did not handle the device");
+					var contact=core.below().south();
+					var old=level.getBlockState(contact);
+					try {
+						level.setBlock(contact,Blocks.STONE.defaultBlockState(),Block.UPDATE_CLIENTS);
+						wind.run();
+						h.assertTrue(player.getOffhandItem().getCount()==2,"Charged across a broken contact");
+					} finally {
+						level.setBlock(contact,old,Block.UPDATE_CLIENTS);
+					}
+					player.getInventory().add(new ItemStack(Items.AMETHYST_SHARD));
+					wind.run();
+					h.assertTrue(player.getOffhandItem().getCount()==2,"Amethyst failed");
+					player.getInventory().clearContent();
+					AmethystDampening.update(player);
+					h.assertTrue(!AmethystDampening.isDampened(player),"Failed to clear amethyst");
+					player.setItemInHand(MAIN_HAND,device);
+					player.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK,2));
+					wind.run();
+					wind.run();
+					h.assertTrue(com.powers.item.MiniportalRules.remaining(player.getMainHandItem().copy())==10
+							&& player.getOffhandItem().getCount()==1,"Charges "+com.powers.item.MiniportalRules.remaining(device)+" with fuel "+player.getOffhandItem().getCount());
+					var anchor=com.powers.ImportedPackItems.item("imported_artifact_lodestone").getDefaultInstance();
+					var end=core.south(4);
+					level.getChunkAt(end.south(2));
+					anchor.set(com.powers.PowersDataComponents.TRAVEL_ANCHOR,new com.powers.item.TravelAnchorData(
+							level.dimension().identifier(),end.getX(),end.getY(),end.getZ(),"Bench"));
+					player.getInventory().add(anchor);
+					var left=visitor(h,level,core.west(2).north());
+					var right=visitor(h,level,core.west(2).south());
+					var distant=visitor(h,level,core.east(3));
+					// A fifth visitor inside the radius would land in the cartographer’s desk.
+					var blocked=visitor(h,level,core.west(2).south(2));
+					h.assertTrue(level.getBlockState(end.south(2)).is(Blocks.STRIPPED_DARK_OAK_WOOD),"Missing desk");
+					device.getItem().use(level,player,MAIN_HAND);
+					h.startSequence().thenWaitUntil(()->h.assertTrue(player.blockPosition().equals(end)
+							&& left.blockPosition().equals(end.north()) && right.blockPosition().equals(end.south())
+							&& distant.blockPosition().equals(core.east(3))
+							&& blocked.blockPosition().equals(core.west(2).south(2))
+							&& com.powers.item.MiniportalRules.remaining(device)==9,
+							"Arrival at "+end+" with "+com.powers.item.MiniportalRules.remaining(device)
+							+" charges. Caster, north, south, distant, blocked: "
+							+List.of(player,left,right,distant,blocked).stream().map(p->p.blockPosition()).toList())).thenSucceed();
+				});
+	}
+
+	@GameTest(maxTicks=300)
 	public void signalSchoolMeadowRelaysLightInOrderAndReset(GameTestHelper h) {
 		var level=school(h);
 		var handle=new BlockPos(86,87,-4547);

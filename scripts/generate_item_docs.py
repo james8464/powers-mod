@@ -73,7 +73,7 @@ def imported_role(texture: str) -> tuple[str, str, str]:
     if "lodestone" in texture:
         return "Travel relic", "Binds a safe same-dimension destination for a Miniportal", "Desert-pyramid and archaeology salvage"
     if texture == "device_miniportal":
-        return "Travel relic", "Two safe same-dimension trips; dropped amethyst restores both charges", "Guaranteed First Vessel drop and rare ruined-portal salvage"
+        return "Travel relic", "Two local trips with a shard refill or ten at the Signal School return bench", "Guaranteed First Vessel drop and rare ruined-portal salvage"
     if "flute" in texture:
         return "Command relic", "Recalls, heals, and aligns nearby player-shaped guardians", "Jungle-temple and archaeology salvage"
     if "emperyeanjewel" in texture:

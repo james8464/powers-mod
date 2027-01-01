@@ -90,7 +90,10 @@ final class NorthPass {
 		c.put(7,lamp+5,-turn-2,Blocks.STONE_BRICK_SLAB);
 		c.put(7,lamp+2,-turn-1,c.accent);
 		if (c.index==0) {
-			RedAcademy.build(local(c,53,22,-318));
+			var school=local(c,53,22,-318);
+			RedAcademy.build(school);
+			RelayVault.build(school);
+			RelayStair.build(school);
 			if (c.near(60,-340,87,-328)) SignalMeadow.build(local(c,78,22,-331));
 		} else {
 			Millstead.build(c);

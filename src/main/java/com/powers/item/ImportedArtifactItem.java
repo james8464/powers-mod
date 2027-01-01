@@ -46,18 +46,15 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /** Gives imported relic families bounded server-authoritative actions. */
 public final class ImportedArtifactItem extends Item {
 	private static final int USE_COOLDOWN_TICKS = 100;
-	private static final Map<UUID, MiniportalRequest> PENDING_MINIPORTALS = new HashMap<>();
 	private record MiniportalRequest(ResourceKey<Level> origin, ResourceKey<Level> destination,
-			Vec3 position, int charges, int inventorySlot) { }
+			Vec3 position, int charges, int inventorySlot, ItemStack device) { }
 	private final String texture;
 	private final ImportedArtifactKind kind;
 	private final ArtifactRole role;
@@ -202,8 +199,7 @@ public final class ImportedArtifactItem extends Item {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		return texture.equals("device_miniportal") ? MiniportalRules.barWidth(
-				MiniportalRules.charges(stack.get(PowersDataComponents.MINIPORTAL_CHARGES)))
+		return texture.equals("device_miniportal") ? MiniportalRules.deviceBar(stack)
 				: super.getBarWidth(stack);
 	}
 
@@ -322,8 +318,7 @@ public final class ImportedArtifactItem extends Item {
 		}
 		TravelAnchorData anchor = MiniportalRules.firstAnchor(anchors);
 		if (anchor == null) return explain(player, "item.powers.relic.no_anchor");
-		int charges = MiniportalRules.charges(
-				device.get(PowersDataComponents.MINIPORTAL_CHARGES));
+		int charges = MiniportalRules.remaining(device);
 		ServerLevel destination = player.level().getServer().getLevel(
 				ResourceKey.create(Registries.DIMENSION, anchor.dimension()));
 		if (destination == null) {
@@ -343,13 +338,12 @@ public final class ImportedArtifactItem extends Item {
 				TravelKind.POWER).allowed()) return false;
 		int inventorySlot = inventorySlot(player, device);
 		if (inventorySlot < 0) return false;
-		UUID ownerId = player.getUUID();
-		PENDING_MINIPORTALS.put(ownerId, new MiniportalRequest(origin.dimension(),
-				destination.dimension(), position, charges, inventorySlot));
-		boolean accepted = TravelChunkLoader.request(ownerId, destination, requested, "miniportal",
-				ImportedArtifactItem::completeMiniportal, ImportedArtifactItem::failMiniportal);
-		if (!accepted) PENDING_MINIPORTALS.remove(ownerId);
-		return accepted;
+		// The loader owns the lifetime. A replacement or cancellation releases this exact
+		// reservation without leaving a second player-keyed map behind.
+		var request = new MiniportalRequest(origin.dimension(),destination.dimension(),
+				position,charges,inventorySlot,device);
+		return TravelChunkLoader.request(player.getUUID(), destination, requested, "miniportal",
+				(server,id) -> completeMiniportal(server,id,request), ImportedArtifactItem::failMiniportal);
 	}
 
 	private static int inventorySlot(ServerPlayer player, ItemStack expected) {
@@ -359,33 +353,34 @@ public final class ImportedArtifactItem extends Item {
 		return -1;
 	}
 
-	private static void completeMiniportal(MinecraftServer server, UUID ownerId) {
-		MiniportalRequest request = PENDING_MINIPORTALS.remove(ownerId);
+	private static void completeMiniportal(MinecraftServer server, UUID ownerId, MiniportalRequest request) {
 		ServerPlayer player = server.getPlayerList().getPlayer(ownerId);
-		ServerLevel origin = request == null ? null : server.getLevel(request.origin());
-		ServerLevel destination = request == null ? null : server.getLevel(request.destination());
+		ServerLevel origin = server.getLevel(request.origin());
+		ServerLevel destination = server.getLevel(request.destination());
 		if (player == null || origin == null || destination == null) return;
 		ItemStack device = player.getInventory().getItem(request.inventorySlot());
-		boolean stillMiniportal = device.getItem() instanceof ImportedArtifactItem artifact
+		boolean stillMiniportal = device == request.device() && device.getItem() instanceof ImportedArtifactItem artifact
 				&& artifact.texture.equals("device_miniportal");
 		AmethystDampening.update(player);
-		int currentCharges = MiniportalRules.charges(
-				device.get(PowersDataComponents.MINIPORTAL_CHARGES));
+		int currentCharges = MiniportalRules.remaining(device);
 		if (!MiniportalRules.mayCommit(true, player.isAlive() && !player.isRemoved(),
 				player.level() == origin, stillMiniportal, request.charges(), currentCharges)
 				|| !DelayedTravelRules.travellerMayContinue(true,
 				player.isAlive() && !player.isRemoved(), player.isAlive() && !player.isRemoved(),
 				player.level() == origin, player.level() == origin,
 				AmethystDampening.isDampened(player), AmethystDampening.isDampened(player))
-				|| !SafeDestinationResolver.validateExact(player, destination, request.position(),
+				|| !SafeDestinationResolver.validate(player, destination, request.position(),
 						TravelKind.POWER).allowed()) {
 			explain(player, "item.powers.relic.anchor_unreachable");
 			return;
 		}
 		TravelCohort.Snapshot cohort = TravelCohort.capture(origin, player, player);
-		player.teleport(new TeleportTransition(destination, request.position(), Vec3.ZERO,
-				player.getYRot(), player.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND));
-		TravelCohort.move(cohort, destination, request.position());
+		if (player.teleport(new TeleportTransition(destination, request.position(), Vec3.ZERO,
+				player.getYRot(), player.getXRot(), TeleportTransition.PLAY_PORTAL_SOUND)) == null) {
+			explain(player, "item.powers.relic.anchor_unreachable");
+			return;
+		}
+		TravelCohort.moveToSafeLanding(cohort, destination, request.position());
 		int remaining = MiniportalRules.afterSuccessfulTravel(request.charges());
 		device.set(PowersDataComponents.MINIPORTAL_CHARGES, remaining);
 		MiniportalRules.applyVisual(device, remaining);
@@ -393,7 +388,6 @@ public final class ImportedArtifactItem extends Item {
 	}
 
 	private static void failMiniportal(MinecraftServer server, UUID ownerId) {
-		PENDING_MINIPORTALS.remove(ownerId);
 		ServerPlayer player = server.getPlayerList().getPlayer(ownerId);
 		if (player != null) explain(player, "item.powers.relic.anchor_unreachable");
 	}

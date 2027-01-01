@@ -30,6 +30,27 @@ class NorthPassTest {
 	private final Map<BlockPos,BlockState> cells=new HashMap<>();
 
 	@Test
+	void returnStairDescendsUnderTheRangeWithoutClosingAnyLane() {
+		visit(WatchPost.ACADEMY);
+		for (int i=0;i<6;i++) {
+			assertTrue(at(86,22-i,-298-i).is(Blocks.POLISHED_TUFF_STAIRS));
+			assertTrue(at(83-i,16-i,-305).is(Blocks.POLISHED_TUFF_STAIRS));
+			for (int h=1;h<=3;h++) {
+				assertNull(at(86,22-i+h,-298-i));
+				assertNull(at(83-i,16-i+h,-305));
+			}
+		}
+		for(int x=72;x<=77;x++) assertNull(at(x,11,-305));
+		for(int z=-318;z<=-305;z++) {
+			assertNull(at(72,11,z));
+			assertNull(at(72,12,z));
+		}
+		assertTrue(at(75,11,-318).is(Blocks.IRON_DOOR));
+		assertTrue(at(79,11,-318).is(Blocks.LODESTONE));
+		for (int x:new int[]{69,75,81}) assertTrue(at(x,24,-307).is(Blocks.TARGET));
+	}
+
+	@Test
 	void theSignalSchoolConnectsTheLibraryCircuitBenchAndRelayWalk() {
 		var walk=visit(WatchPost.ACADEMY);
 		assertTrue(walk.contains(new BlockPos(79,22,-331)),"Access to the meadow lever");

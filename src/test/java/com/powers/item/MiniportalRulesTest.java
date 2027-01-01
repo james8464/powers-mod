@@ -21,6 +21,21 @@ class MiniportalRulesTest {
 	}
 
 	@Test
+	void relayWindingCountsDownThroughTheOrdinaryLimitWithoutRefillingTheBar() {
+		int max=MiniportalRules.RELAY_CHARGES;
+		assertEquals(10,MiniportalRules.bounded(99,max));
+		assertEquals(2,MiniportalRules.bounded(null,max));
+		int previous=14;
+		for (int n=max;n>0;n=MiniportalRules.afterSuccessfulTravel(n)) {
+			assertEquals(n-1,MiniportalRules.afterSuccessfulTravel(n));
+			int width=MiniportalRules.barWidth(n,max);
+			assertTrue(width<previous && width>0);
+			previous=width;
+		}
+		assertEquals(0,MiniportalRules.barWidth(0,max));
+	}
+
+	@Test
 	void travelRequiresChargeAndAnAnchorInTheCurrentDimension() {
 		assertTrue(MiniportalRules.mayTravel(2, true));
 		assertFalse(MiniportalRules.mayTravel(0, true));

@@ -234,6 +234,8 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
+**[The return bench](docs/quality/two-schools.md#the-return-bench)** · At Emberwatch’s archery range, take the stairs at **94, 86, −4512**. Follow the red stripe past the shattered wheel. Use the lever beside the iron door. Hold a Miniportal with at most two charges and put a redstone block in your off hand. Touch the lodestone at **87, 75, −4534** to store ten crossings. The device travels to a Lodestone relic you have already bound in the same dimension.
+
 **[The recovery loft](docs/quality/the-late-step.md#the-recovery-loft)** · Follow the red stripe east from the Signal School roof. Stand on the black plate at **79, 119, −4534**. Use one redstone dust on the copper beside the brewing stand to recover up to four hearts, or crouch to let a friend treat you. With both hands empty, use the lectern behind the machine at **82, 119, −4536** to read the archivist’s night register in private chat.
 
 **[The island crossing](docs/quality/the-late-step.md#the-island-crossing)** · Take a boat beneath the Coppercross bridge at Z −4531. In Emberwatch, the [Signal School’s floor lamps](docs/quality/the-late-step.md#the-ward-indicator) show when the ward reaches the stairs.
@@ -856,7 +858,7 @@ Craft an **Amethyst Ward** with `ARA / RBR / ARA` using shards A, redstone R and
 | Soulstones and Soul Matrix | Store energy and automatically cover a shortfall on cast. |
 | Ritual Dagger | Trade four real health for 80 energy above the survival floor shown in the tooltip. |
 | Philosopher’s Stone | Spend 30 energy to transmute stone or cobble to iron ore, deepslate variants to deep ore, netherrack to quartz or end stone to amethyst. |
-| Lodestone and Miniportal | Bind a named local anchor. Return to the first valid inventory anchor with nearby travellers. An empty portal plus a dropped amethyst shard restores both charges. |
+| Lodestone and Miniportal | Use a Lodestone relic on a block to bind the adjacent space. Use the Miniportal in the air to return to your first bound inventory anchor with nearby travellers in the same dimension. A blocked landing cancels the caster’s trip without spending a charge. Passengers without safe footing at their own offset stay behind. Drop a spent device onto an amethyst shard for two trips or use the [return bench](docs/quality/two-schools.md#the-return-bench) for ten. |
 | Flute | Recall, heal and rebind nearby guardians. |
 | Empyrean Jewel | Pay 40 extra energy to override consent-gated forced movement, locator viewing, Dreamwalking or possession. Protection and safe zones still apply. The target gets a chat warning and operators receive an audit record. Group travel needs no jewel. |
 | Malignember | Save 20% energy on destructive actions named in the tooltip. Minimum cost one. |

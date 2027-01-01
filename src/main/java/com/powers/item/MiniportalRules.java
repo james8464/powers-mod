@@ -1,5 +1,6 @@
 package com.powers.item;
 
+import com.powers.PowersDataComponents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
@@ -9,12 +10,31 @@ import java.util.List;
 /** Pure charge and destination rules for the finite-use Miniportal. */
 public final class MiniportalRules {
 	public static final int MAX_CHARGES = 2;
+	public static final int RELAY_CHARGES = 10;
 
 	private MiniportalRules() {
 	}
 
 	public static int charges(Integer stored) {
-		return stored == null ? MAX_CHARGES : Math.clamp(stored, 0, MAX_CHARGES);
+		return bounded(stored, MAX_CHARGES);
+	}
+
+	public static int capacity(ItemStack device) {
+		return device.getOrDefault(PowersDataComponents.RELAY_WINDING,false) ? RELAY_CHARGES : MAX_CHARGES;
+	}
+
+	static int bounded(Integer stored,int capacity) {
+		return stored == null ? MAX_CHARGES : Math.clamp(stored,0,capacity);
+	}
+
+	public static int remaining(ItemStack device) {
+		return bounded(device.get(PowersDataComponents.MINIPORTAL_CHARGES),capacity(device));
+	}
+
+	public static void wind(ItemStack device) {
+		device.set(PowersDataComponents.RELAY_WINDING,true);
+		device.set(PowersDataComponents.MINIPORTAL_CHARGES,RELAY_CHARGES);
+		applyVisual(device,RELAY_CHARGES);
 	}
 
 	public static boolean mayTravel(int charges, boolean sameDimension) {
@@ -29,7 +49,7 @@ public final class MiniportalRules {
 	}
 
 	public static int afterSuccessfulTravel(int charges) {
-		return Math.max(0, Math.min(MAX_CHARGES, charges) - 1);
+		return Math.max(0, Math.min(RELAY_CHARGES, charges) - 1);
 	}
 
 	public static int afterRecharge() {
@@ -38,7 +58,15 @@ public final class MiniportalRules {
 
 	/** Thirteen-pixel vanilla durability-bar width, rounded to show one half as seven. */
 	public static int barWidth(int charges) {
-		return Math.round(13.0F * Math.clamp(charges, 0, MAX_CHARGES) / MAX_CHARGES);
+		return barWidth(charges,MAX_CHARGES);
+	}
+
+	static int barWidth(int charges,int capacity) {
+		return Math.round(13.0F * Math.clamp(charges,0,capacity) / capacity);
+	}
+
+	public static int deviceBar(ItemStack device) {
+		return barWidth(remaining(device),capacity(device));
 	}
 
 	public static String anchorName(String requested, String fallback) {

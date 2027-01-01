@@ -36,6 +36,36 @@ Face north at **63, 111, −4534**. The three levers operate separate pairs of l
 | --- | --- |
 | ![Three switches with the middle one on](two-schools/south.jpg) | ![The second lamp behind the switch](two-schools/wiring.jpg) |
 
+### The return bench
+
+The search crews cut a stair under the old firing line. After the flywheel shattered, the school moved its patients upstairs. A cartographer stayed behind to keep the return circuit running. Ten blue windows still burn across the room from the desk where she counted the crews home.
+
+Use new terrain in **Middleworld**. Bring a Miniportal from the First Vessel or ruined portal loot, the Lodestone relic and one redstone block. Leave amethyst behind. The two devices have different jobs.
+
+![Entrance east of the firing line](two-schools/hoist.jpg)
+
+1. In Emberwatch, walk east along Z −4512 until the last target is on your left. At **94, 86, −4512**, face north under the hanging lantern. Go down, turn west at the copper stripe and turn north again.
+2. Pass the broken flywheel. Follow the red floor stripe east to the iron door at **83, 75, −4534**. The lever is on your right. There is a second lever inside if someone shuts you in. Both must be off for the door to close.
+3. Touch the central lodestone empty-handed to read the instructions. Stand on the floor with a Miniportal in your main hand and a redstone block in the other. Use the device on the stone at **87, 75, −4534**. Check that the tooltip shows **10/10**. Try again. The bench should leave your fuel alone until you have at most two charges.
+4. Use the **Lodestone relic** on the top of a safe floor block where you want to return. Keep it ahead of other bound anchors in your inventory. Move away, then use the Miniportal in the air. A successful crossing costs one charge for the group. Check for **9/10**. A blocked landing for the caster or an anchor in another dimension should leave the charge intact.
+5. Drop the spent device onto an amethyst shard to restore the ordinary **2/2** capacity. The ten-trip reserve requires another visit to the bench. Ask Shadow “Where can I recharge my Miniportal?” for directions.
+
+**Count heads on arrival.** Everyone within two blocks can come along, including mobs, up to 16 travellers counting you. Each passenger needs clear space at the same offset from the anchor. A blocked passenger can stay behind even when you arrive safely. For a three-player test, stand one friend on each side, one block away. Have a fourth stand three blocks away. Only the line of three should move. To test a blocked landing, bind the floor at **87, 74, −4530**. Have a fifth player stand two blocks south of the caster. Their destination would be inside the desk, so they should stay behind too.
+
+| Generator hall | Return circuit |
+| --- | --- |
+| ![The stripe leading into the hall](two-schools/stripe.jpg) | ![Lever beside the iron door](two-schools/return-door.jpg) |
+| ![The broken wheel and exposed coils](two-schools/wheel.jpg) | ![Four copper contacts and ten blue windows](two-schools/winding.jpg) |
+
+For a quick check with cheats enabled, use a fresh test world.
+
+```mcfunction
+/execute in powers:middleworld run tp @s 94.5 87 -4508.5 180 -6
+/give @s powers:imported_artifact_lodestone
+/give @s powers:imported_device_miniportal
+/give @s minecraft:redstone_block 2
+```
+
 ### Signal Meadow
 
 Before the school had a tower, two students ran a wire through the poppies. One kept moving the lamps farther apart. The other put a note block behind each one so they could test the line in fog.

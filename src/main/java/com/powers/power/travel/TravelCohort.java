@@ -98,6 +98,16 @@ public final class TravelCohort {
 
 	/** The whole group shares a quiet crossing. Validation and riding rules are identical. */
 	public static int move(Snapshot cohort, ServerLevel targetLevel, Vec3 target, boolean quiet) {
+		return move(cohort,targetLevel,target,quiet,SafeDestinationResolver.DestinationMode.EXACT);
+	}
+
+	/** A floor-bound relic must have room for each passenger at their own offset. */
+	public static int moveToSafeLanding(Snapshot cohort, ServerLevel targetLevel, Vec3 target) {
+		return move(cohort,targetLevel,target,false,SafeDestinationResolver.DestinationMode.SAFE_LANDING);
+	}
+
+	private static int move(Snapshot cohort, ServerLevel targetLevel, Vec3 target, boolean quiet,
+			SafeDestinationResolver.DestinationMode mode) {
 		List<Member> travelling = new ArrayList<>(cohort.companions().size());
 		Set<UUID> guarded = new HashSet<>();
 		for (Member member : cohort.companions()) {
@@ -108,8 +118,8 @@ public final class TravelCohort {
 			Vec3 destination = target.add(member.offset());
 			if (!LoadedChunks.contains(targetLevel, BlockPos.containing(destination))) continue;
 			if (!(entity instanceof ShadowCompanionEntity)
-					&& !SafeDestinationResolver.validateExact(entity, targetLevel, destination,
-							TravelKind.COMPANION).allowed()) continue;
+					&& !SafeDestinationResolver.validate(entity, targetLevel, destination,
+							TravelKind.COMPANION, mode).allowed()) continue;
 			if (ShadowGuard.intercept(cohort.caster(), entity, ShadowGuard.Threat.PASSAGE)) {
 				guarded.add(entity.getUUID());
 				continue;

@@ -66,9 +66,9 @@ final class RelicTooltip {
 	}
 
 	private static void miniportal(ItemStack stack, java.util.List<Component> lines) {
-		int charges = MiniportalRules.charges(stack.get(PowersDataComponents.MINIPORTAL_CHARGES));
+		int charges = MiniportalRules.remaining(stack);
 		lines.add(Component.translatable("tooltip.powers.miniportal.charges",
-				charges, MiniportalRules.MAX_CHARGES).withStyle(
+				charges, MiniportalRules.capacity(stack)).withStyle(
 				charges > 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
 		var player = Minecraft.getInstance().player;
 		if (player == null) return;

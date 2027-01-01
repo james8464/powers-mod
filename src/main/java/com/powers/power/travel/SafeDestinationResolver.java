@@ -48,7 +48,7 @@ public final class SafeDestinationResolver {
 		return validate(subject, target, requested, kind, DestinationMode.EXACT);
 	}
 
-	private static Result validate(LivingEntity subject, ServerLevel target, Vec3 requested,
+	static Result validate(LivingEntity subject, ServerLevel target, Vec3 requested,
 			TravelKind kind, DestinationMode mode) {
 		Result preflight = validatePreload(subject, target, requested, kind);
 		if (!preflight.allowed()) return preflight;
