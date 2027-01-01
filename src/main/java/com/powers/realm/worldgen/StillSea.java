@@ -39,7 +39,7 @@ public final class StillSea {
 	/** Crossfade on the way out to the sea, leaving the islands and kingdom skies alone. */
 	public static double openWater(double x, double z) {
 		double t = Math.clamp((shore(x, z) - 16) / SHORE, 0, 1);
-		return t * t * (3 - 2 * t) * (1 - Mire.weight(x,z)) * (1 - ScarletWood.weight(x,z)) * (1 - UnionCity.weight(x,z)) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z))
+		return t * t * (3 - 2 * t) * (1 - FetterBasin.weight(x,z)) * (1 - Mire.weight(x,z)) * (1 - ScarletWood.weight(x,z)) * (1 - UnionCity.weight(x,z)) * (1 - BeyondMeadow.weight(x,z)) * (1 - BeaconIsland.weight(x,z))
 				* (1 - SeaTemple.weight(x,z)) * (1 - PinkGlen.weight(x,z))
 				* (1 - FurnaceReach.weight(x,z)) * (1 - PineRing.weight(x,z)) * (1 - StillwaterHollow.weight(x,z));
 	}

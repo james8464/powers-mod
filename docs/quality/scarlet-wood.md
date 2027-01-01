@@ -183,3 +183,20 @@ To test consent, have a second player stand upright beside you while carrying th
 ![The western library](scarlet-wood/stacks.jpg)
 ![The east tower](scarlet-wood/eastern.jpg)
 ![The keep at dusk from the lift road](scarlet-wood/skyline.jpg)
+
+## Fetter Basin
+
+The armour keeps time by counting prisoners. Its keeper once heard the clock miss a beat and added another chain across the valley. The apprentice heard the same beat in the echo of a mining hammer. If a shard can carry the sound, the clock can count it instead.
+
+![Iron links over the basin](scarlet-wood/cage.jpg)
+
+1. Learn Twin Veil. Bring **one echo shard and a compass**. Keep your main hand empty throughout. Put the shard in your off hand and touch the visor at **3200, 83, 2106** in the Hush. Entry costs nothing.
+2. The south cloister at **4016, 80, 2174** is the exit back to the visor. You can leave without the shard. Follow the red seam north between the hanging chains to the gold dial.
+3. At **4016, 86, 2066**, touch the lodestone standing up to read the cost. Crouch and touch it again with the shard offhand to make the exchange. In survival this takes **one** shard, once per player. The frozen figure is a monument. The rescue is recorded in your own memories and leaves the site usable for other players.
+4. Put a compass in your off hand and touch the same stone for Glass Keep. Try the compass before the exchange and it should keep you in place. Ask Shadow about the frozen apprentice for hints.
+
+![South cloister](scarlet-wood/cloister.jpg)
+![The red seam through the field](scarlet-wood/captives.jpg)
+![The stopped clock](scarlet-wood/cradle.jpg)
+
+Use fresh Middleworld chunks around **4016, 2112**. Existing chunks keep their earlier terrain.

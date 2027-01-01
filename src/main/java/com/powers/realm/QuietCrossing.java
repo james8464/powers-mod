@@ -107,7 +107,7 @@ final class QuietCrossing {
 		}
 		WALKS.remove(p);
 		if (PlayerPowers.get(p).discoverRealmMemory(MEMORY)) PowersPackets.syncTo(p);
-		hint(p,"The visor sleeps. Twin Veil learned. Crouch and use an echo shard with a spyglass offhand. A companion can join by crouching beside you with a spyglass offhand.");
+		hint(p,"The visor sleeps. Twin Veil learned. Crouch and use an echo shard with a spyglass offhand. To enter the armour, put the shard offhand and touch the visor empty-handed.");
 	}
 
 	private static boolean eligible(ServerPlayer p) {

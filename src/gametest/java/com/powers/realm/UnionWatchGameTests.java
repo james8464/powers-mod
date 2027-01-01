@@ -54,6 +54,42 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest(maxTicks=300)
+	public void fetterExchangeChargesOnceAndLeavesAnExit(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var altar=ScarletRestart.ALTAR;
+		var gate=com.powers.realm.worldgen.FetterBasin.LANDING;
+		var clock=com.powers.realm.worldgen.FetterBasin.CRADLE;
+		var eye=com.powers.realm.worldgen.LensHill.EYE;
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		stand(p,level,altar.above(),180);
+		level.getChunkAt(gate);
+		level.getChunkAt(eye);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.ECHO_SHARD,2));
+		var data=PlayerPowers.get(p);
+		stay(h,p,altar,"Skipped Twin Veil");
+		data.discoverRealmMemory(QuietCrossing.MEMORY);
+		cross(h,p,altar,gate);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		cross(h,p,gate,altar);
+		stand(p,level,clock.above(),180);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+		stay(h,p,clock,"Skipped exchange");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.ECHO_SHARD,2));
+		stay(h,p,clock,"Prompt moved player");
+		h.assertTrue(!data.realmMemories().contains(FetterRescue.MEMORY),"Spent without consent");
+		p.setShiftKeyDown(true);
+		stay(h,p,clock,"Exchange moved player");
+		stay(h,p,clock,"Repeat moved player");
+		h.assertTrue(data.realmMemories().contains(FetterRescue.MEMORY) && p.getOffhandItem().getCount()==1,"Wrong cost");
+		p.setShiftKeyDown(false);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+		cross(h,p,clock,eye);
+		h.succeed();
+	}
+
+	@GameTest(maxTicks=300)
 	public void silentWalkChecksTheGateThenVeilsAWillingPartner(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

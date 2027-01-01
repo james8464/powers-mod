@@ -36,6 +36,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		BASIN(com.powers.realm.worldgen.FetterBasin.LANDING,Blocks.LODESTONE,"Fetter Basin · Follow the red seam north. Crouch at the stopped clock to trade one echo shard for the apprentice. Touch this stone empty-handed to leave."),
+		VISOR(ScarletRestart.ALTAR,Blocks.LODESTONE,"The Hush · South down the stairs to the marsh."),
+		ESCAPE(com.powers.realm.worldgen.LensHill.EYE,Blocks.LODESTONE,"Glass Keep · Two sets of footprints lead down the stairs."),
 		QUIET(com.powers.realm.worldgen.Mire.LANDING,Blocks.LODESTONE,"The Hush · Two minutes. Walk north under the arch without sprinting, flying or taking damage. Spyglass offhand on the visor or here to return."),
 		KEEP(com.powers.realm.worldgen.LensHill.EYE,Blocks.LODESTONE,"Glass Keep · The air settles."),
 		MIRE(com.powers.realm.worldgen.Mire.LANDING,Blocks.LODESTONE,"The Hush · Follow the pale stones north. Read the visor with your compass offhand. Touch this stone empty-handed to return."),
@@ -123,6 +126,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.BASIN || path==Path.VISOR || path==Path.ESCAPE) return FetterRescue.intact(player,source,path);
 		if (path==Path.QUIET || path==Path.KEEP) return QuietCrossing.intact(player,source,path);
 		if (path==Path.MIRE || path==Path.COIL || path==Path.UNDERCROFT || path==Path.HEADHOUSE) return ScarletRestart.intact(player,source,path);
 		var level=player.level();
@@ -172,7 +176,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case KEEP, COIL, BEFORE, HEADHOUSE -> 0;
+			case ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
 			case UP, SEA, VAULT, ARCHIVE -> -90;
 			case CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;

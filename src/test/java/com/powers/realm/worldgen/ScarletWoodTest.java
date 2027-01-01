@@ -8,6 +8,24 @@ class ScarletWoodTest {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();
 	}
+	@Test void walkFromCloisterToClockAcrossChunkEdges() {
+		var blocks=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+		for(int x0=-16;x0<=0;x0+=16) for(int z0=-48;z0<=48;z0+=16) {
+			FetterBasin.landmarks(new KingdomCanvas(0,x0,z0,(x,y,z,s)->{
+				if(Math.abs(x)<=1 && y>=80 && y<=89) blocks.put(new net.minecraft.core.BlockPos(x,y,z),s);
+			}));
+		}
+		for(int z=62;z>=-46;z--) for(int x=-1;x<=1;x++) {
+			int y=80+Math.clamp((-z-27)/2,0,6);
+			var floor=new net.minecraft.core.BlockPos(x,y,z);
+			assertEquals(80,FetterBasin.grade(x,z));
+			if(y>80 || z==62 && x==0) assertNotNull(blocks.get(floor),"missing step "+floor);
+			for(int h=1;h<=3;h++) {
+				var state=blocks.get(floor.above(h));
+				assertTrue(state==null || state.isAir(),"blocked at "+floor.above(h));
+			}
+		}
+	}
 	@Test void walkingRoutesAndShore() {
 		assertEquals(83,ScarletWood.grade(0,54));
 		int last=83;

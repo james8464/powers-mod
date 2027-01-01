@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("fetter basin") || q.contains("frozen apprentice") || q.contains("inside the armour") || q.contains("inside the armor")) return Topic.FETTER;
 		if (q.contains("glass keep") || q.contains("twin veil") || q.contains("silent crossing")
 				|| q.contains("quiet crossing") || q.contains("orchard stairs")) return Topic.GLASS_KEEP;
 		if (q.contains("rose exchange") || q.contains("rose court") || q.contains("retune the watches")
@@ -55,6 +56,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if ((next || OUT.matcher(q).matches()) && Math.hypot(x-4016,z-2112)<210) return Topic.FETTER;
 		if (next && Math.abs(x-2328)<52 && z>=1929 && z<=2065 && y>=83) return Topic.GLASS_KEEP;
 		if (Math.abs(x-2196)<28 && z>2054 && z<2116 && y>=92 && y<168
 				&& (next || q.contains("dial") || q.contains("how do i use"))) return Topic.EXCHANGE;
@@ -114,6 +116,14 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.FETTER) {
+			if (middle && Math.hypot(x-4016,z-2112)<210) {
+				if (OUT.matcher(ShadowFieldGuide.normalize(question)).matches()) return "South gate, 4016, 80, 2174. Empty hand on the stone.";
+				if (log.contains("fetter_apprentice")) return "Compass offhand on the clock for Glass Keep. South gate for the Hush.";
+				return "North to 4016, 86, 2066. Crouch with an empty hand on the dial. One echo shard from your other hand takes the apprentice’s place.";
+			}
+			return "Learn Twin Veil first. Empty hand on the visor at 3200, 83, 2106 with an echo shard offhand. Bring a compass too.";
+		}
 		if (topic==Topic.GLASS_KEEP) {
 			if (log.contains("scarlet_quiet_return") && !ShadowFieldGuide.normalize(question).contains("where"))
 				return "Crouch and use an echo shard with a spyglass offhand. One ally can crouch within four blocks with a spyglass offhand. Twelve seconds. Hide your armour.";

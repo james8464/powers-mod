@@ -41,6 +41,8 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.FETTER,topic("Where is the frozen apprentice?"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.FETTER,"What now?",List.of("fetter_apprentice"),true,4016,87,2066).contains("Compass"));
 		assertEquals(Topic.GLASS_KEEP,topic("How do I use Twin Veil?"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.GLASS_KEEP,"What now?",List.of("scarlet_exchange"),true,3200,72,2266).contains("arch"));
 		assertEquals(Topic.EXCHANGE,topic("How do I retune the watches?"));
