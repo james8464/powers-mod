@@ -7,9 +7,11 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -168,6 +170,22 @@ class StreetInteriorsTest {
 		if (kingdom==ColourKingdom.VIOLET) {
 			for (int z : new int[]{-2,3}) assertTrue(reached.contains(new BlockPos(0,0,z)),"Tea service blocked");
 			assertTrue(reached.contains(new BlockPos(3,0,4)),"The tea cabinet obstructs the stair");
+			assertTrue(reached.contains(new BlockPos(2,0,-3)),"The brewer cannot reach the stove");
+			assertTrue(room.get(new BlockPos(2,1,-4)).is(Blocks.SMOKER));
+			assertTrue(room.get(new BlockPos(2,2,-4)).is(Blocks.BREWING_STAND));
+			assertEquals(3,room.get(new BlockPos(0,1,-4)).getValue(BlockStateProperties.LEVEL_CAULDRON));
+			assertTrue(reached.contains(new BlockPos(-2,6,-3)),"The keeper cannot read the ledger");
+			assertTrue(room.get(new BlockPos(-2,7,-4)).is(Blocks.LECTERN));
+			assertTrue(room.get(new BlockPos(-2,7,-4)).getValue(LecternBlock.HAS_BOOK));
+			assertEquals(Direction.WEST,room.get(new BlockPos(-2,7,-4)).getValue(BlockStateProperties.HORIZONTAL_FACING));
+			assertTrue(reached.contains(new BlockPos(3,6,4)),"Drying rack cut off");
+			for (var cap : Set.of(new BlockPos(-3,3,-2),new BlockPos(-3,3,3),
+					new BlockPos(2,9,-3),new BlockPos(-3,9,4),new BlockPos(-3,3,9),
+					new BlockPos(3,3,9),new BlockPos(-5,8,9),new BlockPos(5,8,9))) {
+				assertTrue(room.get(cap).is(Blocks.CHERRY_SLAB),cap.toString());
+				assertEquals(SlabType.TOP,room.get(cap).getValue(BlockStateProperties.SLAB_TYPE));
+				assertTrue(room.get(cap.above()).getLightEmission()>0,cap.toString());
+			}
 		}
 		return treads;
 	}

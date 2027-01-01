@@ -18,13 +18,13 @@ final class HouseWorkrooms {
 			case 3 -> apothecary(p,m);
 			case 4 -> signalHouse(p,m);
 			case 5 -> glassCutter(p,m);
-			case 6 -> teaHouse(p,m);
+			case 6 -> IrisfallTeaHouse.interior(p,m);
 		}
 	}
 
 	// The tread at level six replaces the floor. Only two risers below it
 	// need a hole in the ceiling. This leaves room for a bench over the foot.
-	private static void flight(KingdomLot p,int start,int count,Block stair) {
+	static void flight(KingdomLot p,int start,int count,Block stair) {
 		for(int step=0;step<count;step++) {
 			int y=start+1+step;
 			for(int x=0;x<=1;x++) {
@@ -365,57 +365,5 @@ final class HouseWorkrooms {
 		p.box(-2,8,-5,1,9,-5,Blocks.BOOKSHELF);
 		p.workstation(2,8,-5,Blocks.LECTERN);
 		p.put(-3,8,-5,Blocks.SEA_LANTERN);
-	}
-
-	// Tatami and low tables line the left window. The pink stair rises
-	// behind sliding paper screens. A reading lamp marks each booth.
-	private static void teaHouse(KingdomLot p,HouseStyle m) {
-		p.box(-4,0,-5,4,0,5,Blocks.BAMBOO_MOSAIC);
-		for (int x:new int[]{-4,-1,2}) p.box(x,0,-5,x,0,5,m.post());
-		p.box(-4,1,-5,-2,3,-5,Blocks.BOOKSHELF);
-		p.box(-1,1,-5,4,1,-4,m.timber());
-		p.put(0,1,-4,Blocks.WATER_CAULDRON);
-		p.put(1,2,-4,Blocks.POTTED_BAMBOO);
-		p.put(3,2,-4,Blocks.FLOWER_POT);
-		p.box(-1,2,-5,2,4,-5,Blocks.STAINED_GLASS.white());
-		p.box(0,2,-5,0,4,-5,m.post());
-		p.box(-1,5,-5,3,5,-5,m.post());
-		p.box(-4,1,0,-1,4,0,m.post());
-		p.box(-3,2,0,-2,3,0,Blocks.STAINED_GLASS.white());
-		// The front booth faces the street. The quieter table has a tea tray and blossoms.
-		p.box(-3,4,0,-2,4,0,Blocks.CHERRY_PLANKS);
-		p.box(-3,5,0,-2,5,0,Blocks.CHERRY_SLAB);
-		// Keep the full turn from the entrance to the first step at (3,3) open.
-		p.workstation(-1,1,-4,Blocks.BARREL);
-		p.put(-1,2,-4,Blocks.POTTED_PINK_TULIP);
-		for(int z:new int[]{-2,3}) {
-			p.box(-4,0,z-1,-1,0,z+1,Blocks.CHERRY_PLANKS);
-			p.box(-4,1,z,-2,1,z,m.timber());
-			p.box(-4,1,z-1,-2,1,z-1,Blocks.CARPET.pink());
-			p.box(-4,1,z+1,-2,1,z+1,Blocks.CARPET.pink());
-			p.put(-4,2,z,z<0 ? Blocks.POTTED_PINK_TULIP : Blocks.FLOWER_POT);
-			p.put(-3,2,z,z<0 ? Blocks.CARPET.red() : Blocks.CAKE);
-			p.put(-2,2,z,Blocks.FLOWER_POT);
-			p.box(-4,5,z,2,5,z,m.post());
-			p.put(-3,4,z,Blocks.PEARLESCENT_FROGLIGHT);
-			p.put(-3,3,z,Blocks.CHERRY_SLAB);
-			p.put(1,4,z,Blocks.IRON_CHAIN);
-			p.hanging(1,3,z);
-		}
-		p.box(2,1,-2,2,4,3,m.post());
-		for (int z:new int[]{-1,0,2}) p.box(2,2,z,2,3,z,Blocks.STAINED_GLASS.white());
-		p.box(2,5,-2,2,5,3,m.post());
-		flight(p.at(3,3,0),0,6,Blocks.CHERRY_STAIRS);
-		for(int z=-2;z<=1;z++) p.at(2,z,1).across(0,7,0,Blocks.DARK_OAK_FENCE);
-		p.box(3,7,1,4,7,1,m.post());
-		p.put(4,8,1,Blocks.POTTED_BAMBOO);
-		HouseRooms.berth(p.at(-4,0,0),6,m,false);
-		p.box(-4,7,-5,-1,8,-5,Blocks.BOOKSHELF);
-		p.box(2,7,3,4,7,3,m.timber());
-		p.put(3,8,3,Blocks.FLOWER_POT);
-		p.box(-3,10,4,-3,11,4,Blocks.PEARLESCENT_FROGLIGHT);
-		p.put(-3,9,4,Blocks.CHERRY_SLAB);
-		p.box(3,10,-3,3,11,-3,Blocks.PEARLESCENT_FROGLIGHT);
-		p.put(3,9,-3,Blocks.CHERRY_SLAB);
 	}
 }

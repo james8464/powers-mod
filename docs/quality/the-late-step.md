@@ -54,6 +54,24 @@ From the Hub beam walk north towards the pale balcony. Inside the lodge, take th
 
 ![The copyist answers only the reader](the-late-step/memory.jpg)
 
+## Tea on Credit
+
+The clerk counted passengers. The tea keeper counted cups. Take the Violet gate to Irisfall to hear what happened to the survey party. This stop is optional.
+
+On the south road, face east at **−1144, 65, −4108**. Look for two hanging lamps and a slice of cake in the window. Follow the bamboo floor to the cauldron. The brewing stand sits on the smoker to its right.
+
+| From the printers’ side of the road | At the back of the shop |
+| --- | --- |
+| ![The cherry porch and the entrance](the-late-step/tea-house.jpg) | ![The tea counter, smoker and brewing stand](the-late-step/tea-brew.jpg) |
+
+Turn right just inside the entrance. Climb behind the paper screen, then turn left at the drying rack. Open the ledger at **−1124, 71, −4110** and count how many people the keeper actually saw. Choose **Done** to leave the book for the next reader.
+
+| Above the stair | The keeper’s ledger |
+| --- | --- |
+| ![Herbs drying over the sorting bench](the-late-step/tea-bench.jpg) | ![A lectern across from the keeper’s bed](the-late-step/tea-library.jpg) |
+
+[Read the first page](the-late-step/tea-roll.jpg) if someone has taken the book. The new interior appears in freshly generated chunks.
+
 ## A river at the door
 
 Continue past the lodge. Follow the cart track through the ochre banks and turn towards the white staircase. Face the Library and touch the green copper beneath the **right** lantern at **13, 96, −3265** with an empty hand. The voice comes from the timber above you.

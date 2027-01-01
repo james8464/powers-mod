@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -67,7 +69,12 @@ public final class IrisfallGameTests {
 
 	@GameTest
 	public void marketSamplesAreSeparateAndNoCounterEatsItems(GameTestHelper h) {
-		var l=middle(h,IrisfallMarket.CENTRE);
+		var desk=new BlockPos(-1124,71,-4110);
+		var l=middle(h,IrisfallMarket.CENTRE,desk);
+		h.assertTrue(l.getBlockEntity(desk) instanceof LecternBlockEntity lectern
+				&& lectern.getBook().has(DataComponents.WRITTEN_BOOK_CONTENT)
+				&& lectern.getBook().get(DataComponents.WRITTEN_BOOK_CONTENT).title().raw().equals("Tea on Credit"),
+				"Tea house ledger missing from Irisfall");
 		var p=visitor(h,l,IrisfallMarket.CENTRE.above());
 		for (var deal:IrisfallPromise.Sample.ALL) {
 			var feet=deal.pos.offset(0,0,deal.pos.getZ()<IrisfallMarket.CENTRE.getZ()?2:-2);

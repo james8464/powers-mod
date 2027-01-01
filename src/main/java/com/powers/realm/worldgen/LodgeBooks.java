@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Arrays;
 
-/** Two loose witness statements. Taking either book never takes the balcony lesson. */
+/** Loose records from the Violet crossing. No quest requires the player to keep a book. */
 final class LodgeBooks {
 	private LodgeBooks() {}
 
@@ -60,9 +60,16 @@ final class LodgeBooks {
 	}
 
 	static boolean inscribe(CompoundTag tag,BlockState state,int x,int y,int z) {
-		if (y!=65 || state!=DESK) return false;
+		if (!state.is(Blocks.LECTERN) || !state.getValue(LecternBlock.HAS_BOOK)) return false;
 		WrittenBookContent book;
-		if (x==-7 && z==-3134) {
+		if (x==-1124 && y==71 && z==-4110 && state.getValue(LecternBlock.FACING)==Direction.WEST) {
+			book=statement("Tea on Credit","Irisfall keeper",
+					"South road\n\nPrinter, two pots. Paid in paper.\n\nNight ferry, one pot. Paid in news.\n\nSurvey party, six cups. On account.",
+					"The surveyors came down at noon with frost on their coats. They drew a narrow tower under a black sky on the back of my bill.",
+					"Five took the west bench. One stood by the stove. I brought six cups.\n\nA voice behind me asked for a seventh.",
+					"I charged the extra cup to the man by the stove. He smiled.\n\nThe fellow on the bench had the same smile. And the same wet boots.");
+		} else if (y!=65 || state!=DESK) return false;
+		else if (x==-7 && z==-3134) {
 			book=statement("The Ferry Roll","Violet clerk",
 					"Rain at dusk\n\nOne fare paid. Two men boarded. Both had ink on the same thumb. Both knew the name my sister gave her boat.",
 					"I took the sword away. They traded places as I turned the key. The one in irons laughed. The one beside me did too.",

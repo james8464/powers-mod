@@ -68,7 +68,7 @@ final class HouseTrades {
 			case 3 -> apothecary(p,m);
 			case 4 -> signalHouse(p,m);
 			case 5 -> glassworks(p,m);
-			case 6 -> teaRooms(p,m);
+			case 6 -> IrisfallTeaHouse.frontage(p,m);
 		}
 		HouseCrowns.build(p,m);
 	}
@@ -219,34 +219,5 @@ final class HouseTrades {
 			}
 		}
 		p.box(0,9,8,0,11,8,m.foot());
-	}
-
-	private static void teaRooms(KingdomLot p,HouseStyle m) {
-		p.put(3,2,7,Blocks.POTTED_BAMBOO);
-		p.put(-3,2,7,Blocks.CAKE);
-		for(int s:CrownLandmarks.SIDES) {
-			p.box(s*5,1,9,s*5,7,9,m.post());
-			p.box(s*5,5,7,s*5,5,9,m.post());
-			p.box(s*3,4,9,s*3,5,9,Blocks.PEARLESCENT_FROGLIGHT);
-			p.put(s*3,3,9,Blocks.CHERRY_SLAB);
-			p.box(s*4,7,7,s*4,11,7,m.post());
-			p.box(s,8,7,s*3,10,7,Blocks.STAINED_GLASS.white());
-		}
-		p.box(-5,6,9,5,6,9,m.post());
-		for(int x=-6;x<=6;x++) {
-			int y=Math.abs(x)>=5?7:6;
-			p.box(x,y,7,x,y,9,m.post());
-			p.stair(x,y,10,m.tile(),Direction.NORTH);
-			p.put(x,y+1,9,m.ridge());
-		}
-		p.box(0,8,7,0,10,7,m.post());
-		p.box(-4,7,8,4,7,8,m.timber());
-		for(int s:CrownLandmarks.SIDES) {
-			p.box(5*s,7,8,5*s,10,8,m.post());
-			p.box(5*s,10,8,5*s,10,9,m.post());
-			p.put(s*5,9,9,Blocks.OCHRE_FROGLIGHT);
-			p.put(s*5,8,9,Blocks.CHERRY_SLAB);
-			p.box(2*s,11,7,5*s,11,8,Blocks.STRIPPED_MANGROVE_WOOD);
-		}
 	}
 }

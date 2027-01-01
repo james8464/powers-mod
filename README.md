@@ -232,6 +232,8 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
+**[Tea on Credit](docs/quality/the-late-step.md#tea-on-credit)** · In Irisfall, turn east off the south road at Z −4108. Look for cake in the window and a bamboo aisle. Use the smoker and brewing stand downstairs. Take the stairs on the right to read the keeper’s ledger at **−1124, 71, −4110**.
+
 **From the platform to the outer wards**
 
 One merchant from each kingdom meets at the Hub. Follow the flowers and the colour in the paving to find the matching gate. The white arch leads back to Heartway.
