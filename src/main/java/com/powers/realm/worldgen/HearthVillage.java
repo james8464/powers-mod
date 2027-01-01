@@ -237,7 +237,7 @@ final class HearthVillage {
 					c.put(x,1,z,Blocks.AIR);
 				} else if (x==16 || x==23) {
 					c.put(x,0,z,Blocks.WATER);
-					c.put(x,1,z,Blocks.AIR);
+					c.put(x,1,z,z==(x==16?54:53) || z==60 ? Blocks.LIGHT : Blocks.AIR);
 				} else {
 					c.state(x,0,z,Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE,7));
 					Block crop=x<=19 ? Blocks.WHEAT : z<56 ? Blocks.CARROTS : Blocks.POTATOES;

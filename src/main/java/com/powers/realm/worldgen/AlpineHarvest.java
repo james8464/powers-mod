@@ -105,6 +105,7 @@ final class AlpineHarvest {
 		if (a==3 && b==3) {
 			c.state(x,32,z,Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP)
 					.setValue(BlockStateProperties.WATERLOGGED,true));
+			c.put(x,33,z,Blocks.LIGHT);
 			return;
 		}
 		double cut=u<0 ? 25+11*fold+5*grit-(u+27)*.64 : 8+9*fold+1.4*(u-9);

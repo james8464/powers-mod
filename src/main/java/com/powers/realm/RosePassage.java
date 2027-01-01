@@ -36,6 +36,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		UNION(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE,UnionWatch.ARRIVE),
 		MERIDIAN(com.powers.realm.worldgen.Meridian.LANDING,Blocks.LODESTONE,MeridianTrial.ARRIVAL),
 		SHELTER(com.powers.realm.worldgen.BuriedHub.LANDING,Blocks.LODESTONE,HiddenSupper.ARRIVAL),
 		CLOCK(HiddenSupper.RETURN,Blocks.CHISELED_TUFF_BRICKS,"Clockmaker’s workshop · The hands are moving again."),
@@ -111,7 +112,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
-		if (path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
+		if (path==Path.UNION || path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
 		if (path==Path.ASHEN || path==Path.BANK || path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
 			return CinderPassage.intact(player,source,path);

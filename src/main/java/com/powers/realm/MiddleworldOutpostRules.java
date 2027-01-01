@@ -37,6 +37,12 @@ public final class MiddleworldOutpostRules {
 		return false;
 	}
 
+	// The echo belongs to the three archive rooms and their connecting roads.
+	static boolean inWeather(double x,double y,double z) {
+		double dx=x-8,dz=z-8;
+		return y>=60 && y<106 && dx*dx+dz*dz<=64*64;
+	}
+
 	public static DreamWeather weatherAt(long gameTime) {
 		return DreamWeather.values()[(int) Math.floorMod(gameTime / WEATHER_PERIOD_TICKS,
 				DreamWeather.values().length)];

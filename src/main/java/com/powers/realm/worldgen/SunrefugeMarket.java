@@ -4,6 +4,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static net.minecraft.core.Direction.NORTH;
@@ -282,11 +283,20 @@ final class SunrefugeMarket {
 			border(c,20,22,8);
 			border(c,23,16,6);
 			for (int z=18;z<=20;z++) for (int x=20;x<=27;x++) {
-				c.put(x,0,z,Blocks.FARMLAND);
+				if (x==24 && z==19) {
+					c.state(x,0,z,Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP)
+							.setValue(BlockStateProperties.WATERLOGGED,true));
+					c.put(x,2,z,Blocks.LIGHT);
+					continue;
+				}
+				if (z==18 && (x==22 || x==23)) {
+					c.put(x,0,z,Blocks.COARSE_DIRT);
+					c.put(x,1,z,Blocks.PUMPKIN);
+					continue;
+				}
+				c.state(x,0,z,Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE,7));
 				c.state(x,1,z,Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7,5+hash(x,z)%3));
 			}
-			c.put(23,1,18,Blocks.PUMPKIN);
-			c.put(22,1,18,Blocks.PUMPKIN);
 			c.put(19,1,17,Blocks.COMPOSTER);
 		}
 		if (c.near(-31,-11,-28,12)) {

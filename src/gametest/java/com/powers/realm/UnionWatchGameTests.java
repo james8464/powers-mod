@@ -1,0 +1,175 @@
+package com.powers.realm;
+
+import com.powers.PowersMod;
+import com.powers.gametest.RiteTestPilot;
+import com.powers.player.PlayerPowers;
+import com.powers.power.travel.TravelChunkLoader;
+import com.powers.realm.worldgen.Meridian.Dial;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Set;
+
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.LeverBlock;
+
+import static com.powers.realm.worldgen.UnionCamp.BELL;
+import static com.powers.realm.worldgen.UnionCity.LANDING;
+import static com.powers.realm.worldgen.UnionKeep.COUNCIL;
+import static com.powers.realm.worldgen.UnionWall.MARKER;
+import static com.powers.realm.worldgen.UnionSluice.SWITCH;
+import static com.powers.realm.worldgen.WatchmakerCottage.DIAL;
+import static net.minecraft.world.InteractionHand.MAIN_HAND;
+import static net.minecraft.world.InteractionHand.OFF_HAND;
+
+public final class UnionWatchGameTests {
+	@GameTest
+	public void theLetterSharesTheClockWithoutStealingTheOtherJourneys(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		level.getChunkAt(LANDING);
+		level.getChunkAt(HiddenSupper.RETURN);
+		stand(p,level,DIAL.west(3).below(3),-90);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.PAPER));
+		stay(h,p,DIAL,"Missing crouch");
+		p.setShiftKeyDown(true);
+		var trip=new RosePassage(p,DIAL,p.position(),RealmTether.capture(p),RosePassage.Path.UNION);
+		h.assertTrue(trip.valid(),"Dial refuses paper");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.FEATHER));
+		h.assertFalse(trip.valid(),"Swapped the letter for a feather mid-crossing");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.PAPER));
+		cross(h,p,DIAL,LANDING);
+		stay(h,p,LANDING,"Returned with hands full");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		cross(h,p,LANDING,HiddenSupper.RETURN);
+		h.succeed();
+	}
+
+	private static void paper(GameTestHelper h,ServerPlayer p,BlockPos marker,BlockPos feet) {
+		stand(p,middleworld(h),feet,180);
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.PAPER));
+		h.assertTrue(tap(p,marker,MAIN_HAND,Direction.SOUTH),"Missed "+marker);
+	}
+
+	@GameTest
+	public void theBellSpeaksOnlyForTheReaderOnTheTower(GameTestHelper h) {
+		var p=RiteTestPilot.survival(h);
+		var other=RiteTestPilot.survival(h);
+		var data=PlayerPowers.get(p);
+		paper(h,p,BELL,BELL.south(2));
+		h.assertFalse(data.realmMemories().contains(UnionWatch.HIGH),"Skipped the gate");
+		paper(h,p,MARKER,MARKER.south(2).below());
+		h.assertTrue(data.realmMemories().contains(UnionWatch.PASS),"Missing assignment");
+		paper(h,p,COUNCIL,COUNCIL.south(3));
+		h.assertFalse(data.realmMemories().contains(UnionWatch.OATH),"Skipped patrol");
+		paper(h,p,BELL,BELL.south(2));
+		h.assertTrue(data.realmMemories().contains(UnionWatch.HIGH),"No bell report");
+		paper(h,p,COUNCIL,COUNCIL.south(3));
+		h.assertTrue(data.realmMemories().contains(UnionWatch.OATH) && !PlayerPowers.get(other).realmMemories().contains(UnionWatch.OATH),"Wrong signatory");
+		h.succeed();
+	}
+
+	@GameTest
+	public void theLowerPatrolWorksEvenWhenSomeoneAlreadyThrewTheSwitch(GameTestHelper h) {
+		for (int i=0;i<2;i++) {
+			var p=RiteTestPilot.survival(h);
+			var data=PlayerPowers.get(p);
+			paper(h,p,MARKER,MARKER.south(2).below());
+			paper(h,p,SWITCH,SWITCH.south(2).below());
+			h.assertTrue(p.level().getBlockState(SWITCH).getValue(LeverBlock.POWERED),"Sluice dark");
+			h.assertTrue(p.level().getBlockState(SWITCH.north().west()).getValue(RedstoneLampBlock.LIT),"Missing light");
+			h.assertTrue(data.realmMemories().contains(UnionWatch.LOW),"Missing witness "+i);
+			paper(h,p,COUNCIL,COUNCIL.south(3));
+			h.assertTrue(data.realmMemories().contains(UnionWatch.OATH),"Could not finish without climbing");
+		}
+		h.succeed();
+	}
+
+	private static void cast(ServerPlayer p) {
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.PAPER));
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.BELL));
+		p.setShiftKeyDown(true);
+		UseItemCallback.EVENT.invoker().interact(p,p.level(),MAIN_HAND);
+	}
+
+	@GameTest(padding=45)
+	public void strangersOptInAndTheBellDoesNotOverrideAnExistingWard(GameTestHelper h) {
+		var p=RiteTestPilot.survival(h);
+		var ally=RiteTestPilot.survival(h);
+		var idle=RiteTestPilot.survival(h);
+		var distant=RiteTestPilot.survival(h);
+		var at=h.absolutePos(new BlockPos(2,2,2));
+		for (var q:new ServerPlayer[]{p,ally,idle,distant}) stand(q,h.getLevel(),at,180);
+		stand(ally,h.getLevel(),at.south(2),180);
+		stand(idle,h.getLevel(),at.east(2),180);
+		stand(distant,h.getLevel(),at.west(13),180);
+		ally.setShiftKeyDown(true);
+		distant.setShiftKeyDown(true);
+		ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,900,3));
+		cast(p);
+		h.assertFalse(p.hasEffect(MobEffects.SPEED),"Untrained bell");
+		var data=PlayerPowers.get(p);
+		data.discoverRealmMemory(UnionWatch.OATH);
+		cast(p);
+		h.assertTrue(ally.hasEffect(MobEffects.SPEED) && ally.getEffect(MobEffects.ABSORPTION).getAmplifier()==3,"Stomped previous effect");
+		h.assertTrue(p.hasEffect(MobEffects.SPEED) && p.getAbsorptionAmount()==4,"Wrong temporary hearts");
+		h.assertFalse(idle.hasEffect(MobEffects.SPEED) || distant.hasEffect(MobEffects.SPEED),"Unwanted recipient");
+		idle.setShiftKeyDown(true);
+		cast(p);
+		h.assertFalse(idle.hasEffect(MobEffects.SPEED),"No recovery");
+		data.clearCooldown(RallyBell.ID);
+		p.getInventory().add(new ItemStack(Items.AMETHYST_SHARD));
+		cast(p);
+		h.assertFalse(idle.hasEffect(MobEffects.SPEED),"Carried suppressor");
+		h.succeed();
+	}
+
+	private static ServerLevel middleworld(GameTestHelper h) {
+		return h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,PowersMod.id("middleworld")));
+	}
+
+	private static void stand(ServerPlayer p,ServerLevel level,BlockPos feet,float yaw) {
+		level.getChunkAt(feet);
+		p.teleportTo(level,feet.getX()+.5,feet.getY(),feet.getZ()+.5,Set.of(),yaw,3,false);
+		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		p.setOnGround(true);
+		p.setShiftKeyDown(false);
+	}
+
+	private static boolean tap(ServerPlayer p,BlockPos pos,InteractionHand hand,Direction side) {
+		var hit=new BlockHitResult(Vec3.atCenterOf(pos).relative(side,.5),side,pos,false);
+		return UseBlockCallback.EVENT.invoker().interact(p,p.level(),hand,hit)==InteractionResult.SUCCESS;
+	}
+
+	private static void stay(GameTestHelper h,ServerPlayer p,BlockPos pos,String reason) {
+		var start=p.position();
+		tap(p,pos,MAIN_HAND,Direction.UP);
+		h.assertTrue(start.equals(p.position()),reason);
+	}
+
+	private static void cross(GameTestHelper h,ServerPlayer p,BlockPos from,BlockPos to) {
+		h.assertTrue(tap(p,from,MAIN_HAND,from.equals(DIAL)?Direction.WEST:Direction.UP) && to.above().equals(p.blockPosition()),
+				"Wrong landing from "+from+" at "+p.position());
+		p.setOnGround(true);
+		p.setShiftKeyDown(false);
+	}
+}

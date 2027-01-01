@@ -30,6 +30,21 @@ class ShadowCinderGuideTest {
 		return route(CINDERS,q,log,true,1160,-3074);
 	}
 
+	@Test void theWatchRemembersYourPatrolAndDistinguishesBothVaults() {
+		String city="What now in Union City?";
+		assertTrue(ask("How can I find Union City?",List.of()).contains("paper"));
+		assertTrue(route(CINDERS,city,List.of(),true,-2304,2333).contains("-2297"));
+		assertTrue(route(CINDERS,city,List.of("union_watch"),true,-2304,2270).contains("patrol"));
+		for (String bit:List.of("union_signal","union_sluice"))
+			assertTrue(route(CINDERS,city,List.of("union_watch",bit),true,-2299,2104).contains("2032"));
+		assertTrue(ask("How do I use the rally bell?",List.of("union_oath")).contains("gold hearts"));
+		String vault="Where is the palace treasury?";
+		assertEquals(CINDERS,topic(vault));
+		assertTrue(privateQuestion(parse(vault)));
+		assertTrue(route(CINDERS,vault,List.of(),true,-2304,2077).contains("-2321"));
+		assertFalse(route(CINDERS,"Where is the library vault?",List.of(),true,-2304,2077).contains("-2321"));
+	}
+
 	@Test void theClockHintStopsAtTheNextUnheardBell() {
 		assertTrue(ask("How do I reach the House of Hours?",List.of()).contains("feather"));
 		assertTrue(ask("Where is the time realm?",List.of()).contains("-3155"));

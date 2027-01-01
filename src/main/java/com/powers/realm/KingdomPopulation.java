@@ -3,6 +3,7 @@ package com.powers.realm;
 import com.powers.PowersEntities;
 import com.powers.realm.worldgen.InnerTerraces;
 import com.powers.realm.worldgen.OuterWards;
+import com.powers.realm.worldgen.UnionCity;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.ArrayList;
+import java.util.IntSummaryStatistics;
 import java.util.List;
+import java.util.stream.Stream;
+
+import static com.powers.realm.ColourKingdom.BLUE;
+import static com.powers.realm.ColourKingdom.GREEN;
+import static com.powers.realm.ColourKingdom.INDIGO;
+import static com.powers.realm.ColourKingdom.ORANGE;
+import static com.powers.realm.ColourKingdom.RED;
+import static com.powers.realm.ColourKingdom.VIOLET;
+import static com.powers.realm.ColourKingdom.YELLOW;
+import static net.minecraft.core.Direction.EAST;
+import static net.minecraft.core.Direction.NORTH;
+import static net.minecraft.core.Direction.SOUTH;
+import static net.minecraft.core.Direction.WEST;
 
 /** Permanent street addresses. The same household is never founded twice, even after moving. */
 final class KingdomPopulation {
@@ -96,11 +111,75 @@ final class KingdomPopulation {
 			station(ColourKingdom.GREEN, "fisher", new BlockPos(1480,69,-1594), Direction.SOUTH, 0,0,-2, Blocks.SPRUCE_DOOR, Items.FISHING_ROD),
 			station(ColourKingdom.GREEN, "boatwright", new BlockPos(1506,69,-1598), Direction.WEST, 2,0,-1, Blocks.SPRUCE_DOOR, Items.OAK_BOAT),
 			station(ColourKingdom.GREEN, "archivist", new BlockPos(1435,109,-1642), Direction.EAST, -1,0,1, Blocks.LECTERN, Items.WRITABLE_BOOK));
-	private static final List<List<Home>> STREETS = ColourKingdom.ALL.stream().map(KingdomPopulation::plan).toList();
+
+	// The road is shared by all seven colours. Queue here once per street,
+	// independently of the residents' birthplaces and each kingdom's own posts.
+	static final List<Home> UNION = List.of(
+			road(RED, "lampkeeper", -5, 15, Items.LANTERN),
+			road(BLUE, "fishmonger", 5, 21, Items.COD),
+			road(INDIGO, "guide", -5, 33, Items.COMPASS),
+			road(ORANGE, "shepherd", 4, 40, Items.SHEARS),
+			road(GREEN, "planter", -4, 55, Items.OAK_SAPLING),
+			road(VIOLET, "flower_girl", 5, 66, Items.ALLIUM),
+			road(YELLOW, "baker", -4, 73, Items.BREAD),
+			road(RED, "smith", 5, 91, Items.IRON_INGOT),
+			road(ORANGE, "beekeeper", -5, 109, Items.HONEYCOMB),
+			road(INDIGO, "reader", 4, 131, Items.BOOK),
+			// Keep the shot from the chalk line to the target clear even during a stroll.
+			city(GREEN, "bluet", 32,39, SOUTH, 1,-1, Blocks.COMPOSTER, Items.AZURE_BLUET),
+			city(BLUE, "smoker", 52,39, SOUTH, 1,-1, Blocks.SMOKER, Items.COOKED_SALMON),
+			city(VIOLET, "weaver", 37,53, NORTH, -1,1, Blocks.LOOM, Items.WOOL.magenta()),
+			city(YELLOW, "pastry", 52,53, NORTH, -1,1, Blocks.BARREL, Items.COOKIE),
+			city(INDIGO, "maps", 71,39, SOUTH, 1,-1, Blocks.CARTOGRAPHY_TABLE, Items.MAP),
+			city(ORANGE, "fletcher", 73,53, NORTH, -1,1, Blocks.FLETCHING_TABLE, Items.FEATHER),
+			city(RED, "bouquet", 32,42, NORTH, 1,-4, Blocks.COMPOSTER, Items.POPPY),
+			city(GREEN, "sugar", 52,50, SOUTH, -1,4, Blocks.BARREL, Items.SUGAR_CANE),
+			city(BLUE, "water", -60,47, EAST, 2,0, Blocks.CHISELED_STONE_BRICKS, Items.BUCKET),
+			city(VIOLET, "vials", -52,47, WEST, -2,0, Blocks.CHISELED_STONE_BRICKS, Items.GLASS_BOTTLE),
+			city(ORANGE, "laundry", -25,67, NORTH, -1,-1, Blocks.WATER_CAULDRON, Items.WOOL.white()),
+			city(YELLOW, "thresher", -18,118, EAST, 1,0, Blocks.COMPOSTER, Items.WHEAT),
+			city(YELLOW, "gleaner", -57,113, WEST, -1,0, Blocks.COMPOSTER, Items.WHEAT_SEEDS),
+			city(GREEN, "carrots", -25,113, EAST, 1,0, Blocks.MELON, Items.CARROT),
+			city(BLUE, "beets", 66,117, WEST, -1,0, Blocks.COMPOSTER, Items.BEETROOT),
+			city(VIOLET, "press", 49,121, NORTH, 0,-2, Blocks.GRINDSTONE, Items.APPLE),
+			city(RED, "west_watch", -8,152, EAST, 0,2, Blocks.FLETCHING_TABLE, Items.ARROW),
+			city(INDIGO, "east_watch", 8,152, WEST, 0,2, Blocks.CARTOGRAPHY_TABLE, Items.SPYGLASS),
+			road(BLUE, "bedding", -5, 186, Blocks.BED.blue().asItem()),
+			road(INDIGO, "petition", 5, 202, Items.PAPER));
+
+	private static Home road(ColourKingdom k, String name, int x, int z, Item goods) {
+		// Walk parallel to the kerb. Citizens occasionally sidestep one block.
+		return station(k, "union_" + name, UnionCity.CENTRE.offset(x,1,z), x<0 ? SOUTH : NORTH,
+				Integer.signum(x)*6-x,-1,0, Blocks.POLISHED_ANDESITE, goods);
+	}
+
+	private static Home city(ColourKingdom k, String name, int x, int z, Direction face, int dx, int dz,
+			Block fixture, Item goods) {
+		return station(k, "union_" + name, UnionCity.CENTRE.offset(x,1,z), face, dx,0,dz, fixture, goods);
+	}
+
+	private record District(List<Home> homes, int west, int north, int east, int south) {
+		static District survey(List<Home> homes) {
+			var x = new IntSummaryStatistics();
+			var z = new IntSummaryStatistics();
+			for (var home : homes) {
+				x.accept(home.feet().getX());
+				z.accept(home.feet().getZ());
+			}
+			return new District(homes, x.getMin()-RADIUS, z.getMin()-RADIUS, x.getMax()+RADIUS, z.getMax()+RADIUS);
+		}
+
+		boolean near(BlockPos p) {
+			return p.getX() >= west && p.getX() <= east && p.getZ() >= north && p.getZ() <= south;
+		}
+	}
+
+	private static final List<District> DISTRICTS = Stream.concat(ColourKingdom.ALL.stream().map(KingdomPopulation::plan),
+			Stream.of(UNION)).map(District::survey).toList();
 
 	private KingdomPopulation() {}
 
-	static List<Home> streets(ColourKingdom k) { return STREETS.get(k.ordinal()); }
+	static List<Home> streets(ColourKingdom k) { return DISTRICTS.get(k.ordinal()).homes(); }
 
 	private static Home workshop(String trade, int x, int y, int z, Item goods) {
 		var door = new BlockPos(x, y, z);
@@ -185,9 +264,9 @@ final class KingdomPopulation {
 		String dimension = level.dimension().identifier().toString();
 		for (int n = 0; n < players.size(); n++) {
 			var player = players.get(Math.floorMod(second + n, players.size())).blockPosition();
-			for (var k : ColourKingdom.ALL) {
-				if (Math.abs(player.getX() - k.x()) > 462 + RADIUS || Math.abs(player.getZ() - k.z()) > 462 + RADIUS) continue;
-				var homes = streets(k);
+			for (var district : DISTRICTS) {
+				if (!district.near(player)) continue;
+				var homes = district.homes();
 				for (int i = 0; i < homes.size(); i++) {
 					var home = homes.get(Math.floorMod(second * 17 + i, homes.size()));
 					if (!home.near(player) || progress.isComplete(dimension, home.id())

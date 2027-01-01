@@ -16,6 +16,18 @@ class MiddleworldOutpostRulesTest {
 	}
 
 	@Test
+	void theArchiveWeatherCannotRevealTravellersAcrossTheRealm() {
+		for (var post:MiddleworldOutpostRules.outposts())
+			assertTrue(MiddleworldOutpostRules.inWeather(post.x(),65,post.z()));
+		assertTrue(MiddleworldOutpostRules.inWeather(72,65,8));
+		assertFalse(MiddleworldOutpostRules.inWeather(72.01,65,8));
+		assertFalse(MiddleworldOutpostRules.inWeather(8,59,8));
+		assertFalse(MiddleworldOutpostRules.inWeather(8,106,8));
+		assertFalse(MiddleworldOutpostRules.inWeather(-2324,99,2204));
+		assertFalse(MiddleworldOutpostRules.inWeather(5,74,-3155));
+	}
+
+	@Test
 	void dreamWeatherCyclesWithoutUsingRealPrecipitation() {
 		assertEquals(MiddleworldOutpostRules.DreamWeather.STILL,
 				MiddleworldOutpostRules.weatherAt(0));

@@ -54,6 +54,8 @@
 			"com.powers.realm.CinderPassageGameTests",
 			"com.powers.realm.RefugeRailGameTests",
 			"com.powers.realm.HiddenSupperGameTests",
+			"com.powers.realm.UnionWatchGameTests",
+			"com.powers.realm.UnionPeopleGameTests",
 			"com.powers.realm.LastRetreatGameTests",
 			"com.powers.companion.ShadowDiversionGameTests",
 			"com.powers.realm.MeridianGameTests",

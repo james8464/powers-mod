@@ -149,6 +149,7 @@ final class ShadowFieldGuide {
 		if (ShadowCinderGuide.fell(q)) return Topic.CINDERS;
 		if (RELEASE.matcher(q).matches() || STONE.matcher(q).matches() || REMAIN.matcher(q).matches()) return Topic.TEMPLE;
 		if (ASK_DECOY.matcher(q).find() || q.startsWith("should i ") || q.startsWith("should we ") || ShadowWatchGuide.bareLandmark(q)) {
+			if (ShadowCinderGuide.UNION.matcher(q).find() && ShadowCinderGuide.matches(q)) return Topic.CINDERS;
 			if (ShadowReachGuide.matches(q)) return ShadowOrders.steps(q).size()==1 ? Topic.REACH : Topic.NONE;
 			if (LEDGER.matcher(q).find()) return Topic.TREASURY;
 			if (PULSE_SITE.matcher(q).find()) return Topic.INFIRMARY;

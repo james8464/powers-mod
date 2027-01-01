@@ -64,6 +64,8 @@ public final class MiddleworldOutpostManager {
 	private static void dreamWeather(ServerLevel level) {
 		MiddleworldOutpostRules.DreamWeather weather = MiddleworldOutpostRules.weatherAt(level.getGameTime());
 		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator() || player.isInvisible() || !player.isAlive()
+					|| !MiddleworldOutpostRules.inWeather(player.getX(),player.getY(),player.getZ())) continue;
 			Vec3 position = player.position().add(0.0, 1.0, 0.0);
 			switch (weather) {
 				case STILL -> PowerFx.coloredBurst(level, position, 0xBCDFFF, 1, 4.0);

@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 
 import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static com.powers.realm.worldgen.RealmLandscape.noise;
@@ -100,8 +101,9 @@ final class Millstead {
 		for (int x=-4;x<=4;x++) for (int z=-4;z<=4;z++) {
 			if (Math.abs(x)+Math.abs(z)>6) continue;
 			if (x==0 && z==0) {
-				p.put(0,0,0,Blocks.WATER);
-				p.put(0,1,0,Blocks.SPRUCE_SLAB);
+				p.state(0,0,0,Blocks.SPRUCE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE,SlabType.TOP)
+						.setValue(BlockStateProperties.WATERLOGGED,true));
+				p.put(0,1,0,Blocks.LIGHT);
 			} else {
 				p.c.state(x,0,z,Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE,7));
 				p.c.state(x,1,z,Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7,
