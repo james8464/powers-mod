@@ -726,6 +726,8 @@ Reach **Darkness rank 8–10**, carry the Shadow Sword and press **G** or type `
 
 | Try saying | What to expect |
 | --- | --- |
+| `Shadow, reveal yourself`, then `Shadow, stay here` | Leave Shadow on safe ground. Move 1–10 blocks away and keep him in sight. |
+| `Shadow, swap places` | Trade places to escape a corner or leave Shadow in an enemy’s path. Both landing spots must be clear and permit travel. A successful swap costs Shadow 160 energy and takes five seconds to recharge. |
 | `Shadow, mark the zombies I can see` then `Shadow, kill them` | Preview the group first. Your marks last 20 seconds. Newly arriving mobs never replace a lost mark. |
 | `Shadow, take out the two closest skeletons` | Focus a species and a count. Try nearest, farthest, weakest or strongest. |
 | `Shadow, kill the mobs in front of me then come back` | Pursue the visible group. Say **hostiles** if you want to spare neutral mobs. |

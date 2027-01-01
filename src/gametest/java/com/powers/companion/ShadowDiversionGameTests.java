@@ -35,6 +35,94 @@ public final class ShadowDiversionGameTests {
 		body.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 1, 5))));
 	}
 	@GameTest(padding=48)
+	public void exchangeTradesTwoSafePositionsOnce(GameTestHelper h) {
+		var owner=setup(h);
+		try {
+			var body=PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(h,owner,body);
+			body.setEnergy(1800);
+			var first=owner.position();
+			var second=body.position();
+			var data=PlayerPowers.get(owner);
+			h.assertTrue(PrivateCompanionManager.handleChat(owner,"Shadow, swap places"),"Order leaked");
+			h.assertTrue(owner.position().equals(second) && body.position().equals(first),
+					"Wrong positions after exchange "+owner.position()+" / "+body.position());
+			h.assertTrue(body.energy()==1800-ShadowExchange.COST && data.cooldownReadyAt(ShadowExchange.KEY)>owner.level().getGameTime(),
+					"Missing energy or recovery");
+			PrivateCompanionManager.handleChat(owner,"Shadow, switch positions with me");
+			h.assertTrue(owner.position().equals(second) && body.position().equals(first)
+					&& body.energy()==1800-ShadowExchange.COST,"Cooldown did not protect the swap");
+		} finally { PrivateCompanionManager.dismiss(owner); }
+		h.succeed();
+	}
+
+	@GameTest(padding=48)
+	public void exchangeNeedsBothLandingsAndAVisibleBody(GameTestHelper h) {
+		var owner=setup(h);
+		try {
+			var body=PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(h,owner,body);
+			body.setEnergy(1800);
+			var first=owner.position();
+			var second=body.position();
+			Runnable refused=()->{
+				PrivateCompanionManager.handleChat(owner,"Shadow, trade places");
+				h.assertTrue(owner.position().equals(first) && body.position().equals(second)
+						&& body.energy()==1800 && PlayerPowers.get(owner).cooldownReadyAt(ShadowExchange.KEY)<=owner.level().getGameTime(),
+						"Rejected exchange moved someone or charged energy");
+			};
+			PrivateCompanionManager.setVisibility(owner,false);
+			refused.run();
+			PrivateCompanionManager.setVisibility(owner,true);
+			var support=new BlockPos(2,0,5);
+			h.setBlock(support,Blocks.AIR);
+			refused.run();
+			h.setBlock(support,Blocks.STONE);
+			var wall=new BlockPos(2,2,3);
+			h.setBlock(wall,Blocks.STONE);
+			refused.run();
+			h.setBlock(wall,Blocks.AIR);
+			var sheep=h.spawn(EntityTypes.SHEEP,new BlockPos(2,1,2));
+			refused.run();
+			sheep.discard();
+			String key="exchange_reverse";
+			h.assertTrue(com.powers.protection.PowerProtectionAdapters.register(key,0,q->
+					q.action()!=com.powers.protection.ProtectionAction.PORTAL || !owner.blockPosition().equals(q.position())),
+					"Fixture claim conflict");
+			try { refused.run(); } finally { com.powers.protection.PowerProtectionAdapters.unregister(key); }
+			PrivateCompanionManager.handleChat(owner,"Shadow, trade places");
+			h.assertTrue(owner.position().equals(second) && body.position().equals(first),"Cleared route stayed blocked");
+		} finally { PrivateCompanionManager.dismiss(owner); }
+		h.succeed();
+	}
+
+	@GameTest(padding=48)
+	public void exchangeChecksDistanceEnergyAndAmethystBeforeCommitting(GameTestHelper h) {
+		var owner=setup(h);
+		try {
+			var body=PrivateCompanionManager.session(owner.getUUID()).body;
+			clearArena(h,owner,body);
+			var start=owner.position();
+			var end=body.position();
+			body.setEnergy(ShadowExchange.COST-1);
+			String order="Shadow, swap with me";
+			PrivateCompanionManager.handleChat(owner,order);
+			h.assertTrue(owner.position().equals(start) && body.energy()==ShadowExchange.COST-1,"Borrowed energy");
+			body.setEnergy(ShadowExchange.COST);
+			body.setPos(start.add(10,0,1));
+			PrivateCompanionManager.handleChat(owner,order);
+			h.assertTrue(owner.position().equals(start) && body.energy()==ShadowExchange.COST,"Exceeded ten blocks");
+			body.setPos(end);
+			owner.getInventory().setItem(7,net.minecraft.world.item.Items.AMETHYST_SHARD.getDefaultInstance());
+			PrivateCompanionManager.handleChat(owner,order);
+			h.assertTrue(owner.position().equals(start) && body.position().equals(end)
+					&& body.energy()==ShadowExchange.COST && PlayerPowers.get(owner).cooldownReadyAt(ShadowExchange.KEY)==0,
+					"An amethyst shard permitted or charged an exchange");
+		} finally { PrivateCompanionManager.dismiss(owner); }
+		h.succeed();
+	}
+
+	@GameTest(padding=48)
 	public void divertsOnlyCurrentVisibleAttackers(GameTestHelper h) {
 		var owner=setup(h);
 		try {

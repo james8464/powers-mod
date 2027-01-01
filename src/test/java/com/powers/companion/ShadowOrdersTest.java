@@ -13,6 +13,15 @@ class ShadowOrdersTest {
 	private final ShadowNameResolver names = ShadowNameResolver.from(Map.of(), Map.of());
 
 	@Test
+	void exchangeNeedsAnExplicitOrderForTheOwnersTwoBodies() {
+		for (String yes:List.of("swap places", "switch positions with me", "please trade spots", "swap with me"))
+			assertEquals("exchange",ShadowOrders.action(yes,memory),yes);
+		for (String no:List.of("do not swap places", "swap places with Tom", "swap my sword",
+				"what if we switch places", "can Tom swap with me", "switch places with that zombie"))
+			assertEquals("",ShadowOrders.action(no,memory),no);
+	}
+
+	@Test
 	void addressedOrdersAllowOrdinarySpeechButNotMentionsOrNegativeIntent() {
 		for (String order : List.of("shadow, come back to me", "Hey Shadow! Could you please get back here?",
 				"Shadow hurry back to my side", "Shadow, I need you to regroup with me.")) {
