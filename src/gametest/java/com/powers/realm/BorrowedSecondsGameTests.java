@@ -124,6 +124,47 @@ public final class BorrowedSecondsGameTests {
 	}
 
 	@GameTest
+	public void theDialsFiveExtraSecondsBelongToTheLender(GameTestHelper h) {
+		var hub=fold(h);
+		var keeper=visitor(h,hub,0);
+		learn(h,keeper);
+		field(h,keeper,0);
+		var friend=visitor(h,hub,0);
+		learn(h,friend);
+		field(h,friend,2);
+		var log=PlayerPowers.get(keeper);
+		log.discoverRealmMemory(Vanished.DIAL_MEMORY);
+		log.discoverRealmMemory(MeridianTrial.LEARNED);
+		h.assertTrue(BorrowedSeconds.guide(log.realmMemories()).contains("fifteen seconds")
+				&& BorrowedSeconds.guide(PlayerPowers.get(friend).realmMemories()).contains("ten seconds"),"Wrong dial hints");
+		keeper.setItemInHand(OFF_HAND,new ItemStack(Items.FEATHER));
+		keeper.setShiftKeyDown(true);
+		friend.setShiftKeyDown(true);
+		var level=h.getLevel();
+		var server=level.getServer();
+		var data=(ServerLevelData)server.overworld().getLevelData();
+		long start=level.getGameTime();
+		try {
+			h.assertTrue(lend(keeper,friend) && lend(friend,keeper) && held(friend) && held(keeper),"Could not exchange wards");
+			h.assertTrue(ready(keeper)==start+1200 && ready(friend)==start+1200,"The dial changed the spring cooldown");
+			data.setGameTime(start+200);
+			BorrowedSeconds.tick(server);
+			h.assertTrue(!held(keeper) && held(friend),"Applied the recipient's memory instead of the lender's");
+			h.assertFalse(BorrowedSeconds.holds(friend,friend.damageSources().fall()),"Last Chime outlived ten seconds");
+			data.setGameTime(start+299);
+			BorrowedSeconds.tick(server);
+			damage(h,friend,friend.damageSources().wither(),false);
+			data.setGameTime(start+300);
+			BorrowedSeconds.tick(server);
+			damage(h,friend,friend.damageSources().wither(),true);
+		} finally {
+			BorrowedSeconds.clear(server);
+			data.setGameTime(start);
+		}
+		h.succeed();
+	}
+
+	@GameTest
 	public void aClaimOrShardCannotSpendTheSpring(GameTestHelper h) {
 		var level=h.getLevel();
 		var hub=fold(h);

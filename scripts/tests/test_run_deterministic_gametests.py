@@ -52,8 +52,13 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(731, len(registered))
+        self.assertEqual(736, len(registered))
         self.assertIn("powers-gametest:union_people_game_tests_a_stall_can_have_both_aseller_and_acustomer", registered)
+        self.assertIn("powers-gametest:blackcap_game_tests_vanished_clock_requires_the_wick_and_has_afree_exit", registered)
+        self.assertIn("powers-gametest:blackcap_game_tests_vanished_street_keeps_both_readers_and_both_returns_separate", registered)
+        self.assertIn("powers-gametest:borrowed_seconds_game_tests_the_dials_five_extra_seconds_belong_to_the_lender", registered)
+        self.assertIn("powers-gametest:union_seal_game_tests_vanished_street_rewards_the_candle_bearer_with_an_earlier_escape", registered)
+        self.assertIn("powers-gametest:union_volunteers_game_tests_one_watch_two_readers", registered)
         self.assertIn("powers-gametest:union_seal_game_tests_seal_blocks_escape_but_not_recovery", registered)
         self.assertIn("powers-gametest:union_seal_game_tests_seal_requires_an_unobstructed_hostile_target", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_only_the_reader_can_finish_the_fifth_note", registered)

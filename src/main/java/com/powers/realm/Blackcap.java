@@ -33,7 +33,7 @@ public final class Blackcap {
 	static final String SEEN="blackcap_lookout", SIGNAL="blackcap_signal";
 	static final BlockPos LAMP=BUTTON.offset(8,4,0);
 	static final String OUT="Crouch and touch the ruined Hub lodestone at -5584, 92, -2978 with a spyglass in your off hand and an empty main hand. Bring a lightning rod.";
-	static final String TRAIL="Follow the river path north across the bridge. Take the west spur. Touch the mossy stone brick under the oak at -6530, 98, -3032 with an empty hand.";
+	static final String TRAIL="Follow the river path north across the bridge. Take the west spur. Touch the mossy stone brick under the oak at -6530, 98, -3032 with an empty hand. Green Hollow takes paper on the east fork.";
 	private static final String WIRE="Back at the road turn north. Press the black button on the east side of the yard at -6491, 88, -3078.";
 	private static final String SWITCH="Up the red stairs, switch on both levers. Stand on the iron tile at -6504, 105, -3153. Touch the white carving with your main hand empty and a lightning rod in your off hand. Stay crouched for four seconds.";
 	private static final String GROUND="Earth the line · Crouch on solid ground with a lightning rod in your off hand to break an incoming Energy Drain in four ticks instead of eight. Crouch and touch the carving with both hands empty for the Library.";
@@ -65,7 +65,7 @@ public final class Blackcap {
 	}
 
 	static boolean use(Player who,BlockPos pos) {
-		if (CinderPassage.use(who,pos)) return true;
+		if (Vanished.use(who,pos) || CinderPassage.use(who,pos)) return true;
 		boolean yard=BUTTON.equals(pos), altar=ALTAR.equals(pos);
 		if ((!yard && !altar && !COVER.equals(pos)) || who.isSpectator() || !who.isAlive()
 				|| !who.getMainHandItem().isEmpty() || RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN

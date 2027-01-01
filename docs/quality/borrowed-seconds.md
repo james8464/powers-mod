@@ -27,7 +27,7 @@ Leave the Hub to test this. The Middleworld truce already protects visitors.
 | Both players without teams | Both crouch. The helper uses the clock on the patient. |
 | Opposing teams or recent attackers | The clock refuses the request. |
 
-For **ten seconds**, burning after leaving a fire, Wither, freezing, drowning and starvation cannot take more health. Move to safety. The clock leaves the source of harm in place. Fresh attacks, touching fire or lava, poison and falling still hurt.
+For **ten seconds**, burning after leaving a fire, Wither, freezing, drowning and starvation cannot take more health. Set the copper dial at the end of [the missing street](missing-street.md) to extend this to **fifteen seconds** for anyone you protect. Last Chime still covers one landing in the first ten seconds. Move to safety. The clock leaves the source of harm in place. Fresh attacks, touching fire or lava, poison and falling still hurt.
 
 Listen for three warning chimes. The clock needs **one minute** from a successful cast to wind up again. Multiple clocks cannot extend a running rescue. Amethyst, blocked magic or a change of world can end it early.
 

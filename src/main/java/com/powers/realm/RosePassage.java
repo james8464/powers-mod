@@ -36,6 +36,10 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		DOWN(Vanished.COURT,Blocks.LODESTONE,Vanished.BELOW),
+		UP(Vanished.GATE,Blocks.LODESTONE,"Head east to the stairs, then south to the street."),
+		BEFORE(com.powers.realm.worldgen.RiverWorks.FULL,Blocks.LODESTONE,Vanished.BEFORE),
+		AFTER(com.powers.realm.worldgen.RiverWorks.EMPTY,Blocks.LODESTONE,Vanished.AFTER),
 		SCARLET(com.powers.realm.worldgen.ScarletWood.LANDING,Blocks.LODESTONE,"Scarlet Wood · North to the red windows. West to the ruined study. "+HiddenSupper.WOOD_BACK),
 		GRAIN(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE,UnionWatch.LEAVE),
 		UNION(com.powers.realm.worldgen.UnionCity.LANDING,Blocks.LODESTONE,UnionWatch.ARRIVE),
@@ -114,6 +118,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private boolean intact() {
 		var level=player.level();
+		if (path==Path.DOWN || path==Path.UP || path==Path.BEFORE || path==Path.AFTER) return Vanished.intact(player,source,path);
 		if (path==Path.SCARLET || path==Path.GRAIN || path==Path.UNION || path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
 		if (path==Path.READING_ROOM || path==Path.HIGH_STREET) return GlassProof.crossing(player,source,path);
 		if (path==Path.ASHEN || path==Path.BANK || path==Path.CINDER || path==Path.RIM || path==Path.BEND && source.equals(CinderBank.LANDING))
@@ -159,7 +164,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case SEA, VAULT, ARCHIVE -> -90;
+			case BEFORE -> 0;
+			case UP, SEA, VAULT, ARCHIVE -> -90;
 			case CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;

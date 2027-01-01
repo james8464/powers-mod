@@ -46,6 +46,8 @@ Stand on the lodestone at **−397, 132, −4565**. Face west and look up about 
 
 Raise the spyglass again anywhere magic works. Once a second, it checks for the nearest invisible monster in clear sight within 24 blocks. A glint marks it. A [bearing and distance](red-meridian/bearing.jpg) appear above the hotbar. A wall blocks detection. Hidden players and private Shadows stay hidden. Keep Light and Dark crystals out of your offhand.
 
+**Exposing a monster.** With Darkness, put the Shadow Sword in your off hand. Crouch while using the spyglass. The nearest invisible monster in clear sight within 24 blocks gets three seconds of vanilla Glowing, visible to others. The monster keeps its invisibility. Standing gives you a private bearing again. An existing outline runs its course. Amethyst, protected targets and walls can block the mark. Players, private Shadows and animals are excluded.
+
 ## Seven images
 
 At the Hub, find [the steps behind the public stands](red-meridian/first.jpg) between Red and Orange at **14, 65, −3095**. Leave your main hand empty. Touch any arm of the copper cross centred at **15, 54, −3108**.

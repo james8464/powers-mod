@@ -31,8 +31,14 @@ record RealmTether(UUID session,UUID body) {
 		var shape=l.getBlockState(pos).getShape(l,pos);
 		if (shape.isEmpty()) return false;
 		var point=shape.bounds().getCenter().add(pos.getX(),pos.getY(),pos.getZ());
-		return LoadedChunks.insideWorld(l,new AABB(eye,point).inflate(.01))
-				&& l.clip(new ClipContext(eye,point,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getBlockPos().equals(pos);
+		if (!LoadedChunks.insideWorld(l,new AABB(eye,point).inflate(.01))) return false;
+		if (l.clip(new ClipContext(eye,point,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getBlockPos().equals(pos))
+			return true;
+		// A ray to the centre of a floor tile can enter the adjoining floor first,
+		// especially at crouch height. Check the exposed top without bypassing cover.
+		if (eye.y<=pos.getY()+1 || !l.getBlockState(pos).isCollisionShapeFullBlock(l,pos)) return false;
+		var top=Vec3.atBottomCenterOf(pos).add(0,.999,0);
+		return l.clip(new ClipContext(eye,top,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p)).getBlockPos().equals(pos);
 	}
 
 	static Vec3 landing(ServerPlayer player,BlockPos center,Block marker) {

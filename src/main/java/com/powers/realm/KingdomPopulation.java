@@ -4,6 +4,7 @@ import com.powers.PowersEntities;
 import com.powers.realm.worldgen.InnerTerraces;
 import com.powers.realm.worldgen.OuterWards;
 import com.powers.realm.worldgen.UnionCity;
+import com.powers.realm.worldgen.RiverWorks;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -158,6 +159,15 @@ final class KingdomPopulation {
 		return station(k, "union_" + name, UnionCity.CENTRE.offset(x,1,z), face, dx,0,dz, fixture, goods);
 	}
 
+	// The eastern copy of the house has the same fixtures, but no household.
+	// Anchor both neighbours to the western crossing instead of scanning for a matching shop.
+	static final List<Home> BEND = List.of(
+			station(ORANGE, "bend_cook", RiverWorks.FULL.offset(8,2,-21), SOUTH, 0,0,-2, Blocks.SMOKER, Items.BAKED_POTATO),
+			station(BLUE, "bend_reader", RiverWorks.FULL.offset(3,8,-20), SOUTH, 0,0,-2, Blocks.BOOKSHELF, Items.BOOK),
+			station(YELLOW, "bend_chandler", RiverWorks.FULL.offset(-7,1,23), NORTH, 0,0,1, Blocks.BARREL, Items.HONEYCOMB),
+			station(INDIGO, "bend_dyer", RiverWorks.FULL.offset(4,1,16), WEST, -1,0,0, Blocks.LOOM, Items.WOOL.lightBlue()),
+			station(GREEN, "hollow_trader", RiverWorks.TRADE.offset(-3,0,-2), SOUTH, 0,0,-1, Blocks.BOOKSHELF, Items.EMERALD));
+
 	private record District(List<Home> homes, int west, int north, int east, int south) {
 		static District survey(List<Home> homes) {
 			var x = new IntSummaryStatistics();
@@ -175,7 +185,7 @@ final class KingdomPopulation {
 	}
 
 	private static final List<District> DISTRICTS = Stream.concat(ColourKingdom.ALL.stream().map(KingdomPopulation::plan),
-			Stream.of(UNION)).map(District::survey).toList();
+			Stream.of(UNION, BEND)).map(District::survey).toList();
 
 	private KingdomPopulation() {}
 
@@ -258,6 +268,7 @@ final class KingdomPopulation {
 	static void tick(ServerLevel level, RealmLandmarkSavedData progress) {
 		var players = level.players();
 		if (players.isEmpty()) return;
+		UnionVolunteers.muster(level, progress);
 		int second = (int) (level.getGameTime() / 20);
 		int remaining = BUDGET;
 		int tries = MAX_TRIES;
@@ -302,7 +313,7 @@ final class KingdomPopulation {
 		var citizen = PowersEntities.KINGDOM_CITIZEN.create(level, EntitySpawnReason.STRUCTURE);
 		if (!KingdomDefenderPosts.place(level, pos, citizen)) return false;
 		citizen.settle(home.kingdom(), pos, home.eastWest());
-		if (home.job() instanceof Station) citizen.setHomeTo(pos, 5);
+		if (home.job() instanceof Station) citizen.setHomeTo(pos, BEND.contains(home) ? 2 : 5);
 		citizen.setYRot((home.eastWest() ? 90 : 0) + (home.cargo() % 2 == 0 ? 180 : 0));
 		var item = cargo(home);
 		if (item != Items.AIR) {

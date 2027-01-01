@@ -33,8 +33,8 @@ public final class BorrowedSeconds {
 	private static final String LESSON="Take a clock to the birch pig pen east of the Hub. Touch the lapis at "+FerryFold.DIAL.toShortString()+" with the clock.";
 	private static final String USE="Crouch and use a clock on a teammate. Unteamed friends must both crouch. For yourself, crouch and use the clock in your off hand with the other empty.";
 	private static final Map<ServerPlayer,Stay> ACTIVE=new IdentityHashMap<>();
-	private static final int WINDOW=200;
-	private record Stay(ServerLevel level,RealmTether tether,long until,boolean seconds,boolean chime) {
+	private static final int WINDOW=200, EXTRA=100;
+	private record Stay(ServerLevel level,RealmTether tether,long until,boolean seconds,long chimeUntil) {
 		boolean valid(ServerPlayer p) {
 			return level.getGameTime()<until && p.level()==level && present(p) && tether.matches(p)
 					&& MagicUseGate.ongoingAllowed(p) && OrangeInquiry.allowed(p,p.blockPosition());
@@ -43,8 +43,12 @@ public final class BorrowedSeconds {
 
 	private BorrowedSeconds() {}
 
+	private static String duration(List<String> log) {
+		return log.contains(Vanished.DIAL_MEMORY)?"fifteen seconds":"ten seconds";
+	}
+
 	public static String guide(List<String> log) {
-		return log.contains(LEARNED)?USE+" You have ten seconds to reach safety. A fresh blow will still land.":LESSON;
+		return log.contains(LEARNED)?USE+" You have "+duration(log)+" to reach safety. A fresh blow will still land.":LESSON;
 	}
 
 	static boolean wind(Player who,BlockPos pos) {
@@ -57,7 +61,7 @@ public final class BorrowedSeconds {
 				PowersPackets.syncTo(p);
 				tell(p,"The keeper stopped the fever. The little one ran straight out of the pen.");
 			}
-			tell(p,"Hold off burning, Wither, freezing, drowning or starvation for ten seconds. "+USE);
+			tell(p,"Hold off burning, Wither, freezing, drowning or starvation for "+duration(PlayerPowers.get(p).realmMemories())+". "+USE);
 			BeaconRescue.sound(p,p.position(),SoundEvents.AMETHYST_BLOCK_CHIME,1.3F);
 		}
 		return true;
@@ -90,9 +94,10 @@ public final class BorrowedSeconds {
 				|| !p.hasLineOfSight(ally))) return false;
 		var data=PlayerPowers.get(p);
 		boolean free=TestingOverrides.unrestricted(p.getUUID());
-		boolean seconds=free || data.realmMemories().contains(LEARNED);
+		var log=data.realmMemories();
+		boolean seconds=free || log.contains(LEARNED);
 		boolean feather=(p==ally?p.getMainHandItem():p.getOffhandItem()).is(Items.FEATHER);
-		boolean chime=feather && (free || data.realmMemories().contains(MeridianTrial.LEARNED));
+		boolean chime=feather && (free || log.contains(MeridianTrial.LEARNED));
 		if (feather && !chime) return tell(p,"Read the four clocks in the House of Hours before trusting the feather.");
 		if (!chime && !seconds) return tell(p,LESSON);
 		if (!MagicUseGate.passes(p,false,READY) || !OrangeInquiry.allowed(p,p.blockPosition())
@@ -104,15 +109,19 @@ public final class BorrowedSeconds {
 		var old=ACTIVE.get(ally);
 		if (old!=null && old.valid(ally)) return tell(p,"The hands have already stopped.");
 		if (!(p.level() instanceof ServerLevel level)) return false;
-		var stay=new Stay(level,RealmTether.capture(ally),now+WINDOW,seconds,chime);
+		// Only the environmental ward gains time. A feather always buys one landing in ten seconds.
+		long until=now+WINDOW+(seconds && log.contains(Vanished.DIAL_MEMORY)?EXTRA:0);
+		var stay=new Stay(level,RealmTether.capture(ally),until,seconds,chime?now+WINDOW:Long.MIN_VALUE);
 		if (!stay.valid(ally)) return false;
 		ACTIVE.put(ally,stay);
 		HiddenSupper.share(p,ally);
 		if (timed) data.setCooldown(READY,now+1200);
 		PowersPackets.syncTo(p);
 		BeaconRescue.sound(ally,ally.position(),SoundEvents.BELL_RESONATE,1.6F);
-		tell(ally,chime?"Last Chime · One landing. Ten seconds.":"Ten seconds. Get clear. Fresh blows still hurt.");
-		if (p!=ally) tell(p,ally.getName().getString()+" has ten seconds.");
+		String cover=seconds?"Get clear in "+duration(log)+". Fresh blows still hurt.":"";
+		String fall=chime?"Last Chime · One landing in ten seconds.":"";
+		tell(ally,seconds && chime?cover+" "+fall:seconds?cover:fall);
+		if (p!=ally) tell(p,ally.getName().getString()+" has "+(seconds?duration(log):"ten seconds")+".");
 		return true;
 	}
 
@@ -126,7 +135,7 @@ public final class BorrowedSeconds {
 		if (ACTIVE.isEmpty() || source.getEntity()!=null || source.getDirectEntity()!=null) return false;
 		var stay=ACTIVE.get(p);
 		if (stay==null) return false;
-		boolean landing=stay.chime && source.is(DamageTypes.FALL);
+		boolean landing=source.is(DamageTypes.FALL) && stay.level.getGameTime()<stay.chimeUntil;
 		if (!landing && !(stay.seconds && (source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.WITHER)
 				|| source.is(DamageTypes.FREEZE) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.STARVE)))) return false;
 		if (!stay.valid(p)) {
@@ -134,7 +143,7 @@ public final class BorrowedSeconds {
 			return false;
 		}
 		if (landing) {
-			if (stay.seconds) ACTIVE.put(p,new Stay(stay.level,stay.tether,stay.until,true,false));
+			if (stay.seconds) ACTIVE.put(p,new Stay(stay.level,stay.tether,stay.until,true,Long.MIN_VALUE));
 			else ACTIVE.remove(p);
 			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,.76F);
 			tell(p,"The ground rang like a bell. The next fall is yours.");

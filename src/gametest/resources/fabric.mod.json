@@ -55,6 +55,7 @@
 			"com.powers.realm.RefugeRailGameTests",
 			"com.powers.realm.HiddenSupperGameTests",
 			"com.powers.realm.UnionWatchGameTests",
+			"com.powers.realm.UnionVolunteersGameTests",
 			"com.powers.realm.UnionSealGameTests",
 			"com.powers.realm.UnionPeopleGameTests",
 			"com.powers.realm.LastRetreatGameTests",

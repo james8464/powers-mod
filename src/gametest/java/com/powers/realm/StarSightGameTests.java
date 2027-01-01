@@ -2,6 +2,11 @@ package com.powers.realm;
 
 import com.powers.PowersEntities;
 import com.powers.PowersItems;
+import com.powers.PowersWeapons;
+import com.powers.player.SkillSystem;
+import com.powers.protection.PowerProtectionAdapters;
+import com.powers.protection.ProtectionAction;
+import net.minecraft.world.effect.MobEffects;
 import com.powers.PowersMod;
 import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
@@ -113,6 +118,37 @@ public final class StarSightGameTests {
 				&& packet.content().getString().contains("4 blocks south")),"No private bearing");
 		h.assertTrue(other.stream().noneMatch(packet->packet.content().getString().contains("Star sight"))
 				&& near.isInvisible() && far.isInvisible(),"Sighting exposed a target to other viewers");
+		observer.setItemInHand(InteractionHand.OFF_HAND,PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		observer.setShiftKeyDown(true);
+		StarSight.tick(observer);
+		h.assertFalse(near.hasEffect(MobEffects.GLOWING),"An unbound blade marked a target");
+		observer.addTag(SkillSystem.DARKNESS_TAG);
+		observer.setShiftKeyDown(false);
+		StarSight.tick(observer);
+		h.assertFalse(near.hasEffect(MobEffects.GLOWING),"Standing sight was public");
+		observer.setShiftKeyDown(true);
+		String key="star_sight_claim";
+		h.assertTrue(PowerProtectionAdapters.register(key,0,q->q.action()!=ProtectionAction.DAMAGE),"Register claim");
+		try {
+			StarSight.tick(observer);
+			h.assertFalse(near.hasEffect(MobEffects.GLOWING),"Ignored target protection");
+		} finally {
+			PowerProtectionAdapters.unregister(key);
+		}
+		var shard=new ItemStack(Items.AMETHYST_SHARD);
+		observer.getInventory().setItem(8,shard);
+		StarSight.tick(observer);
+		h.assertFalse(near.hasEffect(MobEffects.GLOWING),"A shard allowed public sight");
+		observer.getInventory().setItem(8,ItemStack.EMPTY);
+		StarSight.tick(observer);
+		var outline=near.getEffect(MobEffects.GLOWING);
+		h.assertTrue(outline!=null && outline.getDuration()==60 && near.isInvisible(),"No three-second outline");
+		h.assertFalse(far.hasEffect(MobEffects.GLOWING) || friend.hasEffect(MobEffects.GLOWING)
+				|| shadow.hasEffect(MobEffects.GLOWING) || sheep.hasEffect(MobEffects.GLOWING),"Marked a bystander");
+		near.removeEffect(MobEffects.GLOWING);
+		observer.removeTag(SkillSystem.DARKNESS_TAG);
+		observer.setShiftKeyDown(false);
+		observer.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
 		// Aim up above the test enclosure. The entire 40-block beam stays
 		// in one loaded column, independent of surrounding tests and walls.
 		var sky=start.above(32);

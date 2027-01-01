@@ -79,4 +79,27 @@ class UnionPeopleTest {
 		assertEquals(2,watch);
 		for (var k:ColourKingdom.ALL) assertTrue(colours.getOrDefault(k,0)>=4,k::id);
 	}
+
+	@Test void watchSharesEachStationChunkAndAcceptsAnyOrder() {
+		var offered=new java.util.ArrayList<String>();
+		offered.add(UnionWatch.SEAL);
+		var ids=new HashSet<java.util.UUID>();
+		var homes=new HashMap<BlockPos,String>();
+		for (var post:UnionVolunteers.POSTS.reversed()) {
+			assertTrue(ids.add(post.id()));
+			var feet=post.feet();
+			homes.put(feet,post.memory());
+			var marker=post.station().marker();
+			assertEquals(feet.getX()>>4,marker.getX()>>4);
+			assertEquals(feet.getZ()>>4,marker.getZ()>>4);
+			var states=KingdomPopulationTerrain.doorway(marker);
+			assertTrue(post.station().present(states[1],states[2]),post::memory);
+			assertFalse(UnionVolunteers.complete(offered));
+			assertTrue(UnionVolunteers.guide(offered).contains(UnionVolunteers.POSTS.getFirst().feet().toShortString()));
+			offered.add(post.memory());
+		}
+		assertEquals(3,homes.size());
+		assertTrue(UnionVolunteers.complete(offered));
+		KingdomPopulationTerrain.check(homes);
+	}
 }

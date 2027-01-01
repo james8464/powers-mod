@@ -1,6 +1,10 @@
 package com.powers.realm;
 
+import com.powers.PowerStatusEffects;
 import com.powers.PowersItems;
+import com.powers.item.ArtifactWeaponManager;
+import com.powers.item.ShadowSwordItem;
+import com.powers.item.artifact.ArtifactAlignment;
 import com.powers.entity.PlayerLikeTarget;
 import com.powers.fx.PowerFx;
 import com.powers.mind.BodyProxyManager;
@@ -29,8 +33,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Follow the old brass meridian. A learned sighting belongs to one glass,
- * never to the target or to anyone else watching the same patch of sky. */
+/** Follow the old brass meridian. A learned sighting stays private unless
+ * the observer crouches with an attuned Shadow Sword in the other hand. */
 public final class StarSight {
 	public static final String COMPLETE="bellwake_star_sight";
 	static final BlockPos STATION=new BlockPos(-397,131,-4565);
@@ -69,6 +73,12 @@ public final class StarSight {
 		if (threat==null) return;
 		PowerFx.sighting(p,threat.position().add(0,threat.getBbHeight()*.70,0));
 		String name=p.distanceToSqr(threat)>NEAR*NEAR?"Long sight":"Star sight";
+		// Use the same sighting. The off-hand blade trades the Index's reach for a shared outline.
+		if (p.isShiftKeyDown() && lens.getItem() instanceof ShadowSwordItem
+				&& ArtifactWeaponManager.authorized(p,ArtifactAlignment.DARKNESS)
+				&& !threat.hasEffect(MobEffects.GLOWING)
+				&& PowerProtection.hostileTarget(p,threat) && PowerProtection.mayHarm(p,threat)
+				&& threat.addEffect(PowerStatusEffects.hidden(MobEffects.GLOWING,60,0,false,false),p)) name="Exposed";
 		PowerMessages.overlay(p,Component.literal(name+" · "+bearing(threat.position().subtract(p.position()))));
 	}
 

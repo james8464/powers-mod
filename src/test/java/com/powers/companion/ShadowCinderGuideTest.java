@@ -19,6 +19,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowCinderGuideTest {
+	@Test void theWorldBelowHasItsOwnExitAndClock() {
+		assertTrue(ShadowCinderGuide.matches("where is the red gate"));
+		assertTrue(ShadowCinderGuide.matches("how do i leave the world below"));
+		assertTrue(ShadowCinderGuide.route("where is the red gate",List.of("hollow_wick"),true,-6353,98,-3079).contains("-3132"));
+		assertTrue(ShadowCinderGuide.route("world below",List.of(),true,-6524,35,-3052).contains("-3094"));
+		assertTrue(ShadowCinderGuide.route("leave the world below",List.of(),true,-6524,35,-3052).contains("-3052"));
+	}
+
 	private static ShadowRequest parse(String q) {
 		return ShadowRequestParser.parse("Shadow, "+q,ShadowConversationMemory.empty(),
 				ShadowNameResolver.from(Map.of("lightning","powers:lightning_strike"),Map.of()));

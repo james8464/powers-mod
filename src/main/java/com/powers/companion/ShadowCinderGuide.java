@@ -57,14 +57,14 @@ final class ShadowCinderGuide {
 	private static final Pattern INDEX=Pattern.compile("\\b(?:index of night|the west clerk|sixth pane|night index|long sight|indigo (?:chair|pane|lesson)|still sea (?:board|chairs?|lesson))\\b");
 private static final String WOOD_NAMES="scarlet (?:wood|lodge|study|seal)|union bunker|ruined study|bunker bell|fifth note";
 	private static final Pattern WOOD=Pattern.compile("\\b(?:"+WOOD_NAMES+")\\b");
-	static final Pattern UNION=Pattern.compile("\\b(?:"+WOOD_NAMES+"|union (?:city|watch|gate|camp|palace|council|tower|sewer|sluice|conservatory|archery|treasury|vault)|palace treasury|watch tower drill|guard training tower|rally bell|festival archery|city (?:sewer|sluice))\\b");
+	static final Pattern UNION=Pattern.compile("\\b(?:"+WOOD_NAMES+"|watch volunteers|union (?:guards?|helmets?|volunteers?|city|watch|gate|camp|palace|council|tower|sewer|sluice|conservatory|archery|treasury|vault)|palace treasury|watch tower drill|guard training tower|rally bell|festival archery|city (?:sewer|sluice))\\b");
 	private static final Pattern ASSIZE=Pattern.compile("\\b(?:(?:black |the )?assize|draw (?:their )?fire|furnace (?:crypt|throne|tribunal)|last retreat|gallery rail)\\b");
 	private static final Pattern HOURS=Pattern.compile("\\b(?:house of hours|last (?:chime|orchard)|four (?:clock[s]?|bells)|meridian (?:lift|clock|bells?|trial)|clock (?:lift|gallery|chamber|palace|puzzle)|time realm)\\b");
 	private static final Pattern SHELTER=Pattern.compile("\\b(?:(?:buried|underground|hidden) (?:rainbow )?hub|last loaf|shelter kitchen|pig (?:pen )?cellar|clockmaker[’']?s? (?:house|workshop|clock|dial)|feed (?:a |my )?(?:hungry )?(?:friend|ally))\\b");
 	private static final Pattern HEARTH=Pattern.compile("\\b(?:hearth ?line|ashen glass|three (?:cold |lost )?(?:furnaces|hearths)|fishing rod rescue)\\b");
 	private static final Pattern SECONDS=Pattern.compile("\\b(?:borrowed seconds|pig (?:pen )?clock|lapis dial|stop (?:a |the )?fever|stabili[sz]e (?:my |a )?(?:ally|friend))\\b");
 	private static final Pattern CINDER=Pattern.compile("\\b(?:cinder bank|cinder gate|burnt ford|cinder bell|three (?:gold |lightning )?rods|pufferfish signal)\\b");
-	private static final Pattern BEND=Pattern.compile("\\b(?:black ?cap(?: bend)?|river (?:works|yard)|earth the line|ground (?:an? |the )?energy drain|lookout oak)\\b");
+	private static final Pattern BEND=Pattern.compile("\\b(?:world below|red gate|green hollow|missing street|vanished village|last house|black ?cap(?: bend)?|river (?:works|yard)|earth the line|ground (?:an? |the )?energy drain|lookout oak)\\b");
 	private static final Pattern SCAR=Pattern.compile("\\b(?:(?:ruined|broken|destroyed|fallen|burnt) (?:rainbow )?hub"
 			+"|hub (?:ruins|crater)|fallen court|return shot|taking house|red weights|(?:down|bottom of) (?:the )?crater)\\b");
 
@@ -179,6 +179,8 @@ private static final String WOOD_NAMES="scarlet (?:wood|lodge|study|seal)|union 
 	static String route(String q,List<String> log,boolean middle,double x,double y,double z) {
 		if (WOOD.matcher(q).find()) return com.powers.realm.UnionWatch.trail(log,middle && Math.hypot(x-2304,z-2112)<348,
 				middle && Math.hypot(x+2304,z-2112)<338,EXIT.matcher(q).find());
+		if (UNION.matcher(q).find() && (q.contains("volunteer") || q.contains("helmet") || q.contains("union guard")))
+			return com.powers.realm.UnionVolunteers.guide(log);
 		if (UNION.matcher(q).find()) return com.powers.realm.UnionWatch.guide(log,middle && Math.hypot(x+2304,z-2112)<338,EXIT.matcher(q).find(),q);
 		if (ASSIZE.matcher(q).find()) return com.powers.realm.LastRetreat.guide(log,middle && y>=14 && y<53 && Math.abs(x+3200)<51 && z>=838 && z<983,
 				EXIT.matcher(q).find(),q.contains("fire"));
@@ -190,6 +192,10 @@ private static final String WOOD_NAMES="scarlet (?:wood|lodge|study|seal)|union 
 		if (SECONDS.matcher(q).find()) return com.powers.realm.BorrowedSeconds.guide(log);
 		if (CINDER.matcher(q).find()) return com.powers.realm.CinderSignal.guide(middle && Math.hypot(x+7384,z+3072)<242,EXIT.matcher(q).find());
 		if (INDEX.matcher(q).find()) return IndexOfNight.guide(log,q.contains("chair") || q.contains("lesson") || q.contains("board"),q.contains("long sight"));
+		if (q.contains("world below") || q.contains("red gate") || q.contains("green hollow") || q.contains("missing street") || q.contains("vanished village") || q.contains("last house"))
+			return com.powers.realm.Vanished.guide(log,middle && Math.hypot(x+6504,z+3072)<252,
+					middle && Math.abs(x+6647)<=27 && Math.abs(z+3094)<=37,
+					middle && y>=22 && y<68 && Math.hypot(x+6524,z+3072)<82,EXIT.matcher(q).find());
 		if (BEND.matcher(q).find()) return Blackcap.guide(log,middle && Math.hypot(x+6504,z+3072)<252,EXIT.matcher(q).find());
 		boolean here=middle && inScar(x,z);
 		if (SCAR.matcher(q).find() || here && !matches(q)) return scar(q,log,here,x,z);

@@ -44,6 +44,30 @@ public final class UnionSealGameTests {
 		h.assertTrue(PlayerPowers.get(p).cooldownReadyAt(UnionSeal.ID)<=p.level().getGameTime(),"Spent failed cast");
 	}
 
+	@GameTest(padding=32,maxTicks=150)
+	public void vanishedStreetRewardsTheCandleBearerWithAnEarlierEscape(GameTestHelper h) {
+		var at=h.absolutePos(new BlockPos(3,3,3)).above(32);
+		var p=pilot(h,at);
+		var target=pilot(h,at.south(5));
+		PlayerPowers.get(p).discoverRealmMemory(UnionWatch.SEAL);
+		PlayerPowers.get(target).discoverRealmMemory(Vanished.WICK);
+		target.setItemInHand(OFF_HAND,new ItemStack(Items.CANDLE));
+		var level=h.getLevel();
+		var rules=level.getGameRules();
+		boolean previous=rules.get(GameRules.PVP);
+		try {
+			rules.set(GameRules.PVP,true,level.getServer());
+			cast(p);
+			h.assertTrue(UnionSeal.blocks(target,TravelKind.CRYSTAL),"Skipped the seal");
+		} finally {
+			rules.set(GameRules.PVP,previous,level.getServer());
+		}
+		h.runAfterDelay(61,()->{
+			h.assertFalse(UnionSeal.blocks(target,TravelKind.CRYSTAL),"Candle failed");
+			h.succeed();
+		});
+	}
+
 	@GameTest(padding=32,maxTicks=180)
 	public void sealBlocksEscapeButNotRecovery(GameTestHelper h) {
 		var at=h.absolutePos(new BlockPos(3,3,3)).above(32);

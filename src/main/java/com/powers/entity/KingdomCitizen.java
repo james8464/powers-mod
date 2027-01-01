@@ -80,7 +80,8 @@ public final class KingdomCitizen extends PathfinderMob implements KingdomNative
 
 	@Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		boolean asking = player.getItemInHand(hand).isEmpty();
-		boolean local = CouncilFavours.visit(player, this, hand);
+		boolean local = com.powers.realm.UnionVolunteers.visit(player, this, hand)
+				|| CouncilFavours.visit(player, this, hand);
 		if (!local && !asking && !GlassLesson.offer(player, this, hand)) return super.mobInteract(player, hand);
 		// A deliberate question must still work if another visitor just received a wave.
 		if (!local && asking && player instanceof net.minecraft.server.level.ServerPlayer visitor && hand == InteractionHand.MAIN_HAND) {

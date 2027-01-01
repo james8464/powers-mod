@@ -71,6 +71,13 @@ class RealmAtmosphereTest {
 		assertTrue(sample(RealmAtmosphere.BETWEEN,Vec3.atCenterOf(clock.east(207)),30,1).count>0);
 	}
 
+	@Test void bothVersionsOfTheVillageHaveClearRoofs() {
+		var bend=com.powers.realm.worldgen.RiverWorks.YARD;
+		for (int x:new int[]{-165,0,83,151}) for (int h:new int[]{4,18,55})
+			assertEquals(0,sample(RealmAtmosphere.BETWEEN,Vec3.atCenterOf(bend.offset(x,h,-40)),40,1).count);
+		assertTrue(sample(RealmAtmosphere.BETWEEN,Vec3.atCenterOf(bend.south(285)),40,1).count>0);
+	}
+
 	@Test void theRiverTerraceHasAnUnbrokenSkyline() {
 		var site=com.powers.realm.worldgen.UnionCity.CENTRE;
 		for (int rise:new int[]{-11,2,53,155}) for (int offset:new int[]{-202,-38,0,146,221})

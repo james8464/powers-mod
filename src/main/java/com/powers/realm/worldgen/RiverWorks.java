@@ -12,9 +12,14 @@ import static com.powers.realm.worldgen.RealmLandscape.noise;
  * elevations from world zero. The river runs between two wooded oxbows. */
 public final class RiverWorks {
 	public static final BlockPos YARD=new BlockPos(-6504,86,-3072);
+	public static final BlockPos REPORT=YARD.offset(GoneRoad.X,-YARD.getY(),GoneRoad.Z).offset(GoneRoad.REPORT);
+	public static final BlockPos EMPTY=YARD.offset(GoneRoad.X,11,GoneRoad.Z+11);
+	public static final BlockPos FULL=YARD.offset(GoneRoad.PAST,11,GoneRoad.NORTH+11);
+	public static final BlockPos SHOP=YARD.offset(GoneRoad.PAST,-86,GoneRoad.NORTH+22).offset(GoneRoad.CANDLE);
 	public static final BlockPos ARCH=YARD.offset(0,6,-84);
 	public static final BlockPos LANDING=YARD.offset(8,8,142);
 	public static final BlockPos COVER=YARD.offset(-26,12,40);
+	public static final BlockPos TRADE=YARD.offset(GreenTrail.X,-YARD.getY(),GreenTrail.Z).offset(GoneRoad.TRADE);
 	static final int WATER=78;
 	private static final int EDGE=249, WOOD=267, BLEND=200;
 	private RiverWorks() {}
@@ -24,12 +29,12 @@ public final class RiverWorks {
 		return Math.abs(a)<WOOD && Math.abs(b)<WOOD && a*a+b*b<WOOD*WOOD;
 	}
 
-	private static double ease(double x) {
+	static double ease(double x) {
 		x=Math.clamp(x,0.,1.);
 		return x*x*(3-2*x);
 	}
 
-	private static double ledge(double y,int u,int v,int a,int b,int top,int reach) {
+	static double ledge(double y,int u,int v,int a,int b,int top,int reach) {
 		int d=Math.max(Math.abs(u)-a,Math.abs(v)-b);
 		return d>=reach?y:top+(y-top)*ease((double)d/reach);
 	}
@@ -107,6 +112,13 @@ public final class RiverWorks {
 			y+=trail*(rise(x)-y);
 			y=ledge(y,x+26,z-42,2,3,98,4);
 		}
+		if (x>=4 && x<=126 && z>=-111 && z<=-21) y=GreenTrail.grade(x,z,y);
+		if (x<=-94 && x>=-192 && z>=-80 && z<=36) y=ledge(y,x-GoneRoad.PAST,z-GoneRoad.NORTH-10,25,34,97,23);
+		if (x>=82 && x<=193 && z>=-64 && z<=39) y=GoneRoad.grade(x,z,y);
+		if (x>=115 && x<=196) {
+			y=Math.max(y,94-1.2*Math.max(0,Math.max(Math.abs(x-156)-26,Math.abs(z+54)-19)));
+			y=ledge(y,x-172,z,3,9,97,9);
+		}
 		if (r>184) y=Math.max(y,WATER-8+8*ease((r-184)/12.));
 		if (channel>0) y=Math.max(WATER,y);
 		if (z>=65 && z<=103 && Math.abs(x+9)<=3) y=Math.min(y,79);
@@ -143,6 +155,11 @@ public final class RiverWorks {
 		if (wild) RealmWilds.plant(land);
 		if (c.near(-134,-183,4,-112)) RiverCrag.paint(c);
 		if (c.near(-191,-191,191,191)) RiverWood.paint(c,h);
+		if (c.near(-168,-56,-118,12)) GoneRoad.before(c);
+		if (c.near(83,-50,183,26)) GoneRoad.paint(c);
+		if (c.near(130,-72,181,-4)) BelowGate.paint(c);
+		if (c.near(-116,-96,76,96)) BelowReach.paint(c);
+		if (c.near(4,-104,116,-23)) GreenTrail.paint(c);
 		if (c.near(-36,33,18,151)) RiverFootway.paint(c);
 		if (c.near(-60,-32,60,32)) RiverYard.paint(new KingdomCanvas(5,a,b,(x,y,z,s)->c.state(x,y+86,z,s)));
 		if (c.near(-37,-111,37,-57)) RiverArch.paint(new KingdomCanvas(5,a,b+84,(x,y,z,s)->c.state(x,y+92,z-84,s)));
@@ -166,7 +183,7 @@ public final class RiverWorks {
 		c.box(x,2,z,x,base,z,Blocks.STONE);
 		c.box(x,base+1,z,x,y-3,z,Blocks.ANDESITE);
 		c.box(x,y-2,z,x,y-1,z,Blocks.DIRT);
-		if (plaza(x,z)) {
+		if (plaza(x,z) || GreenTrail.plot(x,z) || GoneRoad.plot(x,z)) {
 			c.put(x,y,z,Blocks.GRASS_BLOCK);
 			return;
 		}

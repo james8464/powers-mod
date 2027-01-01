@@ -40,7 +40,75 @@ import static com.powers.realm.worldgen.RiverArch.EAST_KEY;
 import static com.powers.realm.worldgen.RiverYard.BUTTON;
 import static com.powers.power.abilities.EnergyDrainRules.EARTHED;
 
+import static com.powers.realm.worldgen.RiverWorks.*;
+
 public final class BlackcapGameTests {
+	@GameTest
+	public void vanishedClockRequiresTheWickAndHasAFreeExit(GameTestHelper h) {
+		var l=banks(h);
+		var p=reader(h,l);
+		var socket=Vanished.SOCKET;
+		for(var pos:new BlockPos[]{socket,socket.south(3),Vanished.COURT,Vanished.DIAL,Vanished.DIAL.south(2),Vanished.GATE}) l.getChunkAt(pos);
+		stand(p,socket.south(3).above());
+		var clock=new ItemStack(Items.CLOCK);
+		p.setItemInHand(OFF_HAND,clock);
+		p.setShiftKeyDown(true);
+		stay(h,p,socket,"Entered before the chandler");
+		var data=PlayerPowers.get(p);
+		data.discoverRealmMemory(Vanished.WICK);
+		p.setShiftKeyDown(false);
+		stay(h,p,socket,"Entered standing");
+		p.setShiftKeyDown(true);
+		var wall=socket.south().above();
+		var original=l.getBlockState(wall);
+		try {
+			l.setBlockAndUpdate(wall,Blocks.STONE.defaultBlockState());
+			stay(h,p,socket,"Crossed through a wall");
+		} finally {
+			l.setBlockAndUpdate(wall,original);
+		}
+		h.assertTrue(tap(p,socket) && p.blockPosition().equals(Vanished.COURT.above()),"No causeway");
+		stand(p,Vanished.DIAL.south(2));
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		p.setItemInHand(MAIN_HAND,clock);
+		h.assertTrue(tap(p,Vanished.DIAL) && data.realmMemories().contains(Vanished.DIAL_MEMORY),"No dial");
+		var visitor=reader(h,l);
+		stand(visitor,Vanished.COURT.above());
+		h.assertTrue(tap(visitor,Vanished.COURT) && visitor.blockPosition().equals(Vanished.GATE.above()),"No exit");
+		h.succeed();
+	}
+
+	@GameTest
+	public void vanishedStreetKeepsBothReadersAndBothReturnsSeparate(GameTestHelper h) {
+		var l=banks(h);
+		var p=reader(h,l);
+		var other=reader(h,l);
+		for(var at:new BlockPos[]{TRADE,TRADE.south(2),REPORT,REPORT.south(2),EMPTY,FULL,SHOP,SHOP.north(2)}) l.getChunkAt(at);
+		var data=PlayerPowers.get(p);
+		var paper=new ItemStack(Items.PAPER);
+		p.setItemInHand(MAIN_HAND,paper);
+		stand(p,REPORT.south(2));
+		h.assertTrue(tap(p,REPORT) && !data.realmMemories().contains(Vanished.NAME),"Skipped the missing receipt");
+		stand(p,TRADE.south(2));
+		h.assertTrue(tap(p,TRADE) && data.realmMemories().contains(Vanished.RECEIPT),"Green Hollow barrel");
+		stand(p,REPORT.south(2));
+		h.assertTrue(tap(p,REPORT) && data.realmMemories().contains(Vanished.NAME),"No report");
+		stand(other,EMPTY.above());
+		stay(h,other,EMPTY,"Shared report");
+		stand(p,EMPTY.above());
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,paper);
+		stay(h,p,EMPTY,"Crossed with full hands");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		h.assertTrue(tap(p,EMPTY) && p.blockPosition().equals(FULL.above()),"No earlier street");
+		stand(p,SHOP.north(2).below());
+		p.setItemInHand(MAIN_HAND,paper);
+		h.assertTrue(tap(p,SHOP) && data.realmMemories().contains(Vanished.WICK),"Chandler refused the receipt");
+		stand(other,FULL.above());
+		h.assertTrue(tap(other,FULL) && other.blockPosition().equals(EMPTY.above()),"Visitor trapped");
+		h.succeed();
+	}
+
 	private static ServerLevel banks(GameTestHelper h) {
 		var l=h.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,PowersMod.id("middleworld")));
 		for (var pos:new BlockPos[]{LANDING,RETURN,RETURN.west(),COVER,BUTTON,Blackcap.LAMP,ALTAR,VAULT,WEST_KEY,EAST_KEY,

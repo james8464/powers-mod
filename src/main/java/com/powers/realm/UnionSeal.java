@@ -81,6 +81,8 @@ public final class UnionSeal {
 		}
 		int duration=ControlResistance.adjustDuration(DURATION,ControlResistance.outcome(target));
 		if (duration<=0 || ShadowGuard.intercept(p,target,ShadowGuard.Threat.CHAIN)) return;
+		if (target.getOffhandItem().is(Items.CANDLE) && PlayerPowers.get(target).realmMemories().contains(Vanished.WICK))
+			duration=(duration+1)/2;
 		target.setAttached(UNTIL,now+duration);
 		if (timed) data.setCooldown(ID,now+REST);
 		PowersPackets.syncTo(p);

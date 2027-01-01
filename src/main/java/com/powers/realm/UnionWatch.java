@@ -120,7 +120,7 @@ public final class UnionWatch {
 		} else if (pos.equals(UnionBunker.BELL)) {
 			if (!log.contains(PLAN)) { say(p,MAP); return; }
 			if (Blocks.BELL instanceof BellBlock bell && bell.attemptToRing(p,p.level(),pos,Direction.NORTH))
-				record(p,SEAL,"The fifth note holds the prisoner in place. "+CHAIN);
+				record(p,SEAL,"The fifth note holds the prisoner in place. "+CHAIN+" Show your paper to the red watch by the map.");
 		} else if (pos.equals(UnionCamp.BOOK)) {
 			say(p,"The first watch wore its own colours. None would leave their own gate. Now they wear grey. "+DRILL);
 		} else if (pos.equals(UnionGardens.FLOWER)) {
