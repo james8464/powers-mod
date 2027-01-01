@@ -2,6 +2,8 @@ package com.powers.gametest;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.powers.PowersEntities;
+import com.powers.PowersWeapons;
+import com.powers.companion.PrivateCompanionManager;
 import com.powers.magic.runtime.CastSource;
 import com.powers.mind.BodyProxyManager;
 import com.powers.mind.MindSessionManager;
@@ -103,6 +105,25 @@ public final class VesselStrainGameTests {
 					"Emergency return failed");
 			detached(h, owner, host);
 		}
+		// Give the host a sword only after entry. This isolates a voluntary escape
+		// from Shadow's automatic protection against an incoming caster.
+		var witness = pilot(h, 7);
+		witness.addTag(SkillSystem.DARKNESS_TAG);
+		PlayerPowers.get(witness).setDarknessLevel(witness, 8);
+		witness.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		occupy(h, owner, host);
+		host.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		h.assertTrue(PrivateCompanionManager.handleChat(witness, "Shadow, wake me up")
+				&& VesselPossessionAbility.controllerOf(host) == owner, "Witness released another player's link");
+		h.assertTrue(PrivateCompanionManager.handleChat(host, "Shadow, please wake me up"), "Plea was public");
+		detached(h, owner, host);
+		owner.addTag(SkillSystem.DARKNESS_TAG);
+		PlayerPowers.get(owner).setDarknessLevel(owner, 8);
+		owner.getInventory().add(PowersWeapons.weapon("lycanbane").getDefaultInstance());
+		var mob = h.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 1, 4));
+		occupy(h, owner, mob);
+		PrivateCompanionManager.handleChat(owner, "Shadow, bring me back to my body");
+		detached(h, owner, mob);
 		h.succeed();
 	}
 

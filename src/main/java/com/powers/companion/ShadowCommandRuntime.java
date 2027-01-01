@@ -34,6 +34,18 @@ final class ShadowCommandRuntime {
 			return true;
 		}
 		ShadowChatContext.markAddressed(owner, owner.level().getServer().getTickCount());
+		// Handle a direct plea privately, before broadcasts, order chaining or the language model.
+		if (request.kind() == ShadowRequest.Kind.WAKE) {
+			String answer = ShadowSight.active(owner)
+					? ShadowSight.change(owner, PrivateCompanionManager.session(owner.getUUID()), true)
+					: switch (com.powers.mind.MindReturn.request(owner)) {
+						case RELEASED -> "They’ve had their turn. Your hands are yours again.";
+						case RETURNED -> "Back in your own skin. Take a breath.";
+						case UNAVAILABLE -> "I can’t reach a body link from here.";
+					};
+			ShadowCompanionMessaging.replyPrivate(owner, answer);
+			return true;
+		}
 		if (ShadowWhisper.answer(owner, request)) return true;
 		if (ShadowOrders.route(owner, request, names())) return true;
 		if (PrivateCompanionManager.isRevealed(owner.getUUID()) && request.kind() != ShadowRequest.Kind.SENSE
@@ -124,9 +136,9 @@ final class ShadowCommandRuntime {
 				ShadowCompanionMessaging.replyAndRemember(owner, request.original(),
 						"A clean slate. Teach me how you want this fight won.");
 			}
-			case REMEMBER_PLACE -> rememberPlace(owner, request);
-			case FORGET_PLACE -> forgetPlace(owner, request);
-			case LIST_PLACES -> listPlaces(owner, request);
+			case REMEMBER_PLACE -> ShadowPlaceCommands.rememberPlace(owner, request);
+			case FORGET_PLACE -> ShadowPlaceCommands.forgetPlace(owner, request);
+			case LIST_PLACES -> ShadowPlaceCommands.listPlaces(owner, request);
 			case CALLOUT_MODE -> setCalloutMode(owner, request);
 			case ATTACK, DEFEND, USE_POWER, STOP_POWER, GET_ITEM, CONJURE_ITEM,
 					RANGE_PREFERENCE -> submit(owner, request);
@@ -144,28 +156,6 @@ final class ShadowCommandRuntime {
 				? positive ? "You liked that? I’ll remember." : "Too much? I’ll favour another approach."
 				: "Let me strike first. Then you can judge my work.";
 		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
-	}
-
-	private static void rememberPlace(ServerPlayer owner, ShadowRequest request) {
-		var result = ShadowPlaceCommands.rememberPlace(owner, request.subject());
-		var session = PrivateCompanionManager.session(owner.getUUID());
-		if (!result.accepted() && session != null) session.orders = null;
-		String reply = result.accepted()
-				? result.updated() ? "I’ve moved the mark." : "I’ve marked this place in the dark."
-				: "Sixteen marks already. Tell me which one to erase.";
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), reply);
-	}
-
-	private static void forgetPlace(ServerPlayer owner, ShadowRequest request) {
-		boolean removed = ShadowPlaceCommands.forgetPlace(owner, request.subject()).removed();
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), removed
-				? "I’ve erased the mark." : "I know no place by that name.");
-	}
-
-	private static void listPlaces(ServerPlayer owner, ShadowRequest request) {
-		String names = ShadowPlaceCommands.placeNames(owner);
-		ShadowCompanionMessaging.replyAndRemember(owner, request.original(), names.isEmpty()
-				? "You haven’t given me a place to remember yet." : "I remember " + names + ".");
 	}
 
 	private static void setCalloutMode(ServerPlayer owner, ShadowRequest request) {

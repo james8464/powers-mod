@@ -264,6 +264,91 @@ final class RedAcademy {
 		p.put(0,51,0,Blocks.LIGHTNING_ROD.waxed().unaffected());
 	}
 
+	// Read the lantern from the upper gallery and the three lower lights from the reading tables.
+	private static final String[] EAST_LIGHT={
+			"....O....",
+			"...OWO...",
+			"..ORWRO..",
+			".ORRYRRO.",
+			"OWRYWYRWO",
+			".ORRYRRO.",
+			"..ORWRO..",
+			"...OWO...",
+			"....O...."
+	};
+
+	private static void eastLight(KingdomLot p) {
+		if(!p.near(30,-8,35,8)) return;
+		for(int z=-7;z<=7;z++) {
+			int a=Math.abs(z);
+			p.box(31,1,z,31,21-a,z,IVORY);
+			p.box(31,1,z,31,3,z,STONE);
+			p.box(32,1,z,32,2,z,BASE);
+			p.stair(33,1,z,Blocks.TUFF_BRICK_STAIRS,Direction.WEST);
+			if(a>4) continue;
+			p.put(32,3,z,TRIM);
+			p.put(32,8,z,BEAM);
+			p.put(32,9,z,WINE);
+			for(int y=4;y<=7;y++) {
+				if(a==1 || a==4) {
+					p.put(31,y,z,BEAM);
+					p.put(32,y,z,WOOD);
+				} else p.put(31,y,z,y==7?Blocks.STAINED_GLASS.yellow():
+						a==0?Blocks.STAINED_GLASS.red():Blocks.STAINED_GLASS.white());
+			}
+			for(int y=0;y<EAST_LIGHT.length;y++) {
+				Block b=switch(EAST_LIGHT[y].charAt(z+4)) {
+					case 'O' -> Blocks.STAINED_GLASS.orange();
+					case 'W' -> Blocks.STAINED_GLASS.white();
+					case 'Y' -> Blocks.STAINED_GLASS.yellow();
+					case 'R' -> Blocks.STAINED_GLASS.red();
+					default -> null;
+				};
+				if(b!=null) p.put(31,18-y,z,b);
+			}
+			p.put(32,19-a,z,BEAM);
+			p.put(32,9+a,z,BEAM);
+		}
+		// Paired piers step back at the gallery floor, leaving the red course in shade.
+		for(int s:CrownLandmarks.SIDES) {
+			int z=6*s;
+			p.box(32,1,z-s,32,14,z+s,BEAM);
+			p.box(33,1,z-s,34,2,z+s,BASE);
+			p.box(33,3,z-s,33,6,z+s,STONE);
+			p.box(34,3,z,34,6,z,TRIM);
+			p.stair(34,7,z,Blocks.TUFF_BRICK_STAIRS,Direction.WEST);
+			p.box(33,7,z,33,12,z,Blocks.POLISHED_CALCITE_BRICKS);
+			p.put(33,13,z,GOLD);
+			p.box(32,4,z,32,12,z,WINE);
+			p.put(34,4,z,Blocks.CHISELED_TUFF_BRICKS);
+			p.put(34,10,z,BEAM);
+			p.hanging(34,9,z);
+			p.put(33,2,z-2*s,TRIM);
+			p.put(33,3,z-2*s,Blocks.LANTERN);
+			p.corbel(32,7,3*s,Blocks.SPRUCE_STAIRS,s==1?Direction.SOUTH:Direction.NORTH);
+			p.corbel(32,7,2*s,Blocks.SPRUCE_STAIRS,s==1?Direction.NORTH:Direction.SOUTH);
+			p.put(33,9,4*s,GOLD);
+			p.box(32,10,4*s,32,12,4*s,TRIM);
+			p.put(32,11,3*s,Blocks.CHISELED_TUFF_BRICKS);
+			// Bookcases step up under the leaded glass. Keep the narrow gallery clear.
+			p.put(32,10,3*s,STONE);
+			for(int bay=2;bay<=4;bay++) {
+				p.box(31,9,bay*s,31,7+bay,bay*s,Blocks.BOOKSHELF);
+				p.put(31,8+bay,bay*s,WOOD);
+			}
+			p.box(31,9,5*s,31,13,5*s,BEAM);
+			p.put(31,12,5*s,GOLD);
+			p.put(32,10,2*s,WOOD);
+		}
+		p.put(32,19,0,GOLD);
+		p.put(30,14,0,LIGHT);
+		p.put(30,14,1,GRILLE);
+		p.put(30,14,-1,GRILLE);
+		p.box(30,15,0,30,20,0,Blocks.IRON_CHAIN);
+		p.box(31,9,-1,31,9,1,WOOD);
+		p.put(32,9,0,GOLD);
+	}
+
 	private static void library(KingdomLot p) {
 		p.box(10,0,-7,31,0,7,FLOOR);
 		p.box(10,1,-7,31,1,7,Blocks.AIR);
@@ -326,17 +411,7 @@ final class RedAcademy {
 			p.put(x,7,0,GOLD);
 			for(int s:CrownLandmarks.SIDES) p.hanging(x+s*2,6,0);
 		}
-		for(int z=-7;z<=7;z++) {
-			int a=Math.abs(z),top=21-a;
-			p.box(31,1,z,31,top,z,IVORY);
-			p.box(31,1,z,31,3,z,STONE);
-			if(a<=4) {
-				p.box(31,4,z,31,16-a,z,a%2==0?Blocks.STAINED_GLASS.red():Blocks.STAINED_GLASS.yellow());
-				p.box(32,3,z,32,3,z,TRIM);
-				if(a%2==1) p.box(32,4,z,32,14-a,z,BEAM);
-				p.put(32,17-a,z,BASE);
-			} else p.box(32,3,z,32,15,z,a==5?BEAM:RED);
-		}
+		eastLight(p);
 		p.workstation(29,1,0,Blocks.LECTERN);
 		p.box(30,1,-4,30,2,4,Blocks.BOOKSHELF);
 		for(int z=-9;z<=9;z++) {

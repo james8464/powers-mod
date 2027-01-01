@@ -969,6 +969,11 @@ public final class PowersGameTests {
 			PrivateCompanionManager.handleChat(player, "shadow, share your sight");
 			PrivateCompanionManager.handleChat(player, "shadow, return my sight");
 			helper.assertFalse(com.powers.companion.ShadowSight.active(player), "Return left sight active");
+			PrivateCompanionManager.handleChat(player, "shadow, share your sight");
+			helper.assertTrue(com.powers.companion.ShadowSight.active(player), "Unable to borrow sight again");
+			PrivateCompanionManager.handleChat(player, "shadow, snap me out of it");
+			helper.assertTrue(!com.powers.companion.ShadowSight.active(player) && before.equals(player.position()),
+					"Wake order failed to restore local sight in place");
 			helper.assertTrue(body.getMainHandItem().isEmpty() && body.getOffhandItem().isEmpty(),
 					"Shadow copied equipment despite owning only the user's skin");
 			PrivateCompanionManager.handleChat(player, "shadow, hide yourself");

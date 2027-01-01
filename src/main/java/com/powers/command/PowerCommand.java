@@ -13,6 +13,7 @@ import com.powers.audit.OperatorAuditResult;
 import com.powers.player.SkillSystem;
 import com.powers.config.PowersConfigLoader;
 import com.powers.mind.BodyProxyManager;
+import com.powers.mind.MindReturn;
 import com.powers.power.Ability;
 import com.powers.power.Power;
 import com.powers.power.PowerRegistry;
@@ -173,21 +174,16 @@ public final class PowerCommand {
 	}
 	private static int returnToBody(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		ServerPlayer controller = com.powers.power.abilities.VesselPossessionAbility.controllerOf(player);
-		if (controller != null && com.powers.power.abilities.VesselPossessionAbility.releaseControlledSession(controller)) {
-			context.getSource().sendSuccess(() -> Component.literal("You broke the link and regained control."), false);
-			return 1;
-		}
-		boolean returned = com.powers.power.abilities.AstralProjectionAbility.isActive(player.getUUID())
-				? com.powers.power.abilities.AstralProjectionAbility.recall(player)
-				: BodyProxyManager.returnToBody(player);
-		if (!returned) {
+		var result = MindReturn.request(player);
+		if (result == MindReturn.UNAVAILABLE) {
 			context.getSource().sendFailure(Component.literal("You have no reachable mind-body anchor."));
 			return 0;
 		}
-		context.getSource().sendSuccess(() -> Component.literal("Your spirit returned to your body."), false);
+		context.getSource().sendSuccess(() -> Component.literal(result == MindReturn.RELEASED
+				? "You broke the link and regained control." : "Your spirit returned to your body."), false);
 		return 1;
 	}
+
 	private static int recoverBody(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
 		ServerPlayer player = EntityArgument.getPlayer(context, "player");
 		if (!BodyProxyManager.recoverToBody(player)) {

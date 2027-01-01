@@ -816,7 +816,7 @@ Use Vessel Possession or Blue Dreamwalking. A player must be at most your rank a
 
 - Move, look and jump to steer. Attack within the host’s reach. Use on a mob to leave.
 - On a player, select their hotbar with numbers or scroll. Block, use ranged weapons, a combat crystal or a mythic weapon. Cast their slots with V/X/C. The host pays energy, ammunition and durability. Inventory transfers, food, chained mind links, destination menus, time stops and catastrophes are unavailable.
-- Sneak-use or run `/powers return`. Either player can end a link. Their original slot returns. A dead host sends you back under Divine Wrath.
+- Sneak-use or run `/powers return`. Either player can end a link. If Shadow answers you, say “Shadow, wake me up” or “Shadow, bring me back to my body”. This private order closes borrowed Shadow sight first. It can only end your own link. Their original slot returns. A dead host sends you back under Divine Wrath.
 - **Darkness backlash** hits your body immediately and once a second. Lose 2.5% of maximum health plus 0.5% per infected player rank, 5% for an infected mob, 10% for a Dark Herald or revealed Shadow, 15% for the First Vessel. A forcefield absorbs it until broken. Observation alone is safe.
 
 ## Items and crafting

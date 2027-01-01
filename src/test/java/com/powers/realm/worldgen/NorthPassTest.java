@@ -34,6 +34,18 @@ class NorthPassTest {
 		var walk=visit(WatchPost.ACADEMY);
 		assertTrue(walk.contains(new BlockPos(72,22,-318)),"Reading tables");
 		assertTrue(walk.contains(new BlockPos(67,30,-318)),"Stacks gallery");
+		// Check both levels and the southern pier across the chunk boundary.
+		assertTrue(at(84,36,-318).is(Blocks.STAINED_GLASS.white()));
+		assertTrue(at(83,36,-318).is(Blocks.OCHRE_FROGLIGHT));
+		assertTrue(at(84,27,-318).is(Blocks.STAINED_GLASS.red()));
+		for(int side : new int[]{-1,1}) {
+			assertTrue(at(84,36,-318+4*side).is(Blocks.STAINED_GLASS.orange()));
+			assertTrue(at(84,27,-318+3*side).is(Blocks.STAINED_GLASS.white()));
+			assertNull(at(85,36,-318+2*side),"Exterior beam hides the upper light");
+			assertTrue(at(87,31,-318+6*side).is(Blocks.LANTERN));
+			assertTrue(at(84,33,-318+4*side).is(Blocks.BOOKSHELF));
+			assertTrue(walk.contains(new BlockPos(83,30,-318+4*side)),"Gallery aisle");
+		}
 		assertTrue(walk.contains(new BlockPos(61,54,-318)),"Relay walk");
 		assertTrue(walk.contains(new BlockPos(71,54,-318)),"Treatment plate");
 		assertTrue(walk.contains(new BlockPos(69,54,-318)),"Assistant");

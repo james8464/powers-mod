@@ -1,5 +1,7 @@
 package com.powers.companion;
 
+import com.powers.realm.worldgen.BellwakeRoad;
+import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
@@ -28,7 +30,6 @@ final class ShadowReflection {
 		String q = question.toLowerCase(Locale.ROOT).replace('’', '\'');
 		if ((q.contains("dream") || q.contains("wish")) && !opening(question, history).isEmpty())
 			return "I dream we cross the bridge together. On the other side we each cast a shadow.";
-		String place = owner.level().dimension().identifier().getPath().replace('_', ' ');
 		if (q.matches(".*\\b(colou?r|hue|shade|paint)\\b.*")) {
 			if (q.matches(".*\\b(sunrise|dawn|sky|sunset|horizon)\\b.*"))
 				return "Copper at the horizon, right before the light catches us. I’d make that moment last.";
@@ -57,17 +58,22 @@ final class ShadowReflection {
 		if (q.matches(".*\\b(plan|next|suggest|recommend|advice|strategy|should we|should i)\\b.*")) {
 			if (owner.getHealth() < owner.getMaxHealth() / 2)
 				return "You’re bleeding. Raise a ward and let me guard you while you recover.";
-			return switch (place) {
-				case "middleworld" -> "Head to the lectern at 8, 65, -108. Read the ferryman’s account before you believe either court.";
-				case "light realm" -> "Start at the throne, near 8, 79, -304. Watch the sentinels. They’ll turn on the Vessel too.";
-				case "dark realm" -> "The abbey door is near 64, 65, 110. Let me scout before you walk into that choir.";
-				default -> "Have me check ahead, then mark a retreat with “remember this place as refuge”. I prefer fighting on our terms.";
-			};
+			return route(owner.level().dimension().identifier().toString());
 		}
 		if (q.matches(".*\\b(travel|teleport|summon|warp|bring|send|coords|coordinates)\\b.*"))
 			return "Who’s crossing, and where? Give me a name and a destination, like “bring Finch to me”.";
 		if (q.matches(".*\\b(xp|levels?|experience)\\b.*"))
 			return "How much? I can add experience points or set your level if you have permission.";
 		return "";
+	}
+
+	static String route(String dimension) {
+		String court = "X " + BellwakeRoad.X + ", Z " + BellwakeRoad.Z;
+		return switch (RealmAtlas.fromId(dimension)) {
+			case BETWEEN -> "Head to the lectern at 8, 65, -108. Read the ferryman’s account before you believe either court.";
+			case LIGHT -> "The palace stands at " + court + ". Approach from the south, between the Sunbird’s wings. Look beneath the throne.";
+			case DARK -> "The fortress stands at " + court + ". Take the north gate under the three tall windows. Let me scout the way to the Black Basilica.";
+			case null -> "Have me check ahead, then mark a retreat with “remember this place as refuge”. I prefer fighting on our terms.";
+		};
 	}
 }

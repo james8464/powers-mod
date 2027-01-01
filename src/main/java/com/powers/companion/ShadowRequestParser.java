@@ -41,6 +41,10 @@ public final class ShadowRequestParser {
 		}
 		String command = ShadowOrderLanguage.direct(normalize(original), memory);
 		if (command.isEmpty()) return request(ShadowRequest.Kind.CONVERSE, "", 1, original);
+		if (command.equals("wake me up") || command.equals("wake me") || command.equals("snap me out of it")
+				|| command.equals("bring me back to my body") || command.equals("return me to my body")
+				|| command.equals("break the link on me") || command.equals("give me back control"))
+			return request(ShadowRequest.Kind.WAKE, "", 1, original);
 		if (command.equals("what do you see") || command.equals("what are you looking at")
 				|| command.equals("what can you see") || command.equals("report what you see")) {
 			return request(ShadowRequest.Kind.SENSE, "sight", 1, original);

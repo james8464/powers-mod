@@ -33,7 +33,7 @@ final class ShadowOrderLanguage {
 			return line.contains("safe") ? "sense danger" : "sense players";
 		if (line.matches("(?:what|who)(?:'s| is) (?:after|coming for|attacking|targeting) me|is (?:anything|anyone) after me"))
 			return "sense danger";
-		if (line.equals("give me back my eyes")) return line;
+		if (line.equals("give me back my eyes") || line.equals("give me back control")) return line;
 		if (line.startsWith("why did") || line.startsWith("why didn't")) return input;
 		line = line.replaceFirst("^(?:use|using|with|through|via) (?:the |your )?darkness(?: powers?| magic| abilities)?(?: to| and|,)? ", "");
 		line = line.replaceFirst("^(?:use|using) (?:your |the )?(?:darkness |dark |shadow )?(?:powers?|magic|abilities) to ", "")

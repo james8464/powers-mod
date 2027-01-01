@@ -120,6 +120,18 @@ Stand on **66, 111, −4530** in Survival. The two floor lamps light while the w
 
 Use fresh chunks to see these changes. The mod leaves existing buildings intact.
 
+## The library window
+
+On the north road to Emberwatch’s Signal School, turn right at the practice targets. Walk around the end of the reading hall. A lantern hangs behind the amber diamond, one floor below the recovery loft. At dusk you can follow its light back from the hill.
+
+![The east end from the practice yard](the-late-step/library-south.jpg)
+
+| Outside at night | Inside the upper gallery |
+| --- | --- |
+| ![Lit diamond above three reading windows](the-late-step/library-night.jpg) | ![The stepped shelves leave the gallery clear](the-late-step/library-high.jpg) |
+
+For the same view from inside, enter the tower, climb one flight and take the east passage. The shelves rise with the glass. The gallery rail runs along the open side above the reading tables. The new window appears in freshly generated chunks.
+
 ## The recovery loft
 
 In a fresh Middleworld, climb the Signal School in Emberwatch. Pass the ward and the three switches. From the roof, follow the red stripe east into the room above the library. The glass booth below suppresses powers. The upper room treats one person at a time.

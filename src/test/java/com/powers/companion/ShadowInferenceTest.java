@@ -12,6 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShadowInferenceTest {
 	@Test
+	void directionsUseTheCurrentCourtAndOnlyOurDimensions() {
+		var dark = ShadowReflection.route("powers:dark_realm");
+		var light = ShadowReflection.route("powers:light_realm");
+		assertTrue(dark.contains("X 280, Z -264") && dark.contains("north gate"));
+		assertTrue(light.contains("X 280, Z -264") && light.contains("south"));
+		assertTrue(ShadowReflection.route("powers:middleworld").contains("8, 65, -108"));
+		assertTrue(ShadowReflection.route("other:dark_realm").contains("retreat"));
+	}
+
+	@Test
 	void disloyalPredictionsCannotBecomeOwnerMemoryOrDialogue() {
 		var voice = ShadowGrounding.forTurn("", "", "What do you dream of?", List.of());
 		for (String reply : List.of("I dream of your demise.", "I’d betray you.", "I will kill you.", "I want you dead."))

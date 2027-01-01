@@ -12,6 +12,17 @@ class ShadowWatchTest {
 	}
 
 	@Test
+	void onlyDirectRequestsCanWakeTheSpeaker() {
+		for (String command : List.of("wake me up", "please wake me", "could you snap me out of it?",
+				"bring me back to my body", "return me to my body", "break the link on me", "give me back control"))
+			assertEquals(ShadowRequest.Kind.WAKE, parse(command).kind(), command);
+		for (String command : List.of("do not wake me", "wake Finch up", "why did you wake me up?",
+				"if I fall asleep wake me up", "wake me up tomorrow", "tell me how to wake me up"))
+			org.junit.jupiter.api.Assertions.assertNotEquals(ShadowRequest.Kind.WAKE, parse(command).kind(), command);
+		assertEquals(ShadowRequest.Kind.RETURN_VIEW, parse("stop sharing").kind());
+	}
+
+	@Test
 	void keepsOrdersSpecificAndDistinguishesTheOwnerFromAFollowedPlayer() {
 		for (String command : List.of("track Finch", "please follow Finch and tell me when they move",
 				"tail Finch", "could you keep an eye on Finch?")) {
