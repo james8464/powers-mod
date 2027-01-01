@@ -644,7 +644,7 @@ Either path can unlock these 16 rites. Choose with **H**, cast with **J** or use
 | Unbinding | sunder | 4 | 40 | 18s | Turn a creature to drifting ash on a lethal hit. Sneak to sweep a group. |
 | Hollow Print | effigy | 6 | 48 | 24s | Aim through an ordinary mob at a wall within 8 blocks behind it. A killing flash leaves its silhouette for 17s. Without a wall, look down at the ground behind its feet. Sneak to mark a group. |
 | Event Horizon | horizon | 7 | 65 | 42s | Open a growing singularity. Aim repeated casts of Lightning Strike at the core to collapse it. Recasting cannot close it. |
-| Sundering | sundering | 6 | 54 | 36s | Disrupt grounded foes and interrupt a drawn bow or raised shield. Crouch to send the shock without splitting the ground. Cast again to stop it. |
+| Sundering | sundering | 6 | 54 | 36s | Disrupt grounded foes and interrupt a drawn bow or raised shield. The crack opens shallow shelves at rank 6, cuts wider at 8 and breaks both banks at 10. Wider cuts spend the same block budget faster. Crouch to send the shock without splitting the ground. Cast again to stop it. |
 | Reclamation | reclaim | 4 | 32 | 16s | Mend recent magical damage to nearby soil and stone. Leave the hole clear of players and buildings. |
 | Tremorsense | tremor | 2 | 12 | 6s | Stand on solid ground. Follow the sparks toward grounded monsters. A low click means the nearest is below you. |
 | Magnetism | lodestone | 3 | 28 | 18s | Aim at a lodestone. For 16 seconds it turns flying arrows toward itself. Solid cover blocks attraction. |

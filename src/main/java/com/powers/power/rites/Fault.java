@@ -85,12 +85,27 @@ final class Fault extends EarthRites.Working {
 		}
 		pending = null;
 		if (!advance(p, pos.atY(y), 2 + rank / 4)) return false;
-		if (!shockOnly && rank >= 6 && distance > 2 && grain.nextInt(4) == 0) {
-			int n = grain.nextBoolean() ? 1 : -1;
-			var top = Math.abs(side.x) >= Math.abs(side.z) ? last.offset(n, 0, 0) : last.offset(0, 0, n);
-			if (LoadedChunks.contains(level, top) && level.getBlockState(top.above()).isAir()) cut(p, top, 1);
+		if (!shockOnly && rank >= 6 && distance >= 3 && remaining > 0) {
+			// Shallow shelves alternate along the two banks. Keep the same
+			// excavation budget and a single combat check at the spine.
+			int phase = (distance - 3) % 5;
+			int bank = ((distance - 3) / 5 & 1) == 0 ? 1 : -1;
+			if (phase < 3) {
+				shelf(p, bank, phase == 1 && rank >= 8 ? 2 : 1);
+				if (phase == 0 && rank == 10) shelf(p, -bank, 1);
+			}
 		}
 		return true;
+	}
+
+	private void shelf(ServerPlayer caster, int bank, int width) {
+		boolean alongX = Math.abs(side.x) >= Math.abs(side.z);
+		var top = last;
+		for (int i = 0; i < width && remaining > 0; i++) {
+			top = top.offset(alongX ? bank : 0, 0, alongX ? 0 : bank);
+			if (!LoadedChunks.contains(level, top) || !level.getBlockState(top.above()).isAir()
+					|| !cut(caster, top, 1)) break;
+		}
 	}
 
 	private boolean advance(ServerPlayer caster, BlockPos pos, int depth) {
@@ -186,7 +201,7 @@ final class Fault extends EarthRites.Working {
 		int removed = 0;
 		for (int i = 0; i < depth && remaining > 0; i++) {
 			var pos = top.below(i);
-			if (!ScarMemory.permitted(caster, pos)) break;
+			if (!caster.isAlive() || caster.level() != level || !ScarMemory.permitted(caster, pos)) break;
 			var state = level.getBlockState(pos);
 			if (!ScarMemory.natural(state) || state.getDestroySpeed(level, pos) < 0) break;
 			// One surface crumble per step. Buried layers still notify neighbours and

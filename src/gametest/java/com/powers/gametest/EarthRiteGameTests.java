@@ -174,12 +174,16 @@ public final class EarthRiteGameTests {
 		var world = p.level();
 		var ground = p.blockPosition().below();
 		try {
-			for (int z = 1; z <= 7; z++) for (int x = -2; x <= 2; x++)
+			for (int z = 1; z <= 7; z++) for (int x = -4; x <= 4; x++)
 				world.setBlockAndUpdate(ground.offset(x, 0, z),
 						(z == 5 ? Blocks.STONE_BRICKS : Blocks.DIRT).defaultBlockState());
 			h.assertTrue(RiteCasting.cast(p, Rite.SUNDERING), "Failed to begin a fault");
 			for (int i = 0; i < 10; i++) RiteCasting.tick(world.getServer());
 			h.assertTrue(world.getBlockState(ground.south()).isAir(), "No excavation");
+			int width = 0;
+			for (int x = -4; x <= 4; x++)
+				if (world.getBlockState(ground.offset(x, 0, 3)).isAir()) width++;
+			h.assertTrue(width >= 3, "Full rank fault did not open both banks");
 			h.assertTrue(world.getBlockState(ground.offset(-1, 0, 5)).is(Blocks.STONE_BRICKS)
 					&& world.getBlockState(ground.offset(0, 0, 6)).is(Blocks.DIRT), "Fault crossed masonry");
 			var intervening = ground.offset(-1, 0, 2);
