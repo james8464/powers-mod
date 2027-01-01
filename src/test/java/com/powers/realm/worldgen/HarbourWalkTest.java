@@ -111,6 +111,29 @@ class HarbourWalkTest {
 		}
 	}
 
+	@Test
+	void bothLiftStopsHaveAServiceExitAndTheBridgeReachesBothMachines() {
+		for (int x=-16;x<16;x+=16) for(int z=-112;z< -16;z+=16) {
+			var tile=new KingdomCanvas(0,x,z,(a,y,b,state)->cells.put(new BlockPos(a,y,b),state));
+			ScarletLift.paint(tile);
+			ScarletEngine.paint(tile);
+		}
+		for(int h:new int[]{14,83}) {
+			var stop=new BlockPos(0,h,-32);
+			assertTrue(cells.get(stop).is(Blocks.LODESTONE));
+			var access=walk(stop);
+			assertTrue(access.contains(stop.west(3)),"Ladder blocked on floor "+h);
+			if(h==83) assertTrue(access.contains(stop.south(7)),"Front arch");
+			else {
+				assertTrue(access.contains(new BlockPos(3,14,-45)),"Scanner");
+				assertTrue(access.contains(new BlockPos(-8,14,-90)),"Restart switch");
+				assertTrue(access.contains(new BlockPos(-8,14,-86)),"Breaker");
+				assertTrue(access.contains(new BlockPos(8,14,-88)),"Emergency winding bench");
+			}
+		}
+		for(int h=15;h<=83;h++) assertTrue(cells.get(new BlockPos(-4,h,-32)).is(Blocks.LADDER));
+	}
+
 	private static int top(Set<BlockPos> seen) {
 		return seen.stream().mapToInt(BlockPos::getY).max().orElse(-1);
 	}

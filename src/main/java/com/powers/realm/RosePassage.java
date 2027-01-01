@@ -36,6 +36,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		UNDERCROFT(ScarletRestart.BOTTOM,Blocks.LODESTONE,"Scarlet Wood · Follow the bridge north to the containment doors."),
+		HEADHOUSE(ScarletRestart.TOP,Blocks.LODESTONE,"Scarlet Wood · The air smells of pine."),
 		DOWN(Vanished.COURT,Blocks.LODESTONE,Vanished.BELOW),
 		UP(Vanished.GATE,Blocks.LODESTONE,"Head east to the stairs, then south to the street."),
 		BEFORE(com.powers.realm.worldgen.RiverWorks.FULL,Blocks.LODESTONE,Vanished.BEFORE),
@@ -117,6 +119,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.UNDERCROFT || path==Path.HEADHOUSE) return ScarletRestart.intact(player,source,path);
 		var level=player.level();
 		if (path==Path.DOWN || path==Path.UP || path==Path.BEFORE || path==Path.AFTER) return Vanished.intact(player,source,path);
 		if (path==Path.SCARLET || path==Path.GRAIN || path==Path.UNION || path==Path.SHELTER || path==Path.MERIDIAN || path==Path.CLOCK) return HiddenSupper.intact(player,source,path);
@@ -164,7 +167,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case BEFORE -> 0;
+			case BEFORE, HEADHOUSE -> 0;
 			case UP, SEA, VAULT, ARCHIVE -> -90;
 			case CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;

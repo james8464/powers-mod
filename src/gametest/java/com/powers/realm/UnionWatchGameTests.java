@@ -50,6 +50,29 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest
+	public void buriedLiftChecksItsLandingAndReturnsToTheLodge(GameTestHelper h) {
+		var level=middleworld(h);
+		var player=RiteTestPilot.survival(h);
+		var top=ScarletRestart.TOP;
+		var bottom=ScarletRestart.BOTTOM;
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),player.getUUID()));
+		stand(player,level,top.above(),180);
+		player.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		h.assertTrue(level.getBlockState(bottom).is(Blocks.LODESTONE),"No lower lift stop");
+		var obstruction=bottom.above(2);
+		var air=level.getBlockState(obstruction);
+		level.setBlock(obstruction,Blocks.STONE.defaultBlockState(),2);
+		try {
+			stay(h,player,top,"Stepped into a blocked lift car");
+		} finally {
+			level.setBlock(obstruction,air,2);
+		}
+		cross(h,player,top,bottom);
+		cross(h,player,bottom,top);
+		h.succeed();
+	}
+
+	@GameTest
 	public void theLetterSharesTheClockWithoutStealingTheOtherJourneys(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

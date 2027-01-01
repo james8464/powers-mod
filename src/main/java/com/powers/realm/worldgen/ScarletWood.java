@@ -36,6 +36,8 @@ public final class ScarletWood {
 		ScarletLodge.paint(c);
 		FirstHearth.build(c);
 		WoodWatch.build(c);
+		ScarletLift.paint(c);
+		ScarletEngine.paint(c);
 		return true;
 	}
 
@@ -55,7 +57,7 @@ public final class ScarletWood {
 	static int grade(int x,int z) {
 		double r=Math.hypot(x,z);
 		if(r>=RIM) return 64;
-		if(court(x,z)<=0) return 83;
+		if(court(x,z)<=0) return (int)Math.round(ScarletLift.bank(x,z,83));
 		if(library(x,z)<=0) return 93;
 		double hill=noise(x-51,z,49), stone=noise(x,z,16);
 		double peaks=ease((r-110)/109)*(74+49*hill+11*stone+UnionRidge.relief(x,z));
@@ -71,7 +73,7 @@ public final class ScarletWood {
 		// Lift the far bank before the water mask ends so a low saddle cannot spill.
 		double shore=Math.hypot(x-24,z-132);
 		if (shore>112 && shore<158) y=Math.max(y,81-Math.abs(135-shore)*.52);
-		return (int)Math.round(64+(Math.max(67,WoodWatch.contour(x,z,FirstHearth.contour(x,z,y)))-64)*ease((RIM-r)/65));
+		return (int)Math.round(64+(Math.max(67,ScarletLift.bank(x,z,WoodWatch.contour(x,z,FirstHearth.contour(x,z,y))))-64)*ease((RIM-r)/65));
 	}
 
 	private static boolean lake(int x,int z) {

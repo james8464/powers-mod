@@ -119,6 +119,7 @@ final class CrossingFixtures {
 		HiddenSupper.protect(blocks);
 		UnionWatch.protect(blocks);
 		WatchSignal.protect(blocks);
+		ScarletRestart.protect(blocks);
 		Vanished.protect(blocks);
 		LastRetreat.protect(blocks);
 		MeridianTrial.protect(blocks);

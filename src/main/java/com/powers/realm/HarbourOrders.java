@@ -151,6 +151,7 @@ public final class HarbourOrders {
 		BorrowedSeconds.initialize();
 		RallyBell.initialize();
 		WatchSignal.initialize();
+		ScarletRestart.initialize();
 		UnionSeal.initialize();
 		HearthLine.initialize();
 		GlenFlock.initialize();
@@ -159,7 +160,7 @@ public final class HarbourOrders {
 			var pos=hit.getBlockPos();
 			if (PineLesson.use(player,hand,pos) || LightBenchRite.use(player,hand,pos) || PrismFusion.use(player,hand,pos)) return InteractionResult.SUCCESS;
 			if (hand!=InteractionHand.MAIN_HAND) return BeaconRescue.switchAt(player,pos) || LastCrossing.switchAt(player,pos) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-			if (WatchSignal.touch(player,pos) || UnionWatch.touch(player,pos) || LastRetreat.touch(player,pos) || MeridianTrial.touch(player,pos) || HiddenSupper.touch(player,pos) || HearthLine.touch(player,pos) || BorrowedSeconds.wind(player,pos) || CinderSignal.use(player,pos) || IndexOfNight.use(player,pos) || Blackcap.use(player,pos) || RefugeBell.use(player,pos) || ReturnShot.use(player,pos) || GlassProof.use(player,pos) || ScarPassage.use(player,pos) || VaultIndex.use(player,pos) || WitnessLesson.use(player,pos)
+			if (ScarletRestart.touch(player,pos) || WatchSignal.touch(player,pos) || UnionWatch.touch(player,pos) || LastRetreat.touch(player,pos) || MeridianTrial.touch(player,pos) || HiddenSupper.touch(player,pos) || HearthLine.touch(player,pos) || BorrowedSeconds.wind(player,pos) || CinderSignal.use(player,pos) || IndexOfNight.use(player,pos) || Blackcap.use(player,pos) || RefugeBell.use(player,pos) || ReturnShot.use(player,pos) || GlassProof.use(player,pos) || ScarPassage.use(player,pos) || VaultIndex.use(player,pos) || WitnessLesson.use(player,pos)
 					|| OrangeInquiry.use(player,pos) || GlassLesson.use(player,pos) || SunspireDecoy.use(player,pos)
 					|| WhiteRescue.use(player,pos) || com.powers.power.crystals.WhitePassage.use(player,pos) || CinderCountermand.use(player,hand,pos)
 					|| GreatRegister.gate(player,pos) || GreatRegister.use(player,hand,pos) || ExileRecord.use(player,hand,pos)

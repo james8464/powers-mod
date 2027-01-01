@@ -30,10 +30,12 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("red sun") || q.contains("scarlet lift") || q.contains("scarlet core")
+				|| q.contains("restart the core") || q.contains("reactor scanner")) return Topic.RED_SUN;
 		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
 		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
@@ -49,6 +51,8 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if ((next || q.matches("(which button|which one|left or right|where is the scanner|how do (i|we) get out)[?!. ]*"))
+				&& Math.abs(x-2304)<15 && z>=2014 && z<=2087 && y>=13 && (y<=22 || z>=2074 && y<89)) return Topic.RED_SUN;
 		if ((inVault(x,y,z) || inLab(x,y,z) || atHearth(x,y,z)) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
 			return Topic.RETURN_BENCH;
 		if (inTwine(x,y,z) && (next || q.matches("(?:how do (?:i|we) (?:get out|regroup|find (?:you|each other))|where is the (?:exit|loom|lodestone)|what is (?:that|this) glow)[?!. ]*")))
@@ -103,6 +107,19 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.RED_SUN) {
+			if (!middle || Math.abs(x-2304)>20 || z>2088 || z<2014 || y>22)
+				return "Behind the Scarlet Wood lodge, look for a white doorway in the grass. Empty hand on the floor stone at 2304, 83, 2080.";
+			String words=ShadowFieldGuide.normalize(question);
+			if (words.contains("get out") || words.contains("return"))
+				return "South over the bridge. Touch the stone at 2304, 14, 2080 empty-handed. If it refuses, climb the ladder four blocks west.";
+			if (log.contains("scarlet_sun_online"))
+				return "The bench opposite the switches. Touch the lodestone at 2314, 16, 2024 with an empty Miniportal. One turn of the coil. Spend it well.";
+			if (!log.contains("scarlet_four_watches")) return "The scanner wants all four rooftop signals. Ask me about the four watches.";
+			if (z>=2063 || words.contains("scanner"))
+				return "Black button to your right facing north at 2307, 16, 2065. Scan empty-handed. Five minutes to reach the west console.";
+			return "The left circuit ends in cracked stone. I’d pick the copper on the right. If the lamps stay dark, scan again near the lift.";
+		}
 		if (topic==Topic.FOUR_WATCHES) {
 			if(log.contains("scarlet_four_watches"))
 				return "Crouch with dust offhand and use a compass in your main hand. I can hear wounded allies and anyone else crouching with dust offhand and no team if you’re unteamed too.";

@@ -88,3 +88,30 @@ Take the poppy route from Union City into fresh Middleworld terrain. Bring **red
 - Opposing teams cannot find one another. Recent combat between the two players, protected ground and amethyst can prevent a reading.
 
 Ask Shadow “How do I use the rescue compass?” before and after the fourth signal.
+
+## The Red Sun
+
+The oldest beams in the lodge predate every tree on the ridge. Look closely and the iron straps run down into the earth. The founders built a second sun to carry the valley through winter. When the four watches began listening beyond the pass, the miller heard the teeth of the great wheels slip.
+
+Visit in **fresh Middleworld terrain**. Use at least nine chunks of client and server view distance to see the whole chamber from the doorway. Anyone can visit. To operate the console, complete [Four Watches](#four-watches) first. Bring an empty Miniportal if you need a charge.
+
+![A brick vent betrays the buried workshop](scarlet-wood/bank.jpg)
+
+1. Walk around the lodge to its north side. Face north at **2304, 84, 2089**. Follow the red runner through the white arch. Use an empty main hand on the floor lodestone at **2304, 83, 2080**. Each traveller uses it separately.
+2. Leave the lower car facing north. Press the black button on the right at **2307, 16, 2065** empty-handed. The scanner gives you five minutes to reach the controls. Wait for the button to release before the next operator scans.
+3. Cross the bridge. Look through the last arch before stepping onto the deck. The red glass globe hangs between eight gear wheels. Turn left to the west console.
+
+![The scanner on the right](scarlet-wood/scanner.jpg)
+![The crossing](scarlet-wood/lock.jpg)
+![The red sun between the gear trains](scarlet-wood/sun.jpg)
+
+4. Face west. The **right button** at **2294, 16, 2022** restarts the core. Follow the copper floor tile. Watch for the first sparks and listen for the low pulse. The light show lasts thirty seconds. Your access to the charging bench persists.
+5. The **left button** over the cracked tile trips your breaker. Wait five seconds and rescan at the bridge. Other operators keep their clearance. A missed deadline also requires a new scan.
+6. Use an empty Miniportal on the lodestone across the room at **2314, 16, 2024**. The bench restores one charge and needs a minute to cool. It never replaces an existing charge.
+7. Return south. Touch the lower car’s floor at **2304, 14, 2080** empty-handed. If the landing is blocked, take the service ladder at **2300, 15, 2080** west of the car.
+
+![The two switches and their floor tiles](scarlet-wood/switches.jpg)
+![The emergency winding bench](scarlet-wood/winding.jpg)
+![The wheel train seen from inside the chamber](scarlet-wood/drive.jpg)
+
+Ask Shadow “How do I restart the core?” or “Which button?” on the gallery.

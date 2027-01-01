@@ -41,6 +41,9 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.RED_SUN,topic("How do I restart the core?"));
+		assertEquals(Topic.RED_SUN,nearby("Which button?",2296,15,2024));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RED_SUN,"Which one?",List.of("scarlet_four_watches"),true,2296,15,2024).contains("copper"));
 		assertEquals(Topic.FOUR_WATCHES,topic("How do I use the rescue compass?"));
 		assertEquals(Topic.RETURN_BENCH,topic("How do we get to First Hearth?"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"What next?",List.of(),true,2392,87,2112).contains("west track"));

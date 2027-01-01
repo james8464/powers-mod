@@ -152,6 +152,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Four Watches](docs/quality/scarlet-wood.md#four-watches)** · Pull the four rooftop levers in Scarlet Wood within three seconds. Redstone dust offhand holds each pulse for ten minutes for smaller parties. Crouch and use a compass with dust offhand after the circuit closes to find injured teammates and players signalling for help.
 
+**[The Red Sun](docs/quality/scarlet-wood.md#the-red-sun)** · Behind the lodge, use the lift stone at 2304, 83, 2080. Scan after completing Four Watches. Follow the copper tile at the west console. The bench opposite restores a single charge to an empty Miniportal once a minute.
+
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
 **The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.

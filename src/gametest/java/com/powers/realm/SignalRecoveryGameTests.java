@@ -36,6 +36,65 @@ public final class SignalRecoveryGameTests {
 	private static final BlockPos CONSOLE=new BlockPos(77,119,-4536);
 	private static final BlockPos AISLE=PLATE.west(2);
 
+	@GameTest(maxTicks=400)
+	public void redSunSeparatesClearanceAndRestartsOneEmptyDevice(GameTestHelper h) {
+		var level=school(h);
+		var scan=ScarletRestart.SCANNER;
+		var reset=ScarletRestart.RESTART;
+		var trip=ScarletRestart.TRIP;
+		var bench=ScarletRestart.BENCH;
+		var sites=List.of(scan,reset,trip,bench,ScarletRestart.TOP,ScarletRestart.BOTTOM);
+		for(var pos:sites) {
+			level.getChunkAt(pos);
+			int x=pos.getX()>>4,z=pos.getZ()>>4;
+			if(level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		}
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,399);
+		h.startSequence().thenWaitUntil(()->{
+			for(var pos:sites) h.assertTrue(level.isPositionEntityTicking(pos),"Waiting for "+pos);
+		}).thenExecute(()->{
+			var p=visitor(h,level,scan.south(2).below());
+			var q=visitor(h,level,scan.south(3).below());
+			var a=com.powers.player.PlayerPowers.get(p);
+			var b=com.powers.player.PlayerPowers.get(q);
+			p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			q.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			java.util.function.BiConsumer<ServerPlayer,BlockPos> press=(who,pos)->{
+				var side=pos.equals(scan)?Direction.SOUTH:pos.equals(bench)?Direction.WEST:Direction.EAST;
+				who.setPos(Vec3.atBottomCenterOf(pos.relative(side,2).below()));
+				who.setOnGround(true);
+				h.assertTrue(UseBlockCallback.EVENT.invoker().interact(who,level,MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(pos),side,pos,false))==InteractionResult.SUCCESS,"Missing control "+pos);
+			};
+			press.accept(p,scan);
+			h.assertTrue(!level.getBlockState(scan).getValue(BlockStateProperties.POWERED),"Missing watches accepted");
+			a.discoverRealmMemory(WatchSignal.MEMORY);
+			b.discoverRealmMemory(WatchSignal.MEMORY);
+			press.accept(p,scan);
+			h.assertTrue(level.getBlockState(scan).getValue(BlockStateProperties.POWERED),"Scanner did not fire");
+			press.accept(q,reset);
+			h.assertTrue(!b.realmMemories().contains(ScarletRestart.ONLINE),"Stole clearance");
+			h.startSequence().thenIdle(26).thenExecute(()->{
+				press.accept(q,scan);
+				press.accept(q,trip);
+				h.assertTrue(level.getBlockState(trip).getValue(BlockStateProperties.POWERED),"No fault");
+				h.assertTrue(!b.realmMemories().contains(ScarletRestart.ONLINE),"Fault gave access");
+				press.accept(p,reset);
+				h.assertTrue(a.realmMemories().contains(ScarletRestart.ONLINE),"One operator shut down the other");
+				var device=com.powers.ImportedPackItems.item("imported_device_miniportal").getDefaultInstance();
+				device.set(com.powers.PowersDataComponents.MINIPORTAL_CHARGES,0);
+				q.setItemInHand(MAIN_HAND,device);
+				press.accept(q,bench);
+				h.assertTrue(com.powers.item.MiniportalRules.remaining(device)==0,"Unauthorized charge");
+				q.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+				p.setItemInHand(MAIN_HAND,device);
+				press.accept(p,bench);
+				press.accept(p,bench);
+				h.assertTrue(com.powers.item.MiniportalRules.remaining(device)==1,"Wrong emergency charge");
+			}).thenSucceed();
+		});
+	}
+
 	@GameTest(maxTicks=350)
 	public void dustHoldsTheWatchSignalPastTheOrdinaryWindow(GameTestHelper h) {
 		var level=school(h);
