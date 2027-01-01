@@ -273,9 +273,18 @@ final class HearthVillage {
 			p.put(x,1,7,Blocks.AZALEA_LEAVES);
 			p.put(x,1,-7,Blocks.OAK_LEAVES);
 		}
-		// Keep the long view of the lodge entrance open between the two hedges.
-		p.box(-6,0,-7,-4,0,7,Blocks.COARSE_DIRT);
-		p.box(-6,1,-7,-4,1,7,Blocks.AIR);
+		// Local +z points back to the arcade. Curve around the old oak at (-4,1)
+		// and meet the bell and honey doors one block nearer the spoke.
+		for (int z=-7;z<=7;z++) {
+			int centre=z<=1 && (n!=2 || z>=-1) ? -6 : -5;
+			p.box(centre-1,1,z,centre+1,2,z,Blocks.AIR);
+			for (int lane=-1;lane<=1;lane++) {
+				// The centre is tamped nearly to the roots. The drier edges
+				// blend into the apron at different distances on either side.
+				int edge=lane==0 ? -2 : lane==(n==0 ? 1 : -1) ? -4 : -5;
+				p.put(centre+lane,0,z,z<=edge ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT);
+			}
+		}
 		for (int x : new int[]{-1,5}) for (int z : new int[]{-2,3}) {
 			tree(p.at(x,z,0),17+x+z+n,3,false);
 			p.put(x+2,1,z,n==0 ? Blocks.MELON : Blocks.BEEHIVE);

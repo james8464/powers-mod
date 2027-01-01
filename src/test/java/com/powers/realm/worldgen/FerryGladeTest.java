@@ -22,6 +22,33 @@ class FerryGladeTest {
 	}
 
 	@Test
+	void threeWideOrchardPathsPassTheRootsAndKeepTwoBlocksOfHeadroom() {
+		for (int turn : new int[]{0,2,3}) {
+			var south=net.minecraft.core.Direction.SOUTH;
+			for (int i=0;i<turn;i++) south=south.getClockWise();
+			Map<BlockPos,BlockState> route=new HashMap<>();
+			var centre=BlockPos.ZERO.relative(south,56).relative(south.getClockWise(),14);
+			for (int x=centre.getX()-8;x<=centre.getX()+8;x+=16)
+				for (int z=centre.getZ()-8;z<=centre.getZ()+8;z+=16)
+					PrismCourt.paint(new KingdomCanvas(2,x,z,(u,y,v,state)->{
+						if (y>=0 && y<=2) route.put(new BlockPos(u,y,v),state);
+					}));
+			// The arcade ends at radius 54. Follow the bend out to each threshold.
+			for (int r=-1;r<=7;r++) {
+				int shift=turn==2 && r>1 ? 0 : 1;
+				for (int i=-1;i<=1;i++) {
+					var foot=centre.relative(south,r).relative(south.getCounterClockWise(),shift+i);
+					var ground=route.get(foot);
+					assertTrue(ground.is(Blocks.COARSE_DIRT) || ground.is(Blocks.PACKED_MUD),foot::toString);
+					for (int y=1;y<=2;y++)
+						assertTrue(route.getOrDefault(foot.above(y),Blocks.AIR.defaultBlockState()).isAir(),foot::toString);
+				}
+			}
+			assertTrue(route.get(centre.relative(south.getClockWise()).relative(south,-1).above()).is(Blocks.OAK_LOG));
+		}
+	}
+
+	@Test
 	void clearVaultsGroundedTreesAndSplitTreadsBelowTheWaterway() {
 		Map<BlockPos,BlockState> cells=new HashMap<>();
 		for (int x=-64;x<64;x+=16) for (int z=-64;z<64;z+=16) {

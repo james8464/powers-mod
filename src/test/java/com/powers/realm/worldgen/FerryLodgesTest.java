@@ -57,6 +57,24 @@ class FerryLodgesTest {
 	}
 
 	@Test
+	void shopFrontsKeepTheDeliveryLaneAndCarryTheirLoads() {
+		for (int trade=0;trade<HOMES.length;trade++) {
+			if (trade==6) continue; // Violet has a separate floor plan.
+			var h=HOMES[trade];
+			for (int i=0;i<=3;i++) for (int x=-1;x<=1;x++)
+				for (int y=1;y<=2;y++) h.open(x,y,h.depth+i);
+		}
+		for (int x:new int[]{-4,4}) for (int y=2;y<=7;y++)
+			assertEquals(Blocks.STRIPPED_SPRUCE_LOG,HOMES[3].at(x,y,8).getBlock(),HOMES[3].pos(x,y,8)::toString);
+		assertTrue(HOMES[0].at(-3,1,7).is(Blocks.OAK_PLANKS));
+		assertTrue(HOMES[1].at(-3,1,9).is(Blocks.WATER_CAULDRON));
+		assertTrue(HOMES[2].at(4,2,8).is(Blocks.BEEHIVE));
+		assertTrue(HOMES[4].at(-2,2,11).is(Blocks.LANTERN));
+		assertTrue(HOMES[5].at(-3,2,8).is(Blocks.TARGET));
+		assertTrue(HOMES[7].at(-3,2,7).is(Blocks.BELL));
+	}
+
+	@Test
 	void everyCraftHasAReachableWorkstationBehindTheSalesFloor() {
 		for (int i=0;i<HOMES.length;i++) {
 			var h=HOMES[i];

@@ -217,16 +217,14 @@ final class FerryTrades {
 		for (int s:SIDES) {
 			p.box(4*s,1,d+2,4*s,8,d+2,Blocks.STRIPPED_SPRUCE_LOG);
 			p.line(4*s,8,d+2,2*s,10,d+2,BEAM);
-			p.box(s*4,7,d+2,s*5,8,d+2,Blocks.AZALEA_LEAVES);
+			p.box(s*5,7,d+2,s*5,8,d+2,Blocks.AZALEA_LEAVES);
 			p.put(s*3,7,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
 		}
 		p.box(-3,10,d+2,3,10,d+2,BEAM);
 		p.hanging(0,9,d+2);
-		p.box(-4,8,d+2,-2,9,d+2,Blocks.AZALEA_LEAVES);
-		p.put(-3,9,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
-		p.box(-4,5,d+2,-4,6,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
-		p.vine(-4,6,d+3);
-		p.vine(-4,5,d+3);
+		p.box(-4,8,d+1,-2,9,d+1,Blocks.AZALEA_LEAVES);
+		p.put(-3,9,d+3,Blocks.FLOWERING_AZALEA_LEAVES);
+		p.box(-5,5,d+2,-5,6,d+2,Blocks.FLOWERING_AZALEA_LEAVES);
 		p.vine(-3,7,d+3);
 		p.box(-4,1,d+1,-3,1,d+1,Blocks.MOSS_BLOCK);
 		p.put(-4,2,d+1,Blocks.FERN);

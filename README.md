@@ -6,7 +6,7 @@ When the Unseen erased a bridge, the ferryman still took fares. He could remembe
 
 Start with **three innate powers**. Follow the traces of a lost town across three realms, learn magic from crystals and grimoires, and decide what to do with the infection that gave you Shadow.
 
-[Seven watch posts](docs/quality/bookbinder.md) · [Install](#install-and-play) · [Controls](#controls) · [Story](#the-fall-of-bellwake) · [Campaign](#campaign-walkthrough) · [Realms](#realms-and-travel) · [Bosses](#bosses) · [Infection](#infection-and-purification) · [Ranks](#ranks-and-energy)<br>
+[Seven watch posts](docs/quality/bookbinder.md) · [Hub workshops](docs/quality/ferry-street.md) · [Install](#install-and-play) · [Controls](#controls) · [Story](#the-fall-of-bellwake) · [Campaign](#campaign-walkthrough) · [Realms](#realms-and-travel) · [Bosses](#bosses) · [Infection](#infection-and-purification) · [Ranks](#ranks-and-energy)<br>
 [Innates](#innate-powers) · [Crystals](#crystals) · [Spells](#grimoire-spells) · [Astrolabe](#astrolabe-rites) · [Swords](#mythic-weapons) · [Shadow](#shadow) · [Combat](#combat-and-counterplay) · [Items](#items-and-crafting)<br>
 [Commands](#commands) · [Server settings](#server-settings) · [Development](#development-and-verification) · [Reference tables](#reference-tables)
 

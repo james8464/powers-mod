@@ -4,6 +4,8 @@
 
 Start in a new Middleworld. From Heartway, follow the south road to Z 52. Turn east and step into the beam at **22, 67, 52**. You arrive **on** the platform at **8, 68, −3064**. Run towards a coloured gate until lightning strikes at your feet. Keep going to cross. White goes home.
 
+For the shop entrances and orchard paths behind the gates, take the [Hub workshop walk](ferry-street.md).
+
 Bring a brush, bow, arrows and five glass bottles. In each capital, pass the throne, cross the north bridge and turn at the lamp. The coordinates below are the actual copper tiles. Stand on top, look down and hold use with the brush for about two seconds. Any order works. The seven accounts form *The Open Door*. The seven thrones have a different book.
 
 | Looking north from the beam | Red and Orange from the crossing |

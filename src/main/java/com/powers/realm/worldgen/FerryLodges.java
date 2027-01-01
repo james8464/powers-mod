@@ -47,6 +47,7 @@ final class FerryLodges {
 			roof(p,h,i);
 			rooms(p,h,i);
 			FerryTrades.fit(p,h.w,h.d,i);
+			FerryPorches.fit(p.at(0,h.d,0),i);
 		}
 	}
 
