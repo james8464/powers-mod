@@ -264,7 +264,7 @@ Inside a kingdom, take the north road from the arrival gate to the throne. The w
 
 | Kingdom | Turn on the north road | Copper X, Y, Z | What to look for |
 | --- | --- | --- | --- |
-| Red | East at Z −4510 | `61 86 -4528` | [The Signal School](docs/quality/two-schools.md#emberwatch). Shoot the targets, trace the three repeater circuits and try the pressure plate. The ward temporarily suppresses nearby players too. |
+| Red | East at Z −4510 | `61 86 -4528` | [The Signal School](docs/quality/two-schools.md#emberwatch). Shoot the targets, trace the circuits and try the pressure plate. Its ward temporarily suppresses nearby players too. Behind the library, [Signal Meadow](docs/quality/two-schools.md#signal-meadow) teaches repeater timing with lamps and note blocks. |
 | Orange | East at Z −4501 | `1187 79 -4513` | The Bee Yard. Five smoking hives start full. Bring bottles or shears. Follow the grain uphill to the millstones and hoist. |
 | Yellow | East at Z −3355 | `1221 86 -3380` | The Sun Battery. Follow the cooling pools to the amber cell under the copper dome. |
 | Green | West at Z −2200 | `1096 81 -2224` | The Oak Ward. West of the main stair is the infirmary. The oven, serving hatch and stores are east. |

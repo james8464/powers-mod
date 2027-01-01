@@ -40,6 +40,15 @@ class ShadowJourneyGuideTest {
 	}
 
 	@Test
+	void fieldRelayAdviceStaysOutOfTheLectureHall() {
+		assertEquals(Topic.FIELD_RELAY,topic("Where is the signal meadow?"));
+		assertEquals(Topic.FIELD_RELAY,nearby("What does the lever do?",86,87,-4547));
+		assertFalse(nearby("What does the lever do?",86,87,-4534)==Topic.FIELD_RELAY);
+		assertTrue(ShadowCrossingGuide.answer(Topic.FIELD_RELAY,"Which lever?",List.of(),true,86,87,-4547).contains("note blocks"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.FIELD_RELAY,"Which lever?",List.of(),false,86,87,-4547).contains("Emberwatch"));
+	}
+
+	@Test
 	void recoveryAdviceBelongsToTheUpperRoom() {
 		assertEquals(Topic.RECOVERY,topic("How do I read the night register?"));
 		assertEquals(Topic.RECOVERY,nearby("Where is the lectern?",79,119,-4534));

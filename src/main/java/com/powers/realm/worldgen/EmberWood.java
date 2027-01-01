@@ -110,7 +110,7 @@ final class EmberWood {
 		c.put(x-side*2,top-3,z-2,Blocks.OAK_LOG);
 	}
 
-	private static void crown(KingdomCanvas c,int x,int y,int z,int r,Block leaves) {
+	static void crown(KingdomCanvas c,int x,int y,int z,int r,Block leaves) {
 		for(int i=-r;i<=r;i++) for(int j=-r;j<=r;j++) {
 			int d=i*i+j*j, curl=hash(x+i,z+j);
 			if(d>r*r+1 || d>r*r-1 && curl%5==0) continue;

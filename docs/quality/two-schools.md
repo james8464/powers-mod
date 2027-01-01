@@ -36,6 +36,20 @@ Face north at **63, 111, −4534**. The three levers operate separate pairs of l
 | --- | --- |
 | ![Three switches with the middle one on](two-schools/south.jpg) | ![The second lamp behind the switch](two-schools/wiring.jpg) |
 
+### Signal Meadow
+
+Before the school had a tower, two students ran a wire through the poppies. One kept moving the lamps farther apart. The other put a note block behind each one so they could test the line in fog.
+
+Walk round the east end of the library and follow the worn path to **86, 87, −4547**. Face west, towards the oak. Flip the lever and watch the light travel towards the tree. The last lamp should come on in just under a second at normal tick speed.
+
+| From the library path | Looking west from the bank |
+| --- | --- |
+| ![The oak beyond the lever](two-schools/meadow-path.jpg) | ![Three lit lamps and three note blocks](two-schools/meadow-glow.jpg) |
+
+With a friend, take turns at the lever and on the bank. The first student clicks the middle repeater once to shorten its delay. The second listens for the first two knocks in quick succession. Click the same repeater three more times to restore the longer pause. Switch off and wait for all three lamps to go dark before trying again. The original delays, starting at the lever, are **1, 4, 4**. Leave the tops of the note blocks clear.
+
+Ask Shadow “Where is the Signal Meadow?” or, beside the lever, “Why is it silent?”
+
 ### Containment test
 
 ![The red path to the glass chamber](two-schools/angle.jpg)

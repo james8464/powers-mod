@@ -37,6 +37,44 @@ public final class SignalRecoveryGameTests {
 	private static final BlockPos AISLE=PLATE.west(2);
 
 	@GameTest(maxTicks=300)
+	public void signalSchoolMeadowRelaysLightInOrderAndReset(GameTestHelper h) {
+		var level=school(h);
+		var handle=new BlockPos(86,87,-4547);
+		int x=handle.getX()>>4,z=handle.getZ()>>4;
+		level.getChunkAt(handle);
+		if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,299);
+		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(handle),"Waiting for meadow"))
+				.thenExecute(()->{
+					var player=visitor(h,level,handle.east());
+					player.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+					Runnable flip=()->level.getBlockState(handle).useWithoutItem(level,player,
+							new BlockHitResult(Vec3.atCenterOf(handle),Direction.UP,handle,false));
+					checkRelays(h,level,handle,0);
+					flip.run();
+					h.startSequence().thenIdle(5).thenExecute(()->checkRelays(h,level,handle,1))
+							.thenIdle(8).thenExecute(()->checkRelays(h,level,handle,2))
+							.thenIdle(8).thenExecute(()->checkRelays(h,level,handle,3))
+							.thenExecute(flip).thenIdle(26).thenExecute(()->checkRelays(h,level,handle,0))
+							.thenExecute(flip).thenIdle(22).thenExecute(()->checkRelays(h,level,handle,3))
+							.thenExecute(flip).thenIdle(26).thenExecute(()->checkRelays(h,level,handle,0))
+							.thenSucceed();
+				});
+	}
+
+	private static void checkRelays(GameTestHelper h,ServerLevel level,BlockPos handle,int lit) {
+		for (int i=0;i<3;i++) {
+			var lamp=handle.west(3+2*i);
+			var light=level.getBlockState(lamp);
+			var note=level.getBlockState(lamp.north());
+			h.assertTrue(light.is(Blocks.REDSTONE_LAMP) && light.getValue(BlockStateProperties.LIT)==(i<lit),
+					"Expected "+lit+" lamps, found "+light+" at "+lamp);
+			h.assertTrue(note.is(Blocks.NOTE_BLOCK) && note.getValue(BlockStateProperties.POWERED)==(i<lit)
+					&& level.isEmptyBlock(lamp.north().above()),"Note "+i+" did not follow its lamp at stage "+lit);
+		}
+	}
+
+	@GameTest(maxTicks=300)
 	public void aPatientCanTreatThemselvesButCannotWasteDustAtFullHealth(GameTestHelper h) {
 		var level=school(h);
 		whenReady(h,level,()->{

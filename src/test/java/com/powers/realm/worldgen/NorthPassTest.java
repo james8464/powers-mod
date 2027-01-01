@@ -32,6 +32,15 @@ class NorthPassTest {
 	@Test
 	void theSignalSchoolConnectsTheLibraryCircuitBenchAndRelayWalk() {
 		var walk=visit(WatchPost.ACADEMY);
+		assertTrue(walk.contains(new BlockPos(79,22,-331)),"Access to the meadow lever");
+		assertTrue(at(78,23,-331).is(Blocks.LEVER));
+		for(int x : new int[]{75,73,71}) {
+			assertTrue(at(x,23,-331).is(Blocks.REDSTONE_LAMP));
+			assertTrue(at(x,23,-332).is(Blocks.NOTE_BLOCK));
+			assertNull(at(x,24,-332),"Note block muffled");
+			assertTrue(at(x+1,23,-331).is(Blocks.REPEATER));
+			assertTrue(walk.contains(new BlockPos(x,22,-330)),"Circuit service path");
+		}
 		assertTrue(walk.contains(new BlockPos(72,22,-318)),"Reading tables");
 		assertTrue(walk.contains(new BlockPos(67,30,-318)),"Stacks gallery");
 		// Check both levels and the southern pier across the chunk boundary.

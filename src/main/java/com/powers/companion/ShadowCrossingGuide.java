@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
 		if (q.contains("night register") || q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
 			return Topic.RECOVERY;
 		return SHIP.matcher(q).find() ? Topic.SHIP : CROSSING.matcher(q).find() ? Topic.CROSSING : WARD.matcher(q).find() ? Topic.WARD
@@ -44,6 +45,8 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (atRelay(x,y,z) && (next || q.matches("(?:which lever|what does (?:this|it|the lever) do|why is it silent|how do i reset it)[?!. ]*")))
+			return Topic.FIELD_RELAY;
 		if (inLoft(x,y,z) && (next || VISIT.matcher(q).matches() || q.matches(
 				"(?:why (?:is it dark|isn't it working)|what does it cost|where is the (?:plate|copper|console|register|lectern))[?!. ]*")))
 			return Topic.RECOVERY;
@@ -62,6 +65,10 @@ final class ShadowCrossingGuide {
 		return Topic.NONE;
 	}
 
+	private static boolean atRelay(double x,double y,double z) {
+		return x>=76 && x<90 && y>=86 && y<91 && z>=-4551 && z< -4544;
+	}
+
 	private static boolean inLoft(double x,double y,double z) {
 		return x>=73 && x<85 && y>=118 && y<125 && z>=-4539 && z< -4528;
 	}
@@ -71,6 +78,11 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.FIELD_RELAY) {
+			if (middle && atRelay(x,y,z))
+				return "Throw the lever by the path. Three lights, three knocks. If you miss one, check the space above the note blocks. Switch it off before you try again.";
+			return "Behind Emberwatch’s Signal School. Go around the east window and follow the poppies to the lever at 86, 87, -4547.";
+		}
 		if (topic==Topic.RECOVERY) {
 			String q=normalize(question);
 			if (q.contains("register") || q.contains("lectern")) {
