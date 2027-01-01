@@ -120,6 +120,8 @@ final class CrossingFixtures {
 		UnionWatch.protect(blocks);
 		WatchSignal.protect(blocks);
 		ScarletRestart.protect(blocks);
+		blocks.put(com.powers.realm.worldgen.MarketSpur.SCALE,Blocks.LODESTONE);
+		blocks.put(com.powers.realm.worldgen.MarketSpur.BELL,Blocks.GOLD_BLOCK);
 		blocks.put(com.powers.realm.worldgen.FetterBasin.LANDING,Blocks.LODESTONE);
 		blocks.put(com.powers.realm.worldgen.FetterBasin.CRADLE,Blocks.LODESTONE);
 		blocks.put(com.powers.realm.worldgen.LensHill.EYE,Blocks.LODESTONE);

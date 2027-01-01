@@ -200,6 +200,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 			return;
 		}
 		p.resetFallDistance();
+		if (path==Path.UNDERCROFT) ScarletAlarm.descend(p);
 		if (path==Path.QUIET || path==Path.KEEP) QuietCrossing.arrive(p,path==Path.QUIET);
 		else BeaconRescue.sound(p,at,SoundEvents.AMETHYST_BLOCK_CHIME,.73F);
 		var line=path==Path.GLEN ? GlenFlock.guide(PlayerPowers.get(p).realmMemories()) : path.arrival;

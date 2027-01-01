@@ -95,7 +95,7 @@ public final class ScarletScreen {
 		if (!(contact.getEntity() instanceof ServerPlayer p) || ACTIVE.isEmpty()) return false;
 		var level=p.level();
 		var screen=ACTIVE.get(level);
-		if (screen==null || !screen.online(level.getGameTime()) || shot.level()!=level || !inside(p.blockPosition())
+		if (screen==null || !screen.online(level.getGameTime()) || shot.level()!=level || !ScarletAlarm.covered(p)
 				|| !p.isAlive() || p.isSpectator() || !(shot.getOwner() instanceof Enemy)
 				|| !ProjectileControl.available(shot) || !MagicUseGate.ongoingAllowed(p)
 				|| !OrangeInquiry.siteAllowed(p,p.blockPosition())) return false;

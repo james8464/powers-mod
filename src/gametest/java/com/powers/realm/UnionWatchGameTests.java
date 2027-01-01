@@ -54,6 +54,46 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest(maxTicks=300)
+	public void fourthSignalRequiresDiversionAndLiftPerPlayer(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var q=RiteTestPilot.survival(h);
+		var scale=com.powers.realm.worldgen.MarketSpur.SCALE;
+		var dial=com.powers.realm.worldgen.ExchangeRoad.DIAL;
+		var trip=ScarletRestart.TRIP;
+		var data=PlayerPowers.get(p);
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		for(var who:java.util.List.of(p,q)) {
+			stand(who,level,dial.above(),180);
+			who.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			who.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+			PlayerPowers.get(who).discoverRealmMemory(FetterRescue.MEMORY);
+			who.setShiftKeyDown(true);
+			h.assertTrue(tap(who,dial,MAIN_HAND,Direction.UP),"Missing rose dial");
+		}
+		level.getChunkAt(com.powers.realm.worldgen.MarketSpur.BELL);
+		stand(p,level,scale.above(),90);
+		h.assertTrue(!ScarletAlarm.covered(p),"Early market shield");
+		h.assertTrue(tap(p,scale,MAIN_HAND,Direction.UP),"Missing scale");
+		stand(p,level,trip.east(2).below(),90);
+		tap(p,trip,MAIN_HAND,Direction.EAST);
+		h.assertTrue(!data.realmMemories().contains(ScarletAlarm.MEMORY),"Skipped the lift");
+		stand(p,level,ScarletRestart.TOP.above(),180);
+		level.getChunkAt(ScarletRestart.BOTTOM);
+		cross(h,p,ScarletRestart.TOP,ScarletRestart.BOTTOM);
+		for(var who:java.util.List.of(p,q)) {
+			stand(who,level,trip.east(2).below(),90);
+			h.assertTrue(tap(who,trip,MAIN_HAND,Direction.EAST),"Missing breaker");
+		}
+		h.assertTrue(data.realmMemories().contains(ScarletAlarm.MEMORY) && ScarletAlarm.covered(p),"Core not linked");
+		h.assertTrue(!ScarletAlarm.covered(q),"Second player got another operator’s clearance");
+		h.assertTrue(!level.getBlockState(trip).getValue(BlockStateProperties.POWERED),"Tripped original breaker");
+		stand(p,level,scale.above(),90);
+		h.assertTrue(ScarletAlarm.covered(p),"No market shield");
+		h.succeed();
+	}
+
+	@GameTest(maxTicks=300)
 	public void fetterExchangeChargesOnceAndLeavesAnExit(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

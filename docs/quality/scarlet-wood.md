@@ -200,3 +200,14 @@ The armour keeps time by counting prisoners. Its keeper once heard the clock mis
 ![The stopped clock](scarlet-wood/cradle.jpg)
 
 Use fresh Middleworld chunks around **4016, 2112**. Existing chunks keep their earlier terrain.
+
+## The fourth signal
+
+Three travellers escaped the armour. The exchange counted four. The keeper of the scales used to ring the market bell when a new caravan crossed the ridge. Send a false arrival to draw the fourth signal west while you reach the shutdown switch.
+
+1. Free the frozen apprentice. Keep a **compass offhand** and your **main hand empty**. Crouch and touch the rose dial at **2196, 93, 2100**. The alarm lasts five minutes. Touching the dial again shows remaining time.
+2. Walk west between the roses and through the market arch. Touch the lodestone at **2132, 93, 2100**. Look northeast for a lightning flash on the gold cap. It cannot set the shops on fire.
+3. Run east through the garden. Ride the lift from **2304, 83, 2080**. Cross the bridge north. Touch the southern black button at **2294, 16, 2026** with the compass still offhand. This bypasses the ordinary breaker operation.
+4. Tune the Rose Exchange with redstone dust to activate the watch shield. Its usual twelve shared interceptions now also protect you on the market floor, in the galleries and below the lodge. Charges and duration stay the same.
+
+For a multiplayer check, start with two operators. Only one should send the false arrival and ride the lift. Test both at the breaker, then have a skeleton shoot at each in the hall with the shield active. The second operator should still take a hit. To test expiry, let five minutes pass outside testing mode and try the scales. Restart at the rose dial. Failure never damages the settlement. Use fresh chunks west of the garden.

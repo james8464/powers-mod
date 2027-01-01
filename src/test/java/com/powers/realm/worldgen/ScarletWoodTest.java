@@ -26,6 +26,20 @@ class ScarletWoodTest {
 			}
 		}
 	}
+	@Test void scalesAreReachableFromTheRoseDial() {
+		for(int x=-172;x<=-108;x++) assertEquals(93,ScarletWood.grade(x,-12),"market approach "+x);
+		var blocked=new java.util.HashSet<net.minecraft.core.BlockPos>();
+		for(int start=-176;start<=-144;start+=16) {
+			var canvas=new KingdomCanvas(0,start,-16,(x,y,z,state)->{
+				if(x< -172 || z!=-12 || y<94 || y>96) return;
+				var at=new net.minecraft.core.BlockPos(x,y,z);
+				if(state.isAir()) blocked.remove(at);
+				else blocked.add(at);
+			});
+			MarketSpur.paint(canvas);
+		}
+		assertTrue(blocked.isEmpty(),"blocked market aisle "+blocked);
+	}
 	@Test void walkingRoutesAndShore() {
 		assertEquals(83,ScarletWood.grade(0,54));
 		int last=83;

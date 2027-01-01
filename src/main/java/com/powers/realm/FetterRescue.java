@@ -52,7 +52,7 @@ final class FetterRescue {
 			if (!TestingOverrides.unrestricted(p.getUUID())) p.getOffhandItem().consume(1,p);
 			PowersPackets.syncTo(p);
 			BeaconRescue.sound(p,p.position(),SoundEvents.AMETHYST_BLOCK_RESONATE,.55F);
-			hint(p,"The shard ticks in their place. Touch again with a compass offhand for Glass Keep, or walk south to return to the Hush.");
+			hint(p,"The shard ticks in their place. Touch again with a compass offhand for Glass Keep, or walk south to return to the Hush. Crouch with the compass at the Rose Exchange to trace the fourth signal.");
 		}
 		return true;
 	}

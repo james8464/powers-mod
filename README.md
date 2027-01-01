@@ -162,6 +162,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Fetter Basin](docs/quality/scarlet-wood.md#fetter-basin)** · After learning Twin Veil, put an echo shard in your off hand and touch the visor with your empty main hand. Walk north to the stopped clock. Crouch and use the dial to trade the shard for the apprentice. Swap to a compass in your off hand and touch the dial again to escape to Glass Keep. The south gate always leads back to the visor without a shard.
 
+**[The fourth signal](docs/quality/scarlet-wood.md#the-fourth-signal)** · After the rescue, crouch at the rose dial with a compass offhand. You have five minutes to send a false arrival from the Scarlet Market scales, ride the lift down and use the southern breaker. This extends the active watch shield to cover you inside the market and the core.
+
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
 **The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.

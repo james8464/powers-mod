@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("fourth signal") || q.contains("scarlet market") || q.contains("false arrival") || q.contains("stop the shutdown")) return Topic.FOURTH_SIGNAL;
 		if (q.contains("fetter basin") || q.contains("frozen apprentice") || q.contains("inside the armour") || q.contains("inside the armor")) return Topic.FETTER;
 		if (q.contains("glass keep") || q.contains("twin veil") || q.contains("silent crossing")
 				|| q.contains("quiet crossing") || q.contains("orchard stairs")) return Topic.GLASS_KEEP;
@@ -56,6 +57,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (next && x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122) return Topic.FOURTH_SIGNAL;
 		if ((next || OUT.matcher(q).matches()) && Math.hypot(x-4016,z-2112)<210) return Topic.FETTER;
 		if (next && Math.abs(x-2328)<52 && z>=1929 && z<=2065 && y>=83) return Topic.GLASS_KEEP;
 		if (Math.abs(x-2196)<28 && z>2054 && z<2116 && y>=92 && y<168
@@ -116,6 +118,12 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.FOURTH_SIGNAL) {
+			if (log.contains("scarlet_fourth_signal")) return "Tune the Rose Exchange with redstone dust. Its twelve charges cover you at the market and in the core too.";
+			if (!log.contains("fetter_apprentice")) return "Free the frozen apprentice inside the armour first.";
+			if (middle && y<47 && Math.abs(x-2304)<24 && z>=1994 && z<=2084) return "Compass offhand. South breaker at 2294, 16, 2026. You need a false arrival and a lift ride first.";
+			return "Five minutes. Compass offhand, main hand empty. Crouch at the rose dial, touch the market scales at 2132, 93, 2100, then ride the lift east. Use the southern breaker.";
+		}
 		if (topic==Topic.FETTER) {
 			if (middle && Math.hypot(x-4016,z-2112)<210) {
 				if (OUT.matcher(ShadowFieldGuide.normalize(question)).matches()) return "South gate, 4016, 80, 2174. Empty hand on the stone.";
