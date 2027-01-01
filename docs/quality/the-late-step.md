@@ -68,6 +68,28 @@ In Irisfall, face east at **−1144, 65, −4041**. The dyer keeps a loom, a bar
 | --- | --- |
 | ![The loom beneath the pink eaves](the-late-step/court-wash.jpg) | ![The garden beside the south road](the-late-step/court-path.jpg) |
 
+## Rose Hall
+
+Start in fresh Middleworld chunks. Existing builds stay in place. To start at the foot of the climb, use
+
+```mcfunction
+/execute in powers:middleworld run tp @s 1130.5 76 -4507.5 180 -19
+```
+
+Follow the copper lamps uphill, turn left at the stone retaining wall and walk through the timber arch. From the feast tables climb either side stair, then walk back towards the entrance along the gallery. The gate walk connects both towers. The west staircase has four flights. The east has six and ends beneath the pilot’s pennant at **1135, 134, −4553**. Step up on the south parapet to look down over Coppercross.
+
+Compare the [earlier hill road](crossings/towers.jpg) with the new approach. The gable is still visible between the towers.
+
+![Rose Hall from the harbour side](the-late-step/rose-hill.jpg)
+
+![The road turns beside the new retaining wall](the-late-step/rose-turn.jpg)
+
+![The choir windows above the banquet and the two stair landings](the-late-step/rose-above.jpg)
+
+![View of Coppercross through the battlements](the-late-step/rose-deck.jpg)
+
+The harbour route test starts in the pass and follows the generated floors and stairs to both landings. It checks headroom and lantern supports, including across chunk boundaries.
+
 ## Tea on Credit
 
 The clerk counted passengers. The tea keeper counted cups. Take the Violet gate to Irisfall to hear what happened to the survey party. This stop is optional.

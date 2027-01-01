@@ -35,11 +35,14 @@ final class RoseHall {
 	}
 
 	static void paint(KingdomCanvas c) {
-		if (c.near(-20,-22,20,22)) new RoseHall(c).build();
+		if (c.near(-21,-22,21,22)) new RoseHall(c).build();
 	}
 
 	private void build() {
-		if (c.near(-20,8,20,22)) gate();
+		if (c.near(-21,8,21,22)) {
+			gate();
+			RoseTowers.paint(hall);
+		}
 		if (!c.near(-20,-22,20,11)) return;
 		c.box(-14,1,-18,14,3,9,FOOT);
 		c.box(-14,4,-18,14,4,10,STONE);
@@ -326,6 +329,25 @@ final class RoseHall {
 			c.box(0,34,z,0,36,z,STONE);
 			c.put(0,37,z,Blocks.ANDESITE_WALL);
 			c.put(0,38,z,Blocks.LANTERN);
+		}
+		// Projecting choir lights sit between the lead seams, clear of the kitchen flues.
+		for (int s : SIDES) for (int z : new int[]{-9,2}) {
+			KingdomLot light=hall.at(s*9,z,s<0 ? 1 : 3);
+			for (int x=-2;x<=2;x++) {
+				int h=30-Math.abs(x);
+				light.box(x,25,0,x,h-1,0,Math.abs(x)==2 ? POST : DARK);
+				for (int j=0;j<h-25;j++) {
+					light.box(x,25+j,-j,x,h-1,-j,DARK);
+					if (x!=0) light.stair(x,h,-j,Blocks.DEEPSLATE_TILE_STAIRS,x<0 ? Direction.EAST : Direction.WEST);
+					else light.put(x,h,-j,LEAD);
+				}
+				if (x!=0) light.stair(x,h,1,BRACE,x<0 ? Direction.EAST : Direction.WEST);
+				else light.put(x,h,1,BEAM);
+			}
+			light.box(-1,26,0,1,27,0,ROSE);
+			light.put(0,27,0,Blocks.SEA_LANTERN);
+			light.put(0,28,0,CUT);
+			light.box(-2,25,1,2,25,1,Blocks.DARK_OAK_SLAB);
 		}
 		// Tall chimney over the working ovens, paired flues, with a lip of stone below the coping.
 		c.box(12,5,-14,13,25,-12,ROUGH);

@@ -64,6 +64,8 @@ class HarbourTest {
 				()->check(seen,-50,47,-313,"Signal deck"),
 				()->check(seen,-41,31,-355,"Banquet"),
 				()->check(seen,-41,39,-339,"Battlements"),
+				()->check(seen,-25,69,-337,"East lookout"),
+				()->check(seen,-57,59,-337,"West lookout"),
 				()->check(seen,-114,11,-320,"Auction stairs"),
 				()->check(seen,-105,11,-326,"Auction floor"),
 				()->check(seen,-105,5,-333,"Fish wharf"),

@@ -142,8 +142,18 @@ final class CopperHarbour {
 		KingdomLandscape.hillside(c,1,-u,-d,y,seed,false);
 		boolean paving=Math.abs(u-30)<=2 && d<=333 || u>=30 && u<=43 && d>=332 && d<=334;
 		if (paving) {
-			c.put(-u,y,-d,seam>.2 ? Blocks.GRAVEL : Blocks.STONE_BRICKS);
-			if (climb(d+1)>y) c.stair(-u,y+1,-d,Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
+			if (d==332 && u>=34) {
+				boolean pier=(u-34)%4==0;
+				c.box(-u,y-7,-d,-u,y-1,-d,pier ? Blocks.TUFF_BRICKS : Blocks.STONE_BRICKS);
+				c.put(-u,y-1,-d,pier ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_ANDESITE);
+			}
+			double wear=noise(u,d,2)+seam*.45;
+			boolean edge=Math.abs(u-30)==2 && d<332;
+			c.put(-u,y,-d,edge ? Blocks.POLISHED_ANDESITE : wear>.28 ? Blocks.GRAVEL :
+					wear<-.3 ? Blocks.COBBLESTONE : wear<0 ? Blocks.ANDESITE : Blocks.STONE_BRICKS);
+			if (climb(d+1)>y) c.stair(-u,y+1,-d,edge ? Blocks.POLISHED_ANDESITE_STAIRS :
+					wear<-.34 ? Blocks.COBBLESTONE_STAIRS : wear>.17 ? Blocks.ANDESITE_STAIRS :
+					Blocks.STONE_BRICK_STAIRS,Direction.NORTH);
 			if (d==333 && Math.abs(u-41)<=2) c.put(-u,y,-d,Blocks.OAK_PLANKS);
 			return true;
 		}
@@ -158,7 +168,12 @@ final class CopperHarbour {
 		}
 		for (int h=y-7;h<=y;h++) c.put(-u,h,-d,seam*3+h-y< -4 ? Blocks.DIORITE :
 				seam<-.23 ? Blocks.SMOOTH_SANDSTONE : Blocks.CALCITE);
-		if (blend>=.99 || seam>.07 || y<12) {
+		if (d<=334 && y>=12 && Math.abs(u-30)<=5) {
+			if (seam>.18) {
+				c.put(-u,y,-d,Blocks.GRASS_BLOCK);
+				if (seed%3==0) c.put(-u,y+1,-d,Blocks.SHORT_GRASS);
+			} else if (Math.abs(u-30)==3) c.put(-u,y,-d,Blocks.ANDESITE);
+		} else if (blend>=.99 || seam>.07 || y<12) {
 			c.put(-u,y,-d,Blocks.GRASS_BLOCK);
 			if (blend<.99 && seed%5==0) c.put(-u,y+1,-d,Blocks.SHORT_GRASS);
 		}
