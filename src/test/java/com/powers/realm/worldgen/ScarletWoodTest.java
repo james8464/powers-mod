@@ -4,6 +4,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ScarletWoodTest {
+	static {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+	}
 	@Test void walkingRoutesAndShore() {
 		assertEquals(83,ScarletWood.grade(0,54));
 		int last=83;

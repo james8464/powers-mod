@@ -54,7 +54,7 @@ import java.util.function.Consumer;
 public final class ImportedArtifactItem extends Item {
 	private static final int USE_COOLDOWN_TICKS = 100;
 	private record MiniportalRequest(ResourceKey<Level> origin, ResourceKey<Level> destination,
-			Vec3 position, int charges, int inventorySlot, ItemStack device) { }
+			Vec3 position, int charges, int inventorySlot, ItemStack device, boolean firstPassage) { }
 	private final String texture;
 	private final ImportedArtifactKind kind;
 	private final ArtifactRole role;
@@ -312,11 +312,18 @@ public final class ImportedArtifactItem extends Item {
 	}
 
 	private static boolean openMiniportal(ServerPlayer player, ItemStack device) {
-		java.util.List<TravelAnchorData> anchors = new java.util.ArrayList<>();
-		for (ItemStack candidate : player.getInventory().getNonEquipmentItems()) {
-			anchors.add(candidate.get(PowersDataComponents.TRAVEL_ANCHOR));
+		var route=FirstPassage.destination(player);
+		TravelAnchorData anchor=null;
+		if (route!=null) {
+			if (!FirstPassage.intact(player,player.blockPosition()))
+				return explain(player,"item.powers.relic.anchor_unreachable");
+			anchor=new TravelAnchorData(player.level().dimension().identifier(),route.getX(),route.getY(),route.getZ());
+		} else {
+			for (ItemStack candidate : player.getInventory().getNonEquipmentItems()) {
+				anchor=candidate.get(PowersDataComponents.TRAVEL_ANCHOR);
+				if (anchor!=null) break;
+			}
 		}
-		TravelAnchorData anchor = MiniportalRules.firstAnchor(anchors);
 		if (anchor == null) return explain(player, "item.powers.relic.no_anchor");
 		int charges = MiniportalRules.remaining(device);
 		ServerLevel destination = player.level().getServer().getLevel(
@@ -341,7 +348,7 @@ public final class ImportedArtifactItem extends Item {
 		// The loader owns the lifetime. A replacement or cancellation releases this exact
 		// reservation without leaving a second player-keyed map behind.
 		var request = new MiniportalRequest(origin.dimension(),destination.dimension(),
-				position,charges,inventorySlot,device);
+				position,charges,inventorySlot,device,route!=null);
 		return TravelChunkLoader.request(player.getUUID(), destination, requested, "miniportal",
 				(server,id) -> completeMiniportal(server,id,request), ImportedArtifactItem::failMiniportal);
 	}
@@ -361,6 +368,14 @@ public final class ImportedArtifactItem extends Item {
 		ItemStack device = player.getInventory().getItem(request.inventorySlot());
 		boolean stillMiniportal = device == request.device() && device.getItem() instanceof ImportedArtifactItem artifact
 				&& artifact.texture.equals("device_miniportal");
+		if (request.firstPassage()) {
+			var target=BlockPos.containing(request.position());
+			if (player.level()!=origin || !target.equals(FirstPassage.destination(player))
+					|| !FirstPassage.intact(player,player.blockPosition()) || !FirstPassage.intact(player,target)) {
+				explain(player,"item.powers.relic.anchor_unreachable");
+				return;
+			}
+		}
 		AmethystDampening.update(player);
 		int currentCharges = MiniportalRules.remaining(device);
 		if (!MiniportalRules.mayCommit(true, player.isAlive() && !player.isRemoved(),

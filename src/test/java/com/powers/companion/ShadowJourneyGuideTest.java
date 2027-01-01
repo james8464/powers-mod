@@ -41,6 +41,9 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.RETURN_BENCH,topic("How do we get to First Hearth?"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"What next?",List.of(),true,2392,87,2112).contains("west track"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RETURN_BENCH,"What next?",List.of(),true,102,67,-4530).contains("First Hearth"));
 		assertEquals(Topic.RETURN_BENCH,topic("Where is the chain lab?"));
 		assertEquals(Topic.RETURN_BENCH,nearby("Which lever?",101,67,-4534));
 		assertFalse(nearby("Which lever?",101,86,-4534)==Topic.RETURN_BENCH);

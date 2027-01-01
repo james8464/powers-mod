@@ -37,6 +37,67 @@ public final class SignalRecoveryGameTests {
 	private static final BlockPos AISLE=PLATE.west(2);
 
 	@GameTest(maxTicks=300)
+	public void firstPassageRequiresBothSealsAndReturnsTheGroup(GameTestHelper h) {
+		var level=school(h);
+		var lab=new BlockPos(102,67,-4530);
+		var town=com.powers.realm.worldgen.FirstHearth.LANDING;
+		for(var site:List.of(lab,town)) {
+			level.getChunkAt(site);
+			int x=site.getX()>>4,z=site.getZ()>>4;
+			if(level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		}
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,299);
+		h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(lab)
+				&& level.isPositionEntityTicking(town),"Waiting for both seals")).thenExecute(()->{
+			var player=visitor(h,level,lab);
+			var passenger=visitor(h,level,lab.east());
+			var device=com.powers.ImportedPackItems.item("imported_device_miniportal").getDefaultInstance();
+			player.setItemInHand(MAIN_HAND,device);
+			player.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+			h.assertTrue(com.powers.item.FirstPassage.destination(player)==null,"Route without the key");
+			player.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+			Runnable travel=()->{
+				player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(device));
+				device.getItem().use(level,player,MAIN_HAND);
+			};
+			var seal=level.getBlockState(town.below());
+			h.assertTrue(seal.is(Blocks.CHISELED_COPPER.waxed().exposed()),"Missing town seal");
+			var oldFloor=level.getBlockState(lab.below());
+			level.setBlock(lab.below(),Blocks.STONE.defaultBlockState(),Block.UPDATE_CLIENTS);
+			try {
+				travel.run();
+				h.assertTrue(player.blockPosition().equals(lab) && com.powers.item.MiniportalRules.remaining(device)==2,
+						"Missing departure seal spent a charge");
+			} finally {
+				level.setBlock(lab.below(),oldFloor,Block.UPDATE_CLIENTS);
+			}
+			level.setBlock(town.below(),Blocks.STONE.defaultBlockState(),Block.UPDATE_CLIENTS);
+			h.runBeforeTestEnd(()->level.setBlock(town.below(),seal,Block.UPDATE_CLIENTS));
+			travel.run();
+			h.startSequence().thenIdle(12).thenExecute(()->{
+				h.assertTrue(player.blockPosition().equals(lab) && com.powers.item.MiniportalRules.remaining(device)==2,
+						"Broken receiving seal must not spend a charge");
+				level.setBlock(town.below(),seal,Block.UPDATE_CLIENTS);
+				var space=level.getBlockState(town);
+				level.setBlock(town,Blocks.STONE.defaultBlockState(),Block.UPDATE_CLIENTS);
+				try {
+					travel.run();
+					h.assertTrue(player.blockPosition().equals(lab) && com.powers.item.MiniportalRules.remaining(device)==2,
+							"Obstructed landing spent a charge");
+				} finally {
+					level.setBlock(town,space,Block.UPDATE_CLIENTS);
+				}
+				travel.run();
+			}).thenWaitUntil(()->h.assertTrue(player.blockPosition().equals(town)
+					&& passenger.blockPosition().equals(town.east()) && com.powers.item.MiniportalRules.remaining(device)==1,
+					"Outbound route failed from "+player.blockPosition())).thenExecute(travel)
+					.thenWaitUntil(()->h.assertTrue(player.blockPosition().equals(lab) && passenger.blockPosition().equals(lab.east())
+							&& com.powers.item.MiniportalRules.remaining(device)==0 && player.getOffhandItem().is(Items.REDSTONE),
+							"Return must preserve the key and use the last charge")).thenSucceed();
+		});
+	}
+
+	@GameTest(maxTicks=300)
 	public void returnBenchOpensBothWaysAndSpendsOneBlockPerWinding(GameTestHelper h) {
 		var level=school(h);
 		var core=RelayWinding.CORE;

@@ -84,6 +84,37 @@ Climb the ladder at **91, 67, −4536** and open the wooden hatch. You should em
 | --- | --- |
 | ![Lever set beside the red indicator](two-schools/chain-switch.jpg) | ![Hatch in the upper floor](two-schools/chain-hatch.jpg) |
 
+### First Hearth
+
+The earliest plans for the chain lab show a small red square beside the counterweight. For years the students mistook it for a warning. One of the potters recognised the mark on a tile her family had fired before the school was built. She put a pinch of dust in her palm and stepped onto the copper.
+
+![The old path past the red walls](two-schools/hearth-yard.jpg)
+
+**Bring two charges and one redstone dust.** Use fresh Middleworld terrain at both ends. A redstone block winds the device upstairs. Loose dust selects the old route downstairs.
+
+1. Walk down the dark oak stair into the chain lab. Stand at **102, 67, −4530**, on the copper seal in the red runner.
+2. Hold the Miniportal in your main hand and dust in the other. Its tooltip should show First Hearth in gold, even if you have a Lodestone bound elsewhere. Aim into the air and use the Miniportal. Stay on the seal with the dust until you cross.
+3. You arrive at **2392, 87, 2112**. The seal sits in a red and white floor. Check that the charge count fell by one. Your dust and any personal Lodestone binding should be unchanged.
+4. Take the worn steps north to the pottery yard. Turn left to see the firing chamber and stonecutter. Across the yard the remains of the house face the clay baths. The arch farther east marks the old lookout.
+5. Walk back through the landing and south into the orchard. Follow the dry channel past the bent oak to the cracked cistern. A spring still feeds the stone trough west of the orchard. The west track from the landing leads to the lodge.
+6. Return to the copper seal with dust in your off hand. The tooltip should now show Chain lab. Cross again. A fresh two-charge device should now be empty.
+
+| The kiln | The spring |
+| --- | --- |
+| ![Kiln mouth and weathered grate](two-schools/hearth-kiln.jpg) | ![Village washing trough](two-schools/hearth-spring.jpg) |
+| **Orchard gate** | **Cistern** |
+| ![The last tree in the old orchard](two-schools/hearth-gate.jpg) | ![Broken watercourse beside the cistern](two-schools/hearth-cistern.jpg) |
+
+The old route works only on the two copper seals. Step off or stow the dust to use your usual bound destination. A missing seal at either end cancels the old route without spending a charge. Nearby travellers use the same landing checks as on an ordinary Miniportal trip. Ask Shadow “Where is First Hearth?” or “How do I get out?” at the ruins.
+
+For a direct visit on a fresh test world, use the following commands.
+
+```mcfunction
+/execute in powers:middleworld run tp @s 102.5 67 -4529.5 180 0
+/give @s powers:imported_device_miniportal
+/give @s minecraft:redstone
+```
+
 ### Signal Meadow
 
 Before the school had a tower, two students ran a wire through the poppies. One kept moving the lamps farther apart. The other put a note block behind each one so they could test the line in fog.

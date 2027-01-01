@@ -72,6 +72,14 @@ final class RelicTooltip {
 				charges > 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
 		var player = Minecraft.getInstance().player;
 		if (player == null) return;
+		var route=com.powers.item.FirstPassage.destination(player);
+		if (route!=null) {
+			String name=route.equals(com.powers.realm.worldgen.FirstHearth.LANDING)?"First Hearth":"Chain lab";
+			lines.add(Component.translatable("tooltip.powers.miniportal.anchor",name,
+					player.level().dimension().identifier().getPath(),route.getX(),route.getY(),route.getZ())
+					.withStyle(ChatFormatting.GOLD));
+			return;
+		}
 		TravelAnchorData anchor = MiniportalRules.firstAnchor(
 				player.getInventory().getNonEquipmentItems().stream()
 				.map(candidate -> candidate.get(PowersDataComponents.TRAVEL_ANCHOR))

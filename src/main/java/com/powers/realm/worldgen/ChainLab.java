@@ -54,6 +54,7 @@ final class ChainLab {
 		instruments(p);
 		stair(p);
 		cradle(p);
+		p.put(41,-20,4,Blocks.CHISELED_COPPER.waxed().exposed());
 		hatch(p);
 	}
 

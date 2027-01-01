@@ -238,6 +238,8 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 
 **[The chain lab](docs/quality/two-schools.md#the-chain-lab)** · Follow the oak stairs east of the desk to the counterweight. The loose chain points to a service passage back to the ten blue windows. Ask Shadow “Which lever?” downstairs.
 
+**[First Hearth](docs/quality/two-schools.md#first-hearth)** · The potters fired Emberwatch’s first red roof tiles here. A broken aqueduct still crosses the orchard. Stand on the copper seal at **102, 67, −4530** in the chain lab. Put redstone dust in your off hand and use a charged Miniportal in the air. The seal at **2392, 87, 2112** sends you back. Each trip costs one charge. The dust stays with you. Both sites require fresh Middleworld terrain.
+
 **[The recovery loft](docs/quality/the-late-step.md#the-recovery-loft)** · Follow the red stripe east from the Signal School roof. Stand on the black plate at **79, 119, −4534**. Use one redstone dust on the copper beside the brewing stand to recover up to four hearts, or crouch to let a friend treat you. With both hands empty, use the lectern behind the machine at **82, 119, −4536** to read the archivist’s night register in private chat.
 
 **[The island crossing](docs/quality/the-late-step.md#the-island-crossing)** · Take a boat beneath the Coppercross bridge at Z −4531. In Emberwatch, the [Signal School’s floor lamps](docs/quality/the-late-step.md#the-ward-indicator) show when the ward reaches the stairs.

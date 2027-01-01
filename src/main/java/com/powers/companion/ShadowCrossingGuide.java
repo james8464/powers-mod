@@ -34,7 +34,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
+		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
 		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
 		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
@@ -48,7 +48,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
-		if ((inVault(x,y,z) || inLab(x,y,z)) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
+		if ((inVault(x,y,z) || inLab(x,y,z) || atHearth(x,y,z)) && (next || q.matches("(?:which lever|how do (?:i|we) (?:get out|open (?:this|the door))|what does (?:it|this) cost)[?!. ]*")))
 			return Topic.RETURN_BENCH;
 		if (inTwine(x,y,z) && (next || q.matches("(?:how do (?:i|we) (?:get out|regroup|find (?:you|each other))|where is the (?:exit|loom|lodestone)|what is (?:that|this) glow)[?!. ]*")))
 			return Topic.TWINE;
@@ -80,6 +80,10 @@ final class ShadowCrossingGuide {
 		return x>=76 && x<90 && y>=86 && y<91 && z>=-4551 && z< -4544;
 	}
 
+	private static boolean atHearth(double x,double y,double z) {
+		return x>=2365 && x<=2420 && y>=83 && y<=102 && z>=2076 && z<=2148;
+	}
+
 	private static boolean inLab(double x,double y,double z) {
 		return y>=67 && y<83 && z>=-4539 && z< -4524
 				&& (x>=94 && x<108 || x>=90 && x<94 && y<74 && z>=-4536 && z< -4534);
@@ -100,7 +104,13 @@ final class ShadowCrossingGuide {
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
 		if (topic==Topic.RETURN_BENCH) {
 			String q=ShadowFieldGuide.normalize(question);
+			if (middle && atHearth(x,y,z))
+				return "The potters left a way home. Stand on the copper at 2392, 87, 2112. Dust in your off hand, Miniportal in your main hand. Use it in the air. Or take the west track to the lodge.";
+			if (q.contains("first hearth") || q.contains("old red kingdom"))
+				return "A road older than the throne. Stand on the copper seal in the chain lab at 102, 67, -4530. Hold redstone dust in your off hand and use a charged Miniportal in the air.";
 			if (middle && inLab(x,y,z)) {
+				if (x>=101 && x<104 && z>=-4531 && z< -4528 && y<69 && !q.contains("lever") && !q.contains("get out"))
+					return "The copper seal remembers First Hearth. Redstone dust in your off hand, Miniportal in your main. Keep one charge for the return.";
 				if (q.contains("lever") || q.contains("get out") || q.contains("door"))
 					return "West wall. Pull the lever beside the red glass at 94, 68, -4535. Climb the ladder and open the hatch. If someone locks you in, use the lever inside.";
 				if (q.contains("charg") || q.contains("wind"))
