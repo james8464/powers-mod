@@ -75,6 +75,31 @@ class GlassWoodTest {
 	}
 
 	@Test
+	void bothStairLanesReturnToTheCompassAndTheBackChamberIsReachable() {
+		for (int x=799;x<=800;x++) {
+			for (int z=-4564;z>=-4566;z--) walk(new BlockPos(x,86,z));
+			for (int i=0;i<7;i++) stair(new BlockPos(x,86-i,-4567-i),Direction.SOUTH);
+			for (int z=-4574;z>=-4576;z--) walk(new BlockPos(x,79,z));
+		}
+		for (int x=799;x<=800;x++) {
+			for (int y=86;y<=92;y++) assertTrue(at(new BlockPos(x,y,-4568)).isAir() || y==89,
+					"Loose soil or plants above the lintel");
+			assertTrue(at(new BlockPos(x,89,-4568)).is(Blocks.DARK_OAK_WOOD));
+		}
+		var marker=new BlockPos(801,87,-4566);
+		assertTrue(at(marker).is(Blocks.LODESTONE));
+		clear(marker.above());
+		for (int z=-4576;z>=-4583;z--) walk(new BlockPos(801,79,z));
+		for (int z=-4583;z>=-4589;z--) walk(new BlockPos(803,79,z));
+		for (int x=799;x<=801;x++) walk(new BlockPos(x,79,-4576));
+		for (int x=801;x<=803;x++) walk(new BlockPos(x,79,-4583));
+		assertTrue(at(new BlockPos(797,80,-4580)).is(Blocks.CHEST));
+		clear(new BlockPos(797,81,-4580));
+		assertTrue(at(new BlockPos(805,80,-4580)).is(Blocks.LOOM));
+		assertTrue(at(new BlockPos(803,81,-4592)).is(Blocks.STAINED_GLASS.red()));
+	}
+
+	@Test
 	void portersWalkClimbsFromCoppercrossWithoutJumping() {
 		var floor=new BlockPos(814,79,-4541);
 		walk(floor);

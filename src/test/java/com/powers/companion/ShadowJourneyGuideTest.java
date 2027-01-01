@@ -40,6 +40,17 @@ class ShadowJourneyGuideTest {
 	}
 
 	@Test
+	void directionsDependOnWhichSideOfTheHollowYouAreOn() {
+		assertEquals(Topic.TWINE,topic("Where is Twine Hollow?"));
+		assertEquals(Topic.TWINE,nearby("How do we regroup?",801,87,-4565));
+		assertEquals(Topic.TWINE,nearby("Where is the exit?",803,80,-4589));
+		assertFalse(nearby("Where is the exit?",803,91,-4589)==Topic.TWINE);
+		assertTrue(ShadowCrossingGuide.answer(Topic.TWINE,"How do we regroup?",List.of(),true,801,87,-4565).contains("compass"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.TWINE,"Where is the exit?",List.of(),true,803,80,-4589).contains("climb south"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.TWINE,"Where is the exit?",List.of(),false,803,80,-4589).contains("Coppercross"));
+	}
+
+	@Test
 	void fieldRelayAdviceStaysOutOfTheLectureHall() {
 		assertEquals(Topic.FIELD_RELAY,topic("Where is the signal meadow?"));
 		assertEquals(Topic.FIELD_RELAY,nearby("What does the lever do?",86,87,-4547));

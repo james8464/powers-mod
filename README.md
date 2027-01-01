@@ -280,6 +280,8 @@ Each rubbing links a watch to **your** journal, in any order. Away from the Hub,
 
 **[Glass Wood](docs/quality/glass-wood.md)** · Turn north at **814, 80, −4541** above Coppercross. Brush the bell at **788, 92, −4579** and the chiseled blackstone centres of both footprints in the basin. Read all three in any order to recover up to 40 energy once. Give a main-hand apple to any of the six avenue residents for an orange tulip, once per visitor. It counts towards the ten at the gazebo.
 
+**[Twine Hollow](docs/quality/glass-wood.md#twine-hollow)** · On the Glass Wood trail, use a compass on the lodestone at **801, 87, −4566** before splitting up. Search the abandoned ropewalk for string. Ask Shadow for the exit if you lose the stairs.
+
 **Containing Darkness** · Stack up to three full glass blocks directly on a solid gold block. New Darkness cannot spread into those three through any face. Use clear, stained or tinted glass. The sill must remain intact. Seal the sides and corners too. The aura passes through, and the barrier cannot cure an infection.
 
 **[The eighth name](docs/quality/white-reach.md)** · Leave the Hub between Red and Violet. Read the Great Library lectern at **8, 96, −3309** with an empty main hand. Try each of the seven crystals for a different route. After the Still Sea trial, brush the gold-marked stone at **8, 64, 966**. Face south. When the crowns withdraw their light, crouch for one second empty-handed to keep watch or with a colour crystal to lend its light. Leave by using **8, 64, 1256** empty-handed. The register remembers.

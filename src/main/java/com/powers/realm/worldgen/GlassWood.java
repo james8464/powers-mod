@@ -179,6 +179,7 @@ final class GlassWood {
 		waystone(c,349,327,Direction.NORTH);
 		waystone(c,357,345,Direction.WEST);
 		waystone(c,379,358,Direction.NORTH);
+		TwineHollow.paint(c);
 	}
 
 	private static void waystone(KingdomCanvas c,int u,int d,Direction face) {

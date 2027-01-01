@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -49,6 +51,27 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 /** The register and both traces belong to each reader, even in a shared room. */
 public final class GlassLessonGameTests {
+	private static void regroup(GameTestHelper h,ServerLevel level,Reader a,Reader b) {
+		var post=new BlockPos(801,87,-4566);
+		h.assertTrue(level.getBlockState(post).is(Blocks.LODESTONE),"Missing trail marker");
+		var hit=new BlockHitResult(Vec3.atCenterOf(post).add(0,.5,0),Direction.UP,post,false);
+		for (var reader:List.of(a,b)) {
+			reader.stand(level,post.west(reader==a?1:2));
+			var player=reader.player;
+			player.setItemInHand(MAIN_HAND,new ItemStack(Items.COMPASS));
+			h.assertFalse(reader.tap(post,MAIN_HAND),"A ritual swallowed a compass use");
+			var result=player.gameMode.useItemOn(player,level,player.getMainHandItem(),MAIN_HAND,hit);
+			h.assertTrue(result.consumesAction(),"The compass could not bind");
+		}
+		for (var reader:List.of(a,b)) {
+			var tracker=reader.player.getMainHandItem().get(DataComponents.LODESTONE_TRACKER);
+			h.assertTrue(tracker!=null && tracker.target().filter(GlobalPos.of(level.dimension(),post)::equals).isPresent(),
+					"Both compasses must point to the same Middleworld post");
+			h.assertTrue(!GlassLesson.started(reader.log()) && reader.energy()==0,"Binding advanced the investigation");
+			reader.player.setItemInHand(MAIN_HAND,new ItemStack(Items.BRUSH));
+		}
+	}
+
 	@GameTest(maxTicks=300)
 	public void twoReadersTraceTheRescue(GameTestHelper h) {
 		var server=h.getLevel().getServer();
@@ -58,6 +81,7 @@ public final class GlassLessonGameTests {
 				"Missing floor mark at "+pos);
 		var a=reader(h,"FirstPorter");
 		var b=reader(h,"LastPorter");
+		regroup(h,wood,a,b);
 		a.stand(server.overworld(),BELL.below().south());
 		h.assertFalse(a.tap(BELL,MAIN_HAND),"Overworld brush intercepted");
 		a.stand(wood,BELL.below().south());

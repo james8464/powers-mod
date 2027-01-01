@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
 		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
 		if (q.contains("night register") || q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
 			return Topic.RECOVERY;
@@ -45,6 +46,8 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (inTwine(x,y,z) && (next || q.matches("(?:how do (?:i|we) (?:get out|regroup|find (?:you|each other))|where is the (?:exit|loom|lodestone)|what is (?:that|this) glow)[?!. ]*")))
+			return Topic.TWINE;
 		if (atRelay(x,y,z) && (next || q.matches("(?:which lever|what does (?:this|it|the lever) do|why is it silent|how do i reset it)[?!. ]*")))
 			return Topic.FIELD_RELAY;
 		if (inLoft(x,y,z) && (next || VISIT.matcher(q).matches() || q.matches(
@@ -65,6 +68,10 @@ final class ShadowCrossingGuide {
 		return Topic.NONE;
 	}
 
+	private static boolean inTwine(double x,double y,double z) {
+		return x>=796 && x<809 && z>=-4594 && z< -4564 && y>=80 && y<(z< -4573?86:90);
+	}
+
 	private static boolean atRelay(double x,double y,double z) {
 		return x>=76 && x<90 && y>=86 && y<91 && z>=-4551 && z< -4544;
 	}
@@ -78,6 +85,16 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.TWINE) {
+			if (middle && inTwine(x,y,z)) {
+				String q=normalize(question);
+				if (q.contains("glow")) return "Something hot behind the glass. Watch the floor. I smell scorched soles.";
+				if (q.contains("loom")) return "East side of the workroom, under the hanging chain. 805, 80, -4580.";
+				if (z< -4573) return "Back through the timber braces. Pass the cold fire and climb south at 799, 80, -4574. Meet at the lodestone above.";
+				return "Each of you, touch a plain compass to the lodestone at 801, 87, -4566. It will point back here while you’re in Middleworld.";
+			}
+			return "Twine Hollow. Follow the Glass Wood trail north from Coppercross. At 799, 87, -4565, take the steps down beside the lantern. Bring a compass.";
+		}
 		if (topic==Topic.FIELD_RELAY) {
 			if (middle && atRelay(x,y,z))
 				return "Throw the lever by the path. Three lights, three knocks. If you miss one, check the space above the note blocks. Switch it off before you try again.";
