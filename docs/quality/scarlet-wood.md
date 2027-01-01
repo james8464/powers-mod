@@ -115,3 +115,27 @@ Visit in **fresh Middleworld terrain**. Use at least nine chunks of client and s
 ![The wheel train seen from inside the chamber](scarlet-wood/drive.jpg)
 
 Ask Shadow “How do I restart the core?” or “Which button?” on the gallery.
+
+## The Hush
+
+The four watches triangulated a single moving point. The coil has followed it to a flooded forest. Inside the oak, empty cells line the aisle. Their doors are still locked. Listen to the great copper harness upstairs and you’ll hear where the prisoners went.
+
+1. Restart the Red Sun. At **2314, 16, 2024**, put a compass in your off hand, leave your main hand empty and use the bench. The coil stays behind. You can always go back by touching the landing stone at **3200, 71, 2266** empty-handed.
+2. Follow the white stones north through the cut. Pass under the copper eye and climb the red stairs. Use the lodestone at **3200, 83, 2106** with the compass still offhand. Each player learns the reading separately.
+3. To use the upgrade, move the compass to your main hand and put redstone dust offhand. Crouch and use it in the air. The same rescue rules and 192-block range apply. A pulse is **steady** at full health, **wounded** below full and **failing** at a quarter health or less. Other players can signal with dust in their off hand while crouching.
+
+The island generates in new Middle World chunks. If your world already generated the area as open sea, test in a fresh world. Keep your original save.
+
+![A bend in the pale trail](scarlet-wood/trail.jpg)
+![The oak above the flooded forest](scarlet-wood/tree.jpg)
+![The copper eye framed by roots](scarlet-wood/roots.jpg)
+![The stair over the cells](scarlet-wood/gallery.jpg)
+![The suspended visor](scarlet-wood/visor.jpg)
+![Waterline beside the entrance](scarlet-wood/marsh.jpg)
+
+### Route checks
+
+- With an idle coil and a compass, stay on the bench. After restart, try again without the compass. You should still be in the lab.
+- Travel with a compass offhand, then put it away and return. The free crossing must leave the normal Miniportal recharge intact.
+- At the visor, try without the compass before reading it. Only the compass should unlock the pulse reading.
+- For a two-player check, use a volunteer with 20 maximum health. Compare readings at 20, 6 and 5 health. Ask them to stop signalling and put away the dust. A healthy player should disappear from the reading.

@@ -22,4 +22,15 @@ class ScarletWoodTest {
 		for (int x=-136;x<=136;x++) for(int z=-136;z<=136;z++)
 			if (Math.abs(Math.hypot(x,z)-135)<=1) assertTrue(ScarletWood.grade(x+24,z+132)>=78);
 	}
+	@Test void everyStepToTheHushIsWalkable() {
+		int previous=Mire.LANDING.getY();
+		for (int z=154;z>=17;z--) {
+			int x=(int)Math.round(Mire.centreline(z));
+			int y=Mire.grade(x,z);
+			assertTrue(Math.abs(previous-y)<=1,"cliff at "+z);
+			for(int dx=-2;dx<=2;dx++) assertEquals(y,Mire.grade(x+dx,z));
+			previous=y;
+		}
+		assertEquals(71,previous);
+	}
 }

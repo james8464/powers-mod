@@ -50,6 +50,36 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest
+	public void mireNeedsPowerAndCompassButReturnIsFree(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var bench=ScarletRestart.BENCH;
+		var landing=com.powers.realm.worldgen.Mire.LANDING;
+		var altar=ScarletRestart.ALTAR;
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		stand(p,level,bench.above(),180);
+		level.getChunkAt(landing);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+		stay(h,p,bench,"Unpowered coil transported player");
+		var data=PlayerPowers.get(p);
+		data.discoverRealmMemory(ScarletRestart.ONLINE);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		stay(h,p,bench,"Coil tracked without compass");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+		cross(h,p,bench,landing);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		cross(h,p,landing,bench);
+		stand(p,level,altar.above(),180);
+		stay(h,p,altar,"Visor moved player");
+		h.assertTrue(!data.realmMemories().contains(ScarletRestart.ECHO),"Read without compass");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.COMPASS));
+		stay(h,p,altar,"Reading moved player");
+		h.assertTrue(data.realmMemories().contains(ScarletRestart.ECHO),"No pulse reading");
+		h.succeed();
+	}
+
+	@GameTest
 	public void buriedLiftChecksItsLandingAndReturnsToTheLodge(GameTestHelper h) {
 		var level=middleworld(h);
 		var player=RiteTestPilot.survival(h);

@@ -34,7 +34,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("red sun") || q.contains("scarlet lift") || q.contains("scarlet core")
+		if (q.contains("the hush") || q.contains("prison tree") || q.contains("mire visor") || q.contains("red sun") || q.contains("scarlet lift") || q.contains("scarlet core")
 				|| q.contains("restart the core") || q.contains("reactor scanner")) return Topic.RED_SUN;
 		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
@@ -108,13 +108,17 @@ final class ShadowCrossingGuide {
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
 		if (topic==Topic.RED_SUN) {
+			if (middle && Math.abs(x-3200)<256 && Math.abs(z-2112)<256)
+				return ShadowFieldGuide.normalize(question).matches(".*(leave|return|get out).*")
+						? "Walk south. Empty hand on the landing at 3200, 71, 2266."
+						: "The helmet is hollow. Climb the red steps. Compass offhand, empty hand on the stone at 3200, 83, 2106.";
 			if (!middle || Math.abs(x-2304)>20 || z>2088 || z<2014 || y>22)
 				return "Behind the Scarlet Wood lodge, look for a white doorway in the grass. Empty hand on the floor stone at 2304, 83, 2080.";
 			String words=ShadowFieldGuide.normalize(question);
 			if (words.contains("get out") || words.contains("return"))
 				return "South over the bridge. Touch the stone at 2304, 14, 2080 empty-handed. If it refuses, climb the ladder four blocks west.";
 			if (log.contains("scarlet_sun_online"))
-				return "The bench opposite the switches. Touch the lodestone at 2314, 16, 2024 with an empty Miniportal. One turn of the coil. Spend it well.";
+				return "The bench opposite the switches. Touch the lodestone at 2314, 16, 2024 with an empty Miniportal. Or keep your hand empty and hold a compass offhand to enter the Hush.";
 			if (!log.contains("scarlet_four_watches")) return "The scanner wants all four rooftop signals. Ask me about the four watches.";
 			if (z>=2063 || words.contains("scanner"))
 				return "Black button to your right facing north at 2307, 16, 2065. Scan empty-handed. Five minutes to reach the west console.";

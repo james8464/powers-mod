@@ -126,6 +126,10 @@ final class WatchSignal {
 		var d=q.position().subtract(p.position());
 		int sector=Math.floorMod((int)Math.round(Math.atan2(d.x,-d.z)*4/Math.PI),8);
 		String bearing=d.horizontalDistance()<3?"nearby":DIRECTIONS[sector];
+		if (data.realmMemories().contains(ScarletRestart.ECHO)) {
+			String pulse=q.getHealth()<=q.getMaxHealth()*.25F?"failing":q.getHealth()<q.getMaxHealth()?"wounded":"steady";
+			bearing+=" · pulse "+pulse;
+		}
 		say(p,q.getName().getString()+" · "+bearing+", "+Math.round(d.length())+" blocks"+(d.y>5?", above you.":d.y< -5?", below you.":"."));
 		BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,1.2F);
 	}
