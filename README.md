@@ -158,6 +158,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Rose Exchange](docs/quality/scarlet-wood.md#rose-exchange)** · Bring the visor reading west from the lift to **2196, 93, 2100**. Use the centre of the rose with an empty main hand and redstone dust offhand. The watches intercept twelve hostile mob shots shared by everyone in range over two minutes. Player fire still gets through.
 
+**[Glass Keep and Twin Veil](docs/quality/scarlet-wood.md#glass-keep)** · After tuning the watches, take a spyglass northeast of the lift. Take the quiet crossing at **2328, 132, 1963**. Walk through the prison arch to the visor in two minutes without sprinting, flying or getting hurt. The reward lets you conceal yourself and one willing partner for twelve seconds.
+
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
 **The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.

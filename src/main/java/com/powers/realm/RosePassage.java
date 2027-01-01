@@ -36,6 +36,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final String ROUTE="rose_passage";
 
 	enum Path {
+		QUIET(com.powers.realm.worldgen.Mire.LANDING,Blocks.LODESTONE,"The Hush · Two minutes. Walk north under the arch without sprinting, flying or taking damage. Spyglass offhand on the visor or here to return."),
+		KEEP(com.powers.realm.worldgen.LensHill.EYE,Blocks.LODESTONE,"Glass Keep · The air settles."),
 		MIRE(com.powers.realm.worldgen.Mire.LANDING,Blocks.LODESTONE,"The Hush · Follow the pale stones north. Read the visor with your compass offhand. Touch this stone empty-handed to return."),
 		COIL(ScarletRestart.BENCH,Blocks.LODESTONE,"The Red Sun · South to the lift. The Rose Exchange stands west of the lodge at 2196, 93, 2100."),
 		UNDERCROFT(ScarletRestart.BOTTOM,Blocks.LODESTONE,"Scarlet Wood · Follow the bridge north to the containment doors."),
@@ -121,6 +123,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.QUIET || path==Path.KEEP) return QuietCrossing.intact(player,source,path);
 		if (path==Path.MIRE || path==Path.COIL || path==Path.UNDERCROFT || path==Path.HEADHOUSE) return ScarletRestart.intact(player,source,path);
 		var level=player.level();
 		if (path==Path.DOWN || path==Path.UP || path==Path.BEFORE || path==Path.AFTER) return Vanished.intact(player,source,path);
@@ -169,7 +172,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case COIL, BEFORE, HEADHOUSE -> 0;
+			case KEEP, COIL, BEFORE, HEADHOUSE -> 0;
 			case UP, SEA, VAULT, ARCHIVE -> -90;
 			case CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
@@ -193,7 +196,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 			return;
 		}
 		p.resetFallDistance();
-		BeaconRescue.sound(p,at,SoundEvents.AMETHYST_BLOCK_CHIME,.73F);
+		if (path==Path.QUIET || path==Path.KEEP) QuietCrossing.arrive(p,path==Path.QUIET);
+		else BeaconRescue.sound(p,at,SoundEvents.AMETHYST_BLOCK_CHIME,.73F);
 		var line=path==Path.GLEN ? GlenFlock.guide(PlayerPowers.get(p).realmMemories()) : path.arrival;
 		p.sendSystemMessage(Component.literal(line).withColor(0xFFC2DC));
 	}

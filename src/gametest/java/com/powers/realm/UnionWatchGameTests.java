@@ -53,6 +53,62 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest(maxTicks=300)
+	public void silentWalkChecksTheGateThenVeilsAWillingPartner(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var q=RiteTestPilot.survival(h);
+		var eye=com.powers.realm.worldgen.LensHill.EYE;
+		var landing=com.powers.realm.worldgen.Mire.LANDING;
+		var altar=ScarletRestart.ALTAR;
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		stand(p,level,eye.above(),180);
+		level.getChunkAt(landing);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.SPYGLASS));
+		var data=PlayerPowers.get(p);
+		stay(h,p,eye,"Skipped the four watches");
+		data.discoverRealmMemory(ScarletScreen.MEMORY);
+		cross(h,p,eye,landing);
+		stand(p,level,altar.above(),180);
+		stay(h,p,altar,"Visor moved player");
+		h.assertTrue(!data.realmMemories().contains(QuietCrossing.MEMORY),"Skipped the entry arch");
+		stand(p,level,landing.above(),180);
+		cross(h,p,landing,eye);
+		cross(h,p,eye,landing);
+		stand(p,level,new BlockPos(3200,72,2126),180);
+		h.startSequence().thenExecuteAfter(2,()->{
+			stand(p,level,altar.above(),180);
+			p.setSprinting(true);
+			stay(h,p,altar,"Sprinting moved the player");
+			h.assertTrue(!data.realmMemories().contains(QuietCrossing.MEMORY),"Sprinting did not break the walk");
+			p.setSprinting(false);
+			stand(p,level,landing.above(),180);
+			cross(h,p,landing,eye);
+			cross(h,p,eye,landing);
+			stand(p,level,new BlockPos(3200,72,2126),180);
+		}).thenExecuteAfter(2,()->{
+			stand(p,level,altar.above(),180);
+			stay(h,p,altar,"Visor moved player");
+			h.assertTrue(data.realmMemories().contains(QuietCrossing.MEMORY),"Walk did not register");
+			stand(q,level,altar.east(2).above(),180);
+			p.setItemInHand(MAIN_HAND,new ItemStack(Items.ECHO_SHARD));
+			p.setShiftKeyDown(true);
+			q.setItemInHand(OFF_HAND,new ItemStack(Items.SPYGLASS));
+			var use=UseItemCallback.EVENT.invoker();
+			use.interact(p,level,MAIN_HAND);
+			h.assertTrue(p.hasEffect(MobEffects.INVISIBILITY) && !q.hasEffect(MobEffects.INVISIBILITY),"Veiled a bystander or missed caster");
+			p.removeEffect(MobEffects.INVISIBILITY);
+			q.setShiftKeyDown(true);
+			use.interact(p,level,MAIN_HAND);
+			h.assertTrue(!p.hasEffect(MobEffects.INVISIBILITY),"Ignored recovery");
+			data.setCooldown(QuietCrossing.REUSE,0);
+			use.interact(p,level,MAIN_HAND);
+			h.assertTrue(q.hasEffect(MobEffects.INVISIBILITY) && p.hasEffect(MobEffects.INVISIBILITY),"Partner missed the veil");
+			h.assertTrue(PlayerPowers.get(q).cooldownReadyAt(QuietCrossing.REUSE)>level.getGameTime(),"Partner can chain casts");
+		}).thenSucceed();
+	}
+
 	@GameTest
 	public void roseExchangeSharesTwelveShotsAndKeepsPlayerArrows(GameTestHelper h) {
 		var level=middleworld(h);

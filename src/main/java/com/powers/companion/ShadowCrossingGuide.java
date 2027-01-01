@@ -30,10 +30,12 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("glass keep") || q.contains("twin veil") || q.contains("silent crossing")
+				|| q.contains("quiet crossing") || q.contains("orchard stairs")) return Topic.GLASS_KEEP;
 		if (q.contains("rose exchange") || q.contains("rose court") || q.contains("retune the watches")
 				|| q.contains("defend scarlet wood") || q.contains("relay hall")) return Topic.EXCHANGE;
 		if (q.contains("the hush") || q.contains("prison tree") || q.contains("mire visor") || q.contains("red sun") || q.contains("scarlet lift") || q.contains("scarlet core")
@@ -53,6 +55,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (next && Math.abs(x-2328)<52 && z>=1929 && z<=2065 && y>=83) return Topic.GLASS_KEEP;
 		if (Math.abs(x-2196)<28 && z>2054 && z<2116 && y>=92 && y<168
 				&& (next || q.contains("dial") || q.contains("how do i use"))) return Topic.EXCHANGE;
 		if ((next || q.matches("(which button|which one|left or right|where is the scanner|how do (i|we) get out)[?!. ]*"))
@@ -111,6 +114,14 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.GLASS_KEEP) {
+			if (log.contains("scarlet_quiet_return") && !ShadowFieldGuide.normalize(question).contains("where"))
+				return "Crouch and use an echo shard with a spyglass offhand. One ally can crouch within four blocks with a spyglass offhand. Twelve seconds. Hide your armour.";
+			if (!log.contains("scarlet_exchange")) return "Tune the Rose Exchange first. The dial is west of the lodge at 2196, 93, 2100.";
+			if (middle && Math.abs(x-3200)<75 && z>=2080 && z<2290)
+				return "Walk through the lower arch. No sprinting, flight or hits. Within two minutes touch the visor at 3200, 83, 2106 with a spyglass offhand.";
+			return "Take the orchard stairs northeast of the lift. Spyglass offhand, empty hand on the eye at 2328, 132, 1963.";
+		}
 		if (topic==Topic.EXCHANGE) {
 			if (!log.contains("scarlet_four_watches")) return "The Rose Exchange needs four signatures. Wake the four rooftop watches in Scarlet Wood.";
 			if (!log.contains("scarlet_sun_online")) return "Go behind the lodge. Restart the Red Sun below the lift before you touch that dial.";

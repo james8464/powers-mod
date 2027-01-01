@@ -53,4 +53,16 @@ class ScarletWoodTest {
 		assertTrue(com.powers.realm.ScarletScreen.inside(ExchangeRoad.DIAL));
 		for(var post:WoodWatch.values()) assertTrue(com.powers.realm.ScarletScreen.inside(post.lever));
 	}
+	@Test void orchardStepsStayOnGradeAcrossEveryTurn() {
+		assertEquals(132,ScarletWood.grade(24,-149));
+		int y=132;
+		for(int b=14;b<=101;b++) {
+			int height=LensStair.height(b);
+			assertTrue(y==height || y==height+1);
+			for(int dx=-3;dx<=3;dx++)
+				assertEquals(height,ScarletWood.grade(24+LensStair.axis(b)+dx,b-149),"stair "+b);
+			y=height;
+		}
+		assertEquals(83,y);
+	}
 }

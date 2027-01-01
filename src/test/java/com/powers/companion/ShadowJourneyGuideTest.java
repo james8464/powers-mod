@@ -41,6 +41,8 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
+		assertEquals(Topic.GLASS_KEEP,topic("How do I use Twin Veil?"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.GLASS_KEEP,"What now?",List.of("scarlet_exchange"),true,3200,72,2266).contains("arch"));
 		assertEquals(Topic.EXCHANGE,topic("How do I retune the watches?"));
 		assertEquals(Topic.EXCHANGE,nearby("How do I use this dial?",2196,94,2100));
 		assertTrue(ShadowCrossingGuide.answer(Topic.EXCHANGE,"What now?",List.of("scarlet_four_watches","scarlet_sun_online"),true,2196,94,2100).contains("visor"));

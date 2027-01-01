@@ -72,7 +72,7 @@ public final class ScarletScreen {
 		ACTIVE.put(level,new ScarletScreen(now));
 		if (data.discoverRealmMemory(MEMORY)) {
 			PowersPackets.syncTo(p);
-			say(p,"An old log matches the pulse. Before he built the sun, the apprentice heard that same voice in chains beneath the sea.");
+			say(p,"An old log matches the pulse. Before he built the sun, the apprentice heard that same voice in chains beneath the sea. Take a spyglass to Glass Keep, up the orchard steps northeast of the lift.");
 		}
 		for (var q:level.players()) if (inside(q.blockPosition())) {
 			BeaconRescue.sound(q,q.position(),SoundEvents.BELL_RESONATE,.86F);

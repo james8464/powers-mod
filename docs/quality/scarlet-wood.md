@@ -157,3 +157,29 @@ At the top of the lift, take the stone steps west past the fountain. The clock a
 ![The aerial above the roof](scarlet-wood/aerial.jpg)
 ![The forecourt dial](scarlet-wood/dial.jpg)
 ![The fountain on the climb west](scarlet-wood/fountain.jpg)
+
+## Glass Keep
+
+The west tower kept time. The east tower watched the sky. Between them, the keeper made a third instrument to show the watchers exactly what they expected to see. To pass the sleeping visor, you must give it an empty road.
+
+1. Tune [Rose Exchange](#rose-exchange) once. The defense can expire before you leave. Bring a spyglass and an echo shard.
+2. Go northeast from the surface lift. The orchard stair starts at **2328, 83, 2064**. Follow the seven flights into the central hall. Put the spyglass in your off hand, leave your main hand empty and touch the floor stone at **2328, 132, 1963**.
+3. You have **two minutes** in the Hush. Walk north. Stay on foot, avoid damage and keep sprint off. Pass through the centre of the lower arch at ground level. Look for the message about the writing fading. Climb the red stairs and touch the visor stone at **3200, 83, 2106** with the spyglass still offhand. The compass reads the earlier clue instead.
+4. If the walk fails, return south to **3200, 71, 2266**. Touch the landing with the spyglass offhand to return to Glass Keep. Put the spyglass away to return to the Red Sun instead. Each player completes their own walk.
+
+### Twin Veil
+
+Crouch and use an **echo shard** in the air with a **spyglass offhand**. Keep both items. The nearest eligible companion within four blocks can join by crouching in sight with a spyglass offhand. Use the same team or both play without teams. Recent combat between you prevents sharing.
+
+Both players receive twelve seconds of vanilla invisibility and a one-minute cooldown. Armour and held items still show. A player who already has invisibility keeps their original effect. Amethyst and protection rules apply.
+
+To test consent, have a second player stand upright beside you while carrying the spyglass. Only you should disappear. After the cooldown, repeat while both crouch. Have the companion drink milk and try casting immediately. The cooldown should still hold.
+
+![The hilltop keep and both towers](scarlet-wood/keep.jpg)
+![The seven flights through the orchard](scarlet-wood/climb.jpg)
+![The entrance between the flowering trees](scarlet-wood/threshold.jpg)
+![The gold eye above the central hall](scarlet-wood/eye.jpg)
+![Inside the hall](scarlet-wood/nave.jpg)
+![The western library](scarlet-wood/stacks.jpg)
+![The east tower](scarlet-wood/eastern.jpg)
+![The keep at dusk from the lift road](scarlet-wood/skyline.jpg)
