@@ -3,6 +3,7 @@ package com.powers.realm;
 import com.powers.fx.PowerFx;
 import com.powers.realm.worldgen.RealmAtlas;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +17,12 @@ final class SignalRecovery {
 	static final BlockPos CONSOLE=new BlockPos(77,119,-4536);
 	static final BlockPos PLATE=new BlockPos(79,119,-4534);
 	private static final BlockPos RECORD=new BlockPos(82,119,-4536);
-	private static final String NOTE="Night register, year 103. Our clock kept the archivist alive. A paper cut stayed open for a month. We built the second circuit above the stacks so she could turn the pages again.";
+	private static final String NOTE="Night register · Year 103\n"
+			+"The clock has kept our archivist alive for a century. The cut on her thumb is a month old.\n"
+			+"We built a second circuit above the stacks. I was reaching for the switch when she took my hand. "
+			+"She wanted to know whose memories she would wake up with.\n"
+			+"I took the spare coil out. She gave the signal herself.\n"
+			+"Morning shift · She turned six pages. She corrected my spelling on three.";
 	private static final BlockPos LAMP=PLATE.below();
 	private static final String HOW="Stand on the black plate. Use one redstone dust on the copper to mend up to four hearts. Crouch to let a friend treat you.";
 
@@ -37,7 +43,11 @@ final class SignalRecovery {
 		if (!(player instanceof ServerPlayer operator)) return true;
 		if (!operator.isWithinBlockInteractionRange(pos,0) || !FerrymanGuard.present(operator)
 				|| !TideKeeper.ready(operator,pos)) return true;
-		if (held.isEmpty()) return hint(operator,RECORD.equals(pos) ? NOTE : HOW);
+		if (held.isEmpty()) {
+			// Long entries need wrapping and scrollback. Only send them to the reader.
+			operator.sendSystemMessage(Component.literal(RECORD.equals(pos) ? NOTE : HOW).withColor(0xFFDAAB));
+			return true;
+		}
 		var plate=level.getBlockState(PLATE);
 		var lamp=level.getBlockState(LAMP);
 		if (!plate.is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE) || !plate.getValue(BlockStateProperties.POWERED)

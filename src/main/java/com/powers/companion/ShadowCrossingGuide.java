@@ -34,7 +34,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
+		if (q.contains("night register") || q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
 			return Topic.RECOVERY;
 		return SHIP.matcher(q).find() ? Topic.SHIP : CROSSING.matcher(q).find() ? Topic.CROSSING : WARD.matcher(q).find() ? Topic.WARD
 				: HUNT.matcher(q).find() ? Topic.HUNT
@@ -45,7 +45,7 @@ final class ShadowCrossingGuide {
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
 		if (inLoft(x,y,z) && (next || VISIT.matcher(q).matches() || q.matches(
-				"(?:why (?:is it dark|isn't it working)|what does it cost|where is the (?:plate|copper|console))[?!. ]*")))
+				"(?:why (?:is it dark|isn't it working)|what does it cost|where is the (?:plate|copper|console|register|lectern))[?!. ]*")))
 			return Topic.RECOVERY;
 		if (aboard(x,y,z) && q.matches("(?:what do (?:i|we) do with (?:this|the) (?:stone|cobblestone)|which (?:window|brick|pane))[?!. ]*")) return Topic.SHIP;
 		if ((StillwaterHollow.weight(x,z)>.01 || x>=-4361 && x< -4299 && z>=-586 && z< -487 && y>=46 && y<76)
@@ -72,6 +72,11 @@ final class ShadowCrossingGuide {
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
 		if (topic==Topic.RECOVERY) {
+			String q=normalize(question);
+			if (q.contains("register") || q.contains("lectern")) {
+				if (!middle || !inLoft(x,y,z)) return "Emberwatch. Take the red stripe east across the Signal School roof. The night register is behind the machine in the recovery loft.";
+				return "Behind the red glass, at 82, 119, -4536. Touch the empty lectern with both hands empty. Read the morning shift’s entry. That’s how I know she came back.";
+			}
 			if (!middle || !inLoft(x,y,z)) return "Emberwatch. Climb the Signal School to the roof and follow the red line east. Bring redstone dust. Leave the amethyst behind.";
 			return "One patient on the plate. Crouch for an ally’s help, or do it yourself. Use one redstone dust on the copper beside the brewing stand. Four hearts at most. Keep the ward below quiet.";
 		}

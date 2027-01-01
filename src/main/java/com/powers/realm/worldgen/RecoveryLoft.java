@@ -3,6 +3,7 @@ package com.powers.realm.worldgen;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** A red-glass operating theatre on the east relay walk, above the reading room. */
 final class RecoveryLoft {
@@ -166,9 +167,6 @@ final class RecoveryLoft {
 			p.put(19,33,s,CUT);
 			p.box(19,34,s,19,36,s,WHITE);
 			p.box(18,37,s,18,40,s,Blocks.IRON_CHAIN);
-			p.box(15,33,s*4,19,33,s*4,Blocks.STRIPPED_SPRUCE_WOOD);
-			p.put(15,34,s*4,Blocks.LANTERN);
-			p.put(19,34,s*4,Blocks.POTTED_POPPY);
 		}
 		p.put(19,33,0,Blocks.REDSTONE_LAMP);
 		p.box(19,34,0,19,35,0,GLASS);
@@ -182,6 +180,59 @@ final class RecoveryLoft {
 		p.box(22,33,2,22,34,4,Blocks.BOOKSHELF);
 		p.put(22,35,2,Blocks.LANTERN);
 		p.box(20,33,-1,21,33,1,Blocks.CARPET.red());
-		for (int x=16;x<=18;x++) p.stair(x,33,3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+		fixtures(p);
+	}
+
+	private static void fixtures(KingdomLot p) {
+		// Wash up at the north window. The sterile tray and linen press flank the bowl.
+		p.box(14,33,-4,14,36,-4,OAK);
+		p.box(15,33,-4,19,33,-4,WHITE);
+		p.put(15,33,-4,COPPER);
+		p.state(16,33,-4,Blocks.WATER_CAULDRON.defaultBlockState()
+				.setValue(BlockStateProperties.LEVEL_CAULDRON,3));
+		p.put(17,34,-4,Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
+		p.put(18,33,-4,COPPER);
+		p.put(18,34,-4,Blocks.FLOWER_POT);
+		p.put(19,34,-4,Blocks.POTTED_FERN);
+		p.box(20,33,-4,20,34,-4,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.put(20,35,-4,Blocks.WOOL.white());
+		p.put(20,36,-4,Blocks.CARPET.red());
+		p.box(14,37,-4,20,37,-4,OAK);
+		for (int x:new int[]{15,19}) {
+			p.corbel(x,36,-4,Blocks.DARK_OAK_STAIRS,x==15?Direction.WEST:Direction.EAST);
+		}
+		p.put(17,36,-4,Blocks.IRON_CHAIN);
+		p.hanging(17,35,-4);
+
+		// A worn runner under the waiting bench, a single flower at the window.
+		p.box(15,32,3,19,32,4,Blocks.SPRUCE_PLANKS);
+		p.box(16,33,2,18,33,2,Blocks.CARPET.red());
+		for (int x=16;x<=18;x++) {
+			p.stair(x,33,3,Blocks.DARK_OAK_STAIRS,Direction.SOUTH);
+			p.put(x,33,4,OAK);
+			p.put(x,34,4,Blocks.WOOL_SLAB.red());
+		}
+		for (int x:new int[]{15,19}) {
+			p.put(x,33,3,Blocks.SPRUCE_SLAB);
+			p.put(x,33,4,OAK);
+		}
+		p.put(15,34,4,Blocks.POTTED_POPPY);
+		p.put(19,34,4,Blocks.LANTERN);
+
+		// Two timber ties with knee braces. A copper collar marks each king post.
+		for (int x:new int[]{15,21}) {
+			p.box(x,38,-4,x,38,4,OAK);
+			p.box(x,39,0,x,42,0,Blocks.STRIPPED_SPRUCE_WOOD);
+			p.put(x,38,0,COPPER);
+			for (int s:SIDES) {
+				p.put(x,37,4*s,OAK);
+				p.corbel(x,37,3*s,Blocks.DARK_OAK_STAIRS,s>0?Direction.SOUTH:Direction.NORTH);
+				p.put(x,39,3*s,OAK);
+				p.put(x,40,2*s,OAK);
+				p.put(x,41,s,OAK);
+				p.put(x,37,2*s,Blocks.IRON_CHAIN);
+				p.hanging(x,36,2*s);
+			}
+		}
 	}
 }

@@ -51,6 +51,17 @@ class NorthPassTest {
 		assertTrue(walk.contains(new BlockPos(69,54,-318)),"Assistant");
 		assertTrue(at(71,55,-318).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
 		assertTrue(at(69,55,-320).is(Blocks.CHISELED_COPPER.waxed().unaffected()));
+		assertTrue(at(69,55,-322).is(Blocks.WATER_CAULDRON));
+		assertEquals(3,at(69,55,-322).getValue(BlockStateProperties.LEVEL_CAULDRON));
+		assertNull(at(69,57,-314),"Backrest covers window");
+		assertTrue(walk.contains(new BlockPos(69,54,-321)),"Wash basin");
+		assertTrue(walk.contains(new BlockPos(70,54,-316)),"Waiting bench");
+		assertTrue(walk.contains(new BlockPos(74,54,-319)),"Night register");
+		for(int x : new int[]{68,74}) {
+			assertTrue(at(x,60,-318).is(Blocks.CHISELED_COPPER.waxed().unaffected()));
+			for(int side : new int[]{-1,1})
+				assertTrue(at(x,58,-318+side*2).is(Blocks.LANTERN));
+		}
 		assertTrue(walk.contains(new BlockPos(57,46,-314)),"No way out of the ward");
 		assertTrue(at(58,47,-314).is(Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE));
 		assertTrue(open(new BlockPos(58,48,-314)));

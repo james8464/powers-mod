@@ -41,6 +41,11 @@ class ShadowJourneyGuideTest {
 
 	@Test
 	void recoveryAdviceBelongsToTheUpperRoom() {
+		assertEquals(Topic.RECOVERY,topic("How do I read the night register?"));
+		assertEquals(Topic.RECOVERY,nearby("Where is the lectern?",79,119,-4534));
+		assertFalse(nearby("Where is the lectern?",79,111,-4534)==Topic.RECOVERY);
+		assertTrue(ShadowCrossingGuide.answer(Topic.RECOVERY,"Where is the lectern?",List.of(),true,79,119,-4534).contains("both hands empty"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.RECOVERY,"Where is the night register?",List.of(),false,79,119,-4534).contains("Signal School"));
 		assertEquals(Topic.RECOVERY,topic("Where is the recovery loft?"));
 		assertEquals(Topic.RECOVERY,nearby("How can I heal my friend?",77,119,-4534));
 		assertFalse(nearby("How can I heal my friend?",66,111,-4530)==Topic.RECOVERY);

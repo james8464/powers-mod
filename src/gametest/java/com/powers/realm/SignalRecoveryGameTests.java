@@ -1,6 +1,7 @@
 package com.powers.realm;
 
 import com.powers.PowersMod;
+import com.powers.gametest.BossControlResponseGameTests;
 import com.powers.gametest.RiteTestPilot;
 import com.powers.power.AmethystDampening;
 import com.powers.protection.PowerProtectionAdapters;
@@ -41,12 +42,21 @@ public final class SignalRecoveryGameTests {
 		whenReady(h,level,()->{
 			var patient=visitor(h,level,PLATE);
 			patient.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			var reader=BossControlResponseGameTests.capture(patient);
+			var bystander=BossControlResponseGameTests.capture(visitor(h,level,AISLE.west()));
 			var desk=PLATE.offset(3,0,-2);
 			patient.setPos(Vec3.atBottomCenterOf(PLATE.east(2)));
 			var read=new BlockHitResult(Vec3.atCenterOf(desk),Direction.WEST,desk,false);
 			h.assertTrue(UseBlockCallback.EVENT.invoker().interact(patient,level,MAIN_HAND,read)==InteractionResult.SUCCESS,
 					"Missing night register");
 			patient.setPos(Vec3.atBottomCenterOf(PLATE));
+			h.assertTrue(tap(patient),"Missing console instructions");
+			for (String text:List.of("Night register","Morning shift","Stand on the black plate")) {
+				h.assertTrue(reader.stream().anyMatch(m->!m.overlay() && m.content().getString().contains(text)),
+						"Reader cannot scroll back to "+text);
+				h.assertTrue(bystander.stream().noneMatch(m->m.content().getString().contains(text)),
+						"Shared a private reading with the room");
+			}
 			patient.setItemInHand(MAIN_HAND,new ItemStack(Items.REDSTONE,2));
 			press(h,level,patient);
 			patient.setHealth(patient.getMaxHealth()-1);

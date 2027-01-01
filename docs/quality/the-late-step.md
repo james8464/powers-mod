@@ -146,7 +146,13 @@ In a fresh Middleworld, climb the Signal School in Emberwatch. Pass the ward and
 | --- | --- |
 | ![A clear path to the treatment plate](the-late-step/loft-machine.jpg) | ![The operating console seen from the plate](the-late-step/loft-on.jpg) |
 
-Behind the machine, use the empty lectern at **82, 119, −4536** with both hands empty to read the night register. A book placed there takes precedence. Ask Shadow “Where is the recovery loft?” or, once inside, “How can I heal my friend?”
+Use the freestanding copper block at the end of the brewing bench. The copper set into the wall beside the basin is part of the washstand.
+
+| South window | Behind the machine |
+| --- | --- |
+| ![Red wool on the waiting bench](the-late-step/loft-seat.jpg) | ![The register beside the shelves](the-late-step/loft-register.jpg) |
+
+Use the empty lectern at **82, 119, −4536** with both hands empty to read the night register. Both the register and the empty-hand instructions at the copper console stay in your chat history. A book placed there takes precedence. Ask Shadow “Where is the night register?” or, once inside, “How can I heal my friend?”
 
 For a quick test with commands enabled, use a Survival player below full health.
 

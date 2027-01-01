@@ -232,7 +232,7 @@ Enter the first shop on the west side of the south road, about 102 blocks south 
 | Nightglass | Clockmaker’s bench | Celestial globes and a brass telescope |
 | Irisfall | Printing room | A weaving hall under a curved tea house roof |
 
-**[The recovery loft](docs/quality/the-late-step.md#the-recovery-loft)** · Follow the red stripe east from the Signal School roof. Stand on the black plate at **79, 119, −4534**. Use one redstone dust on the copper beside the brewing stand to recover up to four hearts, or crouch to let a friend treat you.
+**[The recovery loft](docs/quality/the-late-step.md#the-recovery-loft)** · Follow the red stripe east from the Signal School roof. Stand on the black plate at **79, 119, −4534**. Use one redstone dust on the copper beside the brewing stand to recover up to four hearts, or crouch to let a friend treat you. With both hands empty, use the lectern behind the machine at **82, 119, −4536** to read the archivist’s night register in private chat.
 
 **[The island crossing](docs/quality/the-late-step.md#the-island-crossing)** · Take a boat beneath the Coppercross bridge at Z −4531. In Emberwatch, the [Signal School’s floor lamps](docs/quality/the-late-step.md#the-ward-indicator) show when the ward reaches the stairs.
 
