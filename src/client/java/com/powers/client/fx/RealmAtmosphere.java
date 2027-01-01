@@ -268,13 +268,17 @@ public enum RealmAtmosphere {
 	// the sheet, with a soft falloff inside the camera fog and no change to collision.
 	private static void silvering(VertexConsumer out, Vec3 eye, double opacity, int sides, float light) {
 		double y=StillSea.PLANE-.045-eye.y;
-		Vec3 centre=new Vec3(0,y,0), far=new Vec3(47,y,0), near=new Vec3(26,y,0);
-		int hue = ARGB.srgbLerp(light, 0x122e63, 0xfff7e5);
-		double edge = opacity * (95 + light * 128);
+		Vec3 centre=new Vec3(0,y,0), far=new Vec3(47,y,0), near=new Vec3(12,y,0);
+		int hue = ARGB.srgbLerp(light, 0x9bcbf0, 0xfff7e5);
+		// At a grazing angle the sheet catches more sky. Directly below the
+		// viewer, leave the reflected player and the lesson markers legible.
+		int deep = ARGB.srgbLerp(light, 0x1d488a, 0xfff7e5);
+		double centreAlpha = opacity * (98 + light * 20);
+		double edge = opacity * (164 + light * 59);
 		for (int i=1;i<=sides;i++) {
 			double a=i*2*Math.PI/sides,x=Math.cos(a),z=Math.sin(a);
-			Vec3 inner=new Vec3(x*26,y,z*26),outer=new Vec3(x*47,y,z*47);
-			quad(out,centre,near,inner,centre,hue,opacity*118,edge,edge,opacity*118);
+			Vec3 inner=new Vec3(x*12,y,z*12),outer=new Vec3(x*47,y,z*47);
+			gradient(out, centre, near, inner, centre, deep, hue, centreAlpha, edge, edge, centreAlpha);
 			quad(out,near,far,outer,inner,hue,edge,0,0,edge);
 			far=outer;
 			near=inner;
@@ -286,7 +290,7 @@ public enum RealmAtmosphere {
 	private static void fogBank(VertexConsumer out, Vec3 eye, double time, double opacity, boolean high, float light) {
 		double radius = high ? 36 : 43;
 		double height = StillSea.PLANE + (high ? 6.25 : 1.35) - eye.y;
-		double density = opacity * (high ? 21 + light * 54 : 70 + light * 205);
+		double density = opacity * (high ? 39 + light * 36 : 121 + light * 154);
 		int hue = high ? ARGB.srgbLerp(light, 0xf1faff, 0xa5cdf6) : ARGB.srgbLerp(light, 0xdcefff, 0xfff9ec);
 		var upper = new Vec3(0, high ? 2.4 + light * 16 : 5.6, 0);
 		var lower = new Vec3(0, high ? -2 - light * 3 : -5 - light * 6, 0);
@@ -353,14 +357,19 @@ public enum RealmAtmosphere {
 
 	private static void quad(VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb,
 			double aa, double ab, double ac, double ad) {
-		point(out, a, rgb, aa);
-		point(out, b, rgb, ab);
-		point(out, c, rgb, ac);
-		point(out, d, rgb, ad);
-		point(out, d, rgb, ad);
-		point(out, c, rgb, ac);
-		point(out, b, rgb, ab);
-		point(out, a, rgb, aa);
+		gradient(out, a, b, c, d, rgb, rgb, aa, ab, ac, ad);
+	}
+
+	private static void gradient(VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int inner, int outer,
+			double aa, double ab, double ac, double ad) {
+		point(out, a, inner, aa);
+		point(out, b, outer, ab);
+		point(out, c, outer, ac);
+		point(out, d, inner, ad);
+		point(out, d, inner, ad);
+		point(out, c, outer, ac);
+		point(out, b, outer, ab);
+		point(out, a, inner, aa);
 	}
 
 	private static void point(VertexConsumer out, Vec3 p, int color, double alpha) {

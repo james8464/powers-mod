@@ -3,7 +3,10 @@ package com.powers.realm.worldgen;
 import com.powers.StillMirrorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -34,18 +37,56 @@ public final class SeaDesk {
 		} else if (board && offset==2) {
 			// Only the four contact cells replace glass. Solid shoes keep the whole
 			// surface walkable if a chair or a post is later removed.
-			pair(land,x,PLANE,z,Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState());
-			pair(land,x,PLANE+1,z,Blocks.BIRCH_FENCE.defaultBlockState());
+			pair(land,x,PLANE,z,Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+			pair(land,x,PLANE+1,z,Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState());
 		} else land.state(x,PLANE-1,z,StillMirrorBlock.surface());
 
 		if (board) {
-			var image=StillMirrorBlock.reflection(StillMirrorBlock.fragment(Blocks.OAK_PLANKS));
-			for (int y=PLANE+2;y<=PLANE+5;y++) {
-				land.put(x,y,z,Blocks.OAK_PLANKS);
-				land.state(x,2*PLANE-1-y,z,image);
+			// A single surviving oak key in a slate panel. Its position is also
+			// used by the old plain boards, so both generations can offer the lesson.
+			if (offset==1) {
+				var brace=Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING,
+						z<BOARD.getZ()?Direction.NORTH:Direction.SOUTH);
+				land.state(x,PLANE+1,z,brace.setValue(StairBlock.HALF,Half.TOP));
+				land.state(x,PLANE-2,z,brace);
+			}
+			if (offset==2) {
+				pairBlock(land,x,z,2,Blocks.STRIPPED_DARK_OAK_WOOD);
+				pairBlock(land,x,z,3,Blocks.BOOKSHELF);
+				pairBlock(land,x,z,4,Blocks.BOOKSHELF);
+				pairBlock(land,x,z,5,Blocks.STRIPPED_DARK_OAK_WOOD);
+			} else {
+				pairBlock(land,x,z,2,Blocks.STRIPPED_SPRUCE_WOOD);
+				pairBlock(land,x,z,3,offset==0?Blocks.OAK_PLANKS:Blocks.DARK_PRISMARINE);
+				pairBlock(land,x,z,4,Blocks.DARK_PRISMARINE);
+				pairBlock(land,x,z,5,Blocks.STRIPPED_SPRUCE_WOOD);
+				pairBlock(land,x,z,6,offset==0?Blocks.SEA_LANTERN:Blocks.STRIPPED_DARK_OAK_WOOD);
+			}
+			cap(land,x,z,offset==2?6:7,Blocks.DARK_OAK_SLAB);
+		} else if (x==BOARD.getX()+1 && offset<=2) {
+			// A divided chalk rail leaves a clear ray to the oak from either seat.
+			if (offset>0) cap(land,x,z,2,Blocks.SPRUCE_SLAB);
+			if (offset==2) {
+				pairBlock(land,x,z,5,Blocks.CHISELED_STONE_BRICKS);
+				cap(land,x,z,6,Blocks.DARK_OAK_SLAB);
+			} else if (offset==1) {
+				cap(land,x,z,6,Blocks.SPRUCE_SLAB);
+			} else {
+				pairBlock(land,x,z,5,Blocks.OCHRE_FROGLIGHT);
+				cap(land,x,z,7,Blocks.DARK_OAK_SLAB);
 			}
 		}
 		return true;
+	}
+
+	private static void pairBlock(RealmLandscape land,int x,int z,int height,Block block) {
+		pair(land,x,PLANE+height,z,block.defaultBlockState());
+	}
+
+	private static void cap(RealmLandscape land,int x,int z,int height,Block slab) {
+		var state=slab.defaultBlockState();
+		land.state(x,PLANE+height,z,state);
+		land.state(x,PLANE-1-height,z,state.setValue(SlabBlock.TYPE,SlabType.TOP));
 	}
 
 	private static void pair(RealmLandscape land,int x,int y,int z,BlockState state) {

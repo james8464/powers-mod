@@ -46,7 +46,7 @@ You can bind more copies at the shelf. A friend can borrow yours, read it and tr
 
 ## Two chairs
 
-Use Waystep to reach the Still Sea, or follow the Middleworld road south past Z 576. Walk west from the return stone to **−60, 65, 920**. The oak board stands on two birch posts.
+Use Waystep to reach the Still Sea, or follow the Middleworld road south past Z 576. Walk west from the return stone to **−60, 65, 920**. Face west. Look for the lamp above a green board between two shelves. With your main hand empty, touch the single oak plank at **−64, 68, 920** to hear the instructions again. In older chunks the same plank sits in a plain oak board on birch posts.
 
 ![The little school at sundown](index-of-night/lake.jpg)
 

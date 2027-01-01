@@ -82,6 +82,12 @@ Use Spectator for elevated viewpoints and Creative or Survival to exercise cross
 
 ## Checking the Still Mirror
 
+| Between the memories | At the landing | Towards White Reach |
+| --- | --- | --- |
+| ![Beds and furnaces in the blue haze](../quality/still-sea/drift.jpg) | ![Reflections meet the animals at their feet](../quality/still-sea/pair.jpg) | ![The last few fragments above the mirror](../quality/still-sea/crossing.jpg) |
+
+The glass catches pale light at the horizon and deepens to blue underfoot. For a clear view of the change, walk south along X 8, from Z 928 to Z 1256.
+
 Use a new world or an unvisited stretch of the Still Sea. In Creative, run the Still Sea teleport above and look straight down. Move a few blocks sideways. Each bed should line up with a matching inverted bed below the floor. Look for the white pillow and red foot at opposite ends. Return to the landing, then try the following commands with cheats enabled.
 
 ```mcfunction

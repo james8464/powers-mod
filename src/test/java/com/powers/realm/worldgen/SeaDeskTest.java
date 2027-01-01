@@ -1,6 +1,8 @@
 package com.powers.realm.worldgen;
 
 import com.powers.StillMirrorBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,18 +48,27 @@ class SeaDeskTest {
 		assertEquals(new BlockPos(-64,68,920),SeaDesk.BOARD);
 		assertEquals(new BlockPos(-60,65,922),SeaDesk.LEFT);
 		assertEquals(new BlockPos(-60,65,918),SeaDesk.RIGHT);
+		assertTrue(cells.get(SeaDesk.BOARD).is(Blocks.OAK_PLANKS));
+		assertTrue(cells.get(SeaDesk.BOARD.above()).is(Blocks.DARK_PRISMARINE));
+		assertTrue(cells.get(SeaDesk.BOARD.above(3)).is(Blocks.SEA_LANTERN));
 		for (int z=918;z<=922;z++) {
-			for (int y=67;y<=70;y++) {
-				assertTrue(cells.get(new BlockPos(-64,y,z)).is(Blocks.OAK_PLANKS));
-				assertEquals(StillMirrorBlock.reflection(StillMirrorBlock.fragment(Blocks.OAK_PLANKS)),
-						cells.get(new BlockPos(-64,129-y,z)));
-			}
-			if (z==918 || z==922) {
-				assertTrue(cells.get(new BlockPos(-64,66,z)).is(Blocks.BIRCH_FENCE));
-				for (int y=65;y<=66;y++)
-					assertEquals(cells.get(new BlockPos(-64,y,z)),cells.get(new BlockPos(-64,129-y,z)));
+			for (int x=-64;x<=-63;x++) for (int y=65;y<=73;y++) {
+				var pos=new BlockPos(x,y,z);
+				var state=cells.get(pos);
+				if (state==null) {
+					if (y>65) assertNull(cells.get(new BlockPos(x,129-y,z)));
+					continue;
+				}
+				assertTrue(!state.hasBlockEntity(),pos::toString);
+				assertEquals(pos.equals(SeaDesk.BOARD),state.is(Blocks.OAK_PLANKS),pos::toString);
+				var image=state.hasProperty(SlabBlock.TYPE)?state.setValue(SlabBlock.TYPE,SlabType.TOP):state;
+				if (state.hasProperty(StairBlock.HALF)) image=state.setValue(StairBlock.HALF,Half.BOTTOM);
+				assertEquals(image,cells.get(new BlockPos(x,129-y,z)),pos::toString);
 			}
 		}
+		// Stand on the centre line at the seats. No shelf can intercept the use ray.
+		for (int x=-63;x<=-60;x++) for (int y=66;y<=68;y++)
+			assertNull(cells.get(new BlockPos(x,y,920)));
 		for (var pos:new BlockPos[]{SeaDesk.LEFT,SeaDesk.RIGHT}) {
 			var seat=cells.get(pos);
 			assertTrue(seat.is(Blocks.POLISHED_ANDESITE_STAIRS));
