@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -39,6 +41,13 @@ public final class WitnessLessonGameTests {
 		first.discoverRealmMemory(StolenFace.COMPLETE);
 		for (var pos:new BlockPos[]{POST,DESK}) {
 			at(a,pos);
+			if (pos.equals(POST)) {
+				for (var desk:new BlockPos[]{new BlockPos(-7,65,-3134),new BlockPos(-6,65,-3139)}) {
+					h.assertTrue(a.level().getBlockEntity(desk) instanceof LecternBlockEntity lectern
+							&& lectern.hasBook() && lectern.getBook().has(DataComponents.WRITTEN_BOOK_CONTENT),
+							"Missing witness statement at "+desk);
+				}
+			}
 			var clue=pos.equals(POST)?pos.above():pos.east().above();
 			var original=a.level().getBlockState(clue);
 			var mark=a.level().getBlockState(pos);

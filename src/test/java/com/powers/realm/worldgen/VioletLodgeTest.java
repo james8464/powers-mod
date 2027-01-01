@@ -3,6 +3,10 @@ package com.powers.realm.worldgen;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
@@ -17,6 +21,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VioletLodgeTest {
@@ -31,6 +36,36 @@ class VioletLodgeTest {
 			PrismCourt.paint(new KingdomCanvas(2,a,b,(x,y,z,state)->{
 				if (y>=0 && y<=20) HUB.put(new BlockPos(x+14,y,z+71),state);
 			}).finished());
+		}
+	}
+
+	@Test
+	void theClerkAndTheFerrymanTellDifferentStoriesAcrossAChunkBoundary() {
+		var factory=RealmChunkWriterTest.factory();
+		for (var pos:new BlockPos[]{new BlockPos(-7,65,-3134),new BlockPos(-6,65,-3139)}) {
+			var at=new ChunkPos(pos.getX()>>4,pos.getZ()>>4);
+			var chunk=RealmChunkWriterTest.chunk(factory,at);
+			try (var writer=new RealmChunkWriter(chunk)) {
+				new RealmLandscape(RealmAtlas.BETWEEN,at.getMinBlockX(),at.getMinBlockZ(),writer,Blocks.SEA_LANTERN).paint();
+			}
+			var state=chunk.getBlockState(pos);
+			assertTrue(state.is(Blocks.LECTERN) && state.getValue(LecternBlock.HAS_BOOK));
+			var tag=chunk.getBlockEntityNbt(pos);
+			assertNotNull(tag);
+			assertEquals("minecraft:lectern",tag.getStringOr("id",""));
+			assertEquals(0,tag.getIntOr("Page",-1));
+			var stack=tag.getCompoundOrEmpty("Book");
+			assertEquals("minecraft:written_book",stack.getStringOr("id",""));
+			assertEquals(1,stack.getIntOr("count",0));
+			var copy=stack.getCompoundOrEmpty("components")
+					.read("minecraft:written_book_content",WrittenBookContent.CODEC).orElseThrow();
+			assertEquals(pos.getX()==-7 ? "The Ferry Roll" : "Between Bells",copy.title().raw());
+			assertEquals(4,copy.pages().size());
+			assertTrue(copy.resolved());
+			assertTrue(copy.pages().getLast().raw().getString().contains(pos.getX()==-7 ? "map table" : "empty hand"));
+			assertFalse(LodgeBooks.inscribe(new CompoundTag(),state,pos.getX()+1,65,pos.getZ()));
+			assertFalse(LodgeBooks.inscribe(new CompoundTag(),state.setValue(LecternBlock.HAS_BOOK,false),
+					pos.getX(),65,pos.getZ()));
 		}
 	}
 

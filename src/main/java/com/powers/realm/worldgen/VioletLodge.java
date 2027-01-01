@@ -35,7 +35,7 @@ public final class VioletLodge {
 			frame(p);
 			gardenSide(p);
 			stair(p);
-			scriptRoom(p);
+			LodgeBooks.furnish(p);
 			loft(p);
 			roof(p);
 			hearth(p);
@@ -152,36 +152,6 @@ public final class VioletLodge {
 		side.stair(3,4,1,Blocks.SPRUCE_STAIRS,NORTH);
 	}
 
-	private static void scriptRoom(KingdomLot p) {
-		// Retain both reading desks, the cherry counter, ink flower and
-		// paper store of the ferry scribe. Leave the west chair by the fire.
-		p.box(-4,1,-4,-4,3,1,Blocks.BOOKSHELF);
-		p.box(-4,4,-4,-4,4,1,TIE);
-		p.box(-3,1,1,-1,1,1,ROSE);
-		p.put(-3,2,1,Blocks.LANTERN);
-		p.workstation(-1,1,1,FerryTrades.bench(6));
-		p.box(-3,1,-4,1,1,-4,TIE);
-		p.workstation(-2,1,-4,Blocks.CARTOGRAPHY_TABLE);
-		p.put(-3,2,-4,Blocks.FLOWER_POT);
-		p.workstation(0,1,-4,FerryTrades.bench(6));
-		p.workstation(1,1,-4,Blocks.CHEST);
-		p.stair(-2,1,-2,Blocks.OAK_STAIRS,SOUTH);
-		p.box(2,1,-3,2,1,1,Blocks.BARREL);
-		p.box(3,1,-2,3,1,1,Blocks.BARREL);
-		p.put(3,2,0,FerryTrades.good(6));
-		p.put(2,2,-3,Blocks.LANTERN);
-		p.box(2,3,-2,3,3,-2,Blocks.BOOKSHELF);
-		p.workstation(2,3,-1,Blocks.CHERRY_SHELF);
-		p.box(0,1,1,0,1,4,Blocks.CARPET.purple());
-		p.box(-1,1,3,-1,1,4,Blocks.CARPET.white());
-		p.stair(-3,1,4,Blocks.OAK_STAIRS,SOUTH);
-		p.box(-3,4,-2,2,4,-2,BEAM);
-		p.box(-3,4,2,2,4,2,BEAM);
-		p.hanging(-1,3,-2);
-		p.hanging(1,3,2);
-		p.corbel(-3,3,2,BRACE,WEST);
-	}
-
 	private static void loft(KingdomLot p) {
 		var blanket=Blocks.BED.orange().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,NORTH);
 		p.c.state(-1,6,-4,blanket.setValue(BlockStateProperties.BED_PART,BedPart.HEAD));
@@ -207,6 +177,30 @@ public final class VioletLodge {
 			p.corbel(-4,8,z,BRACE,WEST);
 			p.corbel(2,8,z,BRACE,EAST);
 		}
+		// Paired jambs support a shallow tester over the bed. Leave the full
+		// garden window behind it and a way out along either side.
+		for (int x:new int[]{-3,1}) {
+			p.put(x,6,-3,PEG);
+			p.put(x,7,-3,Blocks.DARK_OAK_FENCE);
+			p.put(x,8,-3,TIE);
+			p.put(x,9,-3,BOLT);
+			p.corbel(x,8,-4,Blocks.BIRCH_STAIRS,SOUTH);
+		}
+		for (int x=-2;x<=0;x++) {
+			p.corbel(x,8,-3,Blocks.SPRUCE_STAIRS,NORTH);
+			p.state(x,8,-4,Blocks.BIRCH_SLAB.defaultBlockState().setValue(
+					BlockStateProperties.SLAB_TYPE,net.minecraft.world.level.block.state.properties.SlabType.TOP));
+		}
+		// The clerk's bench overlooks the road. A wool border follows the
+		// loom width, with one end folded back beside the chair.
+		p.box(-3,5,-2,-1,5,3,Blocks.STRIPPED_SPRUCE_WOOD);
+		p.box(-3,6,0,-3,6,2,Blocks.CARPET.magenta());
+		p.put(-3,6,2,Blocks.CARPET.white());
+		p.put(-2,6,3,Blocks.CARPET.magenta());
+		p.put(-1,6,3,Blocks.CARPET.white());
+		p.put(2,6,1,TIE);
+		p.put(2,7,1,Blocks.POTTED_ALLIUM);
+		p.put(1,6,2,Blocks.SPRUCE_SLAB);
 		p.put(-1,9,1,BOLT);
 		p.hanging(-1,8,1);
 	}

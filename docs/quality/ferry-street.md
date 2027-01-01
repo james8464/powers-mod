@@ -15,7 +15,7 @@ Start in a fresh Middleworld. The beam at **22, 67, 52** leads to the Hub. Follo
 | Fletcher · −57, 65, −3078 | Shoot the outdoor straw target from the lane. Inside, line up the second shot from the copper floor. |
 
 
-The violet scribe has a separate lodge at the northwest end of the walk. The seven entrances above share a three-block delivery lane up to the door. The hoisted cargo projects into the boat yard beyond that lane.
+The violet scribe has a [separate lodge](the-late-step.md#the-balcony-between-red-and-violet) at the northwest end of the walk. Read the two accounts at the counter and the garden window. The seven entrances above share a three-block delivery lane up to the door. The hoisted cargo projects into the boat yard beyond that lane.
 
 | Bakery | Sail loft |
 | --- | --- |

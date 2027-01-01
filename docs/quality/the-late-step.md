@@ -20,7 +20,17 @@ Start on the **Rainbow Hub** platform in Middleworld. Bring a brush, a water buc
 
 ## The balcony between Red and Violet
 
-From the beam turn north. Walk under the pale balcony and take the staircase beside the bookcases. Upstairs, step onto the balcony and tap the copper under the lantern at **−4, 70, −3126** with an empty hand. The copyist left a timing clue. Ask Shadow *Where is the copyist’s house?* or *What did he mean?*
+A boat arrived at dusk with two men, one paid fare and two copies of the same thumbprint. Before climbing the stairs, read the witnesses in either order.
+
+| At the cherry counter | Under the garden window |
+| --- | --- |
+| **The Ferry Roll** at **−7, 65, −3134** | **Between Bells** at **−6, 65, −3139** |
+| ![The clerk’s lectern](the-late-step/front.jpg) | ![The ferryman’s desk](the-late-step/rear.jpg) |
+| [Read the first page](the-late-step/ferry-roll.jpg) | [Read the first page](the-late-step/bells.jpg) |
+
+Both are ordinary Minecraft books. Choose **Done** to leave a book on its lectern. If another player took either one or your lodge predates the books, the clue on the balcony still works. Each player learns it separately.
+
+From the Hub beam walk north towards the pale balcony. Inside the lodge, take the stairs beside the wash basin. Upstairs, step onto the balcony and tap the copper under the lantern at **−4, 70, −3126** with an empty hand. The copyist left a timing clue. Ask Shadow *Where is the copyist’s house?* or *What did he mean?*
 
 ![Violet Lodge from the north road](the-late-step/path.jpg)
 
@@ -32,9 +42,11 @@ From the beam turn north. Walk under the pale balcony and take the staircase bes
 
 ![The copyist’s desk](the-late-step/book.jpg)
 
-![Stairs beside the ink pot](the-late-step/steps.jpg)
+![Paper press and basin beside the stair](the-late-step/east.jpg)
 
-![A bed by the long window](the-late-step/loft.jpg)
+![Canopy at the garden window](the-late-step/loft.jpg)
+
+![The way back to the balcony](the-late-step/rug.jpg)
 
 ![Out onto the balcony](the-late-step/landing.jpg)
 
