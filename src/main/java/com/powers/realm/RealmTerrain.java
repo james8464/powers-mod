@@ -16,11 +16,22 @@ public final class RealmTerrain {
 		return Math.clamp(PROVISIONAL_Y, level.getMinY() + 1, level.getMaxY() - 2);
 	}
 
+	static boolean hasForceFloor(ServerLevel level, BlockPos column) {
+		return !level.isOutsideBuildHeight(PROVISIONAL_Y)
+				&& level.getBlockState(column.atY(PROVISIONAL_Y)).getBlock() instanceof com.powers.force.LivingForceBlock;
+	}
+
 	/** First air block above the loaded terrain; old flat chunks resolve to minY+1. */
 	public static int arrivalY(ServerLevel level, int x, int z) {
 		BlockPos probe = new BlockPos(x, provisionalArrivalY(level), z);
 		if (!LoadedChunks.contains(level, probe)) return provisionalArrivalY(level);
-		return Math.clamp(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z),
+		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		// Pre-tag chunks can retain a bedrock-only motion map. An old flat save
+		// really can end at bedrock, so verify the dormant floor before lifting.
+		if (y <= PROVISIONAL_Y && hasForceFloor(level, probe)) {
+			y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+		}
+		return Math.clamp(y,
 				level.getMinY() + 1, level.getMaxY() - 2);
 	}
 

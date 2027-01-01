@@ -50,6 +50,20 @@ public final class RealmHeraldManager {
 		RealmHeraldSavedData heralds = level.getServer().overworld().getDataStorage()
 				.computeIfAbsent(RealmHeraldSavedData.TYPE);
 		if (!heralds.maySpawn(dimension, level.getGameTime())) return TickResult.COOLDOWN;
+		// Older saves left a persistent Herald on the bedrock under the
+		// force floor, below the ordinary 96-block presence check.
+		if (center.getY() > level.getMinY() + 97
+				&& RealmTerrain.hasForceFloor(level, center)) {
+			var bedrock = new net.minecraft.world.phys.AABB(center.atY(level.getMinY() + 1)).inflate(96, 1, 96);
+			var stranded = BoundedEntityCandidates.ofClass(level, RealmHerald.class, bedrock, 8,
+					boss -> boss.isAlive() && boss.isCourtEncounter() && boss.realmKind() == kind);
+			if (!stranded.isEmpty()) {
+				var boss = stranded.getFirst();
+				boss.getNavigation().stop();
+				boss.teleportTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+				return TickResult.ALREADY_PRESENT;
+			}
+		}
 		RealmHerald herald = (kind == RealmKind.LIGHT
 				? PowersEntities.LIGHT_HERALD : PowersEntities.DARK_HERALD)
 				.create(level, EntitySpawnReason.EVENT);

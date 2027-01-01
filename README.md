@@ -370,7 +370,7 @@ Each kingdom has a workshop district beside the outer ring road. Its landmark si
 
 ### The two Heralds
 
-Visit the completed **Herald Court at 22, −16** in each force realm. Each court supports one Herald and can replace it 20 minutes after defeat. Bring the opposite alignment for a fight.
+Visit the **[Herald Court at 22, 65, −16](docs/quality/herald-courts.md)** in each force realm. Each court supports one Herald and can replace it 20 minutes after defeat. Bring the opposite alignment for a fight.
 
 | Boss | Fight | Guaranteed spoils |
 | --- | --- | --- |

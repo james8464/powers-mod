@@ -1,6 +1,8 @@
 package com.powers.realm;
 
 import com.powers.fx.CastPalette;
+import com.powers.time.TemporalClocks;
+import com.powers.time.TemporalSubsystem;
 
 import com.powers.PowerStatusEffects;
 import com.powers.fx.PowerFx;
@@ -19,8 +21,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Set;
 
 /** Tracks the explorable memories inside both mental realms. */
@@ -29,23 +29,21 @@ public final class RealmMindscapeManager {
 	}
 
 	public static void tick(MinecraftServer server) {
-		boolean pulse = server.getTickCount() % 5 == 0;
-		if (!pulse) return;
-		Map<ServerLevel, RealmKind> activeRealms = new LinkedHashMap<>();
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			RealmKind kind = RealmAffinity.kind(player.level());
-			if (kind == null) continue;
-			ServerLevel level = (ServerLevel) player.level();
-			activeRealms.put(level, kind);
-			if (!GlobalTimeStopManager.mayAct(player)) continue;
-			RealmAffinity.reconcile(player, kind);
-			RealmEventManager.tickPlayer(player, level, kind);
-			enforceTether(player, level, kind);
-			discoverMemories(player, level, kind);
-			ambient(player, level, kind, server.getTickCount());
-		}
-		for (Map.Entry<ServerLevel, RealmKind> entry : activeRealms.entrySet()) {
-			RealmHeraldManager.tick(entry.getKey(), entry.getValue());
+		// A saved world can be out of phase with the server after a restart.
+		// Keep pressure and court checks on the same clock as their 20-tick pulses.
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.players().isEmpty()) continue;
+			RealmKind kind = RealmAffinity.kind(level);
+			if (kind == null || !TemporalClocks.worldPulse(server, level, 5L, TemporalSubsystem.REALM_CYCLES)) continue;
+			for (ServerPlayer player : level.players()) {
+				if (!GlobalTimeStopManager.mayAct(player)) continue;
+				RealmAffinity.reconcile(player, kind);
+				RealmEventManager.tickPlayer(player, level, kind);
+				enforceTether(player, level, kind);
+				discoverMemories(player, level, kind);
+				ambient(player, level, kind, level.getGameTime());
+			}
+			RealmHeraldManager.tick(level, kind);
 		}
 	}
 
@@ -88,7 +86,7 @@ public final class RealmMindscapeManager {
 		}
 	}
 
-	private static void ambient(ServerPlayer player, ServerLevel level, RealmKind kind, int tick) {
+	private static void ambient(ServerPlayer player, ServerLevel level, RealmKind kind, long tick) {
 		if (tick % 10 != 0) return;
 		Vec3 pos = player.position().add(0, 1, 0);
 		if (kind == RealmKind.LIGHT) {

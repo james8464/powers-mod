@@ -683,6 +683,12 @@ public final class PowersGameTests {
 
 	@GameTest
 	public void realmHeraldsAreBossCapableAndDefendOpposedFactions(GameTestHelper helper) {
+		for (var kind : com.powers.force.LivingForceKind.values()) {
+			var terrain = com.powers.force.LivingForceBlock.terrain(kind);
+			helper.assertTrue(terrain.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP_NO_LEAVES)
+					&& terrain.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP),
+					"Herald would spawn under " + kind);
+		}
 		RealmHerald dark = helper.spawn(PowersEntities.DARK_HERALD, new BlockPos(1, 1, 1));
 		RealmHerald light = helper.spawn(PowersEntities.LIGHT_HERALD, new BlockPos(5, 1, 1));
 		Player ordinary = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -3346,9 +3352,10 @@ public final class PowersGameTests {
 		helper.runAfterDelay(150, () -> {
 			helper.assertTrue(player.level().dimension().identifier().toString()
 					.equals("powers:dark_realm"), "Dark Crystal never entered the Dark Realm");
+			helper.assertTrue(player.getY() >= 65, "Dark Crystal put the caster below the force floor");
 			helper.assertTrue(BodyProxyManager.hasSession(player, BodyProxyKind.REALM),
 					"Dark Crystal did not leave a vulnerable physical body");
-			helper.assertTrue(guest.level() == darkRealm && BodyProxyManager.hasSession(guest, BodyProxyKind.REALM)
+			helper.assertTrue(guest.level() == darkRealm && guest.getY() >= 65 && BodyProxyManager.hasSession(guest, BodyProxyKind.REALM)
 					&& !com.powers.player.SkillSystem.hasDarknessTag(guest), "Uninfected guest lost their realm journey");
 			helper.assertTrue(BodyProxyManager.returnToBody(guest) && guest.level() == helper.getLevel(),
 					"Guest could not leave the realm without a crystal");
@@ -3501,6 +3508,7 @@ public final class PowersGameTests {
 		helper.runAfterDelay(150, () -> {
 			helper.assertTrue(player.level().dimension().identifier().toString()
 					.equals("powers:light_realm"), "Light Crystal never entered the Light Realm");
+			helper.assertTrue(player.getY() >= 65, "Light Crystal put the caster below the force floor");
 			helper.assertTrue(BodyProxyManager.hasSession(player, BodyProxyKind.REALM),
 					"Light Crystal did not leave a vulnerable physical body");
 			TestingOverrides.clear(player.getUUID());
@@ -3512,6 +3520,9 @@ public final class PowersGameTests {
 	@GameTest(maxTicks = 220)
 	@SuppressWarnings("removal") // Minecraft 26.2 exposes no non-deprecated in-level ServerPlayer test factory.
 	public void realmCrystalCarriesNearbyMobAndPersistentShadowThenReturnsThem(GameTestHelper helper) {
+		// Match the two player-travel fixtures. The accelerated runner can pass
+		// tick 100 before the destination entity section becomes queryable.
+		GameTestClock.atNormalServerRate(helper, 150);
 		ServerPlayer caster = helper.makeMockServerPlayerInLevel();
 		BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 		caster.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
@@ -3535,9 +3546,11 @@ public final class PowersGameTests {
 		var netherKey = net.minecraft.world.level.Level.NETHER;
 		var nether = helper.getLevel().getServer().getLevel(netherKey);
 		helper.assertTrue(nether != null, "GameTest server did not expose the Nether");
-		// This live transfer test runs beside up to 49 other tests. Preload only the
-		// authored arrival chunk so its assertion measures group travel rather than
-		// contention in the separately tested bounded asynchronous loader.
+		// The mock connection cannot keep the destination ticking like a real
+		// client. Hold its one platform chunk until the passenger returns.
+		if (nether.setChunkForced(0, 0, true)) {
+			helper.runBeforeTestEnd(() -> nether.setChunkForced(0, 0, false));
+		}
 		int arrivalY = com.powers.realm.RealmTerrain.provisionalArrivalY(nether);
 		nether.getChunkAt(new BlockPos(8, arrivalY, 8));
 		int platformY = 200;
@@ -3568,7 +3581,9 @@ public final class PowersGameTests {
 			helper.assertTrue(nether.getEntity(mobId) != null
 					&& com.powers.power.travel.MindscapeMobReturnTracker.tracked(
 							(net.minecraft.world.entity.LivingEntity) nether.getEntity(mobId)),
-					"Crystal did not move and track the nearby living mob");
+					"Crystal passenger missing or untracked, nether=" + nether.getEntity(mobId)
+							+ ", source=" + helper.getLevel().getEntity(mobId)
+							+ ", records=" + com.powers.power.travel.MindscapeMobReturnTracker.trackedCount(caster.getUUID()));
 			helper.assertTrue(PrivateCompanionManager.body(caster.getUUID())
 					.map(body -> body.level() == nether).orElse(false),
 					"Crystal did not rebind persistent Shadow after dimensional travel");

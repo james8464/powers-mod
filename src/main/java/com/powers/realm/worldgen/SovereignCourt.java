@@ -73,6 +73,7 @@ final class SovereignCourt {
 				for(int y=65;y<=68;y++) l.put(x,y,z,AIR);
 			}
 		}
+		HeraldGround.paint(l,floor);
 		CourtSeats.place(l,dark);
 		if (dark) VeilWalk.paint(l);
 		if (!dark && l.minX<=X+145 && l.minX+15>=X-145 && l.minZ<=Z+260 && l.minZ+15>=Z+100) {

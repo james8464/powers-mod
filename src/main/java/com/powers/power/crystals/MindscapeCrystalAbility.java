@@ -24,6 +24,8 @@ import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelCohort;
 import com.powers.power.travel.TravelCohortRules;
 import com.powers.power.travel.TravelKind;
+import com.powers.realm.RealmTerrain;
+import com.powers.util.LoadedChunks;
 import com.powers.util.PowerMessages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -35,7 +37,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -147,7 +148,7 @@ public abstract class MindscapeCrystalAbility extends Ability {
 			PlayerPowers.PlayerPowersData data, CastSource castSource) {
 		if (subjects.isEmpty()) return false;
 		Vec3 requested = new Vec3(8.5,
-				com.powers.realm.RealmTerrain.provisionalArrivalY(destinationLevel), 8.5);
+				RealmTerrain.provisionalArrivalY(destinationLevel), 8.5);
 		for (LivingEntity subject : subjects) {
 			SafeDestinationResolver.Result preflight = SafeDestinationResolver.validatePreload(
 					subject, destinationLevel, requested, TravelKind.CRYSTAL);
@@ -430,7 +431,8 @@ public abstract class MindscapeCrystalAbility extends Ability {
 		for (MindscapeArrivalRules.Offset offset : MindscapeArrivalRules.horizontalOffsets()) {
 			int x = origin.getX() + offset.x();
 			int z = origin.getZ() + offset.z();
-			int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			if (!LoadedChunks.contains(level, new BlockPos(x, origin.getY(), z))) continue;
+			int surface = RealmTerrain.arrivalY(level, x, z);
 			for (int dy = 0; dy <= 3; dy++) {
 				BlockPos feet = new BlockPos(x, surface + dy, z);
 				if (reserved.contains(feet)) continue;

@@ -96,6 +96,8 @@ public final class RealmHerald extends AbstractPlayerLikeMob implements BossReac
 		return courtPhase;
 	}
 
+	public boolean isCourtEncounter() { return courtEncounter; }
+
 	/** Marks a manager-spawned Herald as the persistent encounter for its completed Court. */
 	public void beginCourtEncounter() {
 		courtEncounter = true;
