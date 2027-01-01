@@ -153,7 +153,7 @@ At the top of the lift, take the stone steps west past the fountain. The clock a
 5. Amethyst, protected areas and immunity to projectile control still apply. The screen catches direct hits from enemy-owned projectiles. It leaves held shots to telekinesis and only checks them again on a new impact.
 
 ![The rose walk and clock](scarlet-wood/exchange.jpg)
-![Receiver and switchboards](scarlet-wood/receiver.jpg)
+![Receiver and switchboards](scarlet-wood/coil-room.jpg)
 ![The aerial above the roof](scarlet-wood/aerial.jpg)
 ![The forecourt dial](scarlet-wood/dial.jpg)
 ![The fountain on the climb west](scarlet-wood/fountain.jpg)
