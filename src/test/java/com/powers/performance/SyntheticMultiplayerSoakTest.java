@@ -41,6 +41,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Deterministic 10/50/100-player budget soak without requiring wall-clock Minecraft clients. */
 class SyntheticMultiplayerSoakTest {
+	// Gradle can run this class first after a failed soak. Bootstrap on the suite thread
+	// before a timed worker touches the game's registries through PowerRegistry.
+	static {
+		net.minecraft.SharedConstants.tryDetectVersion();
+		net.minecraft.server.Bootstrap.bootStrap();
+	}
+
 	private static final long HUNDRED_PLAYER_ALLOCATION_BUDGET_BYTES = 2_750_000_000L;
 
 	@Test

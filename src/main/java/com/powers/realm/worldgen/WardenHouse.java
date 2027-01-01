@@ -80,6 +80,7 @@ final class WardenHouse {
 		amberWindow(c,hall);
 		roof(c);
 		porch(c,hall);
+		SealHouse.doorstep(hall);
 		WardenRooms.paint(c,hall);
 	}
 

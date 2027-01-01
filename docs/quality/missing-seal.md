@@ -16,6 +16,18 @@ Crouch and use a closed door with your main hand empty. The reply is private. Th
 
 Behind the clockmaker, climb the scaffolding at 856 79 −4539 for a look over the cove. The bell in the side lane belongs to the clockmaker. The bell for the cookie delivery is down at the harbour.
 
+## At the Warden’s door
+
+The six households left flowers on the step. The Warden’s fern sits among them. Look for a white tulip on the delivery barrel. Someone has cleared a place on the opposite side of the porch for the people waiting for news.
+
+Ask the painter about the picture before you enter. In a freshly generated hall, go upstairs, stand at **801 92 −4516** and look west across the desk. Find the pale backing between the tacks and follow the scraps back to the black blotter. The lectern remains usable from either side. Across the room, two mats and a water basin sit under the east windows. Both the investigation and Forcefield still work in older halls.
+
+| Flowers at the door | The window seat |
+| --- | --- |
+| ![The bench beside the door](missing-seal/warden-step.jpg) | ![An east-facing seat and basin](missing-seal/warden-window-seat.jpg) |
+| **The writing desk** | **The missing canvas** |
+| ![The papers and blotter](missing-seal/warden-blotter.jpg) | ![The painter’s frame](missing-seal/warden-frame.jpg) |
+
 ## Follow the wax
 
 Go west through the double acacia doors. Turn left before the table. Take both flights up the south wall, pass through the anteroom and brush the lectern at **798 92 −4516**. It clears Wither and grants one minute of Resistance I, once per investigator. It leaves the lectern intact. Another player can find their own evidence. Ask Shadow about the missing seal or who else you should question.
@@ -35,6 +47,8 @@ These are observations from streamed playback at specific points. They describe 
 - Episode 7 moves from [black patches in the street](https://www.youtube.com/watch?v=vbLGzGGQ4L8&t=519s) through [the brick entry](https://www.youtube.com/watch?v=vbLGzGGQ4L8&t=593s). [The exhausted defender upstairs](https://www.youtube.com/watch?v=vbLGzGGQ4L8&t=666s) and [the amber barrier below](https://www.youtube.com/watch?v=vbLGzGGQ4L8&t=791s) connect the two rooms. The [five lights in the arch](https://www.youtube.com/watch?v=vbLGzGGQ4L8&t=1037s) guide the return at night.
 - Episode 8 shows [a high view back toward the doors](https://www.youtube.com/watch?v=Chs4PeuPr0w&t=298s), [crews working at the eaves](https://www.youtube.com/watch?v=Chs4PeuPr0w&t=433s) and [a rooftop looking along the street](https://www.youtube.com/watch?v=Chs4PeuPr0w&t=553s). The repair deck gives the player a reason to take the narrow rear walk.
 
+- Episode 245 uses [flowers left on the step](https://www.youtube.com/watch?v=FehqEIg-le4&t=78s) to show how many people have been by. The [errand for a cat](https://www.youtube.com/watch?v=FehqEIg-le4&t=645s) inspired the upstairs window seat and water basin.
+
 ## In-game views
 
 Captured from a Fabric client on a local server with WorldEdit installed. The knock and the lectern were tested in Survival using movement and use inputs with teleports between stops. Spectator views show details of the rooms. The gallery includes the route before the mystery was solved.
@@ -48,4 +62,4 @@ Captured from a Fabric client on a local server with WorldEdit installed. The kn
 | ![The reading nook](missing-seal/reading.jpg) | ![Painted sunset](missing-seal/easel.jpg) | ![Baker’s cart](missing-seal/trays.jpg) |
 | ![Baker’s ovens](missing-seal/ovens.jpg) | ![The hall’s north side](missing-seal/arm.jpg) | ![Feast at dusk](missing-seal/firelight.jpg) |
 | ![First flight](missing-seal/stairs.jpg) | ![Library bed](missing-seal/head.jpg) | ![The two music boxes](missing-seal/jukes.jpg) |
-| ![The abandoned study](missing-seal/desk.jpg) | ![Reading the wax](missing-seal/ledger.jpg) | ![The five lights](missing-seal/sunset.jpg) |
+| ![The study before the refit](missing-seal/desk.jpg) | ![Reading the wax](missing-seal/ledger.jpg) | ![The five lights](missing-seal/sunset.jpg) |

@@ -178,8 +178,7 @@ final class WardenRooms {
 		c.box(-3,13,-2,2,13,2,CARPET.brown());
 		c.box(-2,13,-1,1,13,1,WardenHouse.CLOTH);
 		h.workstation(0,13,0,LECTERN);
-		c.put(-2,13,-2,LANTERN);
-		c.put(1,13,-2,FLOWER_POT);
+		SealHouse.study(h);
 		// An oak canopy over a single bed. All four bookcases face the orange rug.
 		for (int x:new int[]{3,5}) {
 			c.box(x,13,-8,x,14,-8,WardenHouse.TIMBER);

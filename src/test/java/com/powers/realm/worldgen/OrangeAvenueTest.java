@@ -199,6 +199,28 @@ class OrangeAvenueTest {
 	}
 
 	@Test
+	void thePaintersAccountSurvivesTheTurnIntoTheHall() {
+		for (int x=-2;x<=1;x++) {
+			assertTrue(at(hall(x,13,-9)).is(Blocks.DARK_OAK_PLANKS));
+			assertTrue(at(hall(x,16,-9)).is(Blocks.DARK_OAK_PLANKS));
+		}
+		for (int x=-1;x<=0;x++) {
+			assertTrue(at(hall(x,15,-9)).isAir());
+			assertTrue(at(hall(x,15,-10)).is(Blocks.STRIPPED_BIRCH_WOOD));
+		}
+		for (int z=-3;z<=3;z++) if (z!=0) walk(hall(0,12,z));
+		for (int x:new int[]{-1,1}) {
+			assertTrue(at(hall(x,13,0)).is(Blocks.DARK_OAK_SLAB));
+			assertTrue(at(hall(x,14,0)).is(x<0?Blocks.CARPET.white():Blocks.CARPET.black()));
+		}
+		assertTrue(at(hall(-4,2,12)).is(Blocks.POTTED_WHITE_TULIP));
+		assertTrue(at(hall(-4,1,12)).is(Blocks.BARREL));
+		for (int x=-2;x<=1;x++) for (int z=12;z<=14;z++) walk(hall(x,0,z));
+		for (int x=-2;x<=0;x++) walk(hall(x,12,9));
+		assertTrue(at(hall(0,13,10)).is(Blocks.WATER_CAULDRON));
+	}
+
+	@Test
 	void bothCouncilFlightsReachTheLecternViaTheAnteroom() {
 		for (int x=-1;x<=0;x++) {
 			for (int z=14;z>=7;z--) {
