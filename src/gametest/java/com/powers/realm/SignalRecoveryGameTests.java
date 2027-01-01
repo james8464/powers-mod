@@ -36,6 +36,102 @@ public final class SignalRecoveryGameTests {
 	private static final BlockPos CONSOLE=new BlockPos(77,119,-4536);
 	private static final BlockPos AISLE=PLATE.west(2);
 
+	@GameTest(maxTicks=350)
+	public void dustHoldsTheWatchSignalPastTheOrdinaryWindow(GameTestHelper h) {
+		var level=school(h);
+		var posts=com.powers.realm.worldgen.WoodWatch.values();
+		for(var post:posts) {
+			var pos=post.lever;
+			level.getChunkAt(pos);
+			int x=pos.getX()>>4,z=pos.getZ()>>4;
+			if(level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		}
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,349);
+		h.startSequence().thenWaitUntil(()->{
+			for(var post:posts) h.assertTrue(level.isPositionEntityTicking(post.lever),"Waiting for "+post);
+		}).thenExecute(()->{
+			var player=visitor(h,level,posts[0].lever.south(2).below());
+			player.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			java.util.function.IntConsumer pull=i->{
+				var pos=posts[i].lever;
+				var place=(pos.getZ()>2112?pos.north(2):pos.south(2)).below();
+				player.setPos(Vec3.atBottomCenterOf(place));
+				player.setOnGround(true);
+				h.assertTrue(UseBlockCallback.EVENT.invoker().interact(player,level,MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(pos),Direction.UP,pos,false))==InteractionResult.SUCCESS,"No lever");
+			};
+			pull.accept(0);
+			player.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+			pull.accept(1);
+			h.startSequence().thenIdle(65).thenExecute(()->{
+				pull.accept(2);
+				pull.accept(3);
+				h.assertTrue(!heard(player),"Unheld signal did not expire");
+				pull.accept(0);
+				h.assertTrue(heard(player),"Held pulse expired");
+				h.assertTrue(player.getOffhandItem().is(Items.REDSTONE),"Lost the dust");
+			}).thenSucceed();
+		});
+	}
+
+	@GameTest(maxTicks=350)
+	public void fourWatchesRequireDistinctPostsAndRescueConsent(GameTestHelper h) {
+		var level=school(h);
+		var posts=com.powers.realm.worldgen.WoodWatch.values();
+		for (var tower:posts) {
+			var pos=tower.lever;
+			level.getChunkAt(pos);
+			int x=pos.getX()>>4,z=pos.getZ()>>4;
+			if (level.setChunkForced(x,z,true)) h.runBeforeTestEnd(()->level.setChunkForced(x,z,false));
+		}
+		com.powers.gametest.GameTestClock.atNormalServerRate(h,1,349);
+		h.startSequence().thenWaitUntil(()->{
+			for(var tower:posts) h.assertTrue(level.isPositionEntityTicking(tower.lever),"Waiting for "+tower);
+		}).thenExecute(()->{
+			var players=new java.util.ArrayList<ServerPlayer>();
+			for (var tower:posts) {
+				var pos=tower.lever;
+				var player=visitor(h,level,(pos.getZ()>2112?pos.north(2):pos.south(2)).below());
+				players.add(player);
+				player.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+				h.assertTrue(level.getBlockState(pos).is(Blocks.LEVER),"Missing "+tower);
+				Runnable pull=()->h.assertTrue(UseBlockCallback.EVENT.invoker().interact(player,level,MAIN_HAND,
+						new BlockHitResult(Vec3.atCenterOf(pos),Direction.SOUTH,pos,false))==InteractionResult.SUCCESS,
+						"Missed "+tower);
+				pull.run();
+				h.assertTrue(level.getBlockState(pos.below()).getValue(BlockStateProperties.LIT),"Dark "+tower);
+				if(players.size()==1) {
+					pull.run();
+					pull.run();
+				}
+				if(players.size()<4) h.assertTrue(!heard(player),"Early unlock");
+			}
+			for(var player:players) h.assertTrue(heard(player),"Missing operator "+player.getName().getString());
+			var p=players.get(0);
+			var q=players.get(1);
+			p.setShiftKeyDown(true);
+			q.setShiftKeyDown(true);
+			h.assertTrue(WatchSignal.answer(p)==null,"Revealed a stranger");
+			q.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+			h.assertTrue(WatchSignal.answer(p)==q,"Missed the rescue signal");
+			p.setItemInHand(MAIN_HAND,new ItemStack(Items.COMPASS));
+			var compass=net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker();
+			var data=com.powers.player.PlayerPowers.get(p);
+			p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+			compass.interact(p,level,MAIN_HAND);
+			h.assertTrue(data.cooldownReadyAt("powers:scarlet_watch")<=level.getGameTime(),"Read without dust");
+			p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+			h.assertTrue(compass.interact(p,level,MAIN_HAND)==InteractionResult.SUCCESS,"Unhandled compass");
+			h.assertTrue(data.cooldownReadyAt("powers:scarlet_watch")==level.getGameTime()+60,"Compass never read");
+			q.setShiftKeyDown(false);
+			h.assertTrue(WatchSignal.answer(p)==null,"Signal stayed after release");
+		}).thenSucceed();
+	}
+
+	private static boolean heard(ServerPlayer player) {
+		return com.powers.player.PlayerPowers.get(player).realmMemories().contains(WatchSignal.MEMORY);
+	}
+
 	@GameTest(maxTicks=300)
 	public void firstPassageRequiresBothSealsAndReturnsTheGroup(GameTestHelper h) {
 		var level=school(h);

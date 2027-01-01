@@ -87,6 +87,30 @@ class HarbourWalkTest {
 		}
 	}
 
+	@Test
+	void walkFromEachWoodlandApproachToItsSignal() {
+		for(var tower:WoodWatch.values()) {
+			cells.clear();
+			int x=tower.x,z=tower.z,y=tower.y;
+			for(int a=x-12;a<=x+12;a++) for(int b=z-12;b<=z+12;b++)
+				cells.put(new BlockPos(a,ScarletWood.grade(a,b),b),Blocks.GRASS_BLOCK.defaultBlockState());
+			for(int a=x-12;a<=x+12;a+=16) for(int b=z-12;b<=z+12;b+=16)
+				WoodWatch.build(new KingdomCanvas(0,a,b,(u,h,v,s)->cells.put(new BlockPos(u,h,v),s)));
+			int dir=z>0?-1:1;
+			var bottom=walk(new BlockPos(x,y,z+dir*10));
+			var upper=bottom;
+			if (tower==WoodWatch.MILL) {
+				var ladder=new BlockPos(x-3,y,z+1);
+				assertTrue(bottom.contains(ladder.east()),"Access to mill ladder");
+				for(int h=1;h<=24;h++) assertTrue(cells.get(ladder.above(h)).is(Blocks.LADDER));
+				upper=walk(ladder.above(24).east());
+			}
+			var goal=new BlockPos(x,tower.deck,z+dir);
+			assertTrue(upper.contains(goal),tower+" reached only "+top(upper));
+			assertTrue(cells.get(new BlockPos(x,tower.deck+2,z)).is(Blocks.LEVER));
+		}
+	}
+
 	private static int top(Set<BlockPos> seen) {
 		return seen.stream().mapToInt(BlockPos::getY).max().orElse(-1);
 	}

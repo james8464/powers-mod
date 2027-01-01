@@ -56,3 +56,35 @@ Crouch with **paper in your main hand** and an **iron chain in your off hand**. 
 The seal blocks POWERS travel by power, crystal, projection and companion for up to six seconds. The target can walk, fight, leave a realm and recover their body. Vanilla teleports and other mods that bypass the POWERS travel checks are outside its scope.
 
 PvP rules, hostile targeting protections, amethyst, active shields, resistance and Shadow can prevent or shorten the seal. A successful cast starts a thirty-second cooldown. After the seal expires, the target has six seconds of protection from another seal.
+
+## Four Watches
+
+The guards used to close the valley when strangers came up the pass. One night they turned the receivers outwards to listen for the missing families. Every voice came back on a single bearing. By the time the miller had taken a second reading, it had moved.
+
+Take the poppy route from Union City into fresh Middleworld terrain. Bring **redstone dust and a regular compass**. The four landmarks surround the lodge. The coordinates below point to the rooftop levers. Enter the northern pair from the south and the southern pair from the north.
+
+| Watch | Lever | Way up |
+|---|---|---|
+| Northwest rookery | 2249, 122, 2044 | Take the red carpet to the mail room and turn up the wooden stairs. |
+| Northeast survey tower | 2364, 127, 2046 | Enter below the clock. The west stairs climb past the lens workshop. |
+| Southeast fishing loft | 2361, 106, 2191 | Follow the timber stairs up past the nets to the lantern. |
+| Southwest mill | 2265, 115, 2200 | Walk beneath the sails. The ladder on the west wall runs through both galleries. |
+
+![The rookery and its sorting room](scarlet-wood/rookery.jpg)
+![The clock above the survey entrance](scarlet-wood/survey.jpg)
+![The fishing loft and its crane](scarlet-wood/fishing.jpg)
+![The mill overlooking the water](scarlet-wood/mill.jpg)
+
+**In a party** split up and pull the four levers with your main hand empty within three seconds of each other. Either direction sends a pulse. A burst of red sparks and a chime confirm the transmission. The lamp shows the lever position. Pulling the same lever twice only renews that post. If you miss the count, try again.
+
+**Solo or in a smaller group** keep dust in your offhand when pulling each lever. Each pulse you send this way lasts ten minutes. You keep the dust. Stay online in the same dimension until the fourth watch answers. The server remembers the four most recent senders, one per post, until the signals expire, the circuit completes or the server restarts.
+
+![The lever and receiver](scarlet-wood/receiver.jpg)
+
+**Rescue compass** unlocks for the operators who finish the circuit. Crouch and use a compass in the air with dust offhand. Read the direction, elevation clue and distance to the nearest answering player within 192 blocks. Wait three seconds between readings.
+
+- An injured teammate can be found without having to signal. A healthy teammate can call by crouching with dust offhand.
+- If neither of you belongs to a team, the other player must actively crouch with dust offhand. Releasing crouch ends their call.
+- Opposing teams cannot find one another. Recent combat between the two players, protected ground and amethyst can prevent a reading.
+
+Ask Shadow “How do I use the rescue compass?” before and after the fourth signal.

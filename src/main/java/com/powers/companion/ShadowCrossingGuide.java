@@ -30,13 +30,14 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
 		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
 		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
+		if (q.contains("four watches") || q.contains("watch towers") || q.contains("rescue compass") || q.contains("scarlet towers")) return Topic.FOUR_WATCHES;
 		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
 		if (q.contains("night register") || q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
 			return Topic.RECOVERY;
@@ -102,6 +103,11 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.FOUR_WATCHES) {
+			if(log.contains("scarlet_four_watches"))
+				return "Crouch with dust offhand and use a compass in your main hand. I can hear wounded allies and anyone else crouching with dust offhand and no team if you’re unteamed too.";
+			return "Scarlet Wood. Rookery northwest, survey clock northeast, fishing loft southeast, mill southwest. Empty hand on each roof lever. Dust offhand buys you ten minutes instead of three seconds.";
+		}
 		if (topic==Topic.RETURN_BENCH) {
 			String q=ShadowFieldGuide.normalize(question);
 			if (middle && atHearth(x,y,z))
