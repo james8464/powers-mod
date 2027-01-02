@@ -41,6 +41,10 @@ public final class HeartStaff {
 				|| !who.isWithinBlockInteractionRange(pos,0) || !who.level().getBlockState(pos).is(Blocks.LODESTONE)) return false;
 		if (!(who instanceof ServerPlayer p) || !TideKeeper.ready(p,pos) || !FerrymanGuard.present(p)) return true;
 		var rod=p.getMainHandItem();
+		return charge(p,pos,rod);
+	}
+
+	static boolean charge(ServerPlayer p,BlockPos pos,ItemStack rod) {
 		boolean test=TestingOverrides.unrestricted(p.getUUID());
 		boolean free=test || p.isCreative();
 		if (!test && !PlayerPowers.get(p).realmMemories().contains(WardMask.MEMORY))

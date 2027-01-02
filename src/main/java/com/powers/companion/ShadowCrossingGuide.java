@@ -35,7 +35,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("last mountain") || q.contains("last hero") || q.contains("last mantle")) return Topic.LAST_MOUNTAIN;
+		if (q.contains("white scar") || q.contains("curse echo") || q.contains("first curse") || q.contains("last mountain") || q.contains("last hero") || q.contains("last mantle")) return Topic.LAST_MOUNTAIN;
 		if (q.contains("redstone staff") || q.contains("heart staff") || q.contains("heart forge") || q.contains("redstone sword") || q.contains("charged blade") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
 		if (q.contains("sky vault") || q.contains("distant caller") || q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
@@ -137,6 +137,12 @@ final class ShadowCrossingGuide {
 			boolean here=middle && atMountain(x,z);
 			if (here && (OUT.matcher(q).matches() || q.contains("leave") || q.contains("return") || q.contains("get back")))
 				return "South, down the valley. Touch the lodestone at "+LastMountain.LANDING.toShortString()+" empty-handed. Even if you lost the crystal, the way back is open.";
+			if (q.contains("white scar") || q.contains("curse echo") || q.contains("first curse")) {
+				if (log.contains("bellwake_last_stand"))
+					return "You killed the echo. Look at the hillside. Still white. Take your staff to the east chest with a redstone block offhand.";
+				if (!here) return "The echo haunts Last Mountain. Empty hand on the Hub press’s gold, Rainbow Crystal offhand. Bring a charged Redstone Staff.";
+				return "Raise the Last Mantle. Staff on the calcite at -9201, 79, -2992, Rainbow Crystal offhand. Run south beneath the chain. Crouch, hold its head in your sights, then hit it before it rises.";
+			}
 			if (q.contains("last mantle") && (q.contains("share") || q.contains("work") || q.contains("how long") || q.contains("what does") || q.contains("what is")))
 				return "Hold the Rainbow Crystal and crouch when the Vessel strikes. Stay within eight blocks of your teammate with a clear line of sight. If neither of you has a team, both crouch. One fuse buys seven deflections for five minutes.";
 			if (!here) return "Take a charged Redstone Staff to the Hub press. Hold the Rainbow Crystal offhand, or a Nether Star with all seven crystals in your pack. Touch the gold at 0, 64, -3037 empty-handed. Stand still.";

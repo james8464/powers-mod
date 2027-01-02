@@ -237,6 +237,72 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks=320)
+	public void whiteScarLuresOneEchoAndRewardsOnlyTheBearer(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var other=RiteTestPilot.survival(h);
+		var crystal=new ItemStack(com.powers.PowersItems.RAINBOW_CRYSTAL);
+		var charger=HeartStaff.CRADLE;
+		stand(p,level,charger.north(2),0);
+		var staff=new ItemStack(Items.BLAZE_ROD);
+		var fuse=com.powers.PowersDataComponents.HEART_CHARGES;
+		p.setItemInHand(MAIN_HAND,staff);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK));
+		PlayerPowers.get(p).discoverRealmMemory(WardMask.MEMORY);
+		tap(p,charger,MAIN_HAND,Direction.NORTH);
+		h.assertTrue(HeartStaff.matches(staff),"Staff missing");
+		p.setItemInHand(OFF_HAND,crystal);
+		var seat=LastMantle.SEAT;
+		stand(p,level,seat.above(),0);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(staff.getOrDefault(fuse,0)==6,"Skipped receiver");
+		stand(p,level,LastMantle.CHEST.west(2).below(),-90);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		p.setItemInHand(MAIN_HAND,crystal);
+		h.assertTrue(tap(p,LastMantle.CHEST,MAIN_HAND,Direction.WEST),"No receiver");
+		p.setItemInHand(MAIN_HAND,staff);
+		p.setItemInHand(OFF_HAND,crystal);
+		stand(p,level,seat.above(),0);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(staff.getOrDefault(fuse,0)==5 && p.getOffhandItem()==crystal,"Wrong ritual charge");
+		var scar=com.powers.realm.worldgen.LastScar.WOUND;
+		var fall=LastStand.FALL;
+		level.getChunkAt(fall);
+		stand(p,level,scar.west(2).above(),-90);
+		level.getChunkAt(scar.north());
+		h.assertTrue(TideKeeper.ready(p,scar),"Blocked sight "+level.getBlockState(scar.above()));
+		h.assertTrue(FerrymanGuard.present(p) && LastMantle.lit(p) && HeartStaff.ready(p,staff),"Inactive mantle");
+		h.assertTrue(tap(p,scar,MAIN_HAND,Direction.UP),"No scar");
+		tap(p,scar,MAIN_HAND,Direction.UP);
+		var actors=level.getEntitiesOfClass(CurseEcho.class,new net.minecraft.world.phys.AABB(scar).inflate(24));
+		h.assertTrue(actors.size()==1 && !actors.getFirst().shouldBeSaved(),"Missing or duplicate echo "+actors.size());
+		var echo=actors.getFirst();
+		h.assertFalse(echo.hurtServer(level,level.damageSources().playerAttack(p),1),"Air strike");
+		stand(p,level,fall.south(7).below(2),180);
+		p.setShiftKeyDown(true);
+		for (int n=0;n<95;n++) {
+			var v=echo.getEyePosition().subtract(p.getEyePosition());
+			p.setYRot((float)Math.toDegrees(Math.atan2(-v.x,v.z)));
+			p.setXRot((float)-Math.toDegrees(Math.atan2(v.y,v.horizontalDistance())));
+			LastStand.tick(level.getServer());
+		}
+		h.assertTrue(echo.distanceToSqr(Vec3.atBottomCenterOf(fall))<.1,"Still aloft "+echo.position());
+		stand(p,level,fall.south(2).below(),180);
+		stand(other,level,fall.east(2),90);
+		other.setItemInHand(MAIN_HAND,staff.copy());
+		h.assertFalse(echo.hurtServer(level,level.damageSources().playerAttack(other),5),"Stolen finish");
+		p.attack(echo);
+		h.assertTrue(echo.isRemoved() && staff.getOrDefault(fuse,0)==4 && PlayerPowers.get(p).realmMemories().contains(LastStand.WON)
+				&& !PlayerPowers.get(other).realmMemories().contains(LastStand.WON),"Wrong reward");
+		stand(p,level,LastMantle.CHEST.west(2).below(),-90);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK));
+		tap(p,LastMantle.CHEST,MAIN_HAND,Direction.WEST);
+		h.assertTrue(staff.getOrDefault(fuse,0)==6 && p.getOffhandItem().isEmpty(),"Recharge missing");
+		h.succeed();
+	}
+
 	@GameTest(maxTicks=260)
 	public void lastMantleSpendsOneFuseAndGuardsWillingAllies(GameTestHelper h) {
 		var level=middleworld(h);

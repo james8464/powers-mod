@@ -322,6 +322,25 @@ To cover another player, crouch when the attack lands. Stay within eight blocks 
 
 ![The receiver in the masons’ aisle](scarlet-wood/last-receiver.jpg)
 
+### The White Scar
+
+![Two hands ready at the altar](scarlet-wood/echo-altar.jpg)
+
+Bring **two staff fuses** to the [Temple of the Last Hero](#temple-of-the-last-hero). Spend the first to raise the Last Mantle. Keep the staff in your main hand and the Rainbow Crystal in your offhand. Use a fresh test world if you explored this pass before the update.
+
+1. **Call the echo.** Walk south out of the temple. The black growths are on your right. Turn left and use the staff on the calcite at **−9201, 79, −2992**. One player at a time can challenge the echo for 90 seconds. Friends can watch from the steps.
+2. **Lead it downhill.** Run south under the chain to **−9208, 73, −2967** and turn back towards the temple. When you hear a heartbeat, move at least two blocks out of the smoke within two seconds. Each hit burns a colour. Getting caught without the staff and crystal can end the fight.
+3. **Bring it down.** Crouch and aim at its head for two seconds. Looking away costs focus. When lightning strikes the landing at **−9208, 75, −2972**, close in and hit the echo with the staff within eight seconds. If it escapes, draw it south and try again.
+
+![The echo leaves the cliff](scarlet-wood/echo-call.jpg)
+![Tracking the echo from the landing](scarlet-wood/echo-lure.jpg)
+
+Only the caller can land the finishing blow. It costs the second fuse. The scar stays. To recharge, take your staff back to the east chest at **−9188, 86, −3064** with a block of redstone offhand. You need your own victory and the Quiet Ward memory outside testing mode.
+
+Ask Shadow “How do I beat the curse echo?”
+
+[White bank](scarlet-wood/echo-wound.jpg) · [Black growths](scarlet-wood/echo-bank.jpg) · [Chain](scarlet-wood/echo-chain.jpg) · [Link detail](scarlet-wood/echo-link.jpg) · [Return path](scarlet-wood/echo-return.jpg)
+
 ### Redstone sword
 
 The professor asked for his armour back. The smith kept one drawing. Where the suit closes a circuit around its wearer, an iron blade can close it through an enemy.

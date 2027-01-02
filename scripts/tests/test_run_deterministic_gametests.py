@@ -52,11 +52,12 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(772, len(registered))
+        self.assertEqual(773, len(registered))
         self.assertIn("powers-gametest:union_watch_game_tests_green_council_shares_the_keeper_gift_but_only_the_caller_holds_the_tide", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_forge_blade_breaks_only_the_crystal_backed_channel", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_staff_trades_vessel_damage_for_personal_cover", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_last_mantle_spends_one_fuse_and_guards_willing_allies", registered)
+        self.assertIn("powers-gametest:union_watch_game_tests_white_scar_lures_one_echo_and_rewards_only_the_bearer", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_temple_plates_require_all_seven_and_return_the_crystal_in_hand", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_sky_vault_carries_time_only_to_willing_callers", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_vacant_chair_prioritises_wounds_without_breaking_consent", registered)

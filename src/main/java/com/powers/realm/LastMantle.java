@@ -37,6 +37,12 @@ final class LastMantle {
 				|| AmethystDampening.hasAmethystItem(p)) return true;
 		var main=p.getMainHandItem();
 		if (pos.equals(CHEST)) {
+			if (HeartStaff.matches(main)) {
+				if (!com.powers.player.PlayerPowers.get(p).realmMemories().contains(LastStand.WON)
+						&& !com.powers.testing.TestingOverrides.unrestricted(p.getUUID()))
+					return tell(p,"Break the echo at the white scar to unlock recharging.");
+				return HeartStaff.charge(p,pos,main);
+			}
 			if (!main.is(PowersItems.RAINBOW_CRYSTAL)) return tell(p,"Touch the chest with the Rainbow Crystal. Keep it in your hand.");
 			TUNED.put(p,RealmTether.capture(p));
 			BeaconRescue.sound(p,Vec3.atCenterOf(pos),SoundEvents.BEACON_ACTIVATE,1.2F);
@@ -58,8 +64,10 @@ final class LastMantle {
 		for (var k:ColourKingdom.ALL)
 			LightBenchRite.trail(p,Vec3.atCenterOf(com.powers.realm.worldgen.HeroEngine.socket(k)).add(0,.7,0),
 					p.getEyePosition(),k.colour(),16);
-		return tell(p,"Seven colours, five minutes. Hold the crystal. Crouch to cover an ally.");
+		return tell(p,"Seven colours, five minutes. Take the staff to the white scar on the east bank.");
 	}
+
+	static boolean lit(ServerPlayer p) { return active(p)!=null; }
 
 	private static Seal active(ServerPlayer p) {
 		var seal=SEALS.get(p);

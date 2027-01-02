@@ -40,6 +40,7 @@ public final class LastMountain {
 		LastTemple.paint(c);
 		HeroEngine.paint(c);
 		TempleMouth.paint(c);
+		LastScar.paint(c);
 		return true;
 	}
 

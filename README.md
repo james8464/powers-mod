@@ -218,6 +218,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Temple of the Last Hero](docs/quality/scarlet-wood.md#temple-of-the-last-hero)** · Touch the Hub press’s middle gold block empty-handed with the Rainbow Crystal offhand. You can also bring a Nether Star offhand and all seven colours to fuse them on the mountain. Read the crystal at the east chest and spend one Redstone Staff fuse at the pedestal. The Last Mantle can catch seven of the First Vessel’s bindings for you or nearby allies in five minutes.
 
+**[The White Scar](docs/quality/scarlet-wood.md#the-white-scar)** · Save a second fuse. Call the curse echo at the white bank below the temple. Draw it under the chain, crouch and track its head, then strike with the staff. Victory lets you recharge at the east chest with a block of redstone.
+
 **[Borrowed Light](docs/quality/borrowed-light.md)** · Finish Second Breath and The Quiet Exit. At the Hub bench **0, 64, −3095**, use Orange on the west glass and Blue on the east. Pull the floor lever from the gold with an empty hand. Touch the lantern beneath the Ferryman at **21, 66, −3026**. In the Concord, crouch and use a clock in the air to see the way to your next unread memory. Keep holding the clock for an eight-second trail. At the sixth memory, the next reading points to the palace.
 
 **What the glass reflects.** The terrain includes an inverted image of the suspended blocks. No shader pack is required. The client can also show up to six nearby players and supported mobs within 16 blocks. The reflection shows their bodies without equipment or name tags. It skips invisible entities, spectators and unsupported poses or renderers. Player builds and later terrain changes have no reflected copy.
