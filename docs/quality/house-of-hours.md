@@ -105,6 +105,8 @@ See [the viewing notes](series-notes.md) for the clock chamber and woodland memo
 
 ## West Mill
 
+![The watchman’s stove and cot](house-of-hours/watch-cot.jpg)
+
 ![The workshop clock from the approach](house-of-hours/west-face.jpg)
 ![Oxidised shafts lead into the repair hall](house-of-hours/west-drive.jpg)
 ![The socket below the chain](house-of-hours/west-socket.jpg)

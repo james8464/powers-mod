@@ -203,6 +203,9 @@ Use fresh Middleworld chunks around **4016, 2112**. Existing chunks keep their e
 
 ## The fourth signal
 
+![The weighing hall entrance](scarlet-wood/watch-market.jpg)
+![The scales above the arrival stone](scarlet-wood/watch-west.jpg)
+
 Three travellers escaped the armour. The exchange counted four. The keeper of the scales used to ring the market bell when a new caravan crossed the ridge. Send a false arrival to draw the fourth signal west while you reach the shutdown switch.
 
 1. Free the frozen apprentice. Keep a **compass offhand** and your **main hand empty**. Crouch and touch the rose dial at **2196, 93, 2100**. The alarm lasts five minutes. Touching the dial again shows remaining time.
@@ -213,6 +216,8 @@ Three travellers escaped the armour. The exchange counted four. The keeper of th
 For a multiplayer check, start with two operators. Only one should send the false arrival and ride the lift. Test both at the breaker, then have a skeleton shoot at each in the hall with the shield active. The second operator should still take a hit. To test expiry, let five minutes pass outside testing mode and try the scales. Restart at the rose dial. Failure never damages the settlement. Use fresh chunks west of the garden.
 
 ## Tower pursuit
+
+![Chart table below the signal horns](scarlet-wood/watch-relay.jpg)
 
 ![Bridge beyond the scanner](scarlet-wood/furnace-bridge.jpg)
 
@@ -244,6 +249,8 @@ The pump keeps two records. One trace belongs to a patient behind the red glass.
 Try the descent with two players. Only one should touch the upper coil. The other should arrive without a mask. After both qualify, one player using the pump should leave it available for the other.
 
 ## Heart Forge
+
+![The exposed core between the charging frames](scarlet-wood/watch-forge.jpg)
 
 ![The north charging frame](scarlet-wood/booth.jpg)
 
