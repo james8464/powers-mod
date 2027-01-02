@@ -49,7 +49,7 @@ final class ShadowCrossingGuide {
 		if (q.contains("first hearth") || q.contains("old red kingdom") || q.contains("chain lab") || q.contains("counterweight") || q.contains("return bench") || q.contains("relay vault") || q.contains("ten crossings")
 				|| q.contains("miniportal") && (q.contains("charg") || q.contains("wind"))) return Topic.RETURN_BENCH;
 		if (q.contains("twine hollow") || q.contains("ropewalk") || q.contains("string cave")) return Topic.TWINE;
-		if (q.contains("four watches") || q.contains("watch towers") || q.contains("rescue compass") || q.contains("scarlet towers")) return Topic.FOUR_WATCHES;
+		if (steward(q) || q.contains("four watches") || q.contains("watch towers") || q.contains("rescue compass") || q.contains("scarlet towers")) return Topic.FOUR_WATCHES;
 		if (q.contains("signal meadow") || q.contains("field relay")) return Topic.FIELD_RELAY;
 		if (q.contains("night register") || q.contains("recovery loft") || q.contains("recovery station") || q.contains("signal school infirmary"))
 			return Topic.RECOVERY;
@@ -193,6 +193,11 @@ final class ShadowCrossingGuide {
 			return "The left circuit ends in cracked stone. I’d pick the copper on the right. If the lamps stay dark, scan again near the lift.";
 		}
 		if (topic==Topic.FOUR_WATCHES) {
+			if(steward(ShadowFieldGuide.normalize(question))) {
+				if(log.contains("scarlet_steward"))
+					return "Torch for the weakest, dust for the nearest. Redstone in your offhand, compass in your fist. Crouch and use it. Click a crouching caller holding dust offhand with the torch setup. One Heart Forge fuse draws out Wither.";
+				return "The steward abandoned his chair. Finish the tower pursuit, then take paper to his lectern at 2346, 89, 2093 in Scarlet Wood.";
+			}
 			if(log.contains("scarlet_four_watches"))
 				return "Crouch with dust offhand and use a compass in your main hand. I can hear wounded allies and anyone else crouching with dust offhand and no team if you’re unteamed too.";
 			return "Scarlet Wood. Rookery northwest, survey clock northeast, fishing loft southeast, mill southwest. Empty hand on each roof lever. Dust offhand buys you ten minutes instead of three seconds.";
@@ -269,5 +274,9 @@ final class ShadowCrossingGuide {
 
 	private static String furnace(String q,List<String> log,boolean middle,double x,double z) {
 		return com.powers.realm.EmberRescue.guide(log,middle && nearFurnace(x,z),OUT.matcher(normalize(q)).matches());
+	}
+	private static boolean steward(String q) {
+		return q.contains("vacant chair") || q.contains("empty chair") || q.contains("steward")
+				|| q.contains("weakest call") || q.contains("triage compass");
 	}
 }

@@ -10,6 +10,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class FirstHearthTest {
 	static {
@@ -39,6 +40,25 @@ class FirstHearthTest {
 		assertTrue(map.get(new BlockPos(70,85,19)).isAir());
 		assertTrue(map.get(new BlockPos(71,90,-21)).is(Blocks.CRAFTING_TABLE));
 		assertTrue(map.get(new BlockPos(103,95,-26)).is(Blocks.CHISELED_STONE_BRICKS));
+	}
+
+	@Test void chairCanBeReachedThroughTheVillageArcade() {
+		var blocks=new java.util.HashMap<BlockPos,BlockState>();
+		for(int x=16;x<=48;x+=16) for(int z=-32;z<=16;z+=16) {
+			var c=new KingdomCanvas(0,x,z,(a,b,d,state)->blocks.put(new BlockPos(a,b,d),state));
+			FirstHearth.build(c);
+			PetitionWalk.paint(c);
+			VacantChair.paint(c);
+		}
+		assertTrue(blocks.get(new BlockPos(42,89,-19)).is(Blocks.LECTERN));
+		for(int z=-18;z<=28;z++) {
+			var floor=new BlockPos(42,84+Math.clamp(-z,0,4)+Math.clamp(z-17,0,3),z);
+			assertFalse(blocks.get(floor).isAir(),floor.toString());
+			for(int dy=1;dy<=2;dy++) {
+				var head=blocks.get(floor.above(dy));
+				assertTrue(head==null || head.isAir(),floor+" blocked by "+head);
+			}
+		}
 	}
 
 	@Test void bothRutsAndTheLodgePathStayWalkable() {

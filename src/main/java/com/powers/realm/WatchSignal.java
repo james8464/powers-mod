@@ -5,6 +5,7 @@ import com.powers.player.PlayerPowers;
 import com.powers.realm.worldgen.RealmAtlas;
 import com.powers.realm.worldgen.WoodWatch;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,8 @@ import java.util.WeakHashMap;
 
 /** A pulse can outlive its source chunk. Only the four most recent transmissions are retained. */
 final class WatchSignal {
+	static final BlockPos DESK=new BlockPos(2346,89,2093);
+	static final String CALL="scarlet_steward";
 	static final String MEMORY="scarlet_four_watches";
 	private static final WoodWatch[] POSTS=WoodWatch.values();
 	private static final DustParticleOptions SPARK=new DustParticleOptions(0xf6301c,1.1F);
@@ -36,6 +39,7 @@ final class WatchSignal {
 	private WatchSignal() {}
 
 	static void protect(Map<BlockPos,Block> blocks) {
+		blocks.put(DESK,Blocks.LECTERN);
 		for (var post:POSTS) {
 			blocks.put(post.lever,Blocks.LEVER);
 			blocks.put(post.lever.below(),Blocks.REDSTONE_LAMP);
@@ -44,6 +48,20 @@ final class WatchSignal {
 	}
 
 	static boolean touch(Player who,BlockPos pos) {
+		if (DESK.equals(pos) && who.getMainHandItem().is(Items.PAPER) && !who.isSpectator() && who.isAlive()
+				&& RealmAtlas.of(who.level())==RealmAtlas.BETWEEN && who.isWithinBlockInteractionRange(pos,0)
+				&& who.level().getBlockState(pos).is(Blocks.LECTERN)) {
+			if (who instanceof ServerPlayer p && TideKeeper.ready(p,pos) && RealmTether.capture(p).matches(p)) {
+				var data=PlayerPowers.get(p);
+				if (!data.realmMemories().contains(TowerPursuit.MEMORY) && !com.powers.testing.TestingOverrides.unrestricted(p.getUUID()))
+					say(p,"The register is closed. Finish the pursuit at the lodge map table first.");
+				else {
+					if (data.discoverRealmMemory(CALL)) PowersPackets.syncTo(p);
+					say(p,"The steward left the chair empty to answer the sick. Crouch and use a compass with a redstone torch offhand to hear the weakest call first.");
+				}
+			}
+			return true;
+		}
 		if (!who.getMainHandItem().isEmpty() || who.isSpectator() || !who.isAlive()) return false;
 		for (var post:POSTS) {
 			if (!post.lever.equals(pos)) continue;
@@ -86,29 +104,44 @@ final class WatchSignal {
 	}
 
 	static void initialize() {
+		UseEntityCallback.EVENT.register((who,level,hand,target,hit)->{
+			if (!(target instanceof Player) || hand!=InteractionHand.MAIN_HAND || !who.isShiftKeyDown()
+					|| who.isSpectator() || !who.getMainHandItem().is(Items.COMPASS)
+					|| !who.getOffhandItem().is(Items.REDSTONE_TORCH)) return InteractionResult.PASS;
+			if (who instanceof ServerPlayer p && target instanceof ServerPlayer patient) read(p,patient);
+			return InteractionResult.SUCCESS;
+		});
 		UseItemCallback.EVENT.register((who,level,hand)->{
 			if (hand!=InteractionHand.MAIN_HAND || who.isSpectator() || !who.isShiftKeyDown()
-					|| !who.getMainHandItem().is(Items.COMPASS) || !who.getOffhandItem().is(Items.REDSTONE))
+					|| !who.getMainHandItem().is(Items.COMPASS) || !(who.getOffhandItem().is(Items.REDSTONE) || who.getOffhandItem().is(Items.REDSTONE_TORCH)))
 				return InteractionResult.PASS;
-			if (who instanceof ServerPlayer p) read(p);
+			if (who instanceof ServerPlayer p) read(p,null);
 			return InteractionResult.SUCCESS;
 		});
 	}
 
 	static ServerPlayer answer(ServerPlayer p) {
+		Comparator<ServerPlayer> order=Comparator.comparingDouble((ServerPlayer q)->p.distanceToSqr(q)).thenComparing(ServerPlayer::getUUID);
+		if (p.getOffhandItem().is(Items.REDSTONE_TORCH))
+			order=Comparator.comparingDouble((ServerPlayer q)->q.getHealth()/q.getMaxHealth()).thenComparing(order);
 		return p.level().players().stream()
 				.filter(q->q!=p && q.isAlive() && !q.isSpectator() && !q.isInvisibleTo(p)
 						&& p.distanceToSqr(q)<=192*192 && KingdomAnswers.acceptsRescue(p,q)
 						&& (q.getHealth()<q.getMaxHealth() || q.isShiftKeyDown() && q.getOffhandItem().is(Items.REDSTONE))
 						&& (p.isAlliedTo(q) || q.getOffhandItem().is(Items.REDSTONE))
 						&& OrangeInquiry.siteAllowed(p,q.blockPosition()))
-				.min(Comparator.comparingDouble((ServerPlayer q)->p.distanceToSqr(q)).thenComparing(ServerPlayer::getUUID))
+				.min(order)
 				.orElse(null);
 	}
 
-	private static void read(ServerPlayer p) {
+	private static void read(ServerPlayer p,ServerPlayer patient) {
 		var data=PlayerPowers.get(p);
-		if (!data.realmMemories().contains(MEMORY)) {
+		boolean triage=p.getOffhandItem().is(Items.REDSTONE_TORCH);
+		if (triage && !data.realmMemories().contains(CALL) && !com.powers.testing.TestingOverrides.unrestricted(p.getUUID())) {
+			say(p,"Use paper at the empty chair’s lectern, 2346, 89, 2093, after the pursuit.");
+			return;
+		}
+		if (!triage && !data.realmMemories().contains(MEMORY) && !com.powers.testing.TestingOverrides.unrestricted(p.getUUID())) {
 			say(p,"Climb the four watches in Scarlet Wood. Pull each lever empty-handed with dust in your other hand.");
 			return;
 		}
@@ -117,6 +150,17 @@ final class WatchSignal {
 		boolean timed=!com.powers.testing.TestingOverrides.cooldownsDisabled(p.getUUID());
 		if (timed && data.cooldownReadyAt(key)>now || !p.isAlive() || !OrangeInquiry.allowed(p,p.blockPosition())
 				|| !com.powers.power.MagicUseGate.ongoingAllowed(p) || !com.powers.power.MagicUseGate.passes(p,false,key)) return;
+		if (patient!=null) {
+			if (p.level()!=patient.level() || !patient.isAlive() || patient.isSpectator() || patient.isInvisibleTo(p)
+					|| p.distanceToSqr(patient)>9 || !p.hasLineOfSight(patient)
+					|| !patient.isShiftKeyDown() || !patient.getOffhandItem().is(Items.REDSTONE)
+					|| !KingdomAnswers.acceptsRescue(p,patient) || !OrangeInquiry.siteAllowed(p,patient.blockPosition())) {
+				say(p,"Move within three blocks. Your patient must crouch with dust offhand.");
+				return;
+			}
+			if (HeartArmour.drawDecay(p,patient) && timed) data.setCooldown(key,now+60);
+			return;
+		}
 		if (timed) data.setCooldown(key,now+60);
 		var q=answer(p);
 		if (q==null) {
@@ -126,7 +170,7 @@ final class WatchSignal {
 		var d=q.position().subtract(p.position());
 		int sector=Math.floorMod((int)Math.round(Math.atan2(d.x,-d.z)*4/Math.PI),8);
 		String bearing=d.horizontalDistance()<3?"nearby":DIRECTIONS[sector];
-		if (data.realmMemories().contains(ScarletRestart.ECHO)) {
+		if (triage || data.realmMemories().contains(ScarletRestart.ECHO)) {
 			String pulse=q.getHealth()<=q.getMaxHealth()*.25F?"failing":q.getHealth()<q.getMaxHealth()?"wounded":"steady";
 			bearing+=" · pulse "+pulse;
 		}

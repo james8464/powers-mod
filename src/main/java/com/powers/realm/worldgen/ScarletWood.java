@@ -35,6 +35,8 @@ public final class ScarletWood {
 		ScarletStudy.paint(c);
 		ScarletLodge.paint(c);
 		FirstHearth.build(c);
+		PetitionWalk.paint(c);
+		VacantChair.paint(c);
 		WoodWatch.build(c);
 		ScarletLift.paint(c);
 		ScarletEngine.paint(c);
@@ -80,7 +82,9 @@ public final class ScarletWood {
 		double shore=Math.hypot(x-24,z-132);
 		if (shore>112 && shore<158) y=Math.max(y,81-Math.abs(135-shore)*.52);
 		y=MarketSpur.contour(x,z,y);
-		return (int)Math.round(64+(Math.max(67,ScarletLift.bank(x,z,WoodWatch.contour(x,z,FirstHearth.contour(x,z,LensHill.contour(x,z,ExchangeRoad.contour(x,z,y))))))-64)*ease((RIM-r)/65));
+		y=FirstHearth.contour(x,z,LensHill.contour(x,z,ExchangeRoad.contour(x,z,y)));
+		y=ScarletLift.bank(x,z,WoodWatch.contour(x,z,PetitionWalk.contour(x,z,y)));
+		return (int)Math.round(64+(Math.max(67,y)-64)*ease((RIM-r)/65));
 	}
 
 	private static boolean lake(int x,int z) {
@@ -154,7 +158,7 @@ public final class ScarletWood {
 			for (int j=Math.floorDiv(c.minZ-4,7);j<=Math.floorDiv(c.minZ+19,7);j++) {
 				int seed=hash(i-527,j);
 				int x=i*7+seed%6,z=j*7+(seed>>9)%6;
-				if (MarketSpur.clearing(x,z) || LensHill.clearing(x,z) || ExchangeRoad.clearing(x,z) || WoodWatch.clearing(x,z) || FirstHearth.clearing(x,z) || road(x,z)<6 || court(x,z)<5 || library(x,z)<5 || !c.near(x-4,z-4,x+4,z+4)) continue;
+				if (PetitionWalk.clearing(x,z) || MarketSpur.clearing(x,z) || LensHill.clearing(x,z) || ExchangeRoad.clearing(x,z) || WoodWatch.clearing(x,z) || FirstHearth.clearing(x,z) || road(x,z)<6 || court(x,z)<5 || library(x,z)<5 || !c.near(x-4,z-4,x+4,z+4)) continue;
 				int y=grade(x,z);
 				if(y<80 || y>112 || Math.abs(grade(x+1,z)-grade(x-1,z))>4
 						|| Math.abs(grade(x,z+1)-grade(x,z-1))>4) continue;

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
@@ -65,6 +66,24 @@ public final class HeartArmour {
 		if (!LoadedChunks.contains(p.level(),SWITCH)) return false;
 		var state=p.level().getBlockState(SWITCH);
 		return state.is(Blocks.LEVER) && state.getValue(BlockStateProperties.POWERED);
+	}
+
+	static boolean drawDecay(ServerPlayer p,ServerPlayer patient) {
+		var chest=p.getItemBySlot(EquipmentSlot.CHEST);
+		int count=chest.getOrDefault(PowersDataComponents.HEART_CHARGES,0);
+		if (!suited(p) || count<=0) {
+			hint(p,"Wear all four iron pieces and charge the chestplate first.");
+			return false;
+		}
+		if (!patient.removeEffect(MobEffects.WITHER)) {
+			hint(p,"No Wither to draw out.");
+			return false;
+		}
+		chest.set(PowersDataComponents.HEART_CHARGES,count-1);
+		BeaconRescue.sound(p,patient.position(),SoundEvents.BELL_RESONATE,1.4F);
+		hint(patient,"Your decay broke against the iron.");
+		hint(p,"Wither removed. "+(count-1)+" of six fuses left.");
+		return true;
 	}
 
 	public static boolean absorb(ServerPlayer p,DamageSource hit) {

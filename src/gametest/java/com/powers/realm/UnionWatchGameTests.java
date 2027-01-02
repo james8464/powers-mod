@@ -55,6 +55,62 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest
+	public void vacantChairPrioritisesWoundsWithoutBreakingConsent(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var near=RiteTestPilot.survival(h);
+		var far=RiteTestPilot.survival(h);
+		var desk=WatchSignal.DESK;
+		stand(p,level,desk.south(2),180);
+		stand(near,level,desk.south(4),180);
+		stand(far,level,desk.south(10),180);
+		var data=PlayerPowers.get(p);
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.PAPER));
+		h.assertTrue(tap(p,desk,MAIN_HAND,Direction.SOUTH),"Missing register");
+		h.assertFalse(data.realmMemories().contains(WatchSignal.CALL),"Skipped pursuit");
+		data.discoverRealmMemory(TowerPursuit.MEMORY);
+		tap(p,desk,MAIN_HAND,Direction.SOUTH);
+		h.assertTrue(data.realmMemories().contains(WatchSignal.CALL),"Could not read register");
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.COMPASS));
+		for(var player:java.util.List.of(p,near,far)) {
+			player.setShiftKeyDown(true);
+			player.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+		}
+		far.setHealth(3);
+		h.assertTrue(WatchSignal.answer(p)==near,"Ordinary compass changed");
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_TORCH));
+		h.assertTrue(WatchSignal.answer(p)==far,"Missed urgent call");
+		var result=net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(p,level,MAIN_HAND);
+		h.assertTrue(result==InteractionResult.SUCCESS && data.cooldownReadyAt("powers:scarlet_watch")>level.getGameTime(),"No reading");
+		far.setShiftKeyDown(false);
+		h.assertTrue(WatchSignal.answer(p)==near,"Consent ignored");
+		var use=net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker();
+		var suit=new ItemStack(Items.IRON_CHESTPLATE);
+		var charge=com.powers.PowersDataComponents.HEART_CHARGES;
+		suit.set(charge,2);
+		p.setItemSlot(EquipmentSlot.CHEST,suit);
+		p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+		p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.IRON_LEGGINGS));
+		p.setItemSlot(EquipmentSlot.FEET,new ItemStack(Items.IRON_BOOTS));
+		near.addEffect(new MobEffectInstance(MobEffects.WITHER,200));
+		near.addEffect(new MobEffectInstance(MobEffects.POISON,200));
+		use.interact(p,level,MAIN_HAND,near,null);
+		h.assertTrue(near.hasEffect(MobEffects.WITHER),"Bypassed compass cooldown");
+		data.setCooldown("powers:scarlet_watch",0);
+		near.setShiftKeyDown(false);
+		use.interact(p,level,MAIN_HAND,near,null);
+		h.assertTrue(near.hasEffect(MobEffects.WITHER),"Treated without consent");
+		near.setShiftKeyDown(true);
+		use.interact(p,level,MAIN_HAND,near,null);
+		h.assertTrue(!near.hasEffect(MobEffects.WITHER) && near.hasEffect(MobEffects.POISON)
+				&& suit.getOrDefault(charge,0)==1,"Expected only Wither to be drawn into a single fuse");
+		data.setCooldown("powers:scarlet_watch",0);
+		use.interact(p,level,MAIN_HAND,near,null);
+		h.assertTrue(suit.getOrDefault(charge,0)==1,"Spent a second fuse on a healthy target");
+		h.succeed();
+	}
+
+	@GameTest
 	public void heartForgeRetainsTheSuitAndSpendsSixCharges(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

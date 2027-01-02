@@ -410,7 +410,7 @@ public final class ScarletLodge {
 		p.put(9,94,-16,Blocks.LANTERN);
 		p.put(7,93,-17,Blocks.DARK_OAK_SLAB);
 		for(int x=3;x<=6;x++) for(int z=-17;z<=-15;z++)
-			if(x!=5 || z!=-16) p.put(x,93,z,z==-16?Blocks.CARPET.orange():Blocks.CARPET.red());
+			p.put(x,93,z,z==-16?Blocks.CARPET.orange():Blocks.CARPET.red());
 		p.workstation(7,93,-18,Blocks.BARREL);
 		for (int x=-7;x<=-3;x++) p.put(x,93,-16,Blocks.CARPET.red());
 	}

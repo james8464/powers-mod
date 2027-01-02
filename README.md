@@ -172,6 +172,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Tower pursuit](docs/quality/scarlet-wood.md#tower-pursuit)** · After repairing West Mill, put a clock offhand and touch the scanner below the lodge. Ride up and draw the intruder outdoors. Dodge the marks or take cover until repairs finish. Use the upstairs map table to repel hostile mobs near the lodge.
 
+**[The vacant chair](docs/quality/scarlet-wood.md#the-vacant-chair)** · Take paper to the steward’s lectern at `2346 89 2093` after the pursuit. Crouch and use a compass with a redstone torch offhand to find the consenting caller with the lowest percentage of health. Swap the torch for dust to find the nearest caller. With the torch equipped and a charged iron suit, right-click a consenting caller within three blocks to spend one fuse and remove Wither.
+
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
 
 **The Union watch** · After learning Union Seal, show paper to the map keeper in the bunker, the scribe in the captain’s tent and the lantern bearer at the south gate. The volunteers put away their shields and take off their helmets for everyone. Each reader gets their own account.

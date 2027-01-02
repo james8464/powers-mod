@@ -259,6 +259,37 @@ The old Red Sun is too large to carry. Behind the pulse display, the ward engine
 1. Finish the Quiet Ward. Walk under the pulse display at ground level and follow the copper east. Turn on the shared lever at **2395, −14, 2066**. The lamp above it should light.
 2. Wear an iron helmet, chestplate, leggings and boots. Stand directly over either lodestone at **2408, −16, 2058** or **2408, −16, 2078**. Touch it with an empty main hand and a **block of redstone offhand**.
 3. One block refills the chestplate to six charges. Inspect its tooltip. The charge travels with the chestplate between players and across dimensions. Take off any piece to break the circuit. Putting it back restores access to the remaining charges.
-4. Each charge stops one close direct monster blow or one tick of Wither damage. It does not cure Wither. Return to the glass heart for that. Your forcefield takes priority outside Middleworld. Inside, the truce prevents damage without spending suit charges. Arrows, falls and player melee bypass the suit. Amethyst suppresses it.
+4. Each charge stops one close direct monster blow or one tick of Wither damage. Blocking alone leaves Wither active. Return to the glass heart or ask a steward for help. Your forcefield takes priority outside Middleworld. Inside, the truce prevents damage without spending suit charges. Arrows, falls and player melee bypass the suit. Amethyst suppresses it.
 
 Use two players at opposite frames. Turn off the lever between their attempts. Check that the second player's fuel stays intact and the first player's charged armour still works. Restore power and swap chestplates. Check durability and enchantments before and after charging.
+
+## The vacant chair
+
+![The arcade between the lodge and the steward’s chamber](scarlet-wood/chair-ridge.jpg)
+
+The steward kept a register by the chair. One night two calls came in. The nearer voice sounded strong. The other was barely audible. The steward went out on foot and never took the chair again.
+
+In fresh Middleworld terrain, stand at **2346, 85, 2121** and face north. Follow the covered stairs to the lectern at **2346, 89, 2093**. After [Tower pursuit](#tower-pursuit), use paper in your main hand on the lectern. You keep the paper. Ask Shadow about the vacant chair if you lose the trail.
+
+![The register in front of the empty seat](scarlet-wood/chair-register.jpg)
+
+### Finding a caller
+
+Crouch and use a main-hand compass in the air. The two readings share a three-second cooldown and search up to 192 blocks in the same dimension.
+
+| Offhand | Learned at | First answer |
+| --- | --- | --- |
+| Redstone dust | Four watches | Nearest eligible caller |
+| Redstone torch | Steward’s register | Lowest fraction of health remaining, then nearest. The reading includes pulse condition. |
+
+Wounded teammates can be heard automatically. To request help even at full health, crouch with redstone dust offhand. Two players without teams can use that signal together. Players on opposing teams, hidden players and players excluded by combat or site protections stay off the compass.
+
+![A reading desk beneath the shelves](scarlet-wood/chair-study.jpg)
+
+### Drawing out Wither
+
+Wear a complete set of iron armour with at least one [Heart Forge](#heart-forge) charge. Wait three seconds after taking a bearing. Both players crouch, even on the same team. The patient holds redstone dust offhand. With the redstone torch offhand and compass in your main hand, **right-click the patient** within three blocks in clear sight. One fuse clears Wither and leaves other effects alone. An air reading never spends a fuse.
+
+To check the difference, have two players call from the benches and the lectern. Give the farther player less health. Switch between dust and torch, then ask the farther player to release crouch while unteamed. Check that both readings now lead to the nearer caller.
+
+![Waiting benches and flower boxes at the south end](scarlet-wood/chair-seat.jpg)
