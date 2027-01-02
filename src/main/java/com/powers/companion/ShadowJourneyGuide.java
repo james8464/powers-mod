@@ -24,11 +24,11 @@ import static com.powers.companion.ShadowFieldGuide.normalize;
 final class ShadowJourneyGuide {
 	private static final Pattern BARE=Pattern.compile("(?:the )?(?:stillwater(?: hollow)?|last crossing|pine catacombs|bedside bell|coppercross ward|sword watch|last bell|sun hall|orange council"
 			+"|council favou?rs|third pig|pig trail|second colou?r|seven prisms|ash meadow|cyan guide|snow steps|second breath|last bearing|snow return"
-			+"|pink sheep|pink glen|rose gate|violet market|fusion bench|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
+			+"|pink sheep|pink glen|rose gate|violet market|fusion bench|held wave|tsunami|stilt council|reed quay|sea temple|tide keeper|drowned vault|diver(?:s|'s) charm|green river|birch hollow|green court|boat to green|borrowed light|light bench|ferryman lamp|quiet exit|beacon coast|beacon island|island lab(?:oratory)?|lucky fish)[?!. ]*");
 	private static final Pattern GLEN=Pattern.compile("\\b(?:pink (?:sheep|glen|dye|arch|gate)|rose gate|irisfall (?:market|promise|lectern|garden)"
 			+"|violet(?:'s)? (?:market|oath|promise|garden|meeting house)|(?:get|find|earn|claim|obtain) (?:the )?violet crystal)\\b");
 	private static final Pattern FUSION=Pattern.compile("\\b(?:fusion bench|seven (?:chests|sockets)|(?:fuse|combine|merge) (?:all |the |my )*(?:seven |colour )*crystals)\\b");
-	private static final Pattern TIDE=Pattern.compile("\\b(?:sea temple|tide keeper|reef landing|drowned (?:vault|court)|diver'?s charm"
+	private static final Pattern TIDE=Pattern.compile("\\b(?:held wave|tsunami|stilt council|reed quay|sea temple|tide keeper|reef landing|drowned (?:vault|court)|diver'?s charm"
 			+"|keeper'?s chest|(?:library|green) (?:switch|lever)|coral (?:dive|landing)|green crystal (?:keeper|gift|shrine|temple))\\b");
 	private static final Pattern RIVER=Pattern.compile("\\b(?:(?:green|elderbough)(?:'s)? (?:river|boat|jetty|court|library|docks?|watchtower|treetop|landing|crossing)"
 			+"|(?:boat|river|crossing|sail|row|paddle|boat ride) (?:from yellow )?(?:to|into|for) (?:the )?(?:green|elderbough)"
@@ -118,6 +118,11 @@ final class ShadowJourneyGuide {
 
 	static String tide(String question,List<String> log,boolean middle,double x,double y,double z) {
 		String q=normalize(question);
+		if (q.contains("tsunami") || q.contains("stilt council") || q.contains("reed quay") || q.contains("held wave")) {
+			if (log.contains(com.powers.realm.TideKeeper.GIFT)) return "The council and the keeper share a ledger. You’ve already taken Green. Don’t bother trying twice.";
+			if (!log.contains("bellwake_borrowed_seconds")) return "Wind your clock at the Hub’s east market lapis, 86, 66, −3088. Then ride Green’s river and swim east to the stairs.";
+			return "Clock on the north pier stone at 1579, 70, −1531. One minute. South to the crossing, then east. Empty hand on the lectern at 1600, 70, −1492.";
+		}
 		if (!middle || !inReef(x,z))
 			return "Green’s library. Behind the west shelves, climb down at 1428, 109, -1642. Sneak and use the lever empty-handed.";
 		boolean home=q.matches(".*\\b(?:back|out|exit|home|leave|jetty|return)\\b.*");

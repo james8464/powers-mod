@@ -127,3 +127,21 @@ Shadow can give directions. Ask “Where do I get the boat to Green?” before s
 Outside protected areas, aim **Life Bloom** directly at a wild hostile Darkness Creature. Time the cast during a volley. The creature stops, the remaining shots are interrupted and existing Darkness within three blocks stops spreading for a short time. Your normal healing still works. Owned creatures, player infections and bosses do not become valid root targets.
 
 The [episode notes](series-notes.md) link the pursuit, the two boats, the court and the river defence to their source moments.
+
+## Reed Quay
+
+![The stilt district from the river](green-river/tide-town.jpg)
+
+Use fresh Middleworld chunks. First learn [Borrowed Seconds](borrowed-seconds.md) by using a clock on the Hub’s east market lapis at **86, 66, −3088**. Keep the clock.
+
+![The walk between the fish auction and the netmaker](green-river/tide-street.jpg)
+
+From the Green River splash pool, swim east to **1508, 67, −1492**. Climb the steps and walk between the fish auction and the netmaker. At **1579, 70, −1492**, turn north toward the wave.
+
+![The north pier at the foot of the wave](green-river/tide-water.jpg)
+
+Use the clock in your main hand on the lodestone at **1579, 70, −1531**. The wave stays in place. Each player gets a separate minute to return to the council. Walk south, then east. If you run out of time, touch the stone with the clock again.
+
+![Inside the council chamber](green-river/tide-seat.jpg)
+
+Use an empty main hand on the lectern at **1600, 70, −1492**. The council and the Drowned Court keeper share one Green Crystal reward per player. You can repeat the run, but you only get the crystal once.

@@ -132,6 +132,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Green River](docs/quality/green-river.md)** · Bring a plain boat to **834, 81, −3184** in Middleworld. Follow the birch steps north. Stop under the hanging sea lantern. Every rider touches it with an empty hand within six seconds. Stay seated through the drop and row north to the trident guards. The watch stair crosses to the royal library above the river. The lower road leads to the potting shed and the stairs inside the great oak. Ask Shadow “Where is the boat to Green?” or “Which way now?” on the route.
 
+**[Reed Quay](docs/quality/green-river.md#reed-quay)** · Take a clock to the wave beyond the Green River splash pool. Hold the tide and reach the council within a minute to earn Green.
+
 **[The Drowned Court](docs/quality/drowned-court.md)** · Behind Green’s library shelves, climb down at **1428, 109, −1642**. Sneak and use the lever with an empty hand. Dive north from the coral or walk west to the black cave for a diver’s charm. Climb beside the falls or swim up them. With an empty hand touch the chart table, bell, full basin or copper boat lantern. Claim your Green Crystal from the central chest. Touch the emerald below it with Green or an empty hand to return. Ask Shadow “Where is the sea temple?” or “Which name?”
 
 **[The missing red](docs/quality/furnace-reach.md#the-missing-red)** · Carry a brush up the gallery steps in Coppercross at **819, 73, −4211**. Read the lectern, follow the trail into the public mine and come back for a second look. Binding the prisoner on Honey Hill earns Orange alongside the older delivery and investigation routes.

@@ -20,6 +20,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +29,8 @@ import java.util.List;
 
 /** The keeper lends Green to anyone who remembers one of the four families lost at sea. */
 public final class TideKeeper {
+	static final BlockPos COUNCIL=new BlockPos(1600,70,-1492), BREAKER=new BlockPos(1579,70,-1531);
+	private static final String TIDE="powers:held_breaker";
 	static final BlockPos EMERALD=SeaTemple.CHEST.below(2);
 	public static final String GIFT="bellwake_chamber_green";
 	private static final String ASK="Empty hand · touch one bell, basin, chart table or copper boat lamp.";
@@ -66,6 +69,7 @@ public final class TideKeeper {
 	}
 
 	static boolean use(Player player,BlockPos pos) {
+		if (COUNCIL.equals(pos) || BREAKER.equals(pos)) return hold(player,pos);
 		boolean leave=CanopyCourt.LEVER.equals(pos),home=EMERALD.equals(pos);
 		boolean chest=SeaTemple.CHEST.equals(pos),cave=SeaCavern.BUTTON.equals(pos);
 		Name name=null;
@@ -117,6 +121,40 @@ public final class TideKeeper {
 			p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(PowersItems.GREEN_CRYSTAL));
 			BeaconRescue.sound(p,p.position(),SoundEvents.CONDUIT_ACTIVATE,.75F);
 			say(p,"Keep their names. Carry Green to the living. Aim Life Bloom at wild Darkness to pin it down. "+HOME);
+		}
+		return true;
+	}
+
+	private static boolean hold(Player player,BlockPos pos) {
+		boolean wave=BREAKER.equals(pos);
+		if (!player.isAlive() || player.isSpectator() || RealmAtlas.of(player.level())!=RealmAtlas.BETWEEN
+				|| !player.isWithinBlockInteractionRange(pos,0)
+				|| !player.level().getBlockState(pos).is(wave?Blocks.LODESTONE:Blocks.LECTERN)
+				|| (wave?!player.getMainHandItem().is(Items.CLOCK):!player.getMainHandItem().isEmpty())) return false;
+		if (!(player instanceof ServerPlayer p) || !ready(p,pos) || !RealmTether.capture(p).matches(p)) return true;
+		var data=PlayerPowers.get(p);
+		long now=p.level().getGameTime();
+		boolean free=com.powers.testing.TestingOverrides.unrestricted(p.getUUID());
+		if (wave) {
+			if (!free && !data.realmMemories().contains(BorrowedSeconds.LEARNED)) {
+				say(p,"Wind a clock at the east market lapis in the Hub, 86, 66, −3088.");
+				return true;
+			}
+			data.setCooldown(TIDE,now+1200);
+			BeaconRescue.sound(p,p.position(),SoundEvents.CONDUIT_ACTIVATE,.65F);
+			p.level().sendParticles(p,net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,true,false,
+					pos.getX()+.5,pos.getY()+1.4,pos.getZ()+.5,24,.7,.25,.7,.03);
+			say(p,"The tide is holding. Take the south walk, then turn east. Touch the council lectern empty-handed within one minute.");
+		} else if (!free && data.cooldownReadyAt(TIDE)<=now) {
+			say(p,"Hold the wave with a clock at the north pier, 1579, 70, −1531. Then return here.");
+		} else {
+			data.setCooldown(TIDE,0);
+			if (data.discoverRealmMemory(GIFT)) {
+				p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(PowersItems.GREEN_CRYSTAL));
+				say(p,"The families on the water saw you hold the tide. You have their blessing. Take Green.");
+			} else say(p,"Green is already in your keeping. The watch will remember you.");
+			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,1.25F);
+			com.powers.network.PowersPackets.syncTo(p);
 		}
 		return true;
 	}

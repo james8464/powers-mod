@@ -83,7 +83,7 @@ final class KingdomLandscape {
 				if (!hub && c.index==6 && IrisfallHouse.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==2 && (SunspireMeadow.terrain(c,x,z,y,seed) || Sunrefuge.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==5 && IndigoGlade.terrain(c,x,z,y,seed)) continue;
-				if (!hub && c.index==3 && CanopyRiver.terrain(c,x,z,y,seed)) continue;
+				if (!hub && c.index==3 && (FloodQuay.terrain(c,x,z,y,seed) || CanopyRiver.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==2 && (WinterBank.terrain(c,x,z,y,seed) || Larkspur.terrain(c,x,z,y,seed) || YellowCamp.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==0 && GateRidge.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==0 && (AlpineMill.terrain(c,x,z,y,seed) || AlpineBowl.terrain(c,x,z,y,seed))) continue;
@@ -158,7 +158,7 @@ final class KingdomLandscape {
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
 			WatchRoad.paint(c);
-			if (c.index==3) CanopyRiver.paint(c);
+			if (c.index==3) { CanopyRiver.paint(c); FloodQuay.paint(c); }
 			if (c.index==5) {
 				IndigoGlade.paint(c);
 				IndigoSpire.paint(c);
@@ -360,7 +360,7 @@ final class KingdomLandscape {
 				if (hub && GreatLibraryBank.reserved(x,z)) continue;
 				if (!hub && c.index==6 && IrisfallHouse.reserved(x,z)) continue;
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
-				if (!hub && c.index==3 && CanopyRiver.reserved(x,z)) continue;
+				if (!hub && c.index==3 && (CanopyRiver.reserved(x,z) || FloodQuay.reserved(x,z))) continue;
 				if (!hub && c.index==5 && IndigoGlade.reserved(x,z)) continue;
 				if (!hub && c.index==2 && (WinterBank.reserved(x,z) || Larkspur.reserved(x,z) || YellowCamp.reserved(x,z) || BirchHollow.reserved(x,z) || Sunrefuge.reserved(x,z))) continue;
 				if (!hub && c.index==2 && SunspireMeadow.reserved(x,z)) continue;

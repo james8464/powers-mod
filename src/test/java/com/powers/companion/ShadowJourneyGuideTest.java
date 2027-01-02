@@ -176,6 +176,9 @@ class ShadowJourneyGuideTest {
 
 	@Test void theKeeperNeedsOneNameAndAPlaceToSendUs() {
 		assertTrue(ask(Topic.TIDE,"How do I reach the sea temple?",List.of()).contains("1428"));
+		assertEquals(Topic.TIDE,topic("How do I stop the tsunami?"));
+		assertTrue(ask(Topic.TIDE,"Where is the stilt council?",List.of("bellwake_borrowed_seconds")).contains("1579"));
+		assertTrue(ask(Topic.TIDE,"Reed Quay",List.of(com.powers.realm.TideKeeper.GIFT)).contains("twice"));
 		assertTrue(ask(Topic.TIDE,"Where is the tide keeper?",List.of()).contains("lever"));
 		assertEquals(Topic.TIDE,nearby("Which name?",3160,94,11));
 		assertEquals(Topic.TIDE,nearby("How do I get back?",3160,94,10));

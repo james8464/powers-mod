@@ -166,6 +166,35 @@ public final class UnionWatchGameTests {
 	}
 
 	@GameTest
+	public void greenCouncilSharesTheKeeperGiftButOnlyTheCallerHoldsTheTide(GameTestHelper h) {
+		var level=middleworld(h);
+		for (int step=0;step<127;step++) {
+			var feet=step<89 ? new BlockPos(1511+step,70,-1492) : new BlockPos(1579,70,-1493-(step-89));
+			level.getChunkAt(feet);
+			h.assertTrue(level.getBlockState(feet.below()).isFaceSturdy(level,feet.below(),Direction.UP)
+					&& level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir(),"Blocked "+feet);
+		}
+		var p=RiteTestPilot.survival(h);
+		var other=RiteTestPilot.survival(h);
+		var data=PlayerPowers.get(p);
+		for (int round=0;round<3;round++) {
+			if (round==1) data.discoverRealmMemory(BorrowedSeconds.LEARNED);
+			stand(p,level,TideKeeper.BREAKER.south(2),180);
+			p.setItemInHand(MAIN_HAND,new ItemStack(Items.CLOCK));
+			h.assertTrue(tap(p,TideKeeper.BREAKER,MAIN_HAND,Direction.SOUTH),"Missing north stone");
+			h.assertTrue(p.getMainHandItem().is(Items.CLOCK),"Clock lost");
+			for(var actor:java.util.List.of(other,p)) {
+				stand(actor,level,TideKeeper.COUNCIL.west(2),-90);
+				actor.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+				h.assertTrue(tap(actor,TideKeeper.COUNCIL,MAIN_HAND,Direction.WEST),"Missing lectern");
+				h.assertTrue(actor.getMainHandItem().is(com.powers.PowersItems.GREEN_CRYSTAL)==(actor==p && round==1),"Incorrect gift "+round);
+			}
+		}
+		h.assertTrue(data.realmMemories().contains(TideKeeper.GIFT),"Separate keeper records");
+		h.succeed();
+	}
+
+	@GameTest
 	public void forgeBladeBreaksOnlyTheCrystalBackedChannel(GameTestHelper h) throws ReflectiveOperationException {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

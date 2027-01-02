@@ -28,12 +28,12 @@ final class CanopyWood {
 	};
 
 	static void paint(KingdomCanvas c) {
-		for (var a:EDGE) if (c.near(a[0]-8,a[1]-8,a[0]+8,a[1]+8)) oak(c,a[0],a[1],a[2],true);
+		for (var a:EDGE) if (!FloodQuay.reserved(a[0],a[1]) && c.near(a[0]-8,a[1]-8,a[0]+8,a[1]+8)) oak(c,a[0],a[1],a[2],true);
 		int minX=Math.max(218,c.minX-7), minZ=Math.max(192,c.minZ-7);
 		for (int i=minX/8;i<=(c.minX+22)/8;i++) for (int j=minZ/8;j<=(c.minZ+22)/8;j++) {
 			int s=hash(i+952,j);
 			int x=i*8+1+s%6,z=j*8+1+s/11%6;
-			if (x<225 || x>404 || z>457 || z<202 || !c.near(x-7,z-7,x+7,z+7)) continue;
+			if (FloodQuay.reserved(x,z) || x<225 || x>404 || z>457 || z<202 || !c.near(x-7,z-7,x+7,z+7)) continue;
 			if (Math.max(x,z)<=276 || z<293 && x>=246 && x<=363 && z>238) continue;
 			if (z>=293 && z<336 && (x>=306 && x<=367 || x>=255 && x<306 && z<301)
 					|| z>=336 && z<=392 && Math.abs(x-336)<19) continue;
