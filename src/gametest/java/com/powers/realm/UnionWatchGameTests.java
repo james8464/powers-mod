@@ -139,12 +139,20 @@ public final class UnionWatchGameTests {
 				arrow.setOwner(mob);
 				h.assertTrue(ScarletScreen.intercept(arrow,contact),"Lost charge "+i);
 			}
+			// The pilot has just joined and crossed dimensions in the same tick.
+			// Let the attack reach the damage event instead of testing spawn immunity.
+			p.setInvulnerableTime(0);
+			p.damageCooldownTime=0;
 			var health=p.getHealth();
-			p.hurtServer(level,level.damageSources().mobAttack(mob),3);
-			h.assertTrue(p.getHealth()==health && mob.getDeltaMovement().z<0,"Melee was not repelled");
+			var attack=level.damageSources().mobAttack(mob);
+			h.assertTrue(!p.hurtServer(level,attack,3) && p.getHealth()==health,"Last fuse did not absorb melee");
+			h.assertTrue(mob.getDeltaMovement().z<0,"Attacker did not recoil");
 			var last=new Arrow(EntityTypes.ARROW,level);
 			last.setOwner(mob);
 			h.assertTrue(!ScarletScreen.intercept(last,contact),"Extra charge after melee");
+			p.setInvulnerableTime(0);
+			p.damageCooldownTime=0;
+			h.assertTrue(p.hurtServer(level,attack,3) && p.getHealth()<health,"Unshielded control did not hurt");
 		} finally { mob.discard(); }
 		h.succeed();
 	}
