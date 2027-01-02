@@ -134,7 +134,7 @@
     {
       "path": "blockstates/memory_fragment.json",
       "category": "blockstates",
-      "sha256": "afc6f3d78bbf34534e04cea5870b8f076ce9c24100d978382388afd758be27fc",
+      "sha256": "4a6cf9fd08d1ece76322e0fe4f792f02b82b3fb2fc02a0e79ddd409f443b42a8",
       "width": 0,
       "height": 0,
       "frameCount": 0,
@@ -8390,6 +8390,34 @@
       "textureReferences": [
         "powers:block/kingdom_portal_yellow_flood"
       ],
+      "displayContexts": [],
+      "sheetPageIds": [],
+      "liveCaptureIds": [],
+      "verdict": "PIXEL_EVIDENCE_ONLY",
+      "notes": "Does not prove renderer output",
+      "frameWidth": 0,
+      "frameHeight": 0,
+      "frameIndices": [],
+      "frameDurations": [],
+      "mipLevels": 0,
+      "mipResults": [],
+      "pixelViolations": [],
+      "pixelReviewState": "NOT_A_PNG"
+    },
+    {
+      "path": "models/block/memory_birch_echo.json",
+      "category": "block_model",
+      "sha256": "bee11d7e0cf187524efda7973a946e7ef38600dcdfcb1b1222e8f2a96a6efb5b",
+      "width": 0,
+      "height": 0,
+      "frameCount": 0,
+      "transparentPixels": 0,
+      "translucentPixels": 0,
+      "opaquePixels": 0,
+      "modelReferences": [
+        "powers:block/memory_inverted"
+      ],
+      "textureReferences": [],
       "displayContexts": [],
       "sheetPageIds": [],
       "liveCaptureIds": [],

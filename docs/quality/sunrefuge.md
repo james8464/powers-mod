@@ -52,6 +52,26 @@ The grain store faces west at **800, 81, −3298**. A cartwright and dyer work o
 
 ![The gate and the two roads at night](sunrefuge/aerial.jpg)
 
+## The last day of Yellow
+
+A clock brought back from the glacier runs ten seconds slow. In those seconds a stone still hangs over the towers, even as people below pick their way across the crater. The night watch keeps the bell ringing until the ferry comes back.
+
+![The stopped meteor above the gold windows](sunrefuge/last-day.jpg)
+
+1. Learn **Refuge Bell** first. Put any vanilla clock in your off hand. With your main hand empty, use the lodestone at **742, 80, −3248**. The road takes you to the ferry in a separate memory of Yellow. The original town stays intact.
+2. Go north down the stone steps. At the bottom turn west into the washhouse with the split roof. Use the water cauldron at **−3226, 81, 3520** empty-handed. If another traveller drained it, refill it with a water bucket. The survivor can walk back to the ferry.
+3. Return to the crossing and go north up the next flight. Follow the gold stripe through the breached hall. Touch the gold seat at **−3200, 93, 3455** with an empty hand. The ruler’s helmet is all that remains.
+4. Return south to the pier. Touch the lodestone at **−3200, 96, 3594** with your main hand empty. You can leave early and pick up the search later. Report both discoveries to earn **Fire Watch** when you get back.
+
+| The washhouse | The broken crossing |
+| --- | --- |
+| ![The washhouse roof](sunrefuge/washer.jpg) | ![Charred arch over the scar](sunrefuge/scar.jpg) |
+| ![The gold road and vault](sunrefuge/vault.jpg) | ![Bunks in the net loft](sunrefuge/bunks.jpg) |
+
+**Fire Watch** upgrades the same bell gesture. It extinguishes you and everyone who accepts cover, then grants ten seconds of Fire Resistance alongside the usual Resistance. The one-minute recovery stays the same. Only the player who completed the rescue learns the upgrade. Each visitor can search the same ruins independently.
+
+![The ferry at the quay](sunrefuge/ferry.jpg)
+
 ## Quick check
 
 Use a new test world with commands enabled. Run `/execute in powers:middleworld run tp @s 742.5 81 -3247.5 180 -10` and `/give @s minecraft:bread 3`. Use Survival with unrestricted testing off. Before reading the roll the seat leaves all three loaves alone. After reading, one remains. Ring the bell, check Resistance and try again immediately. The second ring should leave the timer alone.

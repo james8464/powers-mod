@@ -7,6 +7,7 @@ import com.powers.power.AmethystDampening;
 import com.powers.protection.PowerProtectionAdapters;
 import com.powers.protection.ProtectionAction;
 import com.powers.realm.worldgen.Sunrefuge;
+import com.powers.realm.worldgen.ImpactBasin;
 import com.powers.testing.TestingOverrides;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -52,6 +53,54 @@ public final class RefugeBellGameTests {
 		p.teleportTo(level,feet.getX()+.5,feet.getY(),feet.getZ()+.5,Set.of(),180,0,false);
 		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		p.setOnGround(true);
+	}
+
+	@GameTest(maxTicks=300)
+	public void onlyTheReturningRescuerCanShareFireCover(GameTestHelper h) {
+		var l=refuge(h);
+		var p=RiteTestPilot.survival(h);
+		var other=RiteTestPilot.survival(h);
+		var data=PlayerPowers.get(p);
+		var dock=ImpactBasin.DOCK;
+		var home=Sunrefuge.LANDING;
+		for (var pos:new BlockPos[]{dock,home,ImpactBasin.BASIN,ImpactBasin.SEAT}) l.getChunkAt(pos);
+		stand(p,l,home.above());
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,Items.CLOCK.getDefaultInstance());
+		h.assertTrue(tap(p,home),"The landing did not intercept the clock "+p.blockPosition());
+		h.assertTrue(p.blockPosition().equals(home.above()),"Skipped the night watch "+p.position());
+		data.discoverRealmMemory(RefugeBell.HOME);
+		h.assertTrue(tap(p,home) && p.blockPosition().equals(dock.above()),"Missed the ferry "+p.position());
+		for (int z=-64;z<=74;z++) {
+			int y=z<0?80+Math.clamp((-z-4)/2,0,12):80+Math.clamp((z-9)/2,0,16);
+			var floor=new BlockPos(-3200,y,3520+z);
+			l.getChunkAt(floor);
+			h.assertFalse(l.getBlockState(floor).isAir(),"No floor "+floor);
+			for (int i=1;i<=2;i++) h.assertTrue(l.getBlockState(floor.above(i)).isAir(),"Blocked at "+floor.above(i));
+		}
+		stand(p,l,ImpactBasin.SEAT.south());
+		h.assertTrue(tap(p,ImpactBasin.SEAT) && !data.realmMemories().contains(RefugeBell.CROWN),"Skipped survivor");
+		stand(p,l,ImpactBasin.BASIN.east());
+		p.setItemInHand(OFF_HAND,Items.AMETHYST_SHARD.getDefaultInstance());
+		tap(p,ImpactBasin.BASIN);
+		h.assertFalse(data.realmMemories().contains(RefugeBell.WATER),"Amethyst bypassed");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		AmethystDampening.update(p);
+		h.assertTrue(tap(p,ImpactBasin.BASIN) && data.realmMemories().contains(RefugeBell.WATER),"No rescue "+l.getBlockState(ImpactBasin.BASIN)+" ready="+TideKeeper.ready(p,ImpactBasin.BASIN)+" visible="+RealmTether.visible(p,ImpactBasin.BASIN));
+		stand(p,l,ImpactBasin.SEAT.south());
+		h.assertTrue(tap(p,ImpactBasin.SEAT) && data.realmMemories().contains(RefugeBell.CROWN)
+				&& !data.realmMemories().contains(RefugeBell.FIRE),"Missing helmet or early reward");
+		stand(p,l,dock.above());
+		h.assertTrue(tap(p,dock) && p.blockPosition().equals(home.above()) && data.realmMemories().contains(RefugeBell.FIRE),"No return");
+		stand(p,l,BELL.offset(0,-1,2));
+		stand(other,l,BELL.offset(1,-1,2));
+		p.setShiftKeyDown(true);
+		other.setShiftKeyDown(true);
+		other.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		other.igniteForSeconds(5);
+		h.assertTrue(tap(p,BELL) && p.hasEffect(MobEffects.FIRE_RESISTANCE) && other.hasEffect(MobEffects.FIRE_RESISTANCE)
+				&& !other.isOnFire() && !PlayerPowers.get(other).realmMemories().contains(RefugeBell.FIRE),"Fire cover or ownership");
+		h.succeed();
 	}
 
 	@GameTest

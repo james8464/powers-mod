@@ -52,7 +52,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(768, len(registered))
+        self.assertEqual(769, len(registered))
         self.assertIn("powers-gametest:union_watch_game_tests_green_council_shares_the_keeper_gift_but_only_the_caller_holds_the_tide", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_forge_blade_breaks_only_the_crystal_backed_channel", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_sky_vault_carries_time_only_to_willing_callers", registered)
@@ -117,6 +117,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         self.assertIn("powers-gametest:blackcap_game_tests_changing_the_lens_closes_only_the_river_branch", registered)
         self.assertIn("powers-gametest:blackcap_game_tests_a_real_lamp_and_both_keys_are_needed_to_earth_the_line", registered)
         self.assertIn("powers-gametest:refuge_bell_game_tests_both_names_must_be_read_before_the_watch_takes_bread", registered)
+        self.assertIn("powers-gametest:refuge_bell_game_tests_only_the_returning_rescuer_can_share_fire_cover", registered)
         self.assertIn("powers-gametest:refuge_bell_game_tests_a_crouched_stranger_can_accept_cover_but_cannot_borrow_the_bell", registered)
         self.assertIn("powers-gametest:scar_passage_game_tests_the_torch_opens_only_the_outward_journey", registered)
         self.assertIn("powers-gametest:scar_passage_game_tests_only_the_archer_at_the_live_receiver_learns_return_shot", registered)

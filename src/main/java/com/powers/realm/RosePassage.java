@@ -40,6 +40,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	static final BlockPos DIAL=new BlockPos(-106,81,899);
 
 	enum Path {
+		LAST_DAY(com.powers.realm.worldgen.ImpactBasin.DOCK,Blocks.LODESTONE,"Yellow · Go north, then west at the bottom of the steps. Touch the washhouse cauldron empty-handed. Touch this stone to leave."),
+		SAFE_SHORE(com.powers.realm.worldgen.Sunrefuge.LANDING,Blocks.LODESTONE,"Sunrefuge · The bell still stands."),
 		BREAK(com.powers.realm.worldgen.FractureRoad.START,Blocks.LODESTONE,"The wrong return · Run north. The blue lights are closing the break behind you. Touch the white centre beyond the glass."),
 		MEND(new BlockPos(-112,80,898),Blocks.CHERRY_PLANKS,"Rose Landing · The clockmaker is waiting by the violet windows."),
 		RETRACE(com.powers.realm.worldgen.FractureRoad.START,Blocks.LODESTONE,"Back at the hill. Touch the lodestone to race again, or crouch and touch it to leave."),
@@ -144,6 +146,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.LAST_DAY || path==Path.SAFE_SHORE) return RefugeBell.crossing(player,source,path==Path.LAST_DAY);
 		if (path==Path.BREAK || path==Path.MEND || path==Path.RETRACE)
 			return BrokenMinute.intact(player,source,path);
 		if (path==Path.MILL || path==Path.SLIP) return ClockRescue.intact(player,source,path);
@@ -226,6 +229,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 			return;
 		}
 		p.resetFallDistance();
+		if (path==Path.SAFE_SHORE) RefugeBell.report(p);
 		if (path==Path.BREAK) BrokenMinute.begin(p);
 		if (path==Path.MEND) BrokenMinute.finish(p,source);
 		if (path==Path.UNDERCROFT) ScarletAlarm.descend(p);

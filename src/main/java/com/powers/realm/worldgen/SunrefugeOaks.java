@@ -31,7 +31,7 @@ final class SunrefugeOaks {
 		if (c.near(-21,7,11,30)) orchard(c);
 	}
 
-	private static void oak(KingdomLot p,int y,int height,int seed) {
+	static void oak(KingdomLot p,int y,int height,int seed) {
 		int top=y+height;
 		boolean old=height>=14;
 		int lean=old?1:0;
