@@ -1,6 +1,7 @@
 package com.powers.realm;
 
 import com.powers.PowersMod;
+import net.minecraft.world.effect.MobEffects;
 import com.powers.PowersItems;
 import com.powers.realm.worldgen.IrisfallHouse;
 import com.powers.gametest.RiteTestPilot;
@@ -65,6 +66,41 @@ public final class IrisfallGameTests {
 
 	private static void touch(GameTestHelper h,ServerPlayer p,BlockPos pos) {
 		h.assertTrue(tap(p,pos,MAIN_HAND),"Missed "+pos+" from "+p.position()+" facing "+p.level().getBlockState(pos));
+	}
+
+	@GameTest
+	public void theCraneOnlyLiftsWillingSurvivors(GameTestHelper h) {
+		var bell=IrisfallPromise.BELL;
+		var hook=IrisfallPromise.HOOK;
+		var l=middle(h,bell,hook);
+		for (int x=-1038;x<=-1016;x++) {
+			var floor=new BlockPos(x,86,-3900);
+			l.getChunkAt(floor);
+			h.assertTrue(l.getBlockState(floor).isFaceSturdy(l,floor,Direction.UP),"Broken walk "+floor);
+			for (int i=1;i<=15;i++) h.assertTrue(l.getBlockState(floor.above(i)).isAir(),"Buried road "+floor);
+		}
+		var p=visitor(h,l,bell.north().below());
+		var other=visitor(h,l,hook.west(2).south(2));
+		p.setShiftKeyDown(true);
+		p.setItemInHand(MAIN_HAND,PowersItems.VIOLET_CRYSTAL.getDefaultInstance());
+		touch(h,p,bell);
+		h.assertFalse(other.hasEffect(MobEffects.LEVITATION),"Unwilling passenger");
+		other.setShiftKeyDown(true);
+		p.setItemInHand(OFF_HAND,Items.AMETHYST_SHARD.getDefaultInstance());
+		touch(h,p,bell);
+		h.assertFalse(other.hasEffect(MobEffects.LEVITATION),"Dampened rescue");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		AmethystDampening.update(p);
+		touch(h,p,bell);
+		h.assertTrue(other.hasEffect(MobEffects.LEVITATION) && other.hasEffect(MobEffects.SLOW_FALLING),"Missing rescue");
+		h.assertFalse(p.hasEffect(MobEffects.LEVITATION),"Lifted operator");
+		other.removeEffect(MobEffects.LEVITATION);
+		touch(h,p,bell);
+		h.assertFalse(other.hasEffect(MobEffects.LEVITATION),"Ignored cooldown");
+		other.setItemInHand(MAIN_HAND,PowersItems.VIOLET_CRYSTAL.getDefaultInstance());
+		touch(h,other,hook);
+		h.assertTrue(other.hasEffect(MobEffects.LEVITATION),"Missing solo lift");
+		h.succeed();
 	}
 
 	@GameTest

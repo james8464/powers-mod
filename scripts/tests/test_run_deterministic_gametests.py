@@ -52,7 +52,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(765, len(registered))
+        self.assertEqual(766, len(registered))
         self.assertIn("powers-gametest:union_watch_game_tests_green_council_shares_the_keeper_gift_but_only_the_caller_holds_the_tide", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_forge_blade_breaks_only_the_crystal_backed_channel", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_sky_vault_carries_time_only_to_willing_callers", registered)
@@ -163,6 +163,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         self.assertIn("powers-gametest:glen_offerings_game_tests_ordinary_pink_dye_remains_shareable_on_the_still_sea", registered)
         self.assertIn("powers-gametest:irisfall_game_tests_market_samples_are_separate_and_no_counter_eats_items", registered)
         self.assertIn("powers-gametest:irisfall_game_tests_read_inside_and_make_the_promise_in_the_garden", registered)
+        self.assertIn("powers-gametest:irisfall_game_tests_the_crane_only_lifts_willing_survivors", registered)
         self.assertIn("powers-gametest:prism_fusion_game_tests_custom_stack_sizes_cannot_lose_or_duplicate_the_output", registered)
         self.assertIn("powers-gametest:prism_fusion_game_tests_guards_recheck_every_socket_and_every_ingredient_at_payment", registered)
         self.assertIn("powers-gametest:prism_fusion_game_tests_the_notes_and_the_price_belong_to_one_visitor", registered)

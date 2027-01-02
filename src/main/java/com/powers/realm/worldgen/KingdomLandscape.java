@@ -80,7 +80,7 @@ final class KingdomLandscape {
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if(grade<1) y=OuterWards.shoulder(c.index,x,z,y,grade);
 				if (!hub) y=WatchRoad.grade(c.index,x,z,y);
-				if (!hub && c.index==6 && IrisfallHouse.terrain(c,x,z,y,seed)) continue;
+				if (!hub && c.index==6 && (IrisfallMeadow.terrain(c,x,z,y,seed) || IrisfallHouse.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==2 && (SunspireMeadow.terrain(c,x,z,y,seed) || Sunrefuge.terrain(c,x,z,y,seed))) continue;
 				if (!hub && c.index==5 && IndigoGlade.terrain(c,x,z,y,seed)) continue;
 				if (!hub && c.index==3 && (FloodQuay.terrain(c,x,z,y,seed) || CanopyRiver.terrain(c,x,z,y,seed))) continue;
@@ -154,6 +154,7 @@ final class KingdomLandscape {
 			if (c.index==6) {
 				IrisfallMarket.paint(c);
 				IrisfallHouse.paint(c);
+				IrisfallMeadow.paint(c);
 			}
 			if (c.index==4) Tidefleet.paint(c);
 			OuterWards.paint(c);
@@ -358,7 +359,7 @@ final class KingdomLandscape {
 						|| r<(hub ? 90 : 285) || r>(hub ? 191 : 525)) continue;
 				double grade=hub ? 1 : OuterWards.grade(x,z);
 				if (hub && GreatLibraryBank.reserved(x,z)) continue;
-				if (!hub && c.index==6 && IrisfallHouse.reserved(x,z)) continue;
+				if (!hub && c.index==6 && (IrisfallHouse.reserved(x,z) || IrisfallMeadow.reserved(x,z))) continue;
 				if (!hub && (WatchRoad.reserved(c.index,x,z) || VaultRoad.reserved(c.index,x,z))) continue;
 				if (!hub && c.index==3 && (CanopyRiver.reserved(x,z) || FloodQuay.reserved(x,z))) continue;
 				if (!hub && c.index==5 && IndigoGlade.reserved(x,z)) continue;

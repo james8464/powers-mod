@@ -6,6 +6,7 @@ import com.powers.entity.KingdomDefender;
 import com.powers.entity.KingdomMerchant;
 import com.powers.util.LoadedChunks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -88,6 +90,8 @@ public final class KingdomDefenderPosts {
 				true, "yellow_border_map", true));
 		posts.add(new Post(ColourKingdom.GREEN, new BlockPos(1492,69,-1599), true, "canopy_float_west", true));
 		posts.add(new Post(ColourKingdom.GREEN, new BlockPos(1500,69,-1599), true, "canopy_float_east", true));
+		posts.add(new Post(ColourKingdom.VIOLET, new BlockPos(-1024,87,-3900), true, "irisfall_fault_west", true));
+		posts.add(new Post(ColourKingdom.VIOLET, new BlockPos(-1000,87,-3922), true, "irisfall_fault_east", true));
 		return List.copyOf(posts);
 	}
 
@@ -185,6 +189,12 @@ public final class KingdomDefenderPosts {
 				guard.setYHeadRot(0);
 				guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(post.kingdom() == ColourKingdom.GREEN ? Items.TRIDENT : Items.GOLDEN_SWORD));
 				guard.setDropChance(EquipmentSlot.MAINHAND, 0);
+				if (post.kingdom() == ColourKingdom.VIOLET) {
+					var shield = new ItemStack(Items.SHIELD);
+					shield.set(DataComponents.BASE_COLOR, DyeColor.MAGENTA);
+					guard.setItemSlot(EquipmentSlot.OFFHAND, shield);
+					guard.setDropChance(EquipmentSlot.OFFHAND, 0);
+				}
 			}
 		} else if (resident instanceof KingdomMerchant trader) {
 			trader.setKingdom(post.kingdom());

@@ -301,11 +301,14 @@ class KingdomPopulationTest {
 		sockets.add(new BlockPos(832, 86, -3141));
 		sockets.add(new BlockPos(1492, 69, -1599));
 		sockets.add(new BlockPos(1500, 69, -1599));
+		sockets.add(new BlockPos(-1024, 87, -3900));
+		sockets.add(new BlockPos(-1000, 87, -3922));
 		var posts = KingdomDefenderPosts.posts();
 		assertEquals(16 * ColourKingdom.ALL.size() + sockets.size(), posts.size());
 		for (var post : posts) {
 			if (!post.sentry()) continue;
-			assertSame(post.feet().getZ()==-1599 ? ColourKingdom.GREEN : ColourKingdom.YELLOW, post.kingdom());
+			assertSame(post.feet().getX()<0 ? ColourKingdom.VIOLET :
+					post.feet().getZ()==-1599 ? ColourKingdom.GREEN : ColourKingdom.YELLOW, post.kingdom());
 			assertTrue(post.guard() && sockets.remove(post.feet()), post.id());
 			assertTrue(KingdomDistress.covers(post.kingdom(), post.feet()), post.id());
 			var column = KingdomPopulationTerrain.doorway(post.feet().below());

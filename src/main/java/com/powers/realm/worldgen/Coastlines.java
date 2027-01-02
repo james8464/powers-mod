@@ -130,6 +130,11 @@ final class Coastlines {
 				if(u<0 || u>110 || v<0 || v>38) continue;
 				int base=(int)Math.round(side*cant+fault*1.4)-7;
 				int rise=bank(i,k,height,town);
+				if (town && c.index==6 && z==286) {
+					// Taper the south face into the meadow before sampling the stone relief.
+					double cut=Math.max(Math.max(99-i,i-193),299-k)+fault*.65;
+					rise=(int)Math.round(rise*Math.clamp(cut/22.,0,1));
+				}
 				if (rise==0) continue;
 				boolean top=true;
 				for(int y=rise;y>=0;y--) {

@@ -118,6 +118,25 @@ Walk back down to the garden landing. Take the path **east** to the pool. To mak
 
 ![Violet in the visitor’s hand](pink-glen/sworn.jpg)
 
+## The broken road
+
+![Violet’s east road splits open](pink-glen/fault-chasm.jpg)
+
+The watch has a new duty after the break. Two shield bearers guard the road while a stretcher crew works from the south bank. The crane gives you a chance to keep your promise.
+
+Use fresh Middleworld chunks. From the pink tulip, walk south to the road at **−1072, 91, −3846**. Follow it east, north and then east again. Before reaching the split, take the dirt track on your right toward the striped shelter.
+
+![The crane and dressing station above the cut](pink-glen/fault-bridge.jpg)
+
+Take the stone steps at **−1003, 87, −3887** down to the narrow landing. The bottom of the fissure is much deeper. The line only reaches the landing.
+
+- **With a friend**, have them crouch on the shelf at **−1003, 82, −3894**. Crouch at the crane with Violet in your main hand and use the bell at **−998, 88, −3882**. You must be allies or both outside teams. The line will refuse a recent attacker.
+- **Alone**, stand on that shelf and crouch with Violet in your main hand. Use the chain at **−1001, 82, −3896**, just above its lowest link. The steps also work without a crystal.
+
+![Two lanterns mark the landing beneath the chain](pink-glen/fault-drop.jpg)
+
+Steer south as you rise. The lift lasts two seconds and slow falling lasts eight, both starting together. You keep the crystal. The operator can use the line again after eight seconds. Amethyst and ritual protections still apply.
+
 ## The Hub press
 
 Return through the kingdom gate. Bring **one each of Red, Orange, Yellow, Green, Blue, Indigo and Violet, plus one Nether Star**. This is an alternative to the Rainbow Crystal crafting recipe.

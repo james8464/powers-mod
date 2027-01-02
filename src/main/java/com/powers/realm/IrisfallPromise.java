@@ -1,6 +1,10 @@
 package com.powers.realm;
 
 import com.powers.PowersItems;
+import com.powers.protection.PowerProtection;
+import com.powers.PowerStatusEffects;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.AABB;
 import com.powers.network.PowersPackets;
 import com.powers.player.PlayerPowers;
 import com.powers.realm.worldgen.IrisfallHouse;
@@ -66,7 +70,7 @@ public final class IrisfallPromise {
 	}
 
 	public static String guide(List<String> log) {
-		if (log.contains(GIFT)) return "Violet is yours. Keep the promise. The south road leads to the Hub gate.";
+		if (log.contains(GIFT)) return "Follow the road east past the pond, then north. Crouch with Violet and touch the bell to lift a crouching friend, or the hanging chain to lift yourself.";
 		return log.contains(READING) ? VOW : READ;
 	}
 
@@ -93,7 +97,44 @@ public final class IrisfallPromise {
 		return added;
 	}
 
+	static final BlockPos BELL=new BlockPos(-998,88,-3882);
+	static final BlockPos HOOK=new BlockPos(-1001,82,-3896);
+	private static final AABB LANDING=new AABB(-1006,82,-3896,-998,84,-3892);
+	private static final String LIFT="powers:irisfall_hoist";
+
+	private static boolean hoist(Player actor,BlockPos pos) {
+		boolean bell=pos.equals(BELL);
+		if (!actor.getMainHandItem().is(PowersItems.VIOLET_CRYSTAL) || !actor.isShiftKeyDown()
+				|| actor.isSpectator() || !actor.isAlive() || RealmAtlas.of(actor.level())!=RealmAtlas.BETWEEN
+				|| !actor.isWithinBlockInteractionRange(pos,0)
+				|| !actor.level().getBlockState(pos).is(bell?Blocks.BELL:Blocks.IRON_CHAIN)) return false;
+		if (!(actor instanceof ServerPlayer p) || !TideKeeper.ready(p,pos) || !RealmTether.capture(p).matches(p)) return true;
+		var l=p.level();
+		var data=PlayerPowers.get(p);
+		boolean free=com.powers.testing.TestingOverrides.unrestricted(p.getUUID());
+		if (!free && data.cooldownReadyAt(LIFT)>l.getGameTime()) return say(p,"Let the line settle.");
+		boolean lifted=false;
+		for (var guest:l.getEntitiesOfClass(ServerPlayer.class,LANDING)) {
+			if (!LANDING.contains(guest.position()) || !guest.isShiftKeyDown() || guest.isSpectator()
+					|| guest.isPassenger() || guest.isVehicle() || guest.isSleeping() || guest.hasDisconnected()
+					|| guest.hasEffect(MobEffects.LEVITATION)
+					|| (bell ? !KingdomAnswers.acceptsRescue(p,guest) : guest!=p)
+					|| !com.powers.power.MagicUseGate.ongoingAllowed(guest)
+					|| !OrangeInquiry.allowed(guest,guest.blockPosition())
+					|| !PowerProtection.mayRitual(p,l,guest.blockPosition())) continue;
+			if (!guest.addEffect(PowerStatusEffects.hidden(MobEffects.LEVITATION,40,3,false,true))) continue;
+			guest.addEffect(PowerStatusEffects.hidden(MobEffects.SLOW_FALLING,160,0,false,true));
+			say(guest,"Drift south toward the lanterns.");
+			lifted=true;
+		}
+		if (!lifted) return say(p,bell?"Have a friend crouch on the landing beneath the chain.":"Stand on the landing under the chain.");
+		if (!free) data.setCooldown(LIFT,l.getGameTime()+160);
+		BeaconRescue.sound(p,net.minecraft.world.phys.Vec3.atCenterOf(pos),SoundEvents.BELL_RESONATE,.84F);
+		return true;
+	}
+
 	static boolean use(Player player,BlockPos pos) {
+		if (BELL.equals(pos) || HOOK.equals(pos)) return hoist(player,pos);
 		boolean read=pos.equals(IrisfallHouse.LECTERN),vow=pos.equals(IrisfallHouse.GARDEN);
 		Sample sample=null;
 		if (!read && !vow) {

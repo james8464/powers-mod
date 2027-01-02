@@ -210,6 +210,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Pink Glen and Irisfall](docs/quality/pink-glen.md)** · Touch the pink flower at **43, 64, 928** on the Still Sea empty-handed. In the glen, drop pink dye in front of the pink sheep. Back up three blocks and face her. When she takes it, walk north through the arch. Try the five market buttons empty-handed. Follow the south road to **Z −3853**, then take the lamps uphill to the lectern. Read it empty-handed. Make the promise in the garden to earn Violet. Each visitor earns their own passage and gift.
 
+**[The broken road](docs/quality/pink-glen.md#the-broken-road)** · Take Violet past the garden pond. Use the crane bell to lift a friend out of the fissure, or take the hanging chain out yourself.
+
 **[Fuse the seven](docs/quality/pink-glen.md#the-hub-press)** · Back at the Hub, use each colour crystal on its matching raised chest in any order. Keep all seven. Stand on the middle gold block at **0, 65, −3037**. Hold a Nether Star and use the low lever facing the gold. The press spends one of each for one Rainbow Crystal. Ask Shadow “What am I missing?” after starting. The crafting recipe also works.
 
 **[Borrowed Light](docs/quality/borrowed-light.md)** · Finish Second Breath and The Quiet Exit. At the Hub bench **0, 64, −3095**, use Orange on the west glass and Blue on the east. Pull the floor lever from the gold with an empty hand. Touch the lantern beneath the Ferryman at **21, 66, −3026**. In the Concord, crouch and use a clock in the air to see the way to your next unread memory. Keep holding the clock for an eight-second trail. At the sixth memory, the next reading points to the palace.
