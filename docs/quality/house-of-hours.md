@@ -105,11 +105,15 @@ See [the viewing notes](series-notes.md) for the clock chamber and woodland memo
 
 ## West Mill
 
+![The workshop clock from the approach](house-of-hours/west-face.jpg)
+![Oxidised shafts lead into the repair hall](house-of-hours/west-drive.jpg)
+![The socket below the chain](house-of-hours/west-socket.jpg)
+
 The clockmaker brought a broken automaton home from the Red Sun. Its memory survived the journey. Its drive kept trying to finish the shutdown. The keeper left the damaged circuit on the bench, next to the only machine in the house that could turn back one gear at a time.
 
 1. Finish [the fourth signal](scarlet-wood.md#the-fourth-signal). At the Red Sun bench at **2314, 16, 2024**, put a clock in your off hand and touch the stone with your main hand empty. The crossing makes no portal sound. A compass still leads to the Hush.
 2. Walk west along the middle of the hall. The copper socket at **880, 65, 2053** is on the north side, beside the suspended chest plate. Use redstone dust standing up to check the cost. Crouch and use it to spend one dust and restore the drive. Each operator repairs it once.
 3. Return to the lodestone at **900, 64, 2056** and touch it with your main hand empty. No clock needed. You can also visit on foot via the west arch of the House of Hours. The south pier still takes you back to the Hub.
-4. Tune the Rose Exchange with dust. Below the lodge, a nearby hostile mob’s direct melee hit now costs one of the same twelve shared charges as an intercepted projectile. Players, falls and environmental damage do not trigger this defence. Try a zombie after eleven skeleton arrows. The next arrow should get through.
+4. Tune the Rose Exchange with dust. Below the lodge, a nearby hostile mob’s direct melee hit now costs one of the same twelve shared charges as an intercepted projectile. Players, falls and environmental damage do not trigger this defence. Try a zombie after eleven skeleton arrows. The next arrow should get through the screen. Middleworld’s truce still prevents injury after the last charge. An unpowered watch cannot push a mob back.
 
 The mill needs fresh chunks west of the House of Hours. Ask Shadow about the copper socket or West Mill for directions.

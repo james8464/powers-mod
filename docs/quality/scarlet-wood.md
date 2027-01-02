@@ -214,6 +214,8 @@ For a multiplayer check, start with two operators. Only one should send the fals
 
 ## Tower pursuit
 
+![Bridge beyond the scanner](scarlet-wood/furnace-bridge.jpg)
+
 The repaired drive can seal the reactor only after the intruder follows someone out. The forester hid a relay in the music loft. Listen for the bell when the four watches reconnect.
 
 1. Repair [West Mill](house-of-hours.md#west-mill). Hold a **clock offhand** and keep your main hand empty. Touch the scanner at **2307, 16, 2065**. The ninety-second deadline starts here. Without the clock this is still the ordinary scanner.
@@ -226,6 +228,11 @@ For a failed run, stay outside on the south landing at **2304, 84, 2166**. For a
 
 ## Quiet Ward
 
+![The copper door beside the comparator](scarlet-wood/panel.jpg)
+![Two intake pipes above the console](scarlet-wood/intake.jpg)
+![The chamber seen from the east gallery](scarlet-wood/ward.jpg)
+![The pulse display over the entrance to the forge](scarlet-wood/pulse.jpg)
+
 The pump keeps two records. One trace belongs to a patient behind the red glass. The other matches whoever is standing at the desk. The operator cut the second wire after the intruder followed it to the lodge.
 
 1. Repair West Mill. At lift reception, open the copper panel in the east grille at **2310, 15, 2070**. Use fresh chunks here and east of the lift.
@@ -235,3 +242,16 @@ The pump keeps two records. One trace belongs to a patient behind the red glass.
 5. Return directly to the lower stone with dust to remove Poison and Wither once per minute. Other effects stay. The machine can treat symptoms. The source of the curse still lives.
 
 Try the descent with two players. Only one should touch the upper coil. The other should arrive without a mask. After both qualify, one player using the pump should leave it available for the other.
+
+## Heart Forge
+
+![The north charging frame](scarlet-wood/booth.jpg)
+
+The old Red Sun is too large to carry. Behind the pulse display, the ward engineers built a second sun small enough to fit between two dressing frames. A copper conductor runs across the floor from the master switch. The north bench repairs armour. The south bench cools it.
+
+1. Finish the Quiet Ward. Walk under the pulse display at ground level and follow the copper east. Turn on the shared lever at **2395, −14, 2066**. The lamp above it should light.
+2. Wear an iron helmet, chestplate, leggings and boots. Stand directly over either lodestone at **2408, −16, 2058** or **2408, −16, 2078**. Touch it with an empty main hand and a **block of redstone offhand**.
+3. One block refills the chestplate to six charges. Inspect its tooltip. The charge travels with the chestplate between players and across dimensions. Take off any piece to break the circuit. Putting it back restores access to the remaining charges.
+4. Each charge stops one close direct monster blow or one tick of Wither damage. It does not cure Wither. Return to the glass heart for that. Your forcefield takes priority outside Middleworld. Inside, the truce prevents damage without spending suit charges. Arrows, falls and player melee bypass the suit. Amethyst suppresses it.
+
+Use two players at opposite frames. Turn off the lever between their attempts. Check that the second player's fuel stays intact and the first player's charged armour still works. Restore power and swap chestplates. Check durability and enchantments before and after charging.

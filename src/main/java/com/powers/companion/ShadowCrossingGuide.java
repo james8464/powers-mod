@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.QUIET_WARD || t==Topic.PURSUIT || t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.HEART_FORGE || t==Topic.QUIET_WARD || t==Topic.PURSUIT || t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("heart forge") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
 		if (q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
 		if (q.contains("west mill") || q.contains("clock drive") || q.contains("repair the automaton") || q.contains("copper socket")) return Topic.WEST_MILL;
@@ -123,6 +124,10 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.HEART_FORGE) {
+			if (!log.contains("scarlet_quiet_ward")) return "The forge lies behind the pulse display. Ask me about the Quiet Ward first.";
+			return "Raise the lever at 2395, -14, 2066. Wear full iron. Stand on either booth stone and touch it empty-handed with a redstone block offhand. Six blows before the suit goes cold.";
+		}
 		if (topic==Topic.QUIET_WARD) {
 			if (!log.contains("scarlet_clock_rescue")) return "Get the mill running first. The heart below the scanner needs a pulse.";
 			if (log.contains("scarlet_quiet_ward")) return "Redstone dust offhand fools one shadow each pursuit. Use the glass heart at 2362, -15, 2068 with dust offhand to purge poison and decay.";

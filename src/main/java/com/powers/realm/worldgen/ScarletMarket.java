@@ -33,6 +33,7 @@ final class ScarletMarket {
 		}
 		vault(p);
 		stair(p);
+		balance(p);
 	}
 
 	// One loggia faces the other. Each side has a book end and four bays of its own.
@@ -204,6 +205,38 @@ final class ScarletMarket {
 			p.box(x,109,0,x,119,0,Blocks.IRON_CHAIN);
 			p.box(x,108,-3,x,108,3,BRASS);
 			for(int z=-3;z<=3;z+=3) p.hanging(x,107,z);
+		}
+	}
+
+	// A trader on the upper walk can see both pans. The heavy pan hangs
+	// one link lower, right over the north mark in the floor.
+	private static void balance(KingdomLot p) {
+		if(!p.near(-6,-7,6,7)) return;
+		for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++) {
+			int r=Math.abs(x)+Math.abs(z);
+			if(r==5) p.put(x,93,z,x==0 || z==0?GLOW:DARK);
+			if(r==4) p.put(x,93,z,BRASS);
+			if(r<=3) p.put(x,93,z,x==0 || z==0?Blocks.CHISELED_SANDSTONE:TILE);
+			if(r==1) p.put(x,93,z,Blocks.GOLD_BLOCK);
+		}
+		p.box(0,109,0,0,119,0,Blocks.IRON_CHAIN);
+		p.box(0,104,0,0,108,0,BRASS);
+		p.put(0,103,0,GLOW);
+		p.state(0,102,0,Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState()
+				.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,Direction.DOWN));
+		for(int s:SIDES) {
+			int h=s<0?98:99;
+			p.box(0,105,s,0,105,s*5,POST);
+			p.put(0,105,s*5,BRASS);
+			p.box(0,h+4,s*5,0,104,s*5,Blocks.IRON_CHAIN);
+			p.box(-1,h+3,s*5,1,h+3,s*5,BRASS);
+			for(int i:SIDES) {
+				p.box(i,h+1,s*5,i,h+2,s*5,Blocks.IRON_CHAIN);
+				p.put(i,h,s*5,BRASS);
+				p.put(0,h,s*5+i,BRASS);
+			}
+			p.put(0,h,s*5,GLOW);
+			p.put(0,h+1,s*5,s<0?Blocks.GOLD_BLOCK:Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE);
 		}
 	}
 

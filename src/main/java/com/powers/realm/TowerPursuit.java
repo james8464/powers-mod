@@ -60,7 +60,7 @@ final class TowerPursuit {
 		}
 		if (!upstairs) return false;
 		if (raised<0) {
-			if ((now&3)!=0 || p.distanceToSqr(Vec3.atCenterOf(ScarletRestart.TOP))<36 || !exposed(p,p.position())) return false;
+			if (p.distanceToSqr(Vec3.atCenterOf(ScarletRestart.TOP))<36 || !exposed(p,p.position())) return false;
 			raised=now;
 			hint(p,"It followed you. Stay clear of the falling shadows for thirty seconds.");
 		}
@@ -101,6 +101,11 @@ final class TowerPursuit {
 		var to=at.add(0,1,0);
 		return LoadedChunks.insideWorld(p.level(),new AABB(from,to))
 				&& p.level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()==HitResult.Type.MISS;
+	}
+
+	static boolean tracking(ServerPlayer p) {
+		var run=RUNS.get(p);
+		return run!=null && run.raised>=0;
 	}
 
 	static void surface(ServerPlayer p) {

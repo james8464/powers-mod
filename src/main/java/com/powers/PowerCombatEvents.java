@@ -54,7 +54,7 @@ final class PowerCombatEvents {
 			}
 			if (entity instanceof ServerPlayer patient && com.powers.realm.BorrowedSeconds.holds(patient,source)) return false;
 			if (ForcefieldAbility.absorbDamage(entity, source, wardAmount)) return false;
-			if (wardAmount>0 && entity instanceof ServerPlayer operator && com.powers.realm.ScarletScreen.repel(operator,source)) return false;
+			if (wardAmount>0 && entity instanceof ServerPlayer operator && com.powers.realm.HeartArmour.absorb(operator,source)) return false;
 			// Mindscape avatars keep their ordinary health while their proxy body is
 			// independently vulnerable; blanket realm immunity would neutralize realm mobs.
 			return true;

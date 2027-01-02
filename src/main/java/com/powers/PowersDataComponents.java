@@ -23,6 +23,10 @@ public final class PowersDataComponents {
 			BuiltInRegistries.DATA_COMPONENT_TYPE, PowersMod.id("travel_anchor"),
 			DataComponentType.<TravelAnchorData>builder().persistent(TravelAnchorData.CODEC)
 					.networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(TravelAnchorData.CODEC)).build());
+	public static final DataComponentType<Integer> HEART_CHARGES = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, PowersMod.id("heart_charges"),
+			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, com.powers.realm.HeartArmour.CAPACITY))
+					.networkSynchronized(ByteBufCodecs.VAR_INT).build());
 	public static final DataComponentType<Integer> MINIPORTAL_CHARGES = Registry.register(
 			BuiltInRegistries.DATA_COMPONENT_TYPE, PowersMod.id("miniportal_charges"),
 			DataComponentType.<Integer>builder().persistent(Codec.intRange(0, com.powers.item.MiniportalRules.RELAY_CHARGES))

@@ -42,6 +42,8 @@ class ShadowJourneyGuideTest {
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
 		assertEquals(Topic.PURSUIT,topic("How do I use the tower pulse?"));
+		assertEquals(Topic.HEART_FORGE,ShadowCrossingGuide.topic("can i charge my iron armour"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.HEART_FORGE,"What now?",List.of("scarlet_quiet_ward"),true,2354,-15,2068).contains("2395"));
 		assertEquals(Topic.QUIET_WARD,ShadowCrossingGuide.topic("how do i mask my pulse"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.QUIET_WARD,"What now?",List.of("scarlet_clock_rescue"),true,2311,15,2070).contains("2362"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.PURSUIT,"What now?",List.of("scarlet_clock_rescue","scarlet_towers_online"),true,2309,93,2094).contains("2309"));

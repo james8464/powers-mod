@@ -158,7 +158,25 @@ final class MeridianRepairs {
 		p.box(-5,1,9,-5,1,12,Blocks.SPRUCE_SLAB);
 		p.box(-9,1,12,-6,1,12,Blocks.SPRUCE_PLANKS);
 		p.put(-8,2,11,Blocks.CARPET.lime());
-		p.put(-11,1,7,Blocks.FLOWER_POT);
+		// The watchman keeps a washstand by the cot and dries gloves on the
+		// rail over the stove. The narrow copper hood gathers into a flue.
+		p.put(-11,1,7,Blocks.SPRUCE_PLANKS);
+		p.put(-11,2,7,Blocks.FLOWER_POT);
+		p.box(-18,2,11,-18,4,14,Blocks.SPRUCE_WOOD);
+		p.put(-18,2,10,Blocks.SPRUCE_LOG);
+		for(int x:new int[]{-17,-13}) {
+			p.box(x,2,11,x,3,11,Blocks.STONE_BRICK_WALL);
+			p.put(x,4,11,PIN);
+			p.stair(x,6,12,Blocks.BRICK_STAIRS,x==-17?EAST:WEST);
+		}
+		p.box(-17,4,10,-13,4,10,LIP);
+		p.put(-15,5,11,Blocks.LANTERN);
+		p.box(-16,6,12,-14,6,12,RUST);
+		p.box(-16,8,12,-14,8,12,JADE);
+		p.put(-15,7,12,PIN);
+		p.box(-12,1,13,-12,2,15,Blocks.BOOKSHELF);
+		p.put(-12,3,13,Blocks.POTTED_FERN);
+		p.put(-12,3,14,Blocks.LANTERN);
 		p.put(-11,1,8,Blocks.WATER_CAULDRON);
 		p.box(-5,1,14,-3,1,15,OAK);
 		p.put(-5,2,14,Blocks.POTTED_DANDELION);

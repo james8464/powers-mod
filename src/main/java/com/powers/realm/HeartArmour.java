@@ -1,0 +1,87 @@
+package com.powers.realm;
+
+import com.powers.PowersDataComponents;
+import com.powers.player.PlayerPowers;
+import com.powers.power.MagicUseGate;
+import com.powers.realm.worldgen.RealmAtlas;
+import com.powers.testing.TestingOverrides;
+import com.powers.util.LoadedChunks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+/** The chestplate carries the charge. The other three iron pieces close the circuit. */
+public final class HeartArmour {
+	static final BlockPos SWITCH=new BlockPos(2395,-14,2066);
+	static final BlockPos NORTH=new BlockPos(2408,-16,2058), SOUTH=NORTH.south(20);
+	public static final int CAPACITY=6;
+
+	private HeartArmour() {}
+
+	private static boolean suited(ServerPlayer p) {
+		return p.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE)
+				&& p.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)
+				&& p.getItemBySlot(EquipmentSlot.LEGS).is(Items.IRON_LEGGINGS)
+				&& p.getItemBySlot(EquipmentSlot.FEET).is(Items.IRON_BOOTS);
+	}
+
+	static boolean touch(Player who,BlockPos pos) {
+		if ((!NORTH.equals(pos) && !SOUTH.equals(pos)) || !who.getMainHandItem().isEmpty()
+				|| !who.isAlive() || who.isSpectator() || RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN
+				|| !who.isWithinBlockInteractionRange(pos,0) || !who.level().getBlockState(pos).is(Blocks.LODESTONE)) return false;
+		if (!(who instanceof ServerPlayer p) || !TideKeeper.ready(p,pos) || !RealmTether.capture(p).matches(p)) return true;
+		boolean free=TestingOverrides.unrestricted(p.getUUID()) || p.isCreative();
+		var chest=p.getItemBySlot(EquipmentSlot.CHEST);
+		var fuel=p.getOffhandItem();
+		if (!p.blockPosition().equals(pos.above())) hint(p,"Stand on the stone inside the frame.");
+		else if (!TestingOverrides.unrestricted(p.getUUID()) && !PlayerPowers.get(p).realmMemories().contains(WardMask.MEMORY))
+			hint(p,"Mask your pulse in the Quiet Ward first.");
+		else if (!suited(p)) hint(p,"Wear a full iron suit. The charge stays with your chestplate.");
+		else if (chest.getOrDefault(PowersDataComponents.HEART_CHARGES,0)>=CAPACITY) hint(p,"All six fuses are live.");
+		else if (!free && !fuel.is(Items.REDSTONE_BLOCK)) hint(p,"Hold one block of redstone offhand.");
+		else if (!TestingOverrides.unrestricted(p.getUUID()) && !powered(p)) hint(p,"Raise the lever by the west entrance at 2395, -14, 2066.");
+		else {
+			if (!free) fuel.shrink(1);
+			chest.set(PowersDataComponents.HEART_CHARGES,CAPACITY);
+			p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY()+1,p.getZ(),18,.3,.5,.3,.03);
+			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,1.6F);
+			hint(p,"Six fuses. Keep all four pieces on to stop monster blows and Wither damage.");
+		}
+		return true;
+	}
+
+	private static boolean powered(ServerPlayer p) {
+		if (!LoadedChunks.contains(p.level(),SWITCH)) return false;
+		var state=p.level().getBlockState(SWITCH);
+		return state.is(Blocks.LEVER) && state.getValue(BlockStateProperties.POWERED);
+	}
+
+	public static boolean absorb(ServerPlayer p,DamageSource hit) {
+		if (!hit.is(DamageTypes.WITHER) && !(hit.is(DamageTypes.MOB_ATTACK)
+				&& hit.getDirectEntity() instanceof Mob mob && mob instanceof Enemy && mob.isAlive()
+				&& mob==hit.getEntity() && mob.level()==p.level() && mob.distanceToSqr(p)<=25)) return false;
+		var chest=p.getItemBySlot(EquipmentSlot.CHEST);
+		int count=chest.getOrDefault(PowersDataComponents.HEART_CHARGES,0);
+		if (count<=0 || !suited(p) || !p.isAlive() || p.isSpectator()
+				|| !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.siteAllowed(p,p.blockPosition())) return false;
+		chest.set(PowersDataComponents.HEART_CHARGES,count-1);
+		BeaconRescue.sound(p,p.position(),SoundEvents.SHIELD_BLOCK.value(),.65F+count*.12F);
+		hint(p,count==1?"Last fuse spent. Return to the forge.":(count-1)+" of six fuses left.");
+		return true;
+	}
+
+	private static void hint(ServerPlayer p,String line) {
+		p.sendSystemMessage(Component.literal("Heart Forge · "+line).withColor(0xffbc97),true);
+	}
+}

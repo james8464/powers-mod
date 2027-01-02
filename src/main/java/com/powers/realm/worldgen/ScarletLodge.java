@@ -398,7 +398,19 @@ public final class ScarletLodge {
 		for(int x:new int[]{3,6,9}) p.put(x,96,-18,STUD);
 		p.put(4,94,-18,Blocks.POTTED_RED_TULIP);
 		p.put(6,94,-18,Blocks.LANTERN);
-		p.put(8,94,-18,Blocks.LANTERN);
+		// A log of the last bearings and a pair of tuned receivers flank the chart.
+		p.box(1,93,-18,2,95,-18,Blocks.BOOKSHELF);
+		p.box(1,96,-18,2,96,-18,FRAME);
+		p.workstation(3,93,-18,Blocks.LECTERN);
+		p.stair(2,93,-16,STOOL,WEST);
+		p.put(8,94,-18,Blocks.COMPARATOR);
+		p.box(9,93,-18,9,94,-18,Blocks.NOTE_BLOCK);
+		p.put(9,95,-18,Blocks.LIGHTNING_ROD.waxed().unaffected());
+		p.box(9,93,-17,9,93,-16,DECK);
+		p.put(9,94,-16,Blocks.LANTERN);
+		p.put(7,93,-17,Blocks.DARK_OAK_SLAB);
+		for(int x=3;x<=6;x++) for(int z=-17;z<=-15;z++)
+			if(x!=5 || z!=-16) p.put(x,93,z,z==-16?Blocks.CARPET.orange():Blocks.CARPET.red());
 		p.workstation(7,93,-18,Blocks.BARREL);
 		for (int x=-7;x<=-3;x++) p.put(x,93,-16,Blocks.CARPET.red());
 	}

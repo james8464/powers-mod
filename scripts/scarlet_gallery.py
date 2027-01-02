@@ -27,6 +27,8 @@ VIEWS = (
     ("stair", 2315, 15, 2068, -90, 40, 160),
     ("heart", 2354, -15, 2068, -90, -15, 200),
     ("ward", 2379, -8, 2068, 90, 8, 140),
+    ("forge", 2395, -15, 2068, -90, -15, 160),
+    ("frame", 2402, -15, 2058, -90, -9, 120),
     ("relay", 2307, 93, 2099, -158, 5, 160),
 )
 
@@ -47,7 +49,7 @@ def run():
     runtime = OUTPUT / "server"
     runtime.mkdir(parents=True)
     (runtime / "server.properties").write_text(
-        "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nenforce-secure-profile=false\n"
+        "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nwhite-list=false\nenforce-secure-profile=false\n"
         "level-type=minecraft:flat\nlevel-seed=12533321\nview-distance=7\nsimulation-distance=3\n")
     home = OUTPUT / "Scout"
     home.mkdir()
@@ -73,7 +75,7 @@ def run():
                      server_log, 300, marker)
 
         wait("Done (")
-        for command in ("difficulty peaceful", "time set 3000", "whitelist add Scout", "op Scout"):
+        for command in ("difficulty peaceful", "time set 3000", "op Scout"):
             send(server, command)
         cmd = client_command(*launch, home, route, role="Scout", username="Scout")
         cmd[cmd.index("-Xmx640m")] = "-Xmx1800m"

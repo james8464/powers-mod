@@ -40,6 +40,7 @@ import java.util.Set;
 
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.LeverBlock;
 
@@ -53,6 +54,56 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest
+	public void heartForgeRetainsTheSuitAndSpendsSixCharges(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var stone=HeartArmour.NORTH;
+		var lever=HeartArmour.SWITCH;
+		level.getChunkAt(lever);
+		stand(p,level,stone.above(),0);
+		var state=level.getBlockState(lever);
+		var power=net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+		h.assertTrue(state.is(Blocks.LEVER) && !state.getValue(power),"Missing cold switch");
+		h.assertTrue(level.getBlockState(HeartArmour.SOUTH).is(Blocks.LODESTONE),"Missing second booth");
+		var chest=new ItemStack(Items.IRON_CHESTPLATE);
+		var charge=com.powers.PowersDataComponents.HEART_CHARGES;
+		chest.setDamageValue(21);
+		p.setItemSlot(EquipmentSlot.CHEST,chest);
+		p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+		p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(Items.IRON_LEGGINGS));
+		p.setItemSlot(EquipmentSlot.FEET,new ItemStack(Items.IRON_BOOTS));
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK,2));
+		PlayerPowers.get(p).discoverRealmMemory(WardMask.MEMORY);
+		h.assertTrue(tap(p,stone,MAIN_HAND,Direction.UP) && !chest.has(charge),"Cold core charged armour");
+		level.setBlock(lever,state.setValue(power,true),3);
+		try {
+			tap(p,stone,MAIN_HAND,Direction.UP);
+			tap(p,stone,MAIN_HAND,Direction.UP);
+			h.assertTrue(chest.getOrDefault(charge,0)==6 && chest.getDamageValue()==21 && p.getOffhandItem().getCount()==1,"Infusion failed or cost twice");
+			p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+			var decay=level.damageSources().wither();
+			h.assertFalse(HeartArmour.absorb(p,decay),"Incomplete set");
+			p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));
+			h.assertFalse(HeartArmour.absorb(p,level.damageSources().fall()),"Cancelled fall");
+			// Leave the truce for actual damage. The charged chestplate travels with its carrier.
+			stand(p,h.getLevel(),h.absolutePos(new BlockPos(2,3,2)),0);
+			var before=p.getHealth();
+			for(int i=0;i<6;i++) {
+				p.setInvulnerableTime(0);
+				p.damageCooldownTime=0;
+				h.assertFalse(p.hurtServer(h.getLevel(),h.getLevel().damageSources().wither(),2),"Lost fuse "+i);
+				h.assertTrue(chest.getOrDefault(charge,-1)==5-i && p.getHealth()==before,"Wrong charge count "+i);
+			}
+			p.setInvulnerableTime(0);
+			p.damageCooldownTime=0;
+			h.assertTrue(p.hurtServer(h.getLevel(),h.getLevel().damageSources().wither(),2) && p.getHealth()<before,"Spent suit still blocked damage");
+			h.assertFalse(HeartArmour.absorb(p,decay),"Seventh fuse");
+		} finally { level.setBlock(lever,state,3); }
+		h.succeed();
+	}
+
 	@GameTest
 	public void quietWardNeedsFalsePulseThenPurgesOnlyDecayAndPoison(GameTestHelper h) {
 		var level=middleworld(h);
@@ -91,11 +142,18 @@ public final class UnionWatchGameTests {
 		var scan=ScarletRestart.SCANNER;
 		var map=TowerPursuit.MAP;
 		var street=ScarletWood.LANDING.above();
+		// Instant fixture teleports do not maintain player tickets while the mock
+		// connection waits for chunk acknowledgements. Keep both sight lines loaded.
+		for (var site:java.util.List.of(street,map)) {
+			int cx=site.getX()>>4,cz=site.getZ()>>4;
+			if (level.setChunkForced(cx,cz,true)) h.runBeforeTestEnd(()->level.setChunkForced(cx,cz,false));
+		}
 		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
 		stand(p,level,scan.south(2).below(),180);
 		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
 		p.setItemInHand(OFF_HAND,new ItemStack(Items.CLOCK));
 		data.discoverRealmMemory(ClockRescue.MEMORY);
+		h.assertTrue(TideKeeper.ready(p,scan),"Scanner obstructed");
 		h.assertTrue(tap(p,scan,MAIN_HAND,Direction.SOUTH),"Scanner missed clock");
 		stand(p,level,ScarletRestart.BOTTOM.above(),0);
 		level.getChunkAt(ScarletRestart.TOP);
@@ -104,13 +162,17 @@ public final class UnionWatchGameTests {
 		stand(p,level,street,180);
 		h.assertTrue(TowerPursuit.exposed(p,p.position()),"Landing lost its sky");
 		h.runAfterDelay(55,()->{
+			h.assertTrue(TowerPursuit.tracking(p),"Pursuit lost outdoors at "+p.blockPosition());
 			stand(p,level,map.south(2),180);
+			h.assertTrue(TideKeeper.ready(p,map),"Obstructed table");
 			h.assertTrue(!TowerPursuit.exposed(p,p.position()),"Lodge has no cover");
 			h.assertTrue(tap(p,map,MAIN_HAND,Direction.SOUTH),"Missing tower console");
 			h.assertTrue(!data.realmMemories().contains(TowerPursuit.MEMORY),"Early clearance");
 		});
 		h.runAfterDelay(630,()->{
 			stand(p,level,map.south(2),180);
+			h.assertTrue(TowerPursuit.tracking(p),"Pursuit ended before relay");
+			h.assertTrue(TideKeeper.ready(p,map),"Relay inaccessible");
 			var mob=EntityTypes.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
 			mob.setPos(p.position().add(-1,0,1));
 			h.assertTrue(level.addFreshEntity(mob),"Missing intruder");
@@ -182,7 +244,9 @@ public final class UnionWatchGameTests {
 			h.assertTrue(!ScarletScreen.intercept(last,contact),"Extra charge after melee");
 			p.setInvulnerableTime(0);
 			p.damageCooldownTime=0;
-			h.assertTrue(p.hurtServer(level,attack,3) && p.getHealth()<health,"Unshielded control did not hurt");
+			mob.setDeltaMovement(Vec3.ZERO);
+			h.assertTrue(!p.hurtServer(level,attack,3) && p.getHealth()==health,"Spent watch broke the Middleworld truce");
+			h.assertTrue(mob.getDeltaMovement().equals(Vec3.ZERO),"Another recoil after the last fuse");
 		} finally { mob.discard(); }
 		h.succeed();
 	}
@@ -618,6 +682,7 @@ public final class UnionWatchGameTests {
 		level.getChunkAt(feet);
 		p.teleportTo(level,feet.getX()+.5,feet.getY(),feet.getZ()+.5,Set.of(),yaw,3,false);
 		p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		p.hasChangedDimension();
 		p.setOnGround(true);
 		p.setShiftKeyDown(false);
 	}

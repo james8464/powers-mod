@@ -10,11 +10,12 @@ class ScarletWoodTest {
 	}
 	@Test void descentConnectsReceptionToBothObservationGalleries() {
 		var cells=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
-		for (int a=0;a<=80;a+=16) for (int b=-64;b<=-32;b+=16) {
+		for (int a=0;a<=112;a+=16) for (int b=-64;b<=-32;b+=16) {
 			var c=new KingdomCanvas(0,a,b,(x,y,z,s)->cells.put(new net.minecraft.core.BlockPos(x,y,z),s));
 			ScarletEngine.paint(c);
 			WardDescent.paint(c);
 			QuietWard.paint(c);
+			HeartForge.paint(c);
 		}
 		java.util.function.Consumer<net.minecraft.core.BlockPos> walk=pos->{
 			assertNotNull(cells.get(pos),pos.toString());
@@ -33,6 +34,12 @@ class ScarletWoodTest {
 			for(int x=51;x<=75;x++) walk.accept(new net.minecraft.core.BlockPos(x,Math.min(-9,x-66),-44+side*13));
 		}
 		for(int z=-57;z<=-31;z++) walk.accept(new net.minecraft.core.BlockPos(75,-9,z));
+		for(int x=72;x<=98;x++) walk.accept(new net.minecraft.core.BlockPos(x,-16,-44));
+		for(int z=-54;z<=-34;z++) walk.accept(new net.minecraft.core.BlockPos(98,-16,z));
+		for(int z:new int[]{-54,-34}) {
+			for(int x=98;x<=104;x++) walk.accept(new net.minecraft.core.BlockPos(x,-16,z));
+			assertTrue(cells.get(new net.minecraft.core.BlockPos(104,-16,z)).is(net.minecraft.world.level.block.Blocks.LODESTONE));
+		}
 	}
 
 	@Test void walkFromCloisterToClockAcrossChunkEdges() {

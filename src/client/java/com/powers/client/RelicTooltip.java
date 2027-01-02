@@ -22,6 +22,11 @@ final class RelicTooltip {
 
 	static void register() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			Integer fuses=stack.get(com.powers.PowersDataComponents.HEART_CHARGES);
+			if (fuses!=null) {
+				lines.add(Component.literal("Heart Forge · "+fuses+" / "+com.powers.realm.HeartArmour.CAPACITY+" fuses").withStyle(ChatFormatting.RED));
+				lines.add(Component.literal("Full iron suit · Monster blows and Wither damage").withStyle(ChatFormatting.GRAY));
+			}
 			if (!(stack.getItem() instanceof ImportedArtifactItem relic)) return;
 			if (relic.texture().equals("artifact_malignember")) malignember(lines);
 			if (relic.texture().equals("artifact_ritualdagger")) ritual(lines);
