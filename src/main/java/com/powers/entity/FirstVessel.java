@@ -341,6 +341,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 		float layerLoss = Math.max(0.0F, beforeLayer - getHealth());
 		float effectiveLoss = safeAmount > 0.0F && amount > safeAmount
 				? layerLoss * amount / safeAmount : layerLoss;
+		if (layerLoss > 0) effectiveLoss += com.powers.realm.HeartStaff.strike(this, source);
 		effectiveLoss = Math.max(0.01F, effectiveLoss);
 		effectiveHealth = Math.max(0.0F, effectiveHealth - effectiveLoss);
 		if (reconstitutionTicks > 0) reconstitutionDamage = com.powers.realm.HeartArmour.channelPressure(

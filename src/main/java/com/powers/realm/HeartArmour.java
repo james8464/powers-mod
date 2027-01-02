@@ -78,13 +78,14 @@ public final class HeartArmour {
 		int count=blade.getOrDefault(PowersDataComponents.HEART_CHARGES,0);
 		if (count<=0 || !p.isAlive() || p.isSpectator() || !target.isAlive() || target.level()!=p.level()
 				|| p.isAlliedTo(target) || !p.isWithinEntityInteractionRange(target,0) || !p.hasLineOfSight(target)
-				|| !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.siteAllowed(p,p.blockPosition())
+				|| !MagicUseGate.ongoingAllowed(p) || com.powers.power.AmethystDampening.hasAmethystItem(p)
+				|| !OrangeInquiry.siteAllowed(p,p.blockPosition())
 				|| !com.powers.protection.PowerProtection.mayHarm(p,target)) return false;
 		if (channel) {
 			if (!p.getOffhandItem().is(com.powers.PowersItems.RAINBOW_CRYSTAL)) return false;
 		} else if (!(target instanceof Enemy)
 				|| target.hasEffect(MobEffects.WEAKNESS)
-				|| !target.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.WEAKNESS,100,0),p)) return false;
+				|| !target.addEffect(com.powers.PowerStatusEffects.hidden(MobEffects.WEAKNESS,100,0,false,true),p)) return false;
 		blade.set(PowersDataComponents.HEART_CHARGES,count-1);
 		p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),9,.18,.2,.18,.03);
 		BeaconRescue.sound(p,target.position(),SoundEvents.BELL_RESONATE,.8F+count*.1F);
@@ -123,7 +124,8 @@ public final class HeartArmour {
 		var chest=p.getItemBySlot(EquipmentSlot.CHEST);
 		int count=chest.getOrDefault(PowersDataComponents.HEART_CHARGES,0);
 		if (count<=0 || !suited(p) || !p.isAlive() || p.isSpectator()
-				|| !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.siteAllowed(p,p.blockPosition())) return false;
+				|| !MagicUseGate.ongoingAllowed(p) || com.powers.power.AmethystDampening.hasAmethystItem(p)
+				|| !OrangeInquiry.siteAllowed(p,p.blockPosition())) return false;
 		chest.set(PowersDataComponents.HEART_CHARGES,count-1);
 		BeaconRescue.sound(p,p.position(),SoundEvents.SHIELD_BLOCK.value(),.65F+count*.12F);
 		hint(p,count==1?"Last fuse spent. Return to the forge.":(count-1)+" of six fuses left.");

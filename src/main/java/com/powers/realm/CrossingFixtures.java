@@ -123,6 +123,7 @@ final class CrossingFixtures {
 		blocks.put(HeartArmour.SWITCH,Blocks.LEVER);
 		blocks.put(HeartArmour.NORTH,Blocks.LODESTONE);
 		blocks.put(HeartArmour.SOUTH,Blocks.LODESTONE);
+		blocks.put(HeartStaff.CRADLE,Blocks.LODESTONE);
 		blocks.put(TideKeeper.COUNCIL,Blocks.LECTERN);
 		blocks.put(TideKeeper.BREAKER,Blocks.LODESTONE);
 		blocks.put(BorrowedSeconds.VAULT,Blocks.LODESTONE);

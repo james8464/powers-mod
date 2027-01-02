@@ -206,6 +206,7 @@ public final class FirstVesselCombat {
 
 	private static boolean crush(ServerLevel level, FirstVessel boss, LivingEntity target) {
 		if (!mayControl(level, target) || !harm(level, boss, target, 68.0F)) return false;
+		if (com.powers.realm.HeartStaff.ward(target)) return true;
 		target.setDeltaMovement(Vec3.ZERO);
 		target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 80, 6, false, true));
 		PowerFx.rune(level, target.position(), 2.8, CastPalette.INK, 32, 0.0);
@@ -216,6 +217,10 @@ public final class FirstVesselCombat {
 		boolean committed = false;
 		for (LivingEntity affected : candidates(level, boss, target.position(), 10.0)) {
 			if (!boss.hasLineOfSight(affected) || !mayControl(level, affected)) continue;
+			if (com.powers.realm.HeartStaff.ward(affected)) {
+				committed=true;
+				continue;
+			}
 			affected.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 80, 8, false, true));
 			affected.addEffect(PowerStatusEffects.hidden(MobEffects.MINING_FATIGUE, 80, 4, false, true));
 			committed = true;
@@ -235,7 +240,7 @@ public final class FirstVesselCombat {
 
 	private static boolean iceLance(ServerLevel level, FirstVessel boss, LivingEntity target) {
 		if (!harm(level, boss, target, 60.0F)) return false;
-		if (mayControl(level, target)) {
+		if (mayControl(level, target) && !com.powers.realm.HeartStaff.ward(target)) {
 			CombatCombinations.chill(target);
 			target.addEffect(PowerStatusEffects.hidden(MobEffects.SLOWNESS, 120, 3, false, true));
 		}

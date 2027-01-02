@@ -194,6 +194,71 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks=220)
+	public void staffTradesVesselDamageForPersonalCover(GameTestHelper h) throws ReflectiveOperationException {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var stone=HeartStaff.CRADLE;
+		for (int z=2078;z<=2134;z++) {
+			var floor=new BlockPos(2402,-16-Math.clamp(z-2087,0,10),z);
+			level.getChunkAt(floor);
+			h.assertFalse(level.getBlockState(floor).isAir(),"Missing step "+floor);
+			for (int i=1;i<=2;i++) h.assertTrue(level.getBlockState(floor.above(i)).isAir(),"Blocked "+floor.above(i));
+		}
+		stand(p,level,stone.north(2),0);
+		var staff=new ItemStack(Items.BLAZE_ROD,1);
+		var fuel=new ItemStack(Items.REDSTONE_BLOCK,2);
+		var charge=com.powers.PowersDataComponents.HEART_CHARGES;
+		p.setItemInHand(MAIN_HAND,staff);
+		p.setItemInHand(OFF_HAND,fuel);
+		tap(p,stone,MAIN_HAND,Direction.NORTH);
+		h.assertFalse(staff.has(charge),"Skipped the ward");
+		staff.grow(1);
+		PlayerPowers.get(p).discoverRealmMemory(WardMask.MEMORY);
+		tap(p,stone,MAIN_HAND,Direction.NORTH);
+		h.assertFalse(staff.has(charge),"Charged an entire stack");
+		staff.shrink(1);
+		tap(p,stone,MAIN_HAND,Direction.NORTH);
+		tap(p,stone,MAIN_HAND,Direction.NORTH);
+		h.assertTrue(HeartStaff.matches(staff) && staff.getMaxStackSize()==1 && staff.getOrDefault(charge,0)==6
+				&& fuel.getCount()==1,"Cradle cost or refill "+level.getBlockState(stone));
+		var field=h.getLevel();
+		var spot=new BlockPos(2,2,2);
+		stand(p,field,h.absolutePos(spot.south(2)),180);
+		var boss=h.spawn(com.powers.PowersEntities.FIRST_VESSEL,spot);
+		var hit=field.damageSources().playerAttack(p);
+		float start=boss.effectiveHealth();
+		boss.hurtServer(field,hit,5);
+		h.assertTrue(start-boss.effectiveHealth()>=100 && boss.hasEffect(MobEffects.WEAKNESS)
+				&& staff.getOrDefault(charge,0)==5,"Failed to weaken the Vessel");
+		boss.setInvulnerableTime(0);
+		boss.hurtServer(field,hit,6);
+		h.assertTrue(staff.getOrDefault(charge,0)==5,"Paid twice during Weakness");
+		var friend=RiteTestPilot.survival(h);
+		stand(friend,field,h.absolutePos(spot.south(2).east()),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,staff);
+		var freeze=com.powers.boss.FirstVesselCombat.class.getDeclaredMethod("freeze",ServerLevel.class,
+				com.powers.entity.FirstVessel.class,net.minecraft.world.entity.LivingEntity.class);
+		freeze.setAccessible(true);
+		freeze.invoke(null,field,boss,p);
+		h.assertTrue(!p.hasEffect(MobEffects.SLOWNESS) && !p.hasEffect(MobEffects.MINING_FATIGUE)
+				&& friend.hasEffect(MobEffects.SLOWNESS) && staff.getOrDefault(charge,0)==4,"Shared protection or double charge");
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.AMETHYST_SHARD));
+		h.assertFalse(HeartStaff.ward(p) || staff.getOrDefault(charge,0)!=4,"Amethyst bypassed");
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		com.powers.power.AmethystDampening.update(p);
+		for (int i=0;i<4;i++) h.assertTrue(HeartStaff.ward(p),"Early exhaustion");
+		h.assertFalse(HeartStaff.ward(p),"Seventh charge");
+		stand(p,level,stone.north(2),0);
+		p.setItemInHand(OFF_HAND,fuel);
+		p.setItemInHand(MAIN_HAND,staff);
+		tap(p,stone,MAIN_HAND,Direction.NORTH);
+		h.assertTrue(staff.getOrDefault(charge,0)==6 && fuel.isEmpty(),"Recharge failed");
+		boss.discard();
+		h.succeed();
+	}
+
 	@GameTest
 	public void forgeBladeBreaksOnlyTheCrystalBackedChannel(GameTestHelper h) throws ReflectiveOperationException {
 		var level=middleworld(h);
@@ -225,7 +290,7 @@ public final class UnionWatchGameTests {
 		p.setShiftKeyDown(true);
 		zombie.setInvulnerableTime(0);
 		zombie.hurtServer(field,hit,3);
-		h.assertTrue(zombie.hasEffect(MobEffects.WEAKNESS) && blade.getOrDefault(charge,0)==5,"Missing weakness");
+		h.assertTrue(zombie.hasEffect(MobEffects.WEAKNESS) && !zombie.getEffect(MobEffects.WEAKNESS).isVisible() && blade.getOrDefault(charge,0)==5,"Missing or visible weakness");
 		zombie.setInvulnerableTime(0);
 		zombie.hurtServer(field,hit,4);
 		h.assertTrue(blade.getOrDefault(charge,0)==5,"Paid twice for the same effect");

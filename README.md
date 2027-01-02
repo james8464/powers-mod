@@ -172,6 +172,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Heart Forge](docs/quality/scarlet-wood.md#heart-forge)** · Beyond the ward, turn on the small core and stand on either charging stone in full iron. Touch it empty-handed with a block of redstone offhand. Six charges on the chestplate block direct monster blows and Wither damage. To charge an iron sword instead, use it on the same stone. Crouch and strike to weaken monsters, or hold the Rainbow Crystal offhand to break the First Vessel’s Reconstitution.
 
+**[Supercharged Redstone Staff](docs/quality/scarlet-wood.md#supercharged-redstone-staff)** · After the Quiet Ward, take the south stairs to **2402, −25, 2135**. Use one blaze rod with a redstone block offhand on the lodestone. Six fuses let you weaken the First Vessel on contact or resist its bindings while holding the staff.
+
 **[Sky Vault](docs/quality/scarlet-wood.md#sky-vault)** · After learning Borrowed Seconds and masking your pulse, carry a clock through the north gallery of the Quiet Ward. Use it at **2368, −8, 2009**. A compass with a clock offhand can now lend time to the weakest caller within 192 blocks. Both players crouch and the caller holds redstone dust offhand.
 
 **[Tower pursuit](docs/quality/scarlet-wood.md#tower-pursuit)** · After repairing West Mill, put a clock offhand and touch the scanner below the lodge. Ride up and draw the intruder outdoors. Dodge the marks or take cover until repairs finish. Use the upstairs map table to repel hostile mobs near the lodge.

@@ -263,6 +263,33 @@ The old Red Sun is too large to carry. Behind the pulse display, the ward engine
 
 Use two players at opposite frames. Turn off the lever between their attempts. Check that the second player's fuel stays intact and the first player's charged armour still works. Restore power and swap chestplates. Check durability and enchantments before and after charging.
 
+### Supercharged Redstone Staff
+
+![The charging bay from the stairs](scarlet-wood/staff-lab.jpg)
+
+The professor kept a sketch of the Red Sun beside the fish tank. Every attempt to shrink the core broke the glass. The assistant finally left a gap between the two prongs. The spark jumped across, the water stayed still, and the first staff was safe to lift.
+
+At a lookout above the poppies, a watcher told the travellers he had seen how their fight would end. Time believed him. The assistant kept working.
+
+1. Finish the [Quiet Ward](#quiet-ward). Bring **one blaze rod** in your main hand and **one redstone block** offhand. Split a stack before approaching the charger.
+2. Walk south from **2402, −16, 2080** down the white stairs beside the south booth. Follow the overhead lights straight through the lower lab. The charger has its own power supply.
+3. Use the front face of the lodestone at **2402, −25, 2135**. The staff takes six fuses. One more redstone block restores a partially spent staff to six. The charger refuses a full one.
+
+| The intake staircase | The assistant’s circuit drawing |
+| --- | --- |
+| ![White steps below Heart Forge](scarlet-wood/staff-stair.jpg) | ![Blue diagram beside the benches](scarlet-wood/staff-slate.jpg) |
+
+**Against the First Vessel**, every fuse gives you a choice.
+
+- **Strike** with the staff in your main hand. A direct hit that damages the Vessel applies Weakness II for five seconds and removes another 100 points of its effective health. Striking while Weakness is active spends nothing and gives no bonus.
+- **Guard** with the staff in either hand. One fuse stops the Vessel’s time freeze, including its mining fatigue. It also stops the restraint from possession or the chill from an ice lance. The initial hit still hurts. Only the bearer is covered.
+
+The staff keeps its charge when passed to another player. Amethyst suppresses it. It remains a blaze rod for vanilla recipes and fuel, so keep it out of the furnace. Ask Shadow “How do I charge the redstone staff?” for directions.
+
+![Staff model shown on a temporary item display in the lower lab](scarlet-wood/staff-model.jpg)
+
+![The staff held in the lower laboratory](scarlet-wood/staff-hand.jpg)
+
 ### Redstone sword
 
 The professor asked for his armour back. The smith kept one drawing. Where the suit closes a circuit around its wearer, an iron blade can close it through an enemy.
