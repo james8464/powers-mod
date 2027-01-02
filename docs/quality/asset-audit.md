@@ -9,7 +9,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `blockstates/ash_grass.json` | blockstates | `67fe84729670` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/darkness.json` | blockstates | `b8c1070c5746` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/kingdom_portal.json` | blockstates | `15bfedf58445` | integrity | JSON decoded; references are covered by strict resource validation. |
-| `blockstates/memory_fragment.json` | blockstates | `afc6f3d78bbf` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `blockstates/memory_fragment.json` | blockstates | `4a6cf9fd08d1` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/pure_light.json` | blockstates | `c4375fe29f91` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `blockstates/still_mirror.json` | blockstates | `45dad1d90dd3` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `icon.png` | icon.png | `00ea24abeb49` | integrity | PNG 128×128, alpha; decoded for structural/pixel evidence only. |
@@ -38,6 +38,7 @@ This historical integrity-only manifest covers every tracked POWERS namespace as
 | `models/block/kingdom_portal_white_flood.json` | models | `7c4e591613db` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/kingdom_portal_yellow_ebb.json` | models | `4fe0c96c3fe0` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/kingdom_portal_yellow_flood.json` | models | `97ca33386c18` | integrity | JSON decoded; references are covered by strict resource validation. |
+| `models/block/memory_birch_echo.json` | models | `bee11d7e0cf1` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/memory_books_echo.json` | models | `06e3382415f5` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/memory_chest.json` | models | `171925018024` | integrity | JSON decoded; references are covered by strict resource validation. |
 | `models/block/memory_chest_echo.json` | models | `be12690f3e51` | integrity | JSON decoded; references are covered by strict resource validation. |

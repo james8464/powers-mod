@@ -2,6 +2,7 @@ package com.powers.realm.worldgen;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -71,6 +72,8 @@ final class RoseLanding {
 		var c=new KingdomCanvas(6,a,b,(x,y,z,s)->tiles.put(new BlockPos(X+x,Y+y,Z+z),s));
 		garden(c);
 		kitchenYard(c);
+		clockBench(new KingdomLot(c,6,11,2));
+		westRail(new KingdomLot(c,-6,11,0));
 		stairs(c);
 		RoseHouse.paint(c);
 		tiles.forEach((p,s)->{
@@ -88,6 +91,7 @@ final class RoseLanding {
 	private static BlockState reflect(BlockState s) {
 		// Keep the silhouette under glass without unsupported plants or a second usable entrance.
 		if (s.is(GRASS_BLOCK)) return DIRT.defaultBlockState();
+		if (s.is(Blocks.GRINDSTONE) || s.is(Blocks.LODESTONE)) return TUFF.defaultBlockState();
 		if (s.getBlock() instanceof DoorBlock) return DARK_OAK_PLANKS.defaultBlockState();
 		if (s.getBlock() instanceof FlowerPotBlock || s.getBlock() instanceof CarpetBlock
 				|| s.hasBlockEntity() || s.hasProperty(DOUBLE_BLOCK_HALF) || s.is(AZURE_BLUET)
@@ -120,6 +124,39 @@ final class RoseLanding {
 				} else c.put(x,y+1,z,DARK_OAK_SLAB);
 			}
 		}
+	}
+
+	// Guests work facing the sea. The dial can also be read from the lower stairs.
+	private static void clockBench(KingdomLot p) {
+		if (!p.near(-2,-1,2,1)) return;
+		p.box(-2,0,-1,2,0,0,SPRUCE_PLANKS);
+		p.box(-2,1,0,2,1,0,STRIPPED_DARK_OAK_WOOD);
+		p.put(0,1,0,Blocks.LODESTONE);
+		p.workstation(-2,2,0,Blocks.GRINDSTONE);
+		p.put(2,2,0,LANTERN);
+		p.box(-2,1,-1,2,1,-1,DARK_OAK_WOOD);
+		for (int s:new int[]{-1,1}) {
+			p.box(s*2,2,-1,s*2,3,-1,STRIPPED_CHERRY_WOOD);
+			p.put(s*2,4,-1,DARK_OAK_WOOD);
+			p.corbel(s*2,4,0,DARK_OAK_STAIRS,Direction.NORTH);
+		}
+		p.box(-1,2,-1,1,4,-1,Blocks.QUARTZ_BLOCK);
+		for (int s:new int[]{-1,1}) for (int y:new int[]{2,4})
+			p.put(s,y,-1,Blocks.CUT_COPPER.waxed().exposed());
+		p.put(0,4,-1,DARK_OAK_WOOD);
+		p.put(1,3,-1,DARK_OAK_WOOD);
+		p.put(0,3,-1,Blocks.OCHRE_FROGLIGHT);
+		p.box(-2,5,-1,2,5,0,SPRUCE_SLAB);
+	}
+
+	private static void westRail(KingdomLot p) {
+		for (int x=-2;x<=2;x++) {
+			p.put(x,0,0,Blocks.OAK_LOG);
+			if (x%2==0) p.put(x,1,0,Blocks.OAK_LOG);
+			else p.across(x,1,0,Blocks.OAK_FENCE);
+		}
+		p.put(-2,2,0,LANTERN);
+		p.put(2,2,0,SPRUCE_SLAB);
 	}
 
 	// Hand-cut banks. The long spur on the east supports the old cherry, the west has sheared off.

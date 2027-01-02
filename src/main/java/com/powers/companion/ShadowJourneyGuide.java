@@ -417,4 +417,17 @@ final class ShadowJourneyGuide {
 			return "Head south from Coppercross’s Warden at 814, 80, -4516. At the top, east takes you to the brick council hall. Turn west, then south at X 784 for the grove.";
 		return CouncilFavours.guide(log);
 	}
+
+	static String rose(String q,boolean middle,double x,double z) {
+		if (middle && Math.abs(x-8)<=40 && Math.abs(z-1992)<=130)
+			return "Clock in your off hand. Touch the carved stone at 8, 74, 1992 with your empty hand. I'll meet you in the garden.";
+		if (q.contains("clock") || q.contains("spirit world") || q.contains("ash meadow"))
+			return "The clockmaker left you a passage. Hold a clock in your off hand and touch the lodestone at -106, 81, 899 with your empty hand.";
+		if (middle && Math.abs(x+112)<=18 && Math.abs(z-888)<=16) {
+			if (q.matches(".*\\b(?:leave|exit|return|back|out)\\b.*"))
+				return "Down the south stair. Turn east at the foot and follow Z 920 to the pale beam at X 8.";
+			return "Two chart makers shared that roof. Climb the bookcase stairs and compare their desks. Only one still tends a plant.";
+		}
+		return "From the Still Sea landing, walk west along Z 920 past the school board. At X -112 turn north and climb the pink stairs.";
+	}
 }

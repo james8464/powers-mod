@@ -139,9 +139,9 @@ class StillSeaTest {
 		int count = totals.values().stream().mapToInt(Integer::intValue).sum();
 		assertTrue(count >= 485 && count < 700, "Density out of range " + count);
 		assertEquals(totals.get(Blocks.WOOL.red()), totals.get(Blocks.WOOL.white()));
-		// The vanilla-only harness uses smooth stone for the inert furnace, and
-		// red and white wool for the two halves of each red bed.
-		var palette = Set.of(Blocks.SMOOTH_STONE, Blocks.GRASS_BLOCK, Blocks.OAK_PLANKS,
+		// The vanilla-only harness uses smooth stone for furnaces, andesite for
+		// suspended gravel and red and white wool for the halves of each bed.
+		var palette = Set.of(Blocks.SMOOTH_STONE, Blocks.ANDESITE, Blocks.BIRCH_PLANKS,
 				Blocks.WOOL.red(), Blocks.WOOL.white());
 		assertEquals(palette, totals.keySet());
 		for (var piece : palette) {

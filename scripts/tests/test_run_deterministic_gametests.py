@@ -52,7 +52,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(766, len(registered))
+        self.assertEqual(767, len(registered))
         self.assertIn("powers-gametest:union_watch_game_tests_green_council_shares_the_keeper_gift_but_only_the_caller_holds_the_tide", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_forge_blade_breaks_only_the_crystal_backed_channel", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_sky_vault_carries_time_only_to_willing_callers", registered)
@@ -157,6 +157,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         self.assertIn("powers-gametest:canopy_passage_game_tests_the_sky_stays_closed_to_an_unsafe_pool_or_astolen_ticket", registered)
         self.assertIn("powers-gametest:canopy_passage_game_tests_two_boats_take_separate_drops_and_keep_their_own_crews", registered)
         self.assertIn("powers-gametest:glen_game_tests_still_sea_flower_and_lodestone_leave_the_companion_behind", registered)
+        self.assertIn("powers-gametest:glen_game_tests_only_the_clock_bearer_crosses_from_rose_landing", registered)
         self.assertIn("powers-gametest:glen_game_tests_the_sheep_waits_for_space_and_remembers_only_the_thrower", registered)
         self.assertIn("powers-gametest:glen_game_tests_three_lanes_check_each_visitor_and_never_fallback_through_amissing_floor", registered)
         self.assertIn("powers-gametest:glen_offerings_game_tests_neighbouring_players_can_feed_the_same_sheep_without_losing_either_offering", registered)

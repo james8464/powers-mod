@@ -57,6 +57,9 @@ final class BeyondSpires {
 			if (drift>-.25 && Math.abs(u)>2) cap(land,x,y,z,drift);
 			return true;
 		}
+		// The thaw cuts follow the long axes of individual ice blades. Keep the stair,
+		// the house and the southern tarn out of the burn. No spreading fire or fluid ticks.
+		double fissure=thaw(u,v);
 		// Ribbons are laid down on the same inclined plane in adjacent columns.
 		double fault=1.6*noise(u,v+93,8)+.28*u-.11*v;
 		double stone=noise(u-v/3,v+27,7);
@@ -64,11 +67,31 @@ final class BeyondSpires {
 			int vein=Math.floorMod(j+(int)Math.floor(fault),17);
 			Block rock=vein<=1 && j<152?HARD:vein==2?BLUE:vein==16?Blocks.DIORITE:
 					stone<-.38 || j>=155?MILK:stone<.37?BLUE:SNOW;
+			if (fissure<1.25 && j>=summit-14) {
+				double edge=fissure+noise(u+j,v-j,5)*.46+(summit-j)*.042;
+				if (edge<.48) rock=edge<.19?Blocks.SHROOMLIGHT:Blocks.MAGMA_BLOCK;
+				else if (edge<1.1) rock=edge<.76?Blocks.POLISHED_BASALT:HARD;
+			}
 			land.put(x,j,z,rock);
+		}
+		if (fissure<1.35) {
+			land.put(x,summit,z,fissure<.24?Blocks.SHROOMLIGHT:fissure<.56?Blocks.MAGMA_BLOCK:
+					fissure<.87?Blocks.BASALT:HARD);
+			if (fissure<.56 && hash(x,z)%7==0) land.put(x,summit+1,z,Blocks.CAMPFIRE);
+			return true;
 		}
 		land.put(x,summit,z,SNOW);
 		if (summit<163 && (v<15 || Math.abs(u)>24 || summit>125)) cap(land,x,summit,z,stone);
 		return true;
+	}
+
+	private static double thaw(int u,int v) {
+		if (Math.abs(u)<10 || v> -27 || v< -101) return 10;
+		double line=u<0 ? -25+7*Math.sin((v+76)*.09) : 23+5*Math.sin((v+68)*.14);
+		double vein=Math.abs(u-line+noise(u,v,6)*2.7);
+		double spur=Math.abs(Math.abs(u)-35-(v+54)*.41+noise(v,u,4));
+		if (v>=-77 && v<=-34) vein=Math.min(vein,spur);
+		return vein*.54;
 	}
 
 	private static void cap(RealmLandscape land,int x,int y,int z,double drift) {
@@ -128,6 +151,36 @@ final class BeyondSpires {
 		if (c.near(-9,-110,9,-22)) climb(c);
 		if (c.near(-14,-11,14,11)) FrostStudio.paint(c);
 		FrostHouse.paint(c);
+		// The anchor shafts pass through the two shoulders, clear of the stair and house.
+		tether(c,-37,-57,-1);
+		tether(c,34,-66,1);
+	}
+
+	private static void tether(KingdomCanvas c,int x,int z,int side) {
+		if (!c.near(x-6,z-5,x+6,z+5)) return;
+		int crown=side<0?-34:-42;
+		for (int a=-3;a<=3;a++) for (int b=-3;b<=3;b++) {
+			int r=Math.abs(a)+Math.abs(b);
+			if (r>4) continue;
+			c.box(x+a,-99,z+b,x+a,crown-r,z+b,r>=3?Blocks.DEEPSLATE_BRICKS:Blocks.POLISHED_BLACKSTONE);
+			c.put(x+a,crown-r,z+b,r==3?Blocks.CHISELED_COPPER.waxed().weathered():Blocks.POLISHED_BASALT);
+		}
+		// Alternate the planes of successive links. Their end bars pass through
+		// the neighbouring opening. Continue above the highest normal sight line.
+		for (int i=0;i<33;i++) {
+			int centre=crown+3+6*i;
+			for (int h=-4;h<=4;h++) for (int k=-2;k<=2;k++) {
+				int edge=Math.abs(k)+Math.abs(h);
+				if (edge>5 || Math.abs(k)<2 && edge<4 || centre+h>151) continue;
+				boolean along=i%2==0;
+				int y=centre+h;
+				int drift=side*Math.clamp((y-crown)/54,0,3);
+				int u=x+drift+(along?k:0),v=z+(along?0:k);
+				var metal=Math.abs(h)==4?Blocks.POLISHED_TUFF:k<0?Blocks.DEEPSLATE_TILES:Blocks.POLISHED_BLACKSTONE;
+				c.put(u,y,v,metal);
+				if (y>crown && (y-crown)%54==0) c.put(u-side,y,v,metal);
+			}
+		}
 	}
 
 	static int walk(int step) {

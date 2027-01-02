@@ -78,6 +78,33 @@ public final class GlenGameTests {
 	}
 
 	@GameTest
+	public void onlyTheClockBearerCrossesFromRoseLanding(GameTestHelper h) {
+		var dial=RosePassage.DIAL;
+		var meadow=RosePassage.Path.BEYOND.destination;
+		var home=RosePassage.Path.ROSE.destination;
+		var level=middle(h,dial,meadow,home);
+		var start=dial.north(2);
+		var p=visitor(h,level,start);
+		var friend=visitor(h,level,start.west());
+		h.assertFalse(tap(p,dial,MAIN_HAND),"Free ride");
+		p.setItemInHand(OFF_HAND,Items.CLOCK.getDefaultInstance());
+		h.assertFalse(tap(p,dial,OFF_HAND),"Wrong hand");
+		p.getInventory().setItem(12,Items.AMETHYST_SHARD.getDefaultInstance());
+		touch(h,p,dial);
+		h.assertTrue(p.blockPosition().equals(start),"Dampened crossing");
+		p.getInventory().clearContent();
+		p.setItemInHand(OFF_HAND,Items.CLOCK.getDefaultInstance());
+		AmethystDampening.update(p);
+		touch(h,p,dial);
+		h.assertTrue(p.blockPosition().equals(meadow.above()),"Missed the snow route "+p.position());
+		h.assertTrue(friend.blockPosition().equals(start.west()),"Moved the companion");
+		p.setOnGround(true);
+		touch(h,p,meadow);
+		h.assertTrue(p.blockPosition().equals(home.above()) && p.getOffhandItem().is(Items.CLOCK),"Missed the garden");
+		h.succeed();
+	}
+
+	@GameTest
 	public void stillSeaFlowerAndLodestoneLeaveTheCompanionBehind(GameTestHelper h) {
 		var l=middle(h,FLOWER,LANDING);
 		var p=visitor(h,l,FLOWER.south(2).above());

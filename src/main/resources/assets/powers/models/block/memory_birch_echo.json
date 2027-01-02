@@ -1,0 +1,6 @@
+{
+  "parent": "powers:block/memory_inverted",
+  "textures": {
+    "side": "minecraft:block/birch_planks"
+  }
+}

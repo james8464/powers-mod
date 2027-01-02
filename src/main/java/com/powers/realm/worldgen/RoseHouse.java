@@ -1,6 +1,7 @@
 package com.powers.realm.worldgen;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 
 import static net.minecraft.core.Direction.EAST;
@@ -55,7 +56,7 @@ final class RoseHouse {
 	private RoseHouse() {}
 
 	static void paint(KingdomCanvas c) {
-		if (!c.near(-8,-6,8,6)) return;
+		if (!c.near(-8,-6,8,7)) return;
 		var p=new KingdomLot(c,0,0,0);
 		c.box(-7,0,-5,7,0,5,BIRCH_PLANKS);
 		for (int s:SIDES) {
@@ -67,14 +68,23 @@ final class RoseHouse {
 			c.box(s*7,5,-5,s*7,5,5,POST);
 			for (int x:new int[]{-7,-1,1,7}) c.box(x,0,s*5,x,5,s*5,POST);
 			for (int z:new int[]{-3,3}) {
-				c.box(s*7,2,z-1,s*7,3,z+1,STAINED_GLASS.pink());
-				c.box(s*7,2,z,s*7,3,z,GLASS);
+				c.box(s*7,1,z-1,s*7,1,z+1,DYED_TERRACOTTA.purple());
+				c.box(s*7,2,z-1,s*7,3,z+1,STAINED_GLASS.purple());
+				c.box(s*7,2,z,s*7,3,z,STAINED_GLASS.magenta());
+				c.put(s*7,4,z,STAINED_GLASS.pink());
 				c.box(s*8,1,z-1,s*8,1,z+1,DARK_OAK_SLAB);
 				p.corbel(s*8,4,z,DARK_OAK_STAIRS,s<0?EAST:WEST);
 			}
 			c.box(s*7,1,0,s*7,5,0,POST);
 			c.box(-5,2,5*s,-3,4,5*s,GLASS);
-			c.box(-4,2,5*s,-4,4,5*s,STAINED_GLASS.pink());
+			c.box(-4,2,5*s,-4,4,5*s,STAINED_GLASS.magenta());
+			c.box(-5,4,5*s,-3,4,5*s,STAINED_GLASS.purple());
+			c.put(-4,4,5*s,STAINED_GLASS.pink());
+			for (int x:new int[]{-6,-2}) {
+				p.corbel(x,6,6*s,SPRUCE_STAIRS,s<0?SOUTH:NORTH);
+				p.put(x,7,6*s,ROSE);
+			}
+			for (int x=-5;x<=-3;x++) p.topSlab(x,6,6*s,Blocks.SPRUCE_SLAB);
 		}
 		c.box(1,2,-5,3,3,-5,GLASS);
 		c.box(-7,6,-5,-7,6,5,CHERRY_PLANKS);
@@ -142,7 +152,8 @@ final class RoseHouse {
 			p.corbel(s,3,6,DARK_OAK_STAIRS,NORTH);
 			p.box(-4+s*2,2,6,-4+s*2,4,6,CHERRY_PLANKS);
 			p.corbel(-4+s*2,1,6,DARK_OAK_STAIRS,NORTH);
-			p.box(4+s*2,1,6,4+s*2,4,6,POST);
+			p.box(4+s*2,1,6,4+s*2,4,6,ROSE);
+			p.put(4+s*2,1,6,POST);
 			p.put(4+s*2,5,6,MANGROVE_PLANKS);
 		}
 		p.box(-6,5,6,-2,5,6,POST);
@@ -150,11 +161,21 @@ final class RoseHouse {
 		p.put(-5,2,6,POTTED_AZURE_BLUET);
 		p.put(-4,2,6,POTTED_FERN);
 		p.put(-3,2,6,POTTED_PINK_TULIP);
-		p.box(3,2,5,5,4,5,GLASS);
-		p.box(3,1,6,5,1,6,CHERRY_PLANKS);
-		p.box(3,4,6,5,4,6,MANGROVE_SLAB);
-		p.put(3,2,6,LANTERN);
-		p.put(5,2,6,POTTED_RED_TULIP);
+		// The east window projects over the bench. White centre, then rose, then violet at the edges.
+		p.box(3,2,5,5,4,5,AIR);
+		p.box(3,1,6,5,1,6,DYED_TERRACOTTA.purple());
+		p.box(3,2,6,5,4,6,STAINED_GLASS.purple());
+		p.box(4,2,6,4,4,6,STAINED_GLASS.pink());
+		p.put(4,3,6,GLASS);
+		for (int x:new int[]{3,5}) {
+			p.put(x,3,6,STAINED_GLASS.magenta());
+			p.corbel(x,4,7,SPRUCE_STAIRS,NORTH);
+		}
+		p.box(2,5,7,6,5,7,Blocks.SPRUCE_SLAB);
+		p.topSlab(4,4,7,MANGROVE_SLAB);
+		p.box(3,1,7,5,1,7,SPRUCE_PLANKS);
+		p.put(3,2,7,LANTERN);
+		p.put(5,2,7,POTTED_RED_TULIP);
 	}
 
 	private static void loft(KingdomLot p) {

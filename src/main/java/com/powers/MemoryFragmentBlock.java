@@ -26,7 +26,8 @@ final class MemoryFragmentBlock extends Block {
 		LOG(Blocks.OAK_LOG), FURNACE(Blocks.FURNACE, Blocks.SMOOTH_STONE),
 		CRAFTING(Blocks.CRAFTING_TABLE), HEAD(Blocks.WOOL.white()), FOOT(Blocks.WOOL.red()),
 		CHEST(Blocks.CHEST, Blocks.STRIPPED_OAK_WOOD), SPRUCE(Blocks.SPRUCE_PLANKS),
-		GRAVEL(Blocks.GRAVEL, Blocks.ANDESITE), SAND(Blocks.SAND, Blocks.SANDSTONE);
+		GRAVEL(Blocks.GRAVEL, Blocks.ANDESITE), SAND(Blocks.SAND, Blocks.SANDSTONE),
+		BIRCH(Blocks.BIRCH_PLANKS);
 
 		private static final Piece[] ALL = values();
 		private final Block source;

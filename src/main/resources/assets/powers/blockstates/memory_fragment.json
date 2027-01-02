@@ -40,6 +40,8 @@
     "facing=west,piece=furnace,reflected=true": {"model": "powers:block/memory_furnace_echo", "y": 270},
     "facing=west,piece=head,reflected=false": {"model": "powers:block/memory_head", "y": 270},
     "facing=west,piece=head,reflected=true": {"model": "powers:block/memory_head_echo", "y": 270},
+    "piece=birch,reflected=false": {"model": "minecraft:block/birch_planks"},
+    "piece=birch,reflected=true": {"model": "powers:block/memory_birch_echo"},
     "piece=books,reflected=false": {"model": "minecraft:block/bookshelf"},
     "piece=books,reflected=true": {"model": "powers:block/memory_books_echo"},
     "piece=cobble,reflected=false": {"model": "minecraft:block/cobblestone"},

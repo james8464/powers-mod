@@ -10,9 +10,9 @@ import static com.powers.realm.worldgen.RealmLandscape.hash;
 import static com.powers.realm.worldgen.RealmLandscape.noise;
 import static net.minecraft.world.level.block.Blocks.BEDROCK;
 import static net.minecraft.world.level.block.Blocks.CONCRETE;
-import static net.minecraft.world.level.block.Blocks.GRASS_BLOCK;
+import static net.minecraft.world.level.block.Blocks.BIRCH_PLANKS;
+import static net.minecraft.world.level.block.Blocks.GRAVEL;
 import static net.minecraft.world.level.block.Blocks.LODESTONE;
-import static net.minecraft.world.level.block.Blocks.OAK_PLANKS;
 
 /** The walkable sea outside the middle atlas. No liquid updates, moving entities or particle emitters. */
 public final class StillSea {
@@ -126,8 +126,8 @@ public final class StillSea {
 		// registered so an older sea can still be visited without losing its echoes.
 		return switch (key % 3) {
 			case 0 -> StillMirrorBlock.furnace(FACING[key >>> 8 & 3]);
-			case 1 -> StillMirrorBlock.fragment(GRASS_BLOCK);
-			default -> StillMirrorBlock.fragment(OAK_PLANKS);
+			case 1 -> StillMirrorBlock.fragment(GRAVEL);
+			default -> StillMirrorBlock.fragment(BIRCH_PLANKS);
 		};
 	}
 }

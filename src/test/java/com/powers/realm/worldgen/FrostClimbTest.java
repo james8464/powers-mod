@@ -42,6 +42,29 @@ class FrostClimbTest {
 		assertEquals(block,at(x,y,z).getBlock(),()->x+" "+y+" "+z);
 	}
 
+	@Test void theBurnStaysOnTheShouldersAndTheChainsReachTheSky() {
+		survey(-42,57,2105,2182);
+		int vents=0;
+		for (var entry:voxels.entrySet()) {
+			var p=BlockPos.of(entry.getKey());
+			var state=entry.getValue();
+			assertFalse(state.is(net.minecraft.world.level.block.Blocks.FIRE) || state.is(net.minecraft.world.level.block.Blocks.LAVA));
+			if (!state.is(net.minecraft.world.level.block.Blocks.CAMPFIRE)) continue;
+			vents++;
+			assertTrue(Math.abs(p.getX()-8)>=10);
+			assertFalse(at(p.getX(),p.getY()-1,p.getZ()).isAir());
+		}
+		assertTrue(vents>=6 && vents<=80,"Glacier vent count "+vents);
+		for (int y=172;y<300;y++) {
+			boolean west=false,east=false;
+			for (int i=-6;i<=6;i++) for (int j=-2;j<=2;j++) {
+				west|=!at(-29+i,y,2151+j).isAir();
+				east|=!at(42+i,y,2142+j).isAir();
+			}
+			assertTrue(west && east,"Broken sky chain at "+y);
+		}
+	}
+
 	@Test void theThreeWideApproachAndTheStairsBelowHaveWorkingHeadroom() {
 		survey(7,19,2098,2211);
 		for (int z=2098;z<=2193;z++) {

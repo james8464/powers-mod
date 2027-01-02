@@ -2,6 +2,7 @@ package com.powers;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -40,6 +41,23 @@ class MemoryFragmentBlockTest {
 					if (id.startsWith("powers:")) read("models/" + id.substring(7));
 				}
 			}
+		}
+	}
+
+	@Test
+	void gravelAndBirchKeepTheirMaterialsInBothHalvesOfTheSea() throws IOException {
+		var models = read("blockstates/memory_fragment").getAsJsonObject("variants");
+		assertEquals(Blocks.ANDESITE, MemoryFragmentBlock.Piece.of(Blocks.GRAVEL).placeholder);
+		assertEquals(Blocks.BIRCH_PLANKS, MemoryFragmentBlock.Piece.of(Blocks.BIRCH_PLANKS).placeholder);
+		for (var block : List.of(Blocks.GRAVEL, Blocks.BIRCH_PLANKS)) {
+			var name = MemoryFragmentBlock.Piece.of(block).getSerializedName();
+			var key = "piece=" + name + ",reflected=";
+			String material = block == Blocks.GRAVEL ? "minecraft:block/gravel" : "minecraft:block/birch_planks";
+			assertEquals(material, models.getAsJsonObject(key + "false").get("model").getAsString());
+			String echo = models.getAsJsonObject(key + "true").get("model").getAsString();
+			var reflected = read("models/" + echo.substring("powers:".length()));
+			assertEquals("powers:block/memory_inverted", reflected.get("parent").getAsString());
+			assertEquals(material, reflected.getAsJsonObject("textures").get("side").getAsString());
 		}
 	}
 

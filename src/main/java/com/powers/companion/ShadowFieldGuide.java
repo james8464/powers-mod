@@ -344,14 +344,7 @@ final class ShadowFieldGuide {
 		if (topic == Topic.REACH) return ShadowReachGuide.answer(normalize(question),log);
 		if (topic == Topic.INDIGO) {
 			String q=normalize(question);
-			if (ROSE.matcher(q).find()) {
-				if (middle && Math.abs(x+112)<=18 && Math.abs(z-888)<=16) {
-					if (q.matches(".*\\b(?:leave|exit|return|back|out)\\b.*"))
-						return "Down the south stair. Turn east at the foot and follow Z 920 to the pale beam at X 8.";
-					return "Two chart makers shared that roof. Climb the bookcase stairs and compare their desks. Only one still tends a plant.";
-				}
-				return "From the Still Sea landing, walk west along Z 920 past the school board. At X -112 turn north and climb the pink stairs.";
-			}
+			if (ROSE.matcher(q).find()) return ShadowJourneyGuide.rose(q,middle,x,z);
 			if (q.matches(".*\\b(?:back|return|out|exit|leave|escape|home|upper|gallery|beam)\\b.*"))
 				return "From the Still Sea landing, walk east into the gold beam at "+StillSea.LESSON_STONE.toShortString()
 						+" for the upper gallery. The pale beam north at "+StillSea.RETURN_STONE.toShortString()

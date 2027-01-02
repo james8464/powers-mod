@@ -528,6 +528,8 @@ class ShadowFieldGuideTest {
 		assertTrue(route(INDIGO,q,List.of(),true,8,928).contains("-112"));
 		assertEquals(INDIGO,topic("Who lived at Rose Landing?"));
 		assertTrue(route(INDIGO,"Who lived at Rose Landing?",List.of(),true,-112,890).contains("desks"));
+		assertTrue(route(INDIGO,"How do I use the clock at Rose Landing?",List.of(),true,-112,890).contains("-106"));
+		assertTrue(route(INDIGO,"How do I return to Rose Landing?",List.of(),true,8,1992).contains("1992"));
 		assertTrue(route(INDIGO,"How do I leave Rose Landing?",List.of(),true,-112,890).contains("east"));
 		assertEquals(NONE,topic("guard Rose Landing"));
 	}

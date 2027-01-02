@@ -117,3 +117,19 @@ Use a fresh Middleworld or unexplored chunks. From the Still Sea arrival, head n
 ![The loft between the two windows](rose-landing/loft.jpg)
 
 ![The kitchen yard](rose-landing/yard.jpg)
+
+### The clockmaker’s crossing
+
+![Rose Landing above the mirrored debris field](rose-landing/sky.jpg)
+
+![The new bay beside the garden entrance](rose-landing/bay.jpg)
+
+The clockmaker paid an old debt with a passage through the falling sky. Only the person at the dial crosses. Bring a normal Minecraft clock. You keep it.
+
+1. At the top of the pink stairs, turn right. Look beneath the copper awning for a pale dial and grindstone. Stand at **−106, 81, 897** facing south.
+2. Put the clock in your **off hand**. Leave your main hand empty and use the lodestone at **−106, 81, 899**. Stand still while the path opens.
+3. You arrive at **8, 75, 1992** in [Ash Meadow](../quality/ash-meadow.md). Touch the lapis two blocks south to call the guide. For a return trip, use the carved stone under your feet at **8, 74, 1992** with the same hand arrangement.
+
+![The lodestone below the clock face](rose-landing/dial.jpg)
+
+Use fresh chunks for the new bench. If the clock is missing, the normal garden stairs still work. Amethyst, a blocked landing or a denied travel claim can close the crossing.

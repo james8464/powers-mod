@@ -6,6 +6,8 @@ import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
 import com.powers.power.travel.TravelKind;
 import com.powers.realm.worldgen.CinderBank;
+import com.powers.realm.worldgen.BeyondMeadow;
+import net.minecraft.world.item.Items;
 import com.powers.realm.worldgen.FallenCourt;
 import com.powers.realm.worldgen.FurnaceReach;
 import com.powers.realm.worldgen.IrisfallMarket;
@@ -35,7 +37,11 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private static final BlockPos BULLSEYE=Path.RANGE.destination.offset(0,2,-7);
 	private static final String ROUTE="rose_passage";
 
+	static final BlockPos DIAL=new BlockPos(-106,81,899);
+
 	enum Path {
+		BEYOND(BeyondMeadow.WAYSTEP,Blocks.CHISELED_STONE_BRICKS,"Ash Meadow · Touch the lapis two blocks south to call a guide. Use the floor here with your clock offhand to go back."),
+		ROSE(new BlockPos(-112,80,898),Blocks.CHERRY_PLANKS,"Rose Landing · The stairs home are south of the garden."),
 		MILL(com.powers.realm.worldgen.WestMill.LANDING,Blocks.LODESTONE,"West Mill · Walk west. Fit redstone dust in the copper socket beside the broken machine. Touch the landing empty-handed to return."),
 		SLIP(ScarletRestart.BENCH,Blocks.LODESTONE,"Red Sun · Back beneath the lodge."),
 		BASIN(com.powers.realm.worldgen.FetterBasin.LANDING,Blocks.LODESTONE,"Fetter Basin · Follow the red seam north. Crouch at the stopped clock to trade one echo shard for the apprentice. Touch this stone empty-handed to leave."),
@@ -92,6 +98,13 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	static boolean use(Player player,BlockPos pos) {
+		if ((DIAL.equals(pos) || BeyondMeadow.WAYSTEP.equals(pos)) && player.getMainHandItem().isEmpty()
+				&& player.getOffhandItem().is(Items.CLOCK) && RealmAtlas.of(player.level())==RealmAtlas.BETWEEN
+				&& !player.isSpectator() && player.isWithinBlockInteractionRange(pos,0)
+				&& player.level().getBlockState(pos).is(DIAL.equals(pos)?Blocks.LODESTONE:Blocks.CHISELED_STONE_BRICKS)) {
+			if (player instanceof ServerPlayer p) start(p,pos,DIAL.equals(pos)?Path.BEYOND:Path.ROSE);
+			return true;
+		}
 		if ((BULLSEYE.equals(pos) || PineRing.LANDING.equals(pos)) && player.getMainHandItem().isEmpty()
 				&& RealmAtlas.of(player.level())==RealmAtlas.BETWEEN && !player.isSpectator()) {
 			if (player instanceof ServerPlayer p) start(p,pos,BULLSEYE.equals(pos)?Path.PINES:Path.RANGE);
@@ -149,6 +162,11 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		if (path==Path.ASSIZE) return LastRetreat.intact(player,source,true);
 		if (path==Path.FURNACE) return source.equals(FurnaceReach.CRYPT)?LastRetreat.intact(player,source,false):EmberRescue.crypt(player,source);
 		if (path==Path.CRYPT) return source.equals(FurnaceReach.LANDING) && level.getBlockState(source).is(Blocks.LODESTONE);
+		if (path==Path.BEYOND || path==Path.ROSE) {
+			boolean out=path==Path.BEYOND;
+			return source.equals(out?DIAL:BeyondMeadow.WAYSTEP) && player.getOffhandItem().is(Items.CLOCK)
+					&& level.getBlockState(source).is(out?Blocks.LODESTONE:Blocks.CHISELED_STONE_BRICKS);
+		}
 		if (path==Path.SEA) return level.getBlockState(source).is(Blocks.LODESTONE);
 		var tile=PinkGlen.petal(source.getX(),source.getZ());
 		return tile!=null && level.getBlockState(source).is(tile)
@@ -179,7 +197,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 
 	private float facing() {
 		return switch (path) {
-			case SLIP, ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
+			case BEYOND, SLIP, ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
 			case UP, SEA, VAULT, ARCHIVE -> -90;
 			case MILL, CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;

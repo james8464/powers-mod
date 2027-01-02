@@ -22,6 +22,12 @@ Touch the **lapis at 8, 74, 1994** with an empty main hand. The allay waits in f
 
 ## The snow steps
 
+![Two chains above the thawing shoulder](ash-meadow/chains.jpg)
+
+The curse reached the ice before it reached the house. Smoke marks hot seams on both sides of the stair. The centre remains clear. The vents use campfires and magma, so there is no flowing lava or spreading fire.
+
+If you came through [Rose Landing](../gameplay/waystep.md#the-clockmakers-crossing), use a clock in your off hand and an empty main hand on the carved stone at **8, 74, 1992** to get back without climbing.
+
 At the packed ice at **8, 94, 2097** the guide turns back. Climb the middle of the stair. Four landings interrupt the 74-block rise. Keep south through the porch. The west wing has a fire and a table for two. The east wing leads down into the glacier.
 
 | Below the snow | Last call | The first steps |
