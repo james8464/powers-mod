@@ -34,7 +34,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("heart forge") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
+		if (q.contains("heart forge") || q.contains("redstone sword") || q.contains("charged blade") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
 		if (q.contains("sky vault") || q.contains("distant caller") || q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
 		if (q.contains("west mill") || q.contains("clock drive") || q.contains("repair the automaton") || q.contains("copper socket")) return Topic.WEST_MILL;
@@ -126,7 +126,7 @@ final class ShadowCrossingGuide {
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
 		if (topic==Topic.HEART_FORGE) {
 			if (!log.contains("scarlet_quiet_ward")) return "The forge lies behind the pulse display. Ask me about the Quiet Ward first.";
-			return "Raise the lever at 2395, -14, 2066. Wear full iron. Stand on either booth stone and touch it empty-handed with a redstone block offhand. Six blows before the suit goes cold.";
+			return "Raise the lever at 2395, -14, 2066. Stand on either booth stone with a redstone block offhand. Touch it with an iron sword, or empty-handed in full iron. Crouch and strike with the charged blade and a Rainbow Crystal offhand to break Reconstitution.";
 		}
 		if (topic==Topic.QUIET_WARD) {
 			String q=ShadowFieldGuide.normalize(question);

@@ -63,7 +63,11 @@ final class PowerCombatEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			BodyProxyManager.afterDamage(entity, source, damageTaken);
 			if (damageTaken <= 0) return;
-			if (!blocked) com.powers.realm.KingdomDistress.attacked(entity, source.getEntity());
+			if (!blocked) {
+				com.powers.realm.KingdomDistress.attacked(entity, source.getEntity());
+				if (entity instanceof net.minecraft.world.entity.monster.Enemy && !(entity instanceof com.powers.entity.FirstVessel))
+					com.powers.realm.HeartArmour.discharge(entity,source);
+			}
 			BrittleArmorManager.breakWithFire(entity, source.is(DamageTypeTags.IS_FIRE));
 			BloodReadingHistoryService.recordDamage(entity, damageTaken);
 			BossContributionManager.recordDamage(entity, source, damageTaken);

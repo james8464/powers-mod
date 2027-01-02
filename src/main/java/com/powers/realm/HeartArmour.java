@@ -22,7 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** The chestplate carries the charge. The other three iron pieces close the circuit. */
+/** A chestplate needs a complete circuit. A blade discharges through its target. */
 public final class HeartArmour {
 	static final BlockPos SWITCH=new BlockPos(2395,-14,2066);
 	static final BlockPos NORTH=new BlockPos(2408,-16,2058), SOUTH=NORTH.south(20);
@@ -38,27 +38,57 @@ public final class HeartArmour {
 	}
 
 	static boolean touch(Player who,BlockPos pos) {
-		if ((!NORTH.equals(pos) && !SOUTH.equals(pos)) || !who.getMainHandItem().isEmpty()
+		boolean blade=who.getMainHandItem().is(Items.IRON_SWORD);
+		if ((!NORTH.equals(pos) && !SOUTH.equals(pos)) || !blade && !who.getMainHandItem().isEmpty()
 				|| !who.isAlive() || who.isSpectator() || RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN
 				|| !who.isWithinBlockInteractionRange(pos,0) || !who.level().getBlockState(pos).is(Blocks.LODESTONE)) return false;
 		if (!(who instanceof ServerPlayer p) || !TideKeeper.ready(p,pos) || !RealmTether.capture(p).matches(p)) return true;
 		boolean free=TestingOverrides.unrestricted(p.getUUID()) || p.isCreative();
-		var chest=p.getItemBySlot(EquipmentSlot.CHEST);
+		var item=blade?p.getMainHandItem():p.getItemBySlot(EquipmentSlot.CHEST);
 		var fuel=p.getOffhandItem();
 		if (!p.blockPosition().equals(pos.above())) hint(p,"Stand on the stone inside the frame.");
 		else if (!TestingOverrides.unrestricted(p.getUUID()) && !PlayerPowers.get(p).realmMemories().contains(WardMask.MEMORY))
 			hint(p,"Mask your pulse in the Quiet Ward first.");
-		else if (!suited(p)) hint(p,"Wear a full iron suit. The charge stays with your chestplate.");
-		else if (chest.getOrDefault(PowersDataComponents.HEART_CHARGES,0)>=CAPACITY) hint(p,"All six fuses are live.");
+		else if (!blade && !suited(p)) hint(p,"Wear a full iron suit. The charge stays with your chestplate.");
+		else if (item.getOrDefault(PowersDataComponents.HEART_CHARGES,0)>=CAPACITY) hint(p,"All six fuses are live.");
 		else if (!free && !fuel.is(Items.REDSTONE_BLOCK)) hint(p,"Hold one block of redstone offhand.");
 		else if (!TestingOverrides.unrestricted(p.getUUID()) && !powered(p)) hint(p,"Raise the lever by the west entrance at 2395, -14, 2066.");
 		else {
 			if (!free) fuel.shrink(1);
-			chest.set(PowersDataComponents.HEART_CHARGES,CAPACITY);
+			item.set(PowersDataComponents.HEART_CHARGES,CAPACITY);
 			p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY()+1,p.getZ(),18,.3,.5,.3,.03);
 			BeaconRescue.sound(p,p.position(),SoundEvents.BELL_RESONATE,1.6F);
-			hint(p,"Six fuses. Keep all four pieces on to stop monster blows and Wither damage.");
+			hint(p,blade?"Six fuses. Crouch and strike a monster to weaken it. Hold a Rainbow Crystal offhand to interrupt the First Vessel’s recovery.":"Six fuses. Keep all four pieces on to stop monster blows and Wither damage.");
 		}
+		return true;
+	}
+
+	public static float channelPressure(com.powers.entity.FirstVessel vessel,DamageSource hit,float pressure) {
+		float maximum=vessel.effectiveMaximumHealth();
+		if (vessel.effectiveHealth()<=0 || com.powers.boss.FirstVesselRules.channelInterrupted(pressure,maximum)) return pressure;
+		return discharge(vessel,hit)?maximum:pressure;
+	}
+
+	public static boolean discharge(net.minecraft.world.entity.LivingEntity target,DamageSource hit) {
+		boolean channel=target instanceof com.powers.entity.FirstVessel;
+		if (!(hit.getEntity() instanceof ServerPlayer p) || hit.getDirectEntity()!=p
+				|| !p.isShiftKeyDown() || !p.getMainHandItem().is(Items.IRON_SWORD)
+				|| !hit.is(DamageTypes.PLAYER_ATTACK)) return false;
+		var blade=p.getMainHandItem();
+		int count=blade.getOrDefault(PowersDataComponents.HEART_CHARGES,0);
+		if (count<=0 || !p.isAlive() || p.isSpectator() || !target.isAlive() || target.level()!=p.level()
+				|| p.isAlliedTo(target) || !p.isWithinEntityInteractionRange(target,0) || !p.hasLineOfSight(target)
+				|| !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.siteAllowed(p,p.blockPosition())
+				|| !com.powers.protection.PowerProtection.mayHarm(p,target)) return false;
+		if (channel) {
+			if (!p.getOffhandItem().is(com.powers.PowersItems.RAINBOW_CRYSTAL)) return false;
+		} else if (!(target instanceof Enemy)
+				|| target.hasEffect(MobEffects.WEAKNESS)
+				|| !target.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.WEAKNESS,100,0),p)) return false;
+		blade.set(PowersDataComponents.HEART_CHARGES,count-1);
+		p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,target.getX(),target.getY()+target.getBbHeight()*.6,target.getZ(),9,.18,.2,.18,.03);
+		BeaconRescue.sound(p,target.position(),SoundEvents.BELL_RESONATE,.8F+count*.1F);
+		hint(p,(channel?"Channel broken. ":"Weakened. ")+(count-1)+" of six fuses left.");
 		return true;
 	}
 

@@ -166,6 +166,60 @@ public final class UnionWatchGameTests {
 	}
 
 	@GameTest
+	public void forgeBladeBreaksOnlyTheCrystalBackedChannel(GameTestHelper h) throws ReflectiveOperationException {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var stone=HeartArmour.SOUTH;
+		var lever=HeartArmour.SWITCH;
+		level.getChunkAt(lever);
+		stand(p,level,stone.above(),0);
+		var state=level.getBlockState(lever);
+		var blade=new ItemStack(Items.IRON_SWORD);
+		var charge=com.powers.PowersDataComponents.HEART_CHARGES;
+		blade.setDamageValue(12);
+		p.setItemInHand(MAIN_HAND,blade);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK,2));
+		PlayerPowers.get(p).discoverRealmMemory(WardMask.MEMORY);
+		try {
+			level.setBlock(lever,state.setValue(BlockStateProperties.POWERED,true),3);
+			tap(p,stone,MAIN_HAND,Direction.UP);
+			tap(p,stone,MAIN_HAND,Direction.UP);
+			h.assertTrue(blade.getOrDefault(charge,0)==6 && blade.getDamageValue()==12 && p.getOffhandItem().getCount()==1,"Blade cost or durability");
+		} finally { level.setBlock(lever,state,3); }
+		var field=h.getLevel();
+		var spot=new BlockPos(2,2,2);
+		stand(p,field,h.absolutePos(spot.south(2)),180);
+		var zombie=h.spawn(EntityTypes.ZOMBIE,spot);
+		var hit=field.damageSources().playerAttack(p);
+		zombie.hurtServer(field,hit,2);
+		h.assertFalse(zombie.hasEffect(MobEffects.WEAKNESS),"Unarmed circuit");
+		p.setShiftKeyDown(true);
+		zombie.setInvulnerableTime(0);
+		zombie.hurtServer(field,hit,3);
+		h.assertTrue(zombie.hasEffect(MobEffects.WEAKNESS) && blade.getOrDefault(charge,0)==5,"Missing weakness");
+		zombie.setInvulnerableTime(0);
+		zombie.hurtServer(field,hit,4);
+		h.assertTrue(blade.getOrDefault(charge,0)==5,"Paid twice for the same effect");
+		zombie.discard();
+		var boss=h.spawn(com.powers.PowersEntities.FIRST_VESSEL,spot);
+		var begin=boss.getClass().getDeclaredMethod("beginReconstitution",ServerLevel.class);
+		var tick=boss.getClass().getDeclaredMethod("tickReconstitution",ServerLevel.class);
+		begin.setAccessible(true);
+		tick.setAccessible(true);
+		begin.invoke(boss,field);
+		boss.hurtServer(field,hit,2);
+		tick.invoke(boss,field);
+		h.assertTrue(boss.telegraph()!=null && blade.getOrDefault(charge,0)==5,"Cancelled without a crystal");
+		p.setItemInHand(OFF_HAND,new ItemStack(com.powers.PowersItems.RAINBOW_CRYSTAL));
+		boss.setInvulnerableTime(0);
+		boss.hurtServer(field,hit,3);
+		tick.invoke(boss,field);
+		h.assertTrue(boss.telegraph()==null && blade.getOrDefault(charge,0)==4 && !p.getOffhandItem().isEmpty(),"Channel survived a charged strike");
+		boss.discard();
+		h.succeed();
+	}
+
+	@GameTest
 	public void heartForgeRetainsTheSuitAndSpendsSixCharges(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

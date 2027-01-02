@@ -263,6 +263,16 @@ The old Red Sun is too large to carry. Behind the pulse display, the ward engine
 
 Use two players at opposite frames. Turn off the lever between their attempts. Check that the second player's fuel stays intact and the first player's charged armour still works. Restore power and swap chestplates. Check durability and enchantments before and after charging.
 
+### Redstone sword
+
+The professor asked for his armour back. The smith kept one drawing. Where the suit closes a circuit around its wearer, an iron blade can close it through an enemy.
+
+Stand on either powered lodestone and use an **iron sword** in your main hand with **one redstone block** offhand. The sword keeps its enchantments and wear. You can leave the suit behind. A full sword has six fuses. Topping up a partly charged blade costs one block. A full blade costs nothing.
+
+* Crouch and land a direct melee hit on a hostile monster. One fuse gives it Weakness I for five seconds. Stand up to save charges. Hitting an already weakened monster does not refresh the effect or spend another fuse.
+* Carry the [Rainbow Crystal](pink-glen.md#the-hub-press) in your offhand against the First Vessel. When it begins Reconstitution around half health, crouch and land a close sword hit before the channel ends. One fuse breaks the channel. You keep the crystal. Outside this window the blade saves its charges against this boss.
+* Test with the crystal in your bag first, then in your offhand. Use small hits so ordinary damage does not break the channel on its own. Amethyst suppresses the charge.
+
 ## The vacant chair
 
 ![The arcade between the lodge and the steward’s chamber](scarlet-wood/chair-ridge.jpg)

@@ -4,6 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 
@@ -26,6 +27,7 @@ final class CoppercrossCutter {
 	private CoppercrossCutter() {}
 
 	static void paint(KingdomCanvas c) {
+		if (c.near(6,-11,22,2)) landing(c);
 		if (!c.near(-6,-17,8,15)) return;
 		hull(c);
 		if (c.near(-4,-8,4,12)) hold(c);
@@ -191,6 +193,116 @@ final class CoppercrossCutter {
 		c.put(-3,3,4,Blocks.SPRUCE_TRAPDOOR);
 		barrel(c,3,2,1,Direction.WEST);
 		c.put(3,3,1,Blocks.LANTERN);
+	}
+
+	// The pier itself is stamped later at x=9..12. Leave two clear lanes
+	// beneath the suspended load, even when the auction is crowded.
+	private static void landing(KingdomCanvas c) {
+		var p=new KingdomLot(c,0,0,0);
+		p.box(13,0,-10,21,0,1,DECK);
+		for(int z:new int[]{-10,-5,1}) {
+			p.box(13,-1,z,21,-1,z,PITCH);
+			p.box(13,0,z,21,0,z,SPAR);
+			for(int x:new int[]{14,21}) {
+				p.box(x,-10,z,x,1,z,PITCH);
+				p.put(x,2,z,BRASS);
+				p.put(x,3,z,Blocks.SPRUCE_SLAB);
+			}
+		}
+		for(int x=15;x<=20;x++) {
+			p.across(x,1,-10,Blocks.DARK_OAK_FENCE);
+			p.across(x,1,1,Blocks.DARK_OAK_FENCE);
+		}
+		var rail=p.at(21,0,1);
+		for(int z=-9;z<=0;z++) if(z!=-5) rail.across(z,1,0,Blocks.DARK_OAK_FENCE);
+		// A second load has already been sorted by colour at the end of the pier.
+		p.box(17,1,-9,19,1,-7,Blocks.STRIPPED_OAK_WOOD);
+		p.box(17,2,-9,19,2,-8,SAFFRON);
+		p.box(18,2,-9,18,2,-8,CANVAS);
+		p.box(17,3,-9,18,3,-8,Blocks.SPRUCE_TRAPDOOR);
+		barrel(c,19,2,-7,Direction.SOUTH);
+		barrel(c,16,1,-9,Direction.WEST);
+		barrel(c,16,2,-9,Direction.WEST);
+		p.put(16,3,-9,Blocks.LANTERN);
+		p.box(13,1,-9,14,1,-8,Blocks.HAY_BLOCK);
+		p.put(13,2,-9,Blocks.HAY_BLOCK);
+		p.workstation(15,1,-9,Blocks.CRAFTING_TABLE);
+		tally(p);
+		derrick(c,p);
+	}
+
+	private static void tally(KingdomLot p) {
+		// Clerk's canopy. The west side opens towards the sling and the east
+		// wall keeps the dye samples above the spray.
+		for(int z:new int[]{-4,0}) {
+			p.box(17,1,z,17,4,z,SPAR);
+			p.box(20,1,z,20,5,z,RIB);
+			p.box(16,4,z,20,4,z,PITCH);
+			p.corbel(18,3,z,Blocks.DARK_OAK_STAIRS,Direction.WEST);
+			p.corbel(19,3,z,Blocks.DARK_OAK_STAIRS,Direction.EAST);
+			p.put(16,4,z,VERDIGRIS);
+		}
+		for(int z=-5;z<=1;z++) {
+			Block cloth=z%2==0 ? CANVAS : SAFFRON;
+			p.box(16,5,z,18,5,z,cloth);
+			p.box(18,6,z,21,6,z,cloth);
+			p.put(21,5,z,SPAR);
+			if(z%2!=0) p.put(16,4,z,cloth);
+		}
+		p.box(20,1,-3,20,4,-1,Blocks.DARK_OAK_PLANKS);
+		p.box(20,5,-3,20,5,-1,SPAR);
+		p.box(20,3,-3,20,3,-1,Blocks.BOOKSHELF);
+		p.box(19,1,-3,19,1,-1,DECK);
+		p.workstation(19,1,-2,Blocks.CARTOGRAPHY_TABLE);
+		p.put(19,2,-3,Blocks.LANTERN);
+		p.put(19,2,-1,Blocks.POTTED_ORANGE_TULIP);
+		p.stair(18,1,-2,Blocks.SPRUCE_STAIRS,Direction.WEST);
+		p.put(17,1,0,VERDIGRIS);
+		p.hanging(16,3,0);
+	}
+
+	private static void derrick(KingdomCanvas c,KingdomLot p) {
+		// The signal lamp is the backing block for the stevedore's switch.
+		p.box(14,1,-5,14,12,-5,RIB);
+		p.put(14,2,-5,Blocks.REDSTONE_LAMP);
+		c.state(14,2,-4,Blocks.LEVER.defaultBlockState()
+				.setValue(BlockStateProperties.ATTACH_FACE,AttachFace.WALL)
+				.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
+		for(int z:new int[]{-6,-4}) {
+			p.put(14,1,z,PITCH);
+			p.put(14,4,z,BRASS);
+			p.box(14,9,z,14,11,z,SPAR);
+			p.put(14,10,z,VERDIGRIS);
+			p.put(8,10,z,BRASS);
+		}
+		p.box(13,1,-5,13,3,-5,PITCH);
+		p.box(15,1,-5,15,3,-5,PITCH);
+		p.workstation(15,4,-5,Blocks.GRINDSTONE);
+		p.box(7,10,-5,18,10,-5,SPAR);
+		p.box(17,8,-5,18,9,-5,Blocks.POLISHED_DEEPSLATE);
+		p.box(17,10,-5,18,10,-5,PITCH);
+		p.box(13,6,-5,13,7,-5,RIB);
+		p.box(12,7,-5,12,8,-5,RIB);
+		p.box(11,8,-5,11,9,-5,RIB);
+		p.put(10,9,-5,RIB);
+		p.put(14,12,-5,BRASS);
+		p.put(14,13,-5,Blocks.LANTERN);
+		for(int x=8;x<=14;x++) c.state(x,11,-5,Blocks.IRON_CHAIN.defaultBlockState()
+				.setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+		p.put(14,11,-5,VERDIGRIS);
+		p.box(8,9,-5,8,11,-5,PITCH);
+		p.box(8,7,-5,8,8,-5,Blocks.IRON_CHAIN);
+		// Orange cloth is lashed to a pallet above the gap between ship and pier.
+		p.box(7,3,-6,9,3,-4,DECK);
+		p.box(7,4,-6,9,4,-4,SAFFRON);
+		p.box(7,5,-6,9,5,-4,CANVAS);
+		p.box(7,6,-5,9,6,-5,RIB);
+		p.box(8,6,-6,8,6,-4,RIB);
+		for(int s:SIDES) {
+			p.box(8+s,3,-5,8+s,5,-5,SPAR);
+			p.box(8,3,-5+s,8,5,-5+s,SPAR);
+		}
+		p.put(8,6,-5,VERDIGRIS);
 	}
 
 	private static void barrel(KingdomCanvas c,int x,int y,int z,Direction face) {

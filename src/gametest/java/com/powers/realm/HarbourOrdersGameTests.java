@@ -65,6 +65,19 @@ public final class HarbourOrdersGameTests {
 					&& route.equals(forCargo(List.of(), ItemStack.EMPTY, "Who wants " + goods + "?")),
 					"Held stack overrode named delivery " + job);
 		}
+		var hoist = new BlockPos(1013, 71, -4555);
+		visit(h, middle, first, hoist.south(2).below());
+		h.assertTrue(middle.getBlockState(hoist).is(Blocks.LEVER)
+				&& middle.getBlockState(hoist.north()).is(Blocks.REDSTONE_LAMP), "Missing dock signal");
+		var grip = new BlockHitResult(Vec3.atCenterOf(hoist), Direction.SOUTH, hoist, false);
+		middle.getBlockState(hoist).useWithoutItem(middle, first, grip);
+		h.assertTrue(middle.getBlockState(hoist.north()).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT), "Dark signal");
+		middle.getBlockState(hoist).useWithoutItem(middle, first, grip);
+		h.assertTrue(middle.getBlockState(new BlockPos(1018,70,-4553)).is(Blocks.CARTOGRAPHY_TABLE), "Missing tally office");
+		for (int x=1009;x<=1010;x++) for (int z=-4558;z<=-4550;z++) {
+			var step=new BlockPos(x,70,z);
+			h.assertTrue(middle.getBlockState(step).isAir() && middle.getBlockState(step.above()).isAir(), "Blocked loading lane "+step);
+		}
 		visit(h, middle, first, BAKER.south().below());
 		h.assertTrue(middle.getBlockState(BAKER).is(Blocks.BELL), "Missing baker's bell");
 		first.getInventory().setSelectedSlot(0);

@@ -25,7 +25,9 @@ final class RelicTooltip {
 			Integer fuses=stack.get(com.powers.PowersDataComponents.HEART_CHARGES);
 			if (fuses!=null) {
 				lines.add(Component.literal("Heart Forge · "+fuses+" / "+com.powers.realm.HeartArmour.CAPACITY+" fuses").withStyle(ChatFormatting.RED));
-				lines.add(Component.literal("Full iron suit · Monster blows and Wither damage").withStyle(ChatFormatting.GRAY));
+				lines.add(Component.literal(stack.is(net.minecraft.world.item.Items.IRON_SWORD)
+						?"Crouch · Weakness for 5s · Rainbow Crystal offhand breaks Reconstitution"
+						:"Full iron suit · Monster blows and Wither damage").withStyle(ChatFormatting.GRAY));
 			}
 			if (!(stack.getItem() instanceof ImportedArtifactItem relic)) return;
 			if (relic.texture().equals("artifact_malignember")) malignember(lines);

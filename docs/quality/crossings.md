@@ -34,6 +34,18 @@ Check `/powers bellwake journey` or ask `Shadow, what’s my next harbour delive
 | ![The hill road](crossings/towers.jpg) | ![Stone entrance and rose window](crossings/gate.jpg) |
 | ![Inside the hall](crossings/feast.jpg) | ![Harbour at sunset](crossings/rose.jpg) |
 
+### Unloading the cutter
+
+![The sling, clerk’s awning and loading pier from the ship](crossings/unloading-deck.jpg)
+
+At the ship’s wool delivery, look east. A pallet hangs above the gap between the cutter and the pier. The counterweight sits above a stack of canvas, hay and a workbench. Use the lever at **1013, 71, −4555** to signal the crew. The lever lights the lamp. The crane stays fixed.
+
+Walk under the striped awning to the clerk’s chart table at **1018, 70, −4553**. Look back towards the cargo to see how the sling lines up with the landing. The delivery barrel stays aboard the cutter.
+
+![The tally office](crossings/unloading-tally.jpg)
+
+![Coppercross at sundown](crossings/unloading-sunset.jpg)
+
 ## Blue · The buried watch
 
 Turn west on Tidehaven’s north road at **Z −2206**. Turn north at X −1214. Look for a skull among the birches and the two torches at the mouth of the hill.

@@ -109,9 +109,7 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 	public long lastBossReactionAt() { return lastBossReactionAt; }
 
 	@Override
-	public void markBossReaction(long tick) {
-		lastBossReactionAt = tick;
-	}
+	public void markBossReaction(long tick) { lastBossReactionAt = tick; }
 
 	@Override
 	protected void registerTargetGoals() {
@@ -345,7 +343,8 @@ public final class FirstVessel extends AbstractPlayerLikeMob implements BossReac
 				? layerLoss * amount / safeAmount : layerLoss;
 		effectiveLoss = Math.max(0.01F, effectiveLoss);
 		effectiveHealth = Math.max(0.0F, effectiveHealth - effectiveLoss);
-		if (reconstitutionTicks > 0) reconstitutionDamage += effectiveLoss;
+		if (reconstitutionTicks > 0) reconstitutionDamage = com.powers.realm.HeartArmour.channelPressure(
+				this, source, reconstitutionDamage + effectiveLoss);
 		if (effectiveHealth <= 0.0F) {
 			setHealth(Math.max(1.0F, getHealth()));
 			super.hurtServer(level, source, Float.MAX_VALUE);
