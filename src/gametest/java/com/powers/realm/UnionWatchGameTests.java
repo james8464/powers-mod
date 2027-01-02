@@ -237,6 +237,102 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks=600)
+	public void firstHourGroveWindsOnlyAfterVictoryAndExpires(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var wound=com.powers.realm.worldgen.LastScar.WOUND;
+		var arch=com.powers.realm.worldgen.DawnShore.ARCH;
+		var grove=com.powers.realm.worldgen.DawnShore.GROVE;
+		level.getChunkAt(wound.north());
+		level.getChunkAt(grove);
+		stand(p,level,wound.west(2).above(),-90);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.CLOCK));
+		h.assertFalse(FirstHour.intact(p,wound,RosePassage.Path.HOUR_GROVE),"Skipped the echo");
+		PlayerPowers.get(p).discoverRealmMemory(LastStand.WON);
+		h.assertTrue(TideKeeper.ready(p,wound) && FerrymanGuard.present(p),"Blocked scar");
+		h.assertTrue(new RosePassage(p,wound,p.position(),RealmTether.capture(p),RosePassage.Path.HOUR_GROVE).valid(),
+				"Invalid source "+level.getBlockState(p.blockPosition().below())+" "+p.getMainHandItem());
+		h.assertTrue(RealmTether.landing(p,grove,net.minecraft.world.level.block.Blocks.LODESTONE)!=null,"No landing");
+		h.assertTrue(tap(p,wound,MAIN_HAND,Direction.UP),"No outbound passage");
+		h.runAfterDelay(50,()->{
+			h.assertTrue(p.distanceToSqr(Vec3.atBottomCenterOf(grove.above()))<5,"Wrong grove "+p.position());
+			stand(p,level,grove.above(),180);
+			p.setItemInHand(MAIN_HAND,p.getOffhandItem());
+			p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+			level.getChunkAt(arch);
+			tap(p,grove,MAIN_HAND,Direction.UP);
+			p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			h.assertTrue(FirstHour.intact(p,arch,RosePassage.Path.FIRST_HOUR),"No dial");
+			h.runAfterDelay(410,()->{
+				h.assertFalse(FirstHour.intact(p,arch,RosePassage.Path.FIRST_HOUR),"Rift stayed open");
+				h.succeed();
+			});
+		});
+	}
+
+	@GameTest(maxTicks=500)
+	public void firstHourCrossingKeepsBothPacksAndOnlyClosesForTheTraveller(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var friend=RiteTestPilot.survival(h);
+		var scar=com.powers.realm.worldgen.DawnShore.ARCH;
+		var path=RosePassage.Path.FIRST_HOUR;
+		var data=PlayerPowers.get(p);
+		var crystal=new ItemStack(com.powers.PowersItems.RAINBOW_CRYSTAL);
+		var clock=new ItemStack(Items.CLOCK);
+		var spark=FirstHour.SPARK;
+		var shore=FirstHour.SHORE;
+		level.getChunkAt(scar.north());
+		level.getChunkAt(shore);
+		stand(p,level,scar.south(2).above(),180);
+		p.setItemInHand(MAIN_HAND,clock);
+		tap(p,scar,MAIN_HAND,Direction.UP);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		data.discoverRealmMemory(LastStand.WON);
+		h.assertFalse(FirstHour.intact(p,scar,path),"Clock wound before victory");
+		p.setItemInHand(MAIN_HAND,clock);
+		tap(p,scar,MAIN_HAND,Direction.UP);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.getInventory().setItem(12,clock);
+		p.setItemInHand(OFF_HAND,crystal);
+		h.assertFalse(FirstHour.intact(p,scar,path),"Carried an exposed relic through time");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		p.getInventory().setItem(13,crystal);
+		stand(friend,level,spark.south(2).above(),180);
+		PlayerPowers.get(friend).discoverRealmMemory(LastStand.WON);
+		friend.setItemInHand(MAIN_HAND,crystal.copy());
+		tap(friend,spark,MAIN_HAND,Direction.UP);
+		h.assertFalse(PlayerPowers.get(friend).realmMemories().contains(FirstHour.CLOSED),"Walking in completed the loop");
+		friend.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		h.assertFalse(FirstHour.intact(friend,scar,path),"A stranger borrowed the rift");
+		h.assertTrue(FirstHour.intact(p,scar,path),"Clock did not wind");
+		tap(p,scar,MAIN_HAND,Direction.UP);
+		h.runAfterDelay(45,()->{
+			h.assertTrue(p.distanceToSqr(Vec3.atBottomCenterOf(shore.above()))<5,"Wrong shore "+p.position());
+			h.assertFalse(FirstHour.intact(p,scar,path),"Arrival kept the rift open");
+			h.assertTrue(p.getInventory().getItem(12)==clock && p.getInventory().getItem(13)==crystal,"Lost inventory");
+			stand(p,level,spark.south(2).above(),180);
+			tap(p,spark,MAIN_HAND,Direction.UP);
+			h.assertFalse(data.realmMemories().contains(FirstHour.CLOSED),"Lit without crystal");
+			p.setItemInHand(MAIN_HAND,p.getInventory().removeItemNoUpdate(13));
+			tap(p,spark,MAIN_HAND,Direction.UP);
+			tap(p,spark,MAIN_HAND,Direction.UP);
+			h.assertTrue(data.realmMemories().stream().filter(FirstHour.CLOSED::equals).count()==1
+					&& p.getMainHandItem()==crystal,"Wrong final memory or lost crystal");
+			stand(p,level,shore.above(),0);
+			p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+			p.getInventory().setItem(13,crystal);
+			level.getChunkAt(com.powers.realm.worldgen.LastMountain.LANDING);
+			tap(p,shore,MAIN_HAND,Direction.UP);
+			h.runAfterDelay(45,()->{
+				h.assertTrue(p.distanceToSqr(Vec3.atBottomCenterOf(com.powers.realm.worldgen.LastMountain.LANDING.above()))<5,"No return "+p.position());
+				h.succeed();
+			});
+		});
+	}
+
 	@GameTest(maxTicks=320)
 	public void whiteScarLuresOneEchoAndRewardsOnlyTheBearer(GameTestHelper h) {
 		var level=middleworld(h);

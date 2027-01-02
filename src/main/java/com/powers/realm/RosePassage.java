@@ -43,6 +43,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	static final BlockPos DIAL=new BlockPos(-106,81,899);
 
 	enum Path {
+		HOUR_GROVE(com.powers.realm.worldgen.DawnShore.GROVE,Blocks.LODESTONE,"Hour Grove · Use a clock on this lodestone. Empty hand to return."),
+		FIRST_HOUR(FirstHour.SHORE,Blocks.LODESTONE,"Before the first sunrise · Follow the blue flowers north with a Nether Star or Rainbow Crystal. Touch this stone empty-handed to leave."),
+		HOUR_HOME(LastMountain.LANDING,Blocks.LODESTONE,"Last Mountain · The chain is still here. So are the people you left behind."),
 		LAST_MOUNTAIN(LastMountain.LANDING,Blocks.LODESTONE,"Last Mountain · North to the temple. Match your crystals to the seven plates or take the Rainbow Crystal to the east chest. Touch this lodestone empty-handed to return."),
 		HUB_PRESS(PrismBench.PAD,Blocks.GOLD_BLOCK,"Rainbow Hub · You’re back at the press."),
 		LAST_DAY(com.powers.realm.worldgen.ImpactBasin.DOCK,Blocks.LODESTONE,"Yellow · Go north, then west at the bottom of the steps. Touch the washhouse cauldron empty-handed. Touch this stone to leave."),
@@ -167,6 +170,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.HOUR_GROVE || path==Path.FIRST_HOUR || path==Path.HOUR_HOME) return FirstHour.intact(player,source,path);
 		if (path==Path.LAST_MOUNTAIN || path==Path.HUB_PRESS)
 			return source.equals(path==Path.LAST_MOUNTAIN?PrismBench.PAD:LastMountain.LANDING) && mountainGate(player,source);
 		if (path==Path.LAST_DAY || path==Path.SAFE_SHORE) return RefugeBell.crossing(player,source,path==Path.LAST_DAY);
@@ -252,6 +256,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 			return;
 		}
 		p.resetFallDistance();
+		if (path==Path.FIRST_HOUR) FirstHour.arrive(p);
 		if (path==Path.SAFE_SHORE) RefugeBell.report(p);
 		if (path==Path.BREAK) BrokenMinute.begin(p);
 		if (path==Path.MEND) BrokenMinute.finish(p,source);

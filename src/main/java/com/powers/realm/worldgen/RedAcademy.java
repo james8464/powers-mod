@@ -360,35 +360,21 @@ final class RedAcademy {
 		for (int s:CrownLandmarks.SIDES) {
 			int z=7*s;
 			p.box(10,1,z,31,3,z,STONE);
-			p.box(10,4,z,31,7,z,Blocks.BRICKS);
+			p.box(10,4,z,31,7,z,Blocks.STONE_BRICKS);
 			p.box(10,8,z,31,14,z,IVORY);
 			p.box(10,7,z,31,8,z,BEAM);
 			p.box(10,14,z,31,14,z+s,BEAM);
 			for(int a=0;a<4;a++) {
 				int x=13+6*a;
 				p.box(x,1,z,x,14,z+s,BEAM);
-				p.box(x-1,1,z+s,x+1,2,z+2*s,BASE);
-				p.box(x,2,z+2*s,x,5,z+2*s,TRIM);
-				p.box(x,12,z+2*s,x,14,z+2*s,WOOD);
-				p.put(x,11,z+2*s,GOLD);
-				p.put(x,6,z+2*s,Blocks.CHISELED_TUFF_BRICKS);
-				p.put(x,7,z+2*s,Blocks.LANTERN);
+				RedReadingBays.pier(p.at(x,z,s>0?0:2),a==0 || a==3);
 				p.box(x,1,s*6,x,7,s*6,Blocks.BOOKSHELF);
 				p.box(x,9,s*6,x,13,s*6,Blocks.BOOKSHELF);
 				p.box(x,14,-6,x,14,6,WOOD);
 				p.box(x,15,0,x,19,0,BEAM);
 				for(int n=0;n<5;n++) p.put(x,15+n,s*(5-n),WOOD);
 				if(a==3) continue;
-				for (int n=0;n<2;n++) {
-					int y=n*8;
-					p.box(x+2,y+2,z,x+4,y+5,z,Blocks.STAINED_GLASS.white());
-					p.box(x+3,y+2,z,x+3,y+5,z,Blocks.STAINED_GLASS.red());
-					p.box(x+2,y+1,z+s,x+4,y+1,z+s,TRIM);
-					p.put(x+3,y+5,z,Blocks.STAINED_GLASS.yellow());
-					p.box(x+2,y+6,z+s,x+4,y+6,z+s,WINE);
-					p.box(x+1,y+2,z+s,x+1,y+5,z+s,RED);
-					p.box(x+5,y+2,z+s,x+5,y+5,z+s,RED);
-				}
+				RedReadingBays.window(p.at(x+3,z,s>0?0:2),a,s);
 				p.box(x+1,1,s*6,x+1,5,s*6,Blocks.BOOKSHELF);
 				p.box(x+5,1,s*6,x+5,5,s*6,Blocks.BOOKSHELF);
 				p.box(x+2,1,s*6,x+4,1,s*6,WOOD);
@@ -417,22 +403,16 @@ final class RedAcademy {
 		for(int z=-9;z<=9;z++) {
 			int a=Math.abs(z),h=22-a;
 			for(int x=9;x<=33;x++) {
-				Block roof=x==33 || x==9?Blocks.DEEPSLATE_TILE_STAIRS:
+				Block roof=x==33 || x==9 || a==9?Blocks.SPRUCE_STAIRS:
 						a>=7?Blocks.NETHER_BRICK_STAIRS:Blocks.RED_NETHER_BRICK_STAIRS;
 				if(a==0) p.put(x,h,z,BASE);
 				else p.stair(x,h,z,roof,z<0?Direction.SOUTH:Direction.NORTH);
-				p.put(x,h-1,z,x==33?BEAM:WINE);
+				p.put(x,h-1,z,x==33 || a==9?BEAM:WINE);
 			}
 		}
-		for (int x:new int[]{16,28}) for (int s:CrownLandmarks.SIDES) {
-			p.box(x-1,15,s*7,x+1,17,s*7,WOOD);
-			p.box(x,15,s*7,x,16,s*7,Blocks.STAINED_GLASS.yellow());
-			p.put(x,17,s*7,LIGHT);
-			for(int dx=-2;dx<=2;dx++) {
-				int h=19-Math.abs(dx);
-				p.box(x+dx,h,s*8,x+dx,h,s*3,BASE);
-				p.put(x+dx,h-1,s*8,BEAM);
-			}
+		for (int s:CrownLandmarks.SIDES) {
+			RedReadingBays.gable(p.at(16,s*8,s>0?0:2),false);
+			RedReadingBays.gable(p.at(28,s*8,s>0?0:2),true);
 		}
 		p.box(21,16,-6,22,23,-5,Blocks.BRICKS);
 		p.box(20,23,-7,23,23,-4,BASE);

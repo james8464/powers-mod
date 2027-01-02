@@ -45,7 +45,9 @@ public final class LastScar {
 
 	static void paint(KingdomCanvas c) {
 		LastChain.paint(c);
-		if (c.near(-20,77,-10,96)) ink(c);
+		if (c.near(-20,77,-5,96)) ink(c);
+		// The lower sheet spills below the old fault. Leave the walked stair intact.
+		if (c.near(4,80,19,96)) spill(c);
 		if (!c.near(4,65,24,98)) return;
 		for (int z=Math.max(66,c.minZ);z<Math.min(66+FRONT.length,c.minZ+16);z++) {
 			var row=FRONT[z-66];
@@ -73,6 +75,44 @@ public final class LastScar {
 		oak(c,8,94,6,1);
 		scrub(c,8,69);
 		scrub(c,10,87);
+	}
+
+	// Read down the valley. The core lights the faces of the steps as well
+	// as the turf. Keep an island of grass beneath the last standing birch.
+	private static final String[] SPILL={
+			"       +XX+",
+			"     +XXXXXX",
+			"   .+XXXXXXX+  .",
+			"  +XXXX+XXXXX+",
+			"  +XXXXXXXXXXXX",
+			"   XXXXXXXXXXXX+",
+			"  +XXXXXXXXXXX+",
+			"  XXXXXXXXXX+",
+			" +XXXXXXXXXX",
+			" +XXXXXXX+  .",
+			"   +XXXXX  .",
+			"    +XXX+",
+			"  .  +XXX+",
+			"     +XXXXX+",
+			"      +XX+  .",
+			"       +X",
+			"        ."
+	};
+
+	private static void spill(KingdomCanvas c) {
+		for (int i=0;i<SPILL.length;i++) {
+			int z=80+i;
+			if (z<c.minZ || z>=c.minZ+16) continue;
+			for (int j=0;j<SPILL[i].length();j++) {
+				int x=j+4;
+				char cut=SPILL[i].charAt(j);
+				if (cut==' ' || x<c.minX || x>=c.minX+16) continue;
+				int y=LastMountain.approach(x,z);
+				c.box(x,y-3,z,x,y-1,z,LIGHT);
+				c.put(x,y,z,cut=='.'?SKIN:cut=='+'?BLANK:LIGHT);
+				c.put(x,y+1,z,Blocks.AIR);
+			}
+		}
 	}
 
 	// A high, split crown and two lower lobes. Read west to east,
@@ -107,12 +147,16 @@ public final class LastScar {
 				char facet=row.charAt(x+20);
 				if (facet==' ') continue;
 				int ground=LastMountain.approach(x,z);
-				int cap=Math.max(ground+1,facet-'0'-9);
+				int cap=Math.max(ground+1,facet-'0'-7);
 				c.box(x,ground,z,x,cap-1,z,Blocks.OBSIDIAN);
-				c.put(x,cap,z,facet=='3'||facet=='6'?Blocks.BLACKSTONE:Blocks.CONCRETE.black());
+				c.put(x,cap,z,facet=='3'||facet=='6'?Blocks.CRYING_OBSIDIAN:Blocks.OBSIDIAN);
 			}
 		}
-		// Light leaks through just two seams at the broken edges.
+		// Smaller blisters break away from the bank towards the road.
+		blister(c,-8,86,3);
+		blister(c,-9,92,2);
+		blister(c,-6,90,1);
+		// Two seams inside the broken edges.
 		c.put(-14,-3,80,Blocks.CRYING_OBSIDIAN);
 		c.put(-13,-3,80,Blocks.STAINED_GLASS.purple());
 		c.put(-13,-4,81,Blocks.STAINED_GLASS.purple());
@@ -121,6 +165,18 @@ public final class LastScar {
 		c.put(-14,-5,90,Blocks.CRYING_OBSIDIAN);
 		c.put(-14,-4,90,Blocks.STAINED_GLASS.purple());
 		c.put(-13,-7,91,Blocks.STAINED_GLASS.purple());
+	}
+
+	private static void blister(KingdomCanvas c,int x,int z,int r) {
+		int base=LastMountain.approach(x,z);
+		for (int u=-r;u<=r;u++) for (int v=-r;v<=r;v++) {
+			int q=r*r-u*u-v*v;
+			if (q<0) continue;
+			int y=LastMountain.approach(x+u,z+v);
+			int h=Math.max(y+1,base+1+(int)Math.sqrt(q));
+			c.box(x+u,y,z+v,x+u,h-1,z+v,Blocks.OBSIDIAN);
+			c.put(x+u,h,z+v,u==1 && v<=0?Blocks.CRYING_OBSIDIAN:Blocks.OBSIDIAN);
+		}
 	}
 
 	private static void birch(KingdomCanvas c,int x,int z,int height) {

@@ -341,6 +341,33 @@ Ask Shadow “How do I beat the curse echo?”
 
 [White bank](scarlet-wood/echo-wound.jpg) · [Black growths](scarlet-wood/echo-bank.jpg) · [Chain](scarlet-wood/echo-chain.jpg) · [Link detail](scarlet-wood/echo-link.jpg) · [Return path](scarlet-wood/echo-return.jpg)
 
+### The First Hour
+
+![The approach from the chain](scarlet-wood/hour-stair.jpg)
+
+The curse kept the first light alive. When the echo fell, the world began to forget its own beginning. The keeper of the clock could hold a door open for twenty seconds. Somebody had to take a light through it.
+
+**Pack a clock and either a Nether Star or your Rainbow Crystal.** The last two landscapes need fresh Middleworld chunks. If the old scar or the temple is missing, use a new test save.
+
+1. **Return to the scar.** After winning your own duel, touch the calcite at **−9201, 79, −2992** with your main hand empty and a clock offhand. Stand still until you reach Hour Grove.
+2. **Wind the clock.** Move the clock into your main hand. Use it on the lodestone underfoot at **−10232, 84, −3052**. Look north. Only you see the dial. There’s an Ender Chest on the right if you want to store anything. Keep the star or crystal in your pack.
+3. **Cross.** Put the clock away. Walk through the dial and touch the chiseled stone brick at **−10232, 84, −3064** with **both hands empty**. Stand still. The last five seconds are audible. Missed it? Wind the clock again.
+4. **Close the loop.** Follow the cornflowers north from **−11256, 84, −3052**. Use your star or crystal on the sea lantern at **−11256, 84, −3076**. You keep the item. Walking or teleporting straight to the meadow skips the crossing and won’t earn the memory.
+5. **Go home.** Use the arrival lodestone in either landscape with an empty main hand to return to Last Mountain. Use the mountain lodestone again to return to the Hub.
+
+![Hour Grove before the strike](scarlet-wood/hour-grove.jpg)
+![The clock running in survival](scarlet-wood/hour-hour.jpg)
+![The meadow before the first sunrise](scarlet-wood/hour-meadow.jpg)
+
+**Reward.** Learn [Borrowed Seconds](borrowed-seconds.md) at the watchmaker’s house. With the loop closed, the spring rewinds in **30 seconds** when you protect someone else. It still takes a minute for yourself. The person you help keeps their own cooldown. Ask Shadow “How do I close the loop?”
+
+[West bank](scarlet-wood/hour-blisters.jpg) · [Portico](scarlet-wood/hour-ledge.jpg) · [Lamp](scarlet-wood/hour-machine.jpg) · [Giant mushrooms](scarlet-wood/hour-crown.jpg) · [Flower hollow](scarlet-wood/hour-flowers.jpg)
+
+**Back in Emberwatch**, visit the Signal School at **81, 86, −4537**. Compare the window seats to the projecting stone bays outside. The timber gables straddle the gallery, with the same narrow red ribbon visible between storeys.
+
+![Signal School reading bays](scarlet-wood/hour-red.jpg)
+![Inside the gallery](scarlet-wood/hour-reading.jpg)
+
 ### Redstone sword
 
 The professor asked for his armour back. The smith kept one drawing. Where the suit closes a circuit around its wearer, an iron blade can close it through an enemy.

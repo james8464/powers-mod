@@ -29,7 +29,7 @@ Leave the Hub to test this. The Middleworld truce already protects visitors.
 
 For **ten seconds**, burning after leaving a fire, Wither, freezing, drowning and starvation cannot take more health. Set the copper dial at the end of [the missing street](missing-street.md) to extend this to **fifteen seconds** for anyone you protect. Last Chime still covers one landing in the first ten seconds. Move to safety. The clock leaves the source of harm in place. Fresh attacks, touching fire or lava, poison and falling still hurt.
 
-Listen for three warning chimes. The clock needs **one minute** from a successful cast to wind up again. Multiple clocks cannot extend a running rescue. Amethyst, blocked magic or a change of world can end it early.
+Listen for three warning chimes. The clock normally needs **one minute** to wind up again. After [The First Hour](scarlet-wood.md#the-first-hour), lending Borrowed Seconds to another player takes **30 seconds** to recharge. Self-casts and Last Chime alone still take a minute. Multiple clocks cannot extend a running rescue. Amethyst, blocked magic or a change of world can end it early.
 
 Learn the [Sky Vault relay](scarlet-wood.md#sky-vault) to lend time to a distant caller. Crouch and use a compass with the clock offhand. The patient must crouch with dust offhand.
 

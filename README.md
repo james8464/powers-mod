@@ -220,6 +220,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[The White Scar](docs/quality/scarlet-wood.md#the-white-scar)** · Save a second fuse. Call the curse echo at the white bank below the temple. Draw it under the chain, crouch and track its head, then strike with the staff. Victory lets you recharge at the east chest with a block of redstone.
 
+**[The First Hour](docs/quality/scarlet-wood.md#the-first-hour)** · The curse held the world together. After defeating the echo, touch the same calcite with an empty hand and a clock offhand. Wind the lodestone in Hour Grove and walk through the clock. In the meadow, lend a Nether Star or the Rainbow Crystal to the first spark. Closing the loop halves the cooldown when you lend Borrowed Seconds to another player.
+
 **[Borrowed Light](docs/quality/borrowed-light.md)** · Finish Second Breath and The Quiet Exit. At the Hub bench **0, 64, −3095**, use Orange on the west glass and Blue on the east. Pull the floor lever from the gold with an empty hand. Touch the lantern beneath the Ferryman at **21, 66, −3026**. In the Concord, crouch and use a clock in the air to see the way to your next unread memory. Keep holding the clock for an eight-second trail. At the sixth memory, the next reading points to the palace.
 
 **What the glass reflects.** The terrain includes an inverted image of the suspended blocks. No shader pack is required. The client can also show up to six nearby players and supported mobs within 16 blocks. The reflection shows their bodies without equipment or name tags. It skips invisible entities, spectators and unsupported poses or renderers. Player builds and later terrain changes have no reflected copy.

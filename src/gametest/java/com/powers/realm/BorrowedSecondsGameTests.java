@@ -41,6 +41,27 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class BorrowedSecondsGameTests {
 	@GameTest
+	public void firstHourHalvesOnlyTheLendersSpring(GameTestHelper h) {
+		var hub=fold(h);
+		var p=visitor(h,hub,0);
+		var ally=visitor(h,hub,2);
+		learn(h,p);
+		field(h,p,0);
+		field(h,ally,2);
+		var data=PlayerPowers.get(p);
+		data.discoverRealmMemory(FirstHour.CLOSED);
+		p.setShiftKeyDown(true);
+		ally.setShiftKeyDown(true);
+		h.assertTrue(lend(p,ally) && held(ally) && !held(p),"No loan");
+		h.assertTrue(ready(p)==h.getLevel().getGameTime()+600 && ready(ally)==0,"Loan did not rewind");
+		data.setCooldown(READY,0);
+		p.setItemInHand(OFF_HAND,p.getMainHandItem());
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		h.assertTrue(use(p,OFF_HAND) && held(p) && ready(p)==h.getLevel().getGameTime()+1200,"Discounted self ward");
+		h.succeed();
+	}
+
+	@GameTest
 	public void healthyPartnersCanBorrowTimeButNotArmour(GameTestHelper h) {
 		var level=h.getLevel();
 		var hub=fold(h);

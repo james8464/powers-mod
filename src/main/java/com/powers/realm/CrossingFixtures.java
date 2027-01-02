@@ -126,6 +126,10 @@ final class CrossingFixtures {
 		blocks.put(com.powers.realm.worldgen.LastMountain.LANDING,Blocks.LODESTONE);
 		blocks.put(com.powers.realm.worldgen.PrismBench.PAD,Blocks.GOLD_BLOCK);
 		blocks.put(com.powers.realm.worldgen.LastScar.WOUND,Blocks.CALCITE);
+		blocks.put(com.powers.realm.worldgen.DawnShore.GROVE,Blocks.LODESTONE);
+		blocks.put(com.powers.realm.worldgen.DawnShore.ARCH,Blocks.CHISELED_STONE_BRICKS);
+		blocks.put(FirstHour.SHORE,Blocks.LODESTONE);
+		blocks.put(FirstHour.SPARK,Blocks.SEA_LANTERN);
 		blocks.put(LastMantle.SEAT,Blocks.GOLD_BLOCK);
 		blocks.put(LastMantle.CHEST,Blocks.CHEST);
 		blocks.put(LastMantle.SWITCH,Blocks.LEVER);

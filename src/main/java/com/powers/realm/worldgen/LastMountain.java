@@ -40,6 +40,7 @@ public final class LastMountain {
 		LastTemple.paint(c);
 		HeroEngine.paint(c);
 		TempleMouth.paint(c);
+		LastOverhang.pillars(c);
 		LastScar.paint(c);
 		return true;
 	}
@@ -97,7 +98,7 @@ public final class LastMountain {
 		strata(c,x,z,base+1,h-1,grain);
 		boolean track=a<=3 && z>=48 && z<=107;
 		if (track) stair(c,x,h,z,seed,grain);
-		else finish(c,x,h,z,seed,grain);
+		else if (!LastOverhang.drift(c,x,h,z,grain)) finish(c,x,h,z,seed,grain);
 		if (h<top && z<=82) {
 			double brow=69+6*noise(x,z,14)+grain*2+Math.min(a,19)*.32;
 			int roof=(int)Math.round(27-Math.max(0,a-10)*.88+grain*3+Math.max(0,z-brow+6)*1.25);
@@ -110,7 +111,8 @@ public final class LastMountain {
 				int low=Math.max(h+1,roof);
 				strata(c,x,z,low,top-1,grain);
 				finish(c,x,top,z,seed,grain);
-				if (low>h+4 && (a>11 || z+3>brow)) TempleMouth.lichen(c,x,low,z,seed,low-h-3);
+				if (a<=27 && z>=49) LastOverhang.cliff(c,x,z,h,low,top,brow-z,grain,seed);
+				else if (low>h+4 && (a>11 || z+3>brow)) TempleMouth.lichen(c,x,low,z,seed,low-h-3);
 			}
 		}
 	}

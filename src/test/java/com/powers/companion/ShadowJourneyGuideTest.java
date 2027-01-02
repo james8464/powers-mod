@@ -23,6 +23,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ShadowJourneyGuideTest {
+	@Test
+	void firstHourAdviceFollowsTheTraveller() {
+		assertEquals(Topic.LAST_MOUNTAIN,topic("How do I close the loop?"));
+		assertEquals(Topic.LAST_MOUNTAIN,topic("Where is Hour Grove?"));
+		var route=Topic.LAST_MOUNTAIN;
+		assertTrue(ShadowCrossingGuide.answer(route,"How do I close the loop?",List.of(),true,-9203,80,-2992).contains("echo"));
+		assertTrue(ShadowCrossingGuide.answer(route,"How do I close the loop?",List.of("bellwake_last_stand"),true,-9203,80,-2992).contains("clock offhand"));
+		assertTrue(ShadowCrossingGuide.answer(route,"What now?",List.of(),true,-10232,85,-3052).contains("both hands"));
+		assertTrue(ShadowCrossingGuide.answer(route,"What now?",List.of(),true,-11256,85,-3052).contains("Nether Star"));
+		assertTrue(ShadowCrossingGuide.answer(route,"How do I leave?",List.of(),true,-11256,85,-3052).contains("-11256"));
+	}
+
 	static {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();

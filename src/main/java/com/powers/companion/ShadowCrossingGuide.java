@@ -4,6 +4,8 @@ import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.realm.CopperWardVisit;
 import com.powers.realm.LastCrossing;
 import com.powers.realm.worldgen.LastMountain;
+import com.powers.realm.worldgen.DawnShore;
+import com.powers.realm.FirstHour;
 import com.powers.realm.worldgen.StillwaterHollow;
 
 import java.util.List;
@@ -35,7 +37,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic topic(String q) {
-		if (q.contains("white scar") || q.contains("curse echo") || q.contains("first curse") || q.contains("last mountain") || q.contains("last hero") || q.contains("last mantle")) return Topic.LAST_MOUNTAIN;
+		if (hour(q) || q.contains("white scar") || q.contains("curse echo") || q.contains("first curse") || q.contains("last mountain") || q.contains("last hero") || q.contains("last mantle")) return Topic.LAST_MOUNTAIN;
 		if (q.contains("redstone staff") || q.contains("heart staff") || q.contains("heart forge") || q.contains("redstone sword") || q.contains("charged blade") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
 		if (q.contains("sky vault") || q.contains("distant caller") || q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
@@ -62,12 +64,21 @@ final class ShadowCrossingGuide {
 				: Topic.NONE;
 	}
 
+	private static boolean hour(String q) {
+		return q.contains("first hour") || q.contains("hour grove") || q.contains("close the loop")
+				|| q.contains("time rift") || q.contains("dawn meadow") || q.contains("giant clock");
+	}
+
+	private static boolean near(double x,double z,net.minecraft.core.BlockPos pos) {
+		return Math.abs(x-pos.getX())<90 && Math.abs(z-pos.getZ())<90;
+	}
+
 	private static boolean atMountain(double x,double z) {
 		return Math.abs(x-LastMountain.CENTRE.getX())<115 && Math.abs(z-LastMountain.CENTRE.getZ())<150;
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
-		if (atMountain(x,z) && (next || OUT.matcher(q).matches() || q.matches("(?:which hand|which lever|which plate|how do (?:i|we) (?:get back|fuse them|use the plates))[?!. ]*")))
+		if ((atMountain(x,z) || near(x,z,DawnShore.ARCH) || near(x,z,DawnShore.LANDING)) && (next || OUT.matcher(q).matches() || q.matches("(?:which hand|which lever|which plate|how do (?:i|we) (?:get back|fuse them|use the plates))[?!. ]*")))
 			return Topic.LAST_MOUNTAIN;
 		if (next && x>=2295 && x<=2313 && z>=2094 && z<=2113 && y>=93 && y<=98) return Topic.PURSUIT;
 		if (next && x>=858 && x<=918 && z>=2032 && z<=2080 && y>=64 && y<105) return Topic.WEST_MILL;
@@ -135,11 +146,21 @@ final class ShadowCrossingGuide {
 		if (topic==Topic.LAST_MOUNTAIN) {
 			var q=normalize(question);
 			boolean here=middle && atMountain(x,z);
+			boolean grove=middle && near(x,z,DawnShore.ARCH);
+			boolean dawn=middle && near(x,z,DawnShore.LANDING);
+			if ((grove || dawn) && (OUT.matcher(q).matches() || q.contains("leave") || q.contains("return") || q.contains("get back")))
+				return "Touch the lodestone at "+(grove?DawnShore.GROVE:DawnShore.LANDING).toShortString()+" with an empty hand. I’ll follow.";
+			if (dawn) return log.contains(FirstHour.CLOSED)
+					?"You lit the very spark that led us here. Lend Borrowed Seconds to someone else and the spring resets in thirty seconds."
+					:"Follow the cornflowers north. Touch the sea lantern with a Nether Star or the Rainbow Crystal. Even the sun needed a hand once.";
+			if (grove) return "Wind the lodestone with a clock. Put it away. Walk through the dial and touch the chiseled floor with both hands empty. Twenty seconds.";
+			if (hour(q) && FirstHour.victorious(log)) return "Empty hand, clock offhand. Touch the scar at -9201, 79, -2992 on Last Mountain. Keep your Rainbow Crystal.";
+			if (hour(q)) return "Kill the echo at the white scar first. I’ll show you the way through time once it’s dead.";
 			if (here && (OUT.matcher(q).matches() || q.contains("leave") || q.contains("return") || q.contains("get back")))
 				return "South, down the valley. Touch the lodestone at "+LastMountain.LANDING.toShortString()+" empty-handed. Even if you lost the crystal, the way back is open.";
 			if (q.contains("white scar") || q.contains("curse echo") || q.contains("first curse")) {
-				if (log.contains("bellwake_last_stand"))
-					return "You killed the echo. Look at the hillside. Still white. Take your staff to the east chest with a redstone block offhand.";
+				if (FirstHour.victorious(log))
+					return "You killed the echo. Look at the hillside. Still white. Touch the scar empty-handed with a clock offhand. The east chest still takes redstone for the staff.";
 				if (!here) return "The echo haunts Last Mountain. Empty hand on the Hub press’s gold, Rainbow Crystal offhand. Bring a charged Redstone Staff.";
 				return "Raise the Last Mantle. Staff on the calcite at -9201, 79, -2992, Rainbow Crystal offhand. Run south beneath the chain. Crouch, hold its head in your sights, then hit it before it rises.";
 			}

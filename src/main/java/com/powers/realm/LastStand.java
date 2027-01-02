@@ -168,7 +168,7 @@ final class LastStand {
 		VisualLightning.spawn(p.level(),target.position());
 		HeartStaff.spend(p,p.getMainHandItem(),"The echo is gone.");
 		PlayerPowers.get(p).discoverRealmMemory(WON);
-		p.sendSystemMessage(Component.literal("The white scar remains. The east chest can now recharge your staff with redstone.").withColor(0xffdcac));
+		p.sendSystemMessage(Component.literal("The white scar remains. Touch the scar empty-handed with a clock offhand. The east chest can recharge your staff with redstone.").withColor(0xffdcac));
 		return true;
 	}
 

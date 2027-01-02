@@ -153,7 +153,8 @@ public final class BorrowedSeconds {
 		if (!stay.valid(ally)) return false;
 		ACTIVE.put(ally,stay);
 		HiddenSupper.share(p,ally);
-		if (timed) data.setCooldown(READY,now+1200);
+		// Closing the loop saves time only when lending the ward to someone else.
+		if (timed) data.setCooldown(READY,now+(p!=ally && seconds && log.contains(FirstHour.CLOSED)?600:1200));
 		PowersPackets.syncTo(p);
 		BeaconRescue.sound(ally,ally.position(),SoundEvents.BELL_RESONATE,1.6F);
 		String cover=seconds?"Get clear in "+duration(log)+". Fresh blows still hurt.":"";
