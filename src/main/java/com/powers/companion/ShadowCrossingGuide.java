@@ -3,6 +3,7 @@ package com.powers.companion;
 import com.powers.companion.ShadowFieldGuide.Topic;
 import com.powers.realm.CopperWardVisit;
 import com.powers.realm.LastCrossing;
+import com.powers.realm.worldgen.LastMountain;
 import com.powers.realm.worldgen.StillwaterHollow;
 
 import java.util.List;
@@ -30,10 +31,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.HEART_FORGE || t==Topic.QUIET_WARD || t==Topic.PURSUIT || t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.LAST_MOUNTAIN || t==Topic.HEART_FORGE || t==Topic.QUIET_WARD || t==Topic.PURSUIT || t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("last mountain") || q.contains("last hero") || q.contains("last mantle")) return Topic.LAST_MOUNTAIN;
 		if (q.contains("redstone staff") || q.contains("heart staff") || q.contains("heart forge") || q.contains("redstone sword") || q.contains("charged blade") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
 		if (q.contains("sky vault") || q.contains("distant caller") || q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
@@ -60,7 +62,13 @@ final class ShadowCrossingGuide {
 				: Topic.NONE;
 	}
 
+	private static boolean atMountain(double x,double z) {
+		return Math.abs(x-LastMountain.CENTRE.getX())<115 && Math.abs(z-LastMountain.CENTRE.getZ())<150;
+	}
+
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (atMountain(x,z) && (next || OUT.matcher(q).matches() || q.matches("(?:which hand|which lever|which plate|how do (?:i|we) (?:get back|fuse them|use the plates))[?!. ]*")))
+			return Topic.LAST_MOUNTAIN;
 		if (next && x>=2295 && x<=2313 && z>=2094 && z<=2113 && y>=93 && y<=98) return Topic.PURSUIT;
 		if (next && x>=858 && x<=918 && z>=2032 && z<=2080 && y>=64 && y<105) return Topic.WEST_MILL;
 		if (next && x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122) return Topic.FOURTH_SIGNAL;
@@ -124,6 +132,19 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.LAST_MOUNTAIN) {
+			var q=normalize(question);
+			boolean here=middle && atMountain(x,z);
+			if (here && (OUT.matcher(q).matches() || q.contains("leave") || q.contains("return") || q.contains("get back")))
+				return "South, down the valley. Touch the lodestone at "+LastMountain.LANDING.toShortString()+" empty-handed. Even if you lost the crystal, the way back is open.";
+			if (q.contains("last mantle") && (q.contains("share") || q.contains("work") || q.contains("how long") || q.contains("what does") || q.contains("what is")))
+				return "Hold the Rainbow Crystal and crouch when the Vessel strikes. Stay within eight blocks of your teammate with a clear line of sight. If neither of you has a team, both crouch. One fuse buys seven deflections for five minutes.";
+			if (!here) return "Take a charged Redstone Staff to the Hub press. Hold the Rainbow Crystal offhand, or a Nether Star with all seven crystals in your pack. Touch the gold at 0, 64, -3037 empty-handed. Stand still.";
+			if (q.contains("plate") || q.contains("fuse") || q.contains("star") || q.contains("seven"))
+				return "Touch each plate with its matching crystal. Stand on the central gold and pull the lever with a Nether Star. The Rainbow Crystal comes straight to you.";
+			if (z>LastMountain.CENTRE.getZ()+48) return "North through the valley. Look for the lights beneath the overhang. Match each crystal to its plate. Pull the lever with a Nether Star from the gold pedestal. Already fused? Take it to the east chest.";
+			return "Touch the east chest with the Rainbow Crystal in your main hand. Move it offhand, take the charged Redstone Staff and pull the lever from the gold pedestal. Keep the crystal in hand. Crouch when the Vessel strikes to cover a nearby ally.";
+		}
 		if (topic==Topic.HEART_FORGE) {
 			if (!log.contains("scarlet_quiet_ward")) return "The forge lies behind the pulse display. Ask me about the Quiet Ward first.";
 			if (ShadowFieldGuide.normalize(question).contains("staff")) return "Take the south stair at 2402, -16, 2080. One blaze rod in your fist, a redstone block in the other. Touch the stone at 2402, -25, 2135. Save a fuse for the Vessel’s freeze. You’re no use to me paralysed.";

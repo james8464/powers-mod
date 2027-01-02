@@ -194,6 +194,115 @@ public final class UnionWatchGameTests {
 		h.succeed();
 	}
 
+	@GameTest(maxTicks=240)
+	public void templePlatesRequireAllSevenAndReturnTheCrystalInHand(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var bag=p.getInventory();
+		var star=new ItemStack(Items.NETHER_STAR,2);
+		var press=com.powers.realm.worldgen.PrismBench.PAD;
+		stand(p,level,press.above(),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,star);
+		var trip=new RosePassage(p,press,p.position(),RealmTether.capture(p),RosePassage.Path.LAST_MOUNTAIN);
+		h.assertFalse(trip.valid(),"Star alone");
+		for (var k:ColourKingdom.ALL) bag.setItem(9+k.ordinal(),new ItemStack(KingdomAnswers.stone(k)));
+		h.assertTrue(trip.valid(),"No route for seven crystals");
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		var valley=com.powers.realm.worldgen.LastMountain.LANDING;
+		level.getChunkAt(valley);
+		cross(h,p,press,valley);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		for (var k:ColourKingdom.ALL) {
+			var plate=com.powers.realm.worldgen.HeroEngine.socket(k).above();
+			stand(p,level,plate.offset(1,0,1),135);
+			int slot=9+k.ordinal();
+			p.setItemInHand(MAIN_HAND,bag.getItem(slot));
+			bag.setItem(slot,ItemStack.EMPTY);
+			h.assertTrue(tap(p,plate,MAIN_HAND,Direction.UP),"No plate "+k);
+			h.assertTrue(p.getMainHandItem().is(KingdomAnswers.stone(k)),"Deposited colour");
+			bag.setItem(slot,p.getMainHandItem());
+			p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		}
+		stand(p,level,LastMantle.SEAT.above(),0);
+		p.setItemInHand(MAIN_HAND,star);
+		var last=bag.removeItemNoUpdate(15);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(p.getMainHandItem().is(Items.NETHER_STAR),"Paid without Violet");
+		bag.setItem(15,last);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(p.getMainHandItem().is(com.powers.PowersItems.RAINBOW_CRYSTAL),"No fused crystal");
+		h.assertTrue(bag.getItem(9).is(Items.NETHER_STAR) && bag.getItem(9).getCount()==1,"Lost spare star");
+		for (int i=10;i<=15;i++) h.assertTrue(bag.getItem(i).isEmpty(),"Unspent colour "+i);
+		h.succeed();
+	}
+
+	@GameTest(maxTicks=260)
+	public void lastMantleSpendsOneFuseAndGuardsWillingAllies(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var ally=RiteTestPilot.survival(h);
+		var press=com.powers.realm.worldgen.PrismBench.PAD;
+		var foot=com.powers.realm.worldgen.LastMountain.LANDING;
+		var crystal=new ItemStack(com.powers.PowersItems.RAINBOW_CRYSTAL);
+		stand(p,level,press.above(),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,crystal);
+		var trip=new RosePassage(p,press,p.position(),RealmTether.capture(p),RosePassage.Path.LAST_MOUNTAIN);
+		h.assertTrue(trip.valid(),"Press inaccessible");
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		h.assertFalse(trip.valid(),"Lost crystal in transit");
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		level.getChunkAt(foot);
+		p.setItemInHand(OFF_HAND,crystal);
+		cross(h,p,press,foot);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		h.assertTrue(new RosePassage(p,foot,p.position(),RealmTether.capture(p),RosePassage.Path.HUB_PRESS).valid(),"Missing return");
+		cross(h,p,foot,press);
+		for (var k:ColourKingdom.ALL) {
+			var socket=com.powers.realm.worldgen.HeroEngine.socket(k);
+			level.getChunkAt(socket);
+			h.assertTrue(level.getBlockState(socket).is(Blocks.SEA_LANTERN),"Dark socket "+k);
+		}
+		var charger=HeartStaff.CRADLE;
+		stand(p,level,charger.north(2),0);
+		var staff=new ItemStack(Items.BLAZE_ROD);
+		var fuse=com.powers.PowersDataComponents.HEART_CHARGES;
+		p.setItemInHand(MAIN_HAND,staff);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE_BLOCK));
+		PlayerPowers.get(p).discoverRealmMemory(WardMask.MEMORY);
+		tap(p,charger,MAIN_HAND,Direction.NORTH);
+		h.assertTrue(HeartStaff.matches(staff),"Staff missing");
+		p.setItemInHand(OFF_HAND,crystal);
+		var seat=LastMantle.SEAT;
+		stand(p,level,seat.above(),0);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(staff.getOrDefault(fuse,0)==6,"Skipped receiver");
+		stand(p,level,LastMantle.CHEST.west(2).below(),-90);
+		p.setItemInHand(OFF_HAND,ItemStack.EMPTY);
+		p.setItemInHand(MAIN_HAND,crystal);
+		h.assertTrue(tap(p,LastMantle.CHEST,MAIN_HAND,Direction.WEST),"No receiver");
+		p.setItemInHand(MAIN_HAND,staff);
+		p.setItemInHand(OFF_HAND,crystal);
+		stand(p,level,seat.above(),0);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		tap(p,LastMantle.SWITCH,MAIN_HAND,Direction.UP);
+		h.assertTrue(staff.getOrDefault(fuse,0)==5 && p.getOffhandItem()==crystal,"Wrong ritual charge");
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		stand(ally,level,seat.west(3).below(),-90);
+		p.setShiftKeyDown(true);
+		h.assertFalse(HeartStaff.ward(ally),"Unwanted rescue");
+		ally.setShiftKeyDown(true);
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.AMETHYST_SHARD));
+		h.assertFalse(HeartStaff.ward(ally),"Dampened mantle");
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		AmethystDampening.update(p);
+		h.assertTrue(HeartStaff.ward(ally),"Failed to rescue");
+		for (int i=0;i<6;i++) h.assertTrue(HeartStaff.ward(p),"Early exhaustion "+i);
+		h.assertFalse(HeartStaff.ward(p),"Extra colour");
+		h.succeed();
+	}
+
 	@GameTest(maxTicks=220)
 	public void staffTradesVesselDamageForPersonalCover(GameTestHelper h) throws ReflectiveOperationException {
 		var level=middleworld(h);

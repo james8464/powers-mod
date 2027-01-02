@@ -290,6 +290,38 @@ The staff keeps its charge when passed to another player. Amethyst suppresses it
 
 ![The staff held in the lower laboratory](scarlet-wood/staff-hand.jpg)
 
+### Temple of the Last Hero
+
+![The pass below the temple](scarlet-wood/last-ridge.jpg)
+
+The masons left their tools in the east aisle. Across the room, a weaver stopped halfway through replacing the last banner. The temple had survived two disasters. Nobody knew whether the next person to climb its steps would survive one.
+
+**From the [Hub press](pink-glen.md#the-hub-press)**, empty your main hand. Touch the middle gold block at **0, 64, −3037** with either a Rainbow Crystal offhand or a Nether Star offhand and all seven colour crystals in your inventory. Stand still. Bring a charged [Redstone Staff](#supercharged-redstone-staff) for the second part.
+
+You arrive on the lodestone at **−9208, 72, −2960**. Face north and climb past the vine curtains. The golden shafts lead to a dial. To return, use that same valley lodestone with an empty main hand. You can return even after losing the crystal.
+
+| The mountain door | The dial above the stations |
+| --- | --- |
+| ![Vines and coloured windows](scarlet-wood/last-arch.jpg) | ![The seven lights](scarlet-wood/last-dial.jpg) |
+
+![The ribs of the vault above the gold pedestal](scarlet-wood/last-vault.jpg)
+
+**Fusion** is optional if you already have a Rainbow Crystal. Touch each silver pressure plate with the crystal of its colour in your main hand. Start at the red station under the dial and go clockwise, or play the colours in any order. Each new colour gives you another two minutes. Your partner’s visits count only for them. Keep every crystal.
+
+Stand on the central gold pedestal at **−9208, 86, −3064**, face south and use the lever with the Nether Star. One of each colour and one star become a Rainbow Crystal in your main hand. Missing an ingredient costs nothing.
+
+![The raised stations and central pedestal](scarlet-wood/last-engine.jpg)
+
+![Looking across the seven plates from Blue](scarlet-wood/last-bench.jpg)
+
+**The Last Mantle** lets you intercept the First Vessel’s bindings. Touch the east chest at **−9188, 86, −3064** with your Rainbow Crystal in your main hand. The chest reads it without storing it. Move it offhand, take the charged staff in your main hand and use the lever again from the pedestal.
+
+One fuse buys **seven deflections for five minutes**. Hold the Rainbow Crystal in either hand. Each intercepted restraint, freeze or chill costs one colour. Direct damage still lands. Amethyst suppresses the gift. The mantle ends on disconnect.
+
+To cover another player, crouch when the attack lands. Stay within eight blocks with a clear view. Join the same team or, if neither of you has a team, both crouch. A player’s own mantle or charged staff takes priority. Ask Shadow “How do I share the Last Mantle?” to check the rule.
+
+![The receiver in the masons’ aisle](scarlet-wood/last-receiver.jpg)
+
 ### Redstone sword
 
 The professor asked for his armour back. The smith kept one drawing. Where the suit closes a circuit around its wearer, an iron blade can close it through an enemy.

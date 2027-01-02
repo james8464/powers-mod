@@ -1,6 +1,9 @@
 package com.powers.realm;
 
+import com.powers.PowersItems;
 import com.powers.player.PlayerPowers;
+import com.powers.realm.worldgen.LastMountain;
+import com.powers.realm.worldgen.PrismBench;
 import com.powers.power.crystals.RealmWaystep;
 import com.powers.power.travel.SafeDestinationResolver;
 import com.powers.power.travel.TravelChunkLoader;
@@ -40,6 +43,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	static final BlockPos DIAL=new BlockPos(-106,81,899);
 
 	enum Path {
+		LAST_MOUNTAIN(LastMountain.LANDING,Blocks.LODESTONE,"Last Mountain · North to the temple. Match your crystals to the seven plates or take the Rainbow Crystal to the east chest. Touch this lodestone empty-handed to return."),
+		HUB_PRESS(PrismBench.PAD,Blocks.GOLD_BLOCK,"Rainbow Hub · You’re back at the press."),
 		LAST_DAY(com.powers.realm.worldgen.ImpactBasin.DOCK,Blocks.LODESTONE,"Yellow · Go north, then west at the bottom of the steps. Touch the washhouse cauldron empty-handed. Touch this stone to leave."),
 		SAFE_SHORE(com.powers.realm.worldgen.Sunrefuge.LANDING,Blocks.LODESTONE,"Sunrefuge · The bell still stands."),
 		BREAK(com.powers.realm.worldgen.FractureRoad.START,Blocks.LODESTONE,"The wrong return · Run north. The blue lights are closing the break behind you. Touch the white centre beyond the glass."),
@@ -103,6 +108,13 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	static boolean use(Player player,BlockPos pos) {
+		if (PrismBench.PAD.equals(pos) || LastMountain.LANDING.equals(pos)) {
+			if (!player.getMainHandItem().isEmpty() || player.isSpectator() || RealmAtlas.of(player.level())!=RealmAtlas.BETWEEN
+					|| !player.isWithinBlockInteractionRange(pos,0) || !player.level().hasChunk(pos.getX()>>4,pos.getZ()>>4)
+					|| !mountainGate(player,pos)) return false;
+			if (player instanceof ServerPlayer p) start(p,pos,PrismBench.PAD.equals(pos)?Path.LAST_MOUNTAIN:Path.HUB_PRESS);
+			return true;
+		}
 		if ((DIAL.equals(pos) || BeyondMeadow.WAYSTEP.equals(pos)) && player.getMainHandItem().isEmpty()
 				&& player.getOffhandItem().is(Items.CLOCK) && RealmAtlas.of(player.level())==RealmAtlas.BETWEEN
 				&& !player.isSpectator() && player.isWithinBlockInteractionRange(pos,0)
@@ -145,7 +157,18 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 		TravelChunkLoader.request(id,p.level(),feet,ROUTE,trip::arrive,trip::failed);
 	}
 
+	// Only the ascent needs a crystal. A visitor who drops it can still return.
+	private static boolean mountainGate(Player player,BlockPos source) {
+		var state=player.level().getBlockState(source);
+		return PrismBench.PAD.equals(source)
+				?state.is(Blocks.GOLD_BLOCK) && (player.getOffhandItem().is(PowersItems.RAINBOW_CRYSTAL)
+						|| player.getOffhandItem().is(Items.NETHER_STAR) && PrismFusion.carriesSeven(player))
+				:LastMountain.LANDING.equals(source) && state.is(Blocks.LODESTONE);
+	}
+
 	private boolean intact() {
+		if (path==Path.LAST_MOUNTAIN || path==Path.HUB_PRESS)
+			return source.equals(path==Path.LAST_MOUNTAIN?PrismBench.PAD:LastMountain.LANDING) && mountainGate(player,source);
 		if (path==Path.LAST_DAY || path==Path.SAFE_SHORE) return RefugeBell.crossing(player,source,path==Path.LAST_DAY);
 		if (path==Path.BREAK || path==Path.MEND || path==Path.RETRACE)
 			return BrokenMinute.intact(player,source,path);
@@ -206,7 +229,7 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	private float facing() {
 		return switch (path) {
 			case BEYOND, SLIP, ESCAPE, VISOR, KEEP, COIL, BEFORE, HEADHOUSE -> 0;
-			case UP, SEA, VAULT, ARCHIVE -> -90;
+			case UP, SEA, VAULT, ARCHIVE, HUB_PRESS -> -90;
 			case MILL, CLOCK, MAZE, READING_ROOM, HIGH_STREET -> 90;
 			case WARD -> -44;
 			case LAKE -> 12;

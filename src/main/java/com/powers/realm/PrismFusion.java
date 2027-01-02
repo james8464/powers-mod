@@ -86,6 +86,11 @@ public final class PrismFusion {
 		var level=player.level();
 		if (RealmAtlas.of(level)!=RealmAtlas.BETWEEN || !level.hasChunk(pos.getX()>>4,pos.getZ()>>4)
 				|| !player.isWithinBlockInteractionRange(pos,0)) return false;
+		if (PAD.equals(pos) && hand==InteractionHand.MAIN_HAND && RosePassage.use(player,pos)) return true;
+		if (PAD.equals(pos) && player.getMainHandItem().isEmpty() && player.getOffhandItem().is(Items.NETHER_STAR)) {
+			if (player instanceof ServerPlayer p) hint(p,"For Last Mountain, carry all seven colours with your Nether Star offhand. Check the central gold block.");
+			return true;
+		}
 		boolean pull=pos.equals(LEVER);
 		var k=colour(pos);
 		boolean latch=k!=null && level.getBlockState(pos).is(Blocks.CHEST);
@@ -103,6 +108,8 @@ public final class PrismFusion {
 				|| !p.containerMenu.getCarried().isEmpty() || !TemporalClocks.worldAdvances(level.getServer())
 				|| level.getServer().getPlayerList().getPlayer(p.getUUID())!=p) return true;
 		if (hand!=InteractionHand.MAIN_HAND) return hint(p,"Use your main hand at the fusion bench.");
+		if (PAD.equals(pos) && p.getMainHandItem().is(PowersItems.RAINBOW_CRYSTAL))
+			return hint(p,"Last Mountain · Move the Rainbow Crystal offhand. Touch the middle gold block with an empty hand.");
 		if (!latch && !lever) return hint(p,"Aim at the chest above the matching colour.");
 		if (!RealmTether.visible(p,pos) || !OrangeInquiry.allowed(p,pos)
 				|| !OrangeInquiry.siteAllowed(p,p.blockPosition())) return true;
@@ -166,7 +173,7 @@ public final class PrismFusion {
 		if (!p.onGround() || p.getAbilities().flying || !p.blockPosition().equals(PAD.above())
 				|| Math.abs(p.getY()-PAD.getY()-1)>.02) return hint(p,READY);
 		if (!ready(p)) return hint(p,"Check the sockets, the receiving stone and the wards.");
-		var error=exchange(p);
+		var error=exchange(p,false);
 		if (error!=null) return hint(p,error);
 		VISITS.remove(p);
 		p.inventoryMenu.broadcastChanges();
@@ -175,7 +182,12 @@ public final class PrismFusion {
 		for (var k:ColourKingdom.ALL)
 			LightBenchRite.trail(p,Vec3.atCenterOf(chest(k)).add(-.54,0,0),focus,k.colour(),12);
 		BeaconRescue.sound(p,focus,SoundEvents.BEACON_POWER_SELECT,1.28F);
-		return hint(p,"Seven colours, one Rainbow Crystal. It’s yours.");
+		return hint(p,"Seven colours, one Rainbow Crystal. Hold it offhand. Touch the central gold empty-handed for Last Mountain.");
+	}
+
+	static boolean carriesSeven(Player player) {
+		for (var k:ColourKingdom.ALL) if (find(player.getInventory(),KingdomAnswers.stone(k))<0) return false;
+		return true;
 	}
 
 	private static int find(Inventory pack,Item stone) {
@@ -185,7 +197,7 @@ public final class PrismFusion {
 
 	// Match the server's recipe on copies. Plan the entire exchange before changing any slot.
 	// A full bag still works: spend a single star in place, or reuse a vacated crystal slot.
-	private static String exchange(ServerPlayer p) {
+	static String exchange(ServerPlayer p,boolean inHand) {
 		var pack=p.getInventory();
 		int[] slots=new int[8];
 		int star=pack.getSelectedSlot();
@@ -214,6 +226,10 @@ public final class PrismFusion {
 		for (int slot:slots) {
 			var stack=pack.getItem(slot);
 			pack.setItem(slot,stack.getCount()==1?ItemStack.EMPTY:stack.copyWithCount(stack.getCount()-1));
+		}
+		if (inHand && destination!=star) {
+			pack.setItem(destination,pack.getItem(star));
+			destination=star;
 		}
 		pack.setItem(destination,result);
 		pack.setChanged();

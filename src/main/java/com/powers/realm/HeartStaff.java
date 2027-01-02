@@ -59,7 +59,7 @@ public final class HeartStaff {
 		return tell(p,"Six fuses. Hold it against the Vessel’s bindings or strike the Vessel to weaken it.");
 	}
 
-	private static boolean ready(ServerPlayer p,ItemStack item) {
+	static boolean ready(ServerPlayer p,ItemStack item) {
 		return matches(item) && item.getOrDefault(PowersDataComponents.HEART_CHARGES,0)>0
 				&& p.isAlive() && !p.isSpectator() && MagicUseGate.ongoingAllowed(p)
 				&& !com.powers.power.AmethystDampening.hasAmethystItem(p) && OrangeInquiry.siteAllowed(p,p.blockPosition());
@@ -68,10 +68,11 @@ public final class HeartStaff {
 	/** Only deflect the Vessel's binding effects. Damage and unrelated status effects still land. */
 	public static boolean ward(LivingEntity target) {
 		if (!(target instanceof ServerPlayer p)) return false;
+		if (LastMantle.cover(p,p)) return true;
 		var rod=p.getMainHandItem();
 		if (!ready(p,rod)) {
 			rod=p.getOffhandItem();
-			if (!ready(p,rod)) return false;
+			if (!ready(p,rod)) return LastMantle.rescue(p);
 		}
 		spend(p,rod,"Binding deflected.");
 		return true;
@@ -89,7 +90,7 @@ public final class HeartStaff {
 		return 100;
 	}
 
-	private static void spend(ServerPlayer p,ItemStack rod,String message) {
+	static void spend(ServerPlayer p,ItemStack rod,String message) {
 		int remaining=rod.getOrDefault(PowersDataComponents.HEART_CHARGES,0)-1;
 		rod.set(PowersDataComponents.HEART_CHARGES,remaining);
 		p.level().sendParticles(ParticleTypes.ELECTRIC_SPARK,p.getX(),p.getY()+1,p.getZ(),10,.3,.4,.3,.015);

@@ -123,6 +123,17 @@ final class CrossingFixtures {
 		blocks.put(HeartArmour.SWITCH,Blocks.LEVER);
 		blocks.put(HeartArmour.NORTH,Blocks.LODESTONE);
 		blocks.put(HeartArmour.SOUTH,Blocks.LODESTONE);
+		blocks.put(com.powers.realm.worldgen.LastMountain.LANDING,Blocks.LODESTONE);
+		blocks.put(com.powers.realm.worldgen.PrismBench.PAD,Blocks.GOLD_BLOCK);
+		blocks.put(LastMantle.SEAT,Blocks.GOLD_BLOCK);
+		blocks.put(LastMantle.CHEST,Blocks.CHEST);
+		blocks.put(LastMantle.SWITCH,Blocks.LEVER);
+		blocks.put(LastMantle.SWITCH.below(),Blocks.GOLD_BLOCK);
+		for (var k:ColourKingdom.ALL) {
+			var socket=com.powers.realm.worldgen.HeroEngine.socket(k);
+			blocks.put(socket,Blocks.SEA_LANTERN);
+			blocks.put(socket.above(),Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
+		}
 		blocks.put(HeartStaff.CRADLE,Blocks.LODESTONE);
 		blocks.put(TideKeeper.COUNCIL,Blocks.LECTERN);
 		blocks.put(TideKeeper.BREAKER,Blocks.LODESTONE);
