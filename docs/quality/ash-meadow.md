@@ -58,6 +58,20 @@ Swim to the lit opening on the **east bank**. Walk north along X 20. Climb the l
 | ![The last step](ash-meadow/lip.jpg) | ![From below](ash-meadow/granite.jpg) | ![Corner brackets and ice](ash-meadow/fingers.jpg) |
 | ![Studio window and balcony](ash-meadow/pool.jpg) | ![A pool high above the sea](ash-meadow/lake.jpg) | ![Shore lights](ash-meadow/safety.jpg) |
 
+## The broken minute
+
+After learning the Last Bearing, put a **vanilla clock in your off hand** and leave your main hand empty. Stand on the balcony and use the oak step at **8, 169, 2227**. Put the clock away to take the usual leap to the Hub instead.
+
+Run north immediately. Two blue lights follow you through the hill. Climb past the tower, follow the blue carpet through the house and take the violet glass to the ruined court. Get to the middle before the lights do. Stand on the black glass and touch the carved quartz at **−3200, 154, 2820** with your empty hand. You arrive at Rose Landing with **Second Breath**. Each traveller has a separate chase.
+
+| Past the hour hand | Through the house | Looking back from the court |
+| --- | --- | --- |
+| ![Stair by the broken clock](ash-meadow/broken-path.jpg) | ![White chairs beside the blue runner](ash-meadow/broken-room.jpg) | ![The exposed gears above the clock face](ash-meadow/broken-turn.jpg) |
+
+![Hanging lamps over the carved quartz](ash-meadow/broken-court.jpg)
+
+If the lights catch you, you can still leave through the court. To try again, touch the grove lodestone at **−3200, 136, 2940**. Crouch and touch it to leave early. If you fall, use the mirror below the course to return to the grove. All three gestures need an empty main hand.
+
 ## Second Breath
 
 Crossing to the Hub teaches **Second Breath**. Take Blue in your main hand. Aim at a visible injured teammate within ten blocks and crouch-use. With no teams, both of you must crouch. The target must be alive, in Survival or Adventure, below half health and free of recent aggression between you.

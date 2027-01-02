@@ -38,6 +38,50 @@ public final class SnowReturnGameTests {
 	private static final BlockPos HUB = new BlockPos(8,68,-3064);
 
 	@GameTest(maxTicks = 200)
+	public void brokenMinuteKeepsTheEscapePersonal(GameTestHelper h) {
+		var level=summit(h);
+		var hill=RosePassage.Path.BREAK.destination;
+		var home=RosePassage.Path.MEND.destination;
+		level.getChunkAt(home);
+		level.getChunkAt(hill);
+		var a=visitor(h,level);
+		var b=visitor(h,level);
+		PlayerPowers.get(a).discoverRealmMemory(SummitTable.BEARING);
+		a.setItemInHand(OFF_HAND,Items.CLOCK.getDefaultInstance());
+		h.assertTrue(tap(a,MAIN_HAND) && a.blockPosition().equals(hill.above()),"Wrong arrival "+a.position());
+		h.assertTrue(b.getZ()<2230 && !returned(a),"Shared departure or premature reward");
+		a.setOnGround(true);
+		a.setShiftKeyDown(true);
+		var hit=new BlockHitResult(Vec3.atCenterOf(hill),Direction.UP,hill,false);
+		UseBlockCallback.EVENT.invoker().interact(a,level,MAIN_HAND,hit);
+		h.assertTrue(a.blockPosition().equals(home.above()) && !returned(a),"Early exit lost or earned the reward");
+		var sea=hill.atY(64);
+		level.getChunkAt(sea);
+		a.setShiftKeyDown(false);
+		a.setPos(Vec3.atBottomCenterOf(sea.above()));
+		a.setOnGround(true);
+		h.assertTrue(BrokenMinute.touch(a,sea) && a.blockPosition().equals(hill.above()),"Mirror retry failed");
+		a.setOnGround(true);
+		var idle=BrokenMinute.begin(a);
+		for (int i=1;i<60;i++) h.assertFalse(idle.tick(a),"Wave arrived ahead of time");
+		h.assertTrue(idle.tick(a) && !returned(a),"Standing still beat the wave");
+		var run=BrokenMinute.begin(a);
+		for (int z=60;z>=-60;z--) {
+			int x=z<=-30 && z>=-48?(int)Math.round(1.6*Math.sin((z+30)*Math.PI/18)):0;
+			var floor=new BlockPos(-3200+x,com.powers.realm.worldgen.FractureRoad.floor(z),2880+z);
+			level.getChunkAt(floor);
+			h.assertFalse(level.getBlockState(floor).isAir(),"Missing floor "+floor);
+			for (int y=1;y<=3;y++) h.assertTrue(level.getBlockState(floor.above(y)).isAir(),"Blocked "+floor.above(y));
+			a.setPos(Vec3.atBottomCenterOf(floor.above()));
+			for (int i=0;i<4;i++) h.assertFalse(run.tick(a),"Caught a runner at "+floor);
+		}
+		var end=com.powers.realm.worldgen.FractureRoad.END;
+		h.assertTrue(BrokenMinute.touch(a,end) && a.blockPosition().equals(home.above()),"Escape missed the garden");
+		h.assertTrue(returned(a) && !returned(b),"Second Breath was missing or shared");
+		h.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
 	public void eachVisitorMustStepThenFallAndGetsTheirOwnPlaceOnTheHub(GameTestHelper h) {
 		var level = summit(h);
 		var a = visitor(h,level);

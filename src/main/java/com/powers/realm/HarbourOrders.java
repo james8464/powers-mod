@@ -154,6 +154,7 @@ public final class HarbourOrders {
 		ScarletRestart.initialize();
 		QuietCrossing.initialize();
 		TowerPursuit.initialize();
+		BrokenMinute.initialize();
 		UnionSeal.initialize();
 		HearthLine.initialize();
 		GlenFlock.initialize();
@@ -169,7 +170,7 @@ public final class HarbourOrders {
 					|| SwordWatch.use(player,pos) || CouncilFavours.use(player,hand,pos) || PigTrail.use(player,pos)
 					|| BeaconRescue.use(player,pos) || BeaconSalmon.use(player,pos)
 					|| FerrymanGuard.use(player,pos) || FerrymanLamp.use(player,pos)
-					|| MeadowGuide.use(player,pos) || SummitTable.use(player,pos) || SnowReturn.use(player,hand,pos)
+					|| BrokenMinute.touch(player,pos) || MeadowGuide.use(player,pos) || SummitTable.use(player,pos) || SnowReturn.use(player,hand,pos)
 					|| CanopyPassage.use(player,hand,pos) || TideKeeper.use(player,pos) || RosePassage.use(player,pos) || IrisfallPromise.use(player,pos)
 					|| LastCrossing.use(player,pos) || SignalRecovery.use(player,pos) || RelayWinding.use(player,pos) || CopperWardVisit.use(player,pos) || FerryMending.use(player,pos)
 					|| CopperHunt.use(player,pos) || LensLesson.use(player,pos) || Lockup.use(player,pos) || SecondPulse.use(player,pos) || CrystalLedger.use(player,pos) || EmberRescue.use(player,pos) || ChamberGifts.use(player,pos) || KeepersEscape.use(player,pos)

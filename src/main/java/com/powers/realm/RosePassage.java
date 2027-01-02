@@ -40,6 +40,9 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	static final BlockPos DIAL=new BlockPos(-106,81,899);
 
 	enum Path {
+		BREAK(com.powers.realm.worldgen.FractureRoad.START,Blocks.LODESTONE,"The wrong return · Run north. The blue lights are closing the break behind you. Touch the white centre beyond the glass."),
+		MEND(new BlockPos(-112,80,898),Blocks.CHERRY_PLANKS,"Rose Landing · The clockmaker is waiting by the violet windows."),
+		RETRACE(com.powers.realm.worldgen.FractureRoad.START,Blocks.LODESTONE,"Back at the hill. Touch the lodestone to race again, or crouch and touch it to leave."),
 		BEYOND(BeyondMeadow.WAYSTEP,Blocks.CHISELED_STONE_BRICKS,"Ash Meadow · Touch the lapis two blocks south to call a guide. Use the floor here with your clock offhand to go back."),
 		ROSE(new BlockPos(-112,80,898),Blocks.CHERRY_PLANKS,"Rose Landing · The stairs home are south of the garden."),
 		MILL(com.powers.realm.worldgen.WestMill.LANDING,Blocks.LODESTONE,"West Mill · Walk west. Fit redstone dust in the copper socket beside the broken machine. Touch the landing empty-handed to return."),
@@ -141,6 +144,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 	}
 
 	private boolean intact() {
+		if (path==Path.BREAK || path==Path.MEND || path==Path.RETRACE)
+			return BrokenMinute.intact(player,source,path);
 		if (path==Path.MILL || path==Path.SLIP) return ClockRescue.intact(player,source,path);
 		if (path==Path.BASIN || path==Path.VISOR || path==Path.ESCAPE) return FetterRescue.intact(player,source,path);
 		if (path==Path.QUIET || path==Path.KEEP) return QuietCrossing.intact(player,source,path);
@@ -221,6 +226,8 @@ record RosePassage(ServerPlayer player,BlockPos source,Vec3 start,RealmTether te
 			return;
 		}
 		p.resetFallDistance();
+		if (path==Path.BREAK) BrokenMinute.begin(p);
+		if (path==Path.MEND) BrokenMinute.finish(p,source);
 		if (path==Path.UNDERCROFT) ScarletAlarm.descend(p);
 		if (path==Path.HEADHOUSE) TowerPursuit.surface(p);
 		if (path==Path.QUIET || path==Path.KEEP) QuietCrossing.arrive(p,path==Path.QUIET);

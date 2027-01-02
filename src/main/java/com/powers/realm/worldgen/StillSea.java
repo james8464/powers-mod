@@ -54,6 +54,7 @@ public final class StillSea {
 			}
 		}
 		RoseLanding.paint(land);
+		FractureRoad.paint(land);
 		return true;
 	}
 
@@ -94,7 +95,7 @@ public final class StillSea {
 	}
 
 	private static void fragment(RealmLandscape land, int x, int z) {
-		if (RoseLanding.clear(x,z)) return;
+		if (FractureRoad.clear(x,z) || RoseLanding.clear(x,z)) return;
 		// A two-by-two cell owns each bed, including clearance and elevation.
 		// The other columns sample independently, so regular rows never form.
 		int a = x & ~1, b = z & ~1;

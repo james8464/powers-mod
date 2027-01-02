@@ -72,6 +72,10 @@ public final class SnowReturn {
 		if (!deck(p) || !p.onGround() || !LoadedChunks.insideWorld(level,new AABB(eye,top))
 				|| !level.clip(new ClipContext(eye,top,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,p))
 						.getBlockPos().equals(STEP)) return hint(p,"Stand on the balcony and touch the oak step.");
+		if (p.getMainHandItem().isEmpty() && p.getOffhandItem().is(net.minecraft.world.item.Items.CLOCK)) {
+			RosePassage.start(p,pos,RosePassage.Path.BREAK);
+			return true;
+		}
 		if (!trip.allowed() || !trip.live() || !SafeDestinationResolver.validatePreload(p,level,
 				Vec3.atBottomCenterOf(HUB),TravelKind.CRYSTAL).allowed()) return hint(p,"The way is sealed. Stay on the deck.");
 		ACTIVE.put(id,trip);
@@ -80,7 +84,7 @@ public final class SnowReturn {
 		return true;
 	}
 
-	private static boolean stair(Player p) {
+	static boolean stair(Player p) {
 		var level = p.level();
 		if (!level.hasChunk(STEP.getX() >> 4,STEP.getZ() >> 4)) return false;
 		var tread = level.getBlockState(STEP);

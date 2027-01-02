@@ -52,7 +52,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
     def test_repository_inventory_matches_the_registered_server_tests(self):
         # Include the vanilla bootstrap test in the registered inventory.
         registered = RUNNER.discover_test_ids(ROOT)
-        self.assertEqual(767, len(registered))
+        self.assertEqual(768, len(registered))
         self.assertIn("powers-gametest:union_watch_game_tests_green_council_shares_the_keeper_gift_but_only_the_caller_holds_the_tide", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_forge_blade_breaks_only_the_crystal_backed_channel", registered)
         self.assertIn("powers-gametest:union_watch_game_tests_sky_vault_carries_time_only_to_willing_callers", registered)
@@ -191,6 +191,7 @@ class DeterministicGameTestRunnerTest(unittest.TestCase):
         self.assertIn("powers-gametest:meadow_guide_game_tests_one_field_two_visitors", registered)
         self.assertIn("powers-gametest:second_breath_game_tests_breathe_once_across_areal_rejoin", registered)
         self.assertIn("powers-gametest:snow_return_game_tests_claims_suppression_withdrawal_and_replacement_during_the_jump", registered)
+        self.assertIn("powers-gametest:snow_return_game_tests_broken_minute_keeps_the_escape_personal", registered)
         self.assertIn("powers-gametest:summit_table_game_tests_two_questions_at_the_empty_place", registered)
         self.assertIn("powers-gametest:shadow_watch_game_tests_a_whisper_never_gives_shadow_away", registered)
         self.assertIn("powers-gametest:council_favours_game_tests_four_small_favours", registered)
