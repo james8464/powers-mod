@@ -55,6 +55,61 @@ import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
 	@GameTest
+	public void skyVaultCarriesTimeOnlyToWillingCallers(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var ally=RiteTestPilot.survival(h);
+		var stone=BorrowedSeconds.VAULT;
+		stand(p,level,stone.south(2),180);
+		var data=PlayerPowers.get(p);
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.CLOCK));
+		h.assertTrue(tap(p,stone,MAIN_HAND,Direction.SOUTH),"Vault stone missing");
+		h.assertFalse(data.realmMemories().contains(BorrowedSeconds.RELAY),"Skipped lessons");
+		data.discoverRealmMemory(BorrowedSeconds.LEARNED);
+		data.discoverRealmMemory(WardMask.MEMORY);
+		tap(p,stone,MAIN_HAND,Direction.SOUTH);
+		h.assertTrue(data.realmMemories().contains(BorrowedSeconds.RELAY),"Clock failed to attune");
+		for(int z=1;z<=46;z++) {
+			var feet=stone.south(z);
+			h.assertTrue(level.getBlockState(feet.below()).isFaceSturdy(level,feet.below(),Direction.UP),"Floor "+feet);
+			h.assertTrue(level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir(),"Blocked "+feet);
+		}
+		stand(ally,level,stone.south(36),180);
+		ally.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+		p.setItemInHand(MAIN_HAND,new ItemStack(Items.COMPASS));
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.CLOCK));
+		p.setShiftKeyDown(true);
+		var use=UseItemCallback.EVENT.invoker();
+		var decay=level.damageSources().wither();
+		use.interact(p,level,MAIN_HAND);
+		h.assertFalse(BorrowedSeconds.holds(ally,decay),"No consent");
+		ally.setShiftKeyDown(true);
+		use.interact(p,level,MAIN_HAND);
+		h.assertTrue(BorrowedSeconds.holds(ally,decay),"No distant stay");
+		h.assertFalse(BorrowedSeconds.holds(ally,level.damageSources().fall()),"Gave a free Last Chime");
+		h.assertTrue(data.cooldownReadyAt(BorrowedSeconds.READY)>level.getGameTime(),"Clock not spent");
+		// The truce would mask a broken damage hook. Repeat in an ordinary survival world.
+		var field=h.getLevel();
+		var spot=h.absolutePos(new BlockPos(2,3,2));
+		stand(p,field,spot,0);
+		stand(ally,field,spot.south(32),180);
+		p.setShiftKeyDown(true);
+		ally.setShiftKeyDown(true);
+		h.assertFalse(BorrowedSeconds.holds(ally,field.damageSources().wither()),"Crossed dimensions with a stay");
+		data.setCooldown(BorrowedSeconds.READY,0);
+		use.interact(p,field,MAIN_HAND);
+		float health=ally.getHealth();
+		ally.setInvulnerableTime(0);
+		ally.damageCooldownTime=0;
+		h.assertFalse(ally.hurtServer(field,field.damageSources().wither(),2),"Wither reached the caller");
+		ally.setInvulnerableTime(0);
+		ally.damageCooldownTime=0;
+		h.assertTrue(ally.getHealth()==health && ally.hurtServer(field,field.damageSources().fall(),2)
+				&& ally.getHealth()<health,"Fresh fall must bypass the relay");
+		h.succeed();
+	}
+
+	@GameTest
 	public void vacantChairPrioritisesWoundsWithoutBreakingConsent(GameTestHelper h) {
 		var level=middleworld(h);
 		var p=RiteTestPilot.survival(h);

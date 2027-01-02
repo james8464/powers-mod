@@ -43,6 +43,8 @@ public final class ScarletWood {
 		WardDescent.paint(c);
 		QuietWard.paint(c);
 		HeartForge.paint(c);
+		SkyVault.paint(c);
+		VaultPassage.paint(c);
 		ExchangeRoad.paint(c);
 		LensHill.paint(c);
 		MarketSpur.paint(c);

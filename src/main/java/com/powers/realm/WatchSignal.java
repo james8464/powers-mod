@@ -121,13 +121,17 @@ final class WatchSignal {
 	}
 
 	static ServerPlayer answer(ServerPlayer p) {
+		return caller(p,false);
+	}
+
+	static ServerPlayer caller(ServerPlayer p,boolean relay) {
 		Comparator<ServerPlayer> order=Comparator.comparingDouble((ServerPlayer q)->p.distanceToSqr(q)).thenComparing(ServerPlayer::getUUID);
-		if (p.getOffhandItem().is(Items.REDSTONE_TORCH))
+		if (relay || p.getOffhandItem().is(Items.REDSTONE_TORCH))
 			order=Comparator.comparingDouble((ServerPlayer q)->q.getHealth()/q.getMaxHealth()).thenComparing(order);
 		return p.level().players().stream()
 				.filter(q->q!=p && q.isAlive() && !q.isSpectator() && !q.isInvisibleTo(p)
 						&& p.distanceToSqr(q)<=192*192 && KingdomAnswers.acceptsRescue(p,q)
-						&& (q.getHealth()<q.getMaxHealth() || q.isShiftKeyDown() && q.getOffhandItem().is(Items.REDSTONE))
+						&& (!relay && q.getHealth()<q.getMaxHealth() || q.isShiftKeyDown() && q.getOffhandItem().is(Items.REDSTONE))
 						&& (p.isAlliedTo(q) || q.getOffhandItem().is(Items.REDSTONE))
 						&& OrangeInquiry.siteAllowed(p,q.blockPosition()))
 				.min(order)

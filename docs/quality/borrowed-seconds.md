@@ -31,6 +31,8 @@ For **ten seconds**, burning after leaving a fire, Wither, freezing, drowning an
 
 Listen for three warning chimes. The clock needs **one minute** from a successful cast to wind up again. Multiple clocks cannot extend a running rescue. Amethyst, blocked magic or a change of world can end it early.
 
+Learn the [Sky Vault relay](scarlet-wood.md#sky-vault) to lend time to a distant caller. Crouch and use a compass with the clock offhand. The patient must crouch with dust offhand.
+
 ### Operator check
 
 ```mcfunction

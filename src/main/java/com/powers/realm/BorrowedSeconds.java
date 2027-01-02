@@ -29,6 +29,8 @@ import java.util.Map;
 
 /** The watchmaker held the wound at the instant of injury. The patient could still run. */
 public final class BorrowedSeconds {
+	static final BlockPos VAULT=new BlockPos(2368,-8,2009);
+	static final String RELAY="scarlet_sky_vault";
 	static final String LEARNED="bellwake_borrowed_seconds", READY="powers:borrowed_seconds";
 	private static final String LESSON="Take a clock to the birch pig pen east of the Hub. Touch the lapis at "+FerryFold.DIAL.toShortString()+" with the clock.";
 	private static final String USE="Crouch and use a clock on a teammate. Unteamed friends must both crouch. For yourself, crouch and use the clock in your off hand with the other empty.";
@@ -52,6 +54,22 @@ public final class BorrowedSeconds {
 	}
 
 	static boolean wind(Player who,BlockPos pos) {
+		if (VAULT.equals(pos) && who.getMainHandItem().is(Items.CLOCK) && !who.isSpectator()
+				&& RealmAtlas.of(who.level())==RealmAtlas.BETWEEN && who.isWithinBlockInteractionRange(pos,0)
+				&& who.level().getBlockState(pos).is(Blocks.LODESTONE)) {
+			if (who instanceof ServerPlayer p && present(p) && TideKeeper.ready(p,pos) && RealmTether.capture(p).matches(p)) {
+				var data=PlayerPowers.get(p);
+				var log=data.realmMemories();
+				if (!TestingOverrides.unrestricted(p.getUUID()) && !log.contains(LEARNED)) tell(p,LESSON);
+				else if (!TestingOverrides.unrestricted(p.getUUID()) && !log.contains(WardMask.MEMORY))
+					tell(p,"Mask your pulse at the Quiet Ward first.");
+				else {
+					if (data.discoverRealmMemory(RELAY)) PowersPackets.syncTo(p);
+					tell(p,"Crouch and use a compass with a clock offhand. The weakest caller crouching with dust offhand gets your time.");
+				}
+			}
+			return true;
+		}
 		if (!FerryFold.DIAL.equals(pos) || !who.getMainHandItem().is(Items.CLOCK) || who.isSpectator()
 				|| RealmAtlas.of(who.level())!=RealmAtlas.BETWEEN || !who.isWithinBlockInteractionRange(pos,0)
 				|| !who.level().hasChunk(pos.getX()>>4,pos.getZ()>>4) || !who.level().getBlockState(pos).is(Blocks.LAPIS_BLOCK))
@@ -71,15 +89,19 @@ public final class BorrowedSeconds {
 		UseEntityCallback.EVENT.register((who,level,hand,target,hit)->{
 			if (!(target instanceof Player) || hand!=InteractionHand.MAIN_HAND || !who.getMainHandItem().is(Items.CLOCK)
 					|| !who.isShiftKeyDown() || who.isSpectator()) return InteractionResult.PASS;
-			if (who instanceof ServerPlayer p && target instanceof ServerPlayer ally) lend(p,ally);
+			if (who instanceof ServerPlayer p && target instanceof ServerPlayer ally) lend(p,ally,false);
 			return InteractionResult.SUCCESS;
 		});
 		// A clock in the main hand still finds the Ferryman in the Light Realm.
 		UseItemCallback.EVENT.register((who,level,hand)->{
 			if (!who.isShiftKeyDown() || !who.getOffhandItem().is(Items.CLOCK) || who.isSpectator()) return InteractionResult.PASS;
+			if (hand==InteractionHand.MAIN_HAND && who.getMainHandItem().is(Items.COMPASS)) {
+				if (who instanceof ServerPlayer p) relay(p);
+				return InteractionResult.SUCCESS;
+			}
 			if (hand==InteractionHand.OFF_HAND && !who.getMainHandItem().isEmpty()
 					|| hand==InteractionHand.MAIN_HAND && !who.getMainHandItem().is(Items.FEATHER)) return InteractionResult.PASS;
-			if (who instanceof ServerPlayer p) lend(p,p);
+			if (who instanceof ServerPlayer p) lend(p,p,false);
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -88,10 +110,26 @@ public final class BorrowedSeconds {
 		return p.isAlive() && !p.hasDisconnected() && !p.isRemoved() && !p.isSpectator() && !p.isSleeping();
 	}
 
-	private static boolean lend(ServerPlayer p,ServerPlayer ally) {
+	private static void relay(ServerPlayer p) {
+		var data=PlayerPowers.get(p);
+		if (!TestingOverrides.unrestricted(p.getUUID()) && !data.realmMemories().contains(RELAY)) {
+			tell(p,"Carry a clock through the north gallery of the Quiet Ward to the Sky Vault.");
+			return;
+		}
+		if (!present(p) || !MagicUseGate.ongoingAllowed(p) || !OrangeInquiry.allowed(p,p.blockPosition())) return;
+		if (!TestingOverrides.cooldownsDisabled(p.getUUID()) && data.cooldownReadyAt(READY)>p.level().getGameTime()) {
+			tell(p,"The spring is still winding.");
+			return;
+		}
+		var patient=WatchSignal.caller(p,true);
+		if (patient==null) tell(p,"No call within 192 blocks. Crouch with redstone dust offhand to call.");
+		else if (lend(p,patient,true)) tell(p,"Your time went to "+patient.getName().getString()+".");
+	}
+
+	private static boolean lend(ServerPlayer p,ServerPlayer ally,boolean relay) {
 		if (!present(p) || !present(ally) || p.level()!=ally.level() || !p.isShiftKeyDown()
-				|| p!=ally && (!KingdomAnswers.acceptsRescue(p,ally) || !p.isWithinEntityInteractionRange(ally,0)
-				|| !p.hasLineOfSight(ally))) return false;
+				|| p!=ally && (!KingdomAnswers.acceptsRescue(p,ally)
+				|| !relay && (!p.isWithinEntityInteractionRange(ally,0) || !p.hasLineOfSight(ally)))) return false;
 		var data=PlayerPowers.get(p);
 		boolean free=TestingOverrides.unrestricted(p.getUUID());
 		var log=data.realmMemories();

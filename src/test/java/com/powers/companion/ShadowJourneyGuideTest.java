@@ -45,6 +45,9 @@ class ShadowJourneyGuideTest {
 		assertEquals(Topic.HEART_FORGE,ShadowCrossingGuide.topic("can i charge my iron armour"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.HEART_FORGE,"What now?",List.of("scarlet_quiet_ward"),true,2354,-15,2068).contains("2395"));
 		assertEquals(Topic.QUIET_WARD,ShadowCrossingGuide.topic("how do i mask my pulse"));
+		assertEquals(Topic.QUIET_WARD,ShadowCrossingGuide.topic("how to reach the sky vault"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.QUIET_WARD,"sky vault",List.of(),true,0,0,0).contains("2009"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.QUIET_WARD,"sky vault",List.of("scarlet_sky_vault"),true,0,0,0).contains("clock offhand"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.QUIET_WARD,"What now?",List.of("scarlet_clock_rescue"),true,2311,15,2070).contains("2362"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.PURSUIT,"What now?",List.of("scarlet_clock_rescue","scarlet_towers_online"),true,2309,93,2094).contains("2309"));
 		assertEquals(Topic.WEST_MILL,topic("How do I repair the automaton?"));

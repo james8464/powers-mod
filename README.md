@@ -170,6 +170,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[Heart Forge](docs/quality/scarlet-wood.md#heart-forge)** · Beyond the ward, turn on the small core and stand on either charging stone in full iron. Touch it empty-handed with a block of redstone offhand. Six charges on the chestplate block direct monster blows and Wither damage.
 
+**[Sky Vault](docs/quality/scarlet-wood.md#sky-vault)** · After learning Borrowed Seconds and masking your pulse, carry a clock through the north gallery of the Quiet Ward. Use it at **2368, −8, 2009**. A compass with a clock offhand can now lend time to the weakest caller within 192 blocks. Both players crouch and the caller holds redstone dust offhand.
+
 **[Tower pursuit](docs/quality/scarlet-wood.md#tower-pursuit)** · After repairing West Mill, put a clock offhand and touch the scanner below the lodge. Ride up and draw the intruder outdoors. Dodge the marks or take cover until repairs finish. Use the upstairs map table to repel hostile mobs near the lodge.
 
 **[The vacant chair](docs/quality/scarlet-wood.md#the-vacant-chair)** · Take paper to the steward’s lectern at `2346 89 2093` after the pursuit. Crouch and use a compass with a redstone torch offhand to find the consenting caller with the lowest percentage of health. Swap the torch for dust to find the nearest caller. With the torch equipped and a charged iron suit, right-click a consenting caller within three blocks to spend one fuse and remove Wither.

@@ -293,3 +293,34 @@ Wear a complete set of iron armour with at least one [Heart Forge](#heart-forge)
 To check the difference, have two players call from the benches and the lectern. Give the farther player less health. Switch between dust and torch, then ask the farther player to release crouch while unteamed. Check that both readings now lead to the nearer caller.
 
 ![Waiting benches and flower boxes at the south end](scarlet-wood/chair-seat.jpg)
+
+## Sky Vault
+
+![The eclipse suspended between the four galleries](scarlet-wood/vault-eclipse.jpg)
+
+The watchmaker saw chains across the sky. The ward engineers built a model beneath the forest to measure how far the fracture had spread. When they set a clock under the model, a second hand moved in a sickroom on the far bank. Now a caller can borrow time from someone too far away to touch.
+
+### Wind the relay
+
+1. Learn [Borrowed Seconds](borrowed-seconds.md) at the east market. Use a clock on the lapis at **86, 66, −3088**.
+2. Mask your pulse in the [Quiet Ward](#quiet-ward). Use fresh Middleworld chunks for the vault.
+3. Take the north gallery stairs. At **2368, −8, 2054** face north and follow the black line between the copper ribs.
+4. At the centre of the compass rose, use a **main-hand clock** on the lodestone at **2368, −8, 2009**. You keep the clock and the lesson. Ask Shadow about the Sky Vault for directions.
+
+![Pressure doors along the north gallery](scarlet-wood/vault-doors.jpg)
+
+![The compass rose viewed from the gallery](scarlet-wood/vault-floor.jpg)
+
+### Answer a distant call
+
+Try this in the Overworld. The Middleworld truce already prevents damage.
+
+* **Caller** — Crouch with redstone dust offhand. Keep the signal up until the bell rings.
+* **Rescuer** — Put a compass in your main hand and a clock offhand. Crouch and use the compass in open air. Both players must be allies or both unteamed. Recent attackers cannot use the relay together.
+* **Selection** — Within 192 blocks in the same dimension, the lowest remaining health percentage wins. Distance breaks ties. A wounded teammate without a signal receives nothing.
+
+The caller gets ten seconds to escape Wither, freezing, drowning, starvation or lingering fire. Setting the copper dial at [the missing street](missing-street.md) extends this to fifteen. The illness remains. Falls, lava and fresh blows still hurt. A successful relay uses the same one-minute cooldown as a local clock rescue. It cannot extend an active rescue.
+
+For a multiplayer check, put a wall between the players. Try once without a signal, then again with both crouching. The first attempt should leave the clock ready. Switch dimensions during the second to check that protection ends.
+
+![A view straight up from the lodestone](scarlet-wood/vault-ceiling.jpg)

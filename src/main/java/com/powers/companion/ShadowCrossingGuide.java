@@ -35,7 +35,7 @@ final class ShadowCrossingGuide {
 
 	static Topic topic(String q) {
 		if (q.contains("heart forge") || q.contains("redstone armor") || q.contains("redstone armour") || q.contains("charge my iron")) return Topic.HEART_FORGE;
-		if (q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
+		if (q.contains("sky vault") || q.contains("distant caller") || q.contains("quiet ward") || q.contains("glass heart") || q.contains("mask my pulse") || q.contains("life mask")) return Topic.QUIET_WARD;
 		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
 		if (q.contains("west mill") || q.contains("clock drive") || q.contains("repair the automaton") || q.contains("copper socket")) return Topic.WEST_MILL;
 		if (q.contains("fourth signal") || q.contains("scarlet market") || q.contains("false arrival") || q.contains("stop the shutdown")) return Topic.FOURTH_SIGNAL;
@@ -129,6 +129,12 @@ final class ShadowCrossingGuide {
 			return "Raise the lever at 2395, -14, 2066. Wear full iron. Stand on either booth stone and touch it empty-handed with a redstone block offhand. Six blows before the suit goes cold.";
 		}
 		if (topic==Topic.QUIET_WARD) {
+			String q=ShadowFieldGuide.normalize(question);
+			if (q.contains("sky vault") || q.contains("distant caller")) {
+				if (log.contains("scarlet_sky_vault"))
+					return "Compass in your fist, clock offhand. Crouch and use it. The weakest caller crouching with dust offhand gets your borrowed seconds.";
+				return "Learn Borrowed Seconds and mask your pulse. Walk through the north gallery of the Quiet Ward. Touch the stone at 2368, -8, 2009 with a clock.";
+			}
 			if (!log.contains("scarlet_clock_rescue")) return "Get the mill running first. The heart below the scanner needs a pulse.";
 			if (log.contains("scarlet_quiet_ward")) return "Redstone dust offhand fools one shadow each pursuit. Use the glass heart at 2362, -15, 2068 with dust offhand to purge poison and decay.";
 			return "East door by the scanner at 2310, 15, 2070. Empty hand, dust offhand. Touch the coil at 2315, 15, 2072. Thirty seconds to reach the stone below at 2362, -15, 2068.";
