@@ -45,7 +45,7 @@ final class ClockRescue {
 			if (!TestingOverrides.unrestricted(p.getUUID())) p.getMainHandItem().consume(1,p);
 			PowersPackets.syncTo(p);
 			BeaconRescue.sound(p,p.position(),SoundEvents.CONDUIT_ACTIVATE,.76F);
-			hint(p,"Drive restored. Inside the core, a live watch can spend one charge to repel a melee attacker.");
+			hint(p,"Drive restored. A live watch now repels melee hits in the core. Use the scanner with a clock offhand to lure the intruder out.");
 		}
 		return true;
 	}

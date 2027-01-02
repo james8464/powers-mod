@@ -13,6 +13,8 @@ final class FurnaceLock {
 	private static final Block FIN=Blocks.POLISHED_DEEPSLATE, GLASS=Blocks.STAINED_GLASS.red();
 	private static final Block COLLAR=Blocks.CHISELED_COPPER.waxed().exposed();
 	private static final Block GRATE=Blocks.COPPER_GRATE.waxed().exposed();
+	private static final Block BRONZE=Blocks.CUT_COPPER.waxed().exposed();
+	private static final Block PATINA=Blocks.CUT_COPPER.waxed().weathered();
 	private static final int[] SIDES={-1,1};
 
 	private FurnaceLock() {}
@@ -163,6 +165,7 @@ final class FurnaceLock {
 		c.box(-2,14,-70,2,14,-49,WHITE);
 		c.box(0,14,-70,0,14,-49,IRON);
 		for (int s:SIDES) {
+			windingGear(c,s);
 			c.box(s*2,15,-70,s*2,15,-49,GLASS);
 			c.box(s*2,12,-70,s*2,12,-49,RIB);
 			for (int z=-68;z<=-50;z+=6) {
@@ -184,5 +187,68 @@ final class FurnaceLock {
 		c.put(-2,15,-49,Blocks.AIR);
 		for (int y=-2;y<=14;y++) c.state(-5,y,-50,Blocks.LADDER.defaultBlockState()
 				.setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH));
+	}
+
+	// The two leaves meet at the lit inspection slot. Each leaf has a pin at
+	// its fixed end and a tapered girder visible from the maintenance floor.
+	private static void windingGear(KingdomCanvas c,int s) {
+		if (!c.near(Math.min(s,8*s),-69,Math.max(s,8*s),-49)) return;
+		int edge=2*s, cable=3*s;
+		for (int t:SIDES) {
+			int pivot=-59+8*t;
+			c.box(s,10,pivot,6*s,10,pivot,FIN);
+			c.box(5*s,9,pivot,7*s,11,pivot,RIB);
+			c.put(4*s,10,pivot,COLLAR);
+			c.put(cable,10,pivot,BOLT);
+			c.box(cable,11,pivot,cable,13,pivot,BRONZE);
+			for (int i=0;i<8;i++) {
+				int z=pivot-i*t, y=8+i/2;
+				c.box(edge,y,z,edge,9+i/2,z,FIN);
+				if (i%3==0) {
+					c.box(edge,y,z,edge,12,z,RIB);
+					c.put(edge,y,z,COLLAR);
+				}
+				if (i==2 || i==6) {
+					c.box(s,11,z,edge,12,z,PATINA);
+					c.put(s,13,z,Blocks.OCHRE_FROGLIGHT);
+					c.put(s,14,z,GRATE);
+				}
+			}
+			sheave(c,s,-59+3*t);
+		}
+		c.put(s,13,-59,Blocks.SHROOMLIGHT);
+		c.put(s,14,-59,GLASS);
+		c.box(cable,13,-60,cable,13,-58,RIB);
+		c.put(cable,14,-59,COLLAR);
+
+		// Paired cables pass through the bridge collar to the keel weight.
+		// The return hangs one block outboard so the two chains remain distinct.
+		c.box(4*s,7,-59,4*s,21,-59,Blocks.IRON_CHAIN);
+		c.box(cable,7,-59,cable,12,-59,Blocks.IRON_CHAIN);
+		for (int y=3;y<=7;y++) {
+			Block metal=y==3 || y==7?PATINA:y==5?COLLAR:RIB;
+			c.box(cable,y,-60,4*s,y,-58,metal);
+		}
+		c.put(cable,5,-59,Blocks.SHROOMLIGHT);
+		c.put(edge,5,-59,GRATE);
+	}
+
+	private static void sheave(KingdomCanvas c,int s,int z) {
+		// A recessed iron spider behind the bronze rim and a wall bearing
+		// on the far end of the axle. The shaft centre sits above eye level.
+		int face=3*s;
+		c.box(5*s,20,z-1,8*s,22,z+1,FIN);
+		c.box(4*s,21,z,8*s,21,z,IRON);
+		c.box(4*s,19,z,4*s,23,z,RIB);
+		c.box(4*s,21,z-2,4*s,21,z+2,RIB);
+		for (int u=-3;u<=3;u++) for (int v=-3;v<=3;v++) {
+			int r=u*u+v*v;
+			if (r<7 || r>11) continue;
+			c.put(face,21+v,z+u,r==8?COLLAR:BRONZE);
+		}
+		c.put(face,21,z,BOLT);
+		c.put(2*s,21,z,COLLAR);
+		c.put(5*s,19,z,Blocks.OCHRE_FROGLIGHT);
+		c.put(5*s,18,z,GRATE);
 	}
 }

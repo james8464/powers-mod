@@ -211,3 +211,15 @@ Three travellers escaped the armour. The exchange counted four. The keeper of th
 4. Tune the Rose Exchange with redstone dust to activate the watch shield. Its usual twelve shared interceptions now also protect you on the market floor, in the galleries and below the lodge. Charges and duration stay the same.
 
 For a multiplayer check, start with two operators. Only one should send the false arrival and ride the lift. Test both at the breaker, then have a skeleton shoot at each in the hall with the shield active. The second operator should still take a hit. To test expiry, let five minutes pass outside testing mode and try the scales. Restart at the rose dial. Failure never damages the settlement. Use fresh chunks west of the garden.
+
+## Tower pursuit
+
+The repaired drive can seal the reactor only after the intruder follows someone out. The forester hid a relay in the music loft. Listen for the bell when the four watches reconnect.
+
+1. Repair [West Mill](house-of-hours.md#west-mill). Hold a **clock offhand** and keep your main hand empty. Touch the scanner at **2307, 16, 2065**. The ninety-second deadline starts here. Without the clock this is still the ordinary scanner.
+2. Ride the lift up from **2304, 14, 2080**. Move at least six blocks from the lift into open sky. The thirty seconds of repairs start when you are exposed. Stay inside Scarlet Wood’s surface watch radius.
+3. A heartbeat warns you that a shadow has marked your position. Move at least two blocks within two seconds. A solid ceiling within eight blocks stops the mark. If caught, retry from the scanner. The marks are personal and cannot hit other players.
+4. Enter the lodge through the south door. Take the eastern stairs to the loft. After the bell, touch the map table at **2309, 93, 2094** with your clock offhand before the deadline.
+5. The map table now repels up to 32 hostile mobs within 24 blocks once a minute. Knockback resistance and movement protection apply. Test with a zombie, a passive animal and another player. Only the zombie should move.
+
+For a failed run, stay outside on the south landing at **2304, 84, 2166**. For a multiplayer check, have one operator stay under the lift roof while the other runs. Their timers and unlocks are independent.

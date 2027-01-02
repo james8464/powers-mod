@@ -53,6 +53,49 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest(maxTicks=800)
+	public void towerPursuitNeedsTheLiftAndCoverThenRepelsOnce(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var data=PlayerPowers.get(p);
+		var scan=ScarletRestart.SCANNER;
+		var map=TowerPursuit.MAP;
+		var street=ScarletWood.LANDING.above();
+		h.runBeforeTestEnd(()->TravelChunkLoader.cancel(level.getServer(),p.getUUID()));
+		stand(p,level,scan.south(2).below(),180);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.CLOCK));
+		data.discoverRealmMemory(ClockRescue.MEMORY);
+		h.assertTrue(tap(p,scan,MAIN_HAND,Direction.SOUTH),"Scanner missed clock");
+		stand(p,level,ScarletRestart.BOTTOM.above(),0);
+		level.getChunkAt(ScarletRestart.TOP);
+		cross(h,p,ScarletRestart.BOTTOM,ScarletRestart.TOP);
+		h.assertTrue(!TowerPursuit.exposed(p,p.position()),"Lift has no roof");
+		stand(p,level,street,180);
+		h.assertTrue(TowerPursuit.exposed(p,p.position()),"Landing lost its sky");
+		h.runAfterDelay(55,()->{
+			stand(p,level,map.south(2),180);
+			h.assertTrue(!TowerPursuit.exposed(p,p.position()),"Lodge has no cover");
+			h.assertTrue(tap(p,map,MAIN_HAND,Direction.SOUTH),"Missing tower console");
+			h.assertTrue(!data.realmMemories().contains(TowerPursuit.MEMORY),"Early clearance");
+		});
+		h.runAfterDelay(630,()->{
+			stand(p,level,map.south(2),180);
+			var mob=EntityTypes.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
+			mob.setPos(p.position().add(-1,0,1));
+			h.assertTrue(level.addFreshEntity(mob),"Missing intruder");
+			try {
+				tap(p,map,MAIN_HAND,Direction.SOUTH);
+				h.assertTrue(data.realmMemories().contains(TowerPursuit.MEMORY),"Did not survive pursuit");
+				h.assertTrue(mob.getDeltaMovement().z>0,"No pulse");
+				mob.setDeltaMovement(Vec3.ZERO);
+				tap(p,map,MAIN_HAND,Direction.SOUTH);
+				h.assertTrue(mob.getDeltaMovement().equals(Vec3.ZERO),"Double pulse");
+			} finally { mob.discard(); }
+			h.succeed();
+		});
+	}
+
 	@GameTest(maxTicks=400)
 	public void repairedMillSharesTheLastFuseWithTheCore(GameTestHelper h) {
 		var level=middleworld(h);

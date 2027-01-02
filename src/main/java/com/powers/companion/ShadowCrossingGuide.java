@@ -30,10 +30,11 @@ final class ShadowCrossingGuide {
 	private ShadowCrossingGuide() {}
 
 	static boolean guides(Topic t) {
-		return t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
+		return t==Topic.PURSUIT || t==Topic.WEST_MILL || t==Topic.FOURTH_SIGNAL || t==Topic.FETTER || t==Topic.GLASS_KEEP || t==Topic.EXCHANGE || t==Topic.RED_SUN || t==Topic.FOUR_WATCHES || t==Topic.RETURN_BENCH || t==Topic.TWINE || t==Topic.FIELD_RELAY || t==Topic.RECOVERY || t==Topic.CROSSING || t==Topic.SHIP || t==Topic.WARD || t==Topic.FURNACE || t==Topic.PRACTICE || t==Topic.HUNT || t==Topic.GUARDIAN;
 	}
 
 	static Topic topic(String q) {
+		if (q.contains("tower pursuit") || q.contains("tower pulse") || q.contains("falling shadow") || q.contains("lodge relay")) return Topic.PURSUIT;
 		if (q.contains("west mill") || q.contains("clock drive") || q.contains("repair the automaton") || q.contains("copper socket")) return Topic.WEST_MILL;
 		if (q.contains("fourth signal") || q.contains("scarlet market") || q.contains("false arrival") || q.contains("stop the shutdown")) return Topic.FOURTH_SIGNAL;
 		if (q.contains("fetter basin") || q.contains("frozen apprentice") || q.contains("inside the armour") || q.contains("inside the armor")) return Topic.FETTER;
@@ -58,6 +59,7 @@ final class ShadowCrossingGuide {
 	}
 
 	static Topic nearby(String q,double x,double y,double z,boolean next) {
+		if (next && x>=2295 && x<=2313 && z>=2094 && z<=2113 && y>=93 && y<=98) return Topic.PURSUIT;
 		if (next && x>=858 && x<=918 && z>=2032 && z<=2080 && y>=64 && y<105) return Topic.WEST_MILL;
 		if (next && x>=2108 && x<=2168 && z>=2078 && z<=2122 && y>=93 && y<=122) return Topic.FOURTH_SIGNAL;
 		if ((next || OUT.matcher(q).matches()) && Math.hypot(x-4016,z-2112)<210) return Topic.FETTER;
@@ -120,6 +122,11 @@ final class ShadowCrossingGuide {
 	}
 
 	static String answer(Topic topic,String question,List<String> log,boolean middle,double x,double y,double z) {
+		if (topic==Topic.PURSUIT) {
+			if (!log.contains("scarlet_clock_rescue")) return "Fix the clock drive at West Mill first.";
+			if (log.contains("scarlet_towers_online")) return "Clock offhand on the upstairs map table at 2309, 93, 2094. One pulse per minute.";
+			return "Empty hand, clock offhand. Touch the scanner at 2307, 16, 2065. Ride up and step into open sky. Dodge the shadows for thirty seconds. Ring the relay in the lodge loft.";
+		}
 		if (topic==Topic.WEST_MILL) {
 			if (!log.contains("scarlet_fourth_signal")) return "Stop the shutdown in Scarlet Wood first. Ask me about the fourth signal.";
 			if (middle && Math.abs(x-888)<=30 && Math.abs(z-2056)<=24)

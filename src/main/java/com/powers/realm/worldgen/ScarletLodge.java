@@ -39,7 +39,7 @@ public final class ScarletLodge {
 		if (p.near(-12,-21,12,7)) hall(p);
 		if (p.near(-23,-17,-10,-1)) hearth(p.at(-10,-9,1));
 		if (p.near(8,-13,22,6)) kitchen(p.at(15,4,0));
-		if (p.near(-10,-19,10,2)) interior(p);
+		if (p.near(-10,-23,10,2)) interior(p);
 	}
 
 	private static void hall(KingdomLot p) {
@@ -385,6 +385,19 @@ public final class ScarletLodge {
 		p.stair(-7,93,-8,STOOL,EAST);
 		p.box(4,93,-18,8,93,-18,DECK);
 		p.workstation(5,93,-18,Blocks.CARTOGRAPHY_TABLE);
+		// Twin brass sound horns face the four watches from the back gable.
+		for (int s:SIDES) {
+			p.put(6+s*3,96,-19,STUD);
+			p.box(6+s*3,96,-22,6+s*3,96,-20,Blocks.CUT_COPPER.waxed().exposed());
+			p.put(6+s*3,96,-23,Blocks.COPPER_GRATE.waxed().exposed());
+			p.put(6+s*3,95,-22,FRAME);
+			p.box(6+s*3,95,-21,6+s*3,95,-20,FRAME);
+			p.put(6+s*3,97,-22,Blocks.CUT_COPPER_SLAB.waxed().weathered());
+		}
+		p.box(3,96,-18,9,96,-18,FRAME);
+		for(int x:new int[]{3,6,9}) p.put(x,96,-18,STUD);
+		p.put(4,94,-18,Blocks.POTTED_RED_TULIP);
+		p.put(6,94,-18,Blocks.LANTERN);
 		p.put(8,94,-18,Blocks.LANTERN);
 		p.workstation(7,93,-18,Blocks.BARREL);
 		for (int x=-7;x<=-3;x++) p.put(x,93,-16,Blocks.CARPET.red());

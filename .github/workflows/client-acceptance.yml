@@ -8,6 +8,7 @@ on:
       - 'build.gradle'
       - 'src/**'
       - 'scripts/four_client_campaign.py'
+      - 'scripts/scarlet_gallery.py'
       - 'scripts/restart_soak.py'
       - 'scripts/restart-soak-client.tsv'
       - 'config/compatibility/**'
@@ -27,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [standard, flight, sodium, restart-smoke, four-client, sky]
+        profile: [standard, flight, sodium, restart-smoke, four-client, sky, gallery]
     env:
       POWERS_RUNTIME_WORKER: 'true'
       JAVA_TOOL_OPTIONS: -Drenderpearl.vulkan.allowcpudevice=true
@@ -68,6 +69,10 @@ jobs:
           case "$PROFILE" in
             standard) ;;
             sky) args+=(-Pvfx009ClientOnly) ;;
+            gallery)
+              "${display[@]}" python3 -B scripts/scarlet_gallery.py
+              exit 0
+              ;;
             four-client)
               "${display[@]}" python3 -B scripts/four_client_campaign.py
               exit 0
@@ -91,6 +96,9 @@ jobs:
           retention-days: 14
           path: |
             client.log
+            build/scarlet-gallery/*.log
+            build/scarlet-gallery/*.png
+            build/scarlet-gallery/*.tsv
             build/four-client/*.log
             build/four-client/summary.json
             build/four-client/*/screenshots/*.png
