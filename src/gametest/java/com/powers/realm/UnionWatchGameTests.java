@@ -53,6 +53,36 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
 
 public final class UnionWatchGameTests {
+	@GameTest
+	public void quietWardNeedsFalsePulseThenPurgesOnlyDecayAndPoison(GameTestHelper h) {
+		var level=middleworld(h);
+		var p=RiteTestPilot.survival(h);
+		var data=PlayerPowers.get(p);
+		var heart=WardMask.HEART;
+		var coil=WardMask.COIL;
+		data.discoverRealmMemory(ClockRescue.MEMORY);
+		p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
+		p.setItemInHand(OFF_HAND,new ItemStack(Items.REDSTONE));
+		stand(p,level,heart.west(2),-90);
+		h.assertTrue(tap(p,heart,MAIN_HAND,Direction.WEST),"Heart missing");
+		h.assertTrue(!data.realmMemories().contains(WardMask.MEMORY),"Skipped mask");
+		stand(p,level,coil.north(2),0);
+		h.assertTrue(tap(p,coil,MAIN_HAND,Direction.NORTH),"Coil missing");
+		stand(p,level,heart.west(2),-90);
+		var venom=net.minecraft.world.effect.MobEffects.POISON;
+		var decay=net.minecraft.world.effect.MobEffects.WITHER;
+		var speed=net.minecraft.world.effect.MobEffects.SPEED;
+		for (var effect:java.util.List.of(venom,decay,speed))
+			h.assertTrue(p.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect,200)),"Effect missing");
+		tap(p,heart,MAIN_HAND,Direction.WEST);
+		h.assertTrue(data.realmMemories().contains(WardMask.MEMORY),"Mask missed");
+		h.assertTrue(!p.hasEffect(venom) && !p.hasEffect(decay) && p.hasEffect(speed),"Incorrect treatment");
+		p.addEffect(new net.minecraft.world.effect.MobEffectInstance(decay,200));
+		tap(p,heart,MAIN_HAND,Direction.WEST);
+		h.assertTrue(p.hasEffect(decay),"Pump ignored recharge");
+		h.succeed();
+	}
+
 	@GameTest(maxTicks=800)
 	public void towerPursuitNeedsTheLiftAndCoverThenRepelsOnce(GameTestHelper h) {
 		var level=middleworld(h);

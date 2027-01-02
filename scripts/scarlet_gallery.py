@@ -24,6 +24,9 @@ VIEWS = (
     ("hearth", 877, 66, 2059, 7, 2, 145),
     ("bridge", 2304, 15, 2062, 180, -22, 520),
     ("counterweight", 2304, -2, 2058, 180, -37, 130),
+    ("stair", 2315, 15, 2068, -90, 40, 160),
+    ("heart", 2354, -15, 2068, -90, -15, 200),
+    ("ward", 2379, -8, 2068, 90, 8, 140),
     ("relay", 2307, 93, 2099, -158, 5, 160),
 )
 
@@ -70,7 +73,7 @@ def run():
                      server_log, 300, marker)
 
         wait("Done (")
-        for command in ("difficulty peaceful", "time set 3000", "op Scout"):
+        for command in ("difficulty peaceful", "time set 3000", "whitelist add Scout", "op Scout"):
             send(server, command)
         cmd = client_command(*launch, home, route, role="Scout", username="Scout")
         cmd[cmd.index("-Xmx640m")] = "-Xmx1800m"

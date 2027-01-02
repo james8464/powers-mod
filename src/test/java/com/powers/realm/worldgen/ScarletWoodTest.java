@@ -8,6 +8,33 @@ class ScarletWoodTest {
 		net.minecraft.SharedConstants.tryDetectVersion();
 		net.minecraft.server.Bootstrap.bootStrap();
 	}
+	@Test void descentConnectsReceptionToBothObservationGalleries() {
+		var cells=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
+		for (int a=0;a<=80;a+=16) for (int b=-64;b<=-32;b+=16) {
+			var c=new KingdomCanvas(0,a,b,(x,y,z,s)->cells.put(new net.minecraft.core.BlockPos(x,y,z),s));
+			ScarletEngine.paint(c);
+			WardDescent.paint(c);
+			QuietWard.paint(c);
+		}
+		java.util.function.Consumer<net.minecraft.core.BlockPos> walk=pos->{
+			assertNotNull(cells.get(pos),pos.toString());
+			assertFalse(cells.get(pos).isAir(),pos.toString());
+			for(int dy=1;dy<=2;dy++) {
+				var head=cells.get(pos.above(dy));
+				assertTrue(head==null || head.isAir() || head.getBlock() instanceof net.minecraft.world.level.block.DoorBlock,
+						"Blocked "+pos.above(dy)+" by "+head);
+			}
+		};
+		for(int x=4;x<=11;x++) walk.accept(new net.minecraft.core.BlockPos(x,14,-42));
+		walk.accept(new net.minecraft.core.BlockPos(10,14,-43));
+		for(int x=10;x<=57;x++) walk.accept(new net.minecraft.core.BlockPos(x,Math.clamp(26-x,-16,14),-44));
+		for(int side:new int[]{-1,1}) {
+			for(int z=0;z<=13;z++) walk.accept(new net.minecraft.core.BlockPos(50,-16,-44+side*z));
+			for(int x=51;x<=75;x++) walk.accept(new net.minecraft.core.BlockPos(x,Math.min(-9,x-66),-44+side*13));
+		}
+		for(int z=-57;z<=-31;z++) walk.accept(new net.minecraft.core.BlockPos(75,-9,z));
+	}
+
 	@Test void walkFromCloisterToClockAcrossChunkEdges() {
 		var blocks=new java.util.HashMap<net.minecraft.core.BlockPos,net.minecraft.world.level.block.state.BlockState>();
 		for(int x0=-16;x0<=0;x0+=16) for(int z0=-48;z0<=48;z0+=16) {

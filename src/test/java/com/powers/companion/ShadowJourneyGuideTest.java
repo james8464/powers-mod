@@ -42,6 +42,8 @@ class ShadowJourneyGuideTest {
 	@Test
 	void shadowKnowsTheServiceExitOnlyOnTheLowerFloor() {
 		assertEquals(Topic.PURSUIT,topic("How do I use the tower pulse?"));
+		assertEquals(Topic.QUIET_WARD,ShadowCrossingGuide.topic("how do i mask my pulse"));
+		assertTrue(ShadowCrossingGuide.answer(Topic.QUIET_WARD,"What now?",List.of("scarlet_clock_rescue"),true,2311,15,2070).contains("2362"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.PURSUIT,"What now?",List.of("scarlet_clock_rescue","scarlet_towers_online"),true,2309,93,2094).contains("2309"));
 		assertEquals(Topic.WEST_MILL,topic("How do I repair the automaton?"));
 		assertTrue(ShadowCrossingGuide.answer(Topic.WEST_MILL,"What now?",List.of("scarlet_fourth_signal"),true,900,65,2056).contains("880"));

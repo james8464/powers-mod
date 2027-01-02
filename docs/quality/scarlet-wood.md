@@ -223,3 +223,15 @@ The repaired drive can seal the reactor only after the intruder follows someone 
 5. The map table now repels up to 32 hostile mobs within 24 blocks once a minute. Knockback resistance and movement protection apply. Test with a zombie, a passive animal and another player. Only the zombie should move.
 
 For a failed run, stay outside on the south landing at **2304, 84, 2166**. For a multiplayer check, have one operator stay under the lift roof while the other runs. Their timers and unlocks are independent.
+
+## Quiet Ward
+
+The pump keeps two records. One trace belongs to a patient behind the red glass. The other matches whoever is standing at the desk. The operator cut the second wire after the intruder followed it to the lodge.
+
+1. Repair West Mill. At lift reception, open the copper panel in the east grille at **2310, 15, 2070**. Use fresh chunks here and east of the lift.
+2. Keep your main hand empty and hold redstone dust offhand. Touch the lodestone at **2315, 15, 2072**. You have thirty seconds. Turn north two blocks, then east down the white stairs between the counterweights and pressure tubes.
+3. Touch the lodestone before the glass heart at **2362, −15, 2068** with dust still offhand. If you miss the deadline, wind the upper coil again. The galleries on both sides meet behind the suspended heart.
+4. During a tower pursuit, hold redstone dust offhand when a mark lands. The first hit that would catch you on solid ground spends the mask. Dodging keeps it intact. Switch back to the clock for the relay.
+5. Return directly to the lower stone with dust to remove Poison and Wither once per minute. Other effects stay. The machine can treat symptoms. The source of the curse still lives.
+
+Try the descent with two players. Only one should touch the upper coil. The other should arrive without a mask. After both qualify, one player using the pump should leave it available for the other.

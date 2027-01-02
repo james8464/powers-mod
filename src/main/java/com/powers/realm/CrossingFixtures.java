@@ -120,6 +120,8 @@ final class CrossingFixtures {
 		UnionWatch.protect(blocks);
 		WatchSignal.protect(blocks);
 		ScarletRestart.protect(blocks);
+		blocks.put(WardMask.COIL,Blocks.LODESTONE);
+		blocks.put(WardMask.HEART,Blocks.LODESTONE);
 		blocks.put(TowerPursuit.MAP,Blocks.CARTOGRAPHY_TABLE);
 		blocks.put(com.powers.realm.worldgen.WestMill.LANDING,Blocks.LODESTONE);
 		blocks.put(com.powers.realm.worldgen.WestMill.SOCKET,Blocks.CHISELED_COPPER.waxed().exposed());

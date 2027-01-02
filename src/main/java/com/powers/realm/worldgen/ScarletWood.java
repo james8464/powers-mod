@@ -38,6 +38,8 @@ public final class ScarletWood {
 		WoodWatch.build(c);
 		ScarletLift.paint(c);
 		ScarletEngine.paint(c);
+		WardDescent.paint(c);
+		QuietWard.paint(c);
 		ExchangeRoad.paint(c);
 		LensHill.paint(c);
 		MarketSpur.paint(c);

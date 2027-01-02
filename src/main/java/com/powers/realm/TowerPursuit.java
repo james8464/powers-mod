@@ -35,7 +35,7 @@ final class TowerPursuit {
 	private static final Map<ServerPlayer,TowerPursuit> RUNS=new WeakHashMap<>();
 	private static final DustParticleOptions INK=new DustParticleOptions(0x100e0d,1.6F);
 	private final long until;
-	private boolean upstairs;
+	private boolean upstairs, spentMask;
 	private long raised=-1;
 	private Vec3 mark;
 
@@ -85,6 +85,13 @@ final class TowerPursuit {
 		}
 		boolean caught=p.distanceToSqr(mark)<4 && exposed(p,mark);
 		mark=null;
+		if (caught && !spentMask && p.getOffhandItem().is(Items.REDSTONE)
+				&& (TestingOverrides.unrestricted(p.getUUID()) || PlayerPowers.get(p).realmMemories().contains(WardMask.MEMORY))
+				&& TideKeeper.ready(p,p.blockPosition().below())) {
+			spentMask=true;
+			hint(p,"The shadow struck a false pulse. Your mask is spent. Move!");
+			return false;
+		}
 		if (caught) hint(p,"The curse found you. Move two blocks when the shadow falls or get under a roof. Retry at the scanner.");
 		return caught;
 	}

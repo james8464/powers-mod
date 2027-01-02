@@ -166,6 +166,8 @@ The hub is at **8, 8**. Coordinates below are X, Z. Follow the decorated roads a
 
 **[West Mill](docs/quality/house-of-hours.md#west-mill)** · After the fourth signal, use a clock offhand and an empty main hand at the Red Sun bench. Repair the drive with one redstone dust. In the underground core, an active Rose Exchange can now spend one of its twelve charges to block a direct monster strike and push the attacker back.
 
+**[Quiet Ward](docs/quality/scarlet-wood.md#quiet-ward)** · Open the east panel beside the scanner. With dust offhand, tune the coil and reach the glass heart in thirty seconds. The pump clears Poison and Wither. Carry dust to fool one falling shadow per pursuit.
+
 **[Tower pursuit](docs/quality/scarlet-wood.md#tower-pursuit)** · After repairing West Mill, put a clock offhand and touch the scanner below the lodge. Ride up and draw the intruder outdoors. Dodge the marks or take cover until repairs finish. Use the upstairs map table to repel hostile mobs near the lodge.
 
 **[The missing street](docs/quality/missing-street.md)** · At Blackcap Bend take the east fork at **−6501, 86, −3107**. Bring paper, an undyed candle and a clock. Trace a sale to a shop that disappeared, recover the chandler’s record and descend to the red gate. The candle in your off hand halves Union Seal after this lesson. The clock below extends Borrowed Seconds for anyone you protect.
